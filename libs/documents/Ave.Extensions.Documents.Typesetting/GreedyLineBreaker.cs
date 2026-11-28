@@ -214,11 +214,10 @@ public static class GreedyLineBreaker
         while (index < segments.Length)
         {
             var segment = segments[index];
-            var isLast = index == segments.Length - 1;
 
-            // A segment that shows nothing — no visible glyph, and no hyphen at a break after it — never ends a line.
-            var showsNothing = segment.IsBlank && (isLast || !EndsWithSoftHyphen(paragraph, segment.End));
-            if (occupied && !showsNothing)
+            // A segment of nothing with a place — spaces, edges of inline boxes, no visible glyph and no invisible character
+            // (THE RULE FOR A CHARACTER WITHOUT WIDTH) — never ends a line.
+            if (occupied && !segment.IsBlank)
             {
                 candidates.Add(index);
                 if (!Fitting.Fits(shaping.Width(lineStart, segment.End), availableWidth))
@@ -347,12 +346,13 @@ public static class GreedyLineBreaker
         return textItemStep;
     }
 
-    /// <summary>Adds a line, one segment per consecutive stretch of the same run, unless nothing visible, no preserved space
-    /// and no forced break is on it; each segment of text gets <paramref name="textItemStep"/> (THE RULE FOR THE TEXT ITEM
+    /// <summary>Adds a line, one segment per consecutive stretch of the same run, unless nothing with a place of its own
+    /// (a visible glyph, an invisible character, a preserved space; THE RULE FOR A CHARACTER WITHOUT WIDTH) and no forced
+    /// break is on it; each segment of text gets <paramref name="textItemStep"/> (THE RULE FOR THE TEXT ITEM
     /// WIDTH).</summary>
     private static void Add(ImmutableArray<TextLine>.Builder lines, BreakableSegments.LineEndRules rules, List<BreakableSegments.RunGlyph> all, bool forced, double textItemStep)
     {
-        if (!all.Exists(glyph => glyph.Glyph.IsLineBreak || !rules.IsBlank(glyph.Run, glyph.Glyph)))
+        if (!all.Exists(glyph => glyph.Glyph.IsLineBreak || !rules.HasNoPlace(glyph.Run, glyph.Glyph)))
         {
             return;
         }
@@ -377,8 +377,8 @@ public static class GreedyLineBreaker
     /// <summary>One line of the paragraph from a start to an end: its glyphs in parts that the paragraph's lookups find in
     /// one step each.</summary>
     /// <param name="First">The first glyph whose cluster lies on the line, wholly or (at a break inside a cluster) in part.</param>
-    /// <param name="LeadingEnd">After the spaces and invisible characters the line starts with.</param>
-    /// <param name="TrailingStart">The first of the spaces and invisible characters the line ends with.</param>
+    /// <param name="LeadingEnd">After the spaces the line starts with (THE RULE FOR A CHARACTER WITHOUT WIDTH).</param>
+    /// <param name="TrailingStart">The first of the spaces the line ends with (THE RULE FOR A CHARACTER WITHOUT WIDTH).</param>
     /// <param name="BodyEnd">Before the forced breaks the line ends with.</param>
     /// <param name="Last">After the line's last glyph.</param>
     /// <param name="Hyphen">True when the line shows a hyphen at the soft hyphen it ends with.</param>
@@ -391,7 +391,7 @@ public static class GreedyLineBreaker
         private readonly ImmutableArray<BreakableSegments.Placed> _glyphs = paragraph.Glyphs;
 
         /// <summary>The parts of the line from <paramref name="start"/> to <paramref name="end"/> in the paragraph's text:
-        /// without the spaces at its start and end (the invisible characters among them stay, without width), with a
+        /// without the spaces at its start and end (an invisible character ends them: THE RULE FOR A CHARACTER WITHOUT WIDTH), with a
         /// hyphen where it breaks at a soft hyphen (<paramref name="breaksHere"/>; not before a forced break, which stays
         /// the line's last glyph).</summary>
         private Parts PartsOf(int start, int end, bool breaksHere)
@@ -404,15 +404,19 @@ public static class GreedyLineBreaker
                 bodyEnd--;
             }
 
-            // The hyphen shows only when the line breaks AT the soft hyphen: it ends the line, with no space or forced break
-            // after it. Broken at a later space ("foo­ bar"), the soft hyphen stays invisible. A shown hyphen is
-            // visible, so the spaces before it stay.
-            var hyphen = breaksHere && bodyEnd == last && bodyEnd > first && EndsWithSoftHyphen(paragraph, end);
+            // THE RULE FOR A SHOWN HYPHEN: a soft hyphen shows its hyphen when the line breaks at it, or at the spaces after it
+            // (the soft hyphen is the last glyph with a place on the line), and not before a forced break. Chromium's print
+            // shows it so: "abc&shy; def" and "abc &shy; def" broken before "def" end with "abc-" and "abc -" (case
+            // ws-invisible-soft-hyphen). Broken at a later word, the soft hyphen stays invisible. A shown hyphen is visible,
+            // so the spaces before it stay.
+            var atSoftHyphen = breaksHere && bodyEnd == last && bodyEnd > first && EndsWithSoftHyphen(paragraph, end);
             var leadingEnd = first < bodyEnd && _glyphs[first].Start >= start ? Math.Min(paragraph.NextShowing(first), bodyEnd) : first;
-            var trailingStart = hyphen || bodyEnd == leadingEnd || _glyphs[bodyEnd - 1].End > end
+            var trailingStart = atSoftHyphen || bodyEnd == leadingEnd || _glyphs[bodyEnd - 1].End > end
                 ? bodyEnd
                 : Math.Max(leadingEnd, paragraph.PreviousShowing(bodyEnd) + 1);
-            return new Parts(first, leadingEnd, trailingStart, bodyEnd, last, hyphen);
+            var beforeSpaces = breaksHere && bodyEnd == last && trailingStart > leadingEnd && trailingStart < bodyEnd
+                && EndsWithSoftHyphen(paragraph, _glyphs[trailingStart - 1].End);
+            return new Parts(first, leadingEnd, trailingStart, bodyEnd, last, atSoftHyphen || beforeSpaces);
         }
 
         /// <summary>

@@ -1,0 +1,12 @@
+word 1 x 0
+word 1 ­
+word 1 y 2
+word 1 x 3
+word 1 q­ 4
+word 1 y 6
+word 1 x 7
+word 1 ​
+word 1 y 9
+word 1 x 10
+word 1 q​ 11
+word 1 y 13

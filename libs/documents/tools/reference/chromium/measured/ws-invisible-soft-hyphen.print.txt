@@ -1,0 +1,24 @@
+page 1 300.000 300.000
+word 1 19.289 35.407 23.250 10.500 abc #000000 Lato-Regular
+word 1 38.089 42.004 23.250 10.500 ­‐ #000000 Lato-Regular
+word 1 26.941 41.998 38.250 10.500 def #000000 Lato-Regular
+word 1 12.000 28.117 53.250 10.500 abc #000000 Lato-Regular
+word 1 30.800 34.715 53.250 10.500 ­‐ #000000 Lato-Regular
+word 1 12.000 27.057 68.250 10.500 def #000000 Lato-Regular
+word 1 21.984 42.004 83.250 10.500 abc­‐ #000000 Lato-Regular
+word 1 26.941 41.998 98.250 10.500 def #000000 Lato-Regular
+word 1 12.000 32.019 113.250 10.500 abc­‐ #000000 Lato-Regular
+word 1 12.000 27.057 128.250 10.500 def #000000 Lato-Regular
+word 1 29.285 45.403 143.250 10.500 abc #000000 Lato-Regular
+word 1 48.085 52.000 143.250 10.500 ­‐ #000000 Lato-Regular
+word 1 12.000 81.095 158.250 10.500 mmmmmmmm #000000 Lato-Regular
+word 1 31.980 52.000 173.250 10.500 abc­‐ #000000 Lato-Regular
+word 1 12.000 81.095 188.250 10.500 mmmmmmmm #000000 Lato-Regular
+word 1 19.289 35.407 203.250 10.500 abc #000000 Lato-Regular
+word 1 38.089 42.004 203.250 10.500 ­‐ #000000 Lato-Regular
+word 1 26.941 41.998 218.250 10.500 def #000000 Lato-Regular
+word 1 19.289 35.407 233.250 10.500 abc #000000 Lato-Regular
+word 1 38.089 42.004 233.250 10.500 ­‐ #000000 Lato-Regular
+word 1 26.941 41.998 248.250 10.500 def #000000 Lato-Regular
+word 1 12.000 32.019 263.250 10.500 abc­‐ #000000 Lato-Regular
+word 1 12.000 27.057 278.250 10.500 def #000000 Lato-Regular

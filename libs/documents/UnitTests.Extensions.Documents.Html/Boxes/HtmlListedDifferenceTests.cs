@@ -234,33 +234,77 @@ public class HtmlListedDifferenceTests
     }
 
     /// <summary>
-    /// A collapsible space after a left-to-right formatting character at the start of a line (case
-    /// <c>bidi-control-line-start</c>: <c>&lt;p&gt;&amp;#x200E; Mark abc.&lt;/p&gt;</c>, and <c>&amp;#x202A; def</c> after a
-    /// <c>br</c>): Chromium keeps the space, so the words of that line stand one space (2.688 pt in Lato at 10.5 pt) further
-    /// right, and reads the character as a word of its own. The engine removes the space, as it removes every collapsible
-    /// space at a line's start with the characters without width before it (<c>LineEndRules.IsBlank</c>). A text of only
-    /// such characters and white space is refused instead (case <c>bidi-controls-only</c>). With the characters' words taken
-    /// out and the words after them moved left by that one space, the case is equal, positions included.
+    /// A character without width beside a space at a line's start or end, and a soft hyphen shown before the spaces where
+    /// a line breaks (cases <c>ws-invisible-line-start</c>, <c>ws-invisible-line-end</c>, <c>ws-invisible-soft-hyphen</c>,
+    /// <c>bidi-control-line-start</c>): every glyph stands where Chromium's print has it (THE RULE FOR A CHARACTER WITHOUT
+    /// WIDTH, THE RULE FOR A SHOWN HYPHEN). The text layer differs as in <c>ws-soft</c> and <c>bidi-lrm</c>: Chromium's PDF
+    /// text keeps every such character, as a word of its own where a space stands beside it, and adds U+2010 at a shown
+    /// hyphen; the read-back gives one that ends a word the PDF's default width (<c>/DW 256</c>). With the words of such
+    /// characters alone left out, the other words read as the engine's text and that width out of their ends, the case is
+    /// equal, positions included.
     /// </summary>
+    /// <param name="name">The case.</param>
     [Theory]
+    [InlineData("ws-invisible-line-start")]
+    [InlineData("ws-invisible-line-end")]
+    [InlineData("ws-invisible-soft-hyphen")]
     [InlineData("bidi-control-line-start")]
-    public void A_space_after_a_left_to_right_formatting_character_at_a_line_start_is_removed_where_Chromium_keeps_it(string name)
+    public void A_character_without_width_keeps_its_place_beside_a_space_like_Chromium_whose_text_keeps_it(string name)
     {
-        const string controls = "\u202A\u202C\u202D\u2066\u2068\u2069\u200E";
-        static bool IsControl(char character) => controls.Contains(character, StringComparison.Ordinal);
         var (engine, chromium) = (Engine(name), Chromium(name));
-        var page = chromium.Pages.Single();
-        var leads = page.Words.Where(word => word.Text.All(IsControl)).ToList();
-        leads.Should().HaveCount(2);
-        var shifts = leads.Select(lead => page.Words.Where(word => word.Baseline == lead.Baseline && !word.Text.All(IsControl)).Min(word => word.X0) - lead.X0).ToList();
-        shifts.Should().AllSatisfy(shift => shift.Should().BeApproximately(2.688, 0.0005, "Chromium keeps one space after the character"));
-        var read = new PrintedPages([page with
-        {
-            Words = [.. page.Words.Where(word => !word.Text.All(IsControl)).Select(word =>
-                leads.Exists(lead => lead.Baseline == word.Baseline) ? word with { X0 = word.X0 - 2.688, X1 = word.X1 - 2.688 } : word)],
-        }]);
-        HtmlCases.Difference(engine, read).Should().BeNull();
+        chromium.Pages.SelectMany(page => page.Words).Should().Contain(word => word.Text.Any(IsWithoutWidth), "Chromium's text keeps such characters");
+
+        HtmlCases.Difference(engine, AsEngineText(chromium)).Should().BeNull("the text layer is the whole difference");
     }
+
+    /// <summary>
+    /// A soft hyphen alone in an inline block (case <c>ws-invisible-inline-block</c>: <c>x &lt;span style="display:
+    /// inline-block"&gt;&amp;#xAD;&lt;/span&gt; y</c>, and the same after a <c>q</c>): Chromium makes the block as wide as a
+    /// hyphen (3.903 pt in Lato at 10.5 pt) and draws no hyphen, so "y" stands that much further right; the engine makes it
+    /// as wide as its content, nothing (a limit, docs/architecture.md). A zero width space there has no width in either.
+    /// With the text layer read as in the test above, the shift of the two "y"s after a soft hyphen is the whole difference.
+    /// </summary>
+    /// <param name="name">The case.</param>
+    [Theory]
+    [InlineData("ws-invisible-inline-block")]
+    public void A_soft_hyphen_alone_in_an_inline_block_is_as_wide_as_nothing_where_Chromium_makes_it_a_hyphen_wide(string name)
+    {
+        var (engine, chromium) = (Engine(name), Chromium(name));
+
+        chromium.Pages.Single().Words.Where(word => word.Text == "y").Select(word => word.X0).Should().Equal([26.25, 32.133, 22.347, 28.23], (a, b) => Math.Abs(a - b) < 0.0005, "a soft hyphen moves \"y\" 3.903 pt, a zero width space does not");
+
+        HtmlCases.Differences(engine, AsEngineText(chromium)).Should().Equal(
+            "page 1 'y' x0 22.347, Chromium 26.25 (print.txt)",
+            "page 1 'y' x1 27.76, Chromium 31.668 (print.txt)",
+            "page 1 'y' x0 28.23, Chromium 32.133 (print.txt)",
+            "page 1 'y' x1 33.643, Chromium 37.551 (print.txt)");
+    }
+
+    /// <summary>True for a word of Chromium's text of characters without width only: such characters and soft hyphens.</summary>
+    private static bool IsWithoutWidth(string text) => text.All(IsWithoutWidth);
+
+    /// <summary>True for a character without width: one the engine's text leaves out, or a soft hyphen.</summary>
+    private static bool IsWithoutWidth(char character) => WithoutWidth.Contains(character, StringComparison.Ordinal) || character == '\u00AD';
+
+    /// <summary>The characters without width the engine's text leaves out (a soft hyphen it keeps where it is shown).</summary>
+    private const string WithoutWidth = "\u200B\u200C\u200D\u2060\uFEFF\u200E\u202A\u202C\u202D\u2066\u2068\u2069";
+
+    /// <summary>A word as the engine's text has it (<see cref="EngineText"/>) where Chromium shows a hyphen in it (U+2010);
+    /// without its soft hyphens where it shows none.</summary>
+    private static string ShownOnly(string text) =>
+        text.Contains('\u2010', StringComparison.Ordinal) ? EngineText(text) : text.Replace("\u00AD", string.Empty, StringComparison.Ordinal);
+
+    /// <summary>Chromium's print with its words as the engine's text has them: the words of characters without width alone
+    /// left out, the other words without them (<see cref="ShownOnly"/>), and the default width of the PDF (<c>/DW 256</c>)
+    /// out of the end of a word that ends in one or in a soft hyphen that shows no hyphen.</summary>
+    private static PrintedPages AsEngineText(PrintedPages chromium) => new([.. chromium.Pages.Select(page => page with
+    {
+        Words = [.. page.Words.Where(word => !IsWithoutWidth(word.Text)).Select(word => word with
+        {
+            Text = ShownOnly(string.Concat(word.Text.Where(character => !WithoutWidth.Contains(character, StringComparison.Ordinal)))),
+            X1 = WithoutWidth.Contains(word.Text[^1], StringComparison.Ordinal) || word.Text[^1] == '\u00AD' ? word.X1 - (DefaultWidth * word.FontSize) : word.X1,
+        })],
+    })]);
 
     /// <summary>
     /// A link around generated text (case <c>mx-gen-link</c>: <c>a::before { content: "see " }</c> and

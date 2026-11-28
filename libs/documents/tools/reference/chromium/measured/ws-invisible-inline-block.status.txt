@@ -1,0 +1,12 @@
+ws-invisible-inline-block listed A_soft_hyphen_alone_in_an_inline_block_is_as_wide_as_nothing_where_Chromium_makes_it_a_hyphen_wide: page 1 reads 'x y x q y x y x q y', Chromium 'x ­ y x q­ y x ​ y x q​ y'; the engine's page 1: digest a2c3f2c0228ad798 (print.txt)
+10 differences:
+- page 1 reads 'x y x q y x y x q y', Chromium 'x ­ y x q­ y x ​ y x q​ y'; the engine's page 1: digest a2c3f2c0228ad798 (print.txt)
+- page 1 has 10 words inside the page, Chromium 12; the engine's words inside page 1: digest 121da8f37a3b9225 (words.txt)
+- page 1 has no word '­'; the engine's words inside page 1: digest 121da8f37a3b9225 (words.txt)
+- page 1 'y' xMin 22.347, Chromium 26.25 (words.txt)
+- page 1 'y' xMax 27.76, Chromium 31.662 (words.txt)
+- page 1 has no word 'q­'; the engine's words inside page 1: digest 121da8f37a3b9225 (words.txt)
+- page 1 'y' xMin 28.23, Chromium 32.133 (words.txt)
+- page 1 'y' xMax 33.643, Chromium 37.545 (words.txt)
+- page 1 has no word '​'; the engine's words inside page 1: digest 121da8f37a3b9225 (words.txt)
+- page 1 has no word 'q​'; the engine's words inside page 1: digest 121da8f37a3b9225 (words.txt)

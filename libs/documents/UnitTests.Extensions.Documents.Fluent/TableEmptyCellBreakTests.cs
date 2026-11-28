@@ -20,10 +20,11 @@ public class TableEmptyCellBreakTests
 {
     private const double Epsilon = 1e-6;
 
-    /// <summary>The ways a cell can draw nothing: without content, or with content that draws nothing.</summary>
+    /// <summary>The ways a cell can draw nothing: without content, or with content that draws nothing and makes no line (a
+    /// character without width makes a line, THE RULE FOR A CHARACTER WITHOUT WIDTH, so it is not among them).</summary>
     public static TheoryData<string> EmptyCells => new()
     {
-        "no children", "empty string", "only spaces", "empty block", "empty paragraph", "zero width space", "soft hyphen", "word joiner", "padded empty block",
+        "no children", "empty string", "only spaces", "empty block", "empty paragraph", "padded empty block",
     };
 
     private static CellElement Empty(string kind) => kind switch
@@ -33,9 +34,6 @@ public class TableEmptyCellBreakTests
         "only spaces" => Cell("   "),
         "empty block" => Cell([Block([])]),
         "empty paragraph" => Cell([Paragraph("")]),
-        "zero width space" => Cell("\u200B"),
-        "soft hyphen" => Cell("\u00AD"),
-        "word joiner" => Cell("\u2060"),
         "padded empty block" => Cell([Block([]).Padding(3.Pt())]),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not a kind of cell that draws nothing"),
     };

@@ -203,12 +203,6 @@ public static class DocumentErrorCodes
             /// generated text).</summary>
             public static readonly ErrorCode Unassigned = _ / "Unassigned";
 
-            /// <summary>A text that holds only left-to-right formatting characters and white space
-            /// (<see cref="RightToLeftCharacters.FindFormattingOnly"/>): where it stands alone in a block Chromium gives it a
-            /// line, which the engine does not. Refused under every policy. Metadata: Value (the first such character), Offset,
-            /// and its place.</summary>
-            public static readonly ErrorCode FormattingOnly = _ / "FormattingOnly";
-
             /// <summary>A width, minimum or maximum width or an auto horizontal margin where layout does not take it: on a
             /// box laid out by another algorithm than flow or inline, or on a box inside a table or a row of page-margin
             /// boxes, whose columns are sized by the intrinsic widths of their content (a sized box's share in them is not

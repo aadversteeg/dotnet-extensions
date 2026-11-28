@@ -41,10 +41,10 @@ internal sealed class TableModels(double fontSize = 10)
     }
 
     /// <summary>The ways a cell can draw nothing, for the table sweeps: without content (spot check of fix round 3,
-    /// SC-1), and with content that draws nothing — invisible characters, an empty block with padding only (probe run
-    /// 35, SP-1).</summary>
+    /// SC-1), and with content that draws nothing and makes no line — an empty block with padding only (probe run 35,
+    /// SP-1). A character without width makes a line (THE RULE FOR A CHARACTER WITHOUT WIDTH), so it is not among them.</summary>
     public static IReadOnlyList<string> EmptyKinds { get; } =
-        ["no children", "empty text", "only spaces", "empty block", "zero width space", "soft hyphen", "word joiner", "padded block"];
+        ["no children", "empty text", "only spaces", "empty block", "padded block"];
 
     /// <summary>A cell that draws nothing, of the given kind (<see cref="EmptyKinds"/>), in the given style.</summary>
     public Box Empty(string kind, BoxStyle style)
@@ -57,9 +57,6 @@ internal sealed class TableModels(double fontSize = 10)
             "empty text" => [Paragraph(string.Empty)],
             "only spaces" => [Paragraph("   ")],
             "empty block" => [Block(BoxStyle.Initial)],
-            "zero width space" => [Paragraph("\u200B")],
-            "soft hyphen" => [Paragraph("\u00AD")],
-            "word joiner" => [Paragraph("\u2060")],
             "padded block" => [Block(BoxStyle.Initial with { Padding = Edges.All(3.Pt()) })],
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not a kind of cell that draws nothing"),
         };

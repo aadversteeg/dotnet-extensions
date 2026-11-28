@@ -436,15 +436,6 @@ public static partial class HtmlBoxGenerator
                     .WithSource(sourceName ?? _sourceName, place(offset)));
             }
 
-            // A text of only left-to-right formatting characters and white space has a line in Chromium where it stands
-            // alone in a block, and none in the engine; it is refused in both modes, as the model check refuses its run.
-            if (RightToLeftCharacters.FindFormattingOnly(data) is var (formatting, character) && _rightToLeft.Add((DocumentErrorCodes.Input.Unsupported.FormattingOnly, sourceName ?? _sourceName, place(formatting))))
-            {
-                Failures.Add(new Error(DocumentErrorCodes.Input.Unsupported.FormattingOnly, RightToLeftCharacters.FormattingOnlyMessage(character))
-                    .With(ErrorMetadataKeys.Value, $"U+{character:X4}").With(ErrorMetadataKeys.Offset, formatting)
-                    .WithSource(sourceName ?? _sourceName, place(formatting)));
-            }
-
             // A code point Unicode has not assigned has no known direction either (UnassignedCharacters), and is refused
             // the same way, with its own code.
             if (UnassignedCharacters.Find(data) is var (unassigned, value, many) && _rightToLeft.Add((DocumentErrorCodes.Input.Unsupported.Unassigned, sourceName ?? _sourceName, place(unassigned))))

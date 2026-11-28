@@ -1,0 +1,55 @@
+word 1 ​
+word 1 zwsp 1 1 1 1
+word 1 ‌
+word 1 zwnj 3 3 3 3
+word 1 ‍
+word 1 zwj 5 5 5
+word 1 ⁠
+word 1 wj 7 7
+word 1 ­
+word 1 shy 9 9 9
+word 1 ﻿
+word 1 bom 11 11 11
+word 1 ‎
+word 1 lrm 13 13 13
+word 1 ‪
+word 1 lre 15 15 15
+word 1 ‭
+word 1 lro 17 17 17
+word 1 ⁦
+word 1 lri 19 19 19
+word 1 ⁨
+word 1 fsi 21 21 21
+word 1 ‬
+word 1 pdf 23 23 23
+word 1 ⁩
+word 1 pdi 25 25 25
+word 1 mmmmmm 26 26 26 26 26 26
+word 1 ​
+word 1 wrap 28 28 28 28
+word 1 mmmmmm 29 29 29 29 29 29
+word 1 ⁠
+word 1 wrap 31 31 31 31
+word 1 mmmmmm 32 32 32 32 32 32
+word 1 ­
+word 1 wrap 34 34 34 34
+word 1 mmmmmm 35 35 35 35 35 35
+word 1 ⁦
+word 1 wrap 37 37 37 37
+word 1 x 38
+word 1 ‌
+word 1 break 40 40 40 40 40
+word 1 x 41
+word 1 ‭
+word 1 break 43 43 43 43 43
+word 1 ‍before 45 45 45 45 45 45
+word 1 ﻿
+word 1 ​
+word 1 two 49 49 49
+word 1 ⁨
+word 1 nowrap 51 51 51 51 51 51
+word 1 ‬
+word 1 cell 53 53 53 53
+word 1 ⁩
+word 1 item 55 55 55 55
+word 1 span 56 56 56 56

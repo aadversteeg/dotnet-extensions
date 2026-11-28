@@ -81,17 +81,21 @@ public class DefaultIgnorableTests
     }
 
     [Fact]
-    public void A_line_broken_at_a_space_after_a_soft_hyphen_shows_no_hyphen()
+    public void A_line_broken_at_a_space_after_a_soft_hyphen_shows_the_hyphen()
     {
-        // "foo", soft hyphen, space, "bar" in a width for "foo" only: the line breaks at the space, not at the soft
-        // hyphen, so no hyphen shows and the line is as wide as "foo".
+        // "foo", soft hyphen, space, "bar" in a width for "foo-" and not "foo bar": the line breaks at the space after the
+        // soft hyphen, which is the line's last glyph with a place, so its hyphen shows and the space goes, as in
+        // Chromium's print (case ws-invisible-soft-hyphen).
         var glyphs = Shape(WithInvisible("foo", 0x00AD, " bar"));
+        var hyphen = TestFonts.Regular.GlyphFor(new System.Text.Rune(0x2010)).Value;
 
-        var lines = GreedyLineBreaker.BreakLines([[.. glyphs]], availableWidth: Width(Shape("foo")) + 0.5);
+        var lines = GreedyLineBreaker.BreakLines([[.. glyphs]], availableWidth: Width(Shape("foo\u2010")) + 0.5);
 
         lines.Should().HaveCount(2);
-        lines[0].Segments.SelectMany(segment => segment.Glyphs).Should().OnlyContain(glyph => glyph.Text != "\u00AD" || glyph.IsInvisible);
-        lines[0].Width.Should().BeApproximately(Width(Shape("foo")), 1e-9);
+        var first = lines[0].Segments.SelectMany(segment => segment.Glyphs).ToList();
+        first.Select(glyph => glyph.Text).Should().Equal(["f", "o", "o", "\u00ad"]);
+        first[^1].Glyph.Should().Be(hyphen);
+        lines[0].Width.Should().BeApproximately(Width(Shape("foo\u2010")), 1e-9);
     }
 
     [Fact]

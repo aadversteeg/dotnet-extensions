@@ -56,28 +56,32 @@ internal static class BreakableSegments
         public bool Wraps(int run) => Of(run).Wraps;
 
         /// <summary>
-        /// True for a glyph that a line's start or end removes or that has no width there: a collapsible space (removed, CSS
-        /// Text 3 §4.1.2), an invisible character (default ignorable, without advance: a soft hyphen, a zero width space, a
-        /// word joiner), or a forced break. At a line end the spaces and the invisible characters among them go together, so
-        /// invisible characters between the last word and the end change nothing. A preserved space is not blank: it stays at
-        /// a line's start, and it makes a line of its own (case <c>ws-lead</c>).
+        /// THE RULE FOR A CHARACTER WITHOUT WIDTH: true for a glyph that has no place of its own at a line's start or end, so
+        /// that the collapsible spaces beside it are removed there (CSS Text 3 §4.1.2) and a line of nothing else is no line: a
+        /// collapsible space, a forced break, or the edge of an inline box (<see cref="ShapedGlyph.Edge"/>; it keeps no space at
+        /// a line's ends and stays on the line with its width). An invisible character (<see cref="ShapedGlyph.IsInvisible"/>:
+        /// a zero width space, a zero width non-joiner or joiner, a word joiner, a soft hyphen, U+FEFF, a left-to-right
+        /// formatting character) is not white space and keeps its place: alone it makes a line of the line height, a space
+        /// after it at a line's start stays, and a space before it at a line's end stays, as in Chromium's print (cases
+        /// <c>ws-invisible-alone</c>, <c>ws-invisible-line-start</c>, <c>ws-invisible-line-end</c>; the same for all thirteen
+        /// characters, alone in a block, a table cell, a list item and an inline box, after a forced break, under
+        /// <c>pre-wrap</c> and <c>nowrap</c>). A preserved space has a place too: it stays at a line's start, and it makes a line
+        /// of its own (case <c>ws-lead</c>).
         /// </summary>
-        /// <para>The edge of an inline box (<see cref="ShapedGlyph.Edge"/>) is blank in the same way as an invisible character: it
-        /// keeps no space at a line's ends, and it stays on the line with its width.</para>
-        public bool IsBlank(int run, ShapedGlyph glyph) => IsCollapsibleSpace(run, glyph) || glyph.IsInvisible || glyph.IsLineBreak || glyph.Edge != InlineBoxEdge.None;
+        public bool HasNoPlace(int run, ShapedGlyph glyph) => IsCollapsibleSpace(run, glyph) || glyph.IsLineBreak || glyph.Edge != InlineBoxEdge.None;
 
-        /// <summary>True for a glyph that shows nothing at a line's end: a blank one, or a space that hangs there. A hanging space
-        /// is not measured for fit (case <c>ws-hang-pre-wrap</c>: "aa bb" and ten spaces in a 40pt line, the spaces past the
-        /// end).</summary>
-        public bool IsBlankAtEnd(int run, ShapedGlyph glyph) => IsBlank(run, glyph) || Hangs(run, glyph);
+        /// <summary>True for a glyph that has no place at a line's end: one that has none at either end (<see cref="HasNoPlace"/>),
+        /// or a space that hangs there.</summary>
+        public bool HasNoPlaceAtEnd(int run, ShapedGlyph glyph) => HasNoPlace(run, glyph) || Hangs(run, glyph);
     }
 
     /// <summary>The text between two break opportunities.</summary>
     /// <param name="Start">The offset of its first character in the paragraph's text.</param>
     /// <param name="End">The offset after its last character: the opportunity that ends it.</param>
     /// <param name="EndsWithMandatoryBreak">True when a line must end after this segment (UAX #14 "!").</param>
-    /// <param name="IsBlank">True when the segment holds nothing that shows at a line's end: its glyphs are spaces, invisible
-    /// characters and a forced break (<see cref="LineEndRules.IsBlankAtEnd"/>), and it does not start inside another cluster.</param>
+    /// <param name="IsBlank">True when the segment holds nothing that has a place at a line's end: its glyphs are spaces, edges
+    /// of inline boxes and a forced break (<see cref="LineEndRules.HasNoPlaceAtEnd"/>; an invisible character has a place),
+    /// and it does not start inside another cluster.</param>
     /// <param name="HasGlyphsBesideSpaces">True when something of the segment stays at the start of a line: a glyph that
     /// is not a collapsible space (a preserved space is one), or a part of a cluster.</param>
     public sealed record Segment(int Start, int End, bool EndsWithMandatoryBreak, bool IsBlank, bool HasGlyphsBesideSpaces);
@@ -141,14 +145,14 @@ internal static class BreakableSegments
             _nextShowing[count] = count;
             for (var index = count - 1; index >= 0; index--)
             {
-                _nextShowing[index] = rules.IsBlank(glyphs[index].Run, glyphs[index].Glyph) ? _nextShowing[index + 1] : index;
+                _nextShowing[index] = rules.HasNoPlace(glyphs[index].Run, glyphs[index].Glyph) ? _nextShowing[index + 1] : index;
             }
 
-            // _previousShowing[i]: the last glyph before i that shows at a line's end, -1 for none.
+            // _previousShowing[i]: the last glyph before i that has a place at a line's end, -1 for none.
             _previousShowing[0] = -1;
             for (var index = 0; index < count; index++)
             {
-                _previousShowing[index + 1] = rules.IsBlankAtEnd(glyphs[index].Run, glyphs[index].Glyph) ? _previousShowing[index] : index;
+                _previousShowing[index + 1] = rules.HasNoPlaceAtEnd(glyphs[index].Run, glyphs[index].Glyph) ? _previousShowing[index] : index;
             }
 
             // A safe place: the start of a cluster none of whose glyphs the shaper marked unsafe to break (HarfBuzz marks
@@ -271,12 +275,12 @@ internal static class BreakableSegments
         /// <summary>True when a collapsible space is among the glyphs from <paramref name="from"/> to <paramref name="to"/>.</summary>
         public bool HasSpace(int from, int to) => _spaces[to] > _spaces[from];
 
-        /// <summary>The first glyph at or after <paramref name="index"/> that is not blank (<see cref="LineEndRules.IsBlank"/>),
-        /// or the glyph count.</summary>
+        /// <summary>The first glyph at or after <paramref name="index"/> that has a place at a line's start
+        /// (<see cref="LineEndRules.HasNoPlace"/>), or the glyph count.</summary>
         public int NextShowing(int index) => _nextShowing[index];
 
-        /// <summary>The last glyph before <paramref name="index"/> that shows at a line's end (<see cref="LineEndRules.IsBlankAtEnd"/>),
-        /// or -1.</summary>
+        /// <summary>The last glyph before <paramref name="index"/> that has a place at a line's end
+        /// (<see cref="LineEndRules.HasNoPlaceAtEnd"/>), or -1.</summary>
         public int PreviousShowing(int index) => _previousShowing[index];
 
         /// <summary>True when the text may be broken at <paramref name="offset"/> without shaping either side again: the start
@@ -526,7 +530,7 @@ internal static class BreakableSegments
         var (allBlank, beside) = (true, false);
         for (var index = cursor; index < glyphs.Length && glyphs[index].Start < end; index++)
         {
-            allBlank &= rules.IsBlankAtEnd(glyphs[index].Run, glyphs[index].Glyph);
+            allBlank &= rules.HasNoPlaceAtEnd(glyphs[index].Run, glyphs[index].Glyph);
             beside |= !rules.IsCollapsibleSpace(glyphs[index].Run, glyphs[index].Glyph);
         }
 
