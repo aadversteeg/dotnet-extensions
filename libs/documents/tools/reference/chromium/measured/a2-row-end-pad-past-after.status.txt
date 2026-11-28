@@ -1,9 +1,9 @@
 a2-row-end-pad-past-after listed At_the_top_of_a_page_such_a_row_is_cut_where_Chromium_leaves_a_blank_page: 2 pages, Chromium 3 (print.txt)
 26 differences:
 - 2 pages, Chromium 3 (print.txt)
-- page 1 reads 'a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10', Chromium ''; the engine's page 1: digest a42c8817be42cef0 (print.txt)
+- page 1 reads 'a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10', Chromium ''; the engine's page 1: digest 082372ad7e30b5c2 (print.txt)
 - page 1 painted area: the pixel at (12, 12): the engine paints it and Chromium does not; the engine paints 766 px #000000, Chromium 0 px; 766 px differ so, from (12, 12) to (288, 162) (print.txt)
-- page 2 reads 'a11 z', Chromium 'a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11'; the engine's page 2: digest cee033099bb3808b (print.txt)
+- page 2 reads 'a11 z', Chromium 'a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11'; the engine's page 2: digest 04168370dce26b1b (print.txt)
 - page 2 painted area: the pixel at (12.75, 12): Chromium paints it and the engine does not; the engine paints 432 px #000000, Chromium 766 px; 700 px differ so, from (12, 12) to (288, 162) (print.txt)
 - page 2 painted area: the pixel at (12.75, 36): the engine paints it and Chromium does not; the engine paints 432 px #000000, Chromium 766 px; 366 px differ so, from (12.75, 36) to (287.25, 36.75) (print.txt)
 - rectangles on page 3, the engine has 2 pages (lines.txt)

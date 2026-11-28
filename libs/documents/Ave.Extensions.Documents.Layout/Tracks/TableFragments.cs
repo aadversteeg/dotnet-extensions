@@ -10,7 +10,8 @@ namespace Ave.Extensions.Documents.Layout;
 /// <summary>
 /// The fragment of one page of a tracks box: the table's box, inside it a box per row group, inside those a box per
 /// row, inside those the cells — so the structure markers of the page model keep the table's structure (table, row
-/// group, row, cell) for tagged PDF later — and after them the resolved grid lines, painted on top of the cells.
+/// group, row, cell) for tagged PDF later — and after them the resolved grid lines, which the painter paints over the
+/// backgrounds of the cells and under their content (<see cref="PagePainter"/>, THE RULE FOR PAINTING A TABLE).
 /// </summary>
 internal static class TableFragments
 {

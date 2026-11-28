@@ -99,11 +99,10 @@ public static class PagePainter
     /// <summary>
     /// Walks the tree depth-first, in document order. For each box: its background and border, then a structure
     /// start, its content, a structure end. CSS 2.1 Appendix E.2 paints all block backgrounds and borders of a stacking
-    /// context (step 4) before all inline content (step 7). For normal flow without overlapping boxes — all this engine
-    /// can produce, since it has no negative margins, floats or positioning — painting in document order gives the
-    /// same picture. A table's grid lines (<see cref="RuleFragment"/>) come after its cells in the fragment tree, so
-    /// they are painted over the cell backgrounds, as the collapsing border model asks (CSS 2.1 §17.5.1 table layers,
-    /// then §17.6.2 borders).
+    /// context (step 4) before all inline content (step 7). For normal flow without overlapping boxes, painting in
+    /// document order gives the same picture. Inside a table content does overlap what is painted around it: a slice of
+    /// a cell's content cut at a page break reaches over the grid line below it. So a table paints in the order of
+    /// THE RULE FOR PAINTING A TABLE (<see cref="TableItems"/>).
     /// </summary>
     /// <remarks>
     /// What is content and what is decoration (ISO 32000-1 §14.8.2.2.1: artifacts "are not part of the author's original
@@ -124,23 +123,26 @@ public static class PagePainter
     private static IEnumerable<DrawItem> Items(Fragment fragment, Point origin, bool inArtifact, Sheet sheet, Anchors anchors) => fragment switch
     {
         BoxFragment box => Box(box, origin, inArtifact, sheet, anchors),
-        LineFragment line => Line(line, origin, inArtifact, sheet, anchors),
+        LineFragment line => Line(line, origin, inArtifact, sheet with { Hoisted = false }, anchors),
         TextFragment text => Glyphs(text, origin) is { Glyphs.Count: > 0 } run ? [run] : [],
         ImageFragment image => [new DrawImage(new Rect(origin, image.Size), image.Image.Image)],
         MarkerFragment marker => Bullet(marker, origin),
         RuleFragment rule => Decoration([new FillRectangle(new Rect(origin, rule.Size), rule.Color)], inArtifact),
         SliceFragment slice => Clipped(new Rect(new Point(0, origin.Y), new Size(sheet.Width, slice.Size.Height)),
             slice.IsContinuation && !inArtifact && slice.Content.Fragment is LineFragment
-                ? Artifact(ArtifactKind.SliceContinuation, Items(slice.Content.Fragment, origin + slice.Content.Offset, inArtifact: true, sheet, anchors))
-                : Items(slice.Content.Fragment, origin + slice.Content.Offset, inArtifact, sheet, anchors)),
+                ? Artifact(ArtifactKind.SliceContinuation, Items(slice.Content.Fragment, origin + slice.Content.Offset, inArtifact: true, sheet with { Hoisted = false }, anchors))
+                : Items(slice.Content.Fragment, origin + slice.Content.Offset, inArtifact, sheet with { Hoisted = false }, anchors)),
         _ => throw new InvalidOperationException($"Unknown fragment type {fragment.GetType().Name}."),
     };
 
-    /// <summary>The page being painted: its width, for the clips of slices, and the rectangle its body is clipped to, or
-    /// null for a page area or a page whose body is not clipped.</summary>
     /// <summary>What painting a page's area needs of the page: its width, the clip of its body, and the area's top left
     /// corner on the page (Chromium places the dashes of a border from it, <see cref="DashedBorder"/>).</summary>
-    private sealed record Sheet(double Width, Rect? BodyClip, Point Area);
+    private sealed record Sheet(double Width, Rect? BodyClip, Point Area)
+    {
+        /// <summary>True for the boxes inside a table whose backgrounds and borders the table painted first
+        /// (<see cref="TableItems"/>): their own walk paints their content only.</summary>
+        public bool Hoisted { get; init; }
+    }
 
     private static bool Overlaps(Rect a, Rect b) =>
         a.Origin.X < b.Origin.X + b.Size.Width && b.Origin.X < a.Origin.X + a.Size.Width
@@ -213,9 +215,12 @@ public static class PagePainter
             return [];
         }
 
+        // A box whose table painted its background and border first draws only its content here; a table and a figure
+        // always draw their own (PaintsOwnDecoration).
+        ImmutableArray<DrawItem> decoration = sheet.Hoisted && !PaintsOwnDecoration(box) ? [] : [.. Background(box, origin), .. Border(box, origin, sheet.Area)];
         if (inArtifact)
         {
-            return [.. Background(box, origin), .. Border(box, origin, sheet.Area), .. Children(box.Children, origin, inArtifact: true, sheet, anchors)];
+            return [.. decoration, .. Inside(box, origin, inArtifact: true, sheet, anchors)];
         }
 
         if (box.IsRepeated || box.Box.Role == SemanticRole.Decorative)
@@ -230,11 +235,139 @@ public static class PagePainter
         [
             new StructureStart(box.Box.Id, box.Box.Role, box.Box.Source) { Span = box.Box.Style.Span, Language = box.Box.Language },
             .. anchors.At(box.Box.Id, origin),
-            .. Decoration([.. Background(box, origin), .. Border(box, origin, sheet.Area)], inArtifact: false),
-            .. Children(box.Children, origin, inArtifact: false, sheet, anchors),
+            .. Decoration(decoration, inArtifact: false),
+            .. Inside(box, origin, inArtifact: false, sheet, anchors),
             new StructureEnd(box.Box.Id),
         ];
     }
+
+    /// <summary>What a box draws after its own background and border: its children in document order, or for a table
+    /// (<see cref="IsTable"/>) <see cref="TableItems"/>. Inside a figure every box draws its own background and border again.</summary>
+    private static IEnumerable<DrawItem> Inside(BoxFragment box, Point origin, bool inArtifact, Sheet sheet, Anchors anchors) =>
+        IsTable(box) ? TableItems(box, origin, inArtifact, sheet, anchors)
+        : Children(box.Children, origin, inArtifact, box.Box.Role is SemanticRole.FigureRole ? sheet with { Hoisted = false } : sheet, anchors);
+
+    /// <summary>
+    /// THE RULE FOR PAINTING A TABLE, as Chromium 159 prints a table, with collapsed borders and with separated ones, on
+    /// every page of it, a repeated header included (CSS 2.1 Appendix E.2: the backgrounds and borders of the block
+    /// descendants in tree order, step 4, before the content, step 7; CSS 2.1 §17.5.1 puts the cells' backgrounds over the
+    /// rows' and the row groups' and the table's, and the collapsed borders over all of them):
+    /// <list type="number">
+    /// <item>what the table's fragment holds before its first row group, in its order: the grid lines that passed the end
+    /// of the page before (<c>TableFragments.Below</c>), and where the table has a caption the table's background and
+    /// border around the grid (<see cref="TableCaption"/>) and the background and border of a caption above it, as in 2;</item>
+    /// <item>the backgrounds and borders of every box inside the table, in tree order: row groups, rows, cells (with
+    /// separated borders each cell's border after its background) and the boxes inside the cells; not inside a line, a
+    /// slice of content taller than the page, a table inside a cell or a figure;</item>
+    /// <item>the table's grid lines (collapsed borders), all of them, the repeated header's too;</item>
+    /// <item>the content: the table's boxes again in tree order, each without its background and border, so text, images
+    /// and list markers, and the lines, slices, tables and figures 2 does not enter, as each paints.</item>
+    /// </list>
+    /// Measured cases: <c>a4-header-image-228</c>, <c>a4-header-image-174</c>, <c>a4-header-image-180</c>,
+    /// <c>a4-header-image-150-image</c>, <c>a4-header-image-row</c>, <c>a4-header-row-image-228</c>,
+    /// <c>a4-header2-image-228</c>, <c>a4-header-rows-image-row</c>, <c>a4-header-rows-fill-image-row</c>,
+    /// <c>a4-header-cut-row-image-row</c>, <c>a4-intro-header-image-row</c>, <c>a4-header-line2-25-image-228</c>,
+    /// <c>a4-header-image-228-line3-below</c> (the cell's own bottom line) and <c>a4-header-line6-image-228</c> (the repeated
+    /// header's bottom line): the slice of an image cut at a page break reaches over the grid line below it, and Chromium
+    /// paints the line first and the image over it; <c>a4-header-image-228-background</c> (a cell's background, then the
+    /// lines, then its image); <c>a4-header-empty-rowspan-line-image</c> and <c>tp-order-span</c> (a cell over two rows);
+    /// <c>tp-order-beside</c> (the background of the cell beside the image under the line between them);
+    /// <c>tp-order-row</c> (the table's background, then the row's); <c>tp-order-nested</c> (a box with a background and
+    /// side borders around the image: its background and borders, then the line over them, then the image);
+    /// <c>tp-order-separated</c> (separated borders: each cell's background and border, then the image). The order is the
+    /// model's, for a document from HTML and one built in code alike. What is not painted keeps its order: every
+    /// structure marker stays where the walk in document order puts it, around the content, and the backgrounds and
+    /// borders of 1 and 2 are layout artifacts (pagination artifacts in a repeated header) inside the table's own marker,
+    /// which its /BBox encloses (<c>ElementBounds</c>). A figure inside a table keeps its own background and border inside
+    /// its marker, for the same reason, and a table inside a cell paints by this rule inside its own marker: both are
+    /// painted with the content, a stated choice no measured case shows against Chromium. Bounded work: 2 walks the
+    /// table's boxes once, with a stack of its own.
+    /// </summary>
+    private static IEnumerable<DrawItem> TableItems(BoxFragment table, Point origin, bool inArtifact, Sheet sheet, Anchors anchors)
+    {
+        var children = table.Children;
+        var firstGroup = 0;
+        while (firstGroup < children.Count && children[firstGroup].Fragment is not BoxFragment { Box.Style.TableDisplay: not TableDisplay.Caption })
+        {
+            firstGroup++;
+        }
+
+        var hoisted = sheet with { Hoisted = true };
+        var items = new List<DrawItem>();
+        for (var index = 0; index < children.Count; index++)
+        {
+            var child = children[index];
+            if (child.Fragment is BoxFragment box)
+            {
+                items.AddRange(Decorations(box, origin + child.Offset, inArtifact, sheet));
+            }
+            else if (index < firstGroup && child.Fragment is RuleFragment)
+            {
+                items.AddRange(Items(child.Fragment, origin + child.Offset, inArtifact, hoisted, anchors));
+            }
+        }
+
+        for (var index = firstGroup; index < children.Count; index++)
+        {
+            if (children[index].Fragment is RuleFragment)
+            {
+                items.AddRange(Items(children[index].Fragment, origin + children[index].Offset, inArtifact, hoisted, anchors));
+            }
+        }
+
+        for (var index = 0; index < children.Count; index++)
+        {
+            if (children[index].Fragment is not RuleFragment)
+            {
+                items.AddRange(Items(children[index].Fragment, origin + children[index].Offset, inArtifact, hoisted, anchors));
+            }
+        }
+
+        return items;
+    }
+
+    /// <summary>
+    /// Step 2 of THE RULE FOR PAINTING A TABLE for one child box of a table and every box inside it, in tree order: each
+    /// box's background and border, as a layout artifact (a pagination artifact inside a repeated box), drawn as is inside
+    /// an artifact. A list marker that <see cref="Box"/> leaves out is left out here too. It does not enter a line, a
+    /// slice, a table or a figure (<see cref="PaintsOwnDecoration"/>): those paint their own with their content.
+    /// </summary>
+    private static IEnumerable<DrawItem> Decorations(BoxFragment root, Point origin, bool inArtifact, Sheet sheet)
+    {
+        var items = new List<DrawItem>();
+        var pending = new Stack<(BoxFragment Box, Point Origin, ArtifactKind Kind)>();
+        pending.Push((root, origin, ArtifactKind.Layout));
+        while (pending.Count > 0)
+        {
+            var (box, at, kind) = pending.Pop();
+            if (PaintsOwnDecoration(box)
+                || (box.Box.Role is SemanticRole.ListLabelRole && sheet.BodyClip is { } clip && !Overlaps(new Rect(at, box.Size), clip)))
+            {
+                continue;
+            }
+
+            var within = box.IsRepeated ? ArtifactKind.Repeated : kind;
+            ImmutableArray<DrawItem> decoration = [.. Background(box, at), .. Border(box, at, sheet.Area)];
+            items.AddRange(inArtifact ? decoration : Artifact(within, decoration));
+            for (var index = box.Children.Count - 1; index >= 0; index--)
+            {
+                if (box.Children[index].Fragment is BoxFragment child)
+                {
+                    pending.Push((child, at + box.Children[index].Offset, within));
+                }
+            }
+        }
+
+        return items;
+    }
+
+    /// <summary>Whether a box is a table: laid out by <see cref="LayoutAlgorithmId.Tracks"/> and not one of its row groups or
+    /// rows (<see cref="TableDisplay"/>).</summary>
+    private static bool IsTable(BoxFragment box) => box.Box.Layout == LayoutAlgorithmId.Tracks && box.Box.Style.TableDisplay == TableDisplay.None;
+
+    /// <summary>Whether a box inside a table paints its background and border itself, with its content, and not in the
+    /// table's step 2 (THE RULE FOR PAINTING A TABLE): a table and a figure, whose /BBox encloses them.</summary>
+    private static bool PaintsOwnDecoration(BoxFragment box) => IsTable(box) || box.Box.Role is SemanticRole.FigureRole;
 
     /// <summary>
     /// A line: its children, and around the children of each inline group's part on it (<see cref="LineGroupPart"/>) the

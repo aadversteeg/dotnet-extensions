@@ -931,7 +931,13 @@ background are still painted under it (`tk-empty`, `tm-empty`). A table's own ba
 the cells' and rows' backgrounds and the lines: with separated borders spacing included, with collapsed borders out to
 the outer edge of its outer lines (a 3 pt table border, the cells' 0.75 pt lines and cells without borders alike), never
 under its caption, and on a page where the table breaks down to the page end, as the table's fragment there runs to the
-page end in both models (cases `tk-table-collapsed`, `tk-table-caption`, `tk-table-break`).
+page end in both models (cases `tk-table-collapsed`, `tk-table-caption`, `tk-table-break`). On every page a table is
+painted in Chromium's order (THE RULE FOR PAINTING A TABLE, `PagePainter`): the grid lines that passed the page before,
+then the backgrounds and borders of the table and of every box inside it in tree order (row groups, rows, cells, the boxes
+inside the cells), then all its grid lines, the repeated header's too, then its content. A slice of content cut at a page
+break reaches over the grid line below it, and Chromium paints the image over the line (cases `a4-header-*`, `tpo-*`).
+Figures and tables inside a cell paint their own background and border with their content, inside their own structure
+marker. The structure markers keep the order of the document.
 
 **Captions.** A table's `caption` element (CSS 2.1 §17.4) is the first child of the table's box in the model
 (`TableDisplay.Caption`, role `Caption`), wherever it stands among the row groups, and the table lays it out
