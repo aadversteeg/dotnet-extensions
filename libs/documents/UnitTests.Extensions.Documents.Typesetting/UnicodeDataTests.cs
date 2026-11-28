@@ -43,4 +43,17 @@ public class UnicodeDataTests
         File.ReadAllText(UnicodeDataGenerator.GeneratedRightToLeftFile()).ReplaceLineEndings("\n").Should().Be(
             expected, "the table is generated from assets/unicode; run the tests with UPDATE_GENERATED=1 after changing them");
     }
+
+    [Fact]
+    public void The_committed_unassigned_table_matches_the_unicode_data_files()
+    {
+        var expected = UnicodeDataGenerator.GenerateUnassigned();
+        if (Environment.GetEnvironmentVariable("UPDATE_GENERATED") == "1")
+        {
+            File.WriteAllText(UnicodeDataGenerator.GeneratedUnassignedFile(), expected);
+        }
+
+        File.ReadAllText(UnicodeDataGenerator.GeneratedUnassignedFile()).ReplaceLineEndings("\n").Should().Be(
+            expected, "the table is generated from assets/unicode; run the tests with UPDATE_GENERATED=1 after changing them");
+    }
 }

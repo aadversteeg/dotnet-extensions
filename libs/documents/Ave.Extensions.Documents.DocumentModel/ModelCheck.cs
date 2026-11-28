@@ -109,7 +109,7 @@ public static class ModelCheck
             {
                 Box box when inBox && inLink => Problem(DocumentErrorCodes.Input.Unsupported.InlineBox, "An image inside a link and inside an inline group with a box of its own (InlineGroup.Box) is not drawn in this version; put the image outside the group or outside the link.", box.Layout.ToString(), "layout", box),
                 Box box => Box(box) ?? Sizes(box, measured),
-                TextRun run => Text(run.Style, run) ?? Characters(run) ?? RightToLeft(run) ?? PreservedTab(run),
+                TextRun run => Text(run.Style, run) ?? Characters(run) ?? RightToLeft(run) ?? Unassigned(run) ?? FormattingOnly(run) ?? PreservedTab(run),
                 InlineRun run => Text(run.Style, run),
                 ImageNode image => ImageSize(image),
                 MarkerSymbol symbol => Text(symbol.Style, symbol) ?? (System.Enum.IsDefined(symbol.Shape)
@@ -781,6 +781,24 @@ public static class ModelCheck
             ? (Error?)Problem(DocumentErrorCodes.Input.Unsupported.RightToLeft, RightToLeftCharacters.Message(codePoint, count), $"U+{codePoint:X4}", "text", run)
                 .With(ErrorMetadataKeys.Offset, offset)
                 .With(ErrorMetadataKeys.Count, count)
+            : null;
+
+    /// <summary>No code point that Unicode has not assigned (<see cref="UnassignedCharacters"/>): its direction and line breaks
+    /// are not known. Every document goes through this check, whichever front-end made it; the HTML front-end refuses such
+    /// text before, at the code point's line and column.</summary>
+    private static Error? Unassigned(TextRun run) =>
+        run.Text is { } text && UnassignedCharacters.Find(text) is var (offset, codePoint, count)
+            ? (Error?)Problem(DocumentErrorCodes.Input.Unsupported.Unassigned, UnassignedCharacters.Message(codePoint, count), $"U+{codePoint:X4}", "text", run)
+                .With(ErrorMetadataKeys.Offset, offset)
+                .With(ErrorMetadataKeys.Count, count)
+            : null;
+
+    /// <summary>No run whose text is only left-to-right formatting characters and white space
+    /// (<see cref="RightToLeftCharacters.FindFormattingOnly"/>): alone in a block, Chromium gives it a line, and layout does not.</summary>
+    private static Error? FormattingOnly(TextRun run) =>
+        run.Text is { } text && RightToLeftCharacters.FindFormattingOnly(text) is var (offset, codePoint)
+            ? (Error?)Problem(DocumentErrorCodes.Input.Unsupported.FormattingOnly, RightToLeftCharacters.FormattingOnlyMessage(codePoint), $"U+{codePoint:X4}", "text", run)
+                .With(ErrorMetadataKeys.Offset, offset)
             : null;
 
     /// <summary>No tab in a run whose white space is preserved: a preserved tab moves the text to the next tab stop (CSS Text 3

@@ -75,6 +75,44 @@ public class LayoutErrorTests
         error.Metadata.Should().ContainKey(ErrorMetadataKeys.SourceLine);
     }
 
+    /// <summary>The public layout algorithms lay out text with no model check before them: every text they lay out is
+    /// shaped, and the shaper refuses it there, once, at the run's source.</summary>
+    [Theory]
+    [InlineData("x \u202Eabc\u202C y", "Documents.Input.Unsupported.RightToLeft", "U+202E", 2)]
+    [InlineData("Shalom \u05E9 and \u05D0", "Documents.Input.Unsupported.RightToLeft", "U+05E9", 7)]
+    [InlineData("x \u07FB y", "Documents.Input.Unsupported.Unassigned", "U+07FB", 2)]
+    public void The_inline_algorithm_alone_refuses_text_it_does_not_lay_out(string text, string code, string codePoint, int offset)
+    {
+        var paragraph = Paragraph(4, text);
+        var result = InlineLayout.Layout(LayoutEnvironment.Create(TestFonts.Set), paragraph, new ConstraintSpace(180, 80, IsAtPageStart: true), null);
+
+        result.IsFailure.Should().BeTrue();
+        var error = result.Error.Parts().Single();
+        error.Code.ToString().Should().Be(code);
+        error.Metadata![ErrorMetadataKeys.Value].Should().Be(codePoint);
+        error.Metadata![ErrorMetadataKeys.Offset].Should().Be(offset);
+        error.Metadata![ErrorMetadataKeys.SourceLine].Should().Be(paragraph.Children[0].Source.Line);
+    }
+
+    [Fact]
+    public void An_unassigned_code_point_is_refused_before_its_glyph_is_looked_for()
+    {
+        var error = Fail(Document(Paragraph(1, "Code \u07FB")));
+
+        error.Code.Should().Be(DocumentErrorCodes.Input.Unsupported.Unassigned);
+        error.Metadata![ErrorMetadataKeys.Value].Should().Be("U+07FB");
+        error.Metadata![ErrorMetadataKeys.Offset].Should().Be(5);
+    }
+
+    [Fact]
+    public void A_run_of_only_left_to_right_formatting_characters_is_refused()
+    {
+        var error = Fail(Document(Paragraph(1, " \u200E ")));
+
+        error.Code.Should().Be(DocumentErrorCodes.Input.Unsupported.FormattingOnly);
+        error.Metadata![ErrorMetadataKeys.Offset].Should().Be(1);
+    }
+
     [Fact]
     public void Text_directly_in_a_flow_box_is_invalid_content()
     {

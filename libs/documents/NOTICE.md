@@ -278,11 +278,12 @@ the Unicode License v3 (`assets/unicode/18.0.0/LICENSE.txt`). The table in
 `Ave.Extensions.Documents.Typesetting/Unicode/UnicodeNormalizationData.g.cs` (canonical combining classes, canonical
 decompositions and composition exclusions, from `UnicodeData.txt` and `DerivedNormalizationProps.txt`), and so is
 `Ave.Extensions.Documents.Core/RightToLeftCharacters.g.cs` (the code points whose Bidi_Class is R, AL, AN, RLE, RLO or
-RLI, from `UnicodeData.txt`). The line
+RLI, from `UnicodeData.txt`), and so is `Ave.Extensions.Documents.Core/UnassignedCharacters.g.cs` (the code points whose
+General_Category is Cn, but the noncharacters, from `DerivedGeneralCategory.txt`). The line
 breaking algorithm is written from UAX #14, revision 57; normalization from UAX #15 and the Unicode Standard §3.11.
 The Unicode License v3 asks for its copyright and permission notice "with all copies of the Data Files or Software,
 or ... in associated Documentation": the notice is `assets/unicode/18.0.0/LICENSE.txt`, and it applies to the data
-files and to the three generated tables.
+files and to the four generated tables.
 
 ## HTML Standard and Encoding Standard data
 

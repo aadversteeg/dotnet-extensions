@@ -67,6 +67,34 @@ public class RenderingTests
     }
 
     [Theory]
+    [InlineData("x \u07FBabc y", "U+07FB")]
+    [InlineData("a\U000E0080b", "U+E0080")]
+    public void A_code_point_unicode_has_not_assigned_is_an_error_at_the_line_of_its_text(string text, string codePoint)
+    {
+        var line = CurrentLine() + 1;
+        var span = Text(text);
+
+        var error = Document([Paragraph([Bold("Note: "), span])]).FontFamily("Lato").ToPdf(TestFonts.Set, Options).Error;
+
+        error.Code.Should().Be(DocumentErrorCodes.Input.Unsupported.Unassigned);
+        error.Metadata![ErrorMetadataKeys.Value].Should().Be(codePoint);
+        error.Metadata![ErrorMetadataKeys.SourceLine].Should().Be(line);
+        error.Message.Should().Contain("not assigned in Unicode 18.0");
+    }
+
+    [Fact]
+    public void A_text_of_only_a_left_to_right_mark_is_an_error_at_its_line()
+    {
+        var line = CurrentLine() + 1;
+        var span = Text("\u200E");
+
+        var error = Document([Paragraph([span]), Paragraph("After")]).FontFamily("Lato").ToPdf(TestFonts.Set, Options).Error;
+
+        error.Code.Should().Be(DocumentErrorCodes.Input.Unsupported.FormattingOnly);
+        error.Metadata![ErrorMetadataKeys.SourceLine].Should().Be(line);
+    }
+
+    [Theory]
     [InlineData("x \u202Aabc\u202C y")]
     [InlineData("x \u202Dabc\u202C y")]
     [InlineData("x \u2066abc\u2069 y")]

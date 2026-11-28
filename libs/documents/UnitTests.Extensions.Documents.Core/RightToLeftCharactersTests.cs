@@ -50,7 +50,7 @@ public class RightToLeftCharactersTests
     [InlineData(0x06F0)] // EXTENDED ARABIC-INDIC DIGIT ZERO, EN
     [InlineData(0x0021)] // ON
     [InlineData(0x0591)] // HEBREW ACCENT ETNAHTA, NSM
-    [InlineData(0x05FF)] // unassigned in the Hebrew block: no entry in UnicodeData.txt
+    [InlineData(0x05FF)] // unassigned in the Hebrew block: refused on its own (UnassignedCharacters)
     [InlineData(0x10FFFF)]
     public void Any_other_code_point_does_not(int codePoint) =>
         RightToLeftCharacters.Is(codePoint).Should().BeFalse();
@@ -85,5 +85,56 @@ public class RightToLeftCharactersTests
         RightToLeftCharacters.Message(0x061C).Should().Contain("the ARABIC LETTER MARK");
         RightToLeftCharacters.Message(0x202B).Should().Contain("the RIGHT-TO-LEFT EMBEDDING");
         RightToLeftCharacters.Message(0x2067).Should().Contain("the RIGHT-TO-LEFT ISOLATE");
+    }
+
+    [Fact]
+    public void A_null_text_is_the_caller_s_error()
+    {
+        var find = () => RightToLeftCharacters.Find(null!);
+        find.Should().Throw<ArgumentNullException>();
+        var only = () => RightToLeftCharacters.FindFormattingOnly(null!);
+        only.Should().Throw<ArgumentNullException>();
+    }
+
+    [Theory]
+    [InlineData(0x0041, 1)]
+    [InlineData(0x200E, 1)]
+    [InlineData(-1, 1)]
+    public void The_message_is_only_for_a_character_that_asks_for_right_to_left_text(int codePoint, int count)
+    {
+        var message = () => RightToLeftCharacters.Message(codePoint, count);
+        message.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void The_message_is_for_at_least_one_character()
+    {
+        var message = () => RightToLeftCharacters.Message(0x05D0, 0);
+        message.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData("\u200E", 0, 0x200E)]
+    [InlineData(" \u202A\u202C\n", 1, 0x202A)]
+    [InlineData("\t\u2066 \u2069\r\f", 1, 0x2066)]
+    public void A_text_of_only_left_to_right_formatting_characters_and_white_space_is_found(string text, int offset, int codePoint) =>
+        RightToLeftCharacters.FindFormattingOnly(text).Should().Be((offset, codePoint));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  \n")]
+    [InlineData("\u200E abc")]
+    [InlineData("\u200B\u200E")]
+    [InlineData("\u00A0\u200E")]
+    public void Any_other_text_is_not(string text) =>
+        RightToLeftCharacters.FindFormattingOnly(text).Should().BeNull();
+
+    [Fact]
+    public void The_message_of_such_a_text_names_the_character_and_what_to_do()
+    {
+        RightToLeftCharacters.FormattingOnlyMessage(0x200E).Should().Be(
+            "The text holds only the formatting character U+200E and white space, which Chromium gives a line of its own where it stands alone in a block, and the engine does not: remove it, or put it beside the text it is for.");
+        var other = () => RightToLeftCharacters.FormattingOnlyMessage(0x0041);
+        other.Should().Throw<ArgumentException>();
     }
 }
