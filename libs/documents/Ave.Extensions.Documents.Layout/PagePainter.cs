@@ -270,17 +270,18 @@ public static class PagePainter
     /// <c>a4-header-image-228-line3-below</c> (the cell's own bottom line) and <c>a4-header-line6-image-228</c> (the repeated
     /// header's bottom line): the slice of an image cut at a page break reaches over the grid line below it, and Chromium
     /// paints the line first and the image over it; <c>a4-header-image-228-background</c> (a cell's background, then the
-    /// lines, then its image); <c>a4-header-empty-rowspan-line-image</c> and <c>tp-order-span</c> (a cell over two rows);
-    /// <c>tp-order-beside</c> (the background of the cell beside the image under the line between them);
-    /// <c>tp-order-row</c> (the table's background, then the row's); <c>tp-order-nested</c> (a box with a background and
-    /// side borders around the image: its background and borders, then the line over them, then the image);
-    /// <c>tp-order-separated</c> (separated borders: each cell's background and border, then the image). The order is the
-    /// model's, for a document from HTML and one built in code alike. What is not painted keeps its order: every
-    /// structure marker stays where the walk in document order puts it, around the content, and the backgrounds and
-    /// borders of 1 and 2 are layout artifacts (pagination artifacts in a repeated header) inside the table's own marker,
-    /// which its /BBox encloses (<c>ElementBounds</c>). A figure inside a table keeps its own background and border inside
-    /// its marker, for the same reason, and a table inside a cell paints by this rule inside its own marker: both are
-    /// painted with the content, a stated choice no measured case shows against Chromium. Bounded work: 2 walks the
+    /// lines, then its image); <c>a4-header-empty-rowspan-line-image</c> and <c>tpo-span</c> (cells over two rows and two columns);
+    /// <c>tpo-beside</c> (the background of the cell beside an image under the line between them); <c>tpo-row</c> (the
+    /// table's background, then the row's, under a repeated header); <c>tpo-boxes</c> (boxes with a background and a
+    /// border inside cells, in tree order with the cells' backgrounds, then the lines); <c>tpo-separated</c> (separated
+    /// borders: each cell's background and border, then the image). The order is the model's, for a document from HTML
+    /// and one built in code alike. What is not painted keeps its order: every structure marker stays where the walk in
+    /// document order puts it, around the content, and the backgrounds and borders of 1 and 2 are layout artifacts
+    /// (pagination artifacts in a repeated header) inside the table's own marker, which its /BBox encloses
+    /// (<c>ElementBounds</c>). A figure inside a table keeps its own background and border inside its marker, for the same
+    /// reason, and a table inside a cell paints by this rule inside its own marker: both are painted with the content.
+    /// Chromium paints a table inside a cell with its background and its grid lines in 2, before the outer lines (case
+    /// <c>tpo-nested</c>, open): a known difference of order, kept so that their /BBox stays as it is. Bounded work: 2 walks the
     /// table's boxes once, with a stack of its own.
     /// </summary>
     private static IEnumerable<DrawItem> TableItems(BoxFragment table, Point origin, bool inArtifact, Sheet sheet, Anchors anchors)

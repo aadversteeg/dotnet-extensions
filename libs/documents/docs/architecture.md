@@ -937,7 +937,8 @@ then the backgrounds and borders of the table and of every box inside it in tree
 inside the cells), then all its grid lines, the repeated header's too, then its content. A slice of content cut at a page
 break reaches over the grid line below it, and Chromium paints the image over the line (cases `a4-header-*`, `tpo-*`).
 Figures and tables inside a cell paint their own background and border with their content, inside their own structure
-marker. The structure markers keep the order of the document.
+marker, so their /BBox stays as it is; Chromium paints a table inside a cell with its background and lines before the
+outer lines (case `tpo-nested`, open). The structure markers keep the order of the document.
 
 **Captions.** A table's `caption` element (CSS 2.1 §17.4) is the first child of the table's box in the model
 (`TableDisplay.Caption`, role `Caption`), wherever it stands among the row groups, and the table lays it out
