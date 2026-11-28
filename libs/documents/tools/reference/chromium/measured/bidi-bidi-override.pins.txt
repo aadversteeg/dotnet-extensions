@@ -1,0 +1,7 @@
+bidi-bidi-override.boxes.txt 1
+bidi-bidi-override.clips.txt 5
+bidi-bidi-override.glyphs.txt 5
+bidi-bidi-override.lines.txt 0
+bidi-bidi-override.order.txt 5
+bidi-bidi-override.print.txt 6
+bidi-bidi-override.words.txt 5

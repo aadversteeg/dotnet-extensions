@@ -34,11 +34,12 @@ public static partial class PropertyRegistry
 
         yield return Keywords("text-wrap-mode", inherited: true, "wrap", ["wrap", "nowrap"], [], "text", "CSS Text 4 §6.1");
 
-        // The engine is left-to-right only (bidi is out of v0): isolating a box changes nothing in such text, and the
-        // user-agent style sheet isolates most block elements (HTML Standard §15.3.5), so isolate is accepted.
+        // The engine is left-to-right only (bidi is out of v0): isolating a block-level box changes nothing in such text,
+        // and the user-agent style sheet isolates most block elements (HTML Standard §15.3.5), so isolate is accepted here;
+        // box generation refuses it on an inline box.
         yield return Keywords(
             "unicode-bidi", inherited: false, "normal", ["normal", "isolate"], ["embed", "bidi-override", "isolate-override", "plaintext"],
-            "all elements", "CSS Writing Modes 4 §2.2; isolate has no effect in left-to-right text");
+            "all elements", "CSS Writing Modes 4 §2.2; isolate on a block-level box has no effect in left-to-right text");
 
         yield return new PropertyDefinition(
             "text-decoration-line", inherited: false, new CssKeyword("none"), "all elements", "none | [ underline || overline || line-through ]", PropertySupport.Supported,
