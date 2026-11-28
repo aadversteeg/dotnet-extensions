@@ -33,9 +33,10 @@ internal static class Urls
     /// <item>Any other reference is resolved against the base URL, and is not there when it cannot be, or when the result
     /// does not keep the base URL's scheme. Without a base URL it is handed on as written: a path-absolute
     /// (<c>/images/x.png</c>) or relative (<c>../x.png</c>) reference is the caller's own naming, which the resolver
-    /// confines (<see cref="ResourceResolver"/>). Then a reference whose first or last character is white space or a
-    /// control character (<c>"\u00a0file:///x.png"</c>, which has no scheme by §4.4) is refused: a resolver that trims
-    /// its input would read another URL than a browser does.</item>
+    /// confines (<see cref="ResourceResolver"/>). Then a reference whose first or last character before its fragment is
+    /// white space or a control character (<c>"\u00a0file:///x.png"</c>, which has no scheme by §4.4, or
+    /// <c>"x.png #top"</c>) is refused: a resolver that trims its input would read another URL than a browser does. The
+    /// fragment is cut from the cleaned reference here, once, so every place asks the same URL for it.</item>
     /// </list>
     /// One pass over the reference for each test; no recursion.
     /// </summary>
@@ -69,8 +70,9 @@ internal static class Urls
 
         if (baseUrl is null)
         {
-            return url.Length > 0 && Blank(url[0]) ? (null, Kept("starts", url[0]))
-                : url.Length > 0 && Blank(url[^1]) ? (null, Kept("ends", url[^1]))
+            var name = WithoutFragment(url);
+            return name.Length > 0 && Blank(name[0]) ? (null, Kept("starts", name[0]))
+                : name.Length > 0 && Blank(name[^1]) ? (null, Kept("ends", name[^1]))
                 : (url, null);
         }
 

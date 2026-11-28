@@ -77,6 +77,13 @@ public class ResourceUrlTests
                 rows.Add(place, reference, Https, string.Empty);
             }
 
+            // Without a base: the ends are tested on the reference without its fragment, and every place asks the same.
+            foreach (var reference in new[] { "x.png #f", "/etc/passwd.png #", "x.png\u00a0#f", "/etc/passwd.png\u00a0#", "x.png\u3000#f" })
+            {
+                rows.Add(place, reference, null, string.Empty);
+            }
+
+            rows.Add(place, "x.png#f", null, "x.png");
             rows.Add(place, "\u00a0x.png", Https, "https://e.test/d/%C2%A0x.png");
             rows.Add(place, "x.png\u00a0", Https, "https://e.test/d/x.png%C2%A0");
             rows.Add(place, "/images/x.png", null, "/images/x.png");
@@ -125,6 +132,7 @@ public class ResourceUrlTests
     [InlineData("x:y.png", Https, "has the scheme 'x', which the caller does not allow for resources")]
     [InlineData("http:x.png", null, "has the scheme 'http' but is not a URL the engine can read, so the resolver is not asked: write it in full, such as http://host/path")]
     [InlineData("https:///x.png", Https, "has the scheme 'https' but is not a URL the engine can read")]
+    [InlineData("x.png #f", null, "ends with the character U+0020, which a browser keeps as part of the name, so the resolver is not asked: remove it")]
     public void A_refused_reference_says_why_and_where(string reference, string? baseUrl, string why)
     {
         foreach (var place in Places)

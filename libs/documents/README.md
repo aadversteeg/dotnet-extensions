@@ -190,7 +190,7 @@ without a `BaseUrl`: `http:x.png`, `http:///x.png` or `http://host:99999/x.png` 
 write it in full.
 Without one it hands a reference without a scheme as the document writes it (`logo.png`, `/images/x.png`,
 `../x.png`), so set a `BaseUrl`. Without a `BaseUrl` such a reference that starts or ends with white space or a
-control character (a no-break space, U+2028, …) is refused: a browser keeps that character as part of the name, and a
+control character before its fragment (a no-break space, U+2028, …) is refused: a browser keeps that character as part of the name, and a
 resolver that trims its input would read another one. A reference that names a host without a scheme (two slashes or backslashes at its
 start, in any mix: `//host/x.png`, `\\host\share\x.png`, also behind white space) is never handed on as written:
 without a `BaseUrl` it is refused; with one, `//host/x.png` written with forward slashes takes the scheme of the
