@@ -37,6 +37,9 @@ internal sealed class ResourceTable
     /// <summary>The schemes a resource URL may have unless the caller allows others: <c>http</c> and <c>https</c>.</summary>
     internal static readonly ImmutableHashSet<string> DefaultSchemes = ImmutableHashSet.Create(StringComparer.Ordinal, "http", "https");
 
+    /// <summary>The <see cref="DefaultSchemes"/> as a styled document keeps them (<see cref="StyledHtmlDocument.ResourceSchemes"/>).</summary>
+    internal static readonly ValueList<string> DefaultSchemeNames = Names(DefaultSchemes);
+
     /// <summary>The table each styled document was resolved with (kept beside it, not in it, so it takes no part in the
     /// document's equality).</summary>
     private static readonly ConditionalWeakTable<StyledHtmlDocument, ResourceTable> Tables = [];
@@ -89,12 +92,17 @@ internal sealed class ResourceTable
             : schemes.Select(InfraAscii.ToLower).ToImmutableHashSet(StringComparer.Ordinal);
     }
 
-    /// <summary>The schemes the styled document was resolved with: those of its table, or the default when its style
-    /// resolution had no resolver.</summary>
+    /// <summary>The schemes the styled document was resolved with (<see cref="StyledHtmlDocument.ResourceSchemes"/>): read
+    /// from the document, so a copy of it gives the same set.</summary>
     /// <param name="styled">The styled document.</param>
     /// <returns>The set.</returns>
-    public static ImmutableHashSet<string> SchemesOf(StyledHtmlDocument styled) =>
-        Tables.TryGetValue(styled, out var table) ? table._schemes : DefaultSchemes;
+    public static ImmutableHashSet<string> SchemesOf(StyledHtmlDocument styled) => styled.ResourceSchemes.ToImmutableHashSet(StringComparer.Ordinal);
+
+    /// <summary>The names of a set of schemes as a styled document keeps them: in ordinal order, so two documents styled
+    /// with equal sets are equal.</summary>
+    /// <param name="schemes">The set, in lower case (<see cref="Schemes"/>).</param>
+    /// <returns>The names.</returns>
+    internal static ValueList<string> Names(ImmutableHashSet<string> schemes) => schemes.Order(StringComparer.Ordinal).ToValueList();
 
     /// <summary>Leaves the table of a style resolution with the document it made.</summary>
     /// <param name="styled">The styled document.</param>

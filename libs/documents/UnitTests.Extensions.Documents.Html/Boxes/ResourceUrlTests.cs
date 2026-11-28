@@ -214,15 +214,31 @@ public class ResourceUrlTests
         var style = new HtmlStyleOptions { Resources = _ => null, BaseUrl = "file:///d/doc.html", AllowedResourceSchemes = HtmlCases.FileSchemes, Unsupported = UnsupportedPolicy.Warn };
         var styled = HtmlParser.Parse(html).OnSuccessBind(parsed => HtmlStyleResolver.Resolve(parsed, style)).Value;
 
-        List<string> Generated(ImmutableHashSet<string>? schemes)
+        List<string> Generated(ImmutableHashSet<string>? schemes, StyledHtmlDocument? document = null)
         {
             var asked = new List<string>();
-            HtmlBoxGenerator.Generate(styled, new HtmlBoxOptions { Resources = Recorder(asked), BaseUrl = "file:///d/doc.html", AllowedResourceSchemes = schemes, Unsupported = UnsupportedPolicy.Warn });
+            HtmlBoxGenerator.Generate(document ?? styled, new HtmlBoxOptions { Resources = Recorder(asked), BaseUrl = "file:///d/doc.html", AllowedResourceSchemes = schemes, Unsupported = UnsupportedPolicy.Warn });
             return [.. asked.Distinct()];
         }
 
         Generated(null).Should().Equal("file:///d/f.ttf");
         Generated(ImmutableHashSet.Create("http", "https")).Should().BeEmpty();
+        Generated(null, styled with { }).Should().Equal("file:///d/f.ttf");
+    }
+
+    [Fact]
+    public void A_copy_of_the_styled_document_keeps_the_schemes_it_was_styled_with()
+    {
+        var html = "<!doctype html><html lang=\"en\"><head><title>T</title><style>@font-face { font-family: Body; src: url(lato.ttf) } body { font-family: Body }</style></head><body><p>x<img alt=x width=10 src=\"http://e.test/j.png\"><img alt=x width=10 src=\"https://e.test/k.png\"></p></body></html>";
+        var style = new HtmlStyleOptions { Resources = _ => null, AllowedResourceSchemes = ImmutableHashSet.Create("https"), Unsupported = UnsupportedPolicy.Warn };
+        var styled = HtmlParser.Parse(html).OnSuccessBind(parsed => HtmlStyleResolver.Resolve(parsed, style)).Value;
+        var asked = new List<string>();
+
+        var generated = HtmlBoxGenerator.Generate(styled with { }, new HtmlBoxOptions { Resources = Recorder(asked), Unsupported = UnsupportedPolicy.Warn });
+
+        generated.IsSuccess.Should().BeTrue();
+        asked.Distinct().Should().Equal("https://e.test/k.png");
+        (styled with { }).Should().Be(styled);
     }
 
     /// <summary>What the resolver is asked for one reference in one place, the body font aside, under Warn.</summary>

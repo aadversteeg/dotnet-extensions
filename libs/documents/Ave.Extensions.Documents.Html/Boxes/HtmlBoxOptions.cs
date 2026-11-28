@@ -37,8 +37,8 @@ public sealed record HtmlBoxOptions
 
     /// <summary>The URL schemes the resolver may be asked for (<see cref="HtmlStyleOptions.AllowedResourceSchemes"/>), as
     /// names in lower case. Null, the default, is the set the styled document was resolved with when its style resolution
-    /// had a resolver, else <c>http</c> and <c>https</c>; so a caller sets it once, on the style options, and here only
-    /// to differ.</summary>
+    /// had a resolver, else <c>http</c> and <c>https</c>, also for a copy of the styled document made with <c>with</c>
+    /// (the set is data of the document); so a caller sets it once, on the style options, and here only to differ.</summary>
     /// <exception cref="ArgumentException">A name is null or not a scheme by the URL Standard's syntax (§4.4, scheme
     /// state: an ASCII letter, then ASCII letters, digits, <c>+</c>, <c>-</c> or <c>.</c>, without the colon), such as
     /// <c>"file:"</c>, <c>" file "</c>, <c>"*"</c> or <c>""</c>.</exception>

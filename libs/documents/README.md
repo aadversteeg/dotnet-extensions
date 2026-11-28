@@ -432,8 +432,8 @@ damaged or its checksum wrong is counted in full, so the failed decodes of a doc
 2^27 pixels plus one image.
 
 The resolver is asked only for URLs whose scheme is in `HtmlStyleOptions.AllowedResourceSchemes` (default `http` and
-`https`; box generation takes the set the document was styled with unless `HtmlBoxOptions.AllowedResourceSchemes`
-gives another). A caller that reads the document's
+`https`; box generation takes the set the document was styled with, also for a copy of the styled document, unless
+`HtmlBoxOptions.AllowedResourceSchemes` gives another). A caller that reads the document's
 files from disk sets a `file:` `BaseUrl` and adds `file`:
 `style with { AllowedResourceSchemes = style.AllowedResourceSchemes.Add("file") }`. A PDF embeds a JPEG file as it
 is, so only a PNG counts there; the raster output (`ToPng`, `ToPngPages`, `ToImages`) decodes every image to pixels,
