@@ -218,9 +218,10 @@ public static partial class HtmlBoxGenerator
         private readonly Dictionary<StyledElement, TrueTypeFont> _faces = new(ReferenceEqualityComparer.Instance);
         private readonly HashSet<(TrueTypeFont Face, int CodePoint)> _missingGlyphs = [];
 
-        /// <summary>The places at which right-to-left text was refused (<see cref="RefuseRightToLeft"/>): generated text
-        /// of many elements has the one place of its declaration, which is refused once.</summary>
-        private readonly HashSet<(string Source, TextPosition Place)> _rightToLeft = [];
+        /// <summary>The places at which right-to-left text or an unassigned code point was refused, by code
+        /// (<see cref="RefuseRightToLeft"/>): generated text of many elements has the one place of its declaration, which is
+        /// refused once.</summary>
+        private readonly HashSet<(ErrorCode Code, string Source, TextPosition Place)> _rightToLeft = [];
         private int _nextId;
         private bool _tooDeep;
 
@@ -414,7 +415,8 @@ public static partial class HtmlBoxGenerator
         }
 
         /// <summary>
-        /// Refuses, in both modes, a text with a character that asks for right-to-left text (<see cref="RightToLeftCharacters"/>):
+        /// Refuses, in both modes, a text with a character that asks for right-to-left text (<see cref="RightToLeftCharacters"/>),
+        /// and a text with a code point Unicode has not assigned (<see cref="UnassignedCharacters"/>), each with its own code:
         /// the engine lays out left to right only, and there is no faithful way to leave one character out of a line.
         /// Checked as written, whatever the face has, beside the glyph check (<see cref="RefuseMissingGlyphs(string, StyledElement, Func{int, TextPosition})"/>):
         /// the text of the document, generated text, the text of a list marker and of a page-margin box. One refusal per
@@ -427,11 +429,29 @@ public static partial class HtmlBoxGenerator
         /// <param name="sourceName">The source the place is in (a style sheet for generated text); the document by default.</param>
         private void RefuseRightToLeft(string data, Func<int, TextPosition> place, string? sourceName = null)
         {
-            if (RightToLeftCharacters.Find(data) is var (offset, codePoint, count) && _rightToLeft.Add((sourceName ?? _sourceName, place(offset))))
+            if (RightToLeftCharacters.Find(data) is var (offset, codePoint, count) && _rightToLeft.Add((DocumentErrorCodes.Input.Unsupported.RightToLeft, sourceName ?? _sourceName, place(offset))))
             {
                 Failures.Add(new Error(DocumentErrorCodes.Input.Unsupported.RightToLeft, RightToLeftCharacters.Message(codePoint, count))
                     .With(ErrorMetadataKeys.Value, $"U+{codePoint:X4}").With(ErrorMetadataKeys.Offset, offset).With(ErrorMetadataKeys.Count, count)
                     .WithSource(sourceName ?? _sourceName, place(offset)));
+            }
+
+            // A text of only left-to-right formatting characters and white space has a line in Chromium where it stands
+            // alone in a block, and none in the engine; it is refused in both modes, as the model check refuses its run.
+            if (RightToLeftCharacters.FindFormattingOnly(data) is var (formatting, character) && _rightToLeft.Add((DocumentErrorCodes.Input.Unsupported.FormattingOnly, sourceName ?? _sourceName, place(formatting))))
+            {
+                Failures.Add(new Error(DocumentErrorCodes.Input.Unsupported.FormattingOnly, RightToLeftCharacters.FormattingOnlyMessage(character))
+                    .With(ErrorMetadataKeys.Value, $"U+{character:X4}").With(ErrorMetadataKeys.Offset, formatting)
+                    .WithSource(sourceName ?? _sourceName, place(formatting)));
+            }
+
+            // A code point Unicode has not assigned has no known direction either (UnassignedCharacters), and is refused
+            // the same way, with its own code.
+            if (UnassignedCharacters.Find(data) is var (unassigned, value, many) && _rightToLeft.Add((DocumentErrorCodes.Input.Unsupported.Unassigned, sourceName ?? _sourceName, place(unassigned))))
+            {
+                Failures.Add(new Error(DocumentErrorCodes.Input.Unsupported.Unassigned, UnassignedCharacters.Message(value, many))
+                    .With(ErrorMetadataKeys.Value, $"U+{value:X4}").With(ErrorMetadataKeys.Offset, unassigned).With(ErrorMetadataKeys.Count, many)
+                    .WithSource(sourceName ?? _sourceName, place(unassigned)));
             }
         }
 
@@ -467,6 +487,7 @@ public static partial class HtmlBoxGenerator
                 return false;
             }
 
+            RefuseAutomaticDirection(html);
             var facts = new ElementFacts(
                 element.Style,
                 isBlock,
@@ -487,6 +508,37 @@ public static partial class HtmlBoxGenerator
             _refused[element] = refused;
             RefuseBlockLink(element, isBlock);
             return true;
+        }
+
+        /// <summary>
+        /// Refuses a direction the element would take from its own text: <c>dir="auto"</c> on any element, and a
+        /// <c>bdi</c> element without <c>dir="ltr"</c> or <c>dir="rtl"</c>, whose default is auto (HTML Standard §3.2.6.4;
+        /// the keywords match ASCII case-insensitively). Chromium 159 takes that direction from the first strong character
+        /// of the element's text, also text that is not laid out (<c>display: none</c>, <c>hidden</c>, the <c>title</c> for
+        /// the root), and prints <c>abc (1).</c> right-aligned as <c>.abc (1)</c> after a hidden Hebrew letter (measured).
+        /// The engine lays out left to right only and does not look for that character; under the warning policy the
+        /// element is laid out left to right, as every unsupported value. Case <c>bidi-dir-auto</c>, <c>bidi-bdi</c>.
+        /// </summary>
+        private void RefuseAutomaticDirection(HtmlElement html)
+        {
+            if (html.Namespace != ElementNamespace.Html)
+            {
+                return;
+            }
+
+            var dir = html.Attributes.FirstOrDefault(attribute => attribute.LocalName == "dir");
+            if (dir is not null && InfraAscii.EqualsIgnoreCase(dir.Value, "auto"))
+            {
+                Refuse(HtmlStyleErrorCodes.Unsupported.Attribute,
+                    $"The attribute dir=\"{InputQuote.Of(dir.Value)}\" on <{html.LocalName}> takes the direction of the element's first strong character, also of text that is not laid out, and the engine lays out left to right only: write dir=\"ltr\" on a block, or remove the attribute.",
+                    dir.Value, dir.Position, "dir");
+            }
+            else if (html.LocalName == "bdi" && !(dir is not null && (InfraAscii.EqualsIgnoreCase(dir.Value, "ltr") || InfraAscii.EqualsIgnoreCase(dir.Value, "rtl"))))
+            {
+                Refuse(HtmlStyleErrorCodes.Unsupported.Element,
+                    "The element <bdi> takes the direction of its first strong character (its dir is auto by default), also of text that is not laid out, and the engine lays out left to right only: use a plain span instead.",
+                    "bdi", html.Position);
+            }
         }
 
         /// <summary>The computed value, or null when it was refused (the caller then takes the model's initial value).</summary>

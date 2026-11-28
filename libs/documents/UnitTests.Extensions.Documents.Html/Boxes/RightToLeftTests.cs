@@ -155,4 +155,133 @@ public class RightToLeftTests
 
         result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error.ToString() : string.Empty);
     }
+
+    [Theory]
+    [InlineData("<p dir=\"auto\">abc</p>", "dir=\"auto\"", UnsupportedPolicy.Refuse)]
+    [InlineData("<p dir=\"AUTO\">abc</p>", "dir=\"AUTO\"", UnsupportedPolicy.Refuse)]
+    [InlineData("<div dir=\"auto\"><p style=\"display: none\">&#x5D1;</p><p>abc</p></div>", "dir=\"auto\"", UnsupportedPolicy.Refuse)]
+    [InlineData("<p dir=\"auto\">abc</p>", "dir=\"auto\"", UnsupportedPolicy.Warn)]
+    public void A_direction_taken_from_the_text_is_refused_at_its_attribute(string body, string attribute, UnsupportedPolicy policy)
+    {
+        var html = Document(body);
+        var result = HtmlRendering.ToPages(html, Options with { Style = HtmlStyleOptions.Default with { Unsupported = policy } });
+
+        var refusal = policy == UnsupportedPolicy.Refuse ? result.Error.Parts().Single() : result.Value.Diagnostics.Single();
+        refusal.Code.Should().Be(HtmlStyleErrorCodes.Unsupported.Attribute);
+        Place(refusal).Should().Be(((object?)PlaceOf(html, attribute).Line, (object?)PlaceOf(html, attribute).Column));
+        refusal.Message.Should().Contain("left to right only").And.EndWith("write dir=\"ltr\" on a block, or remove the attribute.");
+    }
+
+    [Fact]
+    public void A_root_whose_direction_is_taken_from_the_text_is_refused()
+    {
+        var html = "<!doctype html><html dir=\"auto\"><head><title>&#x5D0;</title><style>body { font-family: Lato }</style></head><body><p>abc</p></body></html>";
+
+        Errors(html).Single().Code.Should().Be(HtmlStyleErrorCodes.Unsupported.Attribute);
+    }
+
+    [Fact]
+    public void A_bdi_element_is_refused_as_its_direction_is_auto_and_as_an_inline_isolate()
+    {
+        var html = Document("<p>x <bdi>abc</bdi> y</p>");
+
+        var errors = Errors(html);
+        errors.Select(error => error.Code).Should().Equal(HtmlStyleErrorCodes.Unsupported.Element, HtmlStyleErrorCodes.Unsupported.Value);
+        errors.Should().AllSatisfy(error => Place(error).Should().Be(((object?)PlaceOf(html, "<bdi>").Line, (object?)PlaceOf(html, "<bdi>").Column)));
+        errors[0].Message.Should().EndWith("use a plain span instead.");
+    }
+
+    [Theory]
+    [InlineData("<p>A<span dir=\"ltr\">V</span>A</p>", "<span")]
+    [InlineData("<p>A<span style=\"unicode-bidi: isolate\">V</span>A</p>", "<span")]
+    [InlineData("<p>x <bdi dir=\"ltr\">V</bdi> y</p>", "<bdi")]
+    public void An_inline_isolate_is_refused_at_its_element(string body, string tag)
+    {
+        var html = Document(body);
+
+        var refusal = Errors(html).First(error => error.Code == HtmlStyleErrorCodes.Unsupported.Value);
+        refusal.Metadata![ErrorMetadataKeys.Property].Should().Be("unicode-bidi");
+        Place(refusal).Should().Be(((object?)PlaceOf(html, tag).Line, (object?)PlaceOf(html, tag).Column));
+        refusal.Message.Should().Contain("does not isolate inline text");
+    }
+
+    [Theory]
+    [InlineData("<p dir=\"ltr\">AVA</p>")]
+    [InlineData("<p dir=\"LTR\">AVA</p>")]
+    [InlineData("<div dir=\"ltr\"><p>AVA</p></div>")]
+    [InlineData("<p style=\"unicode-bidi: isolate\">AVA</p>")]
+    [InlineData("<p style=\"direction: ltr\">AVA</p>")]
+    [InlineData("<table><tr><td dir=\"ltr\">AVA</td></tr></table>")]
+    [InlineData("<ul dir=\"ltr\"><li>AVA</li></ul>")]
+    [InlineData("<p>x <bdi dir=\"ltr\" style=\"display: block\">AVA</bdi></p>")]
+    public void A_block_level_isolate_in_left_to_right_text_is_accepted(string body)
+    {
+        var result = HtmlRendering.ToPages(Document(body), Options);
+
+        result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error.ToString() : string.Empty);
+        result.Value.Diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void A_root_whose_direction_is_left_to_right_is_accepted()
+    {
+        var result = HtmlRendering.ToPages("<!doctype html><html dir=\"ltr\" lang=\"en\"><head><style>body { font-family: Lato }</style></head><body><p>AVA</p></body></html>", Options);
+
+        result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error.ToString() : string.Empty);
+        result.Value.Diagnostics.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("&#x7FB;", "U+07FB", UnsupportedPolicy.Refuse)]
+    [InlineData("&#x378;", "U+0378", UnsupportedPolicy.Refuse)]
+    [InlineData("&#xE0080;", "U+E0080", UnsupportedPolicy.Refuse)]
+    [InlineData("&#x7FB;", "U+07FB", UnsupportedPolicy.Warn)]
+    public void A_code_point_unicode_has_not_assigned_is_refused_at_its_line_and_column_under_both_policies(string written, string codePoint, UnsupportedPolicy policy)
+    {
+        var html = Document($"<p>one</p>\n<p>x {written}abc y</p>");
+
+        var first = Errors(html, policy)[0];
+
+        first.Code.Should().Be(DocumentErrorCodes.Input.Unsupported.Unassigned);
+        first.Metadata![ErrorMetadataKeys.Value].Should().Be(codePoint);
+        Place(first).Should().Be(((object?)PlaceOf(html, written).Line, (object?)PlaceOf(html, written).Column));
+        first.Message.Should().Contain(codePoint).And.Contain("not assigned in Unicode 18.0").And.EndWith("remove it.");
+    }
+
+    [Fact]
+    public void An_unassigned_code_point_is_refused_whatever_the_font_has()
+    {
+        var html = Document("<p>x &#x7FB; y</p>");
+        var result = HtmlParser.Parse(html, new HtmlParseOptions("doc.html"))
+            .OnSuccessBind(parsed => HtmlStyleResolver.Resolve(parsed, new HtmlStyleOptions()))
+            .OnSuccessBind(styled => HtmlBoxGenerator.Generate(styled, new HtmlBoxOptions
+            {
+                Fonts = new FontSet([TestFonts.Regular]),
+                MissingCharacters = (_, _) => [],
+            }));
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Parts().Single().Code.Should().Be(DocumentErrorCodes.Input.Unsupported.Unassigned);
+    }
+
+    [Fact]
+    public void A_private_use_code_point_is_not_refused_as_unassigned()
+    {
+        var errors = Errors(Document("<p>x &#xE000; y</p>"));
+
+        errors.Select(error => error.Code).Should().Equal(FontErrorCodes.GlyphMissing);
+    }
+
+    [Theory]
+    [InlineData("<p>&#x200E;</p><p>after</p>", "&#x200E;", UnsupportedPolicy.Refuse)]
+    [InlineData("<p> &#x202A;&#x202C; </p><p>after</p>", "&#x202A;", UnsupportedPolicy.Refuse)]
+    [InlineData("<p>&#x200E;</p><p>after</p>", "&#x200E;", UnsupportedPolicy.Warn)]
+    public void A_text_of_only_left_to_right_formatting_characters_is_refused_at_its_first_one_under_both_policies(string body, string first, UnsupportedPolicy policy)
+    {
+        var html = Document(body);
+
+        var refusal = Errors(html, policy).Single();
+        refusal.Code.Should().Be(DocumentErrorCodes.Input.Unsupported.FormattingOnly);
+        Place(refusal).Should().Be(((object?)PlaceOf(html, first).Line, (object?)PlaceOf(html, first).Column));
+    }
 }
