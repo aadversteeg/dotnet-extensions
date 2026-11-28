@@ -32,7 +32,9 @@ internal static class Urls
     /// <item>Any other reference is resolved against the base URL, and is not there when it cannot be, or when the result
     /// does not keep the base URL's scheme. Without a base URL it is handed on as written: a path-absolute
     /// (<c>/images/x.png</c>) or relative (<c>../x.png</c>) reference is the caller's own naming, which the resolver
-    /// confines (<see cref="ResourceResolver"/>).</item>
+    /// confines (<see cref="ResourceResolver"/>). Then a reference whose first or last character is white space or a
+    /// control character (<c>"\u00a0file:///x.png"</c>, which has no scheme by §4.4) is refused: a resolver that trims
+    /// its input would read another URL than a browser does.</item>
     /// </list>
     /// One pass over the reference for each test; no recursion.
     /// </summary>
@@ -48,7 +50,7 @@ internal static class Urls
         }
 
         var start = 0;
-        while (start < url.Length && (char.IsWhiteSpace(url[start]) || char.IsControl(url[start])))
+        while (start < url.Length && Blank(url[start]))
         {
             start++;
         }
@@ -66,7 +68,9 @@ internal static class Urls
 
         if (baseUrl is null)
         {
-            return (url, null);
+            return url.Length > 0 && Blank(url[0]) ? (null, Kept("starts", url[0]))
+                : url.Length > 0 && Blank(url[^1]) ? (null, Kept("ends", url[^1]))
+                : (url, null);
         }
 
         if (url.AsSpan(0, url.AsSpan().IndexOfAny('?', '#') is var end and >= 0 ? end : url.Length).Contains('\\'))
@@ -88,6 +92,16 @@ internal static class Urls
             ? (resolved.AbsoluteUri, null)
             : (null, $"cannot be resolved against the base URL '{InputQuote.Of(baseUrl)}', so it is not there: write it as a valid URL");
     }
+
+    /// <summary>Whether a character is white space or a control character for .NET (<see cref="char.IsWhiteSpace(char)"/>,
+    /// <see cref="char.IsControl(char)"/>). The URL Standard trims only C0 controls and space (§4.4, basic URL parser), so a
+    /// browser keeps any other such character as part of the URL, and code that trims its input does not.</summary>
+    private static bool Blank(char character) => char.IsWhiteSpace(character) || char.IsControl(character);
+
+    /// <summary>Why a reference without a scheme that starts or ends with a <see cref="Blank"/> character is not handed on
+    /// without a base URL, as the end of a sentence.</summary>
+    private static string Kept(string edge, char character) =>
+        $"{edge} with the character U+{(int)character:X4}, which a browser keeps as part of the name, so the resolver is not asked: remove it";
 
     /// <summary>A URL as the URL Standard's basic URL parser reads it before any other step (§4.4): every leading and
     /// trailing C0 control and space removed, and every ASCII tab or newline (tab, line feed, carriage return) inside. So

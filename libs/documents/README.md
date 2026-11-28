@@ -186,7 +186,9 @@ is untrusted input. Every place that names a resource (`<img>`, `<link>`, `@impo
 image in a page-margin box) finds its URL by one rule. With a `BaseUrl` the engine resolves every reference against it
 and hands the resolver only absolute URLs; a reference it cannot resolve is not there, and the message says why.
 Without one it hands a reference without a scheme as the document writes it (`logo.png`, `/images/x.png`,
-`../x.png`), so set a `BaseUrl`. A reference that names a host without a scheme (two slashes or backslashes at its
+`../x.png`), so set a `BaseUrl`. Without a `BaseUrl` such a reference that starts or ends with white space or a
+control character (a no-break space, U+2028, …) is refused: a browser keeps that character as part of the name, and a
+resolver that trims its input would read another one. A reference that names a host without a scheme (two slashes or backslashes at its
 start, in any mix: `//host/x.png`, `\\host\share\x.png`, also behind white space) is never handed on as written:
 without a `BaseUrl` it is refused; with one, `//host/x.png` written with forward slashes takes the scheme of the
 `BaseUrl`, and three or more slashes are refused. With a `BaseUrl` a reference with a backslash before its `?` or `#`

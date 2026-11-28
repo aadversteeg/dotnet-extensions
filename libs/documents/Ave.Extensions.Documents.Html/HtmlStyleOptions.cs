@@ -25,7 +25,8 @@ public sealed record HtmlResource(ReadOnlyMemory<byte> Bytes)
 /// <c>javascript:</c>) and climb out of the base with <c>../</c>, but it reaches the resolver only when its scheme is one
 /// the caller allows (<see cref="HtmlStyleOptions.AllowedResourceSchemes"/>, default <c>http</c> and <c>https</c>), or when
 /// it is a reference without a scheme and without a host (<c>/images/x.png</c>, <c>../x.png</c>) and there is no base
-/// URL; a reference that names a host without a scheme (<c>//host/x</c>, <c>\\host\share\x</c>) is never handed on as
+/// URL, and does not start or end with white space or a control character (a no-break space: a browser keeps it as part
+/// of the URL); a reference that names a host without a scheme (<c>//host/x</c>, <c>\\host\share\x</c>) is never handed on as
 /// written; a <c>base</c> element moves it only when the caller
 /// allows it (<see cref="HtmlStyleOptions.AllowBaseElement"/>). The URL never has a fragment and is never empty: a
 /// reference that is only a fragment, with no base URL, is not there. A <c>data:</c> URL never reaches the resolver,

@@ -15,7 +15,8 @@ namespace UnitTests.Extensions.Documents.Html.Boxes;
 /// What the resource resolver is asked, with the default options, for a reference in every place that names a resource:
 /// an <c>img</c>, a <c>link</c>, <c>@import</c> with a string and with <c>url()</c>, an <c>@font-face</c> source and an
 /// image in a page-margin box. One rule for all of them: with a base URL only an absolute URL of an allowed scheme, without
-/// one also a reference without a scheme and without a host, as written.
+/// one also a reference without a scheme and without a host, as written, when it neither starts nor ends with white space
+/// or a control character.
 /// </summary>
 public class ResourceUrlTests
 {
@@ -57,6 +58,19 @@ public class ResourceUrlTests
                 rows.Add(place, reference, null, string.Empty);
             }
 
+            // Without a base: a reference that starts or ends with white space or a control character the URL Standard
+            // does not trim is refused (in front of a scheme it leaves none); with one it resolves, the character encoded.
+            foreach (var blank in new[] { "\u00a0", "\u0085", "\u2028", "\u3000" })
+            {
+                foreach (var reference in new[] { "file:///etc/passwd.png", @"C:\x.png", "/etc/passwd.png", "x.png" })
+                {
+                    rows.Add(place, blank + reference, null, string.Empty);
+                    rows.Add(place, reference + blank, null, string.Empty);
+                }
+            }
+
+            rows.Add(place, "\u00a0x.png", Https, "https://e.test/d/%C2%A0x.png");
+            rows.Add(place, "x.png\u00a0", Https, "https://e.test/d/x.png%C2%A0");
             rows.Add(place, "/images/x.png", null, "/images/x.png");
             rows.Add(place, "../x.png", null, "../x.png");
             rows.Add(place, "https://e.test/a.png", null, "https://e.test/a.png");
@@ -77,6 +91,8 @@ public class ResourceUrlTests
     [InlineData("\u00a0//host/x.png", null, "names a host (it starts with two slashes or backslashes)")]
     [InlineData(@"/\host/x.png", Https, "has a backslash before its query or fragment, which a browser reads as a slash and the engine does not, so the resolver is not asked: write a slash")]
     [InlineData("///etc/passwd.png", Https, "starts with three or more slashes, so it names no host, and the resolver is not asked")]
+    [InlineData("\u00a0file:///etc/passwd.png", null, "starts with the character U+00A0, which a browser keeps as part of the name, so the resolver is not asked: remove it")]
+    [InlineData("x.png\u2028", null, "ends with the character U+2028, which a browser keeps as part of the name, so the resolver is not asked: remove it")]
     [InlineData("\u00a0//host/x.png", Https, "has white space or a control character before the two slashes that name a host")]
     [InlineData("//host:99999/x.png", Https, "cannot be resolved against the base URL 'https://e.test/d/doc.html', so it is not there")]
     [InlineData("x:y.png", Https, "has the scheme 'x', which the caller does not allow for resources")]
