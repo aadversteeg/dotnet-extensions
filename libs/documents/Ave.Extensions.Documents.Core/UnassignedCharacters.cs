@@ -7,7 +7,10 @@ namespace Ave.Extensions.Documents.Core;
 /// The code points that Unicode has not assigned (General_Category Cn, the Unicode Standard §4.5), which the engine does
 /// not lay out: their Bidi_Class and their Line_Break class are not known, and a font may still draw one. Chromium 159
 /// reorders such a code point of a right-to-left block where a font draws it, as it would a right-to-left letter
-/// (measured with a font that maps U+05C8 and U+05C9). Every front-end refuses them as input, whatever the font has.
+/// (U+07FB and U+07FC, measured with a font that maps them; case <c>bidi-unassigned</c>). Every front-end refuses them as
+/// input, whatever the font has. A code point that Unicode 18.0 assigns and the older data of Chromium 159 does not is not
+/// refused, and Chromium may lay it out otherwise where a font draws it (U+05C8 and U+05C9, measured; a limit,
+/// docs/architecture.md).
 /// The noncharacters (U+FDD0 to U+FDEF and the last two code points of every plane, §23.7) are unassigned too, but
 /// they are refused as characters text cannot hold before this rule, so they are not in its table. Private-use code
 /// points (General_Category Co) are assigned and are not refused here.
