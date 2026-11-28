@@ -13,6 +13,7 @@
 # Only the box of a clip path is kept: a word under a clip that is no rectangle is compared with the clip's box, and
 # the line says so.
 import sys
+import unicodedata
 
 import pymupdf
 
@@ -24,6 +25,12 @@ def main(path):
     for number, page in enumerate(pymupdf.open(path), start=1):
         places = sequence.places(page, number)
         for _, text, _, at in glyphs.words(page, number):
+            if not at and all(unicodedata.category(character) == "Cf" for character in text):
+                # A word of format characters only (a left-to-right mark between two spaces, case
+                # bidi-control-line-start) is drawn as the font's space glyph without an advance (glyphs.py): it draws
+                # nothing, so no clip is open around what it draws.
+                print(f"{number} {text} none")
+                continue
             if not at:
                 raise ValueError(f"page {number}: the word '{text}' draws no glyph")
             kind, _, clip, rectangle = places[at[0]]

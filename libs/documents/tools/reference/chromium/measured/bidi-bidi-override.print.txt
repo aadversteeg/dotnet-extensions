@@ -1,0 +1,6 @@
+page 1 300.000 300.000
+word 1 12.000 35.021 23.250 10.500 Over #000000 Lato-Regular
+word 1 37.489 42.718 23.250 10.500 x #000000 Lato-Regular
+word 1 45.410 61.528 23.250 10.500 abc #000000 Lato-Regular
+word 1 63.949 69.367 23.250 10.500 y #000000 Lato-Regular
+word 1 71.792 94.824 23.250 10.500 here. #000000 Lato-Regular

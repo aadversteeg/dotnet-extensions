@@ -1,0 +1,7 @@
+bidi-block-isolate.boxes.txt 1
+bidi-block-isolate.clips.txt 8
+bidi-block-isolate.glyphs.txt 8
+bidi-block-isolate.lines.txt 0
+bidi-block-isolate.order.txt 8
+bidi-block-isolate.print.txt 9
+bidi-block-isolate.words.txt 8

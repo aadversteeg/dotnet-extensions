@@ -234,6 +234,35 @@ public class HtmlListedDifferenceTests
     }
 
     /// <summary>
+    /// A collapsible space after a left-to-right formatting character at the start of a line (case
+    /// <c>bidi-control-line-start</c>: <c>&lt;p&gt;&amp;#x200E; Mark abc.&lt;/p&gt;</c>, and <c>&amp;#x202A; def</c> after a
+    /// <c>br</c>): Chromium keeps the space, so the words of that line stand one space (2.688 pt in Lato at 10.5 pt) further
+    /// right, and reads the character as a word of its own. The engine removes the space, as it removes every collapsible
+    /// space at a line's start with the characters without width before it (<c>LineEndRules.IsBlank</c>). A text of only
+    /// such characters and white space is refused instead (case <c>bidi-controls-only</c>). With the characters' words taken
+    /// out and the words after them moved left by that one space, the case is equal, positions included.
+    /// </summary>
+    [Theory]
+    [InlineData("bidi-control-line-start")]
+    public void A_space_after_a_left_to_right_formatting_character_at_a_line_start_is_removed_where_Chromium_keeps_it(string name)
+    {
+        const string controls = "\u202A\u202C\u202D\u2066\u2068\u2069\u200E";
+        static bool IsControl(char character) => controls.Contains(character, StringComparison.Ordinal);
+        var (engine, chromium) = (Engine(name), Chromium(name));
+        var page = chromium.Pages.Single();
+        var leads = page.Words.Where(word => word.Text.All(IsControl)).ToList();
+        leads.Should().HaveCount(2);
+        var shifts = leads.Select(lead => page.Words.Where(word => word.Baseline == lead.Baseline && !word.Text.All(IsControl)).Min(word => word.X0) - lead.X0).ToList();
+        shifts.Should().AllSatisfy(shift => shift.Should().BeApproximately(2.688, 0.0005, "Chromium keeps one space after the character"));
+        var read = new PrintedPages([page with
+        {
+            Words = [.. page.Words.Where(word => !word.Text.All(IsControl)).Select(word =>
+                leads.Exists(lead => lead.Baseline == word.Baseline) ? word with { X0 = word.X0 - 2.688, X1 = word.X1 - 2.688 } : word)],
+        }]);
+        HtmlCases.Difference(engine, read).Should().BeNull();
+    }
+
+    /// <summary>
     /// A link around generated text (case <c>mx-gen-link</c>: <c>a::before { content: "see " }</c> and
     /// <c>a::after { content: " more" }</c>; case <c>mx-link-gen-after</c>: the second alone; case <c>tt-groups</c>: <c>a::before { content: "xy" }</c> on a line whose top
     /// lies between pixels): Chromium's print writes two link annotations for each such link, one around the generated text

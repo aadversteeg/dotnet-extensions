@@ -1,1 +1,1 @@
-bidi-dir-auto equal
+bidi-dir-auto refused Documents.Html.Unsupported.Attribute dir: auto at 4:4

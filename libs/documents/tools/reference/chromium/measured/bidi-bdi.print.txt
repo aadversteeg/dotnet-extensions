@@ -1,0 +1,4 @@
+page 1 300.000 300.000
+word 1 12.000 39.258 23.250 10.500 Name #000000 Lato-Regular
+word 1 41.594 62.925 23.250 10.500 AVA #000000 Lato-Regular
+word 1 65.261 88.293 23.250 10.500 here. #000000 Lato-Regular

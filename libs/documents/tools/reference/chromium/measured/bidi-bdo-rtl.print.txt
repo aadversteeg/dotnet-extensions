@@ -1,0 +1,6 @@
+page 1 300.000 300.000
+word 1 12.000 30.543 23.250 10.500 Bdo #000000 Lato-Regular
+word 1 33.231 38.460 23.250 10.500 x #000000 Lato-Regular
+word 1 41.156 57.268 23.250 10.500 cba #000000 Lato-Regular
+word 1 59.695 65.113 23.250 10.500 y #000000 Lato-Regular
+word 1 67.538 90.570 23.250 10.500 here. #000000 Lato-Regular

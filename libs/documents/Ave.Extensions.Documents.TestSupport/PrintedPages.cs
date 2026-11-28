@@ -296,7 +296,8 @@ public sealed record PrintedPages(ImmutableArray<PrintedPage> Pages)
     /// The print with the glyphs of each word (<see cref="PrintedWord.Glyphs"/>) from the text <c>glyphs.py</c> writes
     /// (<c>glyphs.txt</c>): one line per word, <c>page baseline text</c> and <c>glyph x below end</c> per glyph, the words
     /// in the order of <c>print.txt</c>. A line belongs to the word of its place on its page, and must have its baseline and
-    /// its text.
+    /// its text. A word of format characters only (a left-to-right mark between two spaces, case <c>bidi-control-line-start</c>)
+    /// draws nothing, so its line has no glyph.
     /// </summary>
     /// <param name="text">The file's text.</param>
     /// <returns>The pages, each word with its glyphs.</returns>
@@ -320,7 +321,8 @@ public sealed record PrintedPages(ImmutableArray<PrintedPage> Pages)
                 Words = [.. page.Words.Zip(rows).Select(pair =>
                 {
                     var (word, fields) = pair;
-                    if (fields.Length < 7 || (fields.Length - 3) % 4 != 0 || fields[2] != word.Text || Math.Abs(Number(fields[1]) - word.Baseline) > 0.0005)
+                    var drawsNothing = fields.Length == 3 && word.Text.All(character => char.GetUnicodeCategory(character) == UnicodeCategory.Format);
+                    if ((fields.Length < 7 && !drawsNothing) || (fields.Length - 3) % 4 != 0 || fields[2] != word.Text || Math.Abs(Number(fields[1]) - word.Baseline) > 0.0005)
                     {
                         throw new FormatException($"Not the glyphs of page {page.Number}'s word '{word.Text}' at {word.Baseline}: '{string.Join(' ', fields)}'.");
                     }

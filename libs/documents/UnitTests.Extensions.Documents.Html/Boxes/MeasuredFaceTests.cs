@@ -25,11 +25,13 @@ public partial class MeasuredFaceTests
     /// and the ✔ (U+2714) of the element's own text that Lato has no glyph for (refused,
     /// <see cref="MissingGlyphTests.Generated_text_and_the_element_s_own_text_are_each_refused_at_their_own_place"/>); a Hebrew
     /// letter and an Arabic-Indic digit, which Lato has no glyph for either, and which are refused as right-to-left text
-    /// whatever the font has (<see cref="RightToLeftTests"/>).</summary>
+    /// whatever the font has (<see cref="RightToLeftTests"/>); and the code point U+07FB, which Unicode has not assigned,
+    /// drawn by Chromium in a font of its own making (refused whatever the font has).</summary>
     private static readonly IReadOnlyDictionary<string, string[]> Fallback = new Dictionary<string, string[]>(StringComparer.Ordinal)
     {
         ["bidi-arabic-indic-digit"] = ["FreeSerif"],
         ["bidi-hebrew"] = ["LiberationSerif"],
+        ["bidi-unassigned"] = ["Unnamed-T3"],
         ["gm-nbhyphen-theano"] = ["LiberationSerif"],
         ["mx-gen-missing"] = ["FreeSans", "LiberationSerif"],
         ["pm-family-unused"] = ["LiberationSerif-Bold"],
