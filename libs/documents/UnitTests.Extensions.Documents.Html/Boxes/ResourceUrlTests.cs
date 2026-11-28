@@ -69,6 +69,14 @@ public class ResourceUrlTests
                 }
             }
 
+            // With or without a base: a reference with an allowed scheme that is not an absolute URL .NET reads asks
+            // nothing.
+            foreach (var reference in new[] { "http:x.png", "https:x.png", "http:", "https:/x.png", "http:///etc/passwd.png", "http://e.test:99999/x.png" })
+            {
+                rows.Add(place, reference, null, string.Empty);
+                rows.Add(place, reference, Https, string.Empty);
+            }
+
             rows.Add(place, "\u00a0x.png", Https, "https://e.test/d/%C2%A0x.png");
             rows.Add(place, "x.png\u00a0", Https, "https://e.test/d/x.png%C2%A0");
             rows.Add(place, "/images/x.png", null, "/images/x.png");
@@ -83,7 +91,26 @@ public class ResourceUrlTests
     [MemberData(nameof(Rows))]
     public void Every_place_that_names_a_resource_asks_the_resolver_only_what_the_rule_allows(string place, string reference, string? baseUrl, string expected)
     {
-        Asked(place, reference, baseUrl).Should().Equal(expected.Length == 0 ? [] : [expected]);
+        var asked = Asked(place, reference, baseUrl);
+
+        asked.Should().Equal(expected.Length == 0 ? [] : [expected]);
+        asked.Where(url => !AbsoluteOfItsScheme(url)).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(@"http:\\host\x.png")]
+    [InlineData(@"https:\\host\x.png")]
+    [InlineData(@"http://e.test\@evil.test/x.png")]
+    [InlineData("http://e.test%2F@evil.test/x.png")]
+    [InlineData("http://[bad/x.png")]
+    [InlineData(@"http:\\?\C:\x.png")]
+    public void What_the_resolver_is_handed_with_an_allowed_scheme_is_an_absolute_URL_of_that_scheme(string reference)
+    {
+        foreach (var place in Places)
+        {
+            Asked(place, reference, null).Where(url => !AbsoluteOfItsScheme(url)).Should().BeEmpty(place);
+            Asked(place, reference, Https).Where(url => !AbsoluteOfItsScheme(url)).Should().BeEmpty(place);
+        }
     }
 
     [Theory]
@@ -96,6 +123,8 @@ public class ResourceUrlTests
     [InlineData("\u00a0//host/x.png", Https, "has white space or a control character before the two slashes that name a host")]
     [InlineData("//host:99999/x.png", Https, "cannot be resolved against the base URL 'https://e.test/d/doc.html', so it is not there")]
     [InlineData("x:y.png", Https, "has the scheme 'x', which the caller does not allow for resources")]
+    [InlineData("http:x.png", null, "has the scheme 'http' but is not a URL the engine can read, so the resolver is not asked: write it in full, such as http://host/path")]
+    [InlineData("https:///x.png", Https, "has the scheme 'https' but is not a URL the engine can read")]
     public void A_refused_reference_says_why_and_where(string reference, string? baseUrl, string why)
     {
         foreach (var place in Places)
@@ -215,6 +244,12 @@ public class ResourceUrlTests
         var style = HtmlStyleOptions.Default with { BaseUrl = baseUrl, Unsupported = policy, Resources = Recorder(asked) };
         return HtmlRendering.ToPages(html, new HtmlRenderOptions { Style = style, SourceName = "doc.html" });
     }
+
+    /// <summary>Whether a URL the resolver was handed with an allowed scheme (<c>http</c>, <c>https</c>) is one .NET reads
+    /// as an absolute URL of that scheme; true for a URL without one.</summary>
+    private static bool AbsoluteOfItsScheme(string url) =>
+        !(url.StartsWith("http:", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https:", StringComparison.OrdinalIgnoreCase))
+        || (Uri.TryCreate(url, UriKind.Absolute, out var uri) && url.StartsWith(uri.Scheme + ":", StringComparison.OrdinalIgnoreCase));
 
     private static ResourceResolver Recorder(List<string> asked) => url =>
     {

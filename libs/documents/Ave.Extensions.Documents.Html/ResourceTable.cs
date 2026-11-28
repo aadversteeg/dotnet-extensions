@@ -130,6 +130,7 @@ internal sealed class ResourceTable
     private string? Why(string url) =>
         url.Length > MaxUrlLength ? $"is longer than the {MaxUrlLength} characters a resource URL may have, so the resolver is not asked"
         : Disallowed(url) is { } scheme ? $"has the scheme '{InputQuote.Of(scheme)}', which the caller does not allow for resources, so the resolver is not asked: allow it with {_option} (default http and https), or name the resource with an allowed scheme"
+        : Unreadable(url) is { } allowed ? $"has the scheme '{InputQuote.Of(allowed)}' but is not a URL the engine can read, so the resolver is not asked: write it in full, such as {InputQuote.Of(allowed)}://host/path"
         : !_asked.ContainsKey(url) && _asked.Count >= MaxResources ? $"is past the {MaxResources} distinct resources one document may name, so the resolver is not asked"
         : null;
 
@@ -145,6 +146,22 @@ internal sealed class ResourceTable
 
         var scheme = InfraAscii.ToLower(url[..url.IndexOf(':', StringComparison.Ordinal)]);
         return _schemes.Contains(scheme) ? null : scheme;
+    }
+
+    /// <summary>The scheme of a URL with a scheme (an allowed one, after <see cref="Disallowed"/>) that <see cref="Uri"/>
+    /// does not read as an absolute URL of that same scheme, such as <c>http:x.png</c>, <c>http:///x.png</c> or
+    /// <c>http://host:99999/x.png</c>; null for any other. A browser reads some of these as another URL (URL Standard
+    /// §4.4, basic URL parser: <c>http:x.png</c> is <c>http://x.png/</c>), and a resolver that parses with
+    /// <see cref="Uri"/> throws on them, so what the resolver is handed with a scheme is always an absolute URL of that
+    /// scheme.</summary>
+    private static string? Unreadable(string url)
+    {
+        if (Urls.Scheme(url) is not { } scheme || DataUrl.Is(url))
+        {
+            return null;
+        }
+
+        return Uri.TryCreate(url, UriKind.Absolute, out var absolute) && InfraAscii.ToLower(absolute.Scheme) == scheme ? null : scheme;
     }
 
     private HtmlResource? Get(string url)

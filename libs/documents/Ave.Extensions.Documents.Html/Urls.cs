@@ -19,7 +19,8 @@ internal static class Urls
     /// <list type="bullet">
     /// <item>A reference with a scheme is absolute: it is not resolved against the base URL, and keeps its scheme (in the
     /// form <see cref="Uri.AbsoluteUri"/> gives when that has the same scheme, else as written). Whether its scheme is
-    /// allowed is the caller's set (<see cref="ResourceTable"/>); <c>C:\x</c> has the scheme <c>c</c>.</item>
+    /// allowed is the caller's set, and one <see cref="Uri"/> cannot read as an absolute URL of that scheme is not there
+    /// (<see cref="ResourceTable"/>); <c>C:\x</c> has the scheme <c>c</c>.</item>
     /// <item>A reference that names a host without a scheme starts, past every character that is white space or a
     /// control character (<see cref="char.IsWhiteSpace(char)"/>, <see cref="char.IsControl(char)"/>), with two slashes
     /// or backslashes in any mix. Without a base URL it is refused. With one, only <c>//host/…</c> written with forward

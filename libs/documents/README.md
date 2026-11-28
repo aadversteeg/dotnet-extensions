@@ -184,7 +184,10 @@ template names. What the HTML front-end draws, refuses and ignores is the HTML p
 The resolver is the one place where a document reaches the caller's files or network, so every URL in the document
 is untrusted input. Every place that names a resource (`<img>`, `<link>`, `@import`, an `@font-face` source, an
 image in a page-margin box) finds its URL by one rule. With a `BaseUrl` the engine resolves every reference against it
-and hands the resolver only absolute URLs; a reference it cannot resolve is not there, and the message says why.
+and hands the resolver only absolute URLs; a reference it cannot resolve is not there, and the message says why. A
+reference with a scheme of its own is handed on only when .NET reads it as an absolute URL of that scheme, with or
+without a `BaseUrl`: `http:x.png`, `http:///x.png` or `http://host:99999/x.png` is not there, and the message says to
+write it in full.
 Without one it hands a reference without a scheme as the document writes it (`logo.png`, `/images/x.png`,
 `../x.png`), so set a `BaseUrl`. Without a `BaseUrl` such a reference that starts or ends with white space or a
 control character (a no-break space, U+2028, …) is refused: a browser keeps that character as part of the name, and a

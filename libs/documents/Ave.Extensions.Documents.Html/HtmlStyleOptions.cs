@@ -23,7 +23,8 @@ public sealed record HtmlResource(ReadOnlyMemory<byte> Bytes)
 /// most 32 767 characters each, and never opens a file or a socket itself. The URL comes from the document and is
 /// untrusted: it can have any scheme (<c>file:</c>, a Windows share written as <c>file://host/share/x</c>, <c>ftp:</c>,
 /// <c>javascript:</c>) and climb out of the base with <c>../</c>, but it reaches the resolver only when its scheme is one
-/// the caller allows (<see cref="HtmlStyleOptions.AllowedResourceSchemes"/>, default <c>http</c> and <c>https</c>), or when
+/// the caller allows (<see cref="HtmlStyleOptions.AllowedResourceSchemes"/>, default <c>http</c> and <c>https</c>) and it is
+/// an absolute URL of that scheme as <see cref="Uri"/> reads it (never <c>http:x.png</c>), or when
 /// it is a reference without a scheme and without a host (<c>/images/x.png</c>, <c>../x.png</c>) and there is no base
 /// URL, and does not start or end with white space or a control character (a no-break space: a browser keeps it as part
 /// of the URL); a reference that names a host without a scheme (<c>//host/x</c>, <c>\\host\share\x</c>) is never handed on as
