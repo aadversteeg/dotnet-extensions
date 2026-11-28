@@ -1693,7 +1693,44 @@ Each is documented next to its code as well.
   skips it and attaches the mark; HarfBuzz applies `mark` with manual joiners and leaves the mark unattached. In the
   PDF text layer a soft hyphen outside a ligature is dropped and one inside a ligature kept; Chromium keeps every soft
   hyphen and adds U+2010 at a shown hyphen. Contextual and other OpenType lookup types are skipped, and so is mark-to-mark positioning
-  (GPOS type 6); default language system only; complex scripts, bidi and hyphenation are not implemented. Only
+  (GPOS type 6); default language system only; complex scripts, bidi and hyphenation are not implemented. LIMIT: text
+  is laid out left to right only, in text order; there is no bidirectional algorithm (UAX #9) and no mirroring. So a
+  character that asks for right-to-left text is refused under both policies, whatever the font has
+  (`Documents.Input.Unsupported.RightToLeft`, `Core/RightToLeftCharacters.cs`): Bidi_Class R, AL or AN (Hebrew, Arabic,
+  the Arabic-Indic digits, U+200F RIGHT-TO-LEFT MARK, U+061C ARABIC LETTER MARK) and the controls RLE U+202B, RLO U+202E
+  and RLI U+2067, which Chromium 159 prints otherwise than in text order (cases `bidi-rlo`, `bidi-rle`, `bidi-rli`,
+  `bidi-rlm`, `bidi-alm`, `bidi-hebrew`, `bidi-arabic-indic-digit`). The classes are a table generated from
+  `UnicodeData.txt` (field 4, `Core/RightToLeftCharacters.g.cs`). A code point Unicode 18.0 has not assigned
+  (General_Category Cn, `Core/UnassignedCharacters.cs`, a table generated from `DerivedGeneralCategory.txt`) has no
+  known direction or line-break class, and is refused the same way with its own code,
+  `Documents.Input.Unsupported.Unassigned` (case `bidi-unassigned`); private-use code points are assigned, and the
+  noncharacters are refused before as characters text cannot hold. Three places apply the rules: the HTML front-end
+  beside its glyph check, at the character's line and column (generated text, a marker's and a page-margin box's text at
+  their `content` declaration), once per text and place; `ModelCheck` for every text run of any document, at the run's
+  line, so a document built in code is refused the same way; and the shaper, for every text it shapes, so the public
+  layout algorithms (`InlineLayout.Layout` and the others), which no model check stands before, refuse such text too,
+  at the run's source, before a glyph is looked for. Text that is not laid out is not checked: the metadata,
+  alternative text, a link's description. Accepted, as characters without width or glyph: LRE U+202A, LRO U+202D, LRI
+  U+2066, FSI U+2068, PDF U+202C, PDI U+2069 and U+200E LEFT-TO-RIGHT MARK; Chromium places every glyph as without them
+  (cases `bidi-lrm`, `bidi-lre`, `bidi-lri`, `bidi-fsi`; FSI takes left to right, as no right-to-left character can
+  follow it) and keeps them in its PDF's text, which the engine's does not (listed:
+  `HtmlListedDifferenceTests.A_left_to_right_formatting_character_is_not_in_the_text_where_Chromium_keeps_it`). Chromium
+  also gives them a place in the line, which the engine does not: a text of only such characters and white space has a
+  line of its own in Chromium where it stands alone in a block, so it is refused
+  (`Documents.Input.Unsupported.FormattingOnly`, case `bidi-controls-only`), and a collapsible space after one at a
+  line's start stays in Chromium, where the engine removes it (listed:
+  `HtmlListedDifferenceTests.A_space_after_a_left_to_right_formatting_character_at_a_line_start_is_removed_where_Chromium_keeps_it`,
+  case `bidi-control-line-start`). `dir="rtl"`, `direction: rtl`, `<bdo>` and `unicode-bidi` other than `normal` and
+  `isolate` are refused as values (cases `bidi-dir-rtl`, `bidi-direction-rtl`, `bidi-bdo-rtl`, `bidi-bidi-override`).
+  `dir="auto"` on any element, and `<bdi>` without `dir="ltr"` (its default is auto), are refused at the attribute or the
+  element: Chromium takes that direction from the first strong character of the element's text, also of text that is
+  not laid out (`display: none`, `hidden`, the title for the root), and the engine does not look for it (cases
+  `bidi-dir-auto`, `bidi-bdi`). `unicode-bidi: isolate` on an inline box, however it computes so (`<bdi>`, a `dir`
+  attribute on an inline element, the value itself), is refused at the element: Chromium does not kern across the edge
+  of an inline isolate, the engine does (cases `bidi-span-dir-ltr`, `bidi-span-isolate`). On a block-level box an
+  isolate has no edge inside a line, so `dir="ltr"` on a block, `direction: ltr` and `unicode-bidi: isolate` on a block
+  are accepted (cases `bidi-block-dir-ltr`, `bidi-direction-ltr`, `bidi-block-isolate`, equal). Only
+Only
   `white-space-collapse` values `collapse`, `preserve` and `preserve-breaks` exist (per run, `TextStyle.WhiteSpaceCollapse`),
   and `break-spaces`, and `text-wrap-mode` `wrap` and `nowrap` (`TextStyle.TextWrapMode`); Chromium 159 prints
   `preserve-spaces` and `discard` as `collapse`, so the model has neither. A soft wrap opportunity

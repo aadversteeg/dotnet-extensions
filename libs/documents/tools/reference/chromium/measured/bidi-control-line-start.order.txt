@@ -1,0 +1,8 @@
+word 1 ‎
+word 1 Mark 1 1 1 1
+word 1 abc. 1 1 1 1
+word 1 Break 2 2 2 2 2
+word 1 x 2
+word 1 ‪
+word 1 def 4 4 4
+word 1 ghi. 4 4 4 4

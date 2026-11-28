@@ -1,0 +1,7 @@
+bidi-block-dir-ltr.boxes.txt 1
+bidi-block-dir-ltr.clips.txt 10
+bidi-block-dir-ltr.glyphs.txt 10
+bidi-block-dir-ltr.lines.txt 0
+bidi-block-dir-ltr.order.txt 10
+bidi-block-dir-ltr.print.txt 11
+bidi-block-dir-ltr.words.txt 10

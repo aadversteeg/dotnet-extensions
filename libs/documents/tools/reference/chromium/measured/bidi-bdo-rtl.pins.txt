@@ -1,0 +1,7 @@
+bidi-bdo-rtl.boxes.txt 1
+bidi-bdo-rtl.clips.txt 5
+bidi-bdo-rtl.glyphs.txt 5
+bidi-bdo-rtl.lines.txt 0
+bidi-bdo-rtl.order.txt 5
+bidi-bdo-rtl.print.txt 6
+bidi-bdo-rtl.words.txt 5

@@ -1,0 +1,7 @@
+bidi-span-isolate.boxes.txt 1
+bidi-span-isolate.clips.txt 3
+bidi-span-isolate.glyphs.txt 3
+bidi-span-isolate.lines.txt 0
+bidi-span-isolate.order.txt 3
+bidi-span-isolate.print.txt 4
+bidi-span-isolate.words.txt 3

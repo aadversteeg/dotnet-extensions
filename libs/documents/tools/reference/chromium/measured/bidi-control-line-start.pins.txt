@@ -1,0 +1,7 @@
+bidi-control-line-start.boxes.txt 1
+bidi-control-line-start.clips.txt 8
+bidi-control-line-start.glyphs.txt 8
+bidi-control-line-start.lines.txt 0
+bidi-control-line-start.order.txt 8
+bidi-control-line-start.print.txt 9
+bidi-control-line-start.words.txt 8

@@ -1,0 +1,7 @@
+bidi-bdi.boxes.txt 1
+bidi-bdi.clips.txt 3
+bidi-bdi.glyphs.txt 3
+bidi-bdi.lines.txt 0
+bidi-bdi.order.txt 3
+bidi-bdi.print.txt 4
+bidi-bdi.words.txt 3
