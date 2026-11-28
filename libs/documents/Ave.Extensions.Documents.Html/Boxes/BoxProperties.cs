@@ -231,7 +231,12 @@ internal static class BoxProperties
         // CSS Text 3 §4.1.1 and CSS Text 4 §6.1: collapsing and wrapping, read where text is.
         yield return new("white-space-collapse", "collapse, preserve, preserve-breaks, break-spaces (a tab where spaces are preserved is refused at its text)", (_, _) => null);
         yield return new("text-wrap-mode", "wrap, nowrap", (_, _) => null);
-        yield return new("unicode-bidi", "both values: isolate has no effect in left-to-right text, the only direction", (_, _) => null);
+        // CSS Writing Modes 4 §2.2: an isolate on a block-level box has no edge inside a line, so in left-to-right text it
+        // changes nothing (cases bidi-block-dir-ltr, bidi-block-isolate). Chromium 159 does not kern across the edge of an
+        // isolated inline box (A<span dir="ltr">V</span>A is 1.1 pt wider than AVA, measured), which the engine does.
+        yield return new("unicode-bidi", "normal; isolate on a block-level box (dir=\"ltr\" on a block, and the user-agent style of most block elements); isolate on an inline box is refused",
+            (value, facts) => !IsKeyword(value, "isolate") || facts.IsBlock ? null
+            : "the engine does not isolate inline text, and Chromium does not kern across the edge of an isolated inline box: remove the dir attribute or the value, or use a plain span");
         // CSS 2.1 §10.8.1: super, sub, a length and a percentage shift an inline element's text (TextStyle.BaselineShift).
         yield return new("vertical-align", "baseline (on a table cell drawn as top); super, sub, a length and a percentage on an inline element that is not an image; top, middle, bottom on a table cell; any value on another block box (it applies to inline boxes and table cells)",
             (value, facts) => TableProperties.VerticalAlign(value, facts) ?? (IsKeyword(value, "baseline") || facts.IsBlock || (!facts.IsReplaced && IsShift(value))

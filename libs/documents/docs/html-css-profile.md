@@ -95,7 +95,7 @@ names nothing.
 | `text-decoration-style` | no | `solid` | `solid` | CSS Text Decoration 3 §2.2 |
 | `text-transform` | yes | `none` | `none \| capitalize \| uppercase \| lowercase` | CSS Text 3 §2.1 |
 | `text-wrap-mode` | yes | `wrap` | `wrap \| nowrap` | CSS Text 4 §6.1 |
-| `unicode-bidi` | no | `normal` | `normal \| isolate` | CSS Writing Modes 4 §2.2; isolate has no effect in left-to-right text |
+| `unicode-bidi` | no | `normal` | `normal \| isolate` | CSS Writing Modes 4 §2.2; isolate on a block-level box has no effect in left-to-right text |
 | `vertical-align` | no | `baseline` | `baseline \| sub \| super \| top \| middle \| bottom \| <length-percentage>` | CSS 2.1 §10.8.1; CSS Inline 3 §4 |
 | `white-space-collapse` | yes | `collapse` | `collapse \| preserve \| preserve-breaks \| break-spaces` | CSS Text 4 §3.1 |
 | `widows` | yes | `2` | `<integer [1,32767]>` | CSS Fragmentation 3 §3.3 |
@@ -616,6 +616,48 @@ without it, with the face's U+2010 (case `gm-nbhyphen-lato`, Lato at 12 and 20 p
 read back as U+2011). Refused, because Chromium takes them from a font of the system: U+2010 and U+2011 in a face that
 has only U+002D (case `gm-nbhyphen-theano`), and the spaces U+00A0, U+202F, U+2009, U+2002, U+2003, U+2007, U+2008 and
 U+200A in a face without them (case `gm-spaces-roboto`).
+
+## Left to right only
+
+The engine lays out text left to right, in text order: it has no bidirectional algorithm (UAX #9), no mirroring and no
+right-to-left layout. Box generation refuses, under both policies and whatever the font has, every text with a character
+that asks for right-to-left text (`Documents.Input.Unsupported.RightToLeft`, `RightToLeftCharacters`): a character whose
+Bidi_Class (UAX #9 §3.2) is R, AL or AN, among them Hebrew, Arabic, the Arabic-Indic digits, U+200F RIGHT-TO-LEFT MARK and
+U+061C ARABIC LETTER MARK, and the controls U+202B RIGHT-TO-LEFT EMBEDDING, U+202E RIGHT-TO-LEFT OVERRIDE and U+2067
+RIGHT-TO-LEFT ISOLATE. Chromium 159 prints them otherwise than in text order: `x &#x202E;abc&#x202C; y` as `cba`, a full
+stop at the end of an embedding or isolate at its front, `!?` between two marks as `?!` (cases `bidi-rlo`, `bidi-rle`,
+`bidi-rli`, `bidi-rlm`, `bidi-alm`, `bidi-hebrew`, `bidi-arabic-indic-digit`). A text is refused once, at the line and
+column of its first such character, with how many it holds; generated text, a marker's and a page-margin box's text at
+their `content` declaration, once. The classes come from `UnicodeData.txt` of Unicode 18.0.0. Not checked, as it is not
+laid out: the title and the other metadata, alternative text and a link's description. The message says what was found,
+that the engine lays out left to right only, and what to do:
+
+"The character U+202E, the RIGHT-TO-LEFT OVERRIDE, asks for right-to-left text, and the engine lays out left to right
+only: remove it."
+
+A code point that Unicode 18.0 has not assigned (General_Category Cn; `Documents.Input.Unsupported.Unassigned`,
+`UnassignedCharacters`) is refused the same way: its direction and its line-break class are not known (case
+`bidi-unassigned`). Private-use code points are assigned and are not refused for that; the noncharacters are refused as
+characters text cannot hold.
+
+Accepted, as characters without width or glyph: U+202A LEFT-TO-RIGHT EMBEDDING, U+202D LEFT-TO-RIGHT OVERRIDE, U+2066
+LEFT-TO-RIGHT ISOLATE, U+2068 FIRST STRONG ISOLATE, U+202C POP DIRECTIONAL FORMATTING, U+2069 POP DIRECTIONAL ISOLATE and
+U+200E LEFT-TO-RIGHT MARK. Chromium places every glyph as it does without them (cases `bidi-lrm`, `bidi-lre`, `bidi-lri`,
+`bidi-fsi`; a first strong isolate takes left to right, since no right-to-left character can follow it), and keeps them in
+the PDF's text, where the engine's PDF does not: a listed difference of the text layer, as for the zero width characters.
+Chromium also gives them a place in the line: a text of only such characters and white space is refused
+(`Documents.Input.Unsupported.FormattingOnly`), as Chromium gives it a line where it stands alone in a block (case
+`bidi-controls-only`); a space after one at the start of a line stays in Chromium and is removed by the engine (case
+`bidi-control-line-start`, listed).
+
+`dir="rtl"` and `direction: rtl` are refused, and so are `<bdo>` and `unicode-bidi` values other than `normal` and
+`isolate` (cases `bidi-dir-rtl`, `bidi-direction-rtl`, `bidi-bdo-rtl`, `bidi-bidi-override`). `dir="auto"` on any element,
+and `<bdi>` without `dir="ltr"` (its default is auto), are refused: Chromium takes that direction from the first strong
+character of the element's text, also of text that is not laid out (cases `bidi-dir-auto`, `bidi-bdi`). `unicode-bidi:
+isolate` on an inline box, from `<bdi>`, a `dir` attribute on an inline element or the value itself, is refused: Chromium
+does not kern across the edges of an inline isolate (cases `bidi-span-dir-ltr`, `bidi-span-isolate`). On a block-level
+box an isolate has no edge inside a line: `dir="ltr"` on a block, `direction: ltr` and `unicode-bidi: isolate` on a block
+are accepted and change nothing (cases `bidi-block-dir-ltr`, `bidi-direction-ltr`, `bidi-block-isolate`).
 
 ## Where a line may end
 

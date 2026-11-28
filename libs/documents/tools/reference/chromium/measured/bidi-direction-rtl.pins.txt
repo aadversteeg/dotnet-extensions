@@ -1,0 +1,7 @@
+bidi-direction-rtl.boxes.txt 1
+bidi-direction-rtl.clips.txt 4
+bidi-direction-rtl.glyphs.txt 4
+bidi-direction-rtl.lines.txt 0
+bidi-direction-rtl.order.txt 4
+bidi-direction-rtl.print.txt 5
+bidi-direction-rtl.words.txt 4

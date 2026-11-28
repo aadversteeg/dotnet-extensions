@@ -1,0 +1,10 @@
+word 1 AVA 0 0 0
+word 1 To. 0 0 0
+word 1 Left 0 0 0
+word 1 to 0 0
+word 1 right 0 0 0 0 0
+word 1 def. 0 0 0 0
+word 1 Wave 1 1 1 1
+word 1 AV. 1 1 1
+word 1 Yes 1 1 1
+word 1 To. 1 1 1

@@ -1,0 +1,9 @@
+page 1 300.000 300.000
+word 1 12.000 14.688 23.250 10.500 ‎ #000000 Lato-Regular
+word 1 14.688 38.654 23.250 10.500 Mark #000000 Lato-Regular
+word 1 41.342 59.932 23.250 10.500 abc. #000000 Lato-Regular
+word 1 12.000 38.376 44.250 10.500 Break #000000 Lato-Regular
+word 1 41.064 46.293 44.250 10.500 x #000000 Lato-Regular
+word 1 12.000 14.688 59.250 10.500 ‪ #000000 Lato-Regular
+word 1 14.688 29.745 59.250 10.500 def #000000 Lato-Regular
+word 1 32.233 48.550 59.250 10.500 ghi. #000000 Lato-Regular

@@ -1,0 +1,11 @@
+page 1 300.000 300.000
+word 1 12.000 32.191 23.250 10.500 AVA #000000 Lato-Regular
+word 1 34.213 47.563 23.250 10.500 To. #000000 Lato-Regular
+word 1 50.251 67.944 23.250 10.500 Left #000000 Lato-Regular
+word 1 70.627 80.318 23.250 10.500 to #000000 Lato-Regular
+word 1 83.006 104.363 23.250 10.500 right #000000 Lato-Regular
+word 1 107.046 125.636 23.250 10.500 abc. #000000 Lato-Regular
+word 1 12.000 38.203 44.250 10.500 Wave #000000 Lato-Regular
+word 1 40.539 55.895 44.250 10.500 AV. #000000 Lato-Regular
+word 1 58.174 73.666 44.250 10.500 Yes #000000 Lato-Regular
+word 1 76.039 89.390 44.250 10.500 To. #000000 Lato-Regular

@@ -1,0 +1,7 @@
+bidi-controls-only.boxes.txt 1
+bidi-controls-only.clips.txt 2
+bidi-controls-only.glyphs.txt 2
+bidi-controls-only.lines.txt 0
+bidi-controls-only.order.txt 2
+bidi-controls-only.print.txt 3
+bidi-controls-only.words.txt 2

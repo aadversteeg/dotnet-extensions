@@ -121,7 +121,8 @@ del, s, strike { text-decoration: line-through; }
 
 nobr { white-space: nowrap; }
 
-/* §15.3.5 Bidirectional text: the engine is left-to-right only; isolate changes nothing in such text. */
+/* §15.3.5 Bidirectional text: the engine is left-to-right only; isolate on a block changes nothing in such text
+   (box generation refuses it on an inline box, and dir=auto and bdi everywhere). */
 [dir=ltr i] { direction: ltr; }
 [dir=rtl i] { direction: rtl; }
 

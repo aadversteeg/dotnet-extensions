@@ -1,0 +1,7 @@
+bidi-span-dir-ltr.boxes.txt 1
+bidi-span-dir-ltr.clips.txt 3
+bidi-span-dir-ltr.glyphs.txt 3
+bidi-span-dir-ltr.lines.txt 0
+bidi-span-dir-ltr.order.txt 3
+bidi-span-dir-ltr.print.txt 4
+bidi-span-dir-ltr.words.txt 3

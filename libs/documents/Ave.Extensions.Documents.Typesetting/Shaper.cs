@@ -62,7 +62,8 @@ public static class Shaper
     /// <param name="fontSize">The font size in points.</param>
     /// <returns>The glyphs in text order, or a <see cref="FontErrorCodes.GlyphMissing"/> error (several
     /// combined into <see cref="ErrorCodes.Aggregate"/>), or <see cref="DocumentErrorCodes.Input.Invalid.Text"/>
-    /// for text that is not valid UTF-16.</returns>
+    /// for text that is not valid UTF-16, or <see cref="DocumentErrorCodes.Input.Unsupported.RightToLeft"/> or
+    /// <see cref="DocumentErrorCodes.Input.Unsupported.Unassigned"/> for text the engine does not lay out.</returns>
     public static Result<ImmutableArray<ShapedGlyph>, Error> Shape(string text, TrueTypeFont font, double fontSize) =>
         Shape(text, font, ShapingSize.Exact(fontSize), shared: null, ShapingFeatures.Default);
 
@@ -100,6 +101,11 @@ public static class Shaper
     internal static Result<ImmutableArray<ShapedGlyph>, Error> Shape(string text, TrueTypeFont font, ShapingSize size, ShapingBudget? shared, ShapingFeatures features) =>
         Characters(text).OnSuccessBind(characters =>
         {
+            if (NotLaidOut(text) is { } refused)
+            {
+                return Result<ImmutableArray<ShapedGlyph>, Error>.Failure(refused);
+            }
+
             // Each piece is normalized for the font before its characters become glyphs (Unicode.Normalization), as
             // HarfBuzz normalizes the text of each shaping call.
             var pieces = ScriptRuns(characters).SelectMany(run => SplitAfterLineBreaks(characters, run)).ToImmutableArray();
@@ -183,6 +189,23 @@ public static class Shaper
 
         return Result<ImmutableArray<Rune>, Error>.Success([.. characters]);
     }
+
+    /// <summary>
+    /// The refusal of a text the engine does not lay out, whatever the font has: one with a character that asks for
+    /// right-to-left text (<see cref="RightToLeftCharacters"/>), or with a code point Unicode has not assigned
+    /// (<see cref="UnassignedCharacters"/>); null for any other text. The front-ends and the model check refuse both
+    /// before, at the character's place; every text that is laid out is shaped here, also through the public layout
+    /// algorithms that nothing stands before, so the rule holds there too, before any glyph is looked for. One error per
+    /// text, the first rule that applies, with the offset of the first such character and how many the text holds.
+    /// </summary>
+    private static Error? NotLaidOut(string text) =>
+        RightToLeftCharacters.Find(text) is var (offset, codePoint, count)
+            ? new Error(DocumentErrorCodes.Input.Unsupported.RightToLeft, RightToLeftCharacters.Message(codePoint, count))
+                .With(ErrorMetadataKeys.Value, $"U+{codePoint:X4}").With(ErrorMetadataKeys.Offset, offset).With(ErrorMetadataKeys.Count, count)
+            : UnassignedCharacters.Find(text) is var (at, value, many)
+                ? new Error(DocumentErrorCodes.Input.Unsupported.Unassigned, UnassignedCharacters.Message(value, many))
+                    .With(ErrorMetadataKeys.Value, $"U+{value:X4}").With(ErrorMetadataKeys.Offset, at).With(ErrorMetadataKeys.Count, many)
+                : null;
 
     /// <summary>
     /// The glyph 'cmap' gives a character, before any substitution. A

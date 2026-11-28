@@ -1,0 +1,7 @@
+bidi-unassigned.boxes.txt 1
+bidi-unassigned.clips.txt 5
+bidi-unassigned.glyphs.txt 5
+bidi-unassigned.lines.txt 0
+bidi-unassigned.order.txt 5
+bidi-unassigned.print.txt 6
+bidi-unassigned.words.txt 5

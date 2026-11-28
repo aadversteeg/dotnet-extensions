@@ -1,0 +1,7 @@
+bidi-direction-ltr.boxes.txt 1
+bidi-direction-ltr.clips.txt 10
+bidi-direction-ltr.glyphs.txt 10
+bidi-direction-ltr.lines.txt 0
+bidi-direction-ltr.order.txt 10
+bidi-direction-ltr.print.txt 11
+bidi-direction-ltr.words.txt 10
