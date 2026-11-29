@@ -49,7 +49,9 @@ public static class LayoutErrorCodes
     /// <c>CutRowAlignment.RestAlignedInItsPart</c>,
     /// <c>box-decoration-break: clone</c>, or a page of the table past the page end; and a table of either border model
     /// whose caption does not fit on the page with the first row below it, or below the last row, or with a height on the
-    /// table, a row or a cell that does not fit whole on its page. Metadata: Node, Value (the
+    /// table, a row or a cell that does not fit whole on its page; and a forced page break before a row that a cell of an
+    /// earlier row spans, or before the first body row below a caption at the top (Value <c>break-before: page</c>, at the box that carries
+    /// the break, with its column from the HTML front-end). Metadata: Node, Value (the
     /// room it had, in points), SourceFile, SourceLine.</summary>
     public static readonly ErrorCode TableBreak = _ / "TableBreak";
 

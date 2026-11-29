@@ -1,0 +1,7 @@
+tb-footer-deep.boxes.txt 16
+tb-footer-deep.clips.txt 31
+tb-footer-deep.glyphs.txt 31
+tb-footer-deep.lines.txt 56
+tb-footer-deep.order.txt 92
+tb-footer-deep.print.txt 93
+tb-footer-deep.words.txt 31

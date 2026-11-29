@@ -1,0 +1,7 @@
+tb-caption-bottom.boxes.txt 6
+tb-caption-bottom.clips.txt 10
+tb-caption-bottom.glyphs.txt 10
+tb-caption-bottom.lines.txt 20
+tb-caption-bottom.order.txt 30
+tb-caption-bottom.print.txt 32
+tb-caption-bottom.words.txt 10

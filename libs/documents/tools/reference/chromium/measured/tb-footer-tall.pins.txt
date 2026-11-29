@@ -1,0 +1,7 @@
+tb-footer-tall.boxes.txt 5
+tb-footer-tall.clips.txt 6
+tb-footer-tall.glyphs.txt 6
+tb-footer-tall.lines.txt 17
+tb-footer-tall.order.txt 23
+tb-footer-tall.print.txt 25
+tb-footer-tall.words.txt 6

@@ -187,6 +187,17 @@ internal static class TablePage
         }
 
         var isFirst = incoming is null;
+
+        // A forced break before the first body row below a caption at the top: Chromium ends the page below the caption, or
+        // below the caption and the header rows, which repeat on the next page (cases tb-caption-refused,
+        // tb-caption-header-refused), a break this version does not draw (TableBreaks.ForcedBefore). Below a caption at the
+        // bottom the break is the table's own (ForcedBreaks.Carrier).
+        if (isFirst && grid.Rows.Length > grid.HeaderRowCount && TableCaption.Of(geometry.Box) is { Style.CaptionSide: CaptionSide.Top }
+            && TableBreaks.ForcedBefore(grid, grid.HeaderRowCount) is { } belowCaption)
+        {
+            return Result<LayoutResult, Error>.Failure(LayoutErrors.ForcedBreakBelowCaption(geometry.Box, belowCaption));
+        }
+
         var decided = RepeatsHeader(geometry, space, incoming);
         if (decided.IsFailure)
         {
@@ -734,9 +745,21 @@ internal static class TablePage
             }
 
             var segment = measured.Value;
+            if (Enumerable.Range(row + 1, unit.LastRow - row).Select(inside => TableBreaks.ForcedBefore(grid, inside)).FirstOrDefault(carrier => carrier is not null) is { } spanned)
+            {
+                return Result<Maybe<Outcome>, Error>.Failure(LayoutErrors.ForcedBreakInSpan(table.Box, spanned));
+            }
+
             if (content.HasBody)
             {
                 var before = TableBreaks.BeforeUnit(grid, content, row);
+                if (TableBreaks.ForcedBefore(grid, row) is not null)
+                {
+                    // A forced break before the row (TableBreaks.ForcedBefore): the page ends here, as at the break before a
+                    // row that does not fit.
+                    return TableBreaks.TakeBest(table, [before with { Appeal = BreakAppeal.Perfect, InKeptGroup = false }], height);
+                }
+
                 if (breakAt is { } target && target.Row == row)
                 {
                     return TableBreaks.TakeBest(table, [before with { Appeal = target.Appeal, InKeptGroup = false }], height);

@@ -100,6 +100,37 @@ internal static class LayoutErrors
             .With(ErrorMetadataKeys.Value, InvariantNumber.Format(available))
             .WithSource(table.Source);
 
+    /// <summary>A forced page break before a row that a cell of an earlier row spans (<see cref="LayoutErrorCodes.TableBreak"/>;
+    /// <see cref="TableBreaks.ForcedBefore"/>): Chromium 159 keeps the spanning cell's content on the page before the break
+    /// and makes the row after it taller (case <c>tb-row-span-refused</c>), which this version does not draw. Reported at the
+    /// box that carries the break.</summary>
+    /// <param name="table">The tracks box.</param>
+    /// <param name="carrier">The box with the <c>break-before: page</c>.</param>
+    public static Error ForcedBreakInSpan(Box table, Box carrier) =>
+        new Error(
+                LayoutErrorCodes.TableBreak,
+                $"{Describe(table)} has a forced page break before the row of the box made at {carrier.Source}, and a cell of an earlier row spans that row: "
+                + "a forced break across a cell over several rows is not drawn in this version. Put the break before the row where the spanning cell starts, or end the span above it.")
+            .With(ErrorMetadataKeys.Node, carrier.Id.ToString())
+            .With(ErrorMetadataKeys.Value, "break-before: page")
+            .WithSource(carrier.Source);
+
+    /// <summary>A forced page break before the first body row of a table with a caption at the top
+    /// (<see cref="LayoutErrorCodes.TableBreak"/>; <see cref="TableBreaks.ForcedBefore"/>): Chromium 159 ends the page below
+    /// the caption, and below the header rows when the table has them, and starts the body rows on the next (cases
+    /// <c>tb-caption-refused</c>, <c>tb-caption-header-refused</c>), a break that this version does not draw. Reported at
+    /// the box that carries the break, or the caption whose break-after set it.</summary>
+    /// <param name="table">The tracks box.</param>
+    /// <param name="carrier">The box with the <c>break-before: page</c>.</param>
+    public static Error ForcedBreakBelowCaption(Box table, Box carrier) =>
+        new Error(
+                LayoutErrorCodes.TableBreak,
+                $"{Describe(table)} has a caption above its rows and a forced page break before its first body row, at the box made at {carrier.Source}: "
+                + "a break that ends the page below the caption, and below the header rows if there are any, is not drawn in this version. Put the break before the table, or after its first body row.")
+            .With(ErrorMetadataKeys.Node, carrier.Id.ToString())
+            .With(ErrorMetadataKeys.Value, "break-before: page")
+            .WithSource(carrier.Source);
+
     /// <summary>A table caption that does not fit where it is drawn, with the table's first row below it or below the
     /// table's last row (<see cref="LayoutErrorCodes.TableBreak"/>; <see cref="TableCaption"/>).</summary>
     /// <param name="table">The tracks box.</param>

@@ -1,0 +1,7 @@
+tb-list-first.boxes.txt 1
+tb-list-first.clips.txt 15
+tb-list-first.glyphs.txt 15
+tb-list-first.lines.txt 0
+tb-list-first.order.txt 18
+tb-list-first.print.txt 21
+tb-list-first.words.txt 15

@@ -1,0 +1,1 @@
+tb-footer-auto-cell-refused refused Documents.Html.Unsupported.Value break-before: page at 4:128
