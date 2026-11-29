@@ -8,15 +8,4 @@ word 1 eeee 6 6 6 6
 word 1 ffff 7 8
 word 1 gggg 10 10 10 10
 word 1 hhhh 10 10 10 10
-word 1 a 11
-word 1 x 12
-word 1 tail 13 13 13 13
-word 1 a 14
-word 1 x 15
-word 1 tail 16 16 16 16
-word 1 a 17
-word 1 tail 19 19 19 19
-word 1 x 18
-word 1 x 20
-word 1 b 21
 paint 1 4 73.500 60.750 93.000 73.500 #cccccc

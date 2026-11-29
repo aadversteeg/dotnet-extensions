@@ -1268,11 +1268,14 @@ Each is documented next to its code as well.
   style="padding: 0 2pt"></span> dddd`) Chromium leaves the justified line 3.9 pt short; the engine fills it. On a
   justified line that ends in a soft hyphen or a zero width space at an element's end (`<span>cc&shy;</span>dddd`) the
   engine measures the line 0.07 pt wider than Chromium. Open, case `ib-box-end-invisible`.
-- **Preserved spaces beside a box and vertical-align beside a forced break (HTML):** under `white-space: break-spaces`
-  a letter after a preserved space and a line feed stands 0.27 pt left of Chromium's (the kerning across the space: "y"
-  at 14.425 pt, Chromium 14.695), and on a justified line a padded box that ends in two preserved spaces gives one of
-  them a share where Chromium gives neither. An element with `vertical-align` right after or before a `<br>` has
-  Chromium's lines, but its row is 0.2 to 0.5 pt higher or lower. Open, case `ws-break-spaces-box-va`.
+- **Preserved spaces beside a box (HTML):** under `white-space: break-spaces` a letter after a preserved space and a
+  line feed stands 0.27 pt left of Chromium's (the kerning across the space: "y" at 14.425 pt, Chromium 14.695), and on a
+  justified line a padded box that ends in two preserved spaces gives one of them a share where Chromium gives neither.
+  Open, case `ws-break-spaces-box`.
+- **vertical-align beside a forced break (HTML):** an element with `vertical-align` right after or before a `<br>` has
+  Chromium's lines, but its row is 0.2 to 0.5 pt higher or lower: 49.0, 49.2, 49.0 and 49.0 pt for `4pt`, `super` and
+  `-4pt` after a `<br>` and `4pt` before one, Chromium 48.8, 48.8, 49.5 and 49.5 pt. The case comparison does not see a
+  difference that small, so no case pins it.
 - **What follows the row of an image sliced in a table (HTML):** Chromium lays an image taller than the page area out
   whole on the page where it starts and draws it in slices on the following pages. It ends the image's row on the next
   page, as tall as the rest of the image, also past the page end. In a row of two or more cells the next row starts

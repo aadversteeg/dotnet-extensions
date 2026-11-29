@@ -1,4 +1,4 @@
-ws-break-spaces-box-va open page 1 'y' x0 14.425, Chromium 14.695 (print.txt)
+ws-break-spaces-box open page 1 'y' x0 14.425, Chromium 14.695 (print.txt)
 14 differences:
 - page 1 'y' x0 14.425, Chromium 14.695 (print.txt)
 - page 1 'y' x1 19.838, Chromium 20.113 (print.txt)

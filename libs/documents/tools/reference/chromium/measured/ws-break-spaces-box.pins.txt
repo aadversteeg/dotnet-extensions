@@ -1,0 +1,7 @@
+ws-break-spaces-box.boxes.txt 1
+ws-break-spaces-box.clips.txt 10
+ws-break-spaces-box.glyphs.txt 10
+ws-break-spaces-box.lines.txt 1
+ws-break-spaces-box.order.txt 11
+ws-break-spaces-box.print.txt 12
+ws-break-spaces-box.words.txt 10
