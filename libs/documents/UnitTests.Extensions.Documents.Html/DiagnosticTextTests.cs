@@ -228,6 +228,7 @@ public class DiagnosticTextTests
     [InlineData("p{font-family:\"Bad\u202EName\"}", "<p>x</p>", "No family of 'font-family: Bad\\u{202E}Name' is supplied")]
     [InlineData("", "<p onclick\u202E=\"x\">x</p>", "The event handler attribute onclick\\u{202E} is not run")]
     [InlineData("", "<p><a href=\"http://exa\u202Emple.com/\">x</a></p>", "The link of <a href=\"http://exa\\u{202E}mple.com/\"> is not made: the host 'exa\\u{202E}mple.com'")]
+    [InlineData("@page{@to\\1 p-center{content:\"x\"}}", "<p>x</p>", "'@to\\u{0001}p-center' in @page is not valid or not supported in this profile")]
     public void A_character_that_is_not_shown_as_itself_is_quoted_as_an_escape(string css, string body, string expected)
     {
         var refusals = Refusals(css, body);
