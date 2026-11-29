@@ -75,7 +75,7 @@ public static partial class HtmlBoxGenerator
         {
             var content = frame.Target;
             var html = frame.Element.Element;
-            if (!content.Any(node => node is Box or InlineGroup || (node is TextRun run && !run.Text.All(IsCollapsible))))
+            if (!content.Any(node => node is Box || (node is InlineGroup && !IsEmptyElement(node)) || (node is TextRun run && !run.Text.All(IsCollapsible))))
             {
                 if (link.Box is not null)
                 {
@@ -83,7 +83,9 @@ public static partial class HtmlBoxGenerator
                         link.Uri, html.Position, "href");
                 }
 
+                var start = link.Parent.Count;
                 link.Parent.AddRange(content);
+                Enclose(link.Parent, start, frame.Element, frame.Depth);
                 return;
             }
 

@@ -539,14 +539,34 @@ internal static class LineBoxes
                 continue;
             }
 
-            // A chain of starts shares the line of the content after its last start.
-            var next = run + 1;
-            while (next < runs.Count && runs[next] is ShapedRun { Glyphs.Count: 0 })
+            if (Ended(run, out var after))
             {
-                next++;
+                // An element without content, with what stands before it; so are the elements without content inside it.
+                for (; run < after; run++)
+                {
+                    Place((ShapedRun)runs[run], null);
+                }
+
+                run--;
+                continue;
             }
 
-            var content = next < runs.Count ? ContentLine(runs[next - 1], next) : null;
+            // A chain of starts shares the line of the content after its last start; an element without content inside the
+            // chain lies there too, with the start before it (its parent's, or that of an element without content before it).
+            var (last, next) = (run, run + 1);
+            while (next < runs.Count && runs[next] is ShapedRun { Glyphs.Count: 0 } && Inside(runs[last], runs[next]))
+            {
+                if (Ended(next, out after))
+                {
+                    next = after;
+                }
+                else
+                {
+                    last = next++;
+                }
+            }
+
+            var content = next < runs.Count ? ContentLine(runs[last], next) : null;
             for (; run < next; run++)
             {
                 Place((ShapedRun)runs[run], content);
@@ -588,6 +608,20 @@ internal static class LineBoxes
 
             var spaceEnds = runs[item] is ShapedRun { Glyphs: [{ Text: " " }, ..] } && !startsWithSpace[item];
             return firstLineOf[item] is { } first && !(spaceEnds && first > current) ? first : current;
+        }
+
+        // Whether the start is that of an element without content that ends before the item after it, with the index of
+        // that item: its run lies in a group (the front-end gives such an element one of its own) that holds runs without
+        // glyphs only.
+        bool Ended(int start, out int after)
+        {
+            after = start + 1;
+            while (after < runs.Count && runs[after] is ShapedRun { Glyphs.Count: 0 } && Inside(runs[start], runs[after]))
+            {
+                after++;
+            }
+
+            return runs[start].Groups.Count > 0 && (after == runs.Count || !Inside(runs[start], runs[after]));
         }
 
         static bool Inside(Item start, Item item) =>

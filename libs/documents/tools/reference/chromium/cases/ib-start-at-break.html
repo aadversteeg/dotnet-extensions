@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
-<!-- An inline element with its own line height, font size, padding, border or background whose start or end meets a line break: its start lies on the line of its first content (after a soft wrap the line before keeps its own height, a box that starts a justified line takes its start edge once), its end on the line of its last; an empty element lies with what stands before it, after a forced break on the line after it, and after the last forced break on none. -->
-<style>@page { size: 300pt 9600pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } div, p { margin: 0 0 3pt 0; } table { border-collapse: collapse; margin: 0 0 3pt 0; } td { padding: 0; } ul { margin: 0 0 3pt 0; padding-left: 20pt; } .j { text-align: justify; } .r { text-align: right; } .bg { background: #ccc; } .pd { padding: 0 2pt; } .bd { border: 1pt solid black; }</style></head><body>
+<!-- An inline element with its own line height, font size, padding, border or background whose start or end meets a line break: its start lies on the line of its first content (after a soft wrap the line before keeps its own height, a box that starts a justified line takes its start edge once), its end on the line of its last, also before the white space after a forced break; an empty element lies with what stands before it in its parent, first in its parent where its parent starts, after a forced break on the line after it, and after the last forced break on none. -->
+<style>@page { size: 300pt 13000pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } div, p { margin: 0 0 3pt 0; } table { border-collapse: collapse; margin: 0 0 3pt 0; } td { padding: 0; } ul { margin: 0 0 3pt 0; padding-left: 20pt; } .j { text-align: justify; } .r { text-align: right; } .bg { background: #ccc; } .pd { padding: 0 2pt; } .bd { border: 1pt solid black; }.bf::before { content: ""; line-height: 30pt; }</style></head><body>
 <div style="width: 100pt">aa <span style="line-height: 30pt">bb</span></div>
 <div style="width: 40pt">aaaa <span style="line-height: 30pt">bbb</span></div>
 <div style="width: 40pt">aaaa <span style="line-height: 30pt">bbb</span> cc</div>
@@ -185,4 +185,31 @@
 <p class="j" style="width: 74pt">aaaa <span class="pd bd">bbbb</span> cccc dddd eeee ffff gggg</p>
 <p class="r" style="width: 67pt">aaaa bbbb <span class="pd bd">cccc</span> dddd eeee ffff gggg</p>
 <p class="r" style="width: 67pt">aaaa <span class="pd bd">bbbb</span> cccc dddd eeee ffff gggg</p>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"></span><span style="line-height: 30pt">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 16pt"></span><span style="font-size: 16pt">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"></span><span>bbb</span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"></span><span style="font-size: 16pt">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 16pt"></span><span style="line-height: 30pt">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"></span><span><span>bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"></span><span style="padding-left: 3pt; border-left: 1pt solid">bbb</span></div>
+<div style="width: 40pt">aaaa <span><span style="line-height: 30pt"></span>bbb</span></div>
+<div style="width: 40pt">aaaa <span><span style="font-size: 16pt"></span>bbb</span></div>
+<div style="width: 40pt">aaaa <span class="bf">bbb</span></div>
+<div style="width: 100pt">aaaa <span style="line-height: 30pt"></span><span>bbb</span></div>
+<div style="width: 100pt">aaaa <span><span style="line-height: 30pt"></span>bbb</span></div>
+<div style="width: 40pt">aaaa <span><span style="line-height: 30pt"></span><span>bbb</span></span></div>
+<div style="width: 40pt">aaaa <span>cc</span> <span style="line-height: 30pt"></span><span>bbb</span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 16pt"></span><span style="line-height: 30pt"></span><span>bbb</span></div>
+<div style="width: 40pt">aaaa <span><span><span style="line-height: 30pt"></span>bbb</span></span></div>
+<div style="width: 40pt">aaaa <span><span><span style="line-height: 30pt"></span></span><span>bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"><span></span></span><span>bbb</span></div>
+<div style="width: 40pt">aaaa <span class="bf"></span><span>bbb</span></div>
+<div style="width: 40pt">aaaa <span class="bf"><span>bbb</span></span></div>
+<div style="width: 40pt">aaaa <a href="https://example.org/" style="line-height: 30pt"></a><span>bbb</span></div>
+<div style="width: 40pt">aaaa <span><span style="font-size: 16pt"></span><span style="line-height: 30pt"></span>bbb</span></div>
+<div style="width: 100pt">a<br><span><span style="line-height: 30pt"></span>bbb</span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"><span>bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="padding-left: 3pt; border-left: 1pt solid"><span style="line-height: 30pt"></span>bbb</span></div>
+<table><tr><td style="width: 40pt">aaaa <span style="line-height: 30pt"></span><span>bbb</span></td></tr></table>
+<table><tr><td style="width: 40pt">aaaa <span><span style="line-height: 30pt"></span>bbb</span></td></tr></table>
 </body></html>

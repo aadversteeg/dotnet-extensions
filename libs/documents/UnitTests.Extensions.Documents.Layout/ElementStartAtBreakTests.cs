@@ -91,6 +91,30 @@ public class ElementStartAtBreakTests
     }
 
     [Fact]
+    public void An_element_without_content_in_a_group_of_its_own_before_another_element_counts_on_the_line_before_it()
+    {
+        // The front-ends give an element without content a span group of its own: what follows it does not lie in it.
+        var nested = Narrow(Run(2, "aaaa "), Tall(4), Tall(5), Run(3, "bbb", TallStyle));
+        var page = Narrow(Run(2, "aaaa "), Empty(6, Tall(4)), Tall(5), Run(3, "bbb", TallStyle));
+
+        Baseline(nested, "aaaa").Should().BeApproximately(Baseline(Narrow(Run(2, "aaaa "), Run(3, "bbb")), "aaaa"), 1e-9, "a start after a start is taken as nested in it");
+        Baseline(page, "aaaa").Should().BeApproximately(Baseline(nested, "aaaa") + 9, 1e-9, "the element has ended: it lies with what stands before it");
+        Baseline(page, "bbb").Should().BeApproximately(Baseline(nested, "bbb") + 18, 1e-9, "the next element's start lies with its own content");
+    }
+
+    [Fact]
+    public void An_element_without_content_first_in_another_counts_on_the_line_of_that_element_s_content()
+    {
+        var plain = Narrow(Run(2, "aaaa "), Run(3, "bbb"));
+        var page = Narrow(Run(2, "aaaa "), Run(5, string.Empty), Empty(6, Tall(4)), Run(3, "bbb"));
+
+        Baseline(page, "aaaa").Should().BeApproximately(Baseline(plain, "aaaa"), 1e-9, "the outer element's start lies with its first content, and the empty element with it");
+        Baseline(page, "bbb").Should().BeApproximately(Baseline(plain, "bbb") + 9, 1e-9);
+    }
+
+    private static InlineGroup Empty(int id, TextRun run) => new(new NodeId(id), SemanticRole.Span, run.Style, [run], At(id));
+
+    [Fact]
     public void An_element_whose_first_space_ends_the_line_before_counts_on_that_line()
     {
         var plain = Narrow(Run(2, "aaaa"), Run(3, " bbb"));

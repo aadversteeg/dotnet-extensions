@@ -63,11 +63,21 @@ public class LineBreakAndImageTests
     public void A_br_with_display_none_is_nothing_and_a_block_level_br_is_refused_at_its_start_tag()
     {
         var p = (Box)Body(Doc("<p>a<br style=\"display:none\">b<span><br style=\"display:none\"></span></p>")).Children.Single();
-        p.Children.OfType<TextRun>().Select(run => run.Text).Should().Equal("a", "b", string.Empty);
+        p.Children.OfType<TextRun>().Select(run => run.Text).Should().Equal("a", "b");
+        p.Children.OfType<InlineGroup>().Single().Children.Should().ContainSingle().Which.Should().BeOfType<TextRun>().Which.Text.Should().BeEmpty("the span holds nothing: its empty run is in a group of its own");
 
         var refusal = Refusal(Doc("<p>a</p>\n<br style=\"display:block\">"));
         (refusal.Code, Property(refusal)).Should().Be((HtmlStyleErrorCodes.Unsupported.Value, "display"));
         refusal.Metadata![ErrorMetadataKeys.SourceLine].Should().Be(2);
+    }
+
+    [Fact]
+    public void An_inline_element_that_holds_only_white_space_is_a_group_of_its_empty_run_with_the_white_space_after_it()
+    {
+        var p = (Box)Body(Doc("<p>a <span style=\"line-height: 30pt\"> </span><span>bbb</span></p>")).Children.Single();
+
+        p.Children.Select(node => node.GetType().Name).Should().Equal("TextRun", "InlineGroup", "TextRun", "TextRun", "TextRun");
+        ((TextRun)p.Children[2]).Text.Should().Be(" ", "the white space that ends the element stays after its group, in its place");
     }
 
     [Fact]

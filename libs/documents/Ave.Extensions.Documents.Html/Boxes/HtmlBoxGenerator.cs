@@ -206,6 +206,10 @@ public static partial class HtmlBoxGenerator
 
         /// <summary>Whether the frame lies inside an inline element with a box of its own (<see cref="InlineBoxStyle"/>).</summary>
         public bool InBox { get; init; }
+
+        /// <summary>For the frame of an inline element without a group of its own: where its empty run stands in
+        /// <see cref="Target"/>, or -1 when it has none.</summary>
+        public int Start { get; init; } = -1;
     }
 
     /// <summary>A link being built: the content of its parent it goes into, its id, its URI (for a link inside the document
@@ -582,6 +586,11 @@ public static partial class HtmlBoxGenerator
                         if (inline.Span is { } span)
                         {
                             FinishSpan(inline, span);
+                        }
+
+                        if (inline.Link is null && inline.Span is null && inline.Start >= 0)
+                        {
+                            Enclose(inline.Target, inline.Start, inline.Element, inline.Depth + 1);
                         }
 
                         break;
@@ -1056,12 +1065,14 @@ public static partial class HtmlBoxGenerator
                         // CSS 2.1 §10.8.1: every inline box, also one without a glyph, has a line height that counts
                         // for the line box ("empty inline elements ... still have margins, padding, borders and a line
                         // height"); the model has no inline box, so an empty run in the element's style carries it.
+                        var start = -1;
                         if (TextStyleOf(element) is { } own)
                         {
+                            start = frame.Target.Count;
                             frame.Target.Add(new TextRun(NewId(), string.Empty, own, Source(element.Element.Position)));
                         }
 
-                        stack.Push(new InlineFrame(element, frame.Target, frame.Depth) { InLink = frame.InLink, InBox = frame.InBox });
+                        stack.Push(new InlineFrame(element, frame.Target, frame.Depth) { InLink = frame.InLink, InBox = frame.InBox, Start = start });
                     }
 
                     break;
@@ -1091,7 +1102,7 @@ public static partial class HtmlBoxGenerator
         /// <summary>Lines for inline content with something to draw; else an empty block (white space that collapses away,
         /// CSS 2.1 §9.4.2: a line box with no text and no preserved white space is treated as not there).</summary>
         private static (LayoutAlgorithmId Layout, ValueList<Node> Children) Content(List<Node> runs) =>
-            runs.All(run => run is TextRun text && text.Text.All(c => CollapsesUnder(c, text.Style.WhiteSpaceCollapse)))
+            runs.All(run => (run is TextRun text && text.Text.All(c => CollapsesUnder(c, text.Style.WhiteSpaceCollapse))) || IsEmptyElement(run))
                 ? (LayoutAlgorithmId.Flow, [])
                 : (LayoutAlgorithmId.Inline, [.. runs]);
 

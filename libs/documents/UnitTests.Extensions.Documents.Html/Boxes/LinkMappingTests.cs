@@ -125,7 +125,19 @@ public class LinkMappingTests
     [InlineData("<p>Plain <a href=\"https://example.com/\"></a> text.</p>")]
     [InlineData("<p>Plain <a href=\"https://example.com/\"> </a> text.</p>")]
     public void An_a_without_href_and_an_a_that_draws_nothing_are_no_link(string body) =>
-        Groups(Boxes(Doc(body))).Should().BeEmpty();
+        Groups(Boxes(Doc(body))).Where(group => group.Role is SemanticRole.LinkRole).Should().BeEmpty();
+
+    [Fact]
+    public void An_inline_element_without_content_is_a_span_group_of_its_own_and_one_with_content_is_not()
+    {
+        // THE RULE FOR AN EMPTY INLINE ELEMENT IN HTML: layout sees where it ends (case ib-start-at-break).
+        var empty = Groups(Boxes(Doc("<p>a <span style=\"line-height: 30pt\"><span></span></span><span>bbb</span> <a href=\"https://example.com/\"></a></p>")));
+        empty.Select(group => (group.Role, group.Box, group.Children.Count)).Should().BeEquivalentTo(
+            [(SemanticRole.Span, (InlineBoxStyle?)null, 2), (SemanticRole.Span, (InlineBoxStyle?)null, 1), (SemanticRole.Span, (InlineBoxStyle?)null, 1)]);
+        empty.Single(group => group.Children.Count == 2).Children[0].Should().BeOfType<TextRun>().Which.Style.LineHeight.Should().Be(new LineHeight.Fixed(30.Pt()));
+
+        Groups(Boxes(Doc("<p>a <span style=\"line-height: 30pt\"><span>bbb</span></span> <span>x </span></p>"))).Should().BeEmpty("an element with content stays as it is");
+    }
 
     [Theory]
     // Absolute: the scheme in lower case, the rest as written, the shared percent-encode set encoded as UTF-8.
