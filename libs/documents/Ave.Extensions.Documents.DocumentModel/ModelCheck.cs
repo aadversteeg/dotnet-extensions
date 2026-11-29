@@ -728,7 +728,7 @@ public static class ModelCheck
         {
             if (!System.Linq.Enumerable.Contains(OptionalFontFeatures.Tags, tag))
             {
-                return Problem(DocumentErrorCodes.Input.Invalid.FontFeature, $"The font feature '{tag}' is not one the model switches: {string.Join(", ", OptionalFontFeatures.Tags)}.", tag ?? "null", "font-feature-settings", node);
+                return Problem(DocumentErrorCodes.Input.Invalid.FontFeature, $"The font feature '{InputQuote.Of(tag)}' is not one the model switches: {string.Join(", ", OptionalFontFeatures.Tags)}.", tag ?? "null", "font-feature-settings", node);
             }
         }
 

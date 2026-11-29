@@ -9,7 +9,7 @@ namespace Ave.Extensions.Documents.Typesetting.LineBreaking;
 /// <summary>
 /// A paragraph's shaped glyphs with the place of each in the paragraph's text, and the pieces of the text between break
 /// opportunities: the "items" any line breaker chooses from. The greedy breaker (<see cref="GreedyLineBreaker"/>) uses
-/// them today; an optimal one (Knuth–Plass) can use the same items later.
+/// them; they hold what an optimal breaker (Knuth–Plass) would need as well.
 /// </summary>
 /// <remarks>
 /// Everything is found in passes over the text and the glyphs that each look at every item once, so preparing a

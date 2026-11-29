@@ -421,10 +421,10 @@ public static class Shaper
         var culture = System.Globalization.CultureInfo.InvariantCulture;
         var error = limit == ShapingLimit.Glyphs
             ? new Error(TypesettingErrorCodes.TooManyGlyphs, string.Create(culture,
-                    $"Font '{name}' turns a text of {budget.InputLength} glyphs into more than {budget.GlyphLimit} glyphs ({GlyphSubstitution.MaxGrowthFactor} per glyph, at least {GlyphSubstitution.MinGlyphLimit}): its substitutions make more glyphs than any real font needs."))
+                    $"Font '{InputQuote.Of(name)}' turns a text of {budget.InputLength} glyphs into more than {budget.GlyphLimit} glyphs ({GlyphSubstitution.MaxGrowthFactor} per glyph, at least {GlyphSubstitution.MinGlyphLimit}): its substitutions make more glyphs than any real font needs."))
                 .With(ErrorMetadataKeys.Value, budget.GlyphLimit.ToString(culture))
             : new Error(TypesettingErrorCodes.TooMuchWork, string.Create(culture,
-                    $"Font '{name}' needs more than {budget.OperationLimit} operations to shape a text of {budget.InputLength} glyphs ({ShapingBudget.OperationsPerGlyph} per glyph, at least {ShapingBudget.MinOperations}): its lookups look at each glyph more often than any real font needs."))
+                    $"Font '{InputQuote.Of(name)}' needs more than {budget.OperationLimit} operations to shape a text of {budget.InputLength} glyphs ({ShapingBudget.OperationsPerGlyph} per glyph, at least {ShapingBudget.MinOperations}): its lookups look at each glyph more often than any real font needs."))
                 .With(ErrorMetadataKeys.Value, budget.OperationLimit.ToString(culture));
         return error.With(ErrorMetadataKeys.FontName, name);
     }

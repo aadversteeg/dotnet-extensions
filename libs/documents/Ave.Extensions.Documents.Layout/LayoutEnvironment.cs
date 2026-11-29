@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Immutable;
 using System.Linq;
 using Ave.Extensions.Documents.DocumentModel;
@@ -10,10 +11,17 @@ namespace Ave.Extensions.Documents.Layout;
 /// <summary>
 /// What every layout call can see besides its own arguments: the fonts, the table that maps a layout algorithm id
 /// (<see cref="Box.Layout"/>) to its functions, and the page being laid out. Immutable; the paginator gives each page
-/// its own <see cref="Page"/>. The table holds the six algorithms the engine ships; adding one
-/// (<see cref="WithAlgorithm(LayoutAlgorithmId, LayoutAlgorithm, IntrinsicSizing)"/>) is internal until a front-end
-/// needs it (docs/architecture.md, "The layout contract").
+/// its own <see cref="Page"/>. <see cref="Create"/> gives the table of the six algorithms the engine ships.
 /// </summary>
+/// <remarks>
+/// <para>The constructor, <see cref="Algorithms"/>, <see cref="RegisteredAlgorithm"/> and the algorithm delegates
+/// (<see cref="LayoutAlgorithm"/>, <see cref="IntrinsicSizing"/>) are public, so a caller can build an environment with
+/// another table and run it with <see cref="DocumentLayout.Run(StyledDocument, LayoutEnvironment)"/>; a break token type
+/// of its own cannot be derived outside this assembly (<see cref="BreakToken"/>). The page limit a caller sets is on the
+/// render options of Ave.Extensions.Documents (their <c>MaxPages</c>).</para>
+/// <para>This type is public so that the engine's own packages can use it; a caller may use it too, but it may change
+/// in any release.</para>
+/// </remarks>
 /// <param name="Fonts">The fonts text may use.</param>
 /// <param name="Algorithms">The layout algorithms by id.</param>
 /// <param name="Page">The page being laid out, for page counters.</param>
@@ -47,7 +55,12 @@ public sealed record LayoutEnvironment(FontSet Fonts, ImmutableDictionary<Layout
     /// <see cref="TracksLayout"/>, <see cref="ImageLayout"/>, <see cref="MarginBoxesLayout"/> and <see cref="ListItemLayout"/>; page 1 of 1.</summary>
     /// <param name="fonts">The fonts text may use.</param>
     /// <returns>The environment.</returns>
-    public static LayoutEnvironment Create(FontSet fonts) => new(fonts, EngineAlgorithms, PageContext.First);
+    /// <exception cref="ArgumentNullException">The font set is null.</exception>
+    public static LayoutEnvironment Create(FontSet fonts)
+    {
+        ArgumentNullException.ThrowIfNull(fonts);
+        return new(fonts, EngineAlgorithms, PageContext.First);
+    }
 
     /// <summary>Whether every registered algorithm is one the engine ships. Those read the page context only to show a
     /// page counter's text (<see cref="InlineLayout"/>), so a body without a page-count counter cannot depend on the
@@ -109,6 +122,10 @@ public sealed record LayoutEnvironment(FontSet Fonts, ImmutableDictionary<Layout
 }
 
 /// <summary>The two functions of one layout algorithm.</summary>
+/// <remarks>
+/// This type is public so that the engine's own packages can use it; a caller may use it too, but it may change in any
+/// release.
+/// </remarks>
 /// <param name="Layout">Lays a box out on a page.</param>
 /// <param name="Measure">Gives a box's intrinsic widths.</param>
 public sealed record RegisteredAlgorithm(LayoutAlgorithm Layout, IntrinsicSizing Measure);

@@ -62,7 +62,7 @@ public static partial class PropertyRegistry
             var name = $"border-{side}-style";
             yield return new PropertyDefinition(name, inherited: false, new CssKeyword("none"), "all elements", string.Join(" | ", supported), PropertySupport.Supported, "CSS Backgrounds 3 §3.2",
                 reader => reader.Count == 1 && reader.Keyword(["dotted", "double", "groove", "ridge"]) is { } later
-                    ? ParsedValue.Refused($"'{name}: {later}' is not drawn in this version (dotted, double, groove and ridge borders come later); use solid or dashed")
+                    ? ParsedValue.Refused($"'{name}: {later}' is not drawn in this version; use solid or dashed")
                     : OneKeyword(reader, name, supported, []),
                 AsSpecified);
         }

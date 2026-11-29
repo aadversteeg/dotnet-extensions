@@ -26,6 +26,8 @@ namespace Ave.Extensions.Documents.Layout;
 /// <item><b>Children.</b> The algorithm lays out child boxes through <see cref="LayoutEnvironment.Layout"/>, which
 /// picks each child's own algorithm by its id.</item>
 /// </list>
+/// <para>This type is public so that the engine's own packages can use it; a caller may use it too, but it may change
+/// in any release.</para>
 /// </remarks>
 /// <param name="environment">The fonts, the table of algorithms and the current page.</param>
 /// <param name="box">The box to lay out.</param>
@@ -40,6 +42,10 @@ public delegate Result<LayoutResult, Error> LayoutAlgorithm(
 /// parent that sizes its children from their content needs — the tracks algorithm for <c>auto</c> and <c>fill</c>
 /// columns. Pure, like <see cref="LayoutAlgorithm"/>.
 /// </summary>
+/// <remarks>
+/// This type is public so that the engine's own packages can use it; a caller may use it too, but it may change in any
+/// release.
+/// </remarks>
 /// <param name="environment">The fonts, the table of algorithms and the current page.</param>
 /// <param name="box">The box to measure.</param>
 /// <returns>The widths, or an error (for example a missing glyph).</returns>

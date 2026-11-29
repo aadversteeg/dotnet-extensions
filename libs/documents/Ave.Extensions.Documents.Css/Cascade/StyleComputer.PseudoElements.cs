@@ -143,7 +143,7 @@ public sealed partial class StyleComputer
         if (refusedHost is not null)
         {
             Rollback(contentMark);
-            Report(declaration, CssErrorCodes.Unsupported.GeneratedContent, $"'::{pseudoElement}' on <{element.LocalName}> is not drawn: {refusedHost}; the generated text is left out.");
+            Report(declaration, CssErrorCodes.Unsupported.GeneratedContent, $"'::{pseudoElement}' on <{InputQuote.Of(element.LocalName)}> is not drawn: {refusedHost}; the generated text is left out.");
             return Result<GeneratedContent?, Error>.Success(null);
         }
 
@@ -167,9 +167,9 @@ public sealed partial class StyleComputer
 
             var why = property.Name is "position" or "float"
                 ? "generated text is drawn in the line of its element only"
-                : "it needs inline boxes around generated text, which come in a later version";
+                : "it needs inline boxes around generated text, which the engine does not make";
             Report(DeclaredBy(candidates, property) ?? declaration, CssErrorCodes.Unsupported.GeneratedContent,
-                $"'{property.Name}: {style[property]}' on ::{pseudoElement} is not drawn yet: {why}; remove it. The generated text is left out.");
+                $"'{property.Name}: {style[property]}' on ::{pseudoElement} is not drawn: {why}; remove it. The generated text is left out.");
             drawn = false;
         }
 
@@ -177,7 +177,7 @@ public sealed partial class StyleComputer
         if (drawn && display is not CssKeyword { Name: "inline" or "block" })
         {
             Report(DeclaredBy(candidates, PropertyRegistry.Display) ?? declaration, CssErrorCodes.Unsupported.GeneratedContent,
-                $"'display: {display}' on ::{pseudoElement} is not drawn yet: only inline and block generated content is; the generated text is left out.");
+                $"'display: {display}' on ::{pseudoElement} is not drawn: only inline and block generated content is; the generated text is left out.");
             drawn = false;
         }
 
@@ -186,7 +186,7 @@ public sealed partial class StyleComputer
         if (drawn && isBlock && parent[PropertyRegistry.Display] is var host && host is not CssKeyword { Name: "block" })
         {
             Report(DeclaredBy(candidates, PropertyRegistry.Display) ?? declaration, CssErrorCodes.Unsupported.GeneratedContent,
-                $"'display: block' on ::{pseudoElement} of <{element.LocalName}> (display: {host}) is not drawn: a block pseudo-element is drawn on a block element only, and a browser breaks an inline element's lines around it; make the pseudo-element inline, or put it on a block element. The generated text is left out.");
+                $"'display: block' on ::{pseudoElement} of <{InputQuote.Of(element.LocalName)}> (display: {host}) is not drawn: a block pseudo-element is drawn on a block element only, and a browser breaks an inline element's lines around it; make the pseudo-element inline, or put it on a block element. The generated text is left out.");
             drawn = false;
         }
 
@@ -252,7 +252,7 @@ public sealed partial class StyleComputer
             {
                 if (content.Items.Any(item => item is CssContentNamedCounter or CssContentNamedCounters))
                 {
-                    Report(declaration, CssErrorCodes.Unsupported.GeneratedContent, "A counter in the content of ::marker is not drawn yet: write the numbering in list-style-type, or the text as a string.");
+                    Report(declaration, CssErrorCodes.Unsupported.GeneratedContent, "A counter in the content of ::marker is not drawn: write the numbering in list-style-type, or the text as a string.");
                 }
                 else
                 {
@@ -262,7 +262,7 @@ public sealed partial class StyleComputer
             }
             else if (ReportMark() == mark && string.Equals(CssSerializer.Shortened(DeclarationPreparer.Trim(declaration.Source.Value)), "none", StringComparison.OrdinalIgnoreCase))
             {
-                Report(declaration, CssErrorCodes.Unsupported.GeneratedContent, "'content: none' on ::marker is not drawn yet: write list-style-type: none on the li.");
+                Report(declaration, CssErrorCodes.Unsupported.GeneratedContent, "'content: none' on ::marker is not drawn: write list-style-type: none on the li.");
             }
 
             candidates.Longhands[ContentProperty.Index] = null!;
@@ -273,14 +273,14 @@ public sealed partial class StyleComputer
             if (!MarkerLonghands.Contains(property.Name) && DeclaredBy(candidates, property) is { } declaration)
             {
                 Report(declaration, CssErrorCodes.Unsupported.GeneratedContent,
-                    $"'{property.Name}' on ::marker is not drawn yet: a list marker draws its color, font-weight, font-style and a content of strings only; remove the declaration, or set it on the li.");
+                    $"'{property.Name}' on ::marker is not drawn: a list marker draws its color, font-weight, font-style and a content of strings only; remove the declaration, or set it on the li.");
                 candidates.Longhands[property.Index] = null!;
             }
         }
 
         if (candidates.All is { Count: > 0 } all)
         {
-            Report(all[0].Entry.Declaration, CssErrorCodes.Unsupported.GeneratedContent, "'all' on ::marker is not drawn yet: write the color, font-weight or font-style.");
+            Report(all[0].Entry.Declaration, CssErrorCodes.Unsupported.GeneratedContent, "'all' on ::marker is not drawn: write the color, font-weight or font-style.");
             candidates.All.Clear();
         }
 
@@ -375,7 +375,7 @@ public sealed partial class StyleComputer
 
         if (DeclarationPreparer.ContainsFunction(value, "var"))
         {
-            Report(declaration, CssErrorCodes.Unsupported.GeneratedContent, $"'content' with var() on ::{pseudoElement} is not drawn yet: write the value.");
+            Report(declaration, CssErrorCodes.Unsupported.GeneratedContent, $"'content' with var() on ::{pseudoElement} is not drawn: write the value.");
             return null;
         }
 
@@ -412,7 +412,7 @@ public sealed partial class StyleComputer
             if (text.Length + piece.Length > CssInputLimits.MaxGeneratedTextLength)
             {
                 Report(declaration, CssErrorCodes.Unsupported.GeneratedContent,
-                    $"The content of ::{pseudoElement} on <{element.LocalName}> makes more than {CssInputLimits.MaxGeneratedTextLength} characters of text; it is not drawn: shorten the strings or the attribute.");
+                    $"The content of ::{pseudoElement} on <{InputQuote.Of(element.LocalName)}> makes more than {CssInputLimits.MaxGeneratedTextLength} characters of text; it is not drawn: shorten the strings or the attribute.");
                 return null;
             }
 

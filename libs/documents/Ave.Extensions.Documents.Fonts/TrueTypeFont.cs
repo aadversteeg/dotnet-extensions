@@ -86,7 +86,7 @@ public sealed class TrueTypeFont : IEquatable<TrueTypeFont>
         GlyphFor(character).Match(
             Result<GlyphId, Error>.Success,
             () => Result<GlyphId, Error>.Failure(
-                new Error(FontErrorCodes.GlyphMissing, $"Font '{Names.PostScriptName}' has no glyph for '{character}' (U+{character.Value:X4}).")
+                new Error(FontErrorCodes.GlyphMissing, $"Font '{InputQuote.Of(Names.PostScriptName)}' has no glyph for '{InputQuote.Of(character.ToString())}' (U+{character.Value:X4}).")
                     .With(ErrorMetadataKeys.FontName, Names.PostScriptName)
                     .With(ErrorMetadataKeys.Character, character.ToString())
                     .With(ErrorMetadataKeys.CodePoint, $"U+{character.Value:X4}")));
@@ -126,7 +126,7 @@ public sealed class TrueTypeFont : IEquatable<TrueTypeFont>
             ? Tables.GlyphOutlineDecoder.Decode(index => GlyphOutline(new GlyphId((ushort)index)), GlyphCount, glyph.Value)
                 .MapError(error => error.With(ErrorMetadataKeys.FontName, Names.PostScriptName))
             : Result<GlyphShape, Error>.Failure(
-                new Error(FontErrorCodes.GlyphOutOfRange, $"Font '{Names.PostScriptName}' has {GlyphCount} glyphs; there is no glyph {glyph.Value}.")
+                new Error(FontErrorCodes.GlyphOutOfRange, $"Font '{InputQuote.Of(Names.PostScriptName)}' has {GlyphCount} glyphs; there is no glyph {glyph.Value}.")
                     .With(ErrorMetadataKeys.FontName, Names.PostScriptName)
                     .With(ErrorMetadataKeys.Value, glyph.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
 

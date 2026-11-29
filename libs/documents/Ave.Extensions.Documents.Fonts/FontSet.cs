@@ -43,7 +43,7 @@ public sealed record FontSet(ImmutableArray<TrueTypeFont> Fonts)
         if (missing >= 0)
         {
             return Result<TrueTypeFont, Error>.Failure(
-                new Error(FontErrorCodes.NotFound, $"Font {missing + 1} of the font set is missing, so no font for family '{family}' is looked up.")
+                new Error(FontErrorCodes.NotFound, $"Font {missing + 1} of the font set is missing, so no font for family '{InputQuote.Of(family)}' is looked up.")
                     .With(ErrorMetadataKeys.FontName, family)
                     .With(ErrorMetadataKeys.Value, weight + StyleSuffix(style == FontStyle.Italic)));
         }
@@ -58,7 +58,7 @@ public sealed record FontSet(ImmutableArray<TrueTypeFont> Fonts)
             : Result<TrueTypeFont, Error>.Failure(
                 new Error(
                         FontErrorCodes.NotFound,
-                        $"No font for family '{family}' with weight {weight}{StyleSuffix(style == FontStyle.Italic)}. Available: {Describe()}.")
+                        $"No font for family '{InputQuote.Of(family)}' with weight {weight}{StyleSuffix(style == FontStyle.Italic)}. Available: {Describe()}.")
                     .With(ErrorMetadataKeys.FontName, family)
                     .With(ErrorMetadataKeys.Value, weight + StyleSuffix(style == FontStyle.Italic)));
     }

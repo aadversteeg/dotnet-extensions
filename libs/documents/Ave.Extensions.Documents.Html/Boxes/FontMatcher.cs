@@ -125,8 +125,8 @@ internal sealed class FontMatcher(ValueList<FontFaceRule> faces, HtmlBoxOptions 
 
         var (name, property) = _generics.For("initial");
         return name is null
-            ? Refused($"'font-family' is not set here, and its initial value needs a family: set {property} in the options, or give '{text}' in a @font-face rule or in the fonts of the options (a browser would take a font of the system; there are no system fonts).", text)
-            : Named(name, wanted) ?? Refused($"The family '{name}' that {property} maps the initial value of 'font-family' to has no face: give it in a @font-face rule or in the fonts of the options.", text);
+            ? Refused($"'font-family' is not set here, and its initial value needs a family: set {property} in the options, or give '{InputQuote.Of(text)}' in a @font-face rule or in the fonts of the options (a browser would take a font of the system; there are no system fonts).", text)
+            : Named(name, wanted) ?? Refused($"The family '{InputQuote.Of(name)}' that {property} maps the initial value of 'font-family' to has no face: give it in a @font-face rule or in the fonts of the options.", text);
     }
 
     /// <summary>The face of the first family of a written list that has any (a generic family: the family it is mapped
@@ -147,12 +147,12 @@ internal sealed class FontMatcher(ValueList<FontFaceRule> faces, HtmlBoxOptions 
                 case CssKeyword { Name: var keyword }:
                     var (mapped, property) = _generics.For(keyword);
                     return mapped is null
-                        ? Refused($"'font-family: {text}' needs a family for the generic family '{keyword}': set {property} in the options (a browser would take a font of the system; there are no system fonts).", text)
-                        : Named(mapped, wanted) ?? Refused($"The family '{mapped}' that {property} maps '{keyword}' to has no face: give it in a @font-face rule or in the fonts of the options.", text);
+                        ? Refused($"'font-family: {InputQuote.Of(text)}' needs a family for the generic family '{keyword}': set {property} in the options (a browser would take a font of the system; there are no system fonts).", text)
+                        : Named(mapped, wanted) ?? Refused($"The family '{InputQuote.Of(mapped)}' that {property} maps '{keyword}' to has no face: give it in a @font-face rule or in the fonts of the options.", text);
             }
         }
 
-        return Refused($"No family of 'font-family: {text}' is supplied: give one in a @font-face rule or in the fonts of the options, or end the list with a generic family the options map (there are no system fonts).", text);
+        return Refused($"No family of 'font-family: {InputQuote.Of(text)}' is supplied: give one in a @font-face rule or in the fonts of the options, or end the list with a generic family the options map (there are no system fonts).", text);
     }
 
     /// <summary>The face of a family name, from the document's <c>@font-face</c> rules first, then the caller's fonts;
@@ -169,7 +169,7 @@ internal sealed class FontMatcher(ValueList<FontFaceRule> faces, HtmlBoxOptions 
                 ?? Nearest([.. Enumerable.Reverse(rules).Select(rule => (rule.WeightRange.Low, rule.WeightRange.High, rule.Style == "italic", rule))], wanted);
             return face is null
                 ? Result<TrueTypeFont, Error>.Failure(new Error(HtmlStyleErrorCodes.Unsupported.Font,
-                        $"The @font-face rules of '{name}' have no face of weight {weight}{(italic ? " italic" : string.Empty)}; the nearest face is not taken and none is synthesised.{SynthesisHint}")
+                        $"The @font-face rules of '{InputQuote.Of(name)}' have no face of weight {weight}{(italic ? " italic" : string.Empty)}; the nearest face is not taken and none is synthesised.{SynthesisHint}")
                     .With(ErrorMetadataKeys.Value, name).WithSource(sourceName, rules[0].Position))
                 : Load(face);
         }
@@ -281,10 +281,10 @@ internal sealed class FontMatcher(ValueList<FontFaceRule> faces, HtmlBoxOptions 
         var resource = url is null || why is not null ? null : options.Resources?.Invoke(url);
         loaded = resource is null
             ? Result<TrueTypeFont, Error>.Failure(new Error(HtmlStyleErrorCodes.Resource.NotFound,
-                    source is null ? $"The @font-face rule of '{rule.Family}' has no TrueType source."
-                    : why is not null ? $"The font file '{InputQuote.Of(url ?? source.Url)}' of '{rule.Family}' {why}."
-                    : DataUrl.Is(url!) ? $"The font file '{InputQuote.Of(url!)}' of '{rule.Family}' is a data: URL, which the engine reads for images only, so it is not read: give the font file through the resource resolver under a URL of its own."
-                    : $"The font file '{url}' of '{rule.Family}' was not given by the resolver.")
+                    source is null ? $"The @font-face rule of '{InputQuote.Of(rule.Family)}' has no TrueType source."
+                    : why is not null ? $"The font file '{InputQuote.Of(url ?? source.Url)}' of '{InputQuote.Of(rule.Family)}' {why}."
+                    : DataUrl.Is(url!) ? $"The font file '{InputQuote.Of(url!)}' of '{InputQuote.Of(rule.Family)}' is a data: URL, which the engine reads for images only, so it is not read: give the font file through the resource resolver under a URL of its own."
+                    : $"The font file '{InputQuote.Of(url!)}' of '{InputQuote.Of(rule.Family)}' was not given by the resolver.")
                 .With(ErrorMetadataKeys.Value, url ?? source?.Url ?? rule.Family).WithSource(sourceName, rule.Position))
             : FontParser.Parse(resource.Bytes).MapError(error => error.WithSource(sourceName, rule.Position));
         _loaded[rule] = loaded;

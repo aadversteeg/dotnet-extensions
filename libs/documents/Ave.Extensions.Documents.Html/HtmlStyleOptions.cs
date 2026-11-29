@@ -36,6 +36,23 @@ public sealed record HtmlResource(ReadOnlyMemory<byte> Bytes)
 /// for a resource that is not one, as Chromium applies only a resource served as text/css. An empty URL and the
 /// document's own address are not asked for a style sheet: both are an empty one.
 /// </summary>
+/// <remarks>
+/// <para>The front-end asks it for style sheets (<c>link</c> elements and <c>@import</c>), images (<c>img</c> elements and
+/// the <c>url()</c> images of a margin box's <c>content</c>) and font files (the sources of <c>@font-face</c> rules).</para>
+/// <para>Null means the resource is not there. A style sheet that is not there is refused
+/// (<c>Documents.Html.Resource.NotFound</c>), and so is an image (<c>Documents.Html.Unsupported.Rendering</c>); under
+/// <see cref="UnsupportedPolicy.Warn"/> both are reported in the diagnostics and the document is drawn without them. A
+/// font file that is not there fails the render under both policies (<c>Documents.Html.Resource.NotFound</c>) when text
+/// is set in the face it was named for.</para>
+/// <para>An exception the resolver throws is not caught: it leaves the call that asked (style resolution, box generation
+/// or a render call) as it was thrown. The resolver is the caller's code; it returns null for a resource that is not
+/// there.</para>
+/// <para>An absolute URL reaches the resolver as <see cref="Uri.AbsoluteUri"/> writes it, which can differ from the
+/// document's text: the host is in lower case (<c>EXAMPLE.com</c> becomes <c>example.com</c>), an IPv4 address in
+/// another form is written out (<c>0x7f.1</c> becomes <c>127.0.0.1</c>), and a host beyond ASCII stays as it is, not in
+/// Punycode. A resolver that allows only some hosts compares the host of a <see cref="Uri"/> it parses from this
+/// string, not the document's text.</para>
+/// </remarks>
 /// <param name="url">The URL.</param>
 /// <returns>The resource, or null.</returns>
 public delegate HtmlResource? ResourceResolver(string url);
@@ -89,8 +106,9 @@ public sealed record HtmlStyleOptions
         init => _values = value;
     }
 
-    /// <summary>Gives the style sheets link elements and @import name; null for none (each one named is then
-    /// refused).</summary>
+    /// <summary>Gives the style sheets, images and font files the document names (<see cref="ResourceResolver"/>, which
+    /// also says what happens to one that is not there, under each policy, and to an exception the resolver throws); null
+    /// for none: each one named is then not there.</summary>
     public ResourceResolver? Resources { get; init; }
 
     /// <summary>The document's URL, the base of its relative URLs; null when it has none.</summary>

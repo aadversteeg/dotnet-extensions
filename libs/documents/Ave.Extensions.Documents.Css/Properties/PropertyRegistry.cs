@@ -10,8 +10,8 @@ namespace Ave.Extensions.Documents.Css.Properties;
 /// <summary>
 /// The one property registry: every longhand the engine knows (supported, or supported at its initial value only),
 /// every shorthand, and the properties ignored by rule. A property in none of these lists is unsupported. The registry
-/// is the v0 boundary of the HTML front-end (docs/html-css-profile.md is generated from it), and stage 4 reads the
-/// same per-property facts for the code front-end.
+/// is the boundary of the HTML front-end's profile (docs/html-css-profile.md is generated from it), and box generation
+/// (Ave.Extensions.Documents.Html.Boxes) reads the same per-property facts.
 /// </summary>
 /// <remarks>The definitions are grouped in partial files by subject (<c>PropertyRegistry.Box.cs</c>, <c>.Text.cs</c>,
 /// <c>.Fonts.cs</c>, <c>.Tables.cs</c>, <c>.InitialOnly.cs</c>, <c>.Shorthands.cs</c>, <c>.Ignored.cs</c>); one static

@@ -67,7 +67,7 @@ internal static partial class LinkUrls
 
         if (baseUrl is null || !(baseUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || baseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
         {
-            return (null, $"the URL '{url}' is relative, and the document has no base URL of the scheme http or https to resolve it against: add a base element with an http or https URL, or write the URL absolute");
+            return (null, $"the URL '{InputQuote.Of(url)}' is relative, and the document has no base URL of the scheme http or https to resolve it against: add a base element with an http or https URL, or write the URL absolute");
         }
 
         var resolved = Resolved(Parts(baseUrl), Parts(Slashed(url)));
@@ -258,7 +258,7 @@ internal static partial class LinkUrls
         {
             if (character > '~')
             {
-                return $"the host '{authority}' holds a character beyond ASCII; write it in its ASCII form (the IDNA form beginning xn--), which this version does not make";
+                return $"the host '{InputQuote.Of(authority)}' holds a character beyond ASCII, and such a host is not supported; write the host in its ASCII form (the IDNA form beginning xn--)";
             }
         }
 

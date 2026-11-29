@@ -68,7 +68,7 @@ public static class LinkUris
         var scheme = uri[..colon].ToLowerInvariant();
         if (!Schemes.Contains(scheme))
         {
-            return $"the scheme '{scheme}' is not accepted; a link leads to a URI of the schemes {SchemesText}";
+            return $"the scheme '{InputQuote.Of(scheme)}' is not accepted; a link leads to a URI of the schemes {SchemesText}";
         }
 
         return scheme is "http" or "https" && !(System.Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && parsed.Host.Length > 0)

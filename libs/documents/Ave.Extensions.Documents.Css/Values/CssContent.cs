@@ -223,12 +223,12 @@ internal static class ContentValue
                     items.Add(counter);
                     break;
                 case CssToken { Kind: CssTokenKind.Ident } quote when quote.IsIdent("open-quote") || quote.IsIdent("close-quote") || quote.IsIdent("no-open-quote") || quote.IsIdent("no-close-quote"):
-                    return (null, $"'{quote.Text}' is not drawn yet: write the quotation marks as strings");
+                    return (null, $"'{quote.Text}' is not drawn: write the quotation marks as strings");
                 case CssToken { Kind: CssTokenKind.Url }:
                 case FunctionValue { Name: var image } when IsImage(image):
-                    return (null, $"'{CssSerializer.Shortened([value])}' is not drawn yet: images in generated content are not; put an img in the HTML");
+                    return (null, $"'{CssSerializer.Shortened([value])}' is not drawn: images in generated content are not; put an img in the HTML");
                 case CssToken delim when delim.IsDelim('/'):
-                    return (null, "the alternative text after '/' is not drawn yet: remove it; the generated text is read as it is");
+                    return (null, "the alternative text after '/' is not drawn: remove it; the generated text is read as it is");
                 default:
                     return (null, $"'{CssSerializer.Shortened([value])}' is not drawn: only strings, attr(name), counter() and counters() are");
             }
@@ -292,11 +292,11 @@ internal static class ContentValue
                     style = InfraAscii.ToLower(named.Text);
                     break;
                 case CssToken { Kind: CssTokenKind.Ident } named:
-                    return (null, $"the counter style '{CssSerializer.Shortened(named.Text)}' is not drawn yet: @counter-style is not; use one of the 12 styles of list-style-type");
+                    return (null, $"the counter style '{CssSerializer.Shortened(named.Text)}' is not drawn: @counter-style is not; use one of the 12 styles of list-style-type");
                 case FunctionValue symbols when symbols.IsNamed("symbols"):
-                    return (null, "symbols() is not drawn yet: use one of the 12 styles of list-style-type");
+                    return (null, "symbols() is not drawn: use one of the 12 styles of list-style-type");
                 case CssToken { Kind: CssTokenKind.String }:
-                    return (null, "a string as the counter style is not drawn yet: write the string next to the counter, or use one of the 12 styles of list-style-type");
+                    return (null, "a string as the counter style is not drawn: write the string next to the counter, or use one of the 12 styles of list-style-type");
                 default:
                     return (null, $"it is not a valid {(plural ? "counters()" : "counter()")}; {usage}");
             }

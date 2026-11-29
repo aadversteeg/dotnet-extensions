@@ -81,7 +81,7 @@ internal static class PageContentStream
         FillPath path => FilledPath(path, page.Size.Height),
         GlyphRun run => Text(run, resources.Fonts[run.Font], page.Size.Height),
         DrawImage image => Image(image, resources.Images[image.Image].ResourceName, page.Size.Height),
-        _ => throw new InvalidOperationException($"The PDF back-end cannot draw a {item.GetType().Name} yet."),
+        _ => throw new InvalidOperationException($"The PDF back-end cannot draw a {item.GetType().Name}."),
     };
 
     /// <summary>

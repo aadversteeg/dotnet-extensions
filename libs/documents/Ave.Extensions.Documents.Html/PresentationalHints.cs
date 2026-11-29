@@ -25,7 +25,7 @@ internal static class PresentationalHints
     private static readonly string[] RowGroups = ["thead", "tbody", "tfoot"];
 
     /// <summary>The elements whose width and height (and often align, border, hspace, vspace) are hints the front-end
-    /// does not map: they are not in the v0 set (§15.4.1, §15.4.3).</summary>
+    /// does not map: they are not in the profile (§15.4.1, §15.4.3).</summary>
     private static readonly string[] EmbeddedContent = ["iframe", "embed", "object", "video", "canvas", "input", "marquee", "applet", "frame"];
 
     /// <summary>The elements whose align is mapped or refused by a rule of their own, or not mapped at all (button,
@@ -80,7 +80,7 @@ internal static class PresentationalHints
         void Refuse(string attribute, string why)
         {
             var at = element.Attributes.Find(attribute)!;
-            refused.Add(new Error(HtmlStyleErrorCodes.Unsupported.Attribute, $"The attribute {attribute}=\"{InputQuote.Of(at.Value)}\" on {html.LocalName} {why}, which is not supported.")
+            refused.Add(new Error(HtmlStyleErrorCodes.Unsupported.Attribute, $"The attribute {attribute}=\"{InputQuote.Of(at.Value)}\" on {InputQuote.Of(html.LocalName)} {why}, which is not supported.")
                 .With(ErrorMetadataKeys.Value, attribute)
                 .WithSource(sourceName, at.Position));
         }
@@ -302,7 +302,7 @@ internal static class PresentationalHints
                 {
                     // Only a tree made in code has one: the parser puts every cell in a table. Chromium 159 gives it a
                     // padding of 1px that an author's revert keeps (measured through script), which no hint gives.
-                    refused.Add(new Error(HtmlStyleErrorCodes.Unsupported.Element, $"The element <{html.LocalName}> with no table around it is not supported.")
+                    refused.Add(new Error(HtmlStyleErrorCodes.Unsupported.Element, $"The element <{InputQuote.Of(html.LocalName)}> with no table around it is not supported.")
                         .With(ErrorMetadataKeys.Value, html.LocalName)
                         .WithSource(sourceName, html.Position));
                 }
