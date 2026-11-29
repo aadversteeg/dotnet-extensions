@@ -620,7 +620,7 @@ public static class PagePainter
     /// each glyph's pen position is the sum of the advances before it, and the glyph is drawn at the pen plus its
     /// own offset from shaping (GPOS placement, a mark on its base); y flips from the font's "up" to the page's
     /// "down". An invisible glyph (a default-ignorable character, <see cref="Typesetting.ShapedGlyph.IsInvisible"/>) is not
-    /// drawn.
+    /// drawn. The run ends at a word break where its fragment does (<see cref="TextFragment.EndsAtWordBreak"/>).
     /// </summary>
     private static GlyphRun Glyphs(TextFragment text, Point origin)
     {
@@ -637,6 +637,9 @@ public static class PagePainter
         }
 
         var style = text.Run.Style;
-        return new GlyphRun(text.Font, style.FontSize.Points, style.Color, origin + new Point(0, text.Ascent), glyphs.ToImmutable());
+        return new GlyphRun(text.Font, style.FontSize.Points, style.Color, origin + new Point(0, text.Ascent), glyphs.ToImmutable())
+        {
+            EndsAtWordBreak = text.EndsAtWordBreak,
+        };
     }
 }

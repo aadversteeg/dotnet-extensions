@@ -231,7 +231,7 @@ public static class GreedyLineBreaker
                         return Result<ValueList<TextLine>, Error>.Failure(taken.Error);
                     }
 
-                    Add(lines, paragraph.Rules, taken.Value.Glyphs, forced: false, textItemStep);
+                    Add(lines, paragraph.Rules, taken.Value.Glyphs, forced: false, textItemStep, shaping.EndsAtWordBreak(lineStart, segments[taken.Value.Segment].Start));
                     lineStart = segments[taken.Value.Segment].Start;
                     occupied = false;
                     candidates.Clear();
@@ -262,7 +262,7 @@ public static class GreedyLineBreaker
                         return Result<ValueList<TextLine>, Error>.Failure(taken.Error);
                     }
 
-                    Add(lines, paragraph.Rules, taken.Value.Glyphs, forced: false, textItemStep);
+                    Add(lines, paragraph.Rules, taken.Value.Glyphs, forced: false, textItemStep, shaping.EndsAtWordBreak(lineStart, segments[taken.Value.Segment].Start));
                     lineStart = segments[taken.Value.Segment].Start;
                     occupied = false;
                     candidates.Clear();
@@ -270,7 +270,7 @@ public static class GreedyLineBreaker
                     continue;
                 }
 
-                Add(lines, paragraph.Rules, line.Value, forced: true, textItemStep);
+                Add(lines, paragraph.Rules, line.Value, forced: true, textItemStep, wordBreak: true);
                 lineStart = segment.End;
                 occupied = false;
                 candidates.Clear();
@@ -291,6 +291,14 @@ public static class GreedyLineBreaker
             if (candidates.Count == 0 || Fitting.Fits(WidthOf(last.Value, textItemStep), room))
             {
                 AddLast(lines, paragraph.Rules, last.Value, textItemStep);
+
+                // No line follows the paragraph's last line, also where it ends with a forced break (THE RULE FOR A WORD
+                // BREAK AT A LINE'S END).
+                if (lines.Count > 0 && lines[^1].EndsAtWordBreak)
+                {
+                    lines[^1] = lines[^1] with { EndsAtWordBreak = false };
+                }
+
                 return Result<ValueList<TextLine>, Error>.Success(lines.ToImmutable());
             }
 
@@ -301,7 +309,7 @@ public static class GreedyLineBreaker
                 return Result<ValueList<TextLine>, Error>.Failure(taken.Error);
             }
 
-            Add(lines, paragraph.Rules, taken.Value.Glyphs, forced: false, textItemStep);
+            Add(lines, paragraph.Rules, taken.Value.Glyphs, forced: false, textItemStep, shaping.EndsAtWordBreak(lineStart, segments[taken.Value.Segment].Start));
             var restart = taken.Value.Segment;
             lineStart = segments[restart].Start;
             candidates.RemoveAll(candidate => candidate <= restart);
@@ -370,20 +378,20 @@ public static class GreedyLineBreaker
         var after = all.GetRange(lastBreak + 1, lastBreak < 0 ? 0 : all.Count - lastBreak - 1);
         if (after.Count > 0 && after.TrueForAll(glyph => glyph.Glyph.Edge != InlineBoxEdge.None) && after.Exists(glyph => BreakableSegments.LineEndRules.TakesRoom(glyph.Glyph)))
         {
-            Add(lines, rules, all.GetRange(0, lastBreak + 1), forced: true, textItemStep);
-            Add(lines, rules, after, forced: false, textItemStep, afterForcedBreak: true);
+            Add(lines, rules, all.GetRange(0, lastBreak + 1), forced: true, textItemStep, wordBreak: true);
+            Add(lines, rules, after, forced: false, textItemStep, wordBreak: false, afterForcedBreak: true);
             return;
         }
 
-        Add(lines, rules, all, forced: false, textItemStep, afterForcedBreak: lines.Count > 0 && lines[^1].EndsWithForcedBreak);
+        Add(lines, rules, all, forced: false, textItemStep, wordBreak: false, afterForcedBreak: lines.Count > 0 && lines[^1].EndsWithForcedBreak);
     }
 
     /// <summary>Adds a line, one segment per consecutive stretch of the same run, unless nothing with a place of its own
     /// (a visible glyph, an invisible character, a preserved space; THE RULE FOR A CHARACTER WITHOUT WIDTH) and no forced
     /// break is on it, and, <paramref name="afterForcedBreak"/>, no edge of an inline box that takes room (THE RULE FOR AN
     /// EMPTY INLINE BOX); each segment of text gets <paramref name="textItemStep"/> (THE RULE FOR THE TEXT ITEM
-    /// WIDTH).</summary>
-    private static void Add(ImmutableArray<TextLine>.Builder lines, BreakableSegments.LineEndRules rules, List<BreakableSegments.RunGlyph> all, bool forced, double textItemStep, bool afterForcedBreak = false)
+    /// WIDTH), and the line <paramref name="wordBreak"/> as <see cref="TextLine.EndsAtWordBreak"/>.</summary>
+    private static void Add(ImmutableArray<TextLine>.Builder lines, BreakableSegments.LineEndRules rules, List<BreakableSegments.RunGlyph> all, bool forced, double textItemStep, bool wordBreak, bool afterForcedBreak = false)
     {
         if (!all.Exists(glyph => glyph.Glyph.IsLineBreak || !rules.HasNoPlace(glyph.Run, glyph.Glyph) || (afterForcedBreak && BreakableSegments.LineEndRules.TakesRoom(glyph.Glyph))))
         {
@@ -401,7 +409,7 @@ public static class GreedyLineBreaker
             }
         }
 
-        lines.Add(new TextLine(segments.ToImmutable(), forced));
+        lines.Add(new TextLine(segments.ToImmutable(), forced) { EndsAtWordBreak = wordBreak });
     }
 
     /// <summary>The line that is taken, and the segment the next line starts with.</summary>
@@ -463,6 +471,28 @@ public static class GreedyLineBreaker
                 ? _glyphs[softHyphen].Glyph.BreakHyphen?.Advance ?? 0
                 : 0;
             return new Parts(first, leadingEnd, trailingStart, bodyEnd, last, atSoftHyphen || beforeSpaces, unshown);
+        }
+
+        /// <summary>True when the line from <paramref name="start"/> to <paramref name="end"/>, broken there, ends at a word
+        /// break (THE RULE FOR A WORD BREAK AT A LINE'S END, <see cref="TextLine.EndsAtWordBreak"/>): it ends with forced
+        /// breaks, or a space is among the glyphs it ends with that are removed or hang.</summary>
+        public bool EndsAtWordBreak(int start, int end)
+        {
+            var parts = PartsOf(start, end, breaksHere: true);
+            if (parts.BodyEnd < parts.Last)
+            {
+                return true;
+            }
+
+            for (var index = parts.TrailingStart; index < parts.BodyEnd; index++)
+            {
+                if (_glyphs[index].Glyph.IsSpace)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

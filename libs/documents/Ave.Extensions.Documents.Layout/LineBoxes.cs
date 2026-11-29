@@ -262,8 +262,14 @@ internal static class LineBoxes
         var groups = new LineGroups(above, rounding);
         var cuts = ImmutableArray.CreateBuilder<TextDecorations.Cut>();
         var x = offset;
+
+        // The line's last piece of drawn text carries the word break the line ends at (TextLine.EndsAtWordBreak), for a
+        // back-end that writes the text as well as the glyphs.
+        var wordBreakAt = broken.EndsAtWordBreak ? pieces.ToList().FindLastIndex(piece => piece.Run is ShapedRun && piece.Segment.Glyphs.Any(glyph => !glyph.IsInvisible)) : -1;
+        var at = -1;
         foreach (var (segment, item, extent) in pieces)
         {
+            at++;
             var firstChild = children.Count;
             if (item is Edge edge)
             {
@@ -286,7 +292,7 @@ internal static class LineBoxes
                 AtomicInline { Fragment: { } fragment } atomic => new PlacedFragment(
                     new Point(x + atomic.Box.Style.Margin.Left.Points, above - (extent!.Above - atomic.Box.Style.Margin.Top.Points)), fragment),
                 ShapedRun run => new PlacedFragment(
-                    new Point(x, above - extent!.Shift - extent.Ascent), new TextFragment(run.Run, run.Font, extent.Ascent, segment.Glyphs, new Size(segment.Width, extent.Ascent + extent.Descent))),
+                    new Point(x, above - extent!.Shift - extent.Ascent), new TextFragment(run.Run, run.Font, extent.Ascent, segment.Glyphs, new Size(segment.Width, extent.Ascent + extent.Descent)) { EndsAtWordBreak = at == wordBreakAt }),
                 _ => throw new InvalidOperationException("An atomic inline is placed on a line only once it is laid out."),
             });
             if (item is ShapedRun { Decorations.Count: > 0 } decorated)

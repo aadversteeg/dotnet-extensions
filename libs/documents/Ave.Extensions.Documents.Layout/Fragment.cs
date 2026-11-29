@@ -122,7 +122,12 @@ public sealed record LineGroupPart(InlineGroup Group, Rect Area, int First, int 
 /// <param name="Glyphs">The glyphs on this line.</param>
 /// <param name="Size">The glyphs' total advance and the font's ascent plus descent.</param>
 public sealed record TextFragment(InlineRun Run, TrueTypeFont Font, double Ascent, ValueList<ShapedGlyph> Glyphs, Size Size)
-    : Fragment(Size);
+    : Fragment(Size)
+{
+    /// <summary>True on the last fragment of drawn text of a line that ends at a word break (<see cref="TextLine.EndsAtWordBreak"/>);
+    /// the page model's glyph run gets it (<see cref="PageModel.GlyphRun.EndsAtWordBreak"/>).</summary>
+    internal bool EndsAtWordBreak { get; init; }
+}
 
 /// <summary>
 /// A list item's bullet drawn as a shape (<see cref="DocumentModel.MarkerSymbol"/>), the only child of its label's box

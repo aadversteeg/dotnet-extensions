@@ -12,6 +12,17 @@ public sealed record TextLine(ValueList<LineSegment> Segments, bool EndsWithForc
 {
     /// <summary>The width of the line's content, in points.</summary>
     public double Width => Segments.Sum(segment => segment.Width);
+
+    /// <summary>
+    /// True when the line ends at a word break and another line of the paragraph follows it. THE RULE FOR A WORD BREAK AT
+    /// A LINE'S END: a line ends at a word break when its text ends with a white-space character or a forced break that
+    /// the break consumed there: a space removed at the line's end or hanging there, or a forced break. So a break at a
+    /// soft hyphen that shows its hyphen, after a hyphen or a slash, at a zero width space, between two ideographs, or
+    /// after a space the line draws as its last glyph (<c>white-space: break-spaces</c>) is not one. The paragraph's last
+    /// line is never one. A reader of the text needs a space between such a line and the next (ISO 32000-1 §14.8.2.5,
+    /// "Identifying Word Breaks"), which nothing drawn holds.
+    /// </summary>
+    public bool EndsAtWordBreak { get; init; }
 }
 
 /// <summary>Consecutive glyphs of one input run on one line.</summary>
