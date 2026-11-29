@@ -71,7 +71,10 @@ public class ReadBackAgreementTests
             // A cell's text is its text content, line breaks removed ("b0b1b2" for b0<br>b1<br>b2): it starts with a word
             // the print shows. measure.mjs writes the first 24 characters of it, so a cut text may be the start of a
             // longer word (case tw-pref-span-min: "Supercalifragilisticexpi" of "Supercalifragilisticexpialidocious").
-            if (box.Length == 4 && box[0] is "td" or "th" && box[3].Replace(" ", string.Empty, StringComparison.Ordinal) is { Length: > 0 } text)
+            // A cell of only format characters (a soft hyphen, a word joiner) draws nothing, so the print has no word for it
+            // (case ws-invisible-cell-soft-hyphen).
+            if (box.Length == 4 && box[0] is "td" or "th" && box[3].Replace(" ", string.Empty, StringComparison.Ordinal) is { Length: > 0 } text
+                && !text.EnumerateRunes().All(rune => System.Text.Rune.GetUnicodeCategory(rune) == UnicodeCategory.Format))
             {
                 var cut = box[3].Length == 24;
                 words.Should().Contain(word => text.StartsWith(word, StringComparison.Ordinal) || (cut && word.StartsWith(text, StringComparison.Ordinal)),

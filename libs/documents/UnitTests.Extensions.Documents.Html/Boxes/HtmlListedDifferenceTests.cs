@@ -282,6 +282,31 @@ public class HtmlListedDifferenceTests
             "page 1 'y' x1 33.643, Chromium 37.551 (print.txt)");
     }
 
+    /// <summary>
+    /// A table cell of only a soft hyphen, collapsed borders (case <c>ws-invisible-cell-soft-hyphen</c>): Chromium makes the
+    /// cell's column as wide as a hyphen (3.903 pt in Lato at 10.5 pt, 4.652 pt with the border) and draws no hyphen, so
+    /// "x" and "y" in the next column stand that much further right; the engine makes it as wide as its content, nothing,
+    /// the same limit as a soft hyphen alone in an inline block (docs/architecture.md). A word joiner there has no width in
+    /// either ("z", "w"). With the text layer read as in the tests above, the shift of "x" and "y" is the whole difference.
+    /// </summary>
+    /// <param name="name">The case.</param>
+    [Theory]
+    [InlineData("ws-invisible-cell-soft-hyphen")]
+    public void A_table_cell_of_only_a_soft_hyphen_makes_its_column_as_wide_as_nothing_where_Chromium_makes_it_a_hyphen_wide(string name)
+    {
+        var (engine, chromium) = (Engine(name), Chromium(name));
+
+        chromium.Pages.Single().Words.Where(word => word.Text is "x" or "y" or "z" or "w").Select(word => word.X0).Should().Equal([17.402, 17.402, 13.5, 13.5], (a, b) => Math.Abs(a - b) < 0.0005, "a soft hyphen widens its column 3.902 pt, a word joiner does not");
+
+        HtmlCases.Differences(engine, AsEngineText(chromium)).Should().Equal(
+            "page 1 'x' x0 13.5, Chromium 17.402 (print.txt)",
+            "page 1 'x' x1 18.729, Chromium 22.631 (print.txt)",
+            "page 1 'y' x0 13.5, Chromium 17.402 (print.txt)",
+            "page 1 'y' x1 18.913, Chromium 22.82 (print.txt)",
+            "page 1 painted area: the pixel at (19.5, 12): Chromium paints it and the engine does not; the engine paints 312 px #000000, Chromium 327 px; 95 px differ so, from (16.5, 12) to (23.25, 44.25) (print.txt)",
+            "page 1 painted area: the pixel at (12.75, 12.75): the engine paints it and Chromium does not; the engine paints 312 px #000000, Chromium 327 px; 80 px differ so, from (12.75, 12.75) to (19.5, 43.5) (print.txt)");
+    }
+
     /// <summary>True for a word of Chromium's text of characters without width only: such characters and soft hyphens.</summary>
     private static bool IsWithoutWidth(string text) => text.All(IsWithoutWidth);
 
