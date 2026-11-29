@@ -89,6 +89,35 @@ public class PaginationTests
     }
 
     [Fact]
+    public void Laying_out_with_fonts_refuses_a_null_document_or_font_set_by_its_name()
+    {
+        var document = Document(Paragraph(1, Words(2), BoxStyle.Initial));
+
+        FluentActions.Invoking(() => DocumentLayout.Run(null!, TestFonts.Set))
+            .Should().Throw<ArgumentNullException>().Where(error => error.ParamName == "document");
+        FluentActions.Invoking(() => DocumentLayout.Run(document, (Ave.Extensions.Documents.Fonts.FontSet)null!))
+            .Should().Throw<ArgumentNullException>().Where(error => error.ParamName == "fonts");
+    }
+
+    [Fact]
+    public void Laying_out_with_an_environment_refuses_a_null_document_or_environment_by_its_name()
+    {
+        var document = Document(Paragraph(1, Words(2), BoxStyle.Initial));
+
+        FluentActions.Invoking(() => DocumentLayout.Run(null!, LayoutEnvironment.Create(TestFonts.Set)))
+            .Should().Throw<ArgumentNullException>().Where(error => error.ParamName == "document");
+        FluentActions.Invoking(() => DocumentLayout.Run(document, (LayoutEnvironment)null!))
+            .Should().Throw<ArgumentNullException>().Where(error => error.ParamName == "environment");
+    }
+
+    [Fact]
+    public void Creating_an_environment_refuses_a_null_font_set_by_its_name()
+    {
+        FluentActions.Invoking(() => LayoutEnvironment.Create(null!))
+            .Should().Throw<ArgumentNullException>().Where(error => error.ParamName == "fonts");
+    }
+
+    [Fact]
     public void A_block_whose_padding_does_not_fit_moves_whole_to_the_next_page()
     {
         // Five lines use 60 pt of the 80 pt page area; the next block needs 25 pt of padding before any content.

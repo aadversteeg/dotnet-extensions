@@ -88,6 +88,7 @@ public static class DocumentRendering
     /// <param name="fonts">The fonts the document may use.</param>
     /// <param name="options">The PDF file's creation date and identifier.</param>
     /// <returns>The PDF bytes, or the error with the source location of the call that caused it.</returns>
+    /// <exception cref="ArgumentNullException">The document or the font set is null.</exception>
     public static Result<ImmutableArray<byte>, Error> ToPdf(this Document document, FontSet fonts, PdfRenderOptions options) =>
         document.ToPdf(fonts, options, DocumentRenderOptions.Default);
 
@@ -118,6 +119,7 @@ public static class DocumentRendering
     /// font whose licence forbids embedding (OS/2 fsType) is drawn: a PNG holds the glyphs' pixels, not the font. The
     /// same document is refused by <see cref="ToPdf(Document, FontSet, PdfRenderOptions)"/>, which would embed the
     /// font (<c>Documents.Pdf.Write.FontEmbeddingNotPermitted</c>).</returns>
+    /// <exception cref="ArgumentNullException">The document or the font set is null.</exception>
     public static Result<ImmutableArray<byte>, Error> ToPng(this Document document, FontSet fonts, int pageNumber, RasterOptions options) =>
         document.ToPng(fonts, pageNumber, options, DocumentRenderOptions.Default);
 
@@ -148,6 +150,7 @@ public static class DocumentRendering
     /// <param name="fonts">The fonts the document may use.</param>
     /// <param name="options">The resolution and background.</param>
     /// <returns>One PNG file per page, in order, or the error.</returns>
+    /// <exception cref="ArgumentNullException">The document or the font set is null.</exception>
     public static Result<ImmutableArray<ImmutableArray<byte>>, Error> ToPngPages(this Document document, FontSet fonts, RasterOptions options) =>
         document.ToPngPages(fonts, options, DocumentRenderOptions.Default);
 
@@ -190,6 +193,7 @@ public static class DocumentRendering
     /// <param name="fonts">The fonts the document may use.</param>
     /// <param name="options">The resolution and background.</param>
     /// <returns>One image per page (8-bit RGBA, sRGB), in order, or the error.</returns>
+    /// <exception cref="ArgumentNullException">The document or the font set is null.</exception>
     public static Result<ImmutableArray<RgbaImage>, Error> ToImages(this Document document, FontSet fonts, RasterOptions options) =>
         document.ToImages(fonts, options, DocumentRenderOptions.Default);
 

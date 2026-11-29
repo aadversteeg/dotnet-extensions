@@ -4,8 +4,8 @@ namespace Ave.Extensions.Documents.PageModel;
 
 /// <summary>
 /// The laid-out document: every page with what to draw on it. The output of layout and the input of every
-/// back-end (PDF now; a raster preview and SVG later). It does not depend on the document model, so a future
-/// PDF reader can produce the same model and share the back-ends.
+/// back-end: the PDF back-end (Ave.Extensions.Documents.Render.Pdf) and the raster back-end
+/// (Ave.Extensions.Documents.Render.Raster) read it. It does not depend on the document model.
 /// </summary>
 /// <param name="Metadata">What the document says about itself (title, author, language) and its attachments, for
 /// the output file.</param>

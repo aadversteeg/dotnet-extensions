@@ -3,7 +3,7 @@ namespace Ave.Extensions.Documents.Pdf.Xmp;
 /// <summary>
 /// An XML namespace of XMP properties (ISO 16684-1 §6.2: "All names in XMP shall be XML expanded names, consisting
 /// of a namespace URI and a local name") with its customary prefix. The schemas the engine writes are listed here; an extension schema
-/// (Factur-X, later) defines its own namespace the same way.
+/// defines its own namespace the same way.
 /// </summary>
 /// <param name="Prefix">The prefix, for example <c>dc</c>. PDF/A requires the documented prefixes for its own schemas
 /// (veraPDF rules 6.6.4-4 to -7 for pdfaid; rule 5-3 of PDF/UA-1 for pdfuaid).</param>
