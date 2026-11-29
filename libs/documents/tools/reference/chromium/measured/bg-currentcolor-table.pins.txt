@@ -1,0 +1,7 @@
+bg-currentcolor-table.boxes.txt 5
+bg-currentcolor-table.clips.txt 5
+bg-currentcolor-table.glyphs.txt 5
+bg-currentcolor-table.lines.txt 5
+bg-currentcolor-table.order.txt 10
+bg-currentcolor-table.print.txt 11
+bg-currentcolor-table.words.txt 5

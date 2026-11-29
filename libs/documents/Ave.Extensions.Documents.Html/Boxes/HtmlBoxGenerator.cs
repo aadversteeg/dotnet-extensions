@@ -1333,9 +1333,9 @@ public static partial class HtmlBoxGenerator
             }
 
             var align = Value(parent, "text-align");
-            var what = isTable ? "table" : "image";
+            var what = isTable ? "a table" : "an image";
             Refuse(HtmlStyleErrorCodes.Unsupported.Value,
-                $"A block-level <{child.Element.LocalName}> in an element of 'text-align: {align}' is not drawn in this version: Chromium places it at the {(align is CssKeyword { Name: "-webkit-center" } ? "middle" : "end")} of the element, and the engine does not place a {what} so; {(isTable ? "give the table 'width: 100%', or " : string.Empty)}give the element another text-align.",
+                $"A block-level <{child.Element.LocalName}> in an element of 'text-align: {align}' is not drawn in this version: Chromium places it at the {(align is CssKeyword { Name: "-webkit-center" } ? "middle" : "end")} of the element, and the engine does not place {what} so; {(isTable ? "give the table 'width: 100%', or " : string.Empty)}give the element another text-align.",
                 align?.ToString() ?? string.Empty, child.Element.Position, "text-align");
             return true;
         }
