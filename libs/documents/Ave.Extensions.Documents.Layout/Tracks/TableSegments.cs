@@ -54,6 +54,10 @@ internal static class TableSegments
         /// it is lowered by (<see cref="CellsBesideSlices.Below"/>, <see cref="BelowSlices"/>); empty otherwise.</summary>
         public ImmutableDictionary<int, double> BelowSlice { get; init; } = ImmutableDictionary<int, double>.Empty;
 
+        /// <summary>Each row's height where the segment does not fit its page and is cut: a spanning cell's missing height
+        /// goes to its last row (<see cref="RowHeights"/>, not shared); empty for a segment not measured.</summary>
+        public ImmutableArray<double> CutHeights { get; init; } = [];
+
         /// <summary>Each row's least height (<see cref="Least"/>), without its content; empty for a segment not measured.</summary>
         public ImmutableArray<double> LeastHeights { get; init; } = [];
 
@@ -292,7 +296,16 @@ internal static class TableSegments
                 var below = BelowSlices(table, cells, measured);
                 var fragments = measured.SetItems(below.Select(cell => KeyValuePair.Create(cell.Key, Lowered(measured[cell.Key], cell.Value))));
                 var least = Least(table, shell, cells);
-                return shell with { Heights = RowHeights(table.Grid, firstRow, lastRow, cells, fragments, table.RowGap, least), Natural = fragments, BelowSlice = below, LeastHeights = least };
+                var sized = SpanningAtTheirHeight(table, shell, cells, fragments);
+                var step = TracksLayout.Step(table.Environment);
+                return shell with
+                {
+                    Heights = RowHeights(table.Grid, firstRow, lastRow, cells, sized, table.RowGap, least, step, shares: true),
+                    CutHeights = RowHeights(table.Grid, firstRow, lastRow, cells, sized, table.RowGap, least, step, shares: false),
+                    Natural = fragments,
+                    BelowSlice = below,
+                    LeastHeights = least,
+                };
             });
     }
 
@@ -380,10 +393,8 @@ internal static class TableSegments
 
         foreach (var cell in cells.Where(cell => cell.Token is null && !cell.IsComplete && cell.StartRow != table.ResumedSplitRow && table.Grid.Cells[cell.Cell].LastRow == cell.StartRow))
         {
-            if (table.Grid.Cells[cell.Cell].Box.Style.TableHeight is { Points: var content })
+            if (CellHeight(table, shell, cell) is { } height)
             {
-                var laid = CellLayoutBox(table, shell, cell).Style;
-                var height = TrackSizing.Floor(content, step) + laid.Padding.Top.Points + laid.Padding.Bottom.Points + laid.Border.Widths.Top.Points + laid.Border.Widths.Bottom.Points;
                 least[cell.StartRow - shell.FirstRow] = Math.Max(least[cell.StartRow - shell.FirstRow], height);
             }
         }
@@ -391,11 +402,38 @@ internal static class TableSegments
         return [.. least];
     }
 
+    /// <summary>The least height a cell's <see cref="BoxStyle.TableHeight"/> gives it, with its padding and border (in the
+    /// collapsing model its halves of the grid lines), floored to the layout's step; null without one.</summary>
+    private static double? CellHeight(TableGeometry table, Segment shell, ActiveCell cell)
+    {
+        if (table.Grid.Cells[cell.Cell].Box.Style.TableHeight is not { Points: var content })
+        {
+            return null;
+        }
+
+        var laid = CellLayoutBox(table, shell, cell).Style;
+        return TrackSizing.Floor(content, TracksLayout.Step(table.Environment)) + laid.Padding.Top.Points + laid.Padding.Bottom.Points + laid.Border.Widths.Top.Points + laid.Border.Widths.Bottom.Points;
+    }
+
+    /// <summary>The fragments of the cells of a segment that span rows and start in it, each at least as tall as its own
+    /// height asks (<see cref="CellHeight"/>; case <c>tg-span-height</c>: a cell of 80 pt over three rows of one line
+    /// each makes them 28.242 pt high); every other fragment as measured.</summary>
+    private static ImmutableDictionary<int, BoxFragment> SpanningAtTheirHeight(TableGeometry table, Segment shell, ImmutableArray<ActiveCell> cells, ImmutableDictionary<int, BoxFragment> natural) =>
+        natural.SetItems(cells
+            .Where(cell => cell.Token is null && !cell.IsComplete && table.Grid.Cells[cell.Cell].LastRow > cell.StartRow && natural.ContainsKey(cell.Cell))
+            .Select(cell => (cell.Cell, Height: CellHeight(table, shell, cell)))
+            .Where(cell => cell.Height is { } height && height > natural[cell.Cell].Size.Height)
+            .Select(cell => KeyValuePair.Create(cell.Cell, Stretch(natural[cell.Cell], cell.Height!.Value, VerticalAlign.Top))));
+
     /// <summary>The row heights of §17.5.3 for one segment: single-row cells first, each row at least its
-    /// <paramref name="least"/> height, then each spanning cell grows the last row it spans by what is missing; a spanning
-    /// cell covers the <paramref name="gap"/> between its rows.</summary>
+    /// <paramref name="least"/> height, then each spanning cell that starts in the segment shares what is missing over
+    /// the rows it spans (<see cref="Share"/>; cells over the same rows once, by the tallest) where <paramref name="shares"/>, else, as a cell that continues from an
+    /// earlier page always does, grows its last row by it; a spanning cell covers the <paramref name="gap"/> between its
+    /// rows. A segment cut by a page end takes the heights without sharing (<see cref="Segment.CutHeights"/>): a spanning
+    /// cell taller than its rows over a page break gives its extra to its last row, where Chromium shares it in proportion
+    /// there too (a known limit: cases <c>tg-span-break</c>, open, and <c>a4-image-rowspan</c>, listed).</summary>
     internal static ImmutableArray<double> RowHeights(
-        TableGrid grid, int firstRow, int lastRow, ImmutableArray<ActiveCell> cells, ImmutableDictionary<int, BoxFragment> natural, double gap = 0, ImmutableArray<double> least = default)
+        TableGrid grid, int firstRow, int lastRow, ImmutableArray<ActiveCell> cells, ImmutableDictionary<int, BoxFragment> natural, double gap = 0, ImmutableArray<double> least = default, double step = 0, bool shares = false)
     {
         var heights = least.IsDefault ? new double[lastRow - firstRow + 1] : least.ToArray();
         double HeightOf(ActiveCell cell) => natural.TryGetValue(cell.Cell, out var fragment) ? fragment.Size.Height : 0;
@@ -404,16 +442,71 @@ internal static class TableSegments
             heights[cell.StartRow - firstRow] = Math.Max(heights[cell.StartRow - firstRow], HeightOf(cell));
         }
 
-        foreach (var cell in cells.Where(cell => grid.Cells[cell.Cell].LastRow > cell.StartRow)
-                     .OrderBy(cell => grid.Cells[cell.Cell].LastRow).ThenByDescending(cell => cell.StartRow))
+        var spanning = cells.Where(cell => grid.Cells[cell.Cell].LastRow > cell.StartRow).ToList();
+        var tallest = spanning.Where(cell => cell.Token is null)
+            .GroupBy(cell => (cell.StartRow, grid.Cells[cell.Cell].LastRow))
+            .Select(group => group.MaxBy(HeightOf)!.Cell)
+            .ToHashSet();
+        foreach (var cell in spanning.OrderBy(cell => grid.Cells[cell.Cell].LastRow).ThenByDescending(cell => cell.StartRow))
         {
             var last = grid.Cells[cell.Cell].LastRow;
             var missing = HeightOf(cell) - (heights.Skip(cell.StartRow - firstRow).Take(last - cell.StartRow + 1).Sum() + ((last - cell.StartRow) * gap));
-            heights[last - firstRow] += Math.Max(0, missing);
+            if (shares && cell.Token is null)
+            {
+                if (missing > 0 && tallest.Contains(cell.Cell))
+                {
+                    Share(grid, heights, firstRow, cell.StartRow, last, missing, step, row => row != cell.StartRow && spanning.Any(other => other.StartRow == row));
+                }
+            }
+            else
+            {
+                heights[last - firstRow] += Math.Max(0, missing);
+            }
         }
 
         return [.. heights];
     }
+
+    /// <summary>
+    /// THE RULE FOR A SPANNING CELL TALLER THAN ITS ROWS (Chromium 159's print, measured in both border models): the height
+    /// it asks beyond its rows goes, in equal parts, to the rows after its first in which another spanning cell starts;
+    /// without such rows, to its rows with content and without a height of their own or of a cell of that row alone, in
+    /// proportion to their heights; without those, to its rows with content, in proportion; and where every row it spans
+    /// is empty, to its last row. Each part is floored to the layout's step and the last receiving row takes what is left.
+    /// Spanning cells over the same rows share once, what the tallest of them asks (<see cref="RowHeights"/>; case
+    /// <c>tg-span-same-rows</c>: two cells of 600 and 700 pt over 40 rows, shared one after the other, left the last row
+    /// 0.46 pt too tall). Cases <c>tg-span-share</c> (rows of one and three lines: 30.855 and 75.879 pt; a row without cells keeps 0),
+    /// <c>tg-span-share-separated</c>, <c>tg-span-rows-height</c> (a row of 30 pt keeps it; rows of 20 and 30 pt become
+    /// 42.68 and 64.055 pt), <c>tg-span-height</c>, <c>tg-span-overlap</c> (a span over rows 1-2 gives all to row 2, where
+    /// the next starts), <c>tg-span-groups</c>.
+    /// </summary>
+    private static void Share(TableGrid grid, double[] heights, int firstRow, int start, int last, double missing, double step, Func<int, bool> startsSpan)
+    {
+        var rows = Enumerable.Range(start, last - start + 1).ToList();
+        var withSpan = rows.Where(startsSpan).ToList();
+        var filled = rows.Where(row => heights[row - firstRow] > 0).ToList();
+        var free = filled.Where(row => !HasHeight(grid, row)).ToList();
+        var (receivers, proportional) = withSpan.Count > 0 ? (withSpan, false)
+            : free.Count > 0 ? (free, true)
+            : filled.Count > 0 ? (filled, true)
+            : ([last], false);
+        var total = receivers.Sum(row => heights[row - firstRow]);
+        var placed = 0.0;
+        foreach (var row in receivers.Take(receivers.Count - 1))
+        {
+            var part = TrackSizing.Floor(proportional ? missing * heights[row - firstRow] / total : missing / receivers.Count, step);
+            heights[row - firstRow] += part;
+            placed += part;
+        }
+
+        heights[receivers[^1] - firstRow] += missing - placed;
+    }
+
+    /// <summary>True when the row or a cell of that row alone has a height; a spanning cell's height makes no row's
+    /// (case <c>tg-span-height</c>).</summary>
+    private static bool HasHeight(TableGrid grid, int row) =>
+        grid.Rows[row].Box.Style.TableHeight is not null
+        || grid.CellsStartingIn[row].Any(cell => grid.Cells[cell].RowSpan == 1 && grid.Cells[cell].Box.Style.TableHeight is not null);
 
     /// <summary>The cells of a segment: those that continue from the previous page, then those that start in it.</summary>
     internal static ImmutableArray<ActiveCell> ActiveCells(TableGrid grid, int firstRow, int lastRow, ValueList<CellBreak> continuing)

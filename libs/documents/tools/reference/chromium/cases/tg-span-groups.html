@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A row span ends with its row group: a, rowspan 3 in a group of two rows; b, rowspan 2 in a group of one row; c, a span from the second row to the group end. -->
+<style>@page { size: 300pt 500pt; margin: 12pt; } body { font-size: 10.5pt; } .s { border-collapse: separate; border-spacing: 3pt 6pt; border: 1.5pt solid #ff0000; padding: 1.5pt; } td, th { border-color: #0000ff; }</style></head><body>
+<table id="a">
+<tbody><tr id="a-r1"><td rowspan="3">s1<br>s2<br>s3<br>s4<br>s5<br>s6</td><td>a</td></tr>
+<tr id="a-r2"><td>b</td></tr></tbody>
+<tbody><tr id="a-r3"><td>c</td><td>d</td></tr></tbody>
+</table>
+<p>next 1</p>
+<table id="b">
+<tbody><tr id="b-r1"><td rowspan="2">s1<br>s2<br>s3<br>s4<br>s5<br>s6</td><td>a</td></tr></tbody>
+<tbody><tr id="b-r2"><td>c</td><td>d</td></tr></tbody>
+</table>
+<p>next 2</p>
+<table id="c">
+<tbody><tr id="c-r1"><td>x</td><td>a</td></tr>
+<tr id="c-r2"><td rowspan="2">s1<br>s2<br>s3<br>s4<br>s5<br>s6</td><td>b</td></tr>
+<tr id="c-r3"><td>c</td></tr></tbody>
+</table>
+<p>after</p>
+</body></html>

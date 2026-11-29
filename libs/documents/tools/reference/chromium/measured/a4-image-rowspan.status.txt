@@ -1,5 +1,5 @@
 a4-image-rowspan listed An_image_in_a_cell_that_spans_two_rows_follows_the_engine_s_rules_for_rows_and_spanning_cells: page 1 reads 'a b', Chromium 'a'; the engine's page 1: digest 927ba847b84e765f (print.txt)
-23 differences:
+22 differences:
 - page 1 reads 'a b', Chromium 'a'; the engine's page 1: digest 927ba847b84e765f (print.txt)
 - page 1 painted area: the pixel at (150.75, 27.75): the engine paints it and Chromium does not; the engine paints 1267 px #000000, Chromium 1085 px; 182 px differ so, from (150.75, 27.75) to (287.25, 28.5) (print.txt)
 - page 2 reads '', Chromium 'b'; the engine's page 2: digest a01ce0c28ee871a6 (print.txt)
@@ -22,4 +22,3 @@ a4-image-rowspan listed An_image_in_a_cell_that_spans_two_rows_follows_the_engin
 - page 3 has no word 'z'; the engine's words inside page 3: digest e3b0c44298fc1c14 (words.txt)
 - page 4 has 2 words inside the page, Chromium 0; the engine's words inside page 4: digest 891a8016e0ca56b8 (words.txt)
 - box td 'a' height 15.75, Chromium 204.375 (boxes.txt)
-- box td 'b' height without breaks (in 4 parts) 393, Chromium 204.375 (boxes.txt)

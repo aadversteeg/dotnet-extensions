@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Cells aligned on the baseline whose first line is not plain text, and the alignment from attributes: a, an image first; b, a paragraph of 14pt with a top margin first; c, a list item of 14pt; d, a nested table; e, a cell over two rows. (The attributes: tv-baseline-attributes.) -->
+<style>@page { size: 300pt 600pt; margin: 12pt; } body { font-size: 10.5pt; } .s { border-collapse: separate; border-spacing: 3pt; border: 1.5pt solid #ff0000; padding: 1.5pt; } td, th { border-color: #0000ff; } .b { vertical-align: baseline; } .m { vertical-align: middle; } .e { vertical-align: bottom; }</style></head><body>
+<table id="a"><tr id="a-r"><td class="b"><img src="tall.png" width="10" height="40">da</td><td class="b" style="font-size: 14pt">ba<br>bb</td><td class="e">ca</td></tr></table>
+<p>next 1</p>
+<table id="b"><tr id="b-r"><td class="b"><p style="margin: 6pt 0 0 0; font-size: 14pt">pa</p>pb</td><td class="b">ba<br>bb<br>bc</td><td class="e">ca</td></tr></table>
+<p>next 2</p>
+<table id="c"><tr id="c-r"><td class="b"><ul style="margin: 0; font-size: 14pt"><li>la</li></ul></td><td class="b">ba<br>bb<br>bc</td><td class="e">ca</td></tr></table>
+<p>next 3</p>
+<table id="d"><tr id="d-r"><td class="b"><table><tr><td style="font-size: 14pt">ta</td></tr><tr><td>tb</td></tr></table></td><td class="b">ba<br>bb<br>bc<br>bd</td><td class="e">ca</td></tr></table>
+<p>next 4</p>
+<table id="e"><tr id="e-r1"><td rowspan="2" class="b" style="font-size: 18pt">sa</td><td class="b">ba<br>bb</td><td class="e">ca</td></tr><tr id="e-r2"><td>xa</td><td>xb</td></tr></table>
+<p>after</p>
+</body></html>

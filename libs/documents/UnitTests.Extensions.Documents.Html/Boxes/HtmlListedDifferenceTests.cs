@@ -677,8 +677,10 @@ public class HtmlListedDifferenceTests
 
     /// <summary>
     /// An image in a cell that spans two rows (case <c>a4-image-rowspan</c>; the code front-end's <c>SliceInTableTests</c>
-    /// pins the same pages): a difference that follows from two stated rules. A row span's missing height goes to its
-    /// last row (docs/architecture.md, "Deliberate deviations from CSS"), so the engine keeps "b"'s row on the first page
+    /// pins the same pages): a difference that follows from two stated rules. Where a page break cuts its rows, a row
+    /// span's missing height goes to its last row (docs/architecture.md, "Deliberate deviations from CSS"; on one page it
+    /// is shared over the rows as Chromium shares it, so the boxes of the two rows measured without breaks are
+    /// Chromium's but for the first's), so the engine keeps "b"'s row on the first page
     /// (baseline 40.5 pt) where Chromium, which spreads that height over the spanned rows, puts it beside the first slice
     /// (49.5 pt on page 2); and what follows the image's row starts below the last slice (72.375 pt on page 4, below the
     /// line centred on the slice's end, <c>SliceRestEnd.AtLineCentre</c>; printed at 72.75) where
@@ -1270,5 +1272,41 @@ public class HtmlListedDifferenceTests
             new[] { row[184], row[192] }.Should().Equal('c', '3');
             new[] { other[184], other[192] }.Should().Equal('d', '2');
         }
+    }
+
+    /// <summary>
+    /// Cells aligned on the baseline (<c>vertical-align: baseline</c>, the <c>valign</c> attribute on a cell or a row):
+    /// the engine draws them as <c>top</c> (docs/architecture.md, "Known limits"), so a row is as tall as its tallest cell.
+    /// Chromium 159 prints each cell's first line at the cell's own top too, but makes the row as tall as the cells would
+    /// be with their first baselines on one line: the largest part above a first baseline plus the largest part below one.
+    /// Where one cell's first baseline lies lower (a larger font, a top padding or border, a paragraph with a margin, an
+    /// image) and another reaches deeper below its own, Chromium's row is taller: in the first table of each case 3 pt
+    /// (<c>tv-baseline-rows</c>, <c>tv-baseline-attributes</c>) and 16.5 pt (<c>tv-baseline-first</c>), so a cell aligned
+    /// at the bottom stands that much higher in the engine, and what follows the tables starts 34.4, 8.8 and 45.1 pt
+    /// higher. The first lines of the cells aligned on the baseline are at the same places in both (to Chromium's whole
+    /// pixel). An empty cell aligned on the baseline takes no part in Chromium's row either (<c>tv-baseline-rows</c> f).
+    /// </summary>
+    /// <param name="name">The case.</param>
+    /// <param name="first">The first lines of the first table's cells aligned on the baseline.</param>
+    /// <param name="bottom">The engine's and Chromium's baseline of the first table's cell aligned at the bottom.</param>
+    /// <param name="after">The engine's and Chromium's baseline of the paragraph after the tables.</param>
+    [Theory]
+    [InlineData("tv-baseline-rows", new[] { "aa", "ba" }, new[] { 37.992, 41.25 }, new[] { 396.879, 431.25 })]
+    [InlineData("tv-baseline-first", new[] { "da", "ba" }, new[] { 45.492, 62.25 }, new[] { 304.406, 349.5 })]
+    [InlineData("tv-baseline-attributes", new[] { "aa", "ba" }, new[] { 37.992, 41.25 }, new[] { 184.688, 193.5 })]
+    public void A_row_of_cells_aligned_on_the_baseline_is_as_tall_as_its_tallest_cell_where_Chromium_aligns_their_first_baselines(
+        string name, string[] first, double[] bottom, double[] after)
+    {
+        var (engine, chromium) = (Engine(name), Chromium(name));
+        static double At(PrintedPages pages, string text) => pages.Pages.SelectMany(page => page.Words).First(word => word.Text == text).Baseline;
+
+        (engine.Pages.Count(), chromium.Pages.Count()).Should().Be((1, 1));
+        foreach (var word in first)
+        {
+            At(engine, word).Should().BeApproximately(At(chromium, word), 0.375, $"'{word}' starts at its cell's top in both");
+        }
+
+        new[] { At(engine, "ca"), At(chromium, "ca") }.Should().BeEquivalentTo(bottom, options => options.WithStrictOrdering().Using<double>(context => context.Subject.Should().BeApproximately(context.Expectation, 0.001)).WhenTypeIs<double>());
+        new[] { At(engine, "after"), At(chromium, "after") }.Should().BeEquivalentTo(after, options => options.WithStrictOrdering().Using<double>(context => context.Subject.Should().BeApproximately(context.Expectation, 0.001)).WhenTypeIs<double>());
     }
 }
