@@ -1227,9 +1227,10 @@ Each is documented next to its code as well.
   size the row so.
 - **A spanning cell taller than its rows over a page break:** where a page end cuts the rows of a cell over several rows
   that is taller than them, the engine still gives what the cell asks beyond its rows to the last of them; Chromium 159
-  shares it there too, in proportion, as on one page. A cell of 14 lines over 6 rows of one line, cut once: rows of
-  27.223 pt and a last row of 27.258 pt in Chromium, rows of 17.484 pt and a last row of 50.203 pt in the engine (case
-  `tg-span-break`, open). A table cut twice so takes 3 pages where Chromium prints 2. A tall spanning cell in a repeated
+  shares it there too, in proportion, as on one page. A cell of 14 lines over 6 rows, five of one line and the third of
+  two, cut once: rows of one line of 27.223 pt, the row of two lines of 47.086 pt and a last row of 27.258 pt in
+  Chromium; rows of one line of 17.484 pt, the row of two lines of 30.234 pt and a last row of 50.203 pt in the engine
+  (case `tg-span-break`, open). A table cut twice so takes 3 pages where Chromium prints 2. A tall spanning cell in a repeated
   header or footer gets Chromium's row heights, but the table takes 2 pages where Chromium prints 3, as before. Not
   built yet.
 - **Forced breaks in tables (HTML):** a forced page break (`break-before` or `break-after: page`, or `page-break-*:
