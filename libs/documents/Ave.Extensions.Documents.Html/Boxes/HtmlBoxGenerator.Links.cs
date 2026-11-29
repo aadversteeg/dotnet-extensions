@@ -71,7 +71,7 @@ public static partial class HtmlBoxGenerator
         /// (measured: case <c>lk-empty</c>). A description with a character that text may not hold
         /// (<see cref="TextCharacters"/>, from a <c>title</c>) is refused at the start tag.
         /// </summary>
-        private void FinishLink(InlineFrame frame, LinkFrame link)
+        private void FinishLink(Stack<object> stack, InlineFrame frame, LinkFrame link)
         {
             var content = frame.Target;
             var html = frame.Element.Element;
@@ -85,7 +85,7 @@ public static partial class HtmlBoxGenerator
 
                 var start = link.Parent.Count;
                 link.Parent.AddRange(content);
-                Enclose(link.Parent, start, frame.Element, frame.Depth);
+                Enclose(stack, link.Parent, start, frame.Element, frame.Depth);
                 return;
             }
 

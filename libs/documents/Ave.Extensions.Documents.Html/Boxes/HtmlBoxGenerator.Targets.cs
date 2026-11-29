@@ -181,14 +181,14 @@ public static partial class HtmlBoxGenerator
         /// link leads to it or it has a language of its own; else it has no role and opens no structure element. Its source
         /// is the element's start tag, line and column, where a layout refusal of its box
         /// (<c>Documents.Input.Unsupported.InlineBox</c>) points.</summary>
-        private void FinishSpan(InlineFrame frame, SpanFrame span)
+        private void FinishSpan(Stack<object> stack, InlineFrame frame, SpanFrame span)
         {
             var content = frame.Target;
             if (span.Box is null && !content.Any(node => node is Box || (node is InlineGroup && !IsEmptyElement(node)) || (node is TextRun run && !run.Text.All(IsCollapsible))))
             {
                 var start = span.Parent.Count;
                 span.Parent.AddRange(content);
-                Enclose(span.Parent, start, frame.Element, frame.Depth);
+                Enclose(stack, span.Parent, start, frame.Element, frame.Depth);
                 return;
             }
 
@@ -202,31 +202,33 @@ public static partial class HtmlBoxGenerator
         }
 
         /// <summary>
-        /// THE RULE FOR AN EMPTY INLINE ELEMENT IN HTML: an inline element without content (its empty run and the groups of
-        /// such elements inside it, nothing else) goes into a span group of its own, so layout sees where it ends: the model
+        /// THE RULE FOR AN EMPTY INLINE ELEMENT IN HTML: an inline element without content (its empty run, white space that
+        /// collapses under its style, comments and the groups of such elements inside it, nothing else) goes into a span group
+        /// of its own, all of that content with it, so layout sees where it ends: the model
         /// marks an element's start with its empty run, not its end, and Chromium puts an empty element with what stands
         /// before it, where an element that holds content starts on the line of that content (case <c>ib-start-at-break</c>:
         /// <c>aaaa &lt;i style="line-height: 30pt"&gt;&lt;/i&gt;&lt;b&gt;bbb&lt;/b&gt;</c> wrapped before "bbb" raises the
         /// first line, <c>aaaa &lt;i style="line-height: 30pt"&gt;&lt;b&gt;bbb&lt;/b&gt;&lt;/i&gt;</c> the second). The group
-        /// holds no glyph, so it has no part on any line: it draws nothing and opens no structure element. White space that
-        /// ends such an element (<c>&lt;i style="line-height: 30pt"&gt; &lt;/i&gt;</c>) stays where it is, after the group, as
-        /// groups without a box are transparent for layout. An element whose group would nest deeper than the model allows
-        /// stays as it is.
+        /// holds no glyph, so it has no part on any line: it draws nothing and opens no structure element. Its white space
+        /// collapses away where collapsible white space or nothing stands before the element in its inline content (CSS Text 3
+        /// §4.1.1), so the group takes it, before, between and after empty elements, and the element lies with what stands
+        /// before it: <c>aaaa &lt;i style="line-height: 30pt"&gt; &lt;b&gt;&lt;/b&gt; &lt;/i&gt;&lt;b&gt;bbb&lt;/b&gt;</c>
+        /// wrapped before "bbb" raises the first line only, as in Chromium. White space after anything else (a letter, an image,
+        /// a forced break) or that is kept (<c>pre-wrap</c>) is taken as content: the element is no element without content,
+        /// and its start lies on the line of that white space, the line before the wrap, the same line. An element whose group
+        /// would nest deeper than the model allows stays as it is.
         /// </summary>
+        /// <param name="stack">The open frames: the groups being built around the element lie on it, innermost first.</param>
         /// <param name="target">The content the element was written into.</param>
         /// <param name="start">Where the element's content starts in it.</param>
         /// <param name="element">The element.</param>
         /// <param name="depth">The nesting level of the group.</param>
-        private void Enclose(List<Node> target, int start, StyledElement element, int depth)
+        private void Enclose(Stack<object> stack, List<Node> target, int start, StyledElement element, int depth)
         {
             var end = target.Count;
-            while (end > start && target[end - 1] is TextRun { Text.Length: > 0 } space && space.Text.All(IsCollapsible))
-            {
-                end--;
-            }
-
             if (end <= start || target[start] is not TextRun { Text.Length: 0 } first || !target.Skip(start).Take(end - start).All(IsEmptyElement)
-                || depth + 1 + target.Skip(start).Take(end - start).Max(Nesting) > ModelLimits.MaxNestingDepth)
+                || depth + 1 + target.Skip(start).Take(end - start).Max(Nesting) > ModelLimits.MaxNestingDepth
+                || (target.Skip(start).Take(end - start).Any(HoldsWhiteSpace) && !WhiteSpaceCollapsesAfter(Before(stack, target, start).FirstOrDefault(node => node is not TextRun { Text.Length: 0 }))))
             {
                 return;
             }
@@ -237,14 +239,27 @@ public static partial class HtmlBoxGenerator
             target.Insert(start, group);
         }
 
-        /// <summary>Whether a node is the content of an inline element without content: an empty run, or the group of such an
-        /// element (<see cref="Enclose"/>).</summary>
+        /// <summary>Whether a node is the content of an inline element without content: an empty run, a run of white space
+        /// that collapses under its style, or the group of such an element (<see cref="Enclose"/>).</summary>
         private static bool IsEmptyElement(Node node) => node switch
         {
-            TextRun { Text.Length: 0 } => true,
+            TextRun run => run.Text.All(c => CollapsesUnder(c, run.Style.WhiteSpaceCollapse)),
             InlineGroup { Role: SemanticRole.SpanRole, Box: null, Language: null } group => group.Children.All(IsEmptyElement),
             _ => false,
         };
+
+        /// <summary>Whether a node of an empty element's content holds white space.</summary>
+        private static bool HoldsWhiteSpace(Node node) => node switch
+        {
+            TextRun run => run.Text.Length > 0,
+            InlineGroup group => group.Children.Any(HoldsWhiteSpace),
+            _ => false,
+        };
+
+        /// <summary>Whether collapsible white space after a node collapses away: after collapsible white space, and at the
+        /// start of the inline content, where no node stands before it.</summary>
+        private static bool WhiteSpaceCollapsesAfter(Node? before) =>
+            before is null || (before is TextRun { Text: [.., var last] } run && CollapsesUnder(last, run.Style.WhiteSpaceCollapse));
 
         /// <summary>How many groups deep a node of an empty element's content nests.</summary>
         private static int Nesting(Node node) => node is InlineGroup group ? 1 + group.Children.Select(Nesting).DefaultIfEmpty(0).Max() : 0;

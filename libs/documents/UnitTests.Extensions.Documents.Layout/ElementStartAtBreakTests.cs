@@ -112,7 +112,18 @@ public class ElementStartAtBreakTests
         Baseline(page, "bbb").Should().BeApproximately(Baseline(plain, "bbb") + 9, 1e-9);
     }
 
-    private static InlineGroup Empty(int id, TextRun run) => new(new NodeId(id), SemanticRole.Span, run.Style, [run], At(id));
+    private static InlineGroup Empty(int id, TextRun run, params TextRun[] more) => new(new NodeId(id), SemanticRole.Span, run.Style, [run, .. more], At(id));
+
+    [Fact]
+    public void An_element_of_only_white_space_that_collapses_away_before_another_element_counts_on_the_line_before_it()
+    {
+        // The HTML front-end puts the element's white space in its group with its empty run (aaaa <i> </i><b>bbb</b>).
+        var plain = Narrow(Run(2, "aaaa "), Run(3, "bbb"));
+        var page = Narrow(Run(2, "aaaa "), Empty(6, Tall(4), Run(7, " ", TallStyle)), Run(5, string.Empty), Run(3, "bbb"));
+
+        Baseline(page, "aaaa").Should().BeApproximately(Baseline(plain, "aaaa") + 9, 1e-9, "the element has ended: it lies with what stands before it");
+        Baseline(page, "bbb").Should().BeApproximately(Baseline(plain, "bbb") + 18, 1e-9, "its white space, which collapses away, carries its line height to no other line");
+    }
 
     [Fact]
     public void An_element_whose_first_space_ends_the_line_before_counts_on_that_line()
