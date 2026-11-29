@@ -1197,7 +1197,7 @@ public static partial class HtmlBoxGenerator
                 Margin = new Edges(Side("margin-top"), Side("margin-right"), Side("margin-bottom"), Side("margin-left")),
                 Padding = new Edges(Side("padding-top"), Side("padding-right"), Side("padding-bottom"), Side("padding-left")),
                 Border = new Border(Border("top"), Border("right"), Border("bottom"), Border("left")),
-                Background = Value(element, "background-color") is { } background && BoxProperties.Alpha(background) == 1 ? ColorOf(background) : null,
+                Background = Value(element, "background-color") is { } background && BoxProperties.Resolved(background, element.Style) is var drawn && BoxProperties.Alpha(drawn) == 1 ? ColorOf(drawn) : null,
                 BorderRadius = new BorderRadius(Radius("top-left"), Radius("top-right"), Radius("bottom-right"), Radius("bottom-left")),
                 BreakBefore = Between(Value(element, "break-before")),
 
