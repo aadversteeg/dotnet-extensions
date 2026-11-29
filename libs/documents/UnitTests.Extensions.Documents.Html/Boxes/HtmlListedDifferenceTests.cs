@@ -988,6 +988,44 @@ public class HtmlListedDifferenceTests
     }
 
     /// <summary>
+    /// A justified line whose last word ends in a letter that is kerned with the space after it, so the line's end is shaped
+    /// again before that space (case <c>ta-fit-room-shaped</c>: "over" at 10, 10.5 and 12 pt, "door" at 11 and 12 pt, the
+    /// box narrowed from the line's width in steps of 0.002 pt, ten rows each). Chromium keeps such a word on the line while
+    /// the line is at most one 1/64 px wider than the box at 12 pt, and only while it is no wider at 10, 10.5 and 11 pt; the
+    /// engine keeps it within one 1/64 px at every size (THE RULE FOR THE ROOM OF A LINE), so at those three sizes it keeps
+    /// the word on six rows each where Chromium moves it to the next line (a limit, docs/architecture.md). With Chromium's
+    /// two lines put in place of the engine's on those rows, the engine's print is Chromium's.
+    /// </summary>
+    /// <param name="name">The case.</param>
+    [Theory]
+    [InlineData("ta-fit-room-shaped")]
+    public void A_justified_line_whose_last_word_is_shaped_again_keeps_or_moves_that_word_within_one_sixty_fourth_pixel_unlike_Chromium(string name)
+    {
+        var (engine, chromium) = (Engine(name), HtmlCases.ChromiumPrint(name));
+        var baselines = chromium.Pages.Single().Words.Select(word => word.Baseline).Distinct().Order().ToList();
+        string Line(PrintedPages pages, double baseline) => string.Join(" ", pages.Pages.Single().Words.Where(word => On(word.Baseline, baseline)).Select(word => word.Text));
+        var differing = Enumerable.Range(0, baselines.Count / 2).Where(row => Line(engine, baselines[2 * row]) != Line(chromium, baselines[2 * row])).ToList();
+        differing.Should().Equal(Rows);
+        foreach (var row in differing)
+        {
+            var (first, second) = (Line(chromium, baselines[2 * row]), Line(chromium, baselines[(2 * row) + 1]));
+            Line(engine, baselines[2 * row]).Should().Be(first + " " + second.Split(' ')[0], "the engine keeps the last word on the line");
+        }
+
+        var moved = differing.SelectMany(row => new[] { baselines[2 * row], baselines[(2 * row) + 1] }).ToList();
+        bool Moved(PrintedWord word) => moved.Exists(baseline => On(word.Baseline, baseline));
+        var page = engine.Pages.Single();
+        var replaced = new PrintedPages([page with
+        {
+            Words = [.. page.Words.Where(word => !Moved(word)).Concat(chromium.Pages.Single().Words.Where(Moved)).OrderBy(word => word.Baseline).ThenBy(word => word.X0)],
+        }]);
+        HtmlCases.Difference(replaced, chromium).Should().BeNull("the lines of those rows are the whole difference");
+    }
+
+    /// <summary>The rows of <c>ta-fit-room-shaped</c> (ten per text and size, in order) where the engine keeps the last word.</summary>
+    private static readonly int[] Rows = [2, 3, 4, 5, 6, 7, 13, 14, 15, 16, 17, 18, 31, 32, 33, 34, 35, 36];
+
+    /// <summary>
     /// A soft hyphen and a zero width space in text of each white space mode (case <c>ws-soft</c>; the code front-end's
     /// <c>WhiteSpaceTests</c> pins the same lines): the lines are Chromium's, the text layer differs (docs/architecture.md,
     /// a listed difference of the text layer). Chromium's PDF text keeps every soft hyphen and zero width space and adds

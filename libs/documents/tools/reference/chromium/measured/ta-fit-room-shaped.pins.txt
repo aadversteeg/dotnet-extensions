@@ -1,0 +1,7 @@
+ta-fit-room-shaped.boxes.txt 1
+ta-fit-room-shaped.clips.txt 290
+ta-fit-room-shaped.glyphs.txt 290
+ta-fit-room-shaped.lines.txt 0
+ta-fit-room-shaped.order.txt 290
+ta-fit-room-shaped.print.txt 291
+ta-fit-room-shaped.words.txt 290

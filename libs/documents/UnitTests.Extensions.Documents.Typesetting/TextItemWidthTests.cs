@@ -79,4 +79,17 @@ public class TextItemWidthTests
         line.Segments[1].Step.Should().Be(0);
         line.Width.Should().Be((86 * Step) + 2.005);
     }
+
+    [Fact]
+    public void A_line_fits_while_its_items_are_at_most_one_step_wider_than_the_line_box()
+    {
+        // THE RULE FOR THE ROOM OF A LINE: "ab cd" at 1 pt a character is 5 pt, 426.67 steps, rounded up 427 steps; it fits a
+        // box of 426 steps (one step over) and not one of 425.
+        Texts(Break([Glyphs("ab cd", 1)], 426 * Step, Step).Value).Should().Equal("ab cd");
+        Texts(Break([Glyphs("ab cd", 1)], 425 * Step, Step).Value).Should().Equal("ab", "cd");
+    }
+
+    [Fact]
+    public void Without_a_step_a_line_fits_only_within_the_line_box() =>
+        Texts(Break([Glyphs("ab cd", 1)], 426 * Step, 0).Value).Should().Equal("ab", "cd");
 }

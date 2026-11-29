@@ -437,6 +437,11 @@ public class ProfileDocumentTests
         Line("`white-space: nowrap`. To allow a break where these rules forbid one, put a zero width space (`&#x200B;`) there; `wbr`");
         Line("is refused.");
         Line();
+        Line("A word stays on its line while the line's text, each element's part of it rounded up to 1/64 px, is at most 1/64 px");
+        Line("(0.0117 pt) wider than the line box (case `ta-fit-room`). A limit: on a justified line whose last word is shaped");
+        Line("again before the space after it (a kerning pair with that space), Chromium keeps or moves that word within this 1/64");
+        Line("px differently by font size (case `ta-fit-room-shaped`, listed).");
+        Line();
         Line("Measured against Chromium's print: every pair of printable ASCII characters, between letters and between digits; every");
         Line("pair of 55 characters met in documents in both contexts; 104 strings of ordinary documents (addresses, paths, dates,");
         Line("amounts, phone numbers, codes, abbreviations, quotes); ASCII punctuation beside letters that are not ASCII; the");
