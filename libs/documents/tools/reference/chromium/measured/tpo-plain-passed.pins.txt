@@ -1,0 +1,8 @@
+tpo-plain-passed.boxes.txt 1
+tpo-plain-passed.clips.txt 0
+tpo-plain-passed.glyphs.txt 0
+tpo-plain-passed.images.txt 2
+tpo-plain-passed.lines.txt 12
+tpo-plain-passed.order.txt 14
+tpo-plain-passed.print.txt 17
+tpo-plain-passed.words.txt 1

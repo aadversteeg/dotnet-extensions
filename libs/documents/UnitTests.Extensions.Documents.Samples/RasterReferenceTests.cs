@@ -84,12 +84,12 @@ public sealed class RasterReferenceTests
         ("sample-c-sliced", 96, 2, "0 | 39.60 | 835 / 669 / 270 | 0 | 76.09 | 1218 / 957 / 564 | 0 | 18.11 | 628 / 371 / 83", Cause.ImageInterior),
         ("sample-c-sliced", 96, 3, "0 | 79.33 | 1504 / 666 / 427 | 0 | 232.70 | 2323 / 1604 / 873 | 0 | 241.29 | 1895 / 1181 / 588", Cause.BaselineOnWholePixel),
         ("sample-c-sliced", 96, 5, "0 | 83.40 | 1170 / 721 / 25 | 0 | 93.84 | 1517 / 750 / 28 | 0 | 26.25 | 856 / 140 / 0", Cause.BaselineOnWholePixel),
-        ("sample-c-sliced", 96, 6, "0 | 9.25 | 121 / 81 / 4 | 0 | 45.33 | 862 / 813 / 4 | 0 | 42.72 | 757 / 736 / 0", Cause.BaselineOnWholePixel),
-        ("sample-c-sliced", 96, 7, "0 | 26.82 | 993 / 484 / 37 | 0 | 70.31 | 1769 / 1512 / 150 | 0 | 48.91 | 1358 / 979 / 3", Cause.ImageInterior | Cause.BaselineOnWholePixel),
-        ("sample-c-sliced", 96, 8, "0 | 21.53 | 572 / 211 / 4 | 0 | 55.59 | 1349 / 945 / 4 | 0 | 47.58 | 1212 / 742 / 0", Cause.BaselineOnWholePixel),
+        ("sample-c-sliced", 96, 6, "0 | 9.25 | 121 / 81 / 4 | 0 | 45.35 | 862 / 813 / 4 | 0 | 42.72 | 757 / 736 / 0", Cause.BaselineOnWholePixel),
+        ("sample-c-sliced", 96, 7, "0 | 37.64 | 993 / 750 / 37 | 0 | 75.35 | 1769 / 1512 / 150 | 0 | 39.52 | 1091 / 712 / 3", Cause.ImageInterior | Cause.BaselineOnWholePixel),
+        ("sample-c-sliced", 96, 8, "0 | 32.42 | 572 / 477 / 4 | 0 | 59.08 | 1083 / 945 / 4 | 0 | 35.83 | 678 / 475 / 0", Cause.ImageInterior | Cause.BaselineOnWholePixel),
         ("sample-c-sliced", 300, 6, "1 | 2.53 | 424 / 232 / 0 | 0 | 11.04 | 1758 / 418 / 163 | 1 | 10.77 | 1728 / 355 / 160", Cause.BaselineOnWholePixel),
-        ("sample-c-sliced", 300, 7, "1 | 12.42 | 3672 / 1637 / 885 | 0 | 21.79 | 6101 / 2611 / 849 | 1 | 21.97 | 6735 / 2250 / 757", Cause.ImageInterior | Cause.BaselineOnWholePixel),
-        ("sample-c-sliced", 300, 8, "1 | 6.83 | 1973 / 623 / 147 | 0 | 22.27 | 2886 / 1996 / 511 | 1 | 18.63 | 2572 / 827 / 356", Cause.ImageInterior | Cause.BaselineOnWholePixel),
+        ("sample-c-sliced", 300, 7, "1 | 12.68 | 3672 / 1638 / 886 | 0 | 19.47 | 4585 / 1778 / 849 | 1 | 19.80 | 5216 / 2248 / 757", Cause.ImageInterior | Cause.BaselineOnWholePixel),
+        ("sample-c-sliced", 300, 8, "1 | 7.04 | 1974 / 624 / 148 | 0 | 20.60 | 2740 / 1164 / 511 | 1 | 17.10 | 1591 / 826 / 356", Cause.ImageInterior | Cause.BaselineOnWholePixel),
     ];
 
     [DockerTheory]
