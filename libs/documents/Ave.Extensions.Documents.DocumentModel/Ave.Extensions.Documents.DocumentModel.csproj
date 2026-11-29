@@ -18,4 +18,9 @@
     <None Include="$(MSBuildThisFileDirectory)../assets/unicode/18.0.0/LICENSE.txt" Pack="true" PackagePath="licenses/Unicode-LICENSE.txt" Visible="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The diagnostics' quoting rule, one source for every package whose messages quote the input -->
+    <Compile Include="..\Shared\InputQuote.cs" Link="InputQuote.cs" />
+  </ItemGroup>
+
 </Project>

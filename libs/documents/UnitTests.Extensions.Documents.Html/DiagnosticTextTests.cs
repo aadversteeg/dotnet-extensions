@@ -201,4 +201,59 @@ public class DiagnosticTextTests
         diagnostics.Should().Contain(error => error.Message.Contains(new string('n', 90) + "…", StringComparison.Ordinal));
         diagnostics.Should().OnlyContain(error => error.Message.Length < 400);
     }
+
+    private static readonly Ave.Extensions.Documents.HtmlRenderOptions RenderOptions = new()
+    {
+        Fonts = new Ave.Extensions.Documents.Fonts.FontSet([Ave.Extensions.Documents.TestSupport.TestFonts.Regular]),
+        SourceName = "doc.html",
+    };
+
+    private static List<Error> Refusals(string css, string body)
+    {
+        var html = $"<!DOCTYPE html><html lang=\"en\"><head><title>t</title><style>body {{ font-family: Lato }} {css}</style></head><body>{body}</body></html>";
+        var result = Ave.Extensions.Documents.HtmlRendering.ToPages(html, RenderOptions);
+        result.IsFailure.Should().BeTrue();
+        return [.. result.Error.Parts()];
+    }
+
+    /// <summary>
+    /// A control character, a bidirectional control or another character that is not shown as itself, in a name or value
+    /// the author wrote, is quoted in the message as an escape that names its code point, so the message is plain text a
+    /// log shows as written; the metadata keeps the value as written.
+    /// </summary>
+    [Theory]
+    [InlineData("p{\u202Ecolor:red}", "<p>x</p>", "The property '\\u{202E}color' is not supported.")]
+    [InlineData("p{float:le\u202Eft}", "<p>x</p>", "'float: le\\u{202E}ft' is not valid or not supported in this profile")]
+    [InlineData("", "<p style=\"float:l\u0001eft\">x</p>", "'float: l\\u{0001}eft' is not valid or not supported in this profile")]
+    [InlineData("p{font-family:\"Bad\u202EName\"}", "<p>x</p>", "No family of 'font-family: Bad\\u{202E}Name' is supplied")]
+    [InlineData("", "<p onclick\u202E=\"x\">x</p>", "The event handler attribute onclick\\u{202E} is not run")]
+    [InlineData("", "<p><a href=\"http://exa\u202Emple.com/\">x</a></p>", "The link of <a href=\"http://exa\\u{202E}mple.com/\"> is not made: the host 'exa\\u{202E}mple.com'")]
+    public void A_character_that_is_not_shown_as_itself_is_quoted_as_an_escape(string css, string body, string expected)
+    {
+        var refusals = Refusals(css, body);
+
+        refusals.Select(error => error.Message).Should().Contain(message => message.Contains(expected, StringComparison.Ordinal));
+        refusals.Select(error => error.Message).Should().NotContain(message => message.Contains('\u202E') || message.Contains('\u0001'));
+    }
+
+    [Fact]
+    public void The_metadata_keeps_the_name_as_written()
+    {
+        var refusal = Refusals("p{\u202Ecolor:red}", "<p>x</p>").Single(error => error.Code == CssErrorCodes.Unsupported.Property);
+
+        refusal.Metadata![ErrorMetadataKeys.Property].Should().Be("\u202Ecolor");
+    }
+
+    [Theory]
+    [InlineData("a\u0085b", "a\\u{0085}b")]
+    [InlineData("a\u007Fb", "a\\u{007F}b")]
+    [InlineData("a\u2028b\u2029c", "a\\u{2028}b\\u{2029}c")]
+    [InlineData("a\u200Bb\u00ADc\u2066d", "a\\u{200B}b\\u{00AD}c\\u{2066}d")]
+    [InlineData("a\U000E0001b", "a\\u{E0001}b")]
+    [InlineData("\u05E9\u05DC\u05D5\u05DD\u0645\u0631\u062D\u0628\u0627\u4F60\u597D\u00E9", "\u05E9\u05DC\u05D5\u05DD\u0645\u0631\u062D\u0628\u0627\u4F60\u597D\u00E9")]
+    public void Letters_of_any_script_stay_and_the_other_characters_become_escapes(string written, string quoted) =>
+        // An attribute name holds any of them as written (HTML Standard §13.2.5.33), and is quoted whole.
+        Refusals(string.Empty, $"<p onclick{written}=\"x\">x</p>").Select(error => error.Message)
+            .Should().Contain(message => message.StartsWith($"The event handler attribute onclick{quoted} is not run", StringComparison.Ordinal));
 }
+

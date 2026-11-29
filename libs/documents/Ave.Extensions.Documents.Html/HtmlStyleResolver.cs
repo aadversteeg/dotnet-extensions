@@ -259,11 +259,11 @@ public static class HtmlStyleResolver
         /// element by one of them, as <c>[dir=rtl]</c> does): at most four, each value cut at 40 characters.</summary>
         private static string StartTag(HtmlElement html)
         {
-            var tag = new System.Text.StringBuilder("<").Append(html.LocalName);
+            var tag = new System.Text.StringBuilder("<").Append(InputQuote.Of(html.LocalName));
             foreach (var attribute in html.Attributes.Take(4))
             {
                 var value = attribute.Value.Length > 40 ? attribute.Value[..40] + "…" : attribute.Value;
-                tag.Append(' ').Append(attribute.LocalName).Append("=\"").Append(value).Append('"');
+                tag.Append(' ').Append(InputQuote.Of(attribute.LocalName)).Append("=\"").Append(InputQuote.Of(value)).Append('"');
             }
 
             return tag.Append(html.Attributes.Count > 4 ? " …>" : ">").ToString();
@@ -522,17 +522,17 @@ public static class HtmlStyleResolver
             switch (html.Namespace)
             {
                 case ElementNamespace.Html when !hidden && FormControls.Contains(html.LocalName):
-                    Refuse(HtmlStyleErrorCodes.Unsupported.Element, $"The form control <{html.LocalName}> is not supported.", html.LocalName);
+                    Refuse(HtmlStyleErrorCodes.Unsupported.Element, $"The form control <{InputQuote.Of(html.LocalName)}> is not supported.", html.LocalName);
                     break;
                 case ElementNamespace.Html when OutsideProfile.TryGetValue(html.LocalName, out var reason):
-                    Refuse(HtmlStyleErrorCodes.Unsupported.Element, $"The element <{html.LocalName}> is not supported: {reason}.", html.LocalName);
+                    Refuse(HtmlStyleErrorCodes.Unsupported.Element, $"The element <{InputQuote.Of(html.LocalName)}> is not supported: {reason}.", html.LocalName);
                     break;
                 case ElementNamespace.Html when html.LocalName == "script" && IsRunnable(html):
                     Refuse(HtmlStyleErrorCodes.Unsupported.Script, "The script is not run: the engine runs no scripts, and a browser would run this one.", "script");
                     break;
                 case ElementNamespace.Svg when html.LocalName == "svg":
                 case ElementNamespace.MathMl when html.LocalName == "math":
-                    Refuse(HtmlStyleErrorCodes.Unsupported.Element, $"The element <{html.LocalName}> is not supported: {(html.LocalName == "svg" ? "SVG" : "MathML")} content has matching and style rules of its own.", html.LocalName);
+                    Refuse(HtmlStyleErrorCodes.Unsupported.Element, $"The element <{InputQuote.Of(html.LocalName)}> is not supported: {(html.LocalName == "svg" ? "SVG" : "MathML")} content has matching and style rules of its own.", html.LocalName);
                     break;
                 default:
                     refused = false;
@@ -556,7 +556,7 @@ public static class HtmlStyleResolver
             foreach (var attribute in handlers)
             {
                 Keep(new Error(HtmlStyleErrorCodes.Unsupported.Script, $"The event handler attribute {InputQuote.Of(attribute.LocalName)} is not run: the engine runs no scripts, and a browser would run this one.")
-                    .With(ErrorMetadataKeys.Value, InputQuote.Of(attribute.LocalName))
+                    .With(ErrorMetadataKeys.Value, InputQuote.Data(attribute.LocalName))
                     .WithSource(_sourceName, attribute.Position));
             }
 
@@ -576,7 +576,7 @@ public static class HtmlStyleResolver
         {
             var html = element.Element;
             void Refuse(string attribute, string why) =>
-                Keep(new Error(HtmlStyleErrorCodes.Unsupported.Attribute, $"The attribute {attribute}=\"{InputQuote.Of(html.Attribute(attribute)!)}\" on {html.LocalName} {why}, which is not supported.")
+                Keep(new Error(HtmlStyleErrorCodes.Unsupported.Attribute, $"The attribute {attribute}=\"{InputQuote.Of(html.Attribute(attribute)!)}\" on {InputQuote.Of(html.LocalName)} {why}, which is not supported.")
                     .With(ErrorMetadataKeys.Value, attribute)
                     .WithSource(_sourceName, html.Attributes.First(item => item.LocalName == attribute).Position));
 
@@ -890,7 +890,7 @@ public static class HtmlStyleResolver
                 }
 
                 void Skip(string why) =>
-                    Keep(new Error(HtmlStyleErrorCodes.Ignored.StyleSheet, $"The style sheet of this {element.LocalName} element does not apply: {why}.")
+                    Keep(new Error(HtmlStyleErrorCodes.Ignored.StyleSheet, $"The style sheet of this {InputQuote.Of(element.LocalName)} element does not apply: {why}.")
                         .With(ErrorMetadataKeys.Value, element.LocalName)
                         .WithSource(_sourceName, element.Position));
 
@@ -909,13 +909,13 @@ public static class HtmlStyleResolver
 
                 if (element.Attribute("type") is { } type && !IsCss(type, link: isLink))
                 {
-                    Skip($"its type '{type}' is not text/css");
+                    Skip($"its type '{InputQuote.Of(type)}' is not text/css");
                     continue;
                 }
 
                 if (element.Attribute("media") is { } media && !MediaMatches(media, element))
                 {
-                    Skip($"its media '{media}' do not match");
+                    Skip($"its media '{InputQuote.Of(media)}' do not match");
                     continue;
                 }
 
@@ -925,7 +925,7 @@ public static class HtmlStyleResolver
                     preferredTitle ??= title;
                     if (title != preferredTitle)
                     {
-                        Skip($"its title '{title}' is not the preferred style sheet set '{preferredTitle}'");
+                        Skip($"its title '{InputQuote.Of(title)}' is not the preferred style sheet set '{InputQuote.Of(preferredTitle)}'");
                         continue;
                     }
                 }
@@ -1069,7 +1069,7 @@ public static class HtmlStyleResolver
                     : DataUrl.Is(absolute) ? "is a data: URL, which the engine reads for images only, so it is not read: put the style sheet in a <style> element, or give it through the resource resolver under a URL of its own"
                     : "was not found by the resource resolver");
                 Keep(new Error(HtmlStyleErrorCodes.Resource.NotFound, $"The style sheet '{InputQuote.Of(url)}' {why}.")
-                    .With(ErrorMetadataKeys.Value, InputQuote.Of(absolute ?? url))
+                    .With(ErrorMetadataKeys.Value, InputQuote.Data(absolute ?? url))
                     .WithSource(referrer, position));
             }
 

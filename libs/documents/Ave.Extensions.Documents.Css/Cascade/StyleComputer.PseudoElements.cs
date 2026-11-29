@@ -143,7 +143,7 @@ public sealed partial class StyleComputer
         if (refusedHost is not null)
         {
             Rollback(contentMark);
-            Report(declaration, CssErrorCodes.Unsupported.GeneratedContent, $"'::{pseudoElement}' on <{element.LocalName}> is not drawn: {refusedHost}; the generated text is left out.");
+            Report(declaration, CssErrorCodes.Unsupported.GeneratedContent, $"'::{pseudoElement}' on <{InputQuote.Of(element.LocalName)}> is not drawn: {refusedHost}; the generated text is left out.");
             return Result<GeneratedContent?, Error>.Success(null);
         }
 
@@ -186,7 +186,7 @@ public sealed partial class StyleComputer
         if (drawn && isBlock && parent[PropertyRegistry.Display] is var host && host is not CssKeyword { Name: "block" })
         {
             Report(DeclaredBy(candidates, PropertyRegistry.Display) ?? declaration, CssErrorCodes.Unsupported.GeneratedContent,
-                $"'display: block' on ::{pseudoElement} of <{element.LocalName}> (display: {host}) is not drawn: a block pseudo-element is drawn on a block element only, and a browser breaks an inline element's lines around it; make the pseudo-element inline, or put it on a block element. The generated text is left out.");
+                $"'display: block' on ::{pseudoElement} of <{InputQuote.Of(element.LocalName)}> (display: {host}) is not drawn: a block pseudo-element is drawn on a block element only, and a browser breaks an inline element's lines around it; make the pseudo-element inline, or put it on a block element. The generated text is left out.");
             drawn = false;
         }
 
@@ -412,7 +412,7 @@ public sealed partial class StyleComputer
             if (text.Length + piece.Length > CssInputLimits.MaxGeneratedTextLength)
             {
                 Report(declaration, CssErrorCodes.Unsupported.GeneratedContent,
-                    $"The content of ::{pseudoElement} on <{element.LocalName}> makes more than {CssInputLimits.MaxGeneratedTextLength} characters of text; it is not drawn: shorten the strings or the attribute.");
+                    $"The content of ::{pseudoElement} on <{InputQuote.Of(element.LocalName)}> makes more than {CssInputLimits.MaxGeneratedTextLength} characters of text; it is not drawn: shorten the strings or the attribute.");
                 return null;
             }
 

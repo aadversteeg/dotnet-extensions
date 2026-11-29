@@ -57,7 +57,7 @@ public static partial class HtmlBoxGenerator
                 var html = element.Element;
                 var count = applied.Count.ToString(CultureInfo.InvariantCulture);
                 Refuse(HtmlStyleErrorCodes.Unsupported.Value,
-                    $"The text of <{html.LocalName}> has {count} text decoration lines from its element and the elements around it; at most {ModelLimits.MaxDecorations} are drawn.",
+                    $"The text of <{InputQuote.Of(html.LocalName)}> has {count} text decoration lines from its element and the elements around it; at most {ModelLimits.MaxDecorations} are drawn.",
                     count, html.Position, "text-decoration-line");
             }
 

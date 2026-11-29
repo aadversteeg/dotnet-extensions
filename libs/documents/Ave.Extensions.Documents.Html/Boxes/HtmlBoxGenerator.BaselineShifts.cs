@@ -53,13 +53,13 @@ public static partial class HtmlBoxGenerator
             if (_shifts.ContainsKey(parent))
             {
                 Refuse(HtmlStyleErrorCodes.Unsupported.Value,
-                    $"'vertical-align: {value}' on <{html.LocalName}> inside the inline <{parent.Element.LocalName}> is not drawn in this version: Chromium then paints the text of <{parent.Element.LocalName}> at a whole pixel. Raise or lower only an element that lies directly in its block.",
+                    $"'vertical-align: {value}' on <{InputQuote.Of(html.LocalName)}> inside the inline <{InputQuote.Of(parent.Element.LocalName)}> is not drawn in this version: Chromium then paints the text of <{InputQuote.Of(parent.Element.LocalName)}> at a whole pixel. Raise or lower only an element that lies directly in its block.",
                     value, html.Position, "vertical-align");
             }
             else if (TextStyleOf(parent) is { Decorations.Count: > 0 })
             {
                 Refuse(HtmlStyleErrorCodes.Unsupported.Value,
-                    $"'vertical-align: {value}' on <{html.LocalName}> inside text with a text decoration from around it is not drawn in this version: Chromium draws that line on the outer baseline. Decorate the raised or lowered element itself, or the text beside it.",
+                    $"'vertical-align: {value}' on <{InputQuote.Of(html.LocalName)}> inside text with a text decoration from around it is not drawn in this version: Chromium draws that line on the outer baseline. Decorate the raised or lowered element itself, or the text beside it.",
                     value, html.Position, "vertical-align");
             }
         }

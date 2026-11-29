@@ -516,12 +516,12 @@ public static partial class HtmlBoxGenerator
         {
             var (families, later) = list;
             var codePoint = $"U+{character.Value:X4}";
-            var made = madeOf is { } of ? $", which 'text-transform: {of.Transform}' makes of '{of.Source}' (U+{of.Source.Value:X4}) written here," : string.Empty;
+            var made = madeOf is { } of ? $", which 'text-transform: {of.Transform}' makes of '{InputQuote.Of(of.Source.ToString())}' (U+{of.Source.Value:X4}) written here," : string.Empty;
             var hint = later is null
                 ? string.Empty
-                : $" The family '{later}' of the list has it: set '{later}' on an element around the character.";
+                : $" The family '{InputQuote.Of(later)}' of the list has it: set '{InputQuote.Of(later)}' on an element around the character.";
             return new Error(raised.Code,
-                    $"The character '{character}' ({codePoint}){made} has no glyph in the face '{face.Names.PostScriptName}' that {families} gives here, and the engine takes no glyph from another font: put the character in an element whose font has it, or use an image.{hint}",
+                    $"The character '{InputQuote.Of(character.ToString())}' ({codePoint}){made} has no glyph in the face '{InputQuote.Of(face.Names.PostScriptName)}' that {families} gives here, and the engine takes no glyph from another font: put the character in an element whose font has it, or use an image.{hint}",
                     raised.Metadata)
                 .With(ErrorMetadataKeys.Value, codePoint);
         }
@@ -536,7 +536,7 @@ public static partial class HtmlBoxGenerator
             var html = element.Element;
             if (html.Namespace == ElementNamespace.Html && RefusedRenderings.TryGetValue(html.LocalName, out var rendering))
             {
-                Refuse(HtmlStyleErrorCodes.Unsupported.Rendering, $"The element <{html.LocalName}> is not drawn in this version: {rendering}.", html.LocalName, html.Position);
+                Refuse(HtmlStyleErrorCodes.Unsupported.Rendering, $"The element <{InputQuote.Of(html.LocalName)}> is not drawn in this version: {rendering}.", html.LocalName, html.Position);
                 return false;
             }
 
@@ -554,7 +554,7 @@ public static partial class HtmlBoxGenerator
             {
                 var value = element.Style[property];
                 var code = property.Name == "background-color" && facts.IsCanvasElement ? HtmlStyleErrorCodes.Unsupported.CanvasBackground : HtmlStyleErrorCodes.Unsupported.Value;
-                Refuse(code, $"'{property.Name}: {value}' on <{html.LocalName}> is not drawn: {reason}.", value.ToString()!, html.Position, property.Name);
+                Refuse(code, $"'{property.Name}: {value}' on <{InputQuote.Of(html.LocalName)}> is not drawn: {reason}.", value.ToString()!, html.Position, property.Name);
                 refused.Add(property.Name);
             }
 
@@ -583,7 +583,7 @@ public static partial class HtmlBoxGenerator
             if (dir is not null && InfraAscii.EqualsIgnoreCase(dir.Value, "auto"))
             {
                 Refuse(HtmlStyleErrorCodes.Unsupported.Attribute,
-                    $"The attribute dir=\"{InputQuote.Of(dir.Value)}\" on <{html.LocalName}> takes the direction of the element's first strong character, also of text that is not laid out, and the engine lays out left to right only: write dir=\"ltr\" on a block, or remove the attribute.",
+                    $"The attribute dir=\"{InputQuote.Of(dir.Value)}\" on <{InputQuote.Of(html.LocalName)}> takes the direction of the element's first strong character, also of text that is not laid out, and the engine lays out left to right only: write dir=\"ltr\" on a block, or remove the attribute.",
                     dir.Value, dir.Position, "dir");
             }
             else if (html.LocalName == "bdi" && !(dir is not null && (InfraAscii.EqualsIgnoreCase(dir.Value, "ltr") || InfraAscii.EqualsIgnoreCase(dir.Value, "rtl"))))
@@ -734,7 +734,7 @@ public static partial class HtmlBoxGenerator
             if (node is StyledElement table && PartOf(table) == TablePart.Table && stack.OfType<BlockFrame>().Any(open => open.Atomic is not null))
             {
                 // THE RULE FOR AN INLINE-BLOCK IN HTML: a table inside one is not measured.
-                Refuse(HtmlStyleErrorCodes.Unsupported.InlineBox, $"A <{table.Element.LocalName}> inside an inline-block is not drawn in this version; put the table outside the inline-block, or make the inline-block a block.",
+                Refuse(HtmlStyleErrorCodes.Unsupported.InlineBox, $"A <{InputQuote.Of(table.Element.LocalName)}> inside an inline-block is not drawn in this version; put the table outside the inline-block, or make the inline-block a block.",
                     table.Element.LocalName, table.Element.Position, "display");
                 return;
             }
@@ -1106,7 +1106,7 @@ public static partial class HtmlBoxGenerator
 
                     break;
                 case StyledElement element:
-                    Refuse(HtmlStyleErrorCodes.Unsupported.BlockInInline, $"The block-level <{element.Element.LocalName}> inside the inline <{frame.Element.Element.LocalName}> is not drawn in this version.", element.Element.LocalName, element.Element.Position);
+                    Refuse(HtmlStyleErrorCodes.Unsupported.BlockInInline, $"The block-level <{InputQuote.Of(element.Element.LocalName)}> inside the inline <{InputQuote.Of(frame.Element.Element.LocalName)}> is not drawn in this version.", element.Element.LocalName, element.Element.Position);
                     break;
             }
         }
@@ -1375,7 +1375,7 @@ public static partial class HtmlBoxGenerator
             var align = Value(parent, "text-align");
             var what = isTable ? "a table" : "an image";
             Refuse(HtmlStyleErrorCodes.Unsupported.Value,
-                $"A block-level <{child.Element.LocalName}> in an element of 'text-align: {align}' is not drawn in this version: Chromium places it at the {(align is CssKeyword { Name: "-webkit-center" } ? "middle" : "end")} of the element, and the engine does not place {what} so; {(isTable ? "give the table 'width: 100%', or " : string.Empty)}give the element another text-align.",
+                $"A block-level <{InputQuote.Of(child.Element.LocalName)}> in an element of 'text-align: {align}' is not drawn in this version: Chromium places it at the {(align is CssKeyword { Name: "-webkit-center" } ? "middle" : "end")} of the element, and the engine does not place {what} so; {(isTable ? "give the table 'width: 100%', or " : string.Empty)}give the element another text-align.",
                 align?.ToString() ?? string.Empty, child.Element.Position, "text-align");
             return true;
         }
@@ -1401,7 +1401,7 @@ public static partial class HtmlBoxGenerator
                 return null;
             }
 
-            Refuse(HtmlStyleErrorCodes.Unsupported.Value, $"'height: {percentage}' on <{element.Element.LocalName}> is not drawn: a percentage height is drawn of a parent whose height is a length in a content box, or of one whose height is auto, in this version.",
+            Refuse(HtmlStyleErrorCodes.Unsupported.Value, $"'height: {percentage}' on <{InputQuote.Of(element.Element.LocalName)}> is not drawn: a percentage height is drawn of a parent whose height is a length in a content box, or of one whose height is auto, in this version.",
                 percentage.ToString()!, element.Element.Position, "height");
             return null;
         }

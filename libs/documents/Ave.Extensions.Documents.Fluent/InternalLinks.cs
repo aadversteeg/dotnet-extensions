@@ -37,7 +37,7 @@ internal sealed class InternalLinks
             }
             else if (links is null)
             {
-                yield return InputChecks.Problem(DocumentErrorCodes.Input.Invalid.Link, $"The {property} '{name}' stands in a page header or footer; anchors and links to them stand only in the body.", name, property, source);
+                yield return InputChecks.Problem(DocumentErrorCodes.Input.Invalid.Link, $"The {property} '{InputQuote.Of(name)}' stands in a page header or footer; anchors and links to them stand only in the body.", name, property, source);
             }
         }
     }
@@ -47,7 +47,7 @@ internal sealed class InternalLinks
     {
         if (anchors.TryGetValue(name, out var first))
         {
-            return InputChecks.Problem(DocumentErrorCodes.Input.Invalid.Link, $"The anchor '{name}' is given twice (first at {first.Source}); a name leads to one place.", name, "anchor", source);
+            return InputChecks.Problem(DocumentErrorCodes.Input.Invalid.Link, $"The anchor '{InputQuote.Of(name)}' is given twice (first at {first.Source}); a name leads to one place.", name, "anchor", source);
         }
 
         anchors.Add(name, (node, source));
@@ -66,7 +66,7 @@ internal sealed class InternalLinks
     public Result<Box, Error> Resolve(Box body)
     {
         var missing = links.Where(link => !anchors.ContainsKey(link.Anchor))
-            .Select(link => InputChecks.Problem(DocumentErrorCodes.Input.Invalid.Link, $"The link leads to the anchor '{link.Anchor}', which no paragraph or heading of the body has.", link.Anchor, "link", link.Source))
+            .Select(link => InputChecks.Problem(DocumentErrorCodes.Input.Invalid.Link, $"The link leads to the anchor '{InputQuote.Of(link.Anchor)}', which no paragraph or heading of the body has.", link.Anchor, "link", link.Source))
             .ToList();
         if (missing.Count > 0)
         {
