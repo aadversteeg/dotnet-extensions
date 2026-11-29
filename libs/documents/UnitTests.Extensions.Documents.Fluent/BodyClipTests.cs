@@ -164,6 +164,35 @@ public class BodyClipTests
         items.OfType<ClipStart>().Single().Area.Should().Be(new Rect(new Point(12, 12), new Size(276 - width, 180 - height)));
     }
 
+    [Theory]
+    [InlineData(276, 180)]
+    [InlineData(200, 150)]
+    public void Without_the_body_clip_an_inset_has_no_effect_and_is_accepted(double width, double height)
+    {
+        var model = DocumentTranslator.ToModel(Document([Paragraph("body")], Page(300.Pt(), 204.Pt()).Margin(12.Pt()), title: "Title", language: "en")
+            .FontFamily("Lato").BodyClip(BodyClip.None)).Value;
+
+        var items = DocumentLayout.Run(model with { Page = model.Page with { BodyClipInset = new Size(width, height) } }, TestFonts.SetWithItalic).Value.Pages[0].Items;
+
+        items.Should().NotContain(item => item is ClipStart);
+    }
+
+    [Theory]
+    [InlineData(170)]
+    [InlineData(179)]
+    public void A_body_clip_inset_that_leaves_none_of_the_body_below_a_measured_header_is_refused_at_the_page(double height)
+    {
+        // The header takes the height of its content, so only layout knows the body's height: about 165.6 pt here.
+        var page = Page(300.Pt(), 204.Pt()).Margin(12.Pt()).Header(Paragraph("A measured header paragraph."), null);
+        var model = DocumentTranslator.ToModel(Document([Paragraph("body")], page, title: "Title", language: "en").FontFamily("Lato").BodyClip(BodyClip.BodyArea)).Value;
+
+        var result = DocumentLayout.Run(model with { Page = model.Page with { BodyClipInset = new Size(0, height) } }, TestFonts.SetWithItalic);
+
+        result.Error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
+        result.Error.Message.Should().StartWith("The header and footer of page 1 leave the body ")
+            .And.EndWith($"pt high, and the body clip's inset of {height}pt at its bottom leaves none of it to show.");
+    }
+
     [Fact]
     public void The_code_front_end_s_default_clips_nothing_and_the_modifier_sets_the_other_value()
     {
