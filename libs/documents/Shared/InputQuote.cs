@@ -13,8 +13,12 @@ namespace Ave.Extensions.Documents;
 /// shown, is written as an escape that names its code point (<c>\u{202E}</c>): the C0 and C1 controls and DEL, the
 /// bidirectional controls, the other default-ignorable code points of the Unicode Character Database 18.0.0
 /// (Default_Ignorable_Code_Point, DerivedCoreProperties.txt) and the line and paragraph separators. So a message is plain
-/// text a log or a screen shows as written; letters of any script stay as they are. Metadata keeps the value as the
-/// input has it (<see cref="Data"/>): it is data, not text for a person.
+/// text a log or a screen shows as written; letters of any script stay as they are. A backslash is written twice only
+/// where it stands before <c>u{</c> or before a character written as an escape, and so is each backslash of a run that
+/// does: other backslashes, such as those of a path or a CSS escape, stay as they are. So before <c>u{</c> in a message an
+/// odd number of backslashes ends in an escape the engine wrote, and an even number is text of the input
+/// (<c>\\u{202E}</c> is the text <c>\u{202E}</c> as written). Metadata keeps the value as the input has it
+/// (<see cref="Data"/>): it is data, not text for a person.
 /// </summary>
 internal static class InputQuote
 {
@@ -22,14 +26,15 @@ internal static class InputQuote
     public const int MaxCharacters = 100;
 
     /// <summary>The value for a message: <see cref="Data"/>, with each character that is not shown as itself written as
-    /// <c>\u{XXXX}</c>, its code point in hexadecimal.</summary>
+    /// <c>\u{XXXX}</c>, its code point in hexadecimal, and a backslash before <c>u{</c> or before such an escape written
+    /// twice.</summary>
     /// <param name="value">The value as the input has it.</param>
     /// <returns>The text to quote.</returns>
     public static string Of(string value)
     {
         var shortened = Data(value);
         var first = 0;
-        while (first < shortened.Length && !Escaped(shortened, first, out _))
+        while (first < shortened.Length && !Escaped(shortened, first, out _) && !Doubled(shortened, first))
         {
             first++;
         }
@@ -46,6 +51,11 @@ internal static class InputQuote
             {
                 builder.Append("\\u{").Append(codePoint.ToString("X4", System.Globalization.CultureInfo.InvariantCulture)).Append('}');
                 i += codePoint > 0xFFFF ? 2 : 1;
+            }
+            else if (Doubled(shortened, i))
+            {
+                builder.Append(@"\\");
+                i++;
             }
             else
             {
@@ -70,6 +80,25 @@ internal static class InputQuote
 
         var length = char.IsHighSurrogate(value[MaxCharacters - 1]) ? MaxCharacters - 1 : MaxCharacters;
         return value.Substring(0, length) + "…";
+    }
+
+    /// <summary>Whether the character at an index is a backslash written twice in a message: one of a run of backslashes
+    /// that stands before <c>u{</c> or before a character written as an escape.</summary>
+    private static bool Doubled(string text, int index)
+    {
+        if (text[index] != '\\')
+        {
+            return false;
+        }
+
+        var next = index + 1;
+        while (next < text.Length && text[next] == '\\')
+        {
+            next++;
+        }
+
+        return next < text.Length
+            && ((text[next] == 'u' && next + 1 < text.Length && text[next + 1] == '{') || Escaped(text, next, out _));
     }
 
     /// <summary>Whether the character at an index is written as an escape in a message, and its code point.</summary>

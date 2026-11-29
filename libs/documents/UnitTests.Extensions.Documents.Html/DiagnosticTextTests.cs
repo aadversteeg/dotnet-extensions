@@ -251,6 +251,13 @@ public class DiagnosticTextTests
     [InlineData("a\u2028b\u2029c", "a\\u{2028}b\\u{2029}c")]
     [InlineData("a\u200Bb\u00ADc\u2066d", "a\\u{200B}b\\u{00AD}c\\u{2066}d")]
     [InlineData("a\U000E0001b", "a\\u{E0001}b")]
+    // A backslash is written twice before u{ or before an escape, so the text \u{2066} as written and the character
+    // U+2066 do not read the same; other backslashes stay as they are. (The parser writes an attribute name in lower
+    // case, so these use a code point of digits only.)
+    [InlineData("a\\u{2066}b", "a\\\\u{2066}b")]
+    [InlineData("a\u2066b", "a\\u{2066}b")]
+    [InlineData("a\\\u2066b", "a\\\\\\u{2066}b")]
+    [InlineData("a\\b", "a\\b")]
     [InlineData("\u05E9\u05DC\u05D5\u05DD\u0645\u0631\u062D\u0628\u0627\u4F60\u597D\u00E9", "\u05E9\u05DC\u05D5\u05DD\u0645\u0631\u062D\u0628\u0627\u4F60\u597D\u00E9")]
     public void Letters_of_any_script_stay_and_the_other_characters_become_escapes(string written, string quoted) =>
         // An attribute name holds any of them as written (HTML Standard §13.2.5.33), and is quoted whole.
