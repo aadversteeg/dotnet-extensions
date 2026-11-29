@@ -110,8 +110,11 @@ public static partial class HtmlBoxGenerator
 
         /// <summary>The text of a link's content in reading order: the text of its runs, of the runs of the groups inside it,
         /// and the alternative text of each image in its place, so a link of text and an image is described by both
-        /// (<c>text &lt;img alt="mid image"&gt; more</c>: "text mid image more"). An image without alternative text (a
-        /// decorative one) adds nothing.</summary>
+        /// (<c>text &lt;img alt="mid image"&gt; more</c>: "text mid image more"). Each alternative text is a word of its own,
+        /// with a space before and after it that the collapse of the description makes one and takes off the ends
+        /// (<c>a&lt;img alt="x"&gt;b</c>: "a x b"; two images <c>alt="one"</c> and <c>alt="two"</c>: "one two"), as Chromium 159
+        /// computes the link's accessible name. An image without alternative text (a decorative one) adds nothing, not even a
+        /// space (<c>a&lt;img alt=""&gt;b</c>: "ab", as in Chromium 159).</summary>
         private static string ReadingText(IEnumerable<Node> content)
         {
             var text = new System.Text.StringBuilder();
@@ -130,8 +133,8 @@ public static partial class HtmlBoxGenerator
                     case TextRun run:
                         text.Append(run.Text);
                         break;
-                    case Box { Role: SemanticRole.FigureRole figure }:
-                        text.Append(figure.AlternativeText);
+                    case Box { Role: SemanticRole.FigureRole { AlternativeText: { Length: > 0 } alternative } }:
+                        text.Append(' ').Append(alternative).Append(' ');
                         break;
                     case InlineGroup group:
                         pending.Push(group.Children.AsEnumerable().GetEnumerator());

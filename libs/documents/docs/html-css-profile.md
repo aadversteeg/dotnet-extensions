@@ -786,7 +786,8 @@ Documents built in code (the fluent front-end) follow the standard rules (`LineB
   `"`, `<`, `>`, U+007F and every character beyond ASCII percent-encoded as UTF-8. Accepted are the schemes `http`, `https`,
   `mailto` and `tel` (`LinkUris`, the model's one rule): a link opens a web page, a mail program or a phone call. Its
   description (`/Contents`, which PDF/UA-1 needs) is the `title`, else the link's content in reading order (its text,
-  with the `alt` of each image in its place, so `text <img alt="mid image"> more` is "text mid image more"), else the
+  with the `alt` of each image in its place as a word of its own, so `text <img alt="mid image"> more` is "text mid image
+  more" and `a<img alt="x">b` is "a x b", as Chromium names the link; an `alt=""` adds nothing), else the
   URI; white space collapsed, and without the soft hyphen and the other characters that have no width. Refused at the
   start tag (`Documents.Html.Unsupported.Link`, with the `href`): any other scheme
   (`javascript`, `vbscript`, `file`, `data`, `ftp`, …), also in mixed case or with white space, tabs or line breaks in it;

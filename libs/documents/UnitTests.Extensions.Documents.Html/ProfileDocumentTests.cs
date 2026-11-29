@@ -508,7 +508,8 @@ public class ProfileDocumentTests
         Line("  `\"`, `<`, `>`, U+007F and every character beyond ASCII percent-encoded as UTF-8. Accepted are the schemes `http`, `https`,");
         Line("  `mailto` and `tel` (`LinkUris`, the model's one rule): a link opens a web page, a mail program or a phone call. Its");
         Line("  description (`/Contents`, which PDF/UA-1 needs) is the `title`, else the link's content in reading order (its text,");
-        Line("  with the `alt` of each image in its place, so `text <img alt=\"mid image\"> more` is \"text mid image more\"), else the");
+        Line("  with the `alt` of each image in its place as a word of its own, so `text <img alt=\"mid image\"> more` is \"text mid image");
+        Line("  more\" and `a<img alt=\"x\">b` is \"a x b\", as Chromium names the link; an `alt=\"\"` adds nothing), else the");
         Line("  URI; white space collapsed, and without the soft hyphen and the other characters that have no width. Refused at the");
         Line("  start tag (`Documents.Html.Unsupported.Link`, with the `href`): any other scheme");
         Line("  (`javascript`, `vbscript`, `file`, `data`, `ftp`, …), also in mixed case or with white space, tabs or line breaks in it;");
