@@ -107,6 +107,15 @@ public sealed class RasterReferenceTests
         (ClipEdgeName, 96, 3, "171 | 27.84 | 304 / 304 / 304 | 171 | 27.92 | 304 / 304 / 304 | 32 | 0.15 | 0 / 0 / 0", Cause.ClipEdgeInPixel),
     ];
 
+    /// <summary>How many pixels the clip edges of each named page with <see cref="Cause.ClipEdgeInPixel"/> leave out
+    /// (<see cref="RasterComparison.ClipEdges"/>): one row or column per edge inside a pixel along the open clip, pinned so a
+    /// mask that grows, up to the whole page, is seen.</summary>
+    private static readonly (string Name, double Resolution, int Page, int Pixels)[] ClipEdgeMasks =
+    [
+        (ClipEdgeName, 96, 2, 304),
+        (ClipEdgeName, 96, 3, 608),
+    ];
+
     [DockerTheory]
     [MemberData(nameof(Samples))]
     public void Every_sample_page_is_as_close_to_each_viewer_as_the_rule_asks(string name, double resolution)
@@ -260,6 +269,7 @@ public sealed class RasterReferenceTests
 
             var breaches = new List<string>();
             var table = new StringBuilder();
+            var met = new HashSet<int>();
             for (var index = 0; index < engine.Length; index++)
             {
                 var edges = RasterComparison.EdgeMask(pages.Pages[index], resolution);
@@ -298,10 +308,26 @@ public sealed class RasterReferenceTests
                 {
                     // The row as measured, then the rule with its named causes removed. A changed row is a breach, and the
                     // comparison goes on, so one run reports every page that moved.
+                    met.Add(index + 1);
                     var raw = $"{toMupdf} | {toPoppler} | {between}";
                     if (raw != named[0].Raw)
                     {
                         breaches.Add($"page {index + 1}: a named exception with other numbers than pinned: {raw}, pinned {named[0].Raw}");
+                    }
+
+                    if (!RasterComparison.Breaches(toMupdf, judged, between).Any())
+                    {
+                        breaches.Add($"page {index + 1}: a named exception is stale: the page holds the rule without its causes removed");
+                    }
+
+                    if (named[0].Causes.HasFlag(Cause.ClipEdgeInPixel))
+                    {
+                        var masked = RasterComparison.ClipEdges(pages.Pages[index], resolution).Count(pixel => pixel);
+                        var pinned = ClipEdgeMasks.Single(mask => (mask.Name, mask.Resolution, mask.Page) == (name, resolution, index + 1)).Pixels;
+                        if (masked != pinned)
+                        {
+                            breaches.Add(FormattableString.Invariant($"page {index + 1}: the clip edges leave out {masked} pixels, pinned {pinned}"));
+                        }
                     }
 
                     var (m, p, b) = Adjusted(pages.Pages[index], resolution, named[0].Causes, mupdf[index], poppler[index], edges);
@@ -314,6 +340,10 @@ public sealed class RasterReferenceTests
                 breaches.AddRange(RasterComparison.Breaches(toMupdf, judged, between).Select(breach => $"page {index + 1}: {breach}"));
                 Write(name, dpi, index, engine[index], mupdf[index], poppler[index]);
             }
+
+            // A named exception whose page is gone (its cause no longer there) is stale.
+            breaches.AddRange(NamedExceptions.Where(exception => (exception.Name, exception.Resolution) == (name, resolution) && !met.Contains(exception.Page))
+                .Select(exception => FormattableString.Invariant($"page {exception.Page}: a named exception is stale: the document has no such page or the page was not met")));
 
             if (Environment.GetEnvironmentVariable("RASTER_REFERENCE_OUT") is { Length: > 0 } outFolder)
             {

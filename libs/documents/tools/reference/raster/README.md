@@ -287,7 +287,9 @@ pixels over 128 steps from each viewer, 0 between the viewers. Page 2 ends at th
 in the same way. Removed by counting the one row or column of pixels each clip edge inside a pixel runs through as an
 edge and leaving it out of the mean squared error and the counts, along the part of the clip that is open
 (`RasterComparison.ClipEdges`). The two pages are named exceptions with their raw numbers pinned; pages 1 and 4 keep the
-plain rule.
+plain rule. The mask is pinned too: 304 pixels on page 2 (one row along the open clip) and 608 on page 3 (two rows), so a
+mask that grows, up to the whole page, fails the test. A named row whose page is gone, or whose page holds the rule with
+nothing removed, fails it as stale: a named cause that is no longer there cannot hide another.
 
 | Page | Causes removed | E–M away | E–M MSE | E–M over 32 / 64 / 128 | E–P away | E–P MSE | E–P over 32 / 64 / 128 | M–P away | M–P MSE | M–P over 32 / 64 / 128 |
 | ---: | --- | ---: | ---: | --- | ---: | ---: | --- | ---: | ---: | --- |
