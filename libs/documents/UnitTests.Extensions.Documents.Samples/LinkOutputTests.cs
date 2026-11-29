@@ -238,6 +238,17 @@ public class LinkOutputTests
     }
 
     [Fact]
+    public void A_link_s_description_in_the_file_holds_no_character_without_width()
+    {
+        // A reader speaks or shows the description: a soft hyphen or a zero width space in the link's text is not on the page.
+        var document = Document([Paragraph([Text("See "), Link(Terms, "hyper\u00ADlinked\u200B word")])], Page(300.Pt(), 200.Pt()), title: "Description", language: "en").FontFamily("Lato");
+
+        using var read = new ReadBack(Pdf(document));
+
+        StringOf(read, read.Dictionary(new IndirectReferenceToken(read.Annotations(1).Single())), "Contents").Should().Be("hyperlinked word");
+    }
+
+    [Fact]
     public void A_link_whose_text_is_blank_is_described_by_its_uri()
     {
         var document = Document([Paragraph([Text("x"), Link("tel:+31201234567", " ")])], Page(300.Pt(), 200.Pt()), title: "Blank", language: "en").FontFamily("Lato");

@@ -771,8 +771,10 @@ Documents built in code (the fluent front-end) follow the standard rules (`LineB
   relative URL resolved against the document base only when that base is `http` or `https`, and the C0 controls, space,
   `"`, `<`, `>`, U+007F and every character beyond ASCII percent-encoded as UTF-8. Accepted are the schemes `http`, `https`,
   `mailto` and `tel` (`LinkUris`, the model's one rule): a link opens a web page, a mail program or a phone call. Its
-  description (`/Contents`, which PDF/UA-1 needs) is the `title`, else the link's text, else the `alt` of an image in it,
-  else the URI. Refused at the start tag (`Documents.Html.Unsupported.Link`, with the `href`): any other scheme
+  description (`/Contents`, which PDF/UA-1 needs) is the `title`, else the link's content in reading order (its text,
+  with the `alt` of each image in its place, so `text <img alt="mid image"> more` is "text mid image more"), else the
+  URI; white space collapsed, and without the soft hyphen and the other characters that have no width. Refused at the
+  start tag (`Documents.Html.Unsupported.Link`, with the `href`): any other scheme
   (`javascript`, `vbscript`, `file`, `data`, `ftp`, …), also in mixed case or with white space, tabs or line breaks in it;
   a relative URL without an `http` or `https` base (a document read from a file has a `file:` base, and Chromium would
   write a path of the printing machine); a host with characters beyond ASCII; an `a` with `href` that is not inside a

@@ -493,8 +493,10 @@ public class ProfileDocumentTests
         Line("  relative URL resolved against the document base only when that base is `http` or `https`, and the C0 controls, space,");
         Line("  `\"`, `<`, `>`, U+007F and every character beyond ASCII percent-encoded as UTF-8. Accepted are the schemes `http`, `https`,");
         Line("  `mailto` and `tel` (`LinkUris`, the model's one rule): a link opens a web page, a mail program or a phone call. Its");
-        Line("  description (`/Contents`, which PDF/UA-1 needs) is the `title`, else the link's text, else the `alt` of an image in it,");
-        Line("  else the URI. Refused at the start tag (`Documents.Html.Unsupported.Link`, with the `href`): any other scheme");
+        Line("  description (`/Contents`, which PDF/UA-1 needs) is the `title`, else the link's content in reading order (its text,");
+        Line("  with the `alt` of each image in its place, so `text <img alt=\"mid image\"> more` is \"text mid image more\"), else the");
+        Line("  URI; white space collapsed, and without the soft hyphen and the other characters that have no width. Refused at the");
+        Line("  start tag (`Documents.Html.Unsupported.Link`, with the `href`): any other scheme");
         Line("  (`javascript`, `vbscript`, `file`, `data`, `ftp`, …), also in mixed case or with white space, tabs or line breaks in it;");
         Line("  a relative URL without an `http` or `https` base (a document read from a file has a `file:` base, and Chromium would");
         Line("  write a path of the printing machine); a host with characters beyond ASCII; an `a` with `href` that is not inside a");

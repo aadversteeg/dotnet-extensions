@@ -83,9 +83,9 @@ public abstract record SemanticRole
     /// each annotation (§14.7.4.3).
     /// </summary>
     /// <param name="target">Where it leads.</param>
-    /// <param name="description">The link in words, for readers who cannot see it: the element's title, else its text,
-    /// else the alternative text of an image in it, else its URI. Front-ends fill it in by that order; it is never
-    /// blank.</param>
+    /// <param name="description">The link in words, for readers who cannot see it: the element's title, else its text in
+    /// reading order with the alternative text of each image in its place, else its URI, without the characters that have
+    /// no width. Front-ends fill it in by that order; it is never blank.</param>
     /// <returns>The role.</returns>
     public static SemanticRole Link(LinkTarget target, string description) => new LinkRole(target, description);
 
