@@ -1187,8 +1187,12 @@ Each is documented next to its code as well.
   after the box's height ended on the page (`Documents.Layout.OverflowAcrossPages`): Chromium ends the box there, puts
   what follows it below its end on that page and prints the rest of the content on the next page (cases
   `sz-height-overflow-page`, content past the page end; `sz-height-forced`, a forced break inside), where the engine's
-  pages show a box's content before what follows the box. Not measured, so as CSS says: the last child's bottom margin
-  stays inside a box with a height (CSS 2.1 §8.3.1); a forced break inside a box whose height passes the page end fills
+  pages show a box's content before what follows the box. The last child's bottom margin leaves a box through its
+  bottom edge only where the box is as tall as its content without it: where `min-height` makes the box taller or
+  `max-height` shorter, the margin is dropped, so what follows starts right below the box (`MarginCollapsing.HeightIsContent`,
+  for both front-ends; Chromium 159, cases `sz-min-height-margin`, `sz-max-height-margin`, `sz-height-margin-*`; the
+  first child's top margin is not affected, case `sz-height-margin-top`). Not measured, so as CSS says: the last child's
+  bottom margin stays inside a box with a height (CSS 2.1 §8.3.1); a forced break inside a box whose height passes the page end fills
   the page with the box, as any box that breaks does (CSS Fragmentation 3 §5.3).
 - **The page area past the sheet (HTML):** Chromium rounds the page area up to whole pixels even where it then reaches
   past the printed sheet, as on A4 without margins, the default page (794 × 1123 px, 595.5 × 842.25 pt, on a sheet of

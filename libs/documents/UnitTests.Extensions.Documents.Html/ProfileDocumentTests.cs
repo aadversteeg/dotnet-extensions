@@ -170,7 +170,10 @@ public class ProfileDocumentTests
         Line("height elsewhere (on the root, of a parent's percentage, border-box, minimum or maximum height), a percentage minimum");
         Line("or maximum, a height on a table part, and content that goes on past a page break after the box's height ended on");
         Line("the page (`Documents.Layout.OverflowAcrossPages`: Chromium prints the rest of it on the next page while what follows");
-        Line("the box stays on the first, cases `sz-height-overflow-page`, `sz-height-forced`).");
+        Line("the box stays on the first, cases `sz-height-overflow-page`, `sz-height-forced`). The last child's bottom margin");
+        Line("leaves the box through its bottom edge only where the box is as tall as its content; where `min-height` makes it");
+        Line("taller or `max-height` shorter, the margin is dropped and what follows starts right below the box, as in Chromium");
+        Line("(cases `sz-min-height-margin`, `sz-max-height-margin`, `sz-height-margin-*`).");
         Line();
         Line("### Supported at the initial value only");
         Line();

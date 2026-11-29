@@ -378,14 +378,18 @@ public static class FlowLayout
             }
 
             cursor = top + placement.Fragment.Fragment.Size.Height;
-            pending = MarginCollapsing.Bottom(child);
+            pending = placement.Fragment.Fragment is BoxFragment childFragment
+                ? MarginCollapsing.Bottom(child, childFragment, SlicedBox.Consumed(childResume))
+                : MarginCollapsing.Bottom(child);
             hasContent = true;
             leadingMarginsTakeNoSpace = false;
         }
 
         // The margins after the last child either leave the box through its bottom edge — they are part of the
         // box's own bottom margin as its parent sees it (MarginCollapsing.Bottom) — or, when padding, a border or a
-        // new formatting context separates them from it, they stay inside and add to the box's height.
+        // new formatting context separates them from it, they stay inside and add to the box's height. Where a minimum or
+        // maximum height makes the box another height than its content, they do neither: the parent drops them
+        // (MarginCollapsing.HeightIsContent).
         var bottomAdjoins = !space.IsNewFormattingContext && MarginCollapsing.BottomAdjoinsChildren(box);
         var trailing = bottomAdjoins ? 0 : pending;
         return SlicedBox.Placed(placed.ToImmutable(), cursor + trailing, null, bestBreak: best?.ToEarlyBreak(), atEnd: new FlowBreakToken(children.Length, null))

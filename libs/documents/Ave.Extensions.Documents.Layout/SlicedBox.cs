@@ -285,7 +285,7 @@ internal static class SlicedBox
 
     /// <summary>How much of the box's height the pages before showed (<see cref="FlowBreakToken.Consumed"/>,
     /// <see cref="InlineBreakToken.Consumed"/>); 0 on the first fragment.</summary>
-    private static double Consumed(BreakToken? incoming) => incoming switch
+    internal static double Consumed(BreakToken? incoming) => incoming switch
     {
         FlowBreakToken flow => flow.Consumed,
         InlineBreakToken inline => inline.Consumed,

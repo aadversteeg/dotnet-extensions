@@ -191,7 +191,10 @@ take, also a minimum height, as in Chromium (cases `sz-height*`, `sz-min-*`, `sz
 height elsewhere (on the root, of a parent's percentage, border-box, minimum or maximum height), a percentage minimum
 or maximum, a height on a table part, and content that goes on past a page break after the box's height ended on
 the page (`Documents.Layout.OverflowAcrossPages`: Chromium prints the rest of it on the next page while what follows
-the box stays on the first, cases `sz-height-overflow-page`, `sz-height-forced`).
+the box stays on the first, cases `sz-height-overflow-page`, `sz-height-forced`). The last child's bottom margin
+leaves the box through its bottom edge only where the box is as tall as its content; where `min-height` makes it
+taller or `max-height` shorter, the margin is dropped and what follows starts right below the box, as in Chromium
+(cases `sz-min-height-margin`, `sz-max-height-margin`, `sz-height-margin-*`).
 
 ### Supported at the initial value only
 
