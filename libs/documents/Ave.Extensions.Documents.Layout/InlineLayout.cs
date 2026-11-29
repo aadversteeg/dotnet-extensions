@@ -27,8 +27,10 @@ public static class InlineLayout
     /// font and shape the runs that share a font as one text (<see cref="ShapingGroups"/>) → break into lines (greedy, at UAX #14 opportunities) → stack line boxes from the line the
     /// token names until the next one does not fit. A page break may fall between any two lines (class B
     /// breakpoints, CSS Fragmentation 3 §4.1), under <c>orphans</c> and <c>widows</c> (<see cref="BreakWhereFull"/>).
-    /// The lines are recomputed on every call rather than carried in the token: the token stays a plain number,
-    /// and the result depends only on the arguments. LIMIT: a paragraph that contains a page counter AND breaks
+    /// The token stays a plain number, and the result depends only on the arguments: on the next page the lines are
+    /// those of the paragraph at that page's width. Within one pagination a paragraph that is cut keeps its shaped runs
+    /// and lines until it ends (<see cref="ParagraphStore"/>), so a paragraph over many pages is shaped and broken once
+    /// per width, not once per page. LIMIT: a paragraph that contains a page counter AND breaks
     /// across pages is broken into lines again on the next page with that page's number, so if the number's width
     /// changes the wrapping, a line may repeat or be skipped at the break.
     /// </remarks>
@@ -49,16 +51,68 @@ public static class InlineLayout
         // A first line taller than the page area that starts the page is sliced when the profile says so (MonolithicSlices).
         var atPageStart = SlicedBox.ContentIsAtPageStart(box.Style, space, incoming);
         var slices = MonolithicSlices.Apply(environment, atPageStart);
-        return ShapeRuns(environment, box).OnSuccessBind(shaped => WithDecorationFonts(environment, shaped)).OnSuccessBind(items => StrutOf(environment, box).OnSuccessBind(strut =>
+
+        // A paragraph the pagination cut on an earlier page gets its shaped runs, and its lines at the same width, from the
+        // store (ParagraphStore): the same as shaping and breaking it again.
+        var store = environment.Paragraphs;
+        var kept = store.Find(box) is { } found && found.ShapedIn(environment) ? found : null;
+        ParagraphStore.Paragraph? used = null;
+        var result = Shaped(environment, box, kept).OnSuccessBind(shaped =>
             SlicedBox.Layout(box, space, incoming, start, (width, height, breakAt) =>
-                LaidOut(environment, items, width).OnSuccessBind(runs =>
-                    StackLines(runs, strut, box, start, slices, atPageStart, environment.Profile, width, height, breakAt switch
+                Broken(environment, box, shaped.Items, shaped.Strut, kept, width).OnSuccessBind(paragraph =>
+                {
+                    used = paragraph;
+                    return StackLines(paragraph, box, start, slices, atPageStart, environment.Profile, height, breakAt switch
                     {
                         null => null,
                         InlineEarlyBreak line => line,
                         _ => throw new ArgumentException($"Inline received a {breakAt.GetType().Name} it did not report.", nameof(space)),
-                    })))));
+                    });
+                })));
+
+        // A paragraph that ends here lets go of what was kept for it; one that is cut keeps its lines for the next page.
+        if (result.IsSuccess && result.Value is LayoutResult.Placed placed)
+        {
+            if (placed.Continuation is null)
+            {
+                store.Drop(box);
+            }
+            else if (used is not null && store.Keeps && (kept is not null || ParagraphStore.CanKeep(environment, box)))
+            {
+                store.Keep(used);
+            }
+        }
+
+        return result;
     }
+
+    /// <summary>The paragraphs shaped by <see cref="Layout"/> on this thread: each call that shapes its paragraph rather
+    /// than taking it from the store counts one.</summary>
+    [ThreadStatic]
+    internal static long ParagraphsShaped;
+
+    /// <summary>The paragraph's items with their decoration fonts, and its strut: the kept ones when
+    /// <paramref name="kept"/> is given, else shaped.</summary>
+    private static Result<(IReadOnlyList<LineBoxes.Item> Items, LineBoxes.Strut? Strut), Error> Shaped(LayoutEnvironment environment, Box box, ParagraphStore.Paragraph? kept)
+    {
+        if (kept is not null)
+        {
+            return Result<(IReadOnlyList<LineBoxes.Item> Items, LineBoxes.Strut? Strut), Error>.Success((kept.Items, kept.Strut));
+        }
+
+        ParagraphsShaped++;
+        return ShapeRuns(environment, box).OnSuccessBind(shaped => WithDecorationFonts(environment, shaped)).OnSuccessBind(items =>
+            StrutOf(environment, box).OnSuccessMap(strut => (items, strut)));
+    }
+
+    /// <summary>The paragraph laid out at a content width: its atomic inlines laid out, its lines broken and the runs
+    /// without glyphs found per line. The kept paragraph when it was broken for this width in this environment.</summary>
+    private static Result<ParagraphStore.Paragraph, Error> Broken(
+        LayoutEnvironment environment, Box box, IReadOnlyList<LineBoxes.Item> items, LineBoxes.Strut? strut, ParagraphStore.Paragraph? kept, double width) =>
+        kept is not null && kept.BrokenFor(environment, width)
+            ? Result<ParagraphStore.Paragraph, Error>.Success(kept)
+            : LaidOut(environment, items, width).OnSuccessBind(runs => BreakLines(runs, width, box.Style, environment.Profile).OnSuccessMap(lines =>
+                new ParagraphStore.Paragraph(box, environment.Fonts, environment.Algorithms, environment.Profile, width, items, strut, runs, lines, LineBoxes.EmptyRunsByLine(lines, runs))));
 
     /// <summary>Why a paragraph cannot resume from <paramref name="token"/>, or null when it can: a token of another
     /// algorithm, a negative line index, or a height shown that no slices can have shown (negative, not finite, or shown
@@ -687,7 +741,7 @@ public static class InlineLayout
         _ => throw new InvalidOperationException($"Unknown inline run {run.GetType().Name}; checked before."),
     };
 
-    /// <summary>Breaks the paragraph into lines for the content width and stacks them from the line
+    /// <summary>Stacks the paragraph's lines, broken for the content width (<see cref="Broken"/>), from the line
     /// <paramref name="start"/> names until the next one does not fit, or up to the early break when one is given. None
     /// when not even that first line fits — unless it starts the page and <paramref name="slices"/> is set, or earlier
     /// pages showed slices of it: then this page shows its next slice (<see cref="MonolithicSlices"/>), and the lines
@@ -696,19 +750,12 @@ public static class InlineLayout
     /// decides where the page breaks; the best breakpoint of a complete fragment (<see cref="BestBreakInside"/>) is
     /// reported as its early break.</summary>
     private static Result<Maybe<SlicedBox.Content>, Error> StackLines(
-        IReadOnlyList<LineBoxes.Item> runs, LineBoxes.Strut? strut, Box box, InlineBreakToken start, bool slices, bool atPageStart, LayoutProfile profile, double contentWidth, double contentHeight, InlineEarlyBreak? breakAt)
+        ParagraphStore.Paragraph paragraph, Box box, InlineBreakToken start, bool slices, bool atPageStart, LayoutProfile profile, double contentHeight, InlineEarlyBreak? breakAt)
     {
         var rounding = profile.FontMetricRounding;
         var style = box.Style;
         var firstLine = start.LineIndex;
-        var broken = BreakLines(runs, contentWidth, style, profile);
-        if (broken.IsFailure)
-        {
-            return Result<Maybe<SlicedBox.Content>, Error>.Failure(broken.Error);
-        }
-
-        var lines = broken.Value;
-        var empty = LineBoxes.EmptyRunsByLine(lines, runs);
+        var (runs, strut, lines, empty, contentWidth) = (paragraph.Runs, paragraph.Strut, paragraph.Lines, paragraph.Empty, paragraph.Width);
         var outlines = new InkOutlines();
         var placed = ImmutableArray.CreateBuilder<PlacedFragment>();
         var bottom = 0.0;
