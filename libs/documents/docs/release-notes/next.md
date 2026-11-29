@@ -133,13 +133,17 @@ These change the output or the result of code that is not changed itself.
   and its style sheets, lay it out as Chromium 159 prints it and give a PDF, PNG files, pixels or the pages, with every
   parse error and refusal as a diagnostic that carries its line and column. What it draws, refuses and ignores is in
   `docs/html-css-profile.md`. Each step is public on its own: `HtmlParser`, `CssParser`, `HtmlStyleResolver` and
-  `HtmlBoxGenerator`.
+  `HtmlBoxGenerator`. A forced page break on a table row, a row group or a cell, or on the first block of a list item,
+  is taken where Chromium takes it, or refused with a message and its place (line and column) where Chromium breaks in
+  a way this version does not draw. A list in a table cell whose row a page end cuts is cut as Chromium cuts it, each
+  bullet with the first line of its item.
 - In the code front-end: lists (`BulletedList`, `NumberedList`, `ListItem`), links to a URI and inside the document
   (`Link`, `LinkTo`, `.Anchor(…)`), images inside a line (`InlineImage`), a language per paragraph and span
   (`.Language(…)`), line heights, white-space modes, underline, overline and line-through, a table that fills its
   container (`FullWidth()`), a column of preferred width (`Preferred`), the document description, and the layout
   profile's policies as document modifiers (`MonolithicOverflow`, `EmptyRowParts`, `SplitLineHalves` and others; their
-  defaults keep the pages of the code front-end).
+  defaults keep the pages of the code front-end). A page break before the first element of a list item moves the item
+  with its label to the next page, and a list in a table cell whose row a page end cuts prints, cut as in HTML.
 - The raster back-end. `ToPng`, `ToPngPages` and `ToImages` draw the pages of either front-end as PNG files or as
   8-bit RGBA pixels, deterministically.
 - A page limit: at most 10 000 pages by default, set with `DocumentRenderOptions.MaxPages` (the calls on a document
