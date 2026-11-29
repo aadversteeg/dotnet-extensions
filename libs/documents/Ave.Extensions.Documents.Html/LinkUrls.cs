@@ -258,7 +258,7 @@ internal static partial class LinkUrls
         {
             if (character > '~')
             {
-                return $"the host '{InputQuote.Of(authority)}' holds a character beyond ASCII; write it in its ASCII form (the IDNA form beginning xn--), which this version does not make";
+                return $"the host '{InputQuote.Of(authority)}' holds a character beyond ASCII, and such a host is not supported; write the host in its ASCII form (the IDNA form beginning xn--)";
             }
         }
 

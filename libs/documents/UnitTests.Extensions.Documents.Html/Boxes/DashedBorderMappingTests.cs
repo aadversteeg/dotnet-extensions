@@ -68,7 +68,7 @@ public class DashedBorderMappingTests
         var refusal = Refusals(Doc($"<div style=\"border-bottom: 1px {style} #000000\">b</div>")).Single();
 
         refusal.Code.Should().Be(CssErrorCodes.Unsupported.Value);
-        refusal.Message.Should().Contain($"'border-bottom-style: {style}' is not drawn in this version").And.Contain("(dotted, double, groove and ridge borders are not drawn)").And.Contain("use solid or dashed");
+        refusal.Message.Should().Contain($"'border-bottom-style: {style}' is not drawn in this version; use solid or dashed");
     }
 
     /// <summary>Rounded badges, pills, cells and list items and dashed boxes (cases <c>bri-*</c>, <c>bd-*</c>) as tagged PDF/A-3a
