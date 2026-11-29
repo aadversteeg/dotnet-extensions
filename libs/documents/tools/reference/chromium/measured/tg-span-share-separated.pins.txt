@@ -1,0 +1,7 @@
+tg-span-share-separated.boxes.txt 39
+tg-span-share-separated.clips.txt 68
+tg-span-share-separated.glyphs.txt 68
+tg-span-share-separated.lines.txt 0
+tg-span-share-separated.order.txt 92
+tg-span-share-separated.print.txt 165
+tg-span-share-separated.words.txt 68

@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A cell over rows with a height of its own: a, 80pt over three rows of one line; b, 60pt over rows of one and three lines; c, 20pt, less than its five lines; d, 50pt with a cell of 30pt in its first row. -->
+<style>@page { size: 300pt 500pt; margin: 12pt; } body { font-size: 10.5pt; } .s { border-collapse: separate; border-spacing: 3pt 6pt; border: 1.5pt solid #ff0000; padding: 1.5pt; } td, th { border-color: #0000ff; }</style></head><body>
+<table id="a">
+<tr id="a-r1"><td rowspan="3" style="height: 80pt">span3</td><td>a</td></tr>
+<tr id="a-r2"><td>b</td></tr>
+<tr id="a-r3"><td>c</td></tr>
+</table>
+<p>next 1</p>
+<table id="b">
+<tr id="b-r1"><td rowspan="2" style="height: 60pt">s</td><td>a</td></tr>
+<tr id="b-r2"><td>b1<br>b2<br>b3</td></tr>
+</table>
+<p>next 2</p>
+<table id="c">
+<tr id="c-r1"><td rowspan="2" style="height: 20pt">s1<br>s2<br>s3<br>s4<br>s5</td><td>a</td></tr>
+<tr id="c-r2"><td>b</td></tr>
+</table>
+<p>next 3</p>
+<table id="d">
+<tr id="d-r1"><td rowspan="2" style="height: 50pt">s</td><td style="height: 30pt">a</td></tr>
+<tr id="d-r2"><td>b</td></tr>
+</table>
+<p>after</p>
+</body></html>

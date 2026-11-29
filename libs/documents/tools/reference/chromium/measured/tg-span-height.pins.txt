@@ -1,0 +1,7 @@
+tg-span-height.boxes.txt 26
+tg-span-height.clips.txt 26
+tg-span-height.glyphs.txt 26
+tg-span-height.lines.txt 48
+tg-span-height.order.txt 74
+tg-span-height.print.txt 75
+tg-span-height.words.txt 26
