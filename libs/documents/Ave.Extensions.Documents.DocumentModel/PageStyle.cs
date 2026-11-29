@@ -26,7 +26,8 @@ public sealed record PageStyle(Length Width, Length Height, Edges Margins)
     /// CSS pixels and clips the body to the page area's own size from the same start (measured, <c>tools/reference/chromium</c>:
     /// 10 pt margins on a 300 pt page, case <c>mf4-line-0</c>, lay out 280.5 pt from 9.75 pt and clip at 289.758, which is
     /// 280 pt; 20 pt margins, <c>b2-split-row</c>, clip at 280.266 and 180.270 where the area ends at 280.5 and 180.75;
-    /// 1 cm on A4, the timesheets, at 567.105). Each part is finite, 0 or more and at most the page area's side.
+    /// 1 cm on A4, the timesheets, at 567.105). Each part is finite, 0 or more and smaller than the body's area (the page
+    /// area less a fixed header and footer height): an inset that leaves no area to show is refused (<see cref="ModelCheck"/>).
     /// </summary>
     public Size BodyClipInset { get; init; }
 
