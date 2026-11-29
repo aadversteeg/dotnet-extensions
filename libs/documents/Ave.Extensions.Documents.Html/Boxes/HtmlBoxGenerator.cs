@@ -594,7 +594,7 @@ public static partial class HtmlBoxGenerator
                         if (block.Atomic is { } atomic)
                         {
                             // Layout refuses an inline-block at its source (one taller than a page), so it carries its column.
-                            atomic.Target.Add(box with { Source = box.Source with { Column = block.Element.Element.Position.Column } });
+                            atomic.Target.Add(WrapsAsItsParent(box, block.Element, atomic.Parent) with { Source = box.Source with { Column = block.Element.Element.Position.Column } });
                         }
                         else if (stack.Count == 0)
                         {

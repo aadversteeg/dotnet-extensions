@@ -731,9 +731,10 @@ is refused.
 
 Where an element with `white-space: nowrap` or `pre` ends, a line may break after the hyphen, slash or dash it ends
 with when the text after the element wraps (`<span style="white-space: nowrap">2026-</span>11` may break after the
-hyphen), not after a space it ends with (case `ws-nowrap-span-end`). A limit: where such an element ends and another
-starts at once, or one that ends in a space is followed by a space, Chromium may break there and the engine does not
-(case `ws-nowrap-span-end-adjacent`, listed).
+hyphen), not after a space it ends with (case `ws-nowrap-span-end`). An inline-block or an image inside such an
+element keeps to it: no break before or after it there (case `ws-nowrap-atomic`). A limit: where such an element ends
+and another starts at once, or one that ends in a space is followed by a space, Chromium may break there and the
+engine does not (case `ws-nowrap-span-end-adjacent`, listed).
 
 A word stays on its line while the line's text, each element's part of it rounded up to 1/64 px, is at most 1/64 px
 (0.0117 pt) wider than the line box (case `ta-fit-room`). A limit: on a justified line whose last word is shaped

@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- An inline-block or an image inside a nowrap element: no break before or after it inside the element, a break after it at the element's end where the text after wraps; its own white-space wraps its inside only. -->
+<style>@page { size: 300pt 3200pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } .nw { white-space: nowrap; } .wr { white-space: normal; } .k { display: inline-block; width: 5pt; height: 5pt; background: #ff0000; } .kt { display: inline-block; } .kw { display: inline-block; white-space: normal; } div { width: 1pt; margin: 0 0 3pt 0; } div div { margin: 0; }</style></head><body>
+<div><span class="nw"><span class="k"></span>ab</span>cd</div>
+<div><span class="nw"><span class="k"></span>ab</span> cd</div>
+<div><span class="nw"><span class="k"></span>ab</span>-cd</div>
+<div><span class="nw">ab<span class="k"></span>cd</span>ef</div>
+<div><span class="nw">ab<span class="k"></span>cd</span> ef</div>
+<div><span class="nw">ab<span class="k"></span>cd</span>-ef</div>
+<div><span class="nw">ab<span class="k"></span></span>cd</div>
+<div><span class="nw">ab<span class="k"></span></span> cd</div>
+<div><span class="nw">ab<span class="k"></span></span>-cd</div>
+<div><span class="nw">ab-<span class="k"></span></span>cd</div>
+<div><span class="nw"><span class="k"></span></span>cd</div>
+<div>xy<span class="nw"><span class="k"></span>ab</span></div>
+<div><span class="nw">ab<span class="k"></span><span class="k"></span></span>cd</div>
+<div><span class="nw">ab<span>c<span class="k"></span></span>d</span>ef</div>
+<div><span class="nw">ab<span class="wr">c<span class="k"></span>d</span></span>ef</div>
+<div><span class="nw">ab<span class="wr"><span class="k"></span></span>cd</span></div>
+<div><div class="nw">ab<span class="wr"><span class="k"></span></span>cd</div></div>
+<div><div class="nw">ab<span class="k"></span>cd</div></div>
+<div><span class="wr">ab<span class="nw"><span class="k"></span></span>cd</span></div>
+<div><span class="nw"><img src="tall.png" alt="t" style="width:3pt;">ab</span>cd</div>
+<div><span class="nw"><img src="tall.png" alt="t" style="width:3pt;">ab</span> cd</div>
+<div><span class="nw"><img src="tall.png" alt="t" style="width:3pt;">ab</span>-cd</div>
+<div><span class="nw">ab<img src="tall.png" alt="t" style="width:3pt;">cd</span>ef</div>
+<div><span class="nw">ab<img src="tall.png" alt="t" style="width:3pt;">cd</span> ef</div>
+<div><span class="nw">ab<img src="tall.png" alt="t" style="width:3pt;">cd</span>-ef</div>
+<div><span class="nw">ab<img src="tall.png" alt="t" style="width:3pt;"></span>cd</div>
+<div><span class="nw">ab<img src="tall.png" alt="t" style="width:3pt;"></span> cd</div>
+<div><span class="nw">ab<img src="tall.png" alt="t" style="width:3pt;"></span>-cd</div>
+<div><span class="nw">ab-<img src="tall.png" alt="t" style="width:3pt;"></span>cd</div>
+<div><span class="nw"><img src="tall.png" alt="t" style="width:3pt;"></span>cd</div>
+<div>xy<span class="nw"><img src="tall.png" alt="t" style="width:3pt;">ab</span></div>
+<div><span class="nw">ab<img src="tall.png" alt="t" style="width:3pt;"><img src="tall.png" alt="t" style="width:3pt;"></span>cd</div>
+<div><span class="nw">ab<span>c<img src="tall.png" alt="t" style="width:3pt;"></span>d</span>ef</div>
+<div><span class="nw">ab<span class="wr">c<img src="tall.png" alt="t" style="width:3pt;">d</span></span>ef</div>
+<div><span class="nw">ab<span class="wr"><img src="tall.png" alt="t" style="width:3pt;"></span>cd</span></div>
+<div><div class="nw">ab<span class="wr"><img src="tall.png" alt="t" style="width:3pt;"></span>cd</div></div>
+<div><div class="nw">ab<img src="tall.png" alt="t" style="width:3pt;">cd</div></div>
+<div><span class="wr">ab<span class="nw"><img src="tall.png" alt="t" style="width:3pt;"></span>cd</span></div>
+<div><span class="nw">ab<span class="kw">x y</span>cd</span>ef</div>
+<div><span class="nw">ab<span class="kw">x y</span></span>cd</div>
+<div><span class="nw"><span class="kw">x y</span>ab</span>cd</div>
+<div>ab<span class="kw">x y</span>cd</div>
+<div><span class="nw">ab<span class="kt">xy</span>cd</span>ef</div>
+<div><span class="nw">ab<span class="kt">xy</span></span>cd</div>
+<div><span class="nw">ab<span class="kt">x<span class="k"></span></span></span>cd</div>
+<div>ab<span class="kt nw">x y</span>cd</div>
+<p>end</p>
+</body></html>

@@ -55,6 +55,25 @@ public class InlineBlockMappingTests
         paragraph.Children.OfType<TextRun>().Select(run => run.Text).Should().Equal("Before ", " after.");
     }
 
+    [Theory]
+    [InlineData("<span style=\"white-space: nowrap\">ab<span style=\"display: inline-block; width: 5pt\"></span></span>cd", TextWrapMode.NoWrap)]
+    [InlineData("<span style=\"white-space: nowrap\">ab<span style=\"display: inline-block\">xy</span>cd</span>", TextWrapMode.NoWrap)]
+    [InlineData("<span style=\"white-space: nowrap\">ab<span style=\"display: inline-block; white-space: normal\">x y</span>cd</span>", TextWrapMode.NoWrap)]
+    [InlineData("ab<span style=\"display: inline-block; white-space: nowrap\">x y</span>cd", TextWrapMode.Wrap)]
+    [InlineData("<span style=\"white-space: nowrap\">ab<span style=\"white-space: normal\"><span style=\"display: inline-block; width: 5pt\"></span></span>cd</span>", TextWrapMode.Wrap)]
+    public void An_inline_block_wraps_outside_by_the_element_it_lies_in_and_inside_by_its_own_white_space(string body, TextWrapMode outside)
+    {
+        var box = Paragraph($"<p>{body}</p>").Children.OfType<Box>().Single();
+
+        box.Style.Text.Should().NotBeNull("an empty inline-block gets a text style for its mode too");
+        box.Style.Text!.TextWrapMode.Should().Be(outside, "the element it lies in decides the breaks before and after it");
+        var inside = body.Contains("white-space: normal\">x", StringComparison.Ordinal) ? TextWrapMode.Wrap : TextWrapMode.NoWrap;
+        foreach (var run in box.Children.OfType<TextRun>())
+        {
+            run.Style.TextWrapMode.Should().Be(inside, "its own text wraps by its own white-space");
+        }
+    }
+
     [Fact]
     public void An_inline_block_with_a_list_is_a_flow_box_among_the_runs()
     {
