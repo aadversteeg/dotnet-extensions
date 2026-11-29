@@ -87,8 +87,13 @@ internal static class MarginCollapsing
     /// 12.75pt with a bottom margin of 9pt, a <c>min-height</c> of 30pt, 21.75pt or 15pt gives a box of that height with
     /// the next line right below it, and one of 5pt, 12pt or 12.75pt lets the margin pass; a <c>max-height</c> of 5pt or
     /// 10pt drops it, and one of 15pt or 100pt lets it pass; the same for such a box inside a box without a height, two
-    /// levels down (cases <c>sz-min-height-margin</c>, <c>sz-max-height-margin</c>, <c>sz-min-height-margin-nested</c>).
-    /// The first child's top margin is not affected.
+    /// levels down (cases <c>sz-min-height-margin</c>, <c>sz-max-height-margin</c>, <c>sz-height-margin-nested</c>).
+    /// A box that a page break cuts is compared whole, on the page where it ends: the height the pages before showed and
+    /// this page's part, against the same with this page's content. Measured on boxes of 30 and 60 lines on pages of
+    /// 364pt, directly in the body and inside one and two boxes without a height: a <c>min-height</c> of 700pt or 1000pt
+    /// drops the margin on the second or third page, one of 100pt or 500pt lets it pass, and so does a <c>max-height</c>
+    /// of 600pt (cases <c>sz-height-margin-pages</c>, <c>sz-height-margin-pages-content</c>,
+    /// <c>sz-height-margin-pages-deep</c>). The first child's top margin is not affected.
     /// </summary>
     /// <param name="style">The box's style.</param>
     /// <param name="natural">The height of the box's border box on this page without the margin: its insets and its
@@ -113,12 +118,13 @@ internal static class MarginCollapsing
     /// </summary>
     /// <param name="box">The box.</param>
     /// <param name="fragment">Its fragment on this page.</param>
-    /// <param name="consumed">The height of the box the pages before showed.</param>
+    /// <param name="incoming">Where the box resumed on this page, or null on its first page: its token holds the height
+    /// the pages before showed (<see cref="SlicedBox.Consumed"/>), and the token of the child it resumed in.</param>
     /// <returns>The margin, in points.</returns>
-    public static double Bottom(Box box, BoxFragment fragment, double consumed) =>
+    public static double Bottom(Box box, BoxFragment fragment, BreakToken? incoming) =>
         IsEmpty(box)
             ? All(box)
-            : Collapse(box.Style.Margin.Bottom.Points, BottomAdjoinsChildren(box) && HeightIsContent(box.Style, ContentBottom(fragment), consumed) ? Trailing(box, fragment) : 0);
+            : Collapse(box.Style.Margin.Bottom.Points, BottomAdjoinsChildren(box) && HeightIsContent(box.Style, ContentBottom(fragment), SlicedBox.Consumed(incoming)) ? Trailing(box, fragment, incoming) : 0);
 
     /// <summary>
     /// True when the box's own top and bottom margins adjoin (§8.3.1, last case: a box with "zero or 'auto'
@@ -162,17 +168,25 @@ internal static class MarginCollapsing
     }
 
     /// <summary>The margins at the end of a flow box's content as <see cref="Trailing(Box)"/>, with the last non-empty
-    /// child's bottom margin taken from its fragment (<see cref="Bottom(Box, BoxFragment, double)"/>) where the box's
-    /// fragment holds that child from its start.</summary>
-    private static double Trailing(Box box, BoxFragment fragment)
+    /// child's bottom margin taken from its fragment (<see cref="Bottom(Box, BoxFragment, BreakToken)"/>): from its start,
+    /// or, where the child continues from an earlier page, from the token the box resumed in it with, which holds the
+    /// height of the child the pages before showed.</summary>
+    private static double Trailing(Box box, BoxFragment fragment, BreakToken? incoming)
     {
         var margin = 0.0;
-        foreach (var child in box.Children.OfType<Box>().Reverse())
+        var children = box.Children.OfType<Box>().ToArray();
+        for (var index = children.Length - 1; index >= 0; index--)
         {
+            var child = children[index];
             if (!IsEmpty(child))
             {
                 var placed = fragment.Children.Select(item => item.Fragment).OfType<BoxFragment>().LastOrDefault(item => ReferenceEquals(item.Box, child));
-                return Collapse(margin, placed is { ContinuesBefore: false } ? Bottom(child, placed, 0) : Bottom(child));
+                return Collapse(margin, placed switch
+                {
+                    { ContinuesBefore: false } => Bottom(child, placed, null),
+                    { } resumed when incoming is FlowBreakToken { ChildToken: { } inside } flow && flow.ChildIndex == index => Bottom(child, resumed, inside),
+                    _ => Bottom(child),
+                });
             }
 
             margin = Collapse(margin, All(child));

@@ -402,7 +402,7 @@ public static class FlowLayout
 
             cursor = top + placement.Fragment.Fragment.Size.Height;
             pending = placement.Fragment.Fragment is BoxFragment childFragment
-                ? MarginCollapsing.Bottom(child, childFragment, SlicedBox.Consumed(childResume))
+                ? MarginCollapsing.Bottom(child, childFragment, childResume)
                 : MarginCollapsing.Bottom(child);
             hasContent = true;
             leadingMarginsTakeNoSpace = false;
