@@ -168,11 +168,11 @@ Chromium's licence (`LICENSE`, the file those headers point to):
 ### Followed from Chromium, GNU Library General Public License
 
 These files of Chromium come from the KDE and WebKit code Blink grew from. Each is under the GNU Library General Public
-License, version 2 or later, as its own header says, and was read in the Chromium 150 tree. The engine takes from each
-only the rule its comments name, checked against Chromium 159's print:
+License, version 2 or later, as its own header says, and was read in the Chromium 150 tree. The engine's comments cite
+each for one rule, named here:
 
-- `third_party/blink/renderer/platform/fonts/font.cc` (Copyright 1999 Lars Knoll, 2003–2011 Apple Inc., 2007–2010
-  Google Inc.): where a text's glyphs cross a band;
+- `third_party/blink/renderer/platform/fonts/font.cc` (Copyright 1999 Lars Knoll, 1999 Antti Koivisto, 2000 Dirk
+  Mueller, 2003, 2006, 2010, 2011 Apple Inc., 2007, 2008, 2010 Google Inc.): where a text's glyphs cross a band;
 - `third_party/blink/renderer/core/html/html_element.cc` (Copyright 1999 Lars Knoll, 2004–2014 Apple Inc. and others):
   presentational hints and legacy colour parsing;
 - `html_table_element.cc`, `html_table_part_element.cc` and `html_table_caption_element.cc` in the same folder
@@ -180,28 +180,35 @@ only the rule its comments name, checked against Chromium 159's print:
 - `third_party/blink/renderer/core/css/resolver/style_adjuster.cc` (Copyright 1999 Lars Knoll, Apple Inc. and others):
   the style adjustment of an element;
 - `third_party/blink/renderer/platform/wtf/text/unicode.h` (Copyright 2006 George Staikos, Apple Inc. and others) and
-  `wtf_string.cc` in the same folder (Copyright 1999 Lars Knoll, 2004–2012 Apple Inc., 2007–2009 Torch Mobile, Inc.;
-  `String::StripWhiteSpace`): the white-space characters stripped from a colour attribute;
-- `third_party/blink/renderer/core/html/html_embed_element.cc` (Copyright 1999 Lars Knoll, 2004–2011 Apple Inc., 2008
-  Nokia Corporation): that embed is left out of the hint of the hidden attribute;
-- `third_party/blink/renderer/core/html/forms/html_button_element.cc` (Copyright 1999 Lars Knoll, 2004–2010 Apple Inc.,
-  2007 Samuel Weinig), `html_select_element.cc` (Copyright 1999 Lars Knoll, 2004–2011 Apple Inc., 2009 Torch Mobile
-  Inc., 2010 Google Inc., 2010 Nokia Corporation) and `html_text_area_element.cc` (Copyright 1999 Lars Knoll, 2004–2010
-  Apple Inc., 2007 Samuel Weinig) in the same folder: that these three elements do not map `align`;
+  `wtf_string.cc` in the same folder (Copyright 1999 Lars Knoll, 2004–2008, 2010, 2012 Apple Inc., 2007–2009 Torch
+  Mobile, Inc.; `String::StripWhiteSpace`): the white-space characters stripped from a colour attribute;
+- `third_party/blink/renderer/core/html/html_embed_element.cc` (Copyright 1999 Lars Knoll, 1999 Antti Koivisto, 2000
+  Stefan Schimanski, 2004–2006, 2008, 2009, 2011 Apple Inc., 2008 Nokia Corporation): that embed is left out of the
+  hint of the hidden attribute;
+- `third_party/blink/renderer/core/html/forms/html_button_element.cc` (Copyright 1999 Lars Knoll, 1999 Antti Koivisto,
+  2001 Dirk Mueller, 2004–2007, 2010 Apple Inc., 2006 Alexey Proskuryakov, 2007 Samuel Weinig), `html_select_element.cc`
+  (Copyright 2010 Nokia Corporation, 1999 Lars Knoll, 1999 Antti Koivisto, 2001 Dirk Mueller, 2004–2007, 2009–2011
+  Apple Inc., 2006 Alexey Proskuryakov, 2010 Google Inc., 2009 Torch Mobile Inc.) and `html_text_area_element.cc`
+  (Copyright 1999 Lars Knoll, 1999 Antti Koivisto, 2001 Dirk Mueller, 2004–2008, 2010 Apple Inc., 2006 Alexey
+  Proskuryakov, 2007 Samuel Weinig) in the same folder: that these three elements do not map `align`;
 - `third_party/blink/renderer/core/style/computed_style.cc` (Copyright 1999 Antti Koivisto, 2004–2010 Apple Inc., 2011
   Adobe Systems Incorporated; `AppliedTextDecorations`): that a text keeps the decorations it gets on its own computed
-  style; and `computed_style.h` in the same folder (Copyright 2000 Lars Knoll, 2003–2011 Apple Inc., 2006 Graham Dennis;
-  `IsFixedTableLayout`): that only a table whose width is not auto takes the fixed table layout.
+  style; and `computed_style.h` in the same folder (Copyright 2000 Lars Knoll, 2000 Antti Koivisto, 2000 Dirk
+  Mueller, 2003, 2005–2011 Apple Inc., 2006 Graham Dennis; `IsFixedTableLayout`): that only a table whose width is not
+  auto takes the fixed table layout.
 
-No text of these files is in the engine. For the first seven above (`font.cc` to `unicode.h`), a comparison of each
-citing place with the cited passage found none.
+Each place in the engine that cites one of these files was compared with the cited passage: no text of theirs was
+found there, and what the two share is what the behaviour fixes (the names and values of HTML, the code points of a
+Unicode property, a bound Chromium applies).
 
-The presentational hints and the user-agent style sheet of the HTML front-end reproduce how Chromium 159 prints the old
-HTML attributes and elements, as measured in its print and as the rendering section of the HTML Standard describes
-them. Chromium implements that behaviour in the element files of `third_party/blink/renderer/core/html/` and in its
-style sheet `core/html/resources/html.css`, which carry the GNU Library General Public License, version 2 or later. No
-text of those files is in the engine; the user-agent style sheet is written in the order of the HTML Standard's
-sections.
+The presentational hints and the user-agent style sheet of the HTML front-end follow how Chromium prints the old HTML
+attributes and elements, as the comments of the code record from measurements of its print, and the rendering section
+of the HTML Standard. Chromium implements that behaviour in element files of `third_party/blink/renderer/core/html/`
+and in its style sheet `core/html/resources/html.css`; each of those opened for a comparison (17 files) carries the GNU
+Library General Public License, version 2 or later. The hints were compared with those files mapping by mapping, and
+the sources of the family were searched for the comment lines of those files: no text of theirs was found. Of the 81
+rules of the engine's user-agent style sheet, 6 read the same as a rule of Chromium's, no two of them in a row: four
+rules of one line, the rule for `slot` and the rule for `dialog` with its ten declarations.
 
 ### Followed from Skia and Fontations (font line metrics)
 
