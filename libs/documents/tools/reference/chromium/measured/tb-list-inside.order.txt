@@ -1,0 +1,28 @@
+word 1 one 1 1 1
+word 1 two 3 3 3
+word 1 a 3
+paint 1 0 24.000 17.250 27.750 21.000 #000000
+paint 1 2 24.000 30.000 27.750 33.750 #000000
+word 2 two 0 0 0
+word 2 b 0
+word 2 two 1 1 1
+word 2 c 1
+word 2 1. 2 2
+word 2 one 3 3 3
+word 2 2. 4 4
+word 2 two 5 5 5
+word 2 a 5
+word 3 two 0 0 0
+word 3 b 0
+word 3 3. 1 1
+word 3 three 2 2 2 2 2
+word 3 a 2
+word 4 three 0 0 0 0 0
+word 4 b 0
+word 4 4. 1 1
+word 4 four 2 2 2 2
+word 4 a 2
+word 4 four 3 3 3 3
+word 4 b 3
+word 5 5. 0 0
+word 5 five 1 2 2

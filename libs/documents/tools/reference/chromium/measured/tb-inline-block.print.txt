@@ -1,0 +1,10 @@
+page 1 300.000 199.920
+word 1 33.809 42.377 22.500 10.500 l1 #000000 Lato-Regular
+word 1 12.000 31.120 35.250 10.500 lead #000000 Lato-Regular
+word 1 33.809 42.377 35.250 10.500 l2 #000000 Lato-Regular
+word 1 45.075 66.741 35.250 10.500 after #000000 Lato-Regular
+word 1 31.734 46.461 48.000 10.500 m1 #000000 Lato-Regular
+word 1 12.000 29.036 60.750 10.500 mid #000000 Lato-Regular
+word 1 31.734 46.461 60.750 10.500 m2 #000000 Lato-Regular
+word 1 49.153 70.820 60.750 10.500 after #000000 Lato-Regular
+word 1 12.000 25.981 73.500 10.500 tail #000000 Lato-Regular

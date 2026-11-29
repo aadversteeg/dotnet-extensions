@@ -1,0 +1,7 @@
+tb-footer-forced.boxes.txt 4
+tb-footer-forced.clips.txt 6
+tb-footer-forced.glyphs.txt 6
+tb-footer-forced.lines.txt 18
+tb-footer-forced.order.txt 24
+tb-footer-forced.print.txt 26
+tb-footer-forced.words.txt 6

@@ -1,0 +1,7 @@
+tb-caption-header-refused.boxes.txt 4
+tb-caption-header-refused.clips.txt 7
+tb-caption-header-refused.glyphs.txt 7
+tb-caption-header-refused.lines.txt 17
+tb-caption-header-refused.order.txt 24
+tb-caption-header-refused.print.txt 26
+tb-caption-header-refused.words.txt 7

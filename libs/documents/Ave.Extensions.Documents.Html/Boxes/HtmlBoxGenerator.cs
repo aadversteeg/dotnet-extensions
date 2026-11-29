@@ -167,7 +167,31 @@ public static partial class HtmlBoxGenerator
         /// <summary>A forced break before the next box, from the break-after of the box before it.</summary>
         public bool ForcedBreakPending { get; set; }
 
+        /// <summary>The element whose break-after set <see cref="ForcedBreakPending"/>.</summary>
+        public StyledElement? ForcedBreakPendingFrom { get; set; }
+
         public bool ForcedBreakBefore { get; set; }
+
+        /// <summary>The element whose break-after set <see cref="ForcedBreakBefore"/>; null for the box's own break-before.</summary>
+        public StyledElement? ForcedBreakBeforeFrom { get; set; }
+
+        /// <summary>A row's forced break after it, from the break-after of one of its cells (a cell's break is its row's); a
+        /// table's, from the break-after of its footer group.</summary>
+        public bool RowForcedAfter { get; set; }
+
+        /// <summary>The frame of the nearest table cell or inline-block around the box, or null
+        /// (<c>ForcedBreakWithin</c>).</summary>
+        public BlockFrame? Within { get; set; }
+
+        /// <summary>True when the box is the first box of each box up to <see cref="Within"/>.</summary>
+        public bool FirstWithin { get; set; }
+
+        /// <summary>True for the table's footer kept together (<c>IsKeptFooter</c>).</summary>
+        public bool KeptFooter { get; set; }
+
+        /// <summary>True for a box inside the table's footer kept together, at any depth: a forced break there is left out,
+        /// not refused (<c>ForcedBreakWithin</c>).</summary>
+        public bool InKeptFooter { get; set; }
 
         /// <summary>A block, a list element's list or a list item.</summary>
         public FrameKind Kind { get; init; }
@@ -646,7 +670,7 @@ public static partial class HtmlBoxGenerator
                         break;
                     case BlockFrame block when block.Next >= block.Element.Children.Count:
                         stack.Pop();
-                        var (box, forcedAfter) = Finish(block, block.Atomic?.Parent ?? (stack.Count > 0 ? ((BlockFrame)stack.Peek()).Element : null));
+                        var (box, forcedAfter) = ForcedBreakWithin(block, Finish(block, block.Atomic?.Parent ?? (stack.Count > 0 ? ((BlockFrame)stack.Peek()).Element : null)));
                         if (block.Atomic is { } atomic)
                         {
                             // Layout refuses an inline-block at its source (one taller than a page), so it carries its column.
@@ -662,7 +686,18 @@ public static partial class HtmlBoxGenerator
                         {
                             var parent = (BlockFrame)stack.Peek();
                             (block.Kind == FrameKind.Item && parent.Implied is { } implied ? implied.Items : parent.Nodes).Add(LanguageOf(block.Element, parent.Element) is { } language ? box with { Language = language } : box);
-                            parent.ForcedBreakPending = forcedAfter;
+                            if (HtmlBoxGenerator.PartOf(block.Element.Style[PropertyRegistry.Display]) == TablePart.Cell || IsFooter(block.Element, parent.Element))
+                            {
+                                // A cell's forced break after it is its row's (Chromium 159, case tb-cell): not one before the next cell.
+                                // The table's footer is drawn after its other rows wherever it stands in the source, so a break
+                                // after it is one after the table (case tb-footer-after).
+                                parent.RowForcedAfter |= forcedAfter;
+                            }
+                            else
+                            {
+                                parent.ForcedBreakPending = forcedAfter;
+                                parent.ForcedBreakPendingFrom = !forcedAfter ? null : block.ForcedBreakPending ? block.ForcedBreakPendingFrom : block.Element;
+                            }
                         }
 
                         break;
@@ -675,6 +710,110 @@ public static partial class HtmlBoxGenerator
 
             return result!;
         }
+
+        /// <summary>Opens the frame of a box in <paramref name="parent"/>: a forced break pending there goes before the box, and
+        /// the box learns the cell or inline-block around it (<see cref="ForcedBreakWithin"/>).</summary>
+        private void Open(Stack<object> stack, BlockFrame parent, BlockFrame frame)
+        {
+            frame.KeptFooter = IsKeptFooter(frame.Element, parent.Element);
+            frame.InKeptFooter = parent.KeptFooter || parent.InKeptFooter;
+            frame.ForcedBreakBefore = parent.ForcedBreakPending;
+            frame.ForcedBreakBeforeFrom = parent.ForcedBreakPending ? parent.ForcedBreakPendingFrom : null;
+            parent.ForcedBreakPending = false;
+            var encloses = Encloses(parent);
+            frame.Within = encloses ? parent : parent.Within;
+            frame.FirstWithin = parent.Nodes.Count == 0 && parent.Anonymous is null && (encloses || parent.FirstWithin);
+            stack.Push(frame);
+        }
+
+        /// <summary>True for the frame of a table cell or an inline-block: a forced break inside it is not one between pages
+        /// of the flow (<see cref="ForcedBreakWithin"/>).</summary>
+        private static bool Encloses(BlockFrame frame) =>
+            frame.Atomic is not null || HtmlBoxGenerator.PartOf(frame.Element.Style[PropertyRegistry.Display]) == TablePart.Cell;
+
+        /// <summary>
+        /// THE RULE FOR A FORCED BREAK INSIDE A TABLE CELL OR AN INLINE-BLOCK, as measured in Chromium 159's print. Inside an
+        /// inline-block a forced break is not taken: the inline-block is one piece on its line (case <c>tb-inline-block</c>,
+        /// before and after a block in it), so the box keeps no break. Inside a table cell a break before the cell's first
+        /// box, or the first box going down its first boxes, is the cell's and so its row's (<c>TableBreaks.ForcedBefore</c>
+        /// in layout: case <c>tb-cell-first</c>), and a break after its last is the cell's too, which is its row's
+        /// (<see cref="BlockFrame.RowForcedAfter"/>). A break between two boxes inside the cell is refused at the element
+        /// that asks for it (<c>Documents.Html.Unsupported.Value</c>, its line and column): Chromium cuts the row there and
+        /// the cell goes on on the next page beside its row's other cells (case <c>tb-cell-inside-refused</c>), a cut at a
+        /// chosen place that this version does not make. Under <see cref="UnsupportedPolicy.Warn"/> the break is left out.
+        /// Inside the table's footer kept together Chromium takes no forced break at all, at any depth: not between two boxes
+        /// of a cell, not on a list item in a cell, not on a row of a table in a cell (cases <c>tb-footer-ignored</c>,
+        /// <c>tb-footer-deep</c>), so there such a break is left out without a word, before any refusal; the footer group
+        /// strips the rest (<c>IsKeptFooter</c>).
+        /// </summary>
+        private (Box Box, bool ForcedAfter) ForcedBreakWithin(BlockFrame block, (Box Box, bool ForcedAfter) finished)
+        {
+            var (box, forcedAfter) = finished;
+            if (block.Within is null)
+            {
+                return finished;
+            }
+
+            var first = true;
+            for (var frame = block; frame.Within is { } within; frame = within)
+            {
+                if (within.Atomic is not null)
+                {
+                    return (box.Style.BreakBefore == BreakBetween.Page ? box with { Style = box.Style with { BreakBefore = BreakBetween.Auto } } : box, false);
+                }
+
+                first &= frame.FirstWithin;
+            }
+
+            if (box.Style.BreakBefore != BreakBetween.Page || first)
+            {
+                return finished;
+            }
+
+            if (!block.InKeptFooter)
+            {
+                RefuseBreakInCell(block.ForcedBreakBeforeFrom ?? block.Element, block.ForcedBreakBeforeFrom is null ? "break-before" : "break-after");
+            }
+
+            return (box with { Style = box.Style with { BreakBefore = BreakBetween.Auto } }, forcedAfter);
+        }
+
+        /// <summary>Takes the forced break pending in <paramref name="block"/> for the next box when that box opens no frame of
+        /// its own (an anonymous box, a block image): it is left out inside an inline-block and refused inside a table cell
+        /// (<see cref="ForcedBreakWithin"/>; such a box is never the first of its cell, as a box before it asked for the
+        /// break).</summary>
+        private bool ForcedBreakBetween(BlockFrame block)
+        {
+            var forced = block.ForcedBreakPending;
+            block.ForcedBreakPending = false;
+            if (!forced || (!Encloses(block) && block.Within is null))
+            {
+                return forced;
+            }
+
+            var inline = block.Atomic is not null;
+            for (var frame = block; !inline && frame.Within is { } within; frame = within)
+            {
+                inline = within.Atomic is not null;
+            }
+
+            if (!inline && !block.InKeptFooter)
+            {
+                RefuseBreakInCell(block.ForcedBreakPendingFrom ?? block.Element, "break-after");
+            }
+
+            return false;
+        }
+
+        /// <summary>Refuses a forced break between two boxes inside a table cell at the element that asks for it
+        /// (<see cref="ForcedBreakWithin"/>). A row, row group or cell there belongs to a table that stands in the cell of
+        /// another table: its break would cut the outer table's cell (cases <c>tb-nested-refused</c>).</summary>
+        private void RefuseBreakInCell(StyledElement element, string property) =>
+            Refuse(HtmlStyleErrorCodes.Unsupported.Value,
+                HtmlBoxGenerator.PartOf(element.Style[PropertyRegistry.Display]) == TablePart.None
+                    ? $"'{property}: page' on <{element.Element.LocalName}> inside a table cell is not drawn in this version: a forced page break between two boxes in a cell is not supported. Put the break on the table row, or before the first box of the cell."
+                    : $"'{property}: page' on <{element.Element.LocalName}> of a table that stands in a cell of another table is not drawn in this version: the break would cut the outer table's cell. Put the break on the row of the outer table.",
+                "page", element.Element.Position, property);
 
         private BlockFrame Frame(StyledElement element, NodeId id, int depth, FrameKind kind = FrameKind.Block, int lists = 0, (NodeId, NodeId, NodeId, NodeId)? itemIds = null)
         {
@@ -801,9 +940,7 @@ public static partial class HtmlBoxGenerator
                 }
 
                 var frame = isList ? Frame(element, NewId(), block.Depth + 1, FrameKind.List, block.Lists + 1) : Frame(element, NewId(), block.Depth + 1, lists: block.Lists);
-                frame.ForcedBreakBefore = block.ForcedBreakPending;
-                block.ForcedBreakPending = false;
-                stack.Push(frame);
+                Open(stack, block, frame);
                 return;
             }
 
@@ -858,9 +995,7 @@ public static partial class HtmlBoxGenerator
 
             var id = NewId();
             var frame = Frame(element, id, depth + 2, FrameKind.Item, block.Lists + (bare ? 1 : 0), (NewId(), NewId(), NewId(), NewId()));
-            frame.ForcedBreakBefore = block.ForcedBreakPending;
-            block.ForcedBreakPending = false;
-            stack.Push(frame);
+            Open(stack, block, frame);
         }
 
         /// <summary>
@@ -1139,8 +1274,7 @@ public static partial class HtmlBoxGenerator
 
             block.Anonymous = null;
             var inherited = Inherited(block.Element);
-            var forced = block.ForcedBreakPending;
-            block.ForcedBreakPending = false;
+            var forced = ForcedBreakBetween(block);
             var (layout, children) = Content(anonymous.Runs);
             block.Nodes.Add(new Box(anonymous.Id, SemanticRole.Generic, layout,
                 inherited with { BreakBefore = forced ? BreakBetween.Page : BreakBetween.Auto, Text = layout == LayoutAlgorithmId.Inline ? TextStyleOf(block.Element) : null },
@@ -1171,13 +1305,15 @@ public static partial class HtmlBoxGenerator
                 style = style with { BreakBefore = BreakBetween.Page };
             }
 
-            // CSS Fragmentation 3 §3.1: a forced break after the last child is a break after this box.
-            var forcedAfter = block.ForcedBreakPending || Value(element, "break-after") is CssKeyword { Name: "page" };
+            // CSS Fragmentation 3 §3.1: a forced break after the last child is a break after this box; not out of a table
+            // footer kept together (IsKeptFooter).
+            var keptFooter = IsKeptFooter(element, parent);
+            var forcedAfter = (!keptFooter && (block.ForcedBreakPending || block.RowForcedAfter)) || Value(element, "break-after") is CssKeyword { Name: "page" };
             var box = block.Kind switch
             {
                 FrameKind.Item => Item(block, layout, children, style),
                 FrameKind.List => ListBox(block, children, style),
-                _ => TablePartBox(block, new Box(block.Id, RoleOf(element, children), layout, style, children, BlockSource(element.Element.Position, style))),
+                _ => TablePartBox(block, new Box(block.Id, RoleOf(element, children), layout, style, children, TablePartSource(element, style)), keptFooter),
             };
             return (box, forcedAfter);
         }
@@ -1288,6 +1424,14 @@ public static partial class HtmlBoxGenerator
             style is { BorderRadius.IsZero: false, Border.Top.IsVisible: true }
                 ? Source(position) with { Column = position.Column }
                 : Source(position);
+
+        /// <summary>The source of a box of an element (<see cref="BlockSource"/>), with its column too for a row, a row group or
+        /// a cell with a forced break before it, which layout refuses at that place where a cell of an earlier row spans the
+        /// row (<c>Documents.Layout.TableBreak</c>, case <c>tb-row-span-refused</c>).</summary>
+        private SourceLocation TablePartSource(StyledElement element, BoxStyle style) =>
+            style.BreakBefore == BreakBetween.Page && HtmlBoxGenerator.PartOf(element.Style[PropertyRegistry.Display]) is TablePart.Row or TablePart.RowGroup or TablePart.HeaderGroup or TablePart.FooterGroup or TablePart.Cell
+                ? Source(element.Element.Position) with { Column = element.Element.Position.Column }
+                : BlockSource(element.Element.Position, style);
 
         /// <summary>
         /// The width, minimum and maximum width, sizing box and auto horizontal margins of a block box that is not a table

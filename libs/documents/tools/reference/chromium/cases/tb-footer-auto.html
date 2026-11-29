@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A tfoot with break-inside: auto breaks as a tbody does: before its first row, after its first row, before a block of a cell, and before the tfoot. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } </style></head><body>
+<p>lead</p><table><tbody><tr><td>r1</td></tr><tr><td>r2</td></tr></tbody><tfoot style="break-inside:auto"><tr style="break-before:page"><td>f1</td></tr><tr><td>f2</td></tr></tfoot></table><p>b</p><table><tbody><tr><td>r1</td></tr></tbody><tfoot style="break-inside:auto"><tr style="break-after:page"><td>g1</td></tr><tr><td>g2</td></tr></tfoot></table><p>c</p><table><tbody><tr><td>r1</td></tr></tbody><tfoot style="break-inside:auto"><tr><td>h1</td></tr><tr><td><div style="break-before:page">h2</div></td></tr></tfoot></table><p>d</p><table><tbody><tr><td>r1</td></tr></tbody><tfoot style="break-inside:auto;break-before:page"><tr><td>k1</td></tr></tfoot></table>
+</body></html>

@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A forced break between two blocks of a cell of a tfoot with break-inside: auto: Chromium cuts the row there, as in a body row; refused, at the second block. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } </style></head><body>
+<p>lead</p><table><tbody><tr><td>r1</td></tr><tr><td>r2</td></tr></tbody><tfoot style="break-inside:auto"><tr><td><div>f1</div><div style="break-before:page">f2</div></td></tr></tfoot></table><p>tail</p>
+</body></html>

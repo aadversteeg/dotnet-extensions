@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A forced break before the first body row of a table with a caption and a thead: Chromium ends the page below the caption and the header, which repeats on the next page; refused. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } </style></head><body>
+<p>lead</p><table><caption>cap</caption><thead><tr><th>h</th></tr></thead><tbody><tr style="break-before:page"><td>r1</td></tr><tr><td>r2</td></tr><tr><td>r3</td></tr></tbody></table>
+</body></html>

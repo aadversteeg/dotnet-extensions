@@ -1,0 +1,9 @@
+word 1 l1 1 1
+word 1 lead 0 0 0 0
+word 1 l2 2 2
+word 1 after 3 3 3 3
+word 1 m1 5 5
+word 1 mid 4 4 4
+word 1 m2 6 6
+word 1 after 7 7 7 7
+word 1 tail 8 8 8 8

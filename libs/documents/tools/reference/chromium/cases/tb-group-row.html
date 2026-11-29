@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A forced break before the first row of a later tbody, and before a tbody of a table with a header row, which repeats. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } </style></head><body>
+<table><tbody><tr><td>r1</td></tr></tbody><tbody><tr style="break-before:page"><td>r2</td></tr><tr><td>r3</td></tr></tbody></table><table><thead><tr><th>h</th></tr></thead><tbody><tr><td>s1</td></tr></tbody><tbody style="break-before:page"><tr><td>s2</td></tr></tbody></table>
+</body></html>

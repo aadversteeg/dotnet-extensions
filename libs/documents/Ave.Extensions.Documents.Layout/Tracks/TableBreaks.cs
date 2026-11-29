@@ -54,6 +54,28 @@ internal static class TableBreaks
         public BreakAppeal Overall => InKeptGroup ? BreakAvoidance.Worst(BreakAppeal.ViolatesAvoid, Appeal) : Appeal;
     }
 
+    /// <summary>
+    /// THE RULE FOR A FORCED BREAK BEFORE A ROW, as measured in Chromium 159's print (cases <c>tb-row-before</c>,
+    /// <c>tb-row-after</c>, <c>tb-row-header</c>, <c>tb-row-separated</c>, <c>tb-group</c>, <c>tb-cell</c>): a page break is
+    /// forced before a body row when the row, a cell that starts in it, or the row group it is the first row of has
+    /// <c>break-before: page</c>, itself or on the first box going down its first children (<see cref="ForcedBreaks"/>; a
+    /// <c>break-after: page</c> is one before the next row, which the front-end sets). The table takes it as the break
+    /// before a row that does not fit: where a body row is above it on the page; with nothing but header rows above it
+    /// the break has no effect, and a break before the table's first row is the table's own (it propagates to the table).
+    /// The repeated header rows start the next page. A forced break before a row that a cell of an earlier row spans is
+    /// refused (<see cref="LayoutErrors.ForcedBreakInSpan"/>), and so is one before the first body row below a caption at
+    /// the top (<see cref="LayoutErrors.ForcedBreakBelowCaption"/>). The rows of a table footer kept together carry no
+    /// forced break: the HTML front-end leaves it out, as Chromium takes none there. Returns the box that carries the
+    /// break, or null.
+    /// </summary>
+    /// <param name="grid">The grid.</param>
+    /// <param name="row">The row.</param>
+    /// <returns>The box with the <c>break-before: page</c>, or null.</returns>
+    public static Box? ForcedBefore(TableGrid grid, int row) =>
+        ForcedBreaks.Carrier(grid.Rows[row].Box)
+        ?? (grid.Rows[row].IsFirstOfGroup ? ForcedBreaks.Carrier(grid.Rows[row].Group) : null)
+        ?? grid.CellsStartingIn[row].Select(cell => ForcedBreaks.Carrier(grid.Cells[cell].Box)).FirstOrDefault(carrier => carrier is not null);
+
     /// <summary>The class-A breakpoint before the unit that starts at <paramref name="row"/>.</summary>
     /// <param name="grid">The grid.</param>
     /// <param name="content">The page up to the unit, with the line above the unit as its last line.</param>

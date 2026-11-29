@@ -1,0 +1,7 @@
+tb-footer-second.boxes.txt 5
+tb-footer-second.clips.txt 7
+tb-footer-second.glyphs.txt 7
+tb-footer-second.lines.txt 21
+tb-footer-second.order.txt 28
+tb-footer-second.print.txt 30
+tb-footer-second.words.txt 7

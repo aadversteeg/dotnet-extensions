@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Forced breaks Chromium does not take: after the header group, before and after a header row, before the first body row and the first tbody below a header. -->
+<style>@page { size: 300pt 400pt; margin: 12pt; } body { font-size: 10.5pt; } </style></head><body>
+<table><thead style="break-after:page"><tr><th>h</th></tr></thead><tbody><tr><td>a1</td></tr></tbody></table><table><thead><tr><th>h1</th></tr><tr style="break-before:page"><th>h2</th></tr></thead><tbody><tr><td>b1</td></tr></tbody></table><table><thead><tr style="break-after:page"><th>h</th></tr></thead><tbody><tr><td>c1</td></tr></tbody></table><table><thead><tr><th>h</th></tr></thead><tbody><tr style="break-before:page"><td>d1</td></tr></tbody></table><table><thead><tr><th>h</th></tr></thead><tbody style="break-before:page"><tr><td>e1</td></tr></tbody></table>
+</body></html>

@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Forced breaks between blocks inside a list item: before a middle and the last block, after the first block, and after an item's last block; the marker stays on the item's first page. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } ul, ol { margin: 0; padding-left: 24pt; } </style></head><body>
+<ul><li>one</li><li><div>two a</div><div style="break-before:page">two b</div><div>two c</div></li></ul><ol><li>one</li><li><div>two a</div><div style="break-before:page">two b</div></li><li><div style="break-after:page">three a</div><div>three b</div></li><li><div>four a</div><div style="break-after:page">four b</div></li><li>five</li></ol>
+</body></html>

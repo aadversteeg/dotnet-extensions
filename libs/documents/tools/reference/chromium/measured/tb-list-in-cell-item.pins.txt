@@ -1,0 +1,7 @@
+tb-list-in-cell-item.boxes.txt 2
+tb-list-in-cell-item.clips.txt 38
+tb-list-in-cell-item.glyphs.txt 38
+tb-list-in-cell-item.lines.txt 13
+tb-list-in-cell-item.order.txt 55
+tb-list-in-cell-item.print.txt 58
+tb-list-in-cell-item.words.txt 38

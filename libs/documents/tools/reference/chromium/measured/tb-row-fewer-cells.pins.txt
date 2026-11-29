@@ -1,0 +1,7 @@
+tb-row-fewer-cells.boxes.txt 5
+tb-row-fewer-cells.clips.txt 25
+tb-row-fewer-cells.glyphs.txt 25
+tb-row-fewer-cells.lines.txt 20
+tb-row-fewer-cells.order.txt 45
+tb-row-fewer-cells.print.txt 48
+tb-row-fewer-cells.words.txt 25

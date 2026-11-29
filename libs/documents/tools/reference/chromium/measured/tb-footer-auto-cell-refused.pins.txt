@@ -1,0 +1,7 @@
+tb-footer-auto-cell-refused.boxes.txt 3
+tb-footer-auto-cell-refused.clips.txt 6
+tb-footer-auto-cell-refused.glyphs.txt 6
+tb-footer-auto-cell-refused.lines.txt 12
+tb-footer-auto-cell-refused.order.txt 18
+tb-footer-auto-cell-refused.print.txt 20
+tb-footer-auto-cell-refused.words.txt 6
