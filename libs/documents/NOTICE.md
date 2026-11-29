@@ -196,6 +196,13 @@ only the rule its comments name, checked against Chromium 159's print:
 No text of these files is in the engine. For the first seven above (`font.cc` to `unicode.h`), a comparison of each
 citing place with the cited passage found none.
 
+The presentational hints and the user-agent style sheet of the HTML front-end reproduce how Chromium 159 prints the old
+HTML attributes and elements, as measured in its print and as the rendering section of the HTML Standard describes
+them. Chromium implements that behaviour in the element files of `third_party/blink/renderer/core/html/` and in its
+style sheet `core/html/resources/html.css`, which carry the GNU Library General Public License, version 2 or later. No
+text of those files is in the engine; the user-agent style sheet is written in the order of the HTML Standard's
+sections.
+
 ### Followed from Skia and Fontations (font line metrics)
 
 `Fonts/FontParser.cs` (`LineMetricsOf`) and `FontMetrics.Line` follow how Chromium on Linux chooses a font's line
