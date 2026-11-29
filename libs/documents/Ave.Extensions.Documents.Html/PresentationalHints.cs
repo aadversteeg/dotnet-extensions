@@ -24,6 +24,9 @@ internal static class PresentationalHints
 {
     private static readonly string[] RowGroups = ["thead", "tbody", "tfoot"];
 
+    /// <summary>The largest cell padding a table's cellpadding gives, in pixels: a larger integer gives this.</summary>
+    private const int MaxCellPadding = 65_535;
+
     /// <summary>The elements whose width and height (and often align, border, hspace, vspace) are hints the front-end
     /// does not map: they are not in the profile (§15.4.1, §15.4.3).</summary>
     private static readonly string[] EmbeddedContent = ["iframe", "embed", "object", "video", "canvas", "input", "marquee", "applet", "frame"];
@@ -190,7 +193,7 @@ internal static class PresentationalHints
         // Chromium (HTMLElement::CollectStyleForPresentationAttribute, html_element.cc, read in the Chromium 150 source;
         // measured in 159): hidden is display: none, or
         // content-visibility: hidden when it is until-found (ASCII case-insensitive), on every HTML element but embed,
-        // which maps hidden itself (HTMLEmbedElement). As a hint, an author's revert rolls it back (measured).
+        // which maps hidden itself (HTMLEmbedElement, html_embed_element.cc). As a hint, an author's revert rolls it back (measured).
         if (Attr("hidden") is { } hiddenValue && html.LocalName != "embed")
         {
             hints.Add(InfraAscii.ToLower(hiddenValue) == "until-found" ? ("content-visibility", "hidden") : ("display", "none"));
@@ -415,7 +418,8 @@ internal static class PresentationalHints
 
         // Every other element maps align as Chromium's HTMLElement does (html_element.cc,
         // CollectStyleForPresentationAttribute): middle, compared ASCII case-insensitively, is center, any other value
-        // is read as text-align; button, select and textarea do not map it (their IsPresentationAttribute). Measured on
+        // is read as text-align; button, select and textarea do not map it (their IsPresentationAttribute, in
+        // html_button_element.cc, html_select_element.cc and html_text_area_element.cc). Measured on
         // 48 elements, headings, lists, sections, phrasing, custom and unknown ones among them.
         if (!OwnAlign.Contains(html.LocalName) && !EmbeddedContent.Contains(html.LocalName))
         {
@@ -595,7 +599,7 @@ internal static class PresentationalHints
         // 10, 70000 is 65,535, 2147483648 is 0; measured); 0 is no hint. As a hint, an author's revert rolls it back to
         // 0 (measured).
         var pixels = table.Element.Attribute("cellpadding") is { Length: > 0 } cellpadding
-            ? Math.Min(ushort.MaxValue, Math.Max(0, AttributeValues.Int32Integer(cellpadding) ?? 0))
+            ? Math.Clamp(AttributeValues.Int32Integer(cellpadding) ?? 0, 0, MaxCellPadding)
             : 1;
         if (pixels != 0)
         {

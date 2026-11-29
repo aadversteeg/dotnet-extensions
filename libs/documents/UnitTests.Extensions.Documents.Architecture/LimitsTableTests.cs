@@ -199,6 +199,7 @@ public class LimitsTableTests
         ["Ave.Extensions.Documents.Typesetting.Unicode.Normalization.MaxReorderedMarks"] = "a longer run of marks keeps its order, as HarfBuzz keeps it",
         ["Ave.Extensions.Documents.Typesetting.GreedyLineBreaker.MaxEarlierBreaksTried"] = "bounds the search for a break; the line still breaks",
         ["Ave.Extensions.Documents.Fonts.OpenType.LayoutTable.MaxKeptSelections"] = "entries a cache keeps; more are computed again",
+        ["Ave.Extensions.Documents.Html.PresentationalHints.MaxCellPadding"] = "a larger cellpadding is clamped to it, as Chromium clamps it",
     };
 
     /// <summary>The types whose public constants are limits, each such constant with a row: every static class of the
