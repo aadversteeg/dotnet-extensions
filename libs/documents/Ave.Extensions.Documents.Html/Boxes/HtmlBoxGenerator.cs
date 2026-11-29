@@ -60,6 +60,11 @@ public static partial class HtmlBoxGenerator
         ["q"] = "quotation marks generated before and after its content",
     };
 
+    /// <summary>The child kinds read on this thread to answer whether a block has a block-level child, for tests: a block
+    /// reads each of its children's kinds at most once for it, however many inline children it has.</summary>
+    [ThreadStatic]
+    internal static long BlockKindsRead;
+
     /// <summary>Chromium's layout policies, which the HTML front-end follows.</summary>
     public static LayoutProfile ChromiumProfile { get; } = new()
     {
@@ -116,8 +121,23 @@ public static partial class HtmlBoxGenerator
 
     private static Error Combined(IReadOnlyList<Error> errors) => DiagnosticLimits.Aggregate(errors);
 
+    /// <summary>Whether one of the kinds is block-level; counted in <see cref="BlockKindsRead"/>.</summary>
+    private static bool AnyBlockChild(bool[] kinds)
+    {
+        foreach (var isBlock in kinds)
+        {
+            BlockKindsRead++;
+            if (isBlock)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>A block box being built: its element, its id, its level and what goes into it.</summary>
-    private sealed class BlockFrame(StyledElement element, NodeId id, int depth, bool[] kinds, bool[] dropped)
+    private sealed class BlockFrame(StyledElement element, NodeId id, int depth, bool[] kinds, bool hasBlockChildren, bool[] dropped)
     {
         public StyledElement Element { get; } = element;
         public NodeId Id { get; } = id;
@@ -129,7 +149,9 @@ public static partial class HtmlBoxGenerator
         /// <summary>Per child: an inline-level child of a run of white space between blocks, which generates nothing.</summary>
         public bool[] Dropped { get; } = dropped;
 
-        public bool HasBlockChildren => IsBlockChild.Any(isBlock => isBlock);
+        /// <summary>True when at least one child is block-level.</summary>
+        public bool HasBlockChildren { get; } = hasBlockChildren;
+
         public List<Node> Nodes { get; } = [];
         public (NodeId Id, List<Node> Runs)? Anonymous { get; set; }
         public int Next { get; set; }
@@ -622,7 +644,8 @@ public static partial class HtmlBoxGenerator
             // CSS 2.1 §9.2.1.1 / §9.2.2.1: between block-level children, a run of inline-level children that is white
             // space only generates no anonymous box; with no block-level child the content is one inline run anyway.
             var dropped = new bool[children.Count];
-            if (kinds.Any(isBlock => isBlock))
+            var hasBlockChildren = AnyBlockChild(kinds);
+            if (hasBlockChildren)
             {
                 var start = 0;
                 for (var i = 0; i <= children.Count; i++)
@@ -642,7 +665,7 @@ public static partial class HtmlBoxGenerator
                 }
             }
 
-            return new BlockFrame(element, id, depth, kinds, dropped) { Kind = kind, Lists = lists, ItemIds = itemIds };
+            return new BlockFrame(element, id, depth, kinds, hasBlockChildren, dropped) { Kind = kind, Lists = lists, ItemIds = itemIds };
         }
 
         private bool Deeper(int depth, TextPosition position)
