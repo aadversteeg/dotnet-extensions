@@ -215,8 +215,8 @@ public static class PagePainter
             return [];
         }
 
-        // A box whose table painted its background and border first draws only its content here; a table and a figure
-        // always draw their own (PaintsOwnDecoration).
+        // A box whose table painted its background and border first draws only its content here; a table and a box with
+        // the Figure role always draw their own (PaintsOwnDecoration).
         ImmutableArray<DrawItem> decoration = sheet.Hoisted && !PaintsOwnDecoration(box) ? [] : [.. Background(box, origin), .. Border(box, origin, sheet.Area)];
         if (inArtifact)
         {
@@ -242,7 +242,8 @@ public static class PagePainter
     }
 
     /// <summary>What a box draws after its own background and border: its children in document order, or for a table
-    /// (<see cref="IsTable"/>) <see cref="TableItems"/>. Inside a figure every box draws its own background and border again.</summary>
+    /// (<see cref="IsTable"/>) <see cref="TableItems"/>. Inside a box with the Figure role every box draws its own background and
+    /// border again.</summary>
     private static IEnumerable<DrawItem> Inside(BoxFragment box, Point origin, bool inArtifact, Sheet sheet, Anchors anchors) =>
         IsTable(box) ? TableItems(box, origin, inArtifact, sheet, anchors)
         : Children(box.Children, origin, inArtifact, box.Box.Role is SemanticRole.FigureRole ? sheet with { Hoisted = false } : sheet, anchors);
@@ -251,17 +252,21 @@ public static class PagePainter
     /// THE RULE FOR PAINTING A TABLE, as Chromium 159 prints a table, with collapsed borders and with separated ones, on
     /// every page of it, a repeated header included (CSS 2.1 Appendix E.2: the backgrounds and borders of the block
     /// descendants in tree order, step 4, before the content, step 7; CSS 2.1 §17.5.1 puts the cells' backgrounds over the
-    /// rows' and the row groups' and the table's, and the collapsed borders over all of them):
+    /// rows' and the row groups' and the table's, and the collapsed borders over all of them). The table's own background
+    /// and border come first, as on any block: <see cref="Box(BoxFragment, Point, bool, Sheet, Anchors)"/> paints them inside
+    /// the table's marker before it calls <see cref="Inside(BoxFragment, Point, bool, Sheet, Anchors)"/>, and a table with
+    /// a caption has them as rules of its fragment, in 1. Then:
     /// <list type="number">
-    /// <item>what the table's fragment holds before its first row group, in its order: the grid lines that passed the end
-    /// of the page before (<c>TableFragments.Below</c>), and where the table has a caption the table's background and
-    /// border around the grid (<see cref="TableCaption"/>) and the background and border of a caption above it, as in 2;</item>
+    /// <item>what the table's fragment holds before its first row group, in its order: where the table has a caption, the
+    /// background and border of a caption above the grid, as in 2, and the table's background and border around the grid
+    /// (<see cref="TableCaption"/>); then the grid lines that passed the end of the page before
+    /// (<c>TableFragments.Below</c>);</item>
     /// <item>the backgrounds and borders of every box inside the table, in tree order: row groups, rows, cells (with
     /// separated borders each cell's border after its background) and the boxes inside the cells; not inside a line, a
-    /// slice of content taller than the page, a table inside a cell or a figure;</item>
+    /// slice of content taller than the page, a table inside a cell or a box with the Figure role;</item>
     /// <item>the table's grid lines (collapsed borders), all of them, the repeated header's too;</item>
     /// <item>the content: the table's boxes again in tree order, each without its background and border, so text, images
-    /// and list markers, and the lines, slices, tables and figures 2 does not enter, as each paints.</item>
+    /// and list markers, and the lines, slices, tables and Figure boxes 2 does not enter, as each paints.</item>
     /// </list>
     /// Measured cases: <c>a4-header-image-228</c>, <c>a4-header-image-174</c>, <c>a4-header-image-180</c>,
     /// <c>a4-header-image-150-image</c>, <c>a4-header-image-row</c>, <c>a4-header-row-image-228</c>,
@@ -278,11 +283,16 @@ public static class PagePainter
     /// and one built in code alike. What is not painted keeps its order: every structure marker stays where the walk in
     /// document order puts it, around the content, and the backgrounds and borders of 1 and 2 are layout artifacts
     /// (pagination artifacts in a repeated header) inside the table's own marker, which its /BBox encloses
-    /// (<c>ElementBounds</c>). A figure inside a table keeps its own background and border inside its marker, for the same
-    /// reason, and a table inside a cell paints by this rule inside its own marker: both are painted with the content.
-    /// Chromium paints a table inside a cell with its background and its grid lines in 2, before the outer lines (case
-    /// <c>tpo-nested</c>, open): a known difference of order, kept so that their /BBox stays as it is. Bounded work: 2 walks the
-    /// table's boxes once, with a stack of its own.
+    /// (<c>ElementBounds</c>). A box with the Figure role (an image) inside a table keeps its own background and border
+    /// inside its marker, for the same reason, and a table inside a cell paints by this rule inside its own marker: both
+    /// are painted with the content. An HTML <c>figure</c> element is not such a box (it is a Div in the tagged PDF): its
+    /// background and border are painted in 2, as layout artifacts inside the table's marker, as Chromium orders them, and
+    /// no /BBox changes. Chromium paints a table inside a cell with its background and its grid lines in 2, before the
+    /// outer lines: a known difference of order, kept so that their /BBox stays as it is. Its case <c>tpo-nested</c> is
+    /// open, but no pixel of it shows that order: its pixels differ as those of <c>tpo-plain-passed</c> (open, a table
+    /// with a background on the page where an image sliced over pages ends), where Chromium paints a second piece of the
+    /// table's background after the table's bottom line; why is not known. Bounded work: 2 walks the table's boxes once,
+    /// with a stack of its own.
     /// </summary>
     private static IEnumerable<DrawItem> TableItems(BoxFragment table, Point origin, bool inArtifact, Sheet sheet, Anchors anchors)
     {
@@ -331,7 +341,8 @@ public static class PagePainter
     /// Step 2 of THE RULE FOR PAINTING A TABLE for one child box of a table and every box inside it, in tree order: each
     /// box's background and border, as a layout artifact (a pagination artifact inside a repeated box), drawn as is inside
     /// an artifact. A list marker that <see cref="Box"/> leaves out is left out here too. It does not enter a line, a
-    /// slice, a table or a figure (<see cref="PaintsOwnDecoration"/>): those paint their own with their content.
+    /// slice, a table or a box with the Figure role (<see cref="PaintsOwnDecoration"/>): those paint their own with their
+    /// content.
     /// </summary>
     private static IEnumerable<DrawItem> Decorations(BoxFragment root, Point origin, bool inArtifact, Sheet sheet)
     {
@@ -367,7 +378,8 @@ public static class PagePainter
     private static bool IsTable(BoxFragment box) => box.Box.Layout == LayoutAlgorithmId.Tracks && box.Box.Style.TableDisplay == TableDisplay.None;
 
     /// <summary>Whether a box inside a table paints its background and border itself, with its content, and not in the
-    /// table's step 2 (THE RULE FOR PAINTING A TABLE): a table and a figure, whose /BBox encloses them.</summary>
+    /// table's step 2 (THE RULE FOR PAINTING A TABLE): a table and a box with the Figure role (an image), whose /BBox
+    /// encloses them.</summary>
     private static bool PaintsOwnDecoration(BoxFragment box) => IsTable(box) || box.Box.Role is SemanticRole.FigureRole;
 
     /// <summary>
