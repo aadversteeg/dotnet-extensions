@@ -333,6 +333,13 @@ both viewers draw it at 110 (ink centre row 105.33 in both, 105.82 in the engine
 page again with the viewers' rows, for MuPDF only the glyph runs it puts on a row
 (`RasterComparison.BaselinesOnPixelRows`).
 
+**Different from the viewers: clip edges inside a pixel.** Where a clip's edge falls inside a pixel, the engine draws
+that pixel with the exact part of the items inside the clip, as it draws every edge; MuPDF and poppler both paint the
+whole pixel row or column. Measured on a 400 pt line sliced over pages at 96 dpi: a slice's clip ends at row 143.22 and
+the engine draws that row at about a fifth of the line's colour, the viewers in full (304 pixels over 128 steps from
+each viewer, 0 between them). It is a named cause of the comparison, pinned on that page
+(`RasterComparison.ClipEdges`, `tools/reference/raster/README.md`).
+
 **Known limits.** No hinting: small text is lighter than in a viewer that hints (PDFium). Two items that meet at a
 boundary inside a pixel each paint their exact coverage, so some of what is beneath shows through: two rectangles of
 colour 51,102,153 on white meeting at half a pixel give 102,140,178 at the boundary (a quarter of the white), MuPDF

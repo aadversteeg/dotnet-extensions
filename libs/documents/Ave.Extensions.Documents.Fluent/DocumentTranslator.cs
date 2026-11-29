@@ -313,16 +313,19 @@ public static class DocumentTranslator
     /// <summary>A link span: an inline group with the link's role (<see cref="InlineGroup"/>) around one run of its text, both
     /// in the span's text style; its description by THE RULE FOR A LINK'S DESCRIPTION (<see cref="LinkDescription"/>): the
     /// text, else the URI or the anchor's name. A link to an anchor gets its node when the body is built
-    /// (<see cref="InternalLinks"/>).</summary>
+    /// (<see cref="InternalLinks"/>). A link to an anchor whose text has no character with width (blank, or only zero width
+    /// spaces, soft hyphens and the like) draws nothing, as a blank one: its run is empty, so it has no part on a line and
+    /// no link area, and the anchor's name, its description, is never written into the file.</summary>
     private static Node LinkGroup(Span span, NodeId id, TextStyle style, InternalLinks? links)
     {
         var target = span.Link ?? links!.Link(id, span.LinkAnchor!, span.Source);
         var fallback = span.Link is LinkTarget.UriTarget uri ? uri.Value : span.LinkAnchor!;
+        var drawsNothing = span.LinkAnchor is not null && LinkDescription.Of(null, span.Text, null, string.Empty).Length == 0;
         return new InlineGroup(
             id,
             SemanticRole.Link(target, LinkDescription.Of(null, span.Text, null, fallback)),
             style,
-            [new TextRun(new NodeId(id.Value + 1), span.Text, style, span.Source)],
+            [new TextRun(new NodeId(id.Value + 1), drawsNothing ? string.Empty : span.Text, style, span.Source)],
             span.Source)
         {
             Language = span.LanguageTag,

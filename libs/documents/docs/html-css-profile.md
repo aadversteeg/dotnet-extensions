@@ -776,14 +776,29 @@ Documents built in code (the fluent front-end) follow the standard rules (`LineB
   event handler attribute (`on…`) are refused; a data block (any other type) is not.
 - Style sheets: style elements, link rel=stylesheet (not alternate; the preferred title set), with media and type;
   linked sheets and imports through the caller's `ResourceResolver`; a sheet it does not give is refused.
+- Structure elements of a tagged PDF, element by element (what is written, not what HTML means): the root is the
+  `Document`; `p` a `P`; `h1` to `h6` `H1` to `H6`; `ul`, `ol`, `menu` and `dir` an `L` (one without items a `Div`), each
+  `li` an `LI` with its marker as `Lbl` and its content as `LBody`; `img` a `Figure` with its `alt` as `/Alt` (`alt=""`:
+  an artifact, no element); `table` a `Table` with its `caption` as `Caption`, its rows `TR`, its cells `TH` and `TD`, its
+  head and body rows `THead` and `TBody` (the rows of a `tfoot` a second `TBody`, after the body rows); an `a` with
+  `href` a `Link`; an inline element whose language differs from its parent's a `Span` (below). Every other element
+  that makes a block box is a `Div`, which carries no meaning: among them `div`, `section`, `article`, `header`,
+  `footer`, `nav`, `main`, `aside`, `address`, `figure` and
+  `figcaption` (two `Div`, the image a `Figure` inside), `pre`, `blockquote`, `dl`, `dt` and `dd`, and a block
+  `::before` or `::after` with text. An inline-block (a `span` with `display: inline-block`) is a `Div` inside the `P` of
+  its line. Other inline elements (`span`, `b`, `em`, `code`, …) make no element: their text is their parent's. There
+  is no `Figure` for a `figure`, no `Caption` for a `figcaption`, no `BlockQuote`, `Code`, `Quote` or `Note`.
 - Links: an `a` with `href` inside a line of text is a link to a URI (a link annotation; in a tagged PDF a Link element),
   around all of its content: text, images and the inline elements inside it. Its URI is the `href` resolved as HTML
   resolves it (`LinkUrls`): white space at the ends and tabs and line breaks inside removed, the scheme in lower case, a
   relative URL resolved against the document base only when that base is `http` or `https`, and the C0 controls, space,
   `"`, `<`, `>`, U+007F and every character beyond ASCII percent-encoded as UTF-8. Accepted are the schemes `http`, `https`,
   `mailto` and `tel` (`LinkUris`, the model's one rule): a link opens a web page, a mail program or a phone call. Its
-  description (`/Contents`, which PDF/UA-1 needs) is the `title`, else the link's text, else the `alt` of an image in it,
-  else the URI. Refused at the start tag (`Documents.Html.Unsupported.Link`, with the `href`): any other scheme
+  description (`/Contents`, which PDF/UA-1 needs) is the `title`, else the link's content in reading order (its text,
+  with the `alt` of each image in its place as a word of its own, so `text <img alt="mid image"> more` is "text mid image
+  more" and `a<img alt="x">b` is "a x b", as Chromium names the link; an `alt=""` adds nothing), else the
+  URI; white space collapsed, and without the soft hyphen and the other characters that have no width. Refused at the
+  start tag (`Documents.Html.Unsupported.Link`, with the `href`): any other scheme
   (`javascript`, `vbscript`, `file`, `data`, `ftp`, …), also in mixed case or with white space, tabs or line breaks in it;
   a relative URL without an `http` or `https` base (a document read from a file has a `file:` base, and Chromium would
   write a path of the printing machine); a host with characters beyond ASCII; an `a` with `href` that is not inside a

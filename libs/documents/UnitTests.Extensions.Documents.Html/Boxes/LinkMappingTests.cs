@@ -61,7 +61,7 @@ public class LinkMappingTests
         return groups;
     }
 
-    private static SemanticRole.LinkRole Link(string html, string? documentUrl = null) => (SemanticRole.LinkRole)Groups(Boxes(html, documentUrl)).Single().Role!;
+    private static SemanticRole.LinkRole Link(string html, string? documentUrl = null) => Groups(Boxes(html, documentUrl)).Select(group => group.Role).OfType<SemanticRole.LinkRole>().Single();
 
     private static string Uri(string href, string? documentUrl = null, string head = "") =>
         ((LinkTarget.UriTarget)Link(Doc($"<p>See <a href=\"{href}\">this</a>.</p>", head), documentUrl).Target).Value;
@@ -101,11 +101,22 @@ public class LinkMappingTests
 
     [Theory]
     [InlineData("<a href=\"https://example.com/\" title=\" The  title \">text <img src=\"figure.png\" alt=\"Alt\"></a>", "The title")]
-    [InlineData("<a href=\"https://example.com/\">  some\n  text <img src=\"figure.png\" alt=\"Alt\"></a>", "some text")]
+    [InlineData("<a href=\"https://example.com/\">  some\n  text <img src=\"figure.png\" alt=\"Alt\"></a>", "some text Alt")]
+    [InlineData("<a href=\"https://example.com/\">text <img src=\"figure.png\" alt=\"mid image\"> more</a>", "text mid image more")]
+    [InlineData("<a href=\"https://example.com/\"><img src=\"figure.png\" alt=\"\"> after <img src=\"figure.png\" alt=\"Two\"></a>", "after Two")]
+    [InlineData("<a href=\"https://example.com/\">hyper&shy;linked&#x200B;word&#x2060;</a>", "hyperlinkedword")]
+    [InlineData("<a href=\"https://example.com/\">one <span style=\"border: 1pt solid\">boxed</span> two</a>", "one boxed two")]
     [InlineData("<a href=\"https://example.com/\"><img src=\"figure.png\" alt=\" Blue  figure \"></a>", "Blue figure")]
     [InlineData("<a href=\"https://example.com/x\"><img src=\"figure.png\" alt=\"\"></a>", "https://example.com/x")]
     [InlineData("<a href=\"https://example.com/x\" title=\"  \"><img src=\"figure.png\"></a>", "https://example.com/x")]
-    public void The_description_is_the_title_else_the_text_else_the_alternative_text_of_an_image_else_the_URI(string link, string description) =>
+    // An image's alternative text is a word of its own, as in Chromium 159's accessible name of the same links.
+    [InlineData("<a href=\"https://example.com/\">a<img src=\"figure.png\" alt=\"x\">b</a>", "a x b")]
+    [InlineData("<a href=\"https://example.com/\">a <img src=\"figure.png\" alt=\"x\"> b</a>", "a x b")]
+    [InlineData("<a href=\"https://example.com/\"><img src=\"figure.png\" alt=\"one\"><img src=\"figure.png\" alt=\"two\"></a>", "one two")]
+    [InlineData("<a href=\"https://example.com/\"><img src=\"figure.png\" alt=\"x\">b</a>", "x b")]
+    [InlineData("<a href=\"https://example.com/\">a<img src=\"figure.png\" alt=\"x\"></a>", "a x")]
+    [InlineData("<a href=\"https://example.com/\">a<img src=\"figure.png\" alt=\"\">b</a>", "ab")]
+    public void The_description_is_the_title_else_the_text_in_reading_order_with_each_image_s_alternative_text_else_the_URI(string link, string description) =>
         Link(Doc($"<p>See {link} now.</p>")).Description.Should().Be(description);
 
     [Theory]

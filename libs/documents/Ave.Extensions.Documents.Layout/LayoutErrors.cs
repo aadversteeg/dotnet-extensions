@@ -294,14 +294,17 @@ internal static class LayoutErrors
             .With(ErrorMetadataKeys.Value, box.Layout.ToString())
             .WithSource(box.Source);
 
-    /// <summary>The header and footer of a page leave no height for the body: reported at the header when the page
-    /// has one, otherwise at the footer.</summary>
-    public static Error NoBodyArea(PageTemplate template, int pageNumber)
+    /// <summary>The header and footer of a page leave no height for the body, or, given the body's height and the body
+    /// clip's inset, leave less than the inset so the clip shows none of it: reported at the header when the page has one,
+    /// otherwise at the footer.</summary>
+    public static Error NoBodyArea(PageTemplate template, int pageNumber, double? bodyHeight = null, double? inset = null)
     {
         var area = template.Header?.Content ?? template.Footer!.Content;
         return new Error(
                 LayoutErrorCodes.DoesNotFit,
-                $"The header and footer of page {pageNumber} leave no room for the page's content.")
+                bodyHeight is { } height && inset is { } clipped
+                    ? $"The header and footer of page {pageNumber} leave the body {InvariantNumber.Format(height)}pt high, and the body clip's inset of {InvariantNumber.Format(clipped)}pt at its bottom leaves none of it to show."
+                    : $"The header and footer of page {pageNumber} leave no room for the page's content.")
             .With(ErrorMetadataKeys.Node, area.Id.ToString())
             .WithSource(area.Source);
     }

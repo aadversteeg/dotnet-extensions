@@ -120,6 +120,7 @@ public class BodyClipTests
     [InlineData(-0.5, 0)]
     [InlineData(0, double.NaN)]
     [InlineData(276.5, 0)]
+    [InlineData(0, 180.5)]
     public void A_body_clip_inset_below_0_or_beyond_the_page_area_is_refused(double width, double height)
     {
         var model = DocumentTranslator.ToModel(Document([Paragraph("body")], Page(300.Pt(), 204.Pt()).Margin(12.Pt()), title: "Title", language: "en")
@@ -129,6 +130,67 @@ public class BodyClipTests
 
         result.Error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Length);
         result.Error.Message.Should().StartWith("The body clip's inset must be 0 or more");
+    }
+
+    [Theory]
+    [InlineData(276, 180, 0, "276 x 180", "276 x 180")]
+    [InlineData(276, 0, 0, "276 x 0", "276 x 180")]
+    [InlineData(0, 180, 0, "0 x 180", "276 x 180")]
+    [InlineData(10, 150, 30, "10 x 150", "276 x 150")]
+    public void A_body_clip_inset_that_leaves_no_body_area_is_refused_with_the_inset_and_the_area(double width, double height, double footer, string named, string area)
+    {
+        // An inset as large as the body's area clips every page's content away while its tags and text stay in the file; a
+        // fixed footer makes the body's area lower.
+        var page = Page(300.Pt(), 204.Pt()).Margin(12.Pt());
+        var document = Document([Paragraph("body")], footer > 0 ? page.Footer(Paragraph("footer"), footer.Pt()) : page, title: "Title", language: "en").FontFamily("Lato").BodyClip(BodyClip.BodyArea);
+        var model = DocumentTranslator.ToModel(document).Value;
+
+        var result = DocumentLayout.Run(model with { Page = model.Page with { BodyClipInset = new Size(width, height) } }, TestFonts.SetWithItalic);
+
+        result.Error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Length);
+        result.Error.Message.Should().Be($"The body clip's inset of {named} pt leaves no body area to show: the body's area is {area} pt, and the inset must be smaller than its width and its height.");
+    }
+
+    [Theory]
+    [InlineData(275.5, 179.5)]
+    [InlineData(200, 150)]
+    public void A_body_clip_inset_that_leaves_a_body_area_is_the_caller_s_wish_and_is_accepted(double width, double height)
+    {
+        var model = DocumentTranslator.ToModel(Document([Paragraph("body")], Page(300.Pt(), 204.Pt()).Margin(12.Pt()), title: "Title", language: "en")
+            .FontFamily("Lato").BodyClip(BodyClip.BodyArea)).Value;
+
+        var items = DocumentLayout.Run(model with { Page = model.Page with { BodyClipInset = new Size(width, height) } }, TestFonts.SetWithItalic).Value.Pages[0].Items;
+
+        items.OfType<ClipStart>().Single().Area.Should().Be(new Rect(new Point(12, 12), new Size(276 - width, 180 - height)));
+    }
+
+    [Theory]
+    [InlineData(276, 180)]
+    [InlineData(200, 150)]
+    public void Without_the_body_clip_an_inset_has_no_effect_and_is_accepted(double width, double height)
+    {
+        var model = DocumentTranslator.ToModel(Document([Paragraph("body")], Page(300.Pt(), 204.Pt()).Margin(12.Pt()), title: "Title", language: "en")
+            .FontFamily("Lato").BodyClip(BodyClip.None)).Value;
+
+        var items = DocumentLayout.Run(model with { Page = model.Page with { BodyClipInset = new Size(width, height) } }, TestFonts.SetWithItalic).Value.Pages[0].Items;
+
+        items.Should().NotContain(item => item is ClipStart);
+    }
+
+    [Theory]
+    [InlineData(170)]
+    [InlineData(179)]
+    public void A_body_clip_inset_that_leaves_none_of_the_body_below_a_measured_header_is_refused_at_the_page(double height)
+    {
+        // The header takes the height of its content, so only layout knows the body's height: about 165.6 pt here.
+        var page = Page(300.Pt(), 204.Pt()).Margin(12.Pt()).Header(Paragraph("A measured header paragraph."), null);
+        var model = DocumentTranslator.ToModel(Document([Paragraph("body")], page, title: "Title", language: "en").FontFamily("Lato").BodyClip(BodyClip.BodyArea)).Value;
+
+        var result = DocumentLayout.Run(model with { Page = model.Page with { BodyClipInset = new Size(0, height) } }, TestFonts.SetWithItalic);
+
+        result.Error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
+        result.Error.Message.Should().StartWith("The header and footer of page 1 leave the body ")
+            .And.EndWith($"pt high, and the body clip's inset of {height}pt at its bottom leaves none of it to show.");
     }
 
     [Fact]

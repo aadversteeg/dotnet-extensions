@@ -238,6 +238,31 @@ public class LinkOutputTests
     }
 
     [Fact]
+    public void A_link_s_description_in_the_file_holds_no_character_without_width()
+    {
+        // A reader speaks or shows the description: a soft hyphen or a zero width space in the link's text is not on the page.
+        var document = Document([Paragraph([Text("See "), Link(Terms, "hyper\u00ADlinked\u200B word")])], Page(300.Pt(), 200.Pt()), title: "Description", language: "en").FontFamily("Lato");
+
+        using var read = new ReadBack(Pdf(document));
+
+        StringOf(read, read.Dictionary(new IndirectReferenceToken(read.Annotations(1).Single())), "Contents").Should().Be("hyperlinked word");
+    }
+
+    [Theory]
+    [InlineData(" ")]
+    [InlineData("\u200B\u2060")]
+    [InlineData("\u00AD")]
+    public void A_link_to_an_anchor_whose_text_has_no_character_with_width_draws_nothing_and_writes_no_name(string text)
+    {
+        // An anchor's name is a label in code: it is never a description in the file.
+        var document = Document([Paragraph([Text("x "), LinkTo("secret-anchor-name", text)]), Paragraph("Target").Anchor("secret-anchor-name")], Page(300.Pt(), 200.Pt()), title: "Anchor", language: "en").FontFamily("Lato");
+
+        using var read = new ReadBack(Pdf(document));
+
+        read.Annotations(1).Should().BeEmpty("a link that draws nothing has no part on any line");
+    }
+
+    [Fact]
     public void A_link_whose_text_is_blank_is_described_by_its_uri()
     {
         var document = Document([Paragraph([Text("x"), Link("tel:+31201234567", " ")])], Page(300.Pt(), 200.Pt()), title: "Blank", language: "en").FontFamily("Lato");
