@@ -136,8 +136,8 @@ public class SliceInTableTests
         // A difference that follows from three stated rules, pinned. (1) The two rows the cell spans are one unit; it
         // does not fit, and of its breakpoints (between the rows, inside each row), all of the same appeal, the page breaks
         // at the latest (as everywhere, TablePage): after "b". (2) The image lies below the cell's half grid line, so it
-        // goes on on the next page, where it starts the page and is sliced. (3) A row span's missing height goes to its
-        // last row (a deliberate deviation from CSS, docs/architecture.md), so the second row goes on beside the slices,
+        // goes on on the next page, where it starts the page and is sliced. (3) Where a page break cuts its rows, a row
+        // span's missing height goes to its last row (a deliberate deviation from CSS, docs/architecture.md), so the second row goes on beside the slices,
         // and the next row starts below the last slice, as it does after every slice. Engine: "a b" | slice | slice | last slice and "after z".
         // Chromium breaks between the two rows, puts "b" beside the first slice, draws "after z" over the second slice and
         // ends with a page that holds only the last slice.

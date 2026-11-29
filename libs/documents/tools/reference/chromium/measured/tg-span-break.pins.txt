@@ -1,0 +1,7 @@
+tg-span-break.boxes.txt 14
+tg-span-break.clips.txt 24
+tg-span-break.glyphs.txt 24
+tg-span-break.lines.txt 30
+tg-span-break.order.txt 54
+tg-span-break.print.txt 56
+tg-span-break.words.txt 24

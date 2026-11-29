@@ -1,0 +1,8 @@
+tv-baseline-first.boxes.txt 30
+tv-baseline-first.clips.txt 37
+tv-baseline-first.glyphs.txt 37
+tv-baseline-first.images.txt 1
+tv-baseline-first.lines.txt 63
+tv-baseline-first.order.txt 102
+tv-baseline-first.print.txt 103
+tv-baseline-first.words.txt 37

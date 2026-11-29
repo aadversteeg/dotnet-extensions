@@ -1,0 +1,7 @@
+tg-span-overlap.boxes.txt 42
+tg-span-overlap.clips.txt 83
+tg-span-overlap.glyphs.txt 83
+tg-span-overlap.lines.txt 86
+tg-span-overlap.order.txt 169
+tg-span-overlap.print.txt 170
+tg-span-overlap.words.txt 83

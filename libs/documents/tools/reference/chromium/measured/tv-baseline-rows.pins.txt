@@ -1,0 +1,7 @@
+tv-baseline-rows.boxes.txt 43
+tv-baseline-rows.clips.txt 50
+tv-baseline-rows.glyphs.txt 50
+tv-baseline-rows.lines.txt 79
+tv-baseline-rows.order.txt 133
+tv-baseline-rows.print.txt 143
+tv-baseline-rows.words.txt 50

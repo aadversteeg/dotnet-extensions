@@ -1,0 +1,7 @@
+tg-span-table-height.boxes.txt 18
+tg-span-table-height.clips.txt 21
+tg-span-table-height.glyphs.txt 21
+tg-span-table-height.lines.txt 16
+tg-span-table-height.order.txt 43
+tg-span-table-height.print.txt 62
+tg-span-table-height.words.txt 21
