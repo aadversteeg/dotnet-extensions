@@ -7,8 +7,8 @@ namespace Ave.Extensions.Documents.Layout;
 
 /// <summary>
 /// What a fragment draws on its page, read from the fragment tree the way <see cref="PagePainter"/> paints it. A
-/// fragment draws something when it holds a visible glyph, an image, a rule, or a box with a background or a visible
-/// border side — each with an area that is not empty (an image or a rule of no width has no height either, as an
+/// fragment draws something when it holds a visible glyph, an image, a rule, a list item's bullet, or a box with a
+/// background or a visible border side — each with an area that is not empty (an image or a rule of no width has no height either, as an
 /// image keeps its ratio and a table draws no rule of no width). Layout asks this where a decision depends on whether placed
 /// content shows anything: a row cut by a page break (<see cref="TableBreaks"/>).
 /// </summary>
@@ -27,6 +27,8 @@ internal static class DrawnContent
         LineFragment line => ChildrenDrawBelow(line.Children, y),
         TextFragment text => text.Glyphs.Any(IsVisible) && AreaBelow(0, text.Size.Height, y),
         ImageFragment or RuleFragment => AreaBelow(0, fragment.Size.Height, y),
+        // A bullet is drawn in its box (PagePainter.Bullet); one of no width draws nothing.
+        MarkerFragment marker => marker.Size.Width > 0 && AreaBelow(0, marker.Size.Height, y),
         // A slice draws its content clipped to its own height (counted as the content's areas are: a line by its box).
         SliceFragment slice => AreaBelow(0, slice.Size.Height, y) && DrawsBelow(slice.Content.Fragment, y - slice.Content.Offset.Y),
         _ => throw new InvalidOperationException($"Unknown fragment type {fragment.GetType().Name}."),
