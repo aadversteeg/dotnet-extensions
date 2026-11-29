@@ -309,6 +309,41 @@ public class HtmlListedDifferenceTests
             "page 1 painted area: the pixel at (12.75, 12.75): the engine paints it and Chromium does not; the engine paints 312 px #000000, Chromium 327 px; 80 px differ so, from (12.75, 12.75) to (19.5, 43.5) (print.txt)");
     }
 
+    /// <summary>
+    /// A justified line of <c>white-space: pre-wrap</c> that ends in "cc", a space, a soft hyphen whose hyphen shows and one or
+    /// two hanging spaces (case <c>ws-invisible-justify-pre-wrap-hyphen</c>): Chromium gives the space before the hyphen no
+    /// share of the free space, so "bbbb" and "cc" stand further right; the engine widens it as the space before a shown
+    /// hyphen without <c>pre-wrap</c>, where Chromium widens it too (the last two paragraphs, equal). A limit,
+    /// docs/architecture.md. With the text layer read as in the tests above, the place of "bbbb" and "cc" on the four
+    /// <c>pre-wrap</c> lines is the whole difference.
+    /// </summary>
+    /// <param name="name">The case.</param>
+    [Theory]
+    [InlineData("ws-invisible-justify-pre-wrap-hyphen")]
+    public void A_space_before_a_shown_soft_hyphen_with_spaces_hanging_after_it_widens_where_Chromium_gives_it_no_share(string name)
+    {
+        var (engine, chromium) = (Engine(name), Chromium(name));
+
+        // At 67 pt and at 81 pt, with one hanging space and with two.
+        HtmlCases.Differences(engine, AsEngineText(chromium)).Should().Equal(
+            "page 1 'bbbb' x0 35.796, Chromium 35.908 (print.txt)",
+            "page 1 'bbbb' x1 59.316, Chromium 59.428 (print.txt)",
+            "page 1 'cc' x0 62.239, Chromium 62.461 (print.txt)",
+            "page 1 'cc' x1 72.172, Chromium 72.399 (print.txt)",
+            "page 1 'bbbb' x0 40.464, Chromium 42.91 (print.txt)",
+            "page 1 'bbbb' x1 63.984, Chromium 66.429 (print.txt)",
+            "page 1 'cc' x0 71.574, Chromium 76.465 (print.txt)",
+            "page 1 'cc' x1 81.507, Chromium 86.403 (print.txt)",
+            "page 1 'bbbb' x0 35.796, Chromium 35.908 (print.txt)",
+            "page 1 'bbbb' x1 59.316, Chromium 59.428 (print.txt)",
+            "page 1 'cc' x0 62.239, Chromium 62.461 (print.txt)",
+            "page 1 'cc' x1 72.172, Chromium 72.399 (print.txt)",
+            "page 1 'bbbb' x0 40.464, Chromium 42.91 (print.txt)",
+            "page 1 'bbbb' x1 63.984, Chromium 66.429 (print.txt)",
+            "page 1 'cc' x0 71.574, Chromium 76.465 (print.txt)",
+            "page 1 'cc' x1 81.507, Chromium 86.403 (print.txt)");
+    }
+
     /// <summary>True for a word of Chromium's text of characters without width only: such characters and soft hyphens.</summary>
     private static bool IsWithoutWidth(string text) => text.All(IsWithoutWidth);
 

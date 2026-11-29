@@ -397,6 +397,8 @@ public class ProfileDocumentTests
         Line("widen as every space does (cases `ws-invisible-justify`, `ws-invisible-justify-sides`, `ws-invisible-justify-ends`).");
         Line("A soft hyphen shows no hyphen at the spaces after it when an inline box's edge or another text node lies between it and");
         Line("the next line, but where it ends its text node the line keeps room for the hyphen (case `ws-invisible-soft-hyphen-box`).");
+        Line("A limit: under `pre-wrap` a space before a shown soft hyphen with spaces hanging after it widens on a justified line in");
+        Line("the engine and not in Chromium (case `ws-invisible-justify-pre-wrap-hyphen`, listed).");
         Line("A limit: a soft hyphen alone in an inline block or a table cell makes the block, or the cell's column, as wide as a hyphen");
         Line("in Chromium, which draws no hyphen there, and as wide as nothing in the engine (cases `ws-invisible-inline-block`,");
         Line("`ws-invisible-cell-soft-hyphen`, listed). The PDF's text does not hold these characters, where Chromium's does: a listed");

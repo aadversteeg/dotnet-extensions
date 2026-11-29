@@ -1776,7 +1776,11 @@ Only
   box (with or without a background, padding or border, nested or not) ends after it or between the space and it; a space kept
   after one at the line's start, and the spaces on both sides of one inside the line, widen as every space; a soft hyphen
   that shows its hyphen is visible, so the space before it widens (Chromium 159 for U+200B, U+2060, U+200E and U+00AD;
-  cases `ws-invisible-justify`, `ws-invisible-justify-sides`, `ws-invisible-justify-ends`). LIMIT: a soft hyphen alone in an inline block or a table
+  cases `ws-invisible-justify`, `ws-invisible-justify-sides`, `ws-invisible-justify-ends`). LIMIT: under `pre-wrap`, on a
+  justified line that ends in a space, a shown soft hyphen and spaces hanging after it, Chromium gives the space before the
+  hyphen no share of the free space and the engine widens it (listed:
+  `HtmlListedDifferenceTests.A_space_before_a_shown_soft_hyphen_with_spaces_hanging_after_it_widens_where_Chromium_gives_it_no_share`,
+  case `ws-invisible-justify-pre-wrap-hyphen`). LIMIT: a soft hyphen alone in an inline block or a table
   cell makes the block, or the cell's column, as wide as a hyphen in Chromium, which draws no hyphen there; the engine
   makes it as wide as nothing (listed:
   `HtmlListedDifferenceTests.A_soft_hyphen_alone_in_an_inline_block_is_as_wide_as_nothing_where_Chromium_makes_it_a_hyphen_wide`,

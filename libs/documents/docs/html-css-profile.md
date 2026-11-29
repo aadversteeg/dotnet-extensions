@@ -675,6 +675,8 @@ line a space kept before such a character at the end of the line does not widen,
 widen as every space does (cases `ws-invisible-justify`, `ws-invisible-justify-sides`, `ws-invisible-justify-ends`).
 A soft hyphen shows no hyphen at the spaces after it when an inline box's edge or another text node lies between it and
 the next line, but where it ends its text node the line keeps room for the hyphen (case `ws-invisible-soft-hyphen-box`).
+A limit: under `pre-wrap` a space before a shown soft hyphen with spaces hanging after it widens on a justified line in
+the engine and not in Chromium (case `ws-invisible-justify-pre-wrap-hyphen`, listed).
 A limit: a soft hyphen alone in an inline block or a table cell makes the block, or the cell's column, as wide as a hyphen
 in Chromium, which draws no hyphen there, and as wide as nothing in the engine (cases `ws-invisible-inline-block`,
 `ws-invisible-cell-soft-hyphen`, listed). The PDF's text does not hold these characters, where Chromium's does: a listed

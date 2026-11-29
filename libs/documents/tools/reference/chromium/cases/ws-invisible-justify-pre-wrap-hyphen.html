@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A justified pre-wrap line that ends in a space, a soft hyphen whose hyphen shows and a hanging space: Chromium gives the space before the hyphen no share of the free space; without pre-wrap it does. -->
+<style>@page { size: 300pt 300pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } p { margin: 0 0 3pt 0; } .j { text-align: justify; } .a { width: 67pt; } .b { width: 81pt; } .n { width: 63pt; } .w { white-space: pre-wrap; } .g { background: #ccc; } .d { border: 1pt solid black; }</style></head><body>
+<p class="j a w">aaaa bbbb cc &#xAD; dddd eeee ffff</p>
+<p class="j b w">aaaa bbbb cc &#xAD; dddd eeee ffff</p>
+<p class="j a w">aaaa bbbb cc &#xAD;  dddd eeee ffff</p>
+<p class="j b w">aaaa bbbb cc &#xAD;  dddd eeee ffff</p>
+<p class="j a">aaaa bbbb cc &#xAD; dddd eeee ffff</p>
+<p class="j b">aaaa bbbb cc &#xAD; dddd eeee ffff</p>
+<p class="j a w">aaaa bbbb cc&#xAD; dddd eeee ffff</p>
+</body></html>
