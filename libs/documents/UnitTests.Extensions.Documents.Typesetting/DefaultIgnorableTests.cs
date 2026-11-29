@@ -80,6 +80,26 @@ public class DefaultIgnorableTests
         string.Concat(lines[0].Segments.SelectMany(segment => segment.Glyphs).Select(glyph => glyph.Text)).Should().Be("aa");
     }
 
+    [Theory]
+    [InlineData("abc\u00AD ", "abc\u00AD")]
+    [InlineData("abc \u00AD ", "abc \u00AD")]
+    [InlineData("abc\u00AD \u2028def", "abc\u00AD\u2028")]
+    [InlineData("abc \u00AD \u2028def", "abc \u00AD\u2028")]
+    public void A_soft_hyphen_before_the_spaces_at_the_paragraph_end_or_a_forced_break_shows_no_hyphen(string text, string line)
+    {
+        // The line does not break at the soft hyphen or at the spaces after it: it ends with the paragraph or with a forced
+        // break, so the soft hyphen stays invisible and the line is as wide as the text before it, as in Chromium's print
+        // (right-aligned "abc&shy; " ends at the right edge; THE RULE FOR A SHOWN HYPHEN).
+        var hyphen = TestFonts.Regular.GlyphFor(new System.Text.Rune(0x2010)).Value;
+
+        var lines = GreedyLineBreaker.BreakLines([[.. Shape(text)]], availableWidth: 100);
+
+        var first = lines[0].Segments.SelectMany(segment => segment.Glyphs).ToList();
+        string.Concat(first.Select(glyph => glyph.Text)).Should().Be(line);
+        first.Select(glyph => glyph.Glyph).Should().NotContain(hyphen, "no hyphen shows");
+        lines[0].Width.Should().BeApproximately(Width(Shape("abc")) + (line.Contains(' ') ? Width(Shape(" ")) : 0), 1e-9);
+    }
+
     [Fact]
     public void A_line_broken_at_a_space_after_a_soft_hyphen_shows_the_hyphen()
     {
