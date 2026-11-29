@@ -295,8 +295,8 @@ internal static class TableSegments
                 var measured = natural.ToImmutableDictionary();
                 var below = BelowSlices(table, cells, measured);
                 var fragments = measured.SetItems(below.Select(cell => KeyValuePair.Create(cell.Key, Lowered(measured[cell.Key], cell.Value))));
-                var least = Least(table, shell, cells);
                 var sized = SpanningAtTheirHeight(table, shell, cells, fragments);
+                var least = BaselineRows(table.Grid, firstRow, Least(table, shell, cells), cells, sized);
                 var step = TracksLayout.Step(table.Environment);
                 return shell with
                 {
@@ -468,6 +468,120 @@ internal static class TableSegments
     }
 
     /// <summary>
+    /// THE RULE FOR A ROW OF CELLS ALIGNED ON THE BASELINE (<see cref="VerticalAlign.Baseline"/>; Chromium 159's print,
+    /// measured in both border models): the row's least height (<see cref="Least"/>) is at least what its baseline cells
+    /// need with their first baselines on one line, the largest distance from a cell's top to its first baseline over the
+    /// baseline cells that start in the row plus the largest distance from the first baseline to the cell's bottom over
+    /// those of them that end in it. In the rows of a table's body each cell's content stays at its top, as Chromium prints
+    /// it (<see cref="Stretch"/>); in header and footer rows Chromium lines the first baselines up and the engine does not
+    /// yet (case <c>tv-baseline-header</c>: the rows are as tall, the smaller content stands higher). A cell's first baseline
+    /// is that of its first line (<see cref="FirstBaseline"/>); a cell without one takes no part, nor does a cell that goes
+    /// on from an earlier page. As a least height, it goes on past a page break that cuts the row: the row's part on the
+    /// next page holds what the page before did not (<see cref="TracksBreakToken.RowRest"/>). Cases
+    /// <c>tv-baseline-rows</c> (a cell of two lines of 10.5 pt beside one of 14 pt: 33.234 pt where the taller cell is
+    /// 30.234 pt), <c>tv-baseline-first</c> (an image, a paragraph, a list item, a table and a cell over two rows first),
+    /// <c>tv-baseline-attributes</c>, <c>tv-baseline-mixed</c>, <c>tv-baseline-content</c>, <c>tv-baseline-break</c>.
+    /// </summary>
+    private static ImmutableArray<double> BaselineRows(TableGrid grid, int firstRow, ImmutableArray<double> least, ImmutableArray<ActiveCell> cells, ImmutableDictionary<int, BoxFragment> natural)
+    {
+        var heights = least.ToArray();
+        var aligned = cells
+            .Where(cell => cell.Token is null && grid.Cells[cell.Cell].Box.Style.VerticalAlign == VerticalAlign.Baseline && natural.ContainsKey(cell.Cell))
+            .Select(cell => (Cell: cell, Fragment: natural[cell.Cell], Baseline: FirstBaseline(natural[cell.Cell])))
+            .Where(cell => cell.Baseline is not null)
+            .GroupBy(cell => cell.Cell.StartRow);
+        foreach (var row in aligned)
+        {
+            var above = row.Max(cell => cell.Baseline!.Value);
+            var below = row.Where(cell => grid.Cells[cell.Cell.Cell].LastRow == cell.Cell.StartRow)
+                .Select(cell => cell.Fragment.Size.Height - cell.Baseline!.Value)
+                .DefaultIfEmpty(0)
+                .Max();
+            heights[row.Key - firstRow] = Math.Max(heights[row.Key - firstRow], above + below);
+        }
+
+        return [.. heights];
+    }
+
+    /// <summary>The first baseline of a cell's fragment, from its top: the baseline of its first line, found down its
+    /// boxes in document order (a list item's label and a box without lines, such as an image, are passed over), or of
+    /// the first row of a table that comes first (<see cref="RowBaseline"/>). Null when the cell has neither. One walk
+    /// with an explicit stack: fragments nest as deep as the input.</summary>
+    private static double? FirstBaseline(BoxFragment cell)
+    {
+        var pending = new Stack<(Fragment Fragment, double Top)>();
+        for (var index = cell.Children.Count - 1; index >= 0; index--)
+        {
+            pending.Push((cell.Children[index].Fragment, cell.Children[index].Offset.Y));
+        }
+
+        while (pending.Count > 0)
+        {
+            var (fragment, top) = pending.Pop();
+            switch (fragment)
+            {
+                case LineFragment line:
+                    return top + line.Baseline;
+                case BoxFragment { Box.Role: SemanticRole.ListLabelRole }:
+                    break;
+                case BoxFragment table when table.Box.Layout == LayoutAlgorithmId.Tracks && table.Box.Style.TableDisplay == TableDisplay.None:
+                    if (FirstRow(table) is var (row, rowTop) && RowBaseline(row) is { } baseline)
+                    {
+                        return top + rowTop + baseline;
+                    }
+
+                    break;
+                case BoxFragment box when box.Box.Layout == LayoutAlgorithmId.Flow || box.Box.Layout == LayoutAlgorithmId.Inline || box.Box.Layout == LayoutAlgorithmId.ListItem:
+                    for (var index = box.Children.Count - 1; index >= 0; index--)
+                    {
+                        pending.Push((box.Children[index].Fragment, top + box.Children[index].Offset.Y));
+                    }
+
+                    break;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The first row of a table's fragment, in its row groups, and its top in the table.</summary>
+    private static (BoxFragment Row, double Top)? FirstRow(BoxFragment table)
+    {
+        foreach (var group in table.Children)
+        {
+            if (group.Fragment is BoxFragment { Box.Style.TableDisplay: TableDisplay.HeaderGroup or TableDisplay.RowGroup } rows
+                && rows.Children.FirstOrDefault(row => row.Fragment is BoxFragment { Box.Style.TableDisplay: TableDisplay.Row }) is { Fragment: BoxFragment first } placed)
+            {
+                return (first, group.Offset.Y + placed.Offset.Y);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The baseline of a row's fragment, from its top (CSS Tables 3 §3.10, as Chromium 159 prints it): the
+    /// largest first baseline of its cells aligned on the baseline; without one, the bottom of the content of its first
+    /// cell (case <c>tv-baseline-first</c>: a table of a cell of 14 pt first in a cell aligned on the baseline lines the
+    /// bottom of that cell's line up with the baselines of the row around it). Null for a row without cells.</summary>
+    private static double? RowBaseline(BoxFragment row)
+    {
+        var cells = row.Children.Where(cell => cell.Fragment is BoxFragment).ToList();
+        var aligned = cells
+            .Where(cell => cell.Fragment is BoxFragment { Box.Style.VerticalAlign: VerticalAlign.Baseline })
+            .Select(cell => cell.Offset.Y + FirstBaseline((BoxFragment)cell.Fragment))
+            .Where(baseline => baseline is not null)
+            .ToList();
+        if (aligned.Count > 0)
+        {
+            return aligned.Max();
+        }
+
+        return cells is [{ Fragment: BoxFragment first } placed, ..]
+            ? placed.Offset.Y + first.Size.Height - first.Box.Style.Padding.Bottom.Points - first.Box.Style.Border.Widths.Bottom.Points
+            : null;
+    }
+
+    /// <summary>
     /// THE RULE FOR A SPANNING CELL TALLER THAN ITS ROWS (Chromium 159's print, measured in both border models): the height
     /// it asks beyond its rows goes, in equal parts, to the rows after its first in which another spanning cell starts;
     /// without such rows, to its rows with content and without a height of their own or of a cell of that row alone, in
@@ -566,7 +680,8 @@ internal static class TableSegments
     internal static BoxFragment EmptyCell(Box box, double width, double height) => new(box, new Size(width, height), []);
 
     /// <summary>A cell fragment made as tall as its rows; with middle or bottom alignment its content moves down by half
-    /// or all of the extra height (§17.5.3). Background and box keep the full height.</summary>
+    /// or all of the extra height (§17.5.3); with top and baseline alignment it stays at the top (where Chromium prints a
+    /// baseline cell's content in a body row, <see cref="BaselineRows"/>). Background and box keep the full height.</summary>
     internal static BoxFragment Stretch(BoxFragment fragment, double height, VerticalAlign align)
     {
         var extra = Math.Max(0, height - fragment.Size.Height);
@@ -574,6 +689,7 @@ internal static class TableSegments
         {
             VerticalAlign.Middle => extra / 2,
             VerticalAlign.Bottom => extra,
+            VerticalAlign.Top or VerticalAlign.Baseline => 0,
             _ => 0,
         };
         ValueList<PlacedFragment> children = [.. fragment.Children.Select(child => child with { Offset = child.Offset + new Point(0, shift) })];

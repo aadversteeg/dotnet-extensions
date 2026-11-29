@@ -177,12 +177,16 @@ is refused; put borders on the cells. In both models the background of a row, a 
 is drawn on the cells of it that have none of their own (the row's first, then the group's, the column's, the column
 group's), as Chromium prints it; a table's background is drawn in both models, under its border box.
 
-`vertical-align: baseline` on a table cell, the initial value, is drawn as `top`, as Chromium prints it: each cell's
-first line at its own content top, whatever the font sizes and paddings in the row (cases `tv-baseline-sizes`,
-`tv-baseline-height`). A browser window aligns the cells' first baselines instead. The row is as tall as its
-tallest cell, where Chromium makes it as tall as the cells would be with their first baselines aligned, so a row
-whose baseline cells differ in font size, line height, top padding or what comes first can be shorter, and a cell
-aligned at the bottom stands higher (cases `tv-baseline-rows`, `tv-baseline-first`, `tv-baseline-attributes`, listed).
+`vertical-align: baseline` on a table cell, the initial value, also from `valign` and from its row or row group, is
+drawn with the row as tall as its cells would be with their first baselines on one line: the largest distance
+from a cell's top to its first baseline plus the largest distance from a first baseline to a cell's bottom, and at
+least its tallest cell. In the rows of a table's body the content stays at the top, as Chromium prints it,
+whatever the font sizes and paddings in the row; in header and footer rows Chromium lines the first baselines up
+and the engine does not yet (case `tv-baseline-header`, open). A cell's first baseline is that of its first line,
+or of the first row of a table that comes first; an empty cell takes no part, and a cell over several rows only
+with the part above its first baseline. A browser window aligns the cells' first baselines in every row (cases
+`tv-baseline-rows`, `tv-baseline-first`, `tv-baseline-attributes`, `tv-baseline-mixed`, `tv-baseline-content`,
+`tv-baseline-break`, `tv-baseline-sizes`, `tv-baseline-height`).
 
 `width`, `min-width`, `max-width` and `box-sizing` on a block box: a length or a percentage of the containing block's
 width, for the content box or the border box; `max-width` limits the width and `min-width` wins over both. The

@@ -130,7 +130,7 @@ public static class ModelCheck
             var problem = node switch
             {
                 Box box when inBox && inLink => Problem(DocumentErrorCodes.Input.Unsupported.InlineBox, "An image inside a link and inside an inline group with a box of its own (InlineGroup.Box) is not drawn in this version; put the image outside the group or outside the link.", box.Layout.ToString(), "layout", box),
-                Box box => Box(box) ?? Sizes(box, measured),
+                Box box => Box(box) ?? Sizes(box, measured) ?? Alignment(box, place),
                 TextRun run => Text(run.Style, run) ?? Characters(run) ?? RightToLeft(run) ?? Unassigned(run) ?? PreservedTab(run),
                 InlineRun run => Text(run.Style, run),
                 ImageNode image => ImageSize(image),
@@ -188,6 +188,7 @@ public static class ModelCheck
                 var isRow = parent.Style.TableDisplay == TableDisplay.Row;
                 var childPlace = parent.Layout == LayoutAlgorithmId.MarginBoxes ? Place.InMarginBoxes
                     : parent.Layout == LayoutAlgorithmId.Inline ? Place.InLine
+                    : isRow ? Place.InRow
                     : Place.Other;
                 var childMeasured = measured || parent.Layout == LayoutAlgorithmId.Tracks || parent.Layout == LayoutAlgorithmId.MarginBoxes;
                 foreach (var child in parent.Children)
@@ -429,7 +430,17 @@ public static class ModelCheck
 
         /// <summary>A child of a box laid out by <see cref="LayoutAlgorithmId.Inline"/>, or of an inline group in one.</summary>
         InLine,
+
+        /// <summary>A child of a table row (<see cref="TableDisplay.Row"/>): a table cell.</summary>
+        InRow,
     }
+
+    /// <summary>The baseline alignment (<see cref="VerticalAlign.Baseline"/>) aligns a table cell with the other cells of
+    /// its row; any other box that takes it is refused (Input.Invalid.Table), not drawn as another alignment.</summary>
+    private static Error? Alignment(Box box, Place place) =>
+        box.Style.VerticalAlign == VerticalAlign.Baseline && place != Place.InRow
+            ? Problem(DocumentErrorCodes.Input.Invalid.Table, "Only a table cell, a child of a row, is aligned on the baseline.", "baseline", "vertical-align", box)
+            : null;
 
     /// <summary>
     /// The rows of page-margin boxes (<see cref="LayoutAlgorithmId.MarginBoxes"/>): a row is only the content of a header

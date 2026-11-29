@@ -24,7 +24,8 @@ public sealed record RowElement(
     /// <returns>A copy with the column sizes.</returns>
     public RowElement Columns(params TrackSize[] sizes) => this with { ColumnSizes = [.. sizes] };
 
-    /// <summary>Places every item at the top, middle or bottom of the row's height.</summary>
+    /// <summary>Places every item at the top, middle or bottom of the row's height, or aligns the items on their first
+    /// baselines (<see cref="DocumentModel.VerticalAlign.Baseline"/>).</summary>
     /// <param name="align">The alignment.</param>
     /// <returns>A copy with the alignment.</returns>
     public RowElement VerticalAlign(VerticalAlign align) => this with { VerticalAlignment = align };

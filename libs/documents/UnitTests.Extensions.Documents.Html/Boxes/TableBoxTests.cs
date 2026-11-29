@@ -521,18 +521,18 @@ public class TableBoxTests
         throw new InvalidOperationException("the page holds no table");
     }
 
-    /// <summary>A cell's <c>vertical-align: baseline</c>, on the cell, from <c>valign</c> or from its row, is drawn as top, as
-    /// Chromium prints it (cases <c>tv-baseline-sizes</c>, <c>tv-baseline-height</c>).</summary>
+    /// <summary>A cell's <c>vertical-align: baseline</c>, on the cell, from <c>valign</c> or from its row or row group, is
+    /// the baseline alignment of the model (cases <c>tv-baseline-rows</c>, <c>tv-baseline-attributes</c>).</summary>
     [Theory]
     [InlineData("<table><tr><td style=\"vertical-align:baseline\">a</td></tr></table>")]
     [InlineData("<table><tr><td valign=baseline>a</td></tr></table>")]
     [InlineData("<table><tr valign=baseline><td>a</td></tr></table>")]
     [InlineData("<table><tbody style=\"vertical-align:baseline\"><tr><td>a</td></tr></tbody></table>")]
-    public void A_cell_aligned_on_the_baseline_is_drawn_at_the_top(string body)
+    public void A_cell_aligned_on_the_baseline_is_aligned_on_the_baseline_in_the_model(string body)
     {
         var cell = Parts(Parts(Parts(Table(body)).First()).First()).First();
 
-        cell.Style.VerticalAlign.Should().Be(VerticalAlign.Top);
+        cell.Style.VerticalAlign.Should().Be(VerticalAlign.Baseline);
     }
 
     private const string Hide = "table { border-collapse: separate; empty-cells: hide } td { border: 0.75pt solid #0000ff; padding: 2pt; background: #00ff00 }";

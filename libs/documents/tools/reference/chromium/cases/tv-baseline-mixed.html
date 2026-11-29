@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Cells aligned on the baseline beside each other and beside cells aligned otherwise: a, 9pt beside 24pt; b, 24pt beside four lines of 9pt; c, 9pt and 12pt beside a top cell of 24pt; d, a top padding of 15pt and a top border of 4pt, a bottom padding of 9pt and 16pt; e, the same separated, with borders of 4pt and 5pt; f, an empty cell of 18pt with a top padding of 20pt; g, five lines of 9pt and 16pt beside a top and a middle cell. -->
+<style>@page { size: 300pt 600pt; margin: 12pt; } body { font-size: 10.5pt; } .s { border-collapse: separate; border-spacing: 3pt; border: 1.5pt solid #ff0000; padding: 1.5pt; } td, th { border-color: #0000ff; } .b { vertical-align: baseline; } .m { vertical-align: middle; } .e { vertical-align: bottom; } .t { vertical-align: top; }</style></head><body>
+<table id="a"><tr id="a-r"><td class="b" style="font-size: 9pt">aa</td><td class="b" style="font-size: 24pt">ba</td><td class="e">ca</td></tr></table>
+<p>next 1</p>
+<table id="b"><tr id="b-r"><td class="b" style="font-size: 24pt">aa</td><td class="b" style="font-size: 9pt">ba<br>bb<br>bc<br>bd</td><td class="e">ca</td></tr></table>
+<p>next 2</p>
+<table id="c"><tr id="c-r"><td class="b" style="font-size: 9pt">aa</td><td class="t" style="font-size: 24pt">ba</td><td class="b" style="font-size: 12pt">ca</td></tr></table>
+<p>next 3</p>
+<table id="d"><tr id="d-r"><td class="b" style="padding-top: 15pt; border-top: 4pt solid #0000ff">aa</td><td class="b" style="font-size: 9pt; padding-bottom: 9pt">ba</td><td class="b" style="font-size: 16pt">ca</td></tr></table>
+<p>next 4</p>
+<table id="e" class="s"><tr id="e-r"><td class="b" style="padding-top: 15pt; border: 4pt solid #0000ff">aa</td><td class="b" style="font-size: 9pt; border: 5pt solid #0000ff">ba</td><td class="b" style="font-size: 16pt">ca</td></tr></table>
+<p>next 5</p>
+<table id="f"><tr id="f-r"><td class="b" style="font-size: 18pt; padding-top: 20pt"></td><td class="b" style="font-size: 9pt">ba</td><td class="b">ca<br>cb</td></tr></table>
+<p>next 6</p>
+<table id="g"><tr id="g-r"><td class="b" style="font-size: 9pt">aa<br>ab<br>ac<br>ad<br>ae</td><td class="t">ba</td><td class="m" style="font-size: 20pt">ca</td><td class="b" style="font-size: 16pt">da</td></tr></table>
+<p>after</p>
+</body></html>

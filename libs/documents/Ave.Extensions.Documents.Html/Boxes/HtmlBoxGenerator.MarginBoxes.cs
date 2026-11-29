@@ -176,7 +176,7 @@ public static partial class HtmlBoxGenerator
             var style = BoxStyleOf(stand) with
             {
                 Text = layout == LayoutAlgorithmId.Inline ? text : null,
-                VerticalAlign = VerticalAlignOf(stand),
+                VerticalAlign = VerticalAlignOf(stand, cell: false),
                 MarginBoxPlace = place,
             };
             return new Box(id, SemanticRole.Generic, layout, style, children, source);
