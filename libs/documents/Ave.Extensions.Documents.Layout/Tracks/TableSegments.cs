@@ -430,7 +430,8 @@ internal static class TableSegments
     /// the rows it spans (<see cref="Share"/>; cells over the same rows once, by the tallest) where <paramref name="shares"/>, else, as a cell that continues from an
     /// earlier page always does, grows its last row by it; a spanning cell covers the <paramref name="gap"/> between its
     /// rows. A segment cut by a page end takes the heights without sharing (<see cref="Segment.CutHeights"/>): a spanning
-    /// cell taller than its rows over a page break is not measured (case <c>a4-image-rowspan</c>, listed).</summary>
+    /// cell taller than its rows over a page break gives its extra to its last row, where Chromium shares it in proportion
+    /// there too (a known limit: cases <c>tg-span-break</c>, open, and <c>a4-image-rowspan</c>, listed).</summary>
     internal static ImmutableArray<double> RowHeights(
         TableGrid grid, int firstRow, int lastRow, ImmutableArray<ActiveCell> cells, ImmutableDictionary<int, BoxFragment> natural, double gap = 0, ImmutableArray<double> least = default, double step = 0, bool shares = false)
     {

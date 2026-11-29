@@ -908,7 +908,8 @@ proportion to their heights; else to its rows with content, in proportion; a row
 every row it spans is empty the last one takes it; cells over the same rows (the same first row and the same number of
 rows) share once, what the tallest of them asks (cases `tg-span-share`, `tg-span-share-separated`, `tg-span-rows-height`,
 `tg-span-height`, `tg-span-overlap`, `tg-span-groups`, `tg-span-same-rows`). Where a page break cuts the rows of such a cell, the extra goes to
-its last row instead (not measured; case `a4-image-rowspan`, listed). Each height, and each row's share of a table's
+its last row instead (Known limits, "A spanning cell taller than its rows over a page break"; cases `tg-span-break`,
+open, and `a4-image-rowspan`, listed). Each height, and each row's share of a table's
 height, is floored to 1/64 px under `LengthRounding.SixtyFourthPixels` (`tg-fraction`), the last row taking what is left.
 Refused: percentages (case `tg-percent`: Chromium prints them as `auto` in a page, but not measured in a cell with a
 height); a height on a row group or a caption; `min-height` and `max-height` (by the registry; case `tg-min`: Chromium
@@ -1215,6 +1216,13 @@ Each is documented next to its code as well.
   move a page break: the engine keeps a row on a page that Chromium moves to the next (three such rows on the first page
   of a table where Chromium keeps two). The document model has no baseline alignment for a cell, so the layout cannot
   size the row so.
+- **A spanning cell taller than its rows over a page break:** where a page end cuts the rows of a cell over several rows
+  that is taller than them, the engine still gives what the cell asks beyond its rows to the last of them; Chromium 159
+  shares it there too, in proportion, as on one page. A cell of 14 lines over 6 rows of one line, cut once: rows of
+  27.223 pt and a last row of 27.258 pt in Chromium, rows of 17.484 pt and a last row of 50.203 pt in the engine (case
+  `tg-span-break`, open). A table cut twice so takes 3 pages where Chromium prints 2. A tall spanning cell in a repeated
+  header or footer gets Chromium's row heights, but the table takes 2 pages where Chromium prints 3, as before. Not
+  built yet.
 - **A repeated table footer (HTML):** Chromium repeats a footer group at the end of every page its table is on when the
   group is at most a quarter of the page area and does not break inside (`break-inside: avoid`, which the user-agent
   style sheet gives `tfoot`), as it repeats a header group (`TableLayoutAlgorithm::Layout`); the model's table has no
