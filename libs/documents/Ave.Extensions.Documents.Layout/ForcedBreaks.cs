@@ -27,11 +27,13 @@ internal static class ForcedBreaks
     /// the box itself, or the first box going down the first children, or null. A list item's label is no child of its
     /// flow (it lies outside the item), so the item's first child is its body: a break before the body's first block
     /// moves the whole item, its label with it, as Chromium 159 prints it (cases <c>tb-list-first</c>,
-    /// <c>tb-list-paragraph</c>).
+    /// <c>tb-list-paragraph</c>). A table's caption at the bottom is drawn below its rows, so the table's first child in
+    /// the flow is its first row group: a break before the first row moves the whole table, as without a caption
+    /// (<c>tb-caption-bottom</c>).
     /// </summary>
     public static Box? Carrier(Box box)
     {
-        for (Box? current = box; current is not null; current = current.Children.FirstOrDefault(child => child is not Box { Role: SemanticRole.ListLabelRole }) as Box)
+        for (Box? current = box; current is not null; current = current.Children.FirstOrDefault(child => child is not Box { Role: SemanticRole.ListLabelRole } and not Box { Style: { TableDisplay: TableDisplay.Caption, CaptionSide: CaptionSide.Bottom } }) as Box)
         {
             if (current.Style.BreakBefore == BreakBetween.Page)
             {
