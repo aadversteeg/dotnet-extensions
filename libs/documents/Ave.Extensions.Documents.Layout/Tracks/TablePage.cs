@@ -498,8 +498,8 @@ internal static class TablePage
     /// when it does not). Decided once, for the table's first fragment, and carried to the later pages in the break token
     /// (<see cref="TracksBreakToken.RepeatsHeader"/>), as Chromium decides (<c>third_party/blink/renderer/core/layout/table/table_layout_algorithm.cc</c>,
     /// <c>TableLayoutAlgorithm::GenerateFragment</c>: "If this isn't the first fragment for the table box, and the section
-    /// didn't repeat in the previous fragment, it doesn't make sense to start repeating now"; read in the source of
-    /// Chromium 150, the measured browser is Chromium 159). Chromium repeats a header group when two conditions hold: its
+    /// didn't repeat in the previous fragment, it doesn't make sense to start repeating now"; read in the Chromium 150
+    /// source; measured in 159). Chromium repeats a header group when two conditions hold: its
     /// block size is at most a quarter of the fragmentainer's (<see cref="ConstraintSpace.FragmentainerBlockSize"/>, which
     /// does not depend on where the table starts and is the same in a measurement with unlimited height), and its
     /// <c>break-inside</c> has an applicable <c>avoid</c> value. The engine checks the first condition only: its header rows
@@ -539,7 +539,7 @@ internal static class TablePage
     /// will draw the whole border itself. We need to reserve additional space at the block-start for this additional
     /// border space", <c>child_block_offset += border_padding.block_start</c> where the block-start border is not included
     /// in the fragment, then <c>repeated_header_block_size = child_block_offset - *offset_before_repeated_header +
-    /// border_spacing.block_size</c>; read in the source of Chromium 150). The measurement: below an outer header of one
+    /// border_spacing.block_size</c>; read in the Chromium 150 source). The measurement: below an outer header of one
     /// line on a page area of 180 pt, a nested table that starts on the outer table's second page repeats a header of
     /// 40.96875 pt and not one of 41.0 pt (cases <c>a6-nested-late-*</c>), where on the first page it repeats one of
     /// 41.0625 pt (<c>a6-nested-first-*</c>); with grid lines of 6 pt the second-page limit is 39.0 pt

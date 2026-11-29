@@ -58,11 +58,14 @@ generated PDFs back (see below).
 
 ### Followed from Chromium (Blink layout), BSD-3-Clause
 
-The layout follows these files of Chromium 159 (`chromium/src`, branch 8154, commit
-`aa12292cc49e38a844763a7745c97fdfec2182db`), each "Copyright 20xx The Chromium Authors. Use of this source code is
-governed by a BSD-style license that can be found in the LICENSE file":
+The behaviour the engine follows is the print of Chromium 159, measured (`tools/reference/chromium`). Its source was
+read at two revisions: at Chromium 159 (`chromium/src`, branch 8154, commit `aa12292cc49e38a844763a7745c97fdfec2182db`),
+and in a Chromium 150 tree (150.0.7871.253, commit `86539fc5de947c93970452ebcc56eb68a36f7ce2`), the tree the code
+comments mean when they say "read in the Chromium 150 source". The layout follows these files, read at the Chromium 159
+commit unless the entry says otherwise, each "Copyright 20xx The Chromium Authors. Use of this source code is governed
+by a BSD-style license that can be found in the LICENSE file":
 
-- `third_party/blink/renderer/core/paint/text_painter.cc` (Copyright 2017 The Chromium Authors; `TextPainter::ClipDecorationLine`: the band inset by half a
+- read in the Chromium 150 tree, with the Skia revision of that tree (below): `third_party/blink/renderer/core/paint/text_painter.cc` (Copyright 2017 The Chromium Authors; `TextPainter::ClipDecorationLine`: the band inset by half a
   pixel, each gap widened by min(thickness, 13 px)) and `text_decoration_painter.cc` (Copyright 2021 The Chromium Authors; `PaintUnderOrOverLineDecorations`,
   `PaintExceptLineThrough`: the value of the text decides, and the clips of one text's lines stay in force for the lines
   after them): the gaps an underline or overline leaves around a glyph's ink (`Layout/InkGaps.cs`, `Layout/TextDecorations.cs`);
@@ -91,6 +94,40 @@ governed by a BSD-style license that can be found in the LICENSE file":
   (`ComputeNeedsAccurateEndPosition`), `hyphen_result.cc` (`HyphenResult::Shape`), and
   `third_party/blink/renderer/platform/fonts/shaping/` `shaping_line_breaker.cc` and `.h` (`ShapeLine`) and
   `shape_result.cc` (`OffsetForPosition`).
+
+The code also cites these files of Chromium by file and function, for the rule it takes from them; no code of them was
+copied or ported. Read at the Chromium 159 commit: `third_party/blink/renderer/core/layout/inline/inline_items_builder.cc`
+(Copyright 2016), `third_party/blink/renderer/core/layout/page_border_box_layout_algorithm.cc` (Copyright 2024),
+`third_party/blink/renderer/core/layout/table/table_layout_utils.cc` (Copyright 2020),
+`third_party/blink/renderer/core/layout/inline/line_breaker.h` (Copyright 2017), each under the Chromium licence
+below, and `third_party/blink/renderer/platform/fonts/shaping/harfbuzz_face.cc` (Copyright 2012 Google Inc.,
+BSD-3-Clause, the text in its header). Read in the Chromium 150 tree, each "Copyright 20xx The Chromium Authors" under
+the Chromium licence below:
+
+- `third_party/blink/renderer/core/layout/`: `length_utils.cc` (2016), `logical_box_fragment.cc` (2016),
+  `pagination_utils.cc` (2024), `page_container_layout_algorithm.cc` (2024), `text_decoration_offset.cc` (2017),
+  `inline/inline_node.cc` (2016), `table/table_layout_algorithm.cc` (2020; the passages
+  the code cites were also read at the Chromium 159 commit), `table/table_layout_algorithm_types.cc` (2020);
+- `third_party/blink/renderer/core/paint/`: `decoration_line_painter.cc` (2014), `text_decoration_info.cc` (2020);
+- `third_party/blink/renderer/core/css/`: `parser/css_parser_fast_paths.cc` (2014), `properties/css_parsing_utils.cc`
+  (2017), `properties/longhands/longhands_custom.cc` (2019);
+- `third_party/blink/renderer/core/html/html_image_fallback_helper.cc` (2014);
+- `printing/common/metafile_utils.cc` (2017), `components/printing/renderer/print_render_frame_helper.cc` (2012),
+  `ui/gfx/geometry/size_f.h` (2012).
+
+Read in the Chromium 150 tree, under the licence in each file's own header:
+
+- `third_party/blink/renderer/platform/fonts/font_cache_key.h` (Copyright 2013 Google Inc., BSD-3-Clause);
+- `third_party/blink/renderer/platform/fonts/font_selection_types.h` (Copyright 2017 Apple Inc., BSD-2-Clause);
+- from the KDE and WebKit code Blink grew from, under the GNU Library General Public License, version 2 or later:
+  `third_party/blink/renderer/platform/fonts/font.cc` (Copyright 1999 Lars Knoll, 2003–2011 Apple Inc., 2007–2010
+  Google Inc.), `third_party/blink/renderer/core/html/html_element.cc` (Copyright 1999 Lars Knoll, 2004–2014 Apple Inc.
+  and others), `html_table_element.cc`, `html_table_part_element.cc` and `html_table_caption_element.cc` in the same
+  folder (Copyright 1997 Martin Jones, Apple Inc. and others), `third_party/blink/renderer/core/css/resolver/style_adjuster.cc`
+  (Copyright 1999 Lars Knoll, Apple Inc. and others) and `third_party/blink/renderer/platform/wtf/text/unicode.h`
+  (Copyright 2006 George Staikos, Apple Inc. and others). The engine takes from them the rules its comments name
+  (presentational hints, legacy colour parsing, the style adjustment of an element, the white-space characters, where a
+  text's glyphs cross a band), checked against Chromium 159's print; it holds none of their code.
 
 The test support follows `third_party/blink/renderer/platform/fonts/font_description.cc` and
 `third_party/blink/renderer/platform/geometry/layout_unit.h` for Chromium's text widths
@@ -134,7 +171,10 @@ Chromium's licence (`LICENSE`, the file those headers point to):
 metrics: Skia's `src/ports/SkFontHost_FreeType.cpp` (Skia revision `8a65fa27c104d1bb5a58df5ec3e0c1655053fcf6`,
 "Copyright 2006 The Android Open Source Project. Use of this source code is governed by a BSD-style license that can
 be found in the LICENSE file") and Fontations' `skrifa/src/metrics.rs` (tag `skrifa-v0.49.0`; skrifa is licensed
-"MIT OR Apache-2.0"; used here under MIT).
+"MIT OR Apache-2.0"; used here under MIT). `Typesetting/ShapingSize.cs` follows how skrifa scales a font's size for
+Skia: skrifa 0.42's `src/instance.rs` (`Size::fixed_linear_scale`) and font-types 0.11's `src/fixed.rs` (`Fixed`
+division), as the Chromium 150 tree vendors them (`third_party/rust/chromium_crates_io/vendor/`; both "MIT OR
+Apache-2.0", used here under MIT).
 
 `Layout/InkGaps.cs` (THE RULE FOR THE GAPS AROUND A GLYPH'S INK) follows how Skia finds where a glyph's outline crosses
 the band of an underline or overline (Skia revision `9c7b2dffb2433f5a0cc2b77f06025a09126807ed`, the one Chromium 150
