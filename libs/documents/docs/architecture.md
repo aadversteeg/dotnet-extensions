@@ -723,7 +723,7 @@ start tag, with the property and the value) only where it would change the print
 | `letter-spacing`, `word-spacing` | `normal` and a length, negative too, as the computed length (`em` of the element's own font size) in the text style (`TextStyle.LetterSpacing`, `TextStyle.WordSpacing`), added in layout (THE RULE FOR LETTER AND WORD SPACING); `0%` of word-spacing as zero | a percentage (by the registry); in letter-spaced text a combining mark or a format character (soft hyphen, joiners), at the text with its offset; a spacing on a page-margin box |
 | `text-transform` | `none`, `uppercase`, `lowercase`, `capitalize`: each text node mapped in box generation, before white space is collapsed (`TextTransforms`): Unicode's simple case mapping of each character, with SpecialCasing.txt's Turkish and Azerbaijani i, ı and İ and its Final_Sigma; capitalize titlecases a letter after anything but a letter, a digit, connector punctuation or an apostrophe after a letter, looking back one character into the text before it (cases `tt-*`: the print's text is the mapped text) | `full-width`, `full-size-kana`, `math-auto` (by the registry); at the text, with its offset: a letter Chromium maps to more characters (ß, ﬁ, ŉ, İ in lowercase outside Turkish, a first letter without a capital of its own in capitalize), Greek under `el` and Lithuanian, Dutch ij in capitalize, a character whose word-boundary class is not measured (capitalize: other scripts, marks, modifier letters, middle dots), a sigma beside a mark; in a page-margin box (inherited from the root element) |
 | `font-kerning` | `auto`, `normal` (Chromium kerns with both: cases `h-kerning-*`) | `none` (refused by the registry) |
-| break properties, `orphans`, `widows`, `text-align`, font family, size, weight and style, `line-height` | every value (`avoid-page` as `avoid`; `break-after: page` as a forced break before the next box, none after the last box, as Chromium prints it; a forced break on a table row, a row group or a cell, or on the first or last block of a cell, as one before or after its row (THE RULE FOR A FORCED BREAK BEFORE A ROW, `Layout/Tracks/TableBreaks.cs`; cases `tb-row-*`, `tb-group*`, `tb-cell*`), not taken in a header group, below header rows alone or inside an inline-block, as in Chromium's print (`tb-header-ignored`, `tb-inline-block`); one before the first block of a list item moves the item with its marker (`tb-list-*`)) but a font size of 0 | a font size of 0; a family without a face (`Font`); a forced break between two boxes inside a table cell (`Unsupported.Value`, at the element that asks for it; Chromium cuts the row there: `tb-cell-inside-refused`, `tb-cell-after-refused`); in layout (`Documents.Layout.TableBreak`, at the row, group or cell that carries the break): a forced break before a row that a cell of an earlier row spans (`tb-row-span-refused`) and one before the first row below a caption, also from the caption's `break-after` (`tb-caption-refused`, `tb-caption-after-refused`) |
+| break properties, `orphans`, `widows`, `text-align`, font family, size, weight and style, `line-height` | every value (`avoid-page` as `avoid`; `break-after: page` as a forced break before the next box, none after the last box, as Chromium prints it; a forced break on a table row, a row group or a cell, or on the first or last block of a cell, as one before or after its row (THE RULE FOR A FORCED BREAK BEFORE A ROW, `Layout/Tracks/TableBreaks.cs`; cases `tb-row-*`, `tb-group*`, `tb-cell*`), not taken in a header group, below header rows alone (no caption above them), inside the table's footer group kept together or inside an inline-block, as in Chromium's print (`tb-header-ignored`, `tb-footer-ignored`, `tb-footer-source`, `tb-inline-block`); one before the first row of a table whose caption is at the bottom moves the table (`tb-caption-bottom`); one before the first block of a list item moves the item with its marker (`tb-list-*`)) but a font size of 0 | a font size of 0; a family without a face (`Font`); a forced break between two boxes inside a table cell, also on a row of a table in a cell (`Unsupported.Value`, at the element that asks for it; Chromium cuts the row there: `tb-cell-inside-refused`, `tb-cell-after-refused`, `tb-nested-refused`); in layout (`Documents.Layout.TableBreak`, at the row, group or cell that carries the break): a forced break before a row that a cell of an earlier row spans (`tb-row-span-refused`) and one before the first body row below a caption at the top, also below header rows and from the caption's `break-after` (`tb-caption-refused`, `tb-caption-after-refused`, `tb-caption-header-refused`) |
 | the properties supported only at their initial value | the initial value | any other (the registry already refuses it) |
 
 **Lists** (`Html/Boxes/HtmlBoxGenerator.Lists.cs`; CSS Lists 3, HTML Standard §4.4.5–§4.4.8, §15.3.7). A `ul`, `ol`,
@@ -1244,20 +1244,35 @@ Each is documented next to its code as well.
   always`) on a body row, a row group or a cell, or on the first block of a cell (also one inside a block) or after its
   last, ends the page before that row, or after it, as Chromium 159 prints it (cases `tb-row-*`, `tb-group*`, `tb-cell*`);
   the header rows repeat on the next page. In a header group, before or after a header row and before the first body row
-  below header rows alone Chromium takes no break, and neither does the engine (`tb-header-ignored`). Refused: a break
-  between two boxes inside a cell, where Chromium cuts the row and the cell goes on on the next page beside its row's
-  other cells (`Unsupported.Value` at the element; under `Warn` the break is left out); a break before a row that a cell
-  of an earlier row spans, where Chromium keeps the spanning cell's content on the first page and makes the row after the
-  break taller (`TableBreak`, `tb-row-span-refused`); and a break before the first row below a caption, which Chromium
-  takes below the caption (`TableBreak`, `tb-caption-refused`, `tb-caption-after-refused`). Inside an inline-block a
+  below header rows alone (no caption above them) Chromium takes no break, and neither does the engine
+  (`tb-header-ignored`). Inside the table's footer group kept together (`break-inside: avoid`, the user-agent style of
+  `tfoot`) Chromium takes no break either: on its rows, its cells, a cell's first block, after a row, wherever the
+  footer stands in the source (`tb-footer-ignored`, `tb-footer-source`); the HTML front-end leaves these breaks out. A
+  break before or after the footer group itself is taken, after it as a break after the table (`tb-group-footer`,
+  `tb-footer-after`), and a footer group with `break-inside: auto` breaks as a body group (`tb-footer-auto`). Chromium
+  does take a break inside a kept footer taller than a quarter of the page area, as it does not repeat such a footer
+  (case `tb-footer-tall`, open: the engine leaves it out, as the front-end does not know the footer's height). A break
+  before the first row moves the whole table, also when its caption is at the bottom (`tb-caption-bottom`). Refused: a
+  break between two boxes inside a cell, where Chromium cuts the row and the cell goes on on the next page beside its
+  row's other cells (`Unsupported.Value` at the element; under `Warn` the break is left out), also one on a row of a
+  table that stands in a cell of another table (`tb-nested-refused`); a break before a row that a cell of an earlier row
+  spans, where Chromium keeps the spanning cell's content on the first page and makes the row after the break taller
+  (`TableBreak`, `tb-row-span-refused`); and a break before the first body row below a caption at the top, which Chromium
+  takes below the caption, and below the header rows when the table has them, which repeat on the next page
+  (`TableBreak`, `tb-caption-refused`, `tb-caption-after-refused`, `tb-caption-header-refused`). Inside an inline-block a
   forced break is not taken, as in Chromium (`tb-inline-block`). In a table with a footer group the break is taken, and the
-  footer is drawn once after the last row, not at the end of every page (the limit below).
+  footer is drawn once after the last row, not at the end of every page (the limit below; case `tb-footer-forced`,
+  listed); a second footer group is a row group in its place, where the break is taken (`tb-footer-second`, listed). A forced break inside a box kept together (`break-inside: avoid`): Chromium takes it where the box stands, the
+  engine first moves the whole box to the next page (cases `tb-avoid-forced`, `tb-avoid-forced-table`, open). At a forced
+  break below a row with fewer cells than the next, the line that closes the page is 1 px longer than Chromium's (case
+  `tb-row-fewer-cells`, open).
 - **A repeated table footer (HTML):** Chromium repeats a footer group at the end of every page its table is on when the
   group is at most a quarter of the page area and does not break inside (`break-inside: avoid`, which the user-agent
   style sheet gives `tfoot`), as it repeats a header group (`TableLayoutAlgorithm::Layout`); the model's table has no
   footer group, so the engine draws the footer once, after the last body row (case `tf-pages`, listed;
   `HtmlListedDifferenceTests`). With `break-inside: auto` on the footer group Chromium does not repeat it either
-  (case `tf-pages-auto`), and a table on one page prints the same in both (case `tf-after`).
+  (case `tf-pages-auto`), and a table on one page prints the same in both (case `tf-after`). The same with a forced
+  break before a body row (case `tb-footer-forced`, listed): the page count is the same.
 - **A link in a repeated table header row (HTML):** the engine writes the link's annotation from the header row's first
   copy only; the copies on later pages are artifacts, which carry no annotation (ISO 14289-1 §7.18.1: an annotation is
   tagged). Chromium 159 writes the link twice on every page that shows the header, at the same rectangle (case
