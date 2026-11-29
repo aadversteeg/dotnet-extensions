@@ -1,0 +1,166 @@
+# Release note: the next preview of the documents family
+
+Against `0.1.0-preview.2`, tagged on 17 November 2026 (the tags `documents-*/0.1.0-preview.2`, commit
+`b697e28f`). It holds the 11 packages of that release and five new ones: `Graphics`, `Render.Raster`,
+`Html.Parsing`, `Css` and `Html`.
+
+## Breaking changes
+
+A program or library built against `0.1.0-preview.2` must be compiled again against this release: eight public
+members changed their signature, and code compiled against the old signature fails at run time with
+`MissingMethodException` (or, for the enumeration, passes another value). All of them compile again from source
+without a change, except the deconstructions, the parameterless constructor and a call that passes `callerFile` by
+position, each named below.
+
+- `Fluent.Elements.Document(body, page, title, author, language, callerFile, callerLine)` has a new optional
+  parameter `description` after `language`. Source that passes arguments by name or only the first five compiles as
+  it is; source that passes `callerFile` by position names it (`callerFile: …`). This is the call every document built
+  in code starts with, so any library built against `0.1.0-preview.2` that builds a document must be compiled again.
+- `DocumentModel.BorderSide(Width, Color)` has a third parameter, `Style` (default `BorderStyle.Solid`, as before).
+  `new BorderSide(width, color)` compiles as it is; a deconstruction `var (width, color) = side` becomes
+  `var (width, color, _) = side`.
+- `Layout.PageFragment(PageSize, Root, Header, Footer)` has a fifth parameter, `BodyClip` (default null: not clipped,
+  as before). A deconstruction takes a fifth variable.
+- `Typesetting.LineSegment(Run, Glyphs)` has a third parameter, `Step` (default 0: the width is the sum of the glyph
+  advances, as before). A deconstruction takes a third variable.
+- `Core.SemanticRole.TableHeaderCellRole` has no parameterless constructor: it takes the header's scope,
+  `new SemanticRole.TableHeaderCellRole(TableHeaderScope.Column)` for what the old one meant. `SemanticRole.TableHeaderCell`
+  is that role, and `SemanticRole.TableHeaderCellFor(scope)` gives one for any scope.
+- `Layout.BreakAppeal` has two more values, `LastResort` before `ViolatesAvoid` and `ViolatesOrphansWidows` between
+  `ViolatesAvoid` and `Perfect`, so the numbers behind the old values moved: `ViolatesAvoid` was 0 and is 1, `Perfect`
+  was 1 and is 3. Code that stores or compares the numbers uses the names instead.
+- `Layout.LayoutResult.Place(fragment, continuation, appeal)` has a fourth, optional parameter, `bestBreak` (the early
+  break a layout algorithm offers; null as before).
+- The default of the `Appeal` parameter of `Layout.LayoutResult.Placed` is `Perfect` as before, but the number behind
+  it changed with the enumeration: a caller compiled against the old default passes `ViolatesAvoid`.
+
+No type was removed or moved, and no error code was removed.
+
+## Changes a caller of 0.1.0-preview.2 will see
+
+These change the output or the result of code that is not changed itself.
+
+### Documents built in code
+
+- Paragraphs have orphans and widows of 2, the initial values of CSS: a page break leaves at least two lines of a
+  paragraph on each side. `Document(…).Orphans(1).Widows(1)` gives the old breaks back.
+- Every line starts with its paragraph's strut, so a line of small text is as high as the paragraph's own line height.
+- Text is normalized before it is shaped: decomposed text is shown with composed glyphs.
+- A font that sets USE_TYPO_METRICS takes its line height from its OS/2 values (Lato: unchanged; Theano Didot: lower).
+- An inline box without a glyph on the line (an empty span) counts for the line height and can make its line taller.
+- Lines end as Chromium ends them: the shown hyphen is not kerned with the letter before it, left-aligned text keeps the
+  kerning of the last letter with the space (so a line can hold more), and other alignments shape the line end again.
+- Runs of one font in a paragraph are shaped as one text, so a kerning pair or ligature across two runs is kept.
+- Bottom padding and borders that do not fit below a box's content move to the next page, and the box ends right below
+  its content on the page where it breaks; a box or paragraph kept together moves whole where a better break lies
+  before it.
+- Content after a box that overflows the page is printed on the following pages, or the document is refused with an
+  error that names the box.
+- A margin after a forced page break takes space on that page only. After a forced break, a table with only its margin
+  above it keeps its first row's top line and padding on that page instead of leaving the page blank.
+- A table row whose lines fit on the page but whose bottom padding or grid line does not moves to the next page whole.
+- A table repeats its header rows on later pages only when they take at most a quarter of the page area, decided once,
+  on its first page; a nested table compares its header with a quarter of the page area less the room the outer
+  tables' repeated headers take.
+- A cell that spans columns spreads its minimum and maximum width over them as Chromium does, instead of widening each
+  spanned column by the same amount; this also changes tables with auto columns.
+- A cell's content is inset by half of its own grid lines, not half of the widest line at that boundary: in the
+  timesheet sample the text of the first and last columns moves 0.25 pt outward.
+- A cell that spans rows and is taller than those rows shares the extra height over the rows (on one page) instead of
+  adding it all to the last row.
+- A paragraph or cell that holds only characters without width (zero width space, joiners, word joiner, soft hyphen,
+  left-to-right marks) gets a line of the line height, where it got none. Spaces beside such a character at a line's
+  start or end are kept as Chromium keeps them, a soft hyphen shows its hyphen where the line breaks at the spaces after
+  it, and justified lines share their space accordingly.
+- An empty inline box with a border, padding or margin right after a `LineBreak()` stands on a line of its own, and an
+  empty run right after a `LineBreak()` counts for the line after the break.
+- `Text("")` (without a counter, an image, a link or a language) is a span group around its empty run: code that walks
+  the model sees one more level there, and the ids of later nodes are one higher per empty text. Such a span lies with
+  what stands before it, and after a paragraph's last `LineBreak()` on no line.
+- In a box whose minimum or maximum height changes its height, the last child's bottom margin no longer adds room
+  below the box (the code front-end sets these heights only on images).
+
+### HTML input
+
+- The HTML packages are new in this release; see below.
+
+### PDF output
+
+- Where grid lines of different width or colour meet, each corner is painted by one line, as Chromium paints it; in the
+  timesheet sample some grey lines start or stop 0.25 pt earlier.
+- A table is painted backgrounds first, then all grid lines, then the cells' content, so content that overlaps a grid
+  line is drawn over it.
+- Where a page break cuts a cell that spans rows, the next page draws no grid line at the top of the table, in any
+  column.
+- A link's description (`/Contents`) holds its content in reading order, with the alternative text of each image and
+  without characters that have no width; files with such links differ in `/Contents` and so in `/ID`.
+- A link to an anchor (`LinkTo`) whose own text has no character with width draws nothing and has no link area, and
+  the anchor's name is never written into the file.
+
+### Errors and messages
+
+- Layout answers every document with pages or an error instead of an exception; `Documents.Layout.EngineDefect` is
+  kept for a broken internal rule of the engine.
+- A table cell under a repeated header row whose padding is taller than the page area is refused with
+  `Documents.Layout.DoesNotFit`, and so is, under the default profile, a row that continues from the page before, fills
+  the page area with its rest and is followed by another row.
+- A breach of the nesting rule of structure and artifact markers is `Documents.Pdf.Write.InvalidPageModel` (it was
+  `InvalidStructure`). The page-model check also refuses a page whose numbers, or edges computed from them, lie beyond
+  ±3.403 × 10^38.
+- A `FontSet` that holds a null font is refused by `Find` with `Documents.Font.NotFound`, naming the position, instead
+  of a `NullReferenceException` (also through `ToPdf`); a default array is an empty set.
+- Text with characters that ask for right-to-left layout (Hebrew, Arabic, Arabic-Indic digits, U+200F, U+202B, U+202E,
+  U+2067 and others) is refused with `Documents.Input.Unsupported.RightToLeft`, and a code point Unicode 18.0.0 has not
+  assigned with `Documents.Input.Unsupported.Unassigned`.
+- `DocumentLayout.Run` and `LayoutEnvironment.Create` throw `ArgumentNullException` that names the argument, instead of
+  a `NullReferenceException`.
+- A message that quotes the input writes control, bidirectional and other invisible characters as an escape of their
+  code point (`\u{202E}`), and a backslash before `u{` twice; the error's metadata keeps the input as written. Messages
+  say what is not supported and what to write instead.
+- An error message is at most 4 096 characters, an aggregate error keeps parts while their messages stay within 2^20
+  characters, and at most 10 000 diagnostics are kept.
+
+### Limits
+
+- A document model is checked against the bounds of `ModelLimits` before layout; one past them is refused.
+- A document of more than 10 000 pages is refused with `Documents.Layout.TooManyPages` (see the page limit below).
+- A table has at most 4 096 columns and 2^22 slots (rows times columns), and the tables of one document together at
+  most 2^24 slots.
+- The images of one document decode to at most 2^27 pixels together; when failed decodes have produced 2^27 pixels, no
+  later image of the document is decoded. The PDF output embeds a JPEG as it is, so a document can render to PDF and be
+  refused as PNG.
+
+## New in this release
+
+- The HTML front-end. `HtmlRendering.ToPdf`, `ToPng`, `ToPngPages`, `ToImages` and `ToPages` take an HTML document
+  and its style sheets, lay it out as Chromium 159 prints it and give a PDF, PNG files, pixels or the pages, with every
+  parse error and refusal as a diagnostic that carries its line and column. What it draws, refuses and ignores is in
+  `docs/html-css-profile.md`. Each step is public on its own: `HtmlParser`, `CssParser`, `HtmlStyleResolver` and
+  `HtmlBoxGenerator`. A forced page break on a table row, a row group or a cell, or on the first block of a list item,
+  is taken where Chromium takes it, or refused with a message and its place (line and column) where Chromium breaks in
+  a way this version does not draw. A list in a table cell whose row a page end cuts is cut as Chromium cuts it, each
+  bullet with the first line of its item. An inline element lies on the line of its first content, so where its first word wraps the
+  line before it does not take its line height or font size; an element without content lies with what stands before
+  it, also where it holds only white space that collapses away, comments or empty elements, and after the last `<br>`
+  of a block on no line. In the model, such an element is a span group around its content; it opens no structure
+  element and no link area in the tagged PDF.
+- In the code front-end: lists (`BulletedList`, `NumberedList`, `ListItem`), links to a URI and inside the document
+  (`Link`, `LinkTo`, `.Anchor(…)`), images inside a line (`InlineImage`), a language per paragraph and span
+  (`.Language(…)`), line heights, white-space modes, underline, overline and line-through, a table that fills its
+  container (`FullWidth()`), a column of preferred width (`Preferred`), the document description, and the layout
+  profile's policies as document modifiers (`MonolithicOverflow`, `EmptyRowParts`, `SplitLineHalves` and others; their
+  defaults keep the pages of the code front-end). A page break before the first element of a list item moves the item
+  with its label to the next page, and a list in a table cell whose row a page end cuts prints, cut as in HTML.
+- The raster back-end. `ToPng`, `ToPngPages` and `ToImages` draw the pages of either front-end as PNG files or as
+  8-bit RGBA pixels, deterministically.
+- A page limit: at most 10 000 pages by default, set with `DocumentRenderOptions.MaxPages` (the calls on a document
+  built in code), `HtmlRenderOptions.MaxPages` (the HTML entries) or `LayoutEnvironment.MaxPages`
+  (`DocumentLayout.Run`).
+- The resource options of the HTML front-end: the caller's resolver (`HtmlStyleOptions.Resources`) is handed only URLs
+  of a scheme the caller allows (`HtmlStyleOptions.AllowedResourceSchemes`, by default `http` and `https`), and a
+  `<base>` element counts only when the caller allows it (`HtmlStyleOptions.AllowBaseElement`; it is refused
+  otherwise).
+- Error codes: 188 public error-code fields, 107 more than in `0.1.0-preview.2` (the branch nodes counted). New
+  classes for the new packages: `CssErrorCodes` (25), `HtmlErrorCodes` (6), `HtmlStyleErrorCodes` (27),
+  `GraphicsErrorCodes` (5), `RasterErrorCodes` (6). Added to the classes that were there: `DocumentErrorCodes` 23,
+  `LayoutErrorCodes` 12, `ImageErrorCodes` 2, `FontErrorCodes` 1.

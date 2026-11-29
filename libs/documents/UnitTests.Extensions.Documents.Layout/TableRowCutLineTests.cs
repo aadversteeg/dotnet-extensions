@@ -78,7 +78,7 @@ public class TableRowCutLineTests
     public void A_cut_inside_a_row_closes_the_table_on_both_pages_with_clone_and_draws_nothing_with_slice(BoxDecorationBreak mode, bool header) =>
         LinesAtTheCut(mode, header, empty: null);
 
-    /// <summary>The same sweep with a cell without content in every row (spot check of fix round 3, SC-1): the lines
+    /// <summary>The same sweep with a cell without content in every row: the lines
     /// at the cut are the same, and no row part on a page is an empty strip.</summary>
     [Theory]
     [MemberData(nameof(EmptyCellCases))]
@@ -195,7 +195,7 @@ public class TableRowCutLineTests
             .Select(child => (child.Offset.X, child.Fragment.Size.Width, child.Fragment.Size.Height, ((RuleFragment)child.Fragment).Color))];
 
     /// <summary>
-    /// Spot check of fix round 3, SC-2a. No grid lines; only the long row's cells have a top border, and not the same
+    /// No grid lines; only the long row's cells have a top border, and not the same
     /// one: 4 pt black over the first column, 1 pt red over the second. With clone the row cut inside itself starts again
     /// under the line above it, resolved with the row's own cells as on the page it started on: the same segments on
     /// every page the row continues on, whether a repeated header row comes first or not (one rule for the line above

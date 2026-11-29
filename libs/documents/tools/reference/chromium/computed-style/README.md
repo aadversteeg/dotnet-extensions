@@ -38,7 +38,7 @@ deliberate re-measurement, read the diff and copy `out/*` over `measured/`.
 
 `getComputedStyle` returns the *resolved value* (CSSOM §9): for most properties the computed value, but for some
 (`width`, `height`, `margin-*`, `padding-*`, `line-height`, and others) the *used* value when the element is rendered,
-which is layout's result, not the cascade's. The engine's stage 3 ends at computed values, so the corpus is measured
+which is layout's result, not the cascade's. Style resolution ends at computed values, so the corpus is measured
 with the document not rendered: `measure.mjs` adds `html { display: none !important }`, and Chromium then returns
 computed values (`width: 50%` stays `50%`). The root's own `display` is therefore not measured (it is the `none` the
 harness set); every other property of the root is.

@@ -53,7 +53,7 @@ public class RowPartTests
     {
         // "top", 30 blank lines and "end" beside "x". Page 1 is cut after "top"; page 2 can hold only blank lines of the
         // row, which show nothing, and the row cannot move from the top of the page, so it is cut there anyway: page 2 is
-        // blank, page 3 holds "end". Chromium prints the same three pages. (Milestone 1 refused this document.)
+        // blank, page 3 holds "end". Chromium prints the same three pages. (The engine once refused this document.)
         var engine = Printed(Between(TableRow([Cell("x"), Cell([Paragraph("top"), Paragraph([.. Breaks(30)]), Paragraph("end")])])));
 
         engine.PageTexts.Should().Equal(PrintedPages.Chromium("a2-blank-part").PageTexts);

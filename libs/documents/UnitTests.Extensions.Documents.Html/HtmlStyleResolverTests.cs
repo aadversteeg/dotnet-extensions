@@ -223,6 +223,34 @@ public class HtmlStyleResolverTests
         AttributeValues.LegacyColor(value)?.ToString().Should().Be(expected);
 
     [Theory]
+    [InlineData('\u0009')]
+    [InlineData('\u000B')]
+    [InlineData('\u000D')]
+    [InlineData('\u0020')]
+    [InlineData('\u1680')]
+    [InlineData('\u2000')]
+    [InlineData('\u200A')]
+    [InlineData('\u2028')]
+    [InlineData('\u205F')]
+    [InlineData('\u3000')]
+    public void A_legacy_colour_loses_the_white_space_Chromium_strips(char space) =>
+        AttributeValues.LegacyColor($"{space}red{space}")?.ToString().Should().Be("rgb(255, 0, 0)");
+
+    [Theory]
+    [InlineData('\u0008')]
+    [InlineData('\u000E')]
+    [InlineData('\u0085')]
+    [InlineData('\u00A0')]
+    [InlineData('\u167F')]
+    [InlineData('\u1FFF')]
+    [InlineData('\u200B')]
+    [InlineData('\u2029')]
+    [InlineData('\u2060')]
+    [InlineData('\u3001')]
+    public void A_legacy_colour_keeps_other_characters_as_digits(char other) =>
+        AttributeValues.LegacyColor($"{other}red{other}")?.ToString().Should().Be(AttributeValues.LegacyColor("xredx")?.ToString());
+
+    [Theory]
     [InlineData("100", "100px")]
     [InlineData(" 50% ", "50%")]
     [InlineData("12.5px", "12.5px")]

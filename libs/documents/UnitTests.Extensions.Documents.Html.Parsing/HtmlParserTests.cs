@@ -189,7 +189,7 @@ public class HtmlParserTests
     [Fact]
     public void The_selected_options_content_is_cloned_into_selectedcontent_scripts_and_frames_too()
     {
-        // Chromium 159 clones every element (HD-12, measured): tools/reference/chromium/html-tree, hd12-clone.
+        // Chromium 159 clones every element (measured: tools/reference/chromium/html-tree, case hd12-clone).
         var text = "<select><button><selectedcontent></selectedcontent></button><option>a<script>s</script><b>b</b><option selected>c<iframe></iframe>d</select>";
 
         var select = (HtmlElement)Body(Parsed(text).Document).Children[0];

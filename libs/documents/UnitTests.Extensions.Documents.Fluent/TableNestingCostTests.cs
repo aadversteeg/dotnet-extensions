@@ -76,8 +76,8 @@ public class TableNestingCostTests
         // 2 (t + 1)(t + 2): the base before this rule counted 4,093 calls at 9 tables and 262,141 at 15, with repeated lines. The
         // count is quadratic in the depth, not exponential: each table measures every table inside it at unlimited height
         // (TableSegments.Measure) and lays a cut cell out once in the cut and once for what is left (CutShows, Rest). A
-        // change that makes it worse fails here; one that makes it better (a layout result kept within the page, planned
-        // for the next stage 1 pull request) is a deliberate edit of these numbers.
+        // change that makes it worse fails here; one that makes it better (a layout result kept within the page, for
+        // example) is a deliberate edit of these numbers.
         var because = $"2 (t + 1)(t + 2) layout calls for t = {tables} nested tables that break across a page";
         calls.Should().Be(2L * (tables + 1) * (tables + 2), because);
         Count(tables, TableLines.Repeated, overflow).Calls.Should().Be(calls, because + ", with repeated grid lines");

@@ -6,7 +6,7 @@ namespace UnitTests.Extensions.Documents.Pdf;
 
 /// <summary>
 /// XMP values nest arrays and structures at most <see cref="XmpPacket.MaxNestingDepth"/> levels deep, as PDF objects do
-/// in the serializer (review 35: an ordered array nested 5 000 deep ended the process with a stack overflow). The
+/// in the serializer (measured: an ordered array nested 5 000 deep ended the process with a stack overflow). The
 /// packet writer refuses a deeper value with an error value before it walks the values for anything else.
 /// </summary>
 public class XmpNestingTests

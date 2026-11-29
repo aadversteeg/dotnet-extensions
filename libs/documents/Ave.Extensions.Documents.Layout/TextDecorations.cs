@@ -54,7 +54,7 @@ namespace Ave.Extensions.Documents.Layout;
 /// <para>Paint order: for each piece, its underlines and overlines before its glyphs, its line-throughs after them, each
 /// in the order of <see cref="TextStyle.Decorations"/> (CSS Text Decoration 3 §5.1: "underlines · overlines · text · emphasis marks (text-emphasis) · line-through"; CSS 2.1
 /// Appendix E.2, step 7.2.1.4.1.1; Blink
-/// <c>TextFragmentPainter::Paint</c>: <c>PaintExceptLineThrough</c>, the text, <c>PaintOnlyLineThrough</c>; case
+/// <c>TextFragmentPainter::Paint</c>, text_fragment_painter.cc: <c>PaintExceptLineThrough</c>, the text, <c>PaintOnlyLineThrough</c>; case
 /// <c>dl-lines</c>). Chromium paints the underline and the overline of one decorating box together, outermost box first;
 /// CSS 2.1 paints every underline before every overline. The two differ only where nested boxes draw both; the order here
 /// is Chromium's, a deliberate deviation from CSS (docs/architecture.md).</para>

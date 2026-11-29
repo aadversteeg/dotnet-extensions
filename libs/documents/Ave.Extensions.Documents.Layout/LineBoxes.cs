@@ -647,7 +647,7 @@ internal static class CssPixels
     /// <returns>The rounded length in points.</returns>
     public static double Round(double points) => Math.Round(points / Points, MidpointRounding.AwayFromZero) * Points;
 
-    /// <summary>A length floored to a whole pixel (<c>LayoutUnit::Floor</c>). A length a hair below a whole pixel only
+    /// <summary>A length floored to a whole pixel (<c>LayoutUnit::Floor</c>, layout_unit.h). A length a hair below a whole pixel only
     /// because points do not hold every pixel value exactly counts as that pixel.</summary>
     /// <param name="points">The length in points.</param>
     /// <returns>The floored length in points.</returns>

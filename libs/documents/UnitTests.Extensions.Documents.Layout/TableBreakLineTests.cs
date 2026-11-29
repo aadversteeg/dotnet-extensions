@@ -207,7 +207,7 @@ public class TableBreakLineTests
     /// Twelve units of two rows tied by a cell spanning both, three lines high, next to two one-line cells; every line
     /// 3pt wide. A unit that does not fit is broken between its rows or inside a row. With <paramref name="empty"/> set,
     /// every row has a third cell that draws nothing, of that kind (<see cref="TableModels.EmptyKinds"/>). With
-    /// <paramref name="shortLabel"/> the spanning cell is one line: a label over two one-line rows (probe run 35, SP-1).
+    /// <paramref name="shortLabel"/> the spanning cell is one line: a label over two one-line rows.
     /// </summary>
     private static (StyledDocument Document, string[] Words) SpannedUnits(double offset, double pageHeight, BoxDecorationBreak mode, int units = 12, string? empty = null, double line = 3, bool shortLabel = false)
     {
@@ -277,7 +277,7 @@ public class TableBreakLineTests
 
     /// <summary>The same sweep with a cell without content in every row, with and without grid lines: the empty cell
     /// never makes a break inside a row whose cells with content place nothing, so no row part on a page is an empty
-    /// strip (spot check of fix round 3, SC-1). Page areas from 10 pt: an error or a valid layout.</summary>
+    /// strip. Page areas from 10 pt: an error or a valid layout.</summary>
     [Theory]
     [MemberData(nameof(EmptyCellCases))]
     public void Units_with_an_empty_cell_keep_every_part_inside_the_page_and_no_empty_strip(string empty, double lineWidth, BoxDecorationBreak mode)
@@ -351,7 +351,7 @@ public class TableBreakLineTests
         // Offset 12.25, page area 120: the second row of unit 02 starts at 106.5 (the centre of the 3pt line above it)
         // and the page ends at 107.75, inside the lower half of that line. Breaking inside that row would cut the line
         // off at 108, so it is no breakpoint. The latest break left is the one between the unit's rows, at 106.5: a
-        // row span does not keep its rows together (fix round 6, SL-1), so it is an ordinary break between rows and
+        // row span does not keep its rows together, so it is an ordinary break between rows and
         // wins over the break before the unit (at 87.5); the spanning cell continues on page 2.
         var (document, _) = SpannedUnits(12.25, 120, BoxDecorationBreak.Slice);
 

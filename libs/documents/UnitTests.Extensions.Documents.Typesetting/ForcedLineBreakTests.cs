@@ -100,7 +100,7 @@ public class ForcedLineBreakTests
     }
 
     /// <summary>
-    /// Mutant R5-15 of review 35: a piece of soft hyphens after a space ("xx ab", a space, two soft hyphens, "cd ef")
+    /// A piece of soft hyphens after a space ("xx ab", a space, two soft hyphens, "cd ef")
     /// shows a hyphen where the line breaks after it, so it goes on the line only when it fits with that hyphen; where
     /// it does not, the line ends after "xx ab". With room for the space and the hyphen it stays, and the line shows
     /// "xx ab" and the hyphen (the spaces before a shown soft hyphen stay).

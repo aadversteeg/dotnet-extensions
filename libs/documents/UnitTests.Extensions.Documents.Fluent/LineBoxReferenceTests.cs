@@ -47,7 +47,7 @@ public class LineBoxReferenceTests
         // A LISTED difference (docs/architecture.md, "Against Chromium"): ten lines of 15 pt fill the 150 pt page area
         // exactly; the first two carry a 20 pt span with a 9 pt line height. Chromium rounds each box's ascent and descent
         // to whole pixels and floors its half-leading, so those lines stay 20 px; with the font's exact values they are
-        // 20.128 px (15.096 pt), and the last two lines go to page 2. FontMetricRounding.WholePixels (pull request 8)
+        // 20.128 px (15.096 pt), and the last two lines go to page 2. FontMetricRounding.WholePixels
         // prints Chromium's page; this case is committed for it.
         Span Big(string text) => Text(text).FontSize(20.Pt()).LineHeight(9.Pt());
         var lines = new Span[] { Text("x0 "), Big("s0"), LineBreak(), Text("x1 "), Big("s1") }

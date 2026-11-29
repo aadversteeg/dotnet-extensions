@@ -25,7 +25,7 @@ public class TreeConstructionSuiteTests(ITestOutputHelper output)
     public static TheoryData<string> Files => [.. FileNames()];
 
     /// <summary>The cases where Chromium's innerHTML differs from the standard and the parser keeps the standard: fragment
-    /// parsing (<c>HtmlParser.ParseFragment</c>, which the style front-end does not use; HD-8). A NUL in a
+    /// parsing (<c>HtmlParser.ParseFragment</c>, which the style front-end does not use; cases limit-hd8-*). A NUL in a
     /// textarea or title fragment, which Chromium drops and the standard makes U+FFFD; a form start tag in a template
     /// fragment, and the end of a form in one; an input in a select fragment, which customizable select keeps.</summary>
     private static readonly HashSet<string> StandardWhereChromiumDiffers =
@@ -91,7 +91,7 @@ public class TreeConstructionSuiteTests(ITestOutputHelper output)
         var tests = FileNames().SelectMany(Read).Where(test => !test.ScriptOn).ToList();
         var differ = tests.Where(test => Chromium.Value.ContainsKey($"{test.File}:{test.Line}")).ToList();
 
-        // Measured in Chromium 159 (1 959 cases): NUL handling (HD-1 .. HD-3) and search (HD-4) are built as Chromium
+        // Measured in Chromium 159 (1 959 cases): NUL handling and search are built as Chromium
         // builds them; five fragment cases keep the standard (the listed limit above).
         tests.Should().HaveCount(1959);
         differ.Should().HaveCount(17);

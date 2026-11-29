@@ -40,9 +40,9 @@ internal sealed class TableModels(double fontSize = 10)
         return new Box(id, SemanticRole.TableCell, LayoutAlgorithmId.Flow, ReferenceCell, paragraphs, new SourceLocation(file, line));
     }
 
-    /// <summary>The ways a cell can draw nothing, for the table sweeps: without content (spot check of fix round 3,
-    /// SC-1), and with content that draws nothing and makes no line — an empty block with padding only (probe run 35,
-    /// SP-1). A character without width makes a line (THE RULE FOR A CHARACTER WITHOUT WIDTH), so it is not among them.</summary>
+    /// <summary>The ways a cell can draw nothing, for the table sweeps: without content,
+    /// and with content that draws nothing and makes no line — an empty block with padding only.
+    /// A character without width makes a line (THE RULE FOR A CHARACTER WITHOUT WIDTH), so it is not among them.</summary>
     public static IReadOnlyList<string> EmptyKinds { get; } =
         ["no children", "empty text", "only spaces", "empty block", "padded block"];
 

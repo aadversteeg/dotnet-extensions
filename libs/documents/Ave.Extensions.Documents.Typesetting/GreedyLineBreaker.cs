@@ -86,7 +86,7 @@ public static class GreedyLineBreaker
     /// is wider than nothing only by its own advance.</item>
     /// <item>A piece wider than the whole line is put on a line of its own and overflows it: there is no break
     /// opportunity inside it, and <c>overflow-wrap: normal</c> does not break words (CSS Text 3 §5.4).</item>
-    /// <item>THE RULE FOR SHAPING AT A BREAK, Chromium's (Blink <c>ShapingLineBreaker::ShapeLine</c>: "Unless the break
+    /// <item>THE RULE FOR SHAPING AT A BREAK, Chromium's (Blink <c>ShapingLineBreaker::ShapeLine</c>, shaping_line_breaker.cc: "Unless the break
     /// opportunity is at a safe-to-break boundary (as identified by HarfBuzz) the beginning and/or end of the line is
     /// reshaped to account for differences caused by breaking"): the paragraph is shaped once, and a line keeps the
     /// paragraph's glyphs except at an end that is not safe to break — a place the shaper marked
@@ -99,7 +99,7 @@ public static class GreedyLineBreaker
     /// follows. So a line can differ from shaping its text alone: the middle keeps the paragraph's glyphs, and the half of a
     /// ligature cut at the end is shaped without the rest. At a collapsible space the end is kept or shaped again before
     /// the space as <see cref="LineEndShaping"/> says. The hyphen shown at a soft hyphen is shaped alone and put after
-    /// the line (<see cref="ShapedGlyph.BreakHyphen"/>; Blink <c>HyphenResult::Shape</c>): it is never kerned with the
+    /// the line (<see cref="ShapedGlyph.BreakHyphen"/>; Blink <c>HyphenResult::Shape</c>, hyphen_result.cc): it is never kerned with the
     /// letter before it.</item>
     /// <item>WHERE THE LINE ENDS: the breaker measures each candidate line with the paragraph's glyphs (a running sum,
     /// so one step per candidate; a ligature cut by the break counts for its share of characters, the hyphen not at all)
@@ -188,7 +188,7 @@ public static class GreedyLineBreaker
     /// <see cref="LineSegment"/>; with a positive step its width is its glyphs' advances rounded up to the step
     /// (<see cref="LineSegment.Width"/>), and a line fits when the sum of its items' widths fits in the line's room, the
     /// available width and one step (THE RULE FOR THE ROOM OF A LINE, <see cref="RoomOf"/>), as Blink's line breaker
-    /// sums each item's <c>ShapeResult::SnappedWidth</c> (<c>LayoutUnit::FromFloatCeil</c>, 1/64 px;
+    /// sums each item's <c>ShapeResult::SnappedWidth</c> (shape_result.h; <c>LayoutUnit::FromFloatCeil</c>, layout_unit.h, 1/64 px;
     /// <c>core/layout/inline/line_breaker.cc</c>, <c>LineBreaker::HandleText</c>). An atomic inline is not a text item: its
     /// width stays as it is. The running sum that finds the first piece that no longer fits stays exact; the line it
     /// finds is checked with the rounded widths, and an earlier break is tried when that does not fit (WHERE THE LINE
@@ -469,8 +469,8 @@ public static class GreedyLineBreaker
         /// Where the line from <paramref name="start"/> to <paramref name="end"/> ends with the paragraph's glyphs: the
         /// width of its glyphs without the spaces at its ends, in one step. A cluster cut by the start or the end counts
         /// for the share of its characters that lies on the line, as Chromium finds a position inside a ligature
-        /// (<c>ShapeResult::OffsetForPosition</c>). The hyphen a soft hyphen would show is not counted: it is added when
-        /// the line is shaped as it is (Blink <c>LineBreaker::BreakText</c> adds the hyphen to the line it found).
+        /// (<c>ShapeResult::OffsetForPosition</c>, shape_result.cc). The hyphen a soft hyphen would show is not counted: it is added when
+        /// the line is shaped as it is (Blink <c>LineBreaker::BreakText</c>, line_breaker.cc, adds the hyphen to the line it found).
         /// </summary>
         public double Width(int start, int end)
         {
@@ -677,7 +677,7 @@ public static class GreedyLineBreaker
 
         /// <summary>The text from <paramref name="from"/> to <paramref name="to"/> shaped again, one piece per run it crosses:
         /// the end of a line is shaped again within its run, also where the paragraph shaped that run with the run before or
-        /// after it, as Chromium shapes a line's end again within one item's result (<c>ShapingLineBreaker::ShapeLine</c>;
+        /// after it, as Chromium shapes a line's end again within one item's result (<c>ShapingLineBreaker::ShapeLine</c>, shaping_line_breaker.cc;
         /// case <c>sr-line-left</c>: a wrapped line's first "T" is shaped without the "o" of the next run). The last piece
         /// shows the hyphen when <paramref name="hyphen"/>. Every character handed to the reshaper is charged to the
         /// paragraph's budget first.</summary>

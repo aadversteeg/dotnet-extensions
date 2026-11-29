@@ -750,7 +750,7 @@ public static partial class HtmlBoxGenerator
         /// <summary>
         /// The column sizes and the table's width (CSS 2.1 §17.5.2), as Chromium lays them out; after a refusal (drawn
         /// under <see cref="UnsupportedPolicy.Warn"/>) equal shares of the width. The fixed table layout is taken only by
-        /// a table whose width is not auto (Chromium: <c>ComputedStyle::IsFixedTableLayout</c>); a table of width auto with
+        /// a table whose width is not auto (Chromium: <c>ComputedStyle::IsFixedTableLayout</c>, computed_style.h); a table of width auto with
         /// <c>table-layout: fixed</c> is laid out automatically.
         /// </summary>
         private (ValueList<TrackSize> Columns, BoxWidth Width) Columns(StyledElement table, TableSlots.Grid grid)

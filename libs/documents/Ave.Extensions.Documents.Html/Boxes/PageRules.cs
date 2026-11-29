@@ -165,7 +165,7 @@ internal sealed class PageRules(string sourceName, List<Error> refusals)
     /// <summary>
     /// A side of the page box as Chromium 159 prints it: rounded to whole points (<c>gfx::ToRoundedSize</c> in
     /// <c>PrintRenderFrameHelper::PrintPageInternal</c>, print_render_frame_helper.cc), then to whole 1/300 inch
-    /// (<c>SkPDFDocument::onBeginPage</c> rounds the page to device pixels at the raster resolution of 300 dpi that
+    /// (<c>SkPDFDocument::onBeginPage</c>, SkPDFDocument.cpp, rounds the page to device pixels at the raster resolution of 300 dpi that
     /// <c>MakePdfDocument</c>, printing/common/metafile_utils.cc, sets; the media box is those pixels again in points).
     /// Measured: A4 (595.28 pt) prints 594.96, A5's 419.53 pt prints 420 (1/300 inch alone gives 419.52), 595.5 pt prints
     /// 595.92 (case <c>h-page-size-fraction</c>), 100.5 px (75.375 pt) prints 75.12 (case <c>h-page-size-hundred-px</c>).

@@ -282,7 +282,7 @@ public class ShapingBudgetTests
     [Fact]
     public void The_operations_error_says_what_was_exceeded_and_what_spent_it()
     {
-        // Spot check of fix round 3, SC-4: the message names the limit, its rate per glyph and the text's length, and
+        // The message names the limit, its rate per glyph and the text's length, and
         // says the font's lookups spent the operations (the text's own shape costs a fixed few per glyph per lookup).
         var shaped = Shaper.Shape(new string('a', 100), FontWithUncoveringSubtables(2_000), 10);
 
@@ -295,7 +295,7 @@ public class ShapingBudgetTests
     [InlineData(6_000)]
     public void A_long_run_of_combining_marks_on_one_base_is_shaped_in_work_linear_in_its_length(int marks)
     {
-        // Spot check of fix round 3, SC-4: one base letter and thousands of combining marks is legitimate text. Each
+        // One base letter and thousands of combining marks is legitimate text. Each
         // mark finds its base in one step (the bases are found in one pass over the buffer), so the work grows with the
         // number of marks, not with its square, and every mark sits on the base's anchor as a single mark does.
         var single = Shaper.Shape("x" + char.ConvertFromUtf32(0x0302), TestFonts.Regular, 10).Value[1];

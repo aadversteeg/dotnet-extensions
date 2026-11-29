@@ -9,10 +9,10 @@ using static Ave.Extensions.Documents.Fluent.Elements;
 namespace UnitTests.Extensions.Documents.Fluent;
 
 /// <summary>
-/// The rule for a break between two rows that a cell spanning rows crosses (fix round 6, SL-1, after probe run 36): a
+/// The rule for a break between two rows that a cell spanning rows crosses: a
 /// row span does not keep its rows together. Such a break is an ordinary break between rows, with the appeal it would
 /// have without the span; the spanning cell is continued on the next page. The author's own keep rules still apply: a
-/// row group kept together, a spanning cell kept together, keep-with-next. Probe Q1 of review 36: with a label over six
+/// row group kept together, a spanning cell kept together, keep-with-next. Measured before the rule: with a label over six
 /// rows every page held one group of rows and stayed half empty (210 pages where 123 were enough).
 /// </summary>
 public class TableRowSpanBreakTests

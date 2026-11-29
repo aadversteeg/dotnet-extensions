@@ -40,7 +40,7 @@ internal static class BreakableSegments
 
         /// <summary>True for a space that hangs at a line's end (CSS Text 3 §4.1.2): a preserved space of a run that wraps. A
         /// preserved space of a run that does not wrap (<c>white-space: pre</c>) does not hang: it takes its room as any glyph
-        /// (Chromium, <c>LineInfo::ComputeTrailingSpaceWidth</c>: "We don't hang"; case <c>ws-hang-pre</c>: "aa" and four spaces
+        /// (Chromium, <c>LineInfo::ComputeTrailingSpaceWidth</c>, line_info.cc: "We don't hang"; case <c>ws-hang-pre</c>: "aa" and four spaces
         /// right-aligned end the spaces' width before the edge). A space of <c>break-spaces</c> does not hang either (CSS Text 3
         /// §4.1.2: such spaces "cannot hang nor have their advance width collapsed"; case <c>ws-hang-break-spaces</c>).</summary>
         public bool Hangs(int run, ShapedGlyph glyph) => glyph.IsSpace && Of(run).PreservesSpaces && !Of(run).BreaksSpaces && Of(run).Wraps;
@@ -297,7 +297,7 @@ internal static class BreakableSegments
         /// or end of the text, or the start of a cluster none of whose glyphs the shaper marked <see cref="ShapedGlyph.UnsafeToBreak"/>.
         /// A run boundary is no exception: where two runs were shaped as one text, the glyph after the boundary carries the
         /// shaper's mark like any other, as Chromium asks the item's own result whether its start is safe to break
-        /// (<c>ShapingLineBreaker::ShapeLine</c>, <c>IsStartSafeToBreak</c>).</summary>
+        /// (<c>ShapingLineBreaker::ShapeLine</c>, <c>IsStartSafeToBreak</c>, shaping_line_breaker.cc).</summary>
         public bool IsSafe(int offset) => _safe[offset];
 
         /// <summary>The first safe place or run boundary after <paramref name="offset"/> (the text's length when there is none):
@@ -394,7 +394,7 @@ internal static class BreakableSegments
             // directly containing that character control the line breaking at that opportunity" (case ws-border: "aa" and a
             // nowrap " bb" stay on one line, a nowrap "aa" and " bb" break). Between two other characters §5.5 asks for "the
             // white-space property on the nearest common ancestor of the two characters", which runs do not know; Chromium
-            // decides by its element's tags there (Blink LineBreaker::HandleOpenTag, HandleCloseTag), the engine by the
+            // decides by its element's tags there (Blink LineBreaker::HandleOpenTag, HandleCloseTag, line_breaker.cc), the engine by the
             // character before. THE RULE FOR THE END OF A NOWRAP ELEMENT, with Chromium's rules (the HTML profile): where
             // elements end between the two characters and none starts, the opportunity is also taken when the character after
             // wraps, as Chromium decides at a closing tag by the element the text goes on in (case ws-nowrap-span-end:

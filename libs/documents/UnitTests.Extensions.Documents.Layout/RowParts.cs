@@ -5,7 +5,7 @@ using Ave.Extensions.Documents.Typesetting;
 namespace UnitTests.Extensions.Documents.Layout;
 
 /// <summary>
-/// The tests' own check of the rule for a row that a page break cuts (fix round 5, SP-1; M2 A3), read from the placed
+/// The tests' own check of the rule for a row that a page break cuts, read from the placed
 /// result only: a part of a body row that the row has on another page as well — at the end of a page, where the row goes
 /// on, or at the start of one, where it came from — must have something drawn in it by a cell, where it shows: a
 /// visible glyph, an image, a rule, or a filled or bordered box, not wholly under a grid line of the table. A cell's own

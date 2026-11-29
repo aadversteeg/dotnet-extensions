@@ -125,14 +125,16 @@ internal static class AttributeValues
 
     /// <summary>The text without the white space Chromium 159 strips from a colour attribute before the rules for parsing
     /// a legacy colour value (HTML §2.3.6.4): ASCII white space and the code points whose bidirectional class is white
-    /// space (U+1680, U+2000 to U+200A, U+2028, U+205F, U+3000), as <c>String::StripWhiteSpace</c> does in
+    /// space (U+1680, U+2000 to U+200A, U+2028, U+205F, U+3000), as <c>String::StripWhiteSpace</c> (wtf/text/wtf_string.cc) does in
     /// <c>HTMLElement::ParseColorWithLegacyRules</c> (html_element.cc, with <c>IsSpaceOrNewline</c> of wtf/text/unicode.h;
     /// read in the Chromium 150 source; measured in 159: bgcolor="&#x3000;red" is red).</summary>
     private static string StripWhiteSpace(string value)
     {
-        static bool IsSpace(char c) => c <= 0x7F
-            ? c is ' ' or '\t' or '\n' or '\v' or '\f' or '\r'
-            : c is '\u1680' or (>= '\u2000' and <= '\u200A') or '\u2028' or '\u205F' or '\u3000';
+        // Two sets: the ASCII white space Chromium strips, U+0009 to U+000D and U+0020 (U+000B among them, which the HTML
+        // Standard's ASCII white space does not hold), and the code points of Unicode Bidi_Class=WS (field 4 of
+        // assets/unicode/18.0.0/UnicodeData.txt: U+000C, U+0020, U+1680, U+2000 to U+200A, U+2028, U+205F, U+3000).
+        static bool IsSpace(char c) =>
+            c is (>= '\t' and <= '\r') or ' ' or '\u1680' or (>= '\u2000' and <= '\u200A') or '\u2028' or '\u205F' or '\u3000';
         var start = 0;
         var end = value.Length;
         while (start < end && IsSpace(value[start]))

@@ -24,7 +24,8 @@ public static partial class HtmlBoxGenerator
         /// applied decorations, outermost first, then the lines of its own <c>text-decoration-line</c> in the order
         /// underline, overline, line-through, each in this element's font (family, size, weight, style) and its
         /// <c>text-decoration-color</c>, <c>currentcolor</c> being its computed <c>color</c> (Blink
-        /// <c>ComputedStyle::AppliedTextDecorations</c>, <c>TextDecorationInfo::ResolveDecorationAt</c>). <c>none</c> adds
+        /// <c>ComputedStyle::AppliedTextDecorations</c> of computed_style.cc, <c>TextDecorationInfo::ResolveDecorationAt</c> of
+        /// text_decoration_info.cc). <c>none</c> adds
         /// nothing and removes nothing. A text with more than <see cref="ModelLimits.MaxDecorations"/> lines is refused at
         /// the start tag of the element it lies in; under <see cref="UnsupportedPolicy.Warn"/> it keeps the outermost
         /// ones. The ancestors are walked with a loop, never by recursion.

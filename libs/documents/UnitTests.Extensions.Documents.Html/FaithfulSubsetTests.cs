@@ -61,7 +61,7 @@ public class FaithfulSubsetTests
     [InlineData("<style>@supports (--x: var()){.a{margin-top:5px}}</style><p class=a id=a>a</p>", "a", "margin-top", "16px")]
     [InlineData("<style>@supports (text-align: -internal-center){.a{margin-top:5px}}</style><p class=a id=a>a</p>", "a", "margin-top", "16px")]
     // A listed limit: aspect-ratio auto with a ratio on an element that is not replaced is accepted with Chromium's
-    // computed value; what it does to the layout is stage 4's.
+    // computed value; what it does to the layout is box generation's.
     [InlineData("<div id=a style=\"aspect-ratio: auto 2/1\">a</div>", "a", "aspect-ratio", "auto 2 / 1")]
     [InlineData("<style>@supports not (--x: var()){.a{margin-top:5px}}</style><p class=a id=a>a</p>", "a", "margin-top", "5px")]
     // & at the top level matches the root with no specificity.

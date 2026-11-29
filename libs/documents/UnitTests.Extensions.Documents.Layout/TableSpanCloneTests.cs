@@ -6,7 +6,7 @@ using Ave.Extensions.Documents.TestSupport;
 namespace UnitTests.Extensions.Documents.Layout;
 
 /// <summary>
-/// Spot check of fix round 3, SC-2b. With <see cref="BoxDecorationBreak.Clone"/> the table is closed across its FULL
+/// With <see cref="BoxDecorationBreak.Clone"/> the table is closed across its FULL
 /// width on both pages of a break: the line that ends the page and the line that starts the next one also run over the
 /// column of a cell that spans rows and continues over the break. Such a cell is closed there by its own bottom and top
 /// border, as a cell that ends above the line and one that starts below it — clone gives every fragment its whole
@@ -218,7 +218,7 @@ public class TableSpanCloneTests
     /// Units of two one-line rows beside a cell of five lines that spans both; the first row of each unit has an 8 pt
     /// bottom border of its own (a row's border takes part in every column of the line, the spanning cell's too), every
     /// other line is 1 pt; the spanning cell's top padding moves its lines against the rows. After an empty block that
-    /// moves the table <paramref name="offset"/> down (review 35, probe M2).
+    /// moves the table <paramref name="offset"/> down.
     /// </summary>
     private static StyledDocument WideLineUnits(double offset, double spanPadding, double pageHeight = 120)
     {
@@ -240,7 +240,7 @@ public class TableSpanCloneTests
     [Fact]
     public void At_a_break_between_rows_a_cut_cell_keeps_clear_of_the_wide_line_that_ends_the_page()
     {
-        // Mutant R5-2 of review 35. At a break between a unit's rows the page ends with the whole line above the row the
+        // At a break between a unit's rows the page ends with the whole line above the row the
         // break comes before — here the 8 pt line under the first row, in the spanning cell's column too — and the
         // spanning cell, cut there, keeps clear of half of THAT line (4 pt), not of half of the 1 pt line under the row
         // below. A break between rows is taken where nothing better exists: on a page whose first unit does not fit
@@ -293,7 +293,7 @@ public class TableSpanCloneTests
         // bottom edge (a cut inside its first or last row) it is resolved as anywhere else, with what lies beyond it:
         // the neighbouring unit's spanning cell, or nothing at the table's edge — there the cell's own edge border alone.
         // Checked at every REAL cut of a spanning cell (its words on both pages) over start offsets that move every
-        // break through every place in a unit. (Review 35: at offset 0 alone the only such breaks were empty strips,
+        // break through every place in a unit. (At offset 0 alone the only such breaks were empty strips,
         // which the row-cut rule no longer makes.) The second row of every unit has two lines, so a cut inside it
         // breaks between them: a cut where a cell has no line on the page at all is only a last resort, which the
         // break between the rows wins over (as Chromium joins its cells' break appeals into the row's).

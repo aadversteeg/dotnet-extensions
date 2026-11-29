@@ -120,8 +120,8 @@ public static class Shaper
     /// Shapes a piece of a run's text as a line shows it (<see cref="GreedyLineBreaker"/>, THE RULE FOR SHAPING AT A
     /// BREAK): the piece alone, and, when <paramref name="showsHyphen"/>, with the soft hyphen it ends with drawn as the
     /// hyphen that shows where a line breaks there (<see cref="Hyphen"/>). The hyphen is shaped ALONE and put after the
-    /// piece, so it is never kerned with the letter before it, as Chromium shapes it (Blink <c>HyphenResult::Shape</c>
-    /// shapes the hyphen string as a text of its own, and <c>LineBreaker::AddHyphen</c> adds its width to the line). That
+    /// piece, so it is never kerned with the letter before it, as Chromium shapes it (Blink <c>HyphenResult::Shape</c>, hyphen_result.cc,
+    /// shapes the hyphen string as a text of its own, and <c>LineBreaker::AddHyphen</c>, line_breaker.cc, adds its width to the line). That
     /// glyph's text stays the soft hyphen it stands for. A font without a hyphen leaves the soft hyphen invisible. The work
     /// is charged to <paramref name="budget"/>, the budget of the paragraph the piece belongs to; once it is spent, the
     /// piece is refused (<see cref="LineShapingBudget"/>). Without a budget (null) the piece is shaped under a budget of
