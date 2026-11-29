@@ -1,0 +1,8 @@
+tpo-nested.boxes.txt 4
+tpo-nested.clips.txt 0
+tpo-nested.glyphs.txt 0
+tpo-nested.images.txt 6
+tpo-nested.lines.txt 37
+tpo-nested.order.txt 43
+tpo-nested.print.txt 46
+tpo-nested.words.txt 1

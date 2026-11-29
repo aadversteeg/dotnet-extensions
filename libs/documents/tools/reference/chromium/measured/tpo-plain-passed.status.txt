@@ -1,0 +1,3 @@
+tpo-plain-passed open page 3 painted area: the pixel at (12, 60): the engine paints it #3050c0, Chromium #b0c0e0; the engine paints 988 px #3050c0, Chromium 620 px; 368 px differ so, from (12, 60) to (288, 60.75) (print.txt)
+1 difference:
+- page 3 painted area: the pixel at (12, 60): the engine paints it #3050c0, Chromium #b0c0e0; the engine paints 988 px #3050c0, Chromium 620 px; 368 px differ so, from (12, 60) to (288, 60.75) (print.txt)

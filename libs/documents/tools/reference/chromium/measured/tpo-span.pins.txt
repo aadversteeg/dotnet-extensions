@@ -1,0 +1,8 @@
+tpo-span.boxes.txt 4
+tpo-span.clips.txt 3
+tpo-span.glyphs.txt 3
+tpo-span.images.txt 1
+tpo-span.lines.txt 18
+tpo-span.order.txt 22
+tpo-span.print.txt 23
+tpo-span.words.txt 3

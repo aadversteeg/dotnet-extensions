@@ -1,9 +1,9 @@
-a4-header-image-beside-lines listed A_repeated_header_is_drawn_above_a_slice_where_Chromium_draws_it_over_the_slice: page 3 reads 'H G p20 p21 p22 p23 p24 p25', Chromium 'H G p20 p21 p22 p23 p24 p25 p26'; the engine's page 3: digest 0e9fd119545a96c2 (print.txt)
+a4-header-image-beside-lines listed A_repeated_header_is_drawn_above_a_slice_where_Chromium_draws_it_over_the_slice: page 3 reads 'H G p20 p21 p22 p23 p24 p25', Chromium 'H G p20 p21 p22 p23 p24 p25 p26'; the engine's page 3: digest b7c9706ad14a27a3 (print.txt)
 29 differences:
-- page 3 reads 'H G p20 p21 p22 p23 p24 p25', Chromium 'H G p20 p21 p22 p23 p24 p25 p26'; the engine's page 3: digest 0e9fd119545a96c2 (print.txt)
+- page 3 reads 'H G p20 p21 p22 p23 p24 p25', Chromium 'H G p20 p21 p22 p23 p24 p25 p26'; the engine's page 3: digest b7c9706ad14a27a3 (print.txt)
 - page 3 image 1 y0 28.5 (laid out at 28.125), Chromium 12 (print.txt)
 - page 3 image 1 y1 92.25 (laid out at 92.25), Chromium 76.5 (print.txt)
-- page 4 reads 'H G p26 p27 p28 p29', Chromium 'H G p27 p28 p29'; the engine's page 4: digest 8e01a440f2b787a8 (print.txt)
+- page 4 reads 'H G p26 p27 p28 p29', Chromium 'H G p27 p28 p29'; the engine's page 4: digest 7bab100c9be7319b (print.txt)
 - page 4 painted area: the pixel at (12.75, 73.5): Chromium paints it and the engine does not; the engine paints 1404 px #000000, Chromium 1344 px; 365 px differ so, from (12.75, 73.5) to (287.25, 74.25) (print.txt)
 - page 4 painted area: the pixel at (12, 74.25): the engine paints it and Chromium does not; the engine paints 1404 px #000000, Chromium 1344 px; 425 px differ so, from (12, 74.25) to (288, 89.25) (print.txt)
 - page 4 painted area: the pixel at (12.75, 73.5): Chromium paints it and the engine does not; the engine paints 1404 px, Chromium 1344 px; 365 px differ so, from (12.75, 73.5) to (287.25, 74.25) (lines.txt)
