@@ -118,6 +118,48 @@ public class TracksLayoutTests
         Cells(fragment).First().Size.Height.Should().Be(height);
     }
 
+    /// <summary>THE RULE FOR A ROW OF CELLS ALIGNED ON THE BASELINE, on cells of 10 pt Lato lines (ascent 9.87 pt, line 12 pt)
+    /// without border: a cell with a top padding of 10 pt (first baseline 19.87 pt below its top) beside a cell of two lines
+    /// (14.13 pt below its first baseline) makes a row of 34 pt, where the taller cell is 24 pt; the content of both stays at
+    /// their top. An empty cell takes no part, nor does a cell aligned at the top; a cell over two rows gives the first row
+    /// only the part above its first baseline.</summary>
+    [Theory]
+    [InlineData("padded", 34.0, 12.0)]
+    [InlineData("empty", 24.0, 12.0)]
+    [InlineData("top", 24.0, 12.0)]
+    [InlineData("spanning", 34.0, 12.0)]
+    public void A_row_of_cells_aligned_on_the_baseline_is_as_tall_as_the_cells_with_their_first_baselines_on_one_line(string kind, double first, double second)
+    {
+        var t = new TableModels();
+        var baseline = BoxStyle.Initial with { VerticalAlign = VerticalAlign.Baseline };
+        var padded = baseline with { Padding = new Edges(10.Pt(), 0.Pt(), 0.Pt(), 0.Pt()) };
+        var a = kind switch
+        {
+            "empty" => t.Empty("no children", padded),
+            "top" => t.Cell("a", padded with { VerticalAlign = VerticalAlign.Top }),
+            "spanning" => t.Cell("a", padded with { Span = new CellSpan(1, 2) }),
+            _ => t.Cell("a", padded),
+        };
+        var lines = t.Lines(["b1", "b2"]) with { Style = baseline };
+        var table = t.Table(
+            [new TrackSize.Fixed(50.Pt()), new TrackSize.Fixed(50.Pt())],
+            t.Body(t.Row(a, lines), kind == "spanning" ? t.Row(t.Cell("c", BoxStyle.Initial)) : t.Row(t.Cell("c", BoxStyle.Initial), t.Cell("d", BoxStyle.Initial))));
+
+        var fragment = TableOn(Paginate(TableModels.Page(300, 300, table)).Value.Single());
+
+        var rows = ((BoxFragment)fragment.Children[0].Fragment).Children.Select(row => row.Fragment.Size.Height).ToList();
+        rows.Should().HaveCount(2);
+        rows[0].Should().BeApproximately(first, 1e-6);
+        rows[1].Should().BeApproximately(second, 1e-6);
+        var cells = Cells(fragment).ToList();
+        static double FirstLine(BoxFragment cell) => cell.Children.Count == 0 ? 0 : cell.Children[0].Offset.Y;
+        FirstLine(cells[1]).Should().Be(0, "the content of a cell aligned on the baseline stays at its top");
+        if (kind != "empty")
+        {
+            FirstLine(cells[0]).Should().Be(10);
+        }
+    }
+
     /// <summary>Two spanning cells that start in the same row and end in different rows are not cells over the same rows:
     /// each shares what it asks. The cell of 60 pt over rows 1–2 gives 18 pt to each (rows of 30 pt); then the cell of 100 pt
     /// over rows 1–3 shares its 28 pt by 30, 30 and 12 pt (41.667, 41.667, 16.667 pt). Shared once by the taller alone,

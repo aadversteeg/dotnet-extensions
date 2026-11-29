@@ -524,17 +524,17 @@ public static partial class HtmlBoxGenerator
         }
 
         /// <summary>The vertical alignment of a box's content in its height, for a table cell and a page-margin box (CSS 2.1
-        /// §17.5.3, CSS Paged Media 3 §5.3): middle, bottom, else top. A cell's <c>baseline</c>, the initial value, is top as
-        /// Chromium prints it: each cell's first line at its own content top, whatever the font sizes and top paddings of
-        /// the row, in both border models and in a row taller by a height (cases <c>tv-baseline-sizes</c>,
-        /// <c>tv-baseline-height</c>: first baselines 25.5, 31.5 and 36 pt in one row, where a baseline alignment puts
-        /// all at 36 pt). A browser window aligns the baselines. The row is as tall as its tallest cell; Chromium makes it as
-        /// tall as the cells would be with their first baselines aligned (a listed difference: cases <c>tv-baseline-rows</c>,
-        /// <c>tv-baseline-first</c>, <c>tv-baseline-attributes</c>).</summary>
-        private VerticalAlign VerticalAlignOf(StyledElement element) => Value(element, "vertical-align") switch
+        /// §17.5.3, CSS Paged Media 3 §5.3): middle, bottom, a cell's <c>baseline</c> (the initial value, also from
+        /// <c>valign</c> and from its row or row group, which the user-agent style passes on), else top. A cell aligned on
+        /// the baseline is drawn as Chromium prints it (<see cref="VerticalAlign.Baseline"/>): its content at its top, the
+        /// row as tall as its cells would be with their first baselines on one line (cases <c>tv-baseline-rows</c>,
+        /// <c>tv-baseline-first</c>, <c>tv-baseline-attributes</c>, <c>tv-baseline-sizes</c>, <c>tv-baseline-height</c>).
+        /// A page-margin box takes no baseline: it is drawn at the top, as before.</summary>
+        private VerticalAlign VerticalAlignOf(StyledElement element, bool cell = true) => Value(element, "vertical-align") switch
         {
             CssKeyword { Name: "middle" } => VerticalAlign.Middle,
             CssKeyword { Name: "bottom" } => VerticalAlign.Bottom,
+            CssKeyword { Name: "baseline" } when cell => VerticalAlign.Baseline,
             _ => VerticalAlign.Top,
         };
 

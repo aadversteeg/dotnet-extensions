@@ -238,7 +238,7 @@ internal static class BoxProperties
             (value, facts) => !IsKeyword(value, "isolate") || facts.IsBlock ? null
             : "the engine does not isolate inline text, and Chromium does not kern across the edge of an isolated inline box: remove the dir attribute or the value, or use a plain span");
         // CSS 2.1 §10.8.1: super, sub, a length and a percentage shift an inline element's text (TextStyle.BaselineShift).
-        yield return new("vertical-align", "baseline (on a table cell drawn as top); super, sub, a length and a percentage on an inline element that is not an image; top, middle, bottom on a table cell; any value on another block box (it applies to inline boxes and table cells)",
+        yield return new("vertical-align", "baseline (on a table cell: its content at its top, and the row as tall as its cells would be with their first baselines on one line, as Chromium prints it); super, sub, a length and a percentage on an inline element that is not an image; top, middle, bottom on a table cell; any value on another block box (it applies to inline boxes and table cells)",
             (value, facts) => TableProperties.VerticalAlign(value, facts) ?? (IsKeyword(value, "baseline") || facts.IsBlock || (!facts.IsReplaced && IsShift(value))
                 ? null : "this vertical alignment of an inline box is not drawn in this version: baseline, super, sub, a length and a percentage are"));
 

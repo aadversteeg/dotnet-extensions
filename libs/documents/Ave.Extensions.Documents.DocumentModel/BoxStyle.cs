@@ -65,7 +65,8 @@ public sealed record BoxStyle
     public int Widows { get; init; } = 2;
 
     /// <summary>Where a table cell's content sits in the cell's height (CSS 2.1 §17.5.3, <c>vertical-align</c> on
-    /// table cells). Used by the tracks algorithm for the boxes in a row; ignored elsewhere.</summary>
+    /// table cells). Used by the tracks algorithm for the boxes in a row and by a page-margin box; ignored elsewhere.
+    /// <see cref="VerticalAlign.Baseline"/> is taken only by a table cell.</summary>
     public VerticalAlign VerticalAlign { get; init; }
 
     /// <summary>The column sizes of a box laid out by <see cref="LayoutAlgorithmId.Tracks"/> (like CSS Grid's
@@ -289,7 +290,7 @@ public enum BreakInside
 public enum VerticalAlign
 {
     /// <summary>The content starts at the top of the cell (<c>top</c>). The default in this model; CSS's initial value
-    /// <c>baseline</c> is not implemented.</summary>
+    /// is <see cref="Baseline"/>.</summary>
     Top,
 
     /// <summary>The content is centred in the cell's height (<c>middle</c>).</summary>
@@ -297,4 +298,9 @@ public enum VerticalAlign
 
     /// <summary>The content ends at the bottom of the cell (<c>bottom</c>).</summary>
     Bottom,
+
+    /// <summary>The cell is aligned on its first baseline (<c>baseline</c>), as Chromium prints it: the content starts at
+    /// the top of the cell, and the row is as tall as its cells would be with their first baselines on one line. Only a
+    /// table cell (a child of a row) takes it.</summary>
+    Baseline,
 }

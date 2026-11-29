@@ -184,6 +184,26 @@ public class ModelCheckTests
         Refused(Document(heading)).Code.Should().Be(DocumentErrorCodes.Input.Invalid.HeadingLevel);
     }
 
+    /// <summary>Only a table cell, a child of a row, is aligned on the baseline: on any other box the alignment is refused at
+    /// that box, not drawn as another.</summary>
+    [Fact]
+    public void A_box_aligned_on_the_baseline_that_is_no_table_cell_is_refused()
+    {
+        var t = new TableModels();
+        var baseline = BoxStyle.Initial with { VerticalAlign = VerticalAlign.Baseline };
+        var cell = t.Cell("x", baseline);
+        var table = t.Table([new TrackSize.Fixed(50.Pt())], t.Body(t.Row(cell)));
+
+        ModelCheck.Check(TableModels.Page(300, 300, table)).IsSuccess.Should().BeTrue();
+        foreach (var document in new[] { WithStyle(baseline), TableModels.Page(300, 300, t.Table([new TrackSize.Fixed(50.Pt())], t.Body(baseline, t.Row(t.Cell("y"))))) })
+        {
+            var error = Refused(document);
+            error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Table);
+            error.Message.Should().Contain("Only a table cell");
+            error.Metadata.Should().ContainKey(ErrorMetadataKeys.Node);
+        }
+    }
+
     [Fact]
     public void A_header_cell_with_a_scope_outside_the_three_is_refused()
     {

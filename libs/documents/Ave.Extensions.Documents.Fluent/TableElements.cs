@@ -136,7 +136,7 @@ public sealed record RowGroupElement(ValueList<TableRowElement> Rows, Style Form
 /// </summary>
 /// <param name="Content">The content.</param>
 /// <param name="Span">How many columns and rows the cell covers.</param>
-/// <param name="VerticalAlignment">Top, middle or bottom; null to inherit the row's (top by default).</param>
+/// <param name="VerticalAlignment">Top, middle, bottom or baseline; null to inherit the row's (top by default).</param>
 /// <param name="Format">What the modifiers set on the cell.</param>
 /// <param name="Style">The shared style applied with <see cref="With"/>.</param>
 /// <param name="Source">Where the cell was created.</param>
@@ -154,8 +154,9 @@ public sealed record CellElement(ValueList<Element> Content, CellSpan Span, Vert
     /// <returns>A copy with the row span.</returns>
     public CellElement RowSpan(int rows) => this with { Span = Span with { Rows = rows } };
 
-    /// <summary>Places the content at the top, middle or bottom of the cell's height (CSS <c>vertical-align</c> on a
-    /// table cell).</summary>
+    /// <summary>Places the content at the top, middle or bottom of the cell's height, or aligns the cell on its first
+    /// baseline with the other cells of its row that are (CSS <c>vertical-align</c> on a table cell; baseline as Chromium
+    /// prints it: the content at the top, the row as tall as the cells with their first baselines on one line).</summary>
     /// <param name="align">The alignment.</param>
     /// <returns>A copy with the alignment.</returns>
     public CellElement VerticalAlign(VerticalAlign align) => this with { VerticalAlignment = align };

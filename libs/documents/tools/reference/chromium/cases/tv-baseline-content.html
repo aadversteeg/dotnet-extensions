@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Cells aligned on the baseline over two rows and with other first content: a, a cell of 24pt over two rows beside 9pt; b, 9pt over two rows beside 24pt; c, an image alone in its line; d, an image as a block before a line; e, a table first, its cells aligned at the top; f, the same separated. -->
+<style>@page { size: 300pt 600pt; margin: 12pt; } body { font-size: 10.5pt; } .s { border-collapse: separate; border-spacing: 3pt; border: 1.5pt solid #ff0000; padding: 1.5pt; } td, th { border-color: #0000ff; } .b { vertical-align: baseline; } .m { vertical-align: middle; } .e { vertical-align: bottom; } .t { vertical-align: top; }</style></head><body>
+<table id="a"><tr id="a-r1"><td rowspan="2" class="b" style="font-size: 24pt">sa</td><td class="b" style="font-size: 9pt">ba</td><td class="e">ca</td></tr><tr id="a-r2"><td>xa</td><td>xb</td></tr></table>
+<p>next 1</p>
+<table id="b"><tr id="b-r1"><td rowspan="2" class="b" style="font-size: 9pt">sa</td><td class="b" style="font-size: 24pt">ba</td><td class="e">ca</td></tr><tr id="b-r2"><td>xa</td><td>xb</td></tr></table>
+<p>next 2</p>
+<table id="c"><tr id="c-r"><td class="b"><img src="tall.png" width="10" height="40"></td><td class="b" style="font-size: 9pt">ba</td><td class="b" style="font-size: 14pt">ca</td></tr></table>
+<p>next 3</p>
+<table id="d"><tr id="d-r"><td class="b"><img src="tall.png" width="10" height="40" style="display: block">da</td><td class="b" style="font-size: 9pt">ba</td><td class="b" style="font-size: 14pt">ca</td></tr></table>
+<p>next 4</p>
+<table id="e"><tr id="e-r"><td class="b"><table><tr><td style="font-size: 6pt">ta</td></tr><tr><td>tb</td></tr></table></td><td class="b" style="font-size: 20pt">ba</td><td class="e">ca</td></tr></table>
+<p>next 5</p>
+<table id="f" class="s"><tr id="f-r"><td class="b"><table><tr><td style="font-size: 6pt">ta</td></tr><tr><td>tb</td></tr></table></td><td class="b" style="font-size: 20pt">ba</td><td class="e">ca</td></tr></table>
+<p>after</p>
+</body></html>
