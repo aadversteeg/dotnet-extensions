@@ -1213,6 +1213,9 @@ Each is documented next to its code as well.
   why is not known (the paint order of a table, in *HTML front-end: box generation*). `font-sizes`: its lines are wider
   than the page area, so Chromium shrinks the print (the next item), and its boxes on one line cannot be paired.
   `tools/reference/chromium/open-cases.txt` lists every open case with its reason.
+- **A word break in a font without a space glyph (PDF):** a line that ends in a font without a space glyph, for
+  instance a symbol font, gets no space in the text of the PDF at its end, so a reader joins its last word to the first
+  word of the next line (`WordBreakSpaceTests`).
 - **A check made by hand (PDF/UA):** an image that shows words (a logo with a name) gets only its alternative text;
   there is no ActualText option, so a person checks that the alternative text says those words
   (`docs/pdf-profiles-and-accessibility.md`, condition 13-008).
@@ -2027,7 +2030,11 @@ Only
   does its row (`fr-f9-cell-*`, see "early breaks" above).
 - **PDF:** classic cross-reference table, no object streams; flat page tree; name and number trees as one node; one
   text per glyph in a ToUnicode map (the text the glyph shows most often), every other text the glyph shows written as
-  replacement text (`/ActualText`) where it is drawn.
+  replacement text (`/ActualText`) where it is drawn; after a glyph run that ends at a word break
+  (`GlyphRun.EndsAtWordBreak`, from THE RULE FOR A WORD BREAK AT A LINE'S END, `TextLine.EndsAtWordBreak`: the line
+  ends at a removed or hanging space or a forced break, and a later line of the paragraph holds drawn text) the font's
+  space glyph, in the run's last TJ, unless the run's text ends with white space (ISO 32000-1 §14.8.2.5,
+  `Render.Pdf/WordBreakSpace.cs`), in every profile, tagged or not. The raster back-end draws nothing for it.
 - **Tagging and PDF/UA:** a header cell's `/Scope` is Column, Row or Both, from its role; the code front-end makes header
   cells only in header rows (Column), the HTML front-end by THE RULE FOR A HEADER CELL'S SCOPE IN HTML (Row or Column,
   never Both); no Headers/IDs for nested headers (HTML's `headers` attribute is not read); a block and a row of blocks are Div, so a row of blocks nests three Divs per column; the language of a
