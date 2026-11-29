@@ -9,7 +9,8 @@ Against `0.1.0-preview.2`, tagged on 17 November 2026 (the tags `documents-*/0.1
 A program or library built against `0.1.0-preview.2` must be compiled again against this release: eight public
 members changed their signature, and code compiled against the old signature fails at run time with
 `MissingMethodException` (or, for the enumeration, passes another value). All of them compile again from source
-without a change, except the deconstructions and the parameterless constructor named below.
+without a change, except the deconstructions, the parameterless constructor and a call that passes `callerFile` by
+position, each named below.
 
 - `Fluent.Elements.Document(body, page, title, author, language, callerFile, callerLine)` has a new optional
   parameter `description` after `language`. Source that passes arguments by name or only the first five compiles as
@@ -90,8 +91,8 @@ These change the output or the result of code that is not changed itself.
   column.
 - A link's description (`/Contents`) holds its content in reading order, with the alternative text of each image and
   without characters that have no width; files with such links differ in `/Contents` and so in `/ID`.
-- A link to an anchor whose text has no character with width draws nothing and has no link area, and the anchor's name
-  is never written into the file.
+- A link to an anchor (`LinkTo`) whose own text has no character with width draws nothing and has no link area, and
+  the anchor's name is never written into the file.
 
 ### Errors and messages
 
