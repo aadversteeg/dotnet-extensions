@@ -1,0 +1,7 @@
+tb-row-avoid.boxes.txt 4
+tb-row-avoid.clips.txt 5
+tb-row-avoid.glyphs.txt 5
+tb-row-avoid.lines.txt 14
+tb-row-avoid.order.txt 19
+tb-row-avoid.print.txt 21
+tb-row-avoid.words.txt 5

@@ -161,6 +161,9 @@ public static partial class HtmlBoxGenerator
 
         public bool ForcedBreakBefore { get; set; }
 
+        /// <summary>A row's forced break after it, from the break-after of one of its cells (a cell's break is its row's).</summary>
+        public bool RowForcedAfter { get; set; }
+
         /// <summary>A block, a list element's list or a list item.</summary>
         public FrameKind Kind { get; init; }
 
@@ -606,7 +609,15 @@ public static partial class HtmlBoxGenerator
                         {
                             var parent = (BlockFrame)stack.Peek();
                             (block.Kind == FrameKind.Item && parent.Implied is { } implied ? implied.Items : parent.Nodes).Add(LanguageOf(block.Element, parent.Element) is { } language ? box with { Language = language } : box);
-                            parent.ForcedBreakPending = forcedAfter;
+                            if (HtmlBoxGenerator.PartOf(block.Element.Style[PropertyRegistry.Display]) == TablePart.Cell)
+                            {
+                                // A cell's forced break after it is its row's (Chromium 159, case tb-cell): not one before the next cell.
+                                parent.RowForcedAfter |= forcedAfter;
+                            }
+                            else
+                            {
+                                parent.ForcedBreakPending = forcedAfter;
+                            }
                         }
 
                         break;
@@ -1113,12 +1124,12 @@ public static partial class HtmlBoxGenerator
             }
 
             // CSS Fragmentation 3 §3.1: a forced break after the last child is a break after this box.
-            var forcedAfter = block.ForcedBreakPending || Value(element, "break-after") is CssKeyword { Name: "page" };
+            var forcedAfter = block.ForcedBreakPending || block.RowForcedAfter || Value(element, "break-after") is CssKeyword { Name: "page" };
             var box = block.Kind switch
             {
                 FrameKind.Item => Item(block, layout, children, style),
                 FrameKind.List => ListBox(block, children, style),
-                _ => TablePartBox(block, new Box(block.Id, RoleOf(element, children), layout, style, children, BlockSource(element.Element.Position, style))),
+                _ => TablePartBox(block, new Box(block.Id, RoleOf(element, children), layout, style, children, TablePartSource(element, style))),
             };
             return (box, forcedAfter);
         }
@@ -1229,6 +1240,14 @@ public static partial class HtmlBoxGenerator
             style is { BorderRadius.IsZero: false, Border.Top.IsVisible: true }
                 ? Source(position) with { Column = position.Column }
                 : Source(position);
+
+        /// <summary>The source of a box of an element (<see cref="BlockSource"/>), with its column too for a row, a row group or
+        /// a cell with a forced break before it, which layout refuses at that place where a cell of an earlier row spans the
+        /// row (<c>Documents.Layout.TableBreak</c>, case <c>tb-row-span-refused</c>).</summary>
+        private SourceLocation TablePartSource(StyledElement element, BoxStyle style) =>
+            style.BreakBefore == BreakBetween.Page && HtmlBoxGenerator.PartOf(element.Style[PropertyRegistry.Display]) is TablePart.Row or TablePart.RowGroup or TablePart.HeaderGroup or TablePart.FooterGroup or TablePart.Cell
+                ? Source(element.Element.Position) with { Column = element.Element.Position.Column }
+                : BlockSource(element.Element.Position, style);
 
         /// <summary>
         /// The width, minimum and maximum width, sizing box and auto horizontal margins of a block box that is not a table

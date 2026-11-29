@@ -1,0 +1,7 @@
+tb-cell-first.boxes.txt 7
+tb-cell-first.clips.txt 13
+tb-cell-first.glyphs.txt 13
+tb-cell-first.lines.txt 25
+tb-cell-first.order.txt 38
+tb-cell-first.print.txt 42
+tb-cell-first.words.txt 13

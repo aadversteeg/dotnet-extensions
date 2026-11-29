@@ -19,7 +19,22 @@ internal static class ForcedBreaks
     /// before the child a page resumes at, would only produce an empty page, so it has no effect — the same outcome
     /// as propagating the break up to the root, where there is no earlier sibling to break after.
     /// </remarks>
-    public static bool Before(Box box) =>
-        box.Style.BreakBefore == BreakBetween.Page
-        || (box.Children.FirstOrDefault() is Box first && Before(first));
+    public static bool Before(Box box) => Carrier(box) is not null;
+
+    /// <summary>
+    /// The box whose own <c>break-before: page</c> forces the break before <paramref name="box"/> (<see cref="Before"/>):
+    /// the box itself, or the first box going down the first children, or null.
+    /// </summary>
+    public static Box? Carrier(Box box)
+    {
+        for (Box? current = box; current is not null; current = current.Children.FirstOrDefault() as Box)
+        {
+            if (current.Style.BreakBefore == BreakBetween.Page)
+            {
+                return current;
+            }
+        }
+
+        return null;
+    }
 }

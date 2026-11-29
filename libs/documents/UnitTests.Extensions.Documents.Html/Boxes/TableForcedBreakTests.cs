@@ -1,0 +1,46 @@
+using System.Collections.Immutable;
+using System.IO;
+using Ave.Extensions.Documents;
+using Ave.Extensions.Documents.Html;
+using Ave.Extensions.Documents.Pdf;
+using Ave.Extensions.Documents.Render.Pdf;
+using Ave.Extensions.Documents.TestSupport;
+using Ave.Extensions.ErrorPaths;
+using Ave.Extensions.Functional;
+using UglyToad.PdfPig;
+
+namespace UnitTests.Extensions.Documents.Html.Boxes;
+
+/// <summary>
+/// Forced page breaks on table rows, row groups and cells (cases <c>tb-*</c> measure the print): the tagged PDF of a
+/// table that a forced break cuts.
+/// </summary>
+public class TableForcedBreakTests
+{
+    private static Result<HtmlRendered<ImmutableArray<byte>>, Error> TaggedPdf(string name)
+    {
+        var path = Path.GetFullPath(Path.Combine(HtmlCases.Folder(), name + ".html"));
+        var html = File.ReadAllText(path).Replace("<html>", "<html lang=\"en\">", StringComparison.Ordinal).Replace("<head>", "<head><title>Rows</title>", StringComparison.Ordinal);
+        var options = new HtmlRenderOptions { Style = HtmlStyleOptions.Default with { Page = HtmlCases.Letter, Resources = HtmlCases.Resource, AllowedResourceSchemes = HtmlCases.FileSchemes, BaseUrl = new Uri(path).AbsoluteUri } };
+        return HtmlRendering.ToPdf(html, options, new PdfRenderOptions(new DateTimeOffset(2026, 11, 29, 12, 0, 0, TimeSpan.Zero)) { Profile = PdfProfile.PdfA3a.AndPdfUa1() });
+    }
+
+    [Fact]
+    public void A_table_cut_by_a_forced_break_has_one_header_row_and_its_repeat_is_an_artifact()
+    {
+        var pdf = TaggedPdf("tb-row-header");
+
+        pdf.IsSuccess.Should().BeTrue(pdf.IsFailure ? pdf.Error.ToString() : string.Empty);
+        var elements = PdfStructureReadBack.Read(pdf.Value.Output).Single().DepthFirst().ToList();
+        var head = elements.Should().ContainSingle(element => element.Type == "THead", "the header row repeated on page 2 is a pagination artifact").Which;
+        head.Children.Should().ContainSingle().Which.Children.Select(cell => (cell.Type, cell.Details)).Should().Equal(("TH", "Scope=Column"));
+        elements.Where(element => element.Type == "TD").Select(cell => cell.DepthFirst().Last().Text).Should().Equal("r1", "r2", "r3");
+        PdfStructureReadBack.ParentTreeDifferences(pdf.Value.Output).Should().BeEmpty();
+        using var read = PdfDocument.Open([.. pdf.Value.Output]);
+        read.NumberOfPages.Should().Be(2, "the forced break before r2 starts the second page");
+        foreach (var page in read.GetPages())
+        {
+            page.GetMarkedContents().Sum(content => content.Letters.Count).Should().Be(page.Letters.Count, $"every glyph on page {page.Number} is tagged content or an artifact");
+        }
+    }
+}

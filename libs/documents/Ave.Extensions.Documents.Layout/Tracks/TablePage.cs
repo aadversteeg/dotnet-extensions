@@ -187,6 +187,15 @@ internal static class TablePage
         }
 
         var isFirst = incoming is null;
+
+        // A forced break before the first row below a caption: Chromium ends the page below the caption (case
+        // tb-caption-refused), a break this version does not draw (TableBreaks.ForcedBefore).
+        if (isFirst && grid.HeaderRowCount == 0 && grid.Rows.Length > 0 && TableCaption.Of(geometry.Box) is not null
+            && TableBreaks.ForcedBefore(grid, 0) is { } belowCaption)
+        {
+            return Result<LayoutResult, Error>.Failure(LayoutErrors.ForcedBreakBelowCaption(geometry.Box, belowCaption));
+        }
+
         var decided = RepeatsHeader(geometry, space, incoming);
         if (decided.IsFailure)
         {
@@ -734,9 +743,21 @@ internal static class TablePage
             }
 
             var segment = measured.Value;
+            if (Enumerable.Range(row + 1, unit.LastRow - row).Select(inside => TableBreaks.ForcedBefore(grid, inside)).FirstOrDefault(carrier => carrier is not null) is { } spanned)
+            {
+                return Result<Maybe<Outcome>, Error>.Failure(LayoutErrors.ForcedBreakInSpan(table.Box, spanned));
+            }
+
             if (content.HasBody)
             {
                 var before = TableBreaks.BeforeUnit(grid, content, row);
+                if (TableBreaks.ForcedBefore(grid, row) is not null)
+                {
+                    // A forced break before the row (TableBreaks.ForcedBefore): the page ends here, as at the break before a
+                    // row that does not fit.
+                    return TableBreaks.TakeBest(table, [before with { Appeal = BreakAppeal.Perfect, InKeptGroup = false }], height);
+                }
+
                 if (breakAt is { } target && target.Row == row)
                 {
                     return TableBreaks.TakeBest(table, [before with { Appeal = target.Appeal, InKeptGroup = false }], height);

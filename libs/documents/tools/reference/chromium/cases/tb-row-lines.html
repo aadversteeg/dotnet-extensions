@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- The grid line at a forced break between rows with different borders: a 3pt red bottom border above, a 1.5pt blue top border below; and two columns at full width. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } td.a { border-bottom: 3pt solid #ff0000; } td.b { border-top: 1.5pt solid #0000ff; } table.w { width: 100%; } </style></head><body>
+<table><tr><td class="a">r1</td></tr><tr style="break-before:page"><td class="b">r2</td></tr><tr><td>r3</td></tr></table><table class="w"><tr><td>a1</td><td>a2 longer</td></tr><tr style="break-before:page"><td>b1</td><td>b2</td></tr></table>
+</body></html>
