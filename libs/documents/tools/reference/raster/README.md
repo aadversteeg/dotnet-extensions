@@ -270,6 +270,37 @@ runs with an em of at most 256 pixels (`RasterComparison.BaselinesOnPixelRows`, 
 `MupdfLargestEmOnRow`), a transformation of the test, not an option of the engine. The difference is there on every
 sample (`docs/architecture.md`, "Different from the viewers").
 
+### Cause: clip edges inside a pixel (2026-11-29)
+
+Where a clip's edge falls inside a pixel, the engine draws that pixel with the exact part of the items inside the clip
+(their coverage); MuPDF and poppler both paint the whole pixel row or column, so they agree with each other there and the
+engine is the outlier by up to a whole row's worth of colour. That is the engine's rule for every item and for a clip
+(`UnitTests.Extensions.Documents.Render.Raster/ClipTests.cs`); it is not changed here. A clip is no item, so its edge is
+not an edge by the mask above, and the rule breaks there with no other cause.
+
+Measured on the smallest document that shows it, `RasterReferenceTests.A_page_whose_clip_edges_fall_inside_a_pixel_is_as_close_to_each_viewer_as_the_rule_asks_with_those_pixels_named`:
+a page of 300 × 400 pt with 36 pt margins, "Line one.", a link of the letter X in 400 pt type (line height 1, taller than
+the page area, so sliced over pages: `MonolithicOverflow.Slice`), then "after", from HTML at 96 dpi. Page 3 is a slice
+under the clip `0 292.5839 300 71.4961 re W n`: its bottom edge lies at row 143.22. There the engine draws the glyph and
+its underline at about a fifth of their colour (171,171,249 against MuPDF's 0,0,237), the viewers the whole row: 304
+pixels over 128 steps from each viewer, 0 between the viewers. Page 2 ends at the body clip's bottom edge, row 485.22,
+in the same way. Removed by counting the one row or column of pixels each clip edge inside a pixel runs through as an
+edge and leaving it out of the mean squared error and the counts, along the part of the clip that is open
+(`RasterComparison.ClipEdges`). The two pages are named exceptions with their raw numbers pinned; pages 1 and 4 keep the
+plain rule.
+
+| Page | Causes removed | E–M away | E–M MSE | E–M over 32 / 64 / 128 | E–P away | E–P MSE | E–P over 32 / 64 / 128 | M–P away | M–P MSE | M–P over 32 / 64 / 128 |
+| ---: | --- | ---: | ---: | --- | ---: | ---: | --- | ---: | ---: | --- |
+| 2 | none (raw) | 171 | 9.43 | 102 / 101 / 100 | 171 | 96.97 | 2046 / 1580 / 906 | 1 | 90.30 | 1959 / 1518 / 845 |
+| 2 | clip edges | 1 | 0.27 | 0 / 0 / 0 | 0 | 87.94 | 1944 / 1480 / 807 | 1 | 90.23 | 1954 / 1514 / 844 |
+| 3 | none (raw) | 171 | 27.84 | 304 / 304 / 304 | 171 | 27.92 | 304 / 304 / 304 | 32 | 0.15 | 0 / 0 / 0 |
+| 3 | clip edges | 1 | 0.03 | 0 / 0 / 0 | 32 | 0.12 | 0 / 0 / 0 | 32 | 0.15 | 0 / 0 / 0 |
+
+So the claim of this page reads in full: the raster back-end shows what the PDF viewers show, within the rule, except on
+the named causes (image interiors, baselines on whole pixels, clip edges inside a pixel), each removed only on a named row
+whose raw numbers are pinned. On the samples a clip edge inside a pixel does not break the rule: the sliced sample's
+rows hold, or hold with their own causes removed.
+
 ## Measured: rectangles that meet inside a pixel (2026-11-18)
 
 Two rectangles drawn one after the other that meet at a boundary inside a pixel, on white. The boundary pixel, at the

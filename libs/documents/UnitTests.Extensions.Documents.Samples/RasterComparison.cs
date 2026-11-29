@@ -309,6 +309,77 @@ internal static class RasterComparison
         return inside;
     }
 
+    /// <summary>
+    /// The pixels a clip's edge runs through inside a pixel: for every clip, its edges that do not fall on a pixel boundary,
+    /// each as the one row (a top or bottom edge) or column (a left or right edge) of pixels it crosses, along the part of
+    /// the clip that is open (inside the clips around it). The engine draws there the exact part of each pixel inside the
+    /// clip; MuPDF and poppler paint the whole pixel row or column (measured, tools/reference/raster/README.md, "Cause:
+    /// clip edges inside a pixel"). The rest of the page, a clip's inside included, is still compared.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <param name="resolution">Pixels per inch.</param>
+    /// <returns>Width × height flags, row by row: true on a pixel a clip's edge runs through.</returns>
+    public static bool[] ClipEdges(Page page, double resolution)
+    {
+        var (longWidth, longHeight) = PageRasterizer.PixelSize(page.Size, resolution);
+        var (width, height) = ((int)longWidth, (int)longHeight);
+        var scale = resolution / 72;
+        var through = new bool[width * height];
+        var clip = new PixelBox(0, 0, width, height);
+        var outer = new Stack<PixelBox>();
+        void Row(double y, PixelBox open)
+        {
+            var row = (int)Math.Floor(y);
+            if (y == row || row < 0 || row >= height)
+            {
+                return;
+            }
+
+            for (var x = Math.Max(0, (int)Math.Floor(open.Left)); x < Math.Min(width, (int)Math.Ceiling(open.Right)); x++)
+            {
+                through[(row * width) + x] = true;
+            }
+        }
+
+        void Column(double x, PixelBox open)
+        {
+            var column = (int)Math.Floor(x);
+            if (x == column || column < 0 || column >= width)
+            {
+                return;
+            }
+
+            for (var y = Math.Max(0, (int)Math.Floor(open.Top)); y < Math.Min(height, (int)Math.Ceiling(open.Bottom)); y++)
+            {
+                through[(y * width) + column] = true;
+            }
+        }
+
+        foreach (var item in page.Items)
+        {
+            switch (item)
+            {
+                case ClipStart start:
+                    outer.Push(clip);
+                    clip = clip.Intersect(Pixels(start.Area, scale));
+                    if (!clip.IsEmpty)
+                    {
+                        Row(clip.Top, clip);
+                        Row(clip.Bottom, clip);
+                        Column(clip.Left, clip);
+                        Column(clip.Right, clip);
+                    }
+
+                    break;
+                case ClipEnd:
+                    clip = outer.Pop();
+                    break;
+            }
+        }
+
+        return through;
+    }
+
     /// <summary>A rectangle of the page in pixels, edges in order.</summary>
     private static PixelBox Pixels(Rect area, double scale) => new(
         Math.Min(area.Origin.X, area.Origin.X + area.Size.Width) * scale, Math.Min(area.Origin.Y, area.Origin.Y + area.Size.Height) * scale,
