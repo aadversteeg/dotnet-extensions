@@ -33,12 +33,18 @@ public static partial class HtmlBoxGenerator
             }
 
             var style = BoxStyleOf(element);
-            if (ImageBox(element, block.ForcedBreakPending ? style with { BreakBefore = BreakBetween.Page } : style) is { } box)
+            var forced = ForcedBreakBetween(block);
+            if (ImageBox(element, forced ? style with { BreakBefore = BreakBetween.Page } : style) is not { } box)
+            {
+                block.ForcedBreakPending = forced;
+            }
+            else
             {
                 block.Nodes.Add(box);
 
                 // CSS Fragmentation 3 §3.1: a forced break after the image is a forced break before the next box.
                 block.ForcedBreakPending = Value(element, "break-after") is CssKeyword { Name: "page" };
+                block.ForcedBreakPendingFrom = element;
             }
         }
 

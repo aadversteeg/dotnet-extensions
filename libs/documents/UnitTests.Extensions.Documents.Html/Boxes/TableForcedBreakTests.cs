@@ -1,7 +1,10 @@
 using System.Collections.Immutable;
 using System.IO;
 using Ave.Extensions.Documents;
+using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.Html;
+using Ave.Extensions.Documents.Layout;
+using Ave.Extensions.Documents.PageModel;
 using Ave.Extensions.Documents.Pdf;
 using Ave.Extensions.Documents.Render.Pdf;
 using Ave.Extensions.Documents.TestSupport;
@@ -12,8 +15,8 @@ using UglyToad.PdfPig;
 namespace UnitTests.Extensions.Documents.Html.Boxes;
 
 /// <summary>
-/// Forced page breaks on table rows, row groups and cells (cases <c>tb-*</c> measure the print): the tagged PDF of a
-/// table that a forced break cuts.
+/// Forced page breaks on table rows, row groups and cells, and inside a cell (cases <c>tb-*</c> measure the print): the
+/// tagged PDF of a table that a forced break cuts, and the place of a refused break in both policies.
 /// </summary>
 public class TableForcedBreakTests
 {
@@ -42,5 +45,25 @@ public class TableForcedBreakTests
         {
             page.GetMarkedContents().Sum(content => content.Letters.Count).Should().Be(page.Letters.Count, $"every glyph on page {page.Number} is tagged content or an artifact");
         }
+    }
+
+    [Theory]
+    [InlineData("tb-cell-inside-refused", "break-before", 4, 67)]
+    [InlineData("tb-cell-after-refused", "break-after", 4, 16)]
+    public void A_forced_break_between_two_boxes_of_a_cell_is_refused_at_its_element_and_left_out_under_warn(string name, string property, int line, int column)
+    {
+        var refused = HtmlCases.Boxes(name, UnsupportedPolicy.Refuse);
+        var warned = HtmlCases.Boxes(name, UnsupportedPolicy.Warn);
+
+        refused.IsFailure.Should().BeTrue();
+        var error = refused.Error.Parts().Should().ContainSingle().Which;
+        error.Code.Should().Be(HtmlStyleErrorCodes.Unsupported.Value);
+        error.Metadata![ErrorMetadataKeys.Value].Should().Be("page");
+        error.Metadata[ErrorMetadataKeys.Property].Should().Be(property);
+        error.Metadata[ErrorMetadataKeys.SourceLine].Should().Be(line);
+        error.Metadata[ErrorMetadataKeys.SourceColumn].Should().Be(column);
+        warned.IsSuccess.Should().BeTrue();
+        warned.Value.Diagnostics.Should().ContainSingle().Which.Code.Should().Be(HtmlStyleErrorCodes.Unsupported.Value);
+        DocumentLayout.Run(warned.Value.Document, warned.Value.Fonts).Should().Match<Result<PageDocument, Error>>(run => run.IsSuccess && run.Value.Pages.Count == 1, "without the break the table fits one page");
     }
 }

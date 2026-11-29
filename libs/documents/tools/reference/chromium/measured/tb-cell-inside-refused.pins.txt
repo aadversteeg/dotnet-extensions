@@ -1,0 +1,7 @@
+tb-cell-inside-refused.boxes.txt 6
+tb-cell-inside-refused.clips.txt 10
+tb-cell-inside-refused.glyphs.txt 10
+tb-cell-inside-refused.lines.txt 20
+tb-cell-inside-refused.order.txt 30
+tb-cell-inside-refused.print.txt 32
+tb-cell-inside-refused.words.txt 10

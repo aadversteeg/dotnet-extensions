@@ -220,9 +220,7 @@ public static partial class HtmlBoxGenerator
             }
 
             var frame = Frame(element, NewId(), block.Depth);
-            frame.ForcedBreakBefore = block.ForcedBreakPending;
-            block.ForcedBreakPending = false;
-            stack.Push(frame);
+            Open(stack, block, frame);
             return true;
         }
 
