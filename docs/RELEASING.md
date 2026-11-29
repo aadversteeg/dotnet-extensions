@@ -285,6 +285,9 @@ is true for both (the packages of one step can go in any order):
 Between the steps, raise the minimums the next step needs in `Directory.Packages.props` once the step is on
 nuget.org, as both sections say.
 
+The release note of this wave is `libs/documents/docs/release-notes/next.md`: every break of the public surface
+against `0.1.0-preview.2` with what a caller writes instead, the changes a caller will see, and what is new.
+
 ## One-time setup
 
 ### GitHub environment `nuget`
@@ -383,7 +386,8 @@ nuget.org (a change across packages, see above). From the merge of this stage un
 "Release mode (main only)" is red: Layout and Fluent do not compile against the released `0.1.0-preview.2` packages
 (`DocumentModel.LineHeight` is not in them), and the sample goldens that show the strut or the orphans rule differ.
 
-Binary breaks against `0.1.0-preview.2` (allowed on the `0.1.0-preview` line; the release note names them):
+Binary breaks against `0.1.0-preview.2` that this stage made (allowed on the `0.1.0-preview` line). They are three of
+the eight breaks of the whole wave; the release note (`libs/documents/docs/release-notes/next.md`) names all eight:
 
 - `Layout.BreakAppeal` has two more values, `LastResort` before `ViolatesAvoid` and `ViolatesOrphansWidows` between
   `ViolatesAvoid` and `Perfect`, so the numbers of the old values moved (`Perfect` was 1, is 3); code compiled against
