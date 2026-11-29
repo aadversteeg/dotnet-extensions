@@ -1,6 +1,10 @@
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Threading;
 using Ave.Extensions.Documents.Core;
 
 namespace Ave.Extensions.Documents.Fonts.OpenType;
@@ -21,6 +25,13 @@ public sealed record LayoutTable(ValueList<ScriptTable> Scripts, ValueList<Featu
     /// <summary>The default script tag, used when the font has no entry for the text's script.</summary>
     public const string DefaultScript = "DFLT";
 
+    /// <summary>The most selections of lookups kept per table (see <see cref="LookupsFor"/>); further ones are computed on
+    /// each call.</summary>
+    internal const int MaxKeptSelections = 256;
+
+    /// <summary>The selections of lookups made for each table, kept as long as the table lives.</summary>
+    private static readonly ConditionalWeakTable<LayoutTable, Selections> Kept = [];
+
     /// <summary>
     /// The lookups that implement <paramref name="features"/> for a script, in lookup-list order: "During text
     /// processing, a client applies a lookup to each glyph in the string before moving to the next lookup", and
@@ -34,7 +45,15 @@ public sealed record LayoutTable(ValueList<ScriptTable> Scripts, ValueList<Featu
     /// <param name="script">The OpenType script tag, for example <c>latn</c>.</param>
     /// <param name="features">The feature tags to apply, for example <c>liga</c>.</param>
     /// <returns>The lookups; empty when the font has none of the scripts tried.</returns>
-    public ImmutableArray<Lookup> LookupsFor(string script, IReadOnlySet<string> features)
+    /// <remarks>The answer for a script and a set of features is kept with the table and given again for the same script
+    /// and a set with the same of the table's feature tags in it, at most <see cref="MaxKeptSelections"/> of them per table.
+    /// A table is shared by every render of its font, at the same time too; the kept answers are immutable and the store
+    /// that holds them is safe for concurrent use.</remarks>
+    public ImmutableArray<Lookup> LookupsFor(string script, IReadOnlySet<string> features) =>
+        Kept.GetValue(this, static table => new Selections(table)).LookupsFor(script, features);
+
+    /// <summary>The lookups of <see cref="LookupsFor"/>, computed.</summary>
+    private ImmutableArray<Lookup> SelectLookups(string script, IReadOnlySet<string> features)
     {
         return [.. SelectedFeatures(script, features)
             .SelectMany(index => Features[index].LookupIndices)
@@ -68,4 +87,37 @@ public sealed record LayoutTable(ValueList<ScriptTable> Scripts, ValueList<Featu
 
     /// <summary>The script tags tried in turn for <paramref name="script"/> (see <see cref="LookupsFor"/>).</summary>
     private static string[] FallbackOrder(string script) => [script, DefaultScript, "dflt", "latn"];
+
+    /// <summary>The selections of lookups made for one table. The lookups depend on a set of features only through which
+    /// of the table's feature tags it contains, so that is the key, with the script: one character per tag.</summary>
+    private sealed class Selections(LayoutTable table)
+    {
+        private readonly string[] _tags = [.. table.Features.Select(feature => feature.Tag).Distinct(StringComparer.Ordinal)];
+        private readonly ConcurrentDictionary<(string Script, string Tags), ImmutableArray<Lookup>> _lookups = new();
+        private int _count;
+
+        public ImmutableArray<Lookup> LookupsFor(string script, IReadOnlySet<string> features)
+        {
+            var key = (script, string.Create(_tags.Length, (_tags, features), static (span, state) =>
+            {
+                for (var i = 0; i < span.Length; i++)
+                {
+                    span[i] = state.features.Contains(state._tags[i]) ? '1' : '0';
+                }
+            }));
+            if (_lookups.TryGetValue(key, out var kept))
+            {
+                return kept;
+            }
+
+            var lookups = table.SelectLookups(script, features);
+            if (Volatile.Read(ref _count) < MaxKeptSelections && _lookups.TryAdd(key, lookups))
+            {
+                Interlocked.Increment(ref _count);
+                return lookups;
+            }
+
+            return _lookups.TryGetValue(key, out kept) ? kept : lookups;
+        }
+    }
 }
