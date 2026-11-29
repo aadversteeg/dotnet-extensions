@@ -905,8 +905,9 @@ them, by its content or by its own height, gives what it asks beyond them to its
 THAN ITS ROWS, `Layout/Tracks/TableSegments.cs`): in equal parts to the rows after its first in which another spanning
 cell starts; else to its rows with content and without a height of their own or of a cell of that row alone, in
 proportion to their heights; else to its rows with content, in proportion; a row without content gets nothing, and where
-every row it spans is empty the last one takes it (cases `tg-span-share`, `tg-span-share-separated`, `tg-span-rows-height`,
-`tg-span-height`, `tg-span-overlap`, `tg-span-groups`). Where a page break cuts the rows of such a cell, the extra goes to
+every row it spans is empty the last one takes it; cells over the same rows (the same first row and the same number of
+rows) share once, what the tallest of them asks (cases `tg-span-share`, `tg-span-share-separated`, `tg-span-rows-height`,
+`tg-span-height`, `tg-span-overlap`, `tg-span-groups`, `tg-span-same-rows`). Where a page break cuts the rows of such a cell, the extra goes to
 its last row instead (not measured; case `a4-image-rowspan`, listed). Each height, and each row's share of a table's
 height, is floored to 1/64 px under `LengthRounding.SixtyFourthPixels` (`tg-fraction`), the last row taking what is left.
 Refused: percentages (case `tg-percent`: Chromium prints them as `auto` in a page, but not measured in a cell with a

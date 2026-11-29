@@ -427,7 +427,7 @@ internal static class TableSegments
 
     /// <summary>The row heights of §17.5.3 for one segment: single-row cells first, each row at least its
     /// <paramref name="least"/> height, then each spanning cell that starts in the segment shares what is missing over
-    /// the rows it spans (<see cref="Share"/>) where <paramref name="shares"/>, else, as a cell that continues from an
+    /// the rows it spans (<see cref="Share"/>; cells over the same rows once, by the tallest) where <paramref name="shares"/>, else, as a cell that continues from an
     /// earlier page always does, grows its last row by it; a spanning cell covers the <paramref name="gap"/> between its
     /// rows. A segment cut by a page end takes the heights without sharing (<see cref="Segment.CutHeights"/>): a spanning
     /// cell taller than its rows over a page break is not measured (case <c>a4-image-rowspan</c>, listed).</summary>
@@ -442,13 +442,20 @@ internal static class TableSegments
         }
 
         var spanning = cells.Where(cell => grid.Cells[cell.Cell].LastRow > cell.StartRow).ToList();
+        var tallest = spanning.Where(cell => cell.Token is null)
+            .GroupBy(cell => (cell.StartRow, grid.Cells[cell.Cell].LastRow))
+            .Select(group => group.MaxBy(HeightOf)!.Cell)
+            .ToHashSet();
         foreach (var cell in spanning.OrderBy(cell => grid.Cells[cell.Cell].LastRow).ThenByDescending(cell => cell.StartRow))
         {
             var last = grid.Cells[cell.Cell].LastRow;
             var missing = HeightOf(cell) - (heights.Skip(cell.StartRow - firstRow).Take(last - cell.StartRow + 1).Sum() + ((last - cell.StartRow) * gap));
-            if (missing > 0 && shares && cell.Token is null)
+            if (shares && cell.Token is null)
             {
-                Share(grid, heights, firstRow, cell.StartRow, last, missing, step, row => row != cell.StartRow && spanning.Any(other => other.StartRow == row));
+                if (missing > 0 && tallest.Contains(cell.Cell))
+                {
+                    Share(grid, heights, firstRow, cell.StartRow, last, missing, step, row => row != cell.StartRow && spanning.Any(other => other.StartRow == row));
+                }
             }
             else
             {
@@ -465,7 +472,9 @@ internal static class TableSegments
     /// without such rows, to its rows with content and without a height of their own or of a cell of that row alone, in
     /// proportion to their heights; without those, to its rows with content, in proportion; and where every row it spans
     /// is empty, to its last row. Each part is floored to the layout's step and the last receiving row takes what is left.
-    /// Cases <c>tg-span-share</c> (rows of one and three lines: 30.855 and 75.879 pt; a row without cells keeps 0),
+    /// Spanning cells over the same rows share once, what the tallest of them asks (<see cref="RowHeights"/>; case
+    /// <c>tg-span-same-rows</c>: two cells of 600 and 700 pt over 40 rows, shared one after the other, left the last row
+    /// 0.46 pt too tall). Cases <c>tg-span-share</c> (rows of one and three lines: 30.855 and 75.879 pt; a row without cells keeps 0),
     /// <c>tg-span-share-separated</c>, <c>tg-span-rows-height</c> (a row of 30 pt keeps it; rows of 20 and 30 pt become
     /// 42.68 and 64.055 pt), <c>tg-span-height</c>, <c>tg-span-overlap</c> (a span over rows 1-2 gives all to row 2, where
     /// the next starts), <c>tg-span-groups</c>.

@@ -1,0 +1,7 @@
+tg-span-same-rows.boxes.txt 92
+tg-span-same-rows.clips.txt 54
+tg-span-same-rows.glyphs.txt 54
+tg-span-same-rows.lines.txt 225
+tg-span-same-rows.order.txt 279
+tg-span-same-rows.print.txt 280
+tg-span-same-rows.words.txt 54
