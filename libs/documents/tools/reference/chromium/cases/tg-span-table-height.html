@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A table height of 150pt over a cell that spans the first two of three rows: a, collapsed; b, separated. -->
+<style>@page { size: 300pt 500pt; margin: 12pt; } body { font-size: 10.5pt; } .s { border-collapse: separate; border-spacing: 3pt 6pt; border: 1.5pt solid #ff0000; padding: 1.5pt; } td, th { border-color: #0000ff; }</style></head><body>
+<table id="a" style="height: 150pt">
+<tr id="a-r1"><td rowspan="2">s1<br>s2<br>s3<br>s4<br>s5</td><td>a</td></tr>
+<tr id="a-r2"><td>b</td></tr>
+<tr id="a-r3"><td>c</td><td>d</td></tr>
+</table>
+<p>next 1</p>
+<table id="b" class="s" style="height: 150pt">
+<tr id="b-r1"><td rowspan="2">s1<br>s2<br>s3<br>s4<br>s5</td><td>a</td></tr>
+<tr id="b-r2"><td>b</td></tr>
+<tr id="b-r3"><td>c</td><td>d</td></tr>
+</table>
+<p>after</p>
+</body></html>

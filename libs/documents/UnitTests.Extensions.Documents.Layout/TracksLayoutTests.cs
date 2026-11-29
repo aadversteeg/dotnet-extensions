@@ -64,20 +64,49 @@ public class TracksLayoutTests
         rules.Should().Contain(rule => rule.Color == Color.Black && rule.Area.Size.Height == 2);
     }
 
-    [Fact]
-    public void A_cell_spanning_two_rows_makes_the_last_row_grow_when_it_is_taller_than_both()
+    /// <summary>THE RULE FOR A SPANNING CELL TALLER THAN ITS ROWS, on a cell of five lines (60 pt) over two rows of 12 pt
+    /// lines: the rows with content and no height of their own share what it asks in proportion (rows of one and three
+    /// lines: 12 + 3 and 36 + 9); a row with a height of its own keeps it; where every row has one, they share it in
+    /// proportion.</summary>
+    [Theory]
+    [InlineData(1, null, null, 30, 30)]
+    [InlineData(3, null, null, 15, 45)]
+    [InlineData(1, null, 20.0, 40, 20)]
+    [InlineData(1, 20.0, 30.0, 24, 36)]
+    public void A_cell_spanning_two_rows_shares_what_it_asks_beyond_them_over_its_rows(int secondLines, double? firstHeight, double? secondHeight, double first, double second)
     {
         var t = new TableModels();
         var plain = BoxStyle.Initial;
-        var span = plain with { Span = new CellSpan(1, 2) };
-        var tall = t.Lines(["1", "2", "3", "4", "5"]) with { Style = span };
-        var table = t.Table([new TrackSize.Fixed(50.Pt()), new TrackSize.Fixed(50.Pt())], t.Body(t.Row(tall, t.Cell("a", plain)), t.Row(t.Cell("b", plain))));
+        var tall = t.Lines(["1", "2", "3", "4", "5"]) with { Style = plain with { Span = new CellSpan(1, 2) } };
+        BoxStyle? Height(double? points) => points is { } value ? plain with { TableHeight = value.Pt() } : null;
+        var table = t.Table(
+            [new TrackSize.Fixed(50.Pt()), new TrackSize.Fixed(50.Pt())],
+            t.Body(t.Row(Height(firstHeight), tall, t.Cell("a", plain)), t.Row(Height(secondHeight), t.Lines([.. Enumerable.Range(1, secondLines).Select(line => $"b{line}")]) with { Style = plain })));
 
         var fragment = TableOn(Paginate(TableModels.Page(300, 300, table)).Value.Single());
 
         var rows = ((BoxFragment)fragment.Children[0].Fragment).Children.Select(row => row.Fragment.Size.Height);
-        rows.Should().Equal([12, 48], "row 1 holds 'a' (12 pt); row 2 grows by what the 60 pt spanning cell still needs (CSS 2.1 §17.5.3)");
+        rows.Should().Equal([first, second]);
         Cells(fragment).First().Size.Height.Should().Be(60);
+    }
+
+    [Fact]
+    public void A_cell_spanning_two_rows_gives_what_it_asks_beyond_them_to_a_row_in_which_another_spanning_cell_starts()
+    {
+        var t = new TableModels();
+        var plain = BoxStyle.Initial;
+        var span = plain with { Span = new CellSpan(1, 2) };
+        var table = t.Table(
+            [new TrackSize.Fixed(50.Pt()), new TrackSize.Fixed(50.Pt()), new TrackSize.Fixed(50.Pt())],
+            t.Body(
+                t.Row(t.Lines(["1", "2", "3", "4", "5"]) with { Style = span }, t.Cell("a", plain), t.Cell("x", plain)),
+                t.Row(t.Lines(["6", "7", "8", "9", "10"]) with { Style = span }, t.Cell("y", plain)),
+                t.Row(t.Cell("c", plain), t.Cell("z", plain))));
+
+        var fragment = TableOn(Paginate(TableModels.Page(300, 300, table)).Value.Single());
+
+        var rows = ((BoxFragment)fragment.Children[0].Fragment).Children.Select(row => row.Fragment.Size.Height);
+        rows.Should().Equal([12, 48, 12], "the first spanning cell's 36 pt go to row 2, where the second starts; that one then fits");
     }
 
     [Theory]

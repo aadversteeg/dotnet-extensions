@@ -1,0 +1,7 @@
+tg-span-groups.boxes.txt 25
+tg-span-groups.clips.txt 34
+tg-span-groups.glyphs.txt 34
+tg-span-groups.lines.txt 44
+tg-span-groups.order.txt 78
+tg-span-groups.print.txt 79
+tg-span-groups.words.txt 34

@@ -900,11 +900,18 @@ of its content box, its padding and border (with collapsed borders its halves of
 `box-sizing: border-box` with separated borders of its border box (cases `tg-row`, `tg-cell`). A table's height is of its
 border box: the extra goes to the body rows without a height of their own or of a cell, in proportion to their heights;
 header rows and rows with a height keep theirs; a height less than the rows' has no effect (cases `tg-table`,
-`tg-table-small`). A cell's content keeps its alignment in the taller row. Each height, and each row's share of a table's
+`tg-table-small`). A cell's content keeps its alignment in the taller row. A cell over several rows that is taller than
+them, by its content or by its own height, gives what it asks beyond them to its rows (THE RULE FOR A SPANNING CELL TALLER
+THAN ITS ROWS, `Layout/Tracks/TableSegments.cs`): in equal parts to the rows after its first in which another spanning
+cell starts; else to its rows with content and without a height of their own or of a cell of that row alone, in
+proportion to their heights; else to its rows with content, in proportion; a row without content gets nothing, and where
+every row it spans is empty the last one takes it (cases `tg-span-share`, `tg-span-share-separated`, `tg-span-rows-height`,
+`tg-span-height`, `tg-span-overlap`, `tg-span-groups`). Where a page break cuts the rows of such a cell, the extra goes to
+its last row instead (not measured; case `a4-image-rowspan`, listed). Each height, and each row's share of a table's
 height, is floored to 1/64 px under `LengthRounding.SixtyFourthPixels` (`tg-fraction`), the last row taking what is left.
 Refused: percentages (case `tg-percent`: Chromium prints them as `auto` in a page, but not measured in a cell with a
 height); a height on a row group or a caption; `min-height` and `max-height` (by the registry; case `tg-min`: Chromium
-prints them on rows and cells as if they were not there); a table height with a caption, over cells that span rows, under
+prints them on rows and cells as if they were not there); a table height with a caption, over cells that span rows (case `tg-span-table-height`), under
 `box-sizing: content-box`, or where every body row has a height; a cell's `border-box` height with collapsed borders;
 and, by layout (`Documents.Layout.TableBreak`), a table with any of these heights where a page break cuts a cell over
 several rows (not measured). Over a page break a row with a least height is cut at the page end
@@ -1408,7 +1415,8 @@ Each is documented next to its code as well.
   the same pages (cases `fr-kwn-pad-*`).
 - **Deliberate deviations from CSS:** header and footer areas are taken from the page area, not from the margins
   (as in RDL and Typst); an image with both width and height fits inside that box keeping its ratio (CSS would
-  stretch); a row span's missing height goes to its last row (Chromium spreads it over the spanned rows: with an image
+  stretch); where a page break cuts the rows of a cell over several rows, the height it asks beyond them goes to its last
+  row (on one page it is shared as Chromium shares it, "Heights"; over the break Chromium spreads it too: with an image
   sliced in a cell that spans two rows, case `a4-image-rowspan`, the engine keeps the second row on the first page and
   starts the next row below the last slice, where Chromium puts the second row beside the first slice and draws the
   next one over the second slice; listed, `HtmlListedDifferenceTests`); a page that cannot hold a table's header plus some body
@@ -1601,7 +1609,8 @@ Each is documented next to its code as well.
   each page shows, as Chromium prints it: Chromium lays the piece out whole on the page where it starts and goes on with
   the rest of the row below what is left of it (cases `a4-image-beside-lines`, `a4-slice2-beside-lines`,
   `a4-slice-near-end-beside-lines`; `SliceInTableTests`). In a cell that spans rows the pages follow from the rules for rows: the page breaks at the latest
-  breakpoint of the span (inside its last row), the span's missing height goes to its last row, and the next row
+  breakpoint of the span (inside its last row), the span's missing height goes to its last row (where the break cuts the
+  span; on one page it is shared, "Heights"), and the next row
   comes below the last slice (case `a4-image-rowspan`; Chromium breaks between the spanned rows and draws the next row
   over the slice).
   Under a repeated header row the content is sliced right below the header, on a page after one that showed no body row

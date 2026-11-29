@@ -748,7 +748,7 @@ internal static class TablePage
             if (!Fitting.Fits(segment.Top + segment.Height + InsideBelow(table, unit.LastRow), height)
                 && !PassesOnlyByItsLineBelow(table, content, segment, segment.Top + segment.Height, unit.LastRow, height))
             {
-                breakpoints.AddRange(TableBreaks.InsideUnit(table, content, segment, height));
+                breakpoints.AddRange(TableBreaks.InsideUnit(table, content, segment with { Heights = segment.CutHeights }, height));
                 return TableBreaks.TakeBest(table, breakpoints, height);
             }
 

@@ -569,8 +569,10 @@ public class HtmlListedDifferenceTests
 
     /// <summary>
     /// An image in a cell that spans two rows (case <c>a4-image-rowspan</c>; the code front-end's <c>SliceInTableTests</c>
-    /// pins the same pages): a difference that follows from two stated rules. A row span's missing height goes to its
-    /// last row (docs/architecture.md, "Deliberate deviations from CSS"), so the engine keeps "b"'s row on the first page
+    /// pins the same pages): a difference that follows from two stated rules. Where a page break cuts its rows, a row
+    /// span's missing height goes to its last row (docs/architecture.md, "Deliberate deviations from CSS"; on one page it
+    /// is shared over the rows as Chromium shares it, so the boxes of the two rows measured without breaks are
+    /// Chromium's but for the first's), so the engine keeps "b"'s row on the first page
     /// (baseline 40.5 pt) where Chromium, which spreads that height over the spanned rows, puts it beside the first slice
     /// (49.5 pt on page 2); and what follows the image's row starts below the last slice (72.375 pt on page 4, below the
     /// line centred on the slice's end, <c>SliceRestEnd.AtLineCentre</c>; printed at 72.75) where
@@ -1163,4 +1165,5 @@ public class HtmlListedDifferenceTests
             new[] { other[184], other[192] }.Should().Equal('d', '2');
         }
     }
+
 }
