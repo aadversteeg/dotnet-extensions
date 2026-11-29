@@ -57,4 +57,10 @@ public sealed record StyledHtmlDocument(
     /// their cascade (CSS Paged Media 3 §5.3): what box generation makes the margin boxes from. Those diagnostics are not
     /// in <see cref="Diagnostics"/>: box generation reports them when it draws margin boxes.</summary>
     public PageContexts PageContexts { get; init; } = PageContexts.None;
+
+    /// <summary>The URL schemes the resolver of its style resolution could be asked for, in lower case and ordinal order:
+    /// <see cref="HtmlStyleOptions.AllowedResourceSchemes"/> when that resolution had a resolver, else <c>http</c> and
+    /// <c>https</c>. What box generation takes when <see cref="Boxes.HtmlBoxOptions.AllowedResourceSchemes"/> is null; data
+    /// of the document, so a copy made with <c>with</c> keeps it.</summary>
+    internal ValueList<string> ResourceSchemes { get; init; } = ResourceTable.DefaultSchemeNames;
 }
