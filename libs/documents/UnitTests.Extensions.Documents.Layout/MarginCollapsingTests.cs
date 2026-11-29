@@ -106,6 +106,22 @@ public class MarginCollapsingTests
         RootChildren(page)[1].Offset.Y.Should().Be(20, "the margin left neither the inner box nor the outer one");
     }
 
+    [Theory]
+    [InlineData(9.0, 0.0, 0.0)]
+    [InlineData(9.0, 6.0, 6.0)]
+    [InlineData(9.0, 12.0, 0.0)]
+    [InlineData(0.0, 0.0, 9.0)]
+    public void An_empty_last_child_leaves_a_parent_of_a_minimum_height_taller_than_its_content(double margin, double emptyTop, double emptyBottom)
+    {
+        var parentStyle = Margins(0, 4) with { MinHeight = 15.Pt() };
+        var page = Paginate(Document(
+            Flow(1, [Paragraph(2, "One", Margins(0, margin)), Flow(3, [], Margins(emptyTop, emptyBottom)), Flow(4, [], Margins(0, 3))], parentStyle),
+            Paragraph(5, "Two")))[0];
+
+        RootChildren(page)[0].Fragment.Size.Height.Should().Be(15);
+        RootChildren(page)[1].Offset.Y.Should().Be(19, "the content ends at the line, not at the empty boxes after the margins that collapse through them; the parent is taller, so it drops them");
+    }
+
     [Fact]
     public void Bottom_padding_keeps_the_last_childs_bottom_margin_inside_the_parent()
     {

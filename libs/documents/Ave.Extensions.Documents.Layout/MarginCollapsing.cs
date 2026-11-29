@@ -182,11 +182,16 @@ internal static class MarginCollapsing
     }
 
     /// <summary>Where a fragment's content ends, from the top of its border box: the bottom of its last child's fragment,
-    /// or its top inset when it has none. A margin after the last child is no fragment, so it is not part of it.</summary>
+    /// or its top inset when it has none. A margin after the last child is no fragment, so it is not part of it; nor is an
+    /// empty child (<see cref="IsEmpty"/>), whose fragment stands after the margins that collapse through it: Chromium
+    /// measured, a box of <c>min-height: 15pt</c> holding a line of 12.75pt with a bottom margin of 9pt and then an empty
+    /// box, with or without margins of its own, or two of them, drops the margin as it does without the empty box (case
+    /// <c>sz-height-margin-empty</c>).</summary>
     private static double ContentBottom(BoxFragment fragment) =>
-        fragment.Children.Count == 0
-            ? (fragment.ContinuesBefore ? 0 : SlicedBox.TopInset(fragment.Box.Style, null))
-            : fragment.Children.Max(item => item.Offset.Y + item.Fragment.Size.Height);
+        fragment.Children.Where(item => item.Fragment is not BoxFragment { Box: var child } || !IsEmpty(child))
+            .Select(item => item.Offset.Y + item.Fragment.Size.Height)
+            .DefaultIfEmpty(fragment.ContinuesBefore ? 0 : SlicedBox.TopInset(fragment.Box.Style, null))
+            .Max();
 
     /// <summary>The margins at the end of a flow box's content: the last non-empty child's bottom margin and the
     /// margins of the empty children after it.</summary>
