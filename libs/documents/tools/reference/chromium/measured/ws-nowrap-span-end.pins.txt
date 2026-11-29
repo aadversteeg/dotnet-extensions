@@ -1,0 +1,7 @@
+ws-nowrap-span-end.boxes.txt 1
+ws-nowrap-span-end.clips.txt 136
+ws-nowrap-span-end.glyphs.txt 136
+ws-nowrap-span-end.lines.txt 3
+ws-nowrap-span-end.order.txt 142
+ws-nowrap-span-end.print.txt 152
+ws-nowrap-span-end.words.txt 136

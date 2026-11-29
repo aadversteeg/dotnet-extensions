@@ -475,7 +475,11 @@ internal static class LineBoxes
     /// the line it lies on: the line of the last run before it that has glyphs, or the first line. "Empty inline elements
     /// generate empty inline boxes, but these boxes still have margins, padding, borders and a line height, and thus
     /// influence the line box height calculation just like elements with content" (CSS 2.1 §10.8), as Chromium counts
-    /// them (case <c>fr-empty-span</c>).
+    /// them (case <c>fr-empty-span</c>). After a forced break it lies on the line after the break, where its element
+    /// starts (THE RULE FOR AN ELEMENT'S START AFTER A FORCED BREAK): the line height of an element that starts right after
+    /// a <c>&lt;br&gt;</c> counts on that line only, as in Chromium (case <c>ib-start-after-break</c>: in <c>a&lt;br&gt;&lt;span
+    /// style="line-height: 30pt"&gt;b&lt;/span&gt;</c> the first line keeps its own height). An end edge glued to the break
+    /// keeps that place.
     /// </summary>
     /// <param name="lines">The paragraph's lines.</param>
     /// <param name="runs">The paragraph's runs.</param>
@@ -493,20 +497,26 @@ internal static class LineBoxes
         }
 
         var byLine = Enumerable.Range(0, lines.Count).Select(_ => new List<ShapedRun>()).ToList();
-        var current = 0;
+        var (current, afterBreak) = (0, false);
         for (var run = 0; run < runs.Count && lines.Count > 0; run++)
         {
             if (lastLineOf[run] is { } line)
             {
-                // A run on several lines: an empty run after it lies on its last line.
+                if (afterBreak && runs[run] is Edge && line == current)
+                {
+                    continue;
+                }
+
+                // A run on several lines: an empty run after it lies on its last line, or on the next after a forced break.
                 current = line;
+                afterBreak = runs[run] is ShapedRun { Glyphs: [.., { IsLineBreak: true }] } && line + 1 < lines.Count;
                 continue;
             }
 
             // An atomic inline always has its glyph on a line.
             if (runs[run] is ShapedRun empty)
             {
-                byLine[current].Add(empty);
+                byLine[afterBreak ? current + 1 : current].Add(empty);
             }
         }
 

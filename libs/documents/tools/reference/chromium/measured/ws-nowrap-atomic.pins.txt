@@ -1,0 +1,8 @@
+ws-nowrap-atomic.boxes.txt 1
+ws-nowrap-atomic.clips.txt 101
+ws-nowrap-atomic.glyphs.txt 101
+ws-nowrap-atomic.images.txt 20
+ws-nowrap-atomic.lines.txt 21
+ws-nowrap-atomic.order.txt 142
+ws-nowrap-atomic.print.txt 143
+ws-nowrap-atomic.words.txt 101

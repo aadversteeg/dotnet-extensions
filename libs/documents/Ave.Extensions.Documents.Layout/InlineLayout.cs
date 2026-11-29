@@ -265,7 +265,8 @@ public static class InlineLayout
     /// <summary>The white-space properties of each item for the line breaker, in one pass: a run's from its style. An atomic inline
     /// has no spaces, and wraps by the mode of the element it lies in, as in Chromium (Blink
     /// <c>LineBreaker::CanBreakAfterAtomicInline</c> reads the line breaker's current mode, that element's): the image box's own
-    /// text style (<see cref="BoxStyle.Text"/>, which the front-end sets to the computed values of that element), else the
+    /// text style (<see cref="BoxStyle.Text"/>, which the front-end sets to the computed values of that element; an
+    /// inline-block's is its own with the wrap mode of that element, case <c>ws-nowrap-span-end</c>), else the
     /// paragraph's, else <see cref="TextWrapMode.Wrap"/>. Case <c>ws-image-border</c>: an image inside a wrapping element of a
     /// nowrap paragraph breaks after itself; in nowrap text it gets no break (<c>ws-image</c>).</summary>
     private static RunWhiteSpace[] WhiteSpaceOf(IReadOnlyList<LineBoxes.Item> runs, BoxStyle paragraph)

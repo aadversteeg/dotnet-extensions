@@ -1,0 +1,728 @@
+word 1 abcd 0 0 0 0
+word 1 efgh 1 1 1 1
+word 1 zzzz 1 1 1 1
+word 1 abcd 2 2 2 2
+word 1 efgh 3 3 3 3
+word 1 zzzz 3 3 3 3
+word 1 abcd 4 4 4 4
+word 1 efgh 4 4 4 4
+word 1 zzzz 5 5 5 5
+word 1 abcd 6 6 6 6
+word 1 efgh 6 6 6 6
+word 1 zzzz 7 7 7 7
+word 1 abcd 8 8 8 8
+word 1 efgh 8 8 8 8
+word 1 zzzz 9 9 9 9
+word 1 abcd 10 10 10 10
+word 1 efgh 10 10 10 10
+word 1 zzzz 11 11 11 11
+word 1 abcd 12 12 12 12
+word 1 efgh 12 12 12 12
+word 1 zzzz 13 13 13 13
+word 1 ffff 14 15
+word 1 gggg 16 16 16 16
+word 1 hhhh 16 16 16 16
+word 1 iiii 17 17 17 17
+word 1 zzzz 17 17 17 17
+word 1 ffff 18 19
+word 1 gggg 20 20 20 20
+word 1 hhhh 20 20 20 20
+word 1 iiii 21 21 21 21
+word 1 zzzz 21 21 21 21
+word 1 ffff 22 23
+word 1 gggg 24 24 24 24
+word 1 hhhh 24 24 24 24
+word 1 iiii 25 25 25 25
+word 1 zzzz 25 25 25 25
+word 1 ffff 26 27
+word 1 gggg 28 28 28 28
+word 1 hhhh 28 28 28 28
+word 1 iiii 29 29 29 29
+word 1 zzzz 29 29 29 29
+word 1 ffff 30 31
+word 1 gggg 32 32 32 32
+word 1 hhhh 32 32 32 32
+word 1 iiii 33 33 33 33
+word 1 zzzz 33 33 33 33
+word 1 ffff 34 35
+word 1 gggg 36 36 36 36
+word 1 hhhh 36 36 36 36
+word 1 iiii 37 37 37 37
+word 1 zzzz 37 37 37 37
+word 1 ffff 38 39
+word 1 gggg 40 40 40 40
+word 1 hhhh 40 40 40 40
+word 1 iiii 40 40 40 40
+word 1 zzzz 41 41 41 41
+word 1 value 42 42 42 42 42
+word 1 1234 43 43 43 43
+word 1 zzzz 43 43 43 43
+word 1 value 44 44 44 44 44
+word 1 1234 44 44 44 44
+word 1 zzzz 45 45 45 45
+word 1 value 46 46 46 46 46
+word 1 1234 46 46 46 46
+word 1 zzzz 47 47 47 47
+word 1 value 48 48 48 48 48
+word 1 1234 48 48 48 48
+word 1 zzzz 49 49 49 49
+word 1 value 50 50 50 50 50
+word 1 1234 50 50 50 50
+word 1 zzzz 51 51 51 51
+word 1 value 52 52 52 52 52
+word 1 1234 52 52 52 52
+word 1 zzzz 53 53 53 53
+word 1 value 54 54 54 54 54
+word 1 1234 54 54 54 54
+word 1 zzzz 55 55 55 55
+word 1 abcd 56 56 56 56
+word 1 efgh 57 57 57 57
+word 1 zzzz 57 57 57 57
+word 1 abcd 58 58 58 58
+word 1 efgh 59 59 59 59
+word 1 zzzz 59 59 59 59
+word 1 abcd 60 60 60 60
+word 1 efgh 60 60 60 60
+word 1 zzzz 61 61 61 61
+word 1 abcd 62 62 62 62
+word 1 efgh 62 62 62 62
+word 1 zzzz 63 63 63 63
+word 1 abcd 64 64 64 64
+word 1 efgh 64 64 64 64
+word 1 zzzz 65 65 65 65
+word 1 abcd 66 66 66 66
+word 1 efgh 66 66 66 66
+word 1 zzzz 67 67 67 67
+word 1 abcd 68 68 68 68
+word 1 efgh 68 68 68 68
+word 1 zzzz 69 69 69 69
+word 1 ffff 70 71
+word 1 gggg 72 72 72 72
+word 1 hhhh 72 72 72 72
+word 1 iiii 73 73 73 73
+word 1 zzzz 73 73 73 73
+word 1 ffff 74 75
+word 1 gggg 76 76 76 76
+word 1 hhhh 76 76 76 76
+word 1 iiii 77 77 77 77
+word 1 zzzz 77 77 77 77
+word 1 ffff 78 79
+word 1 gggg 80 80 80 80
+word 1 hhhh 80 80 80 80
+word 1 iiii 81 81 81 81
+word 1 zzzz 81 81 81 81
+word 1 ffff 82 83
+word 1 gggg 84 84 84 84
+word 1 hhhh 84 84 84 84
+word 1 iiii 85 85 85 85
+word 1 zzzz 85 85 85 85
+word 1 ffff 86 87
+word 1 gggg 88 88 88 88
+word 1 hhhh 88 88 88 88
+word 1 iiii 89 89 89 89
+word 1 zzzz 89 89 89 89
+word 1 ffff 90 91
+word 1 gggg 92 92 92 92
+word 1 hhhh 92 92 92 92
+word 1 iiii 93 93 93 93
+word 1 zzzz 93 93 93 93
+word 1 ffff 94 95
+word 1 gggg 96 96 96 96
+word 1 hhhh 96 96 96 96
+word 1 iiii 96 96 96 96
+word 1 zzzz 97 97 97 97
+word 1 value 98 98 98 98 98
+word 1 1234 99 99 99 99
+word 1 zzzz 99 99 99 99
+word 1 value 100 100 100 100 100
+word 1 1234 100 100 100 100
+word 1 zzzz 101 101 101 101
+word 1 value 102 102 102 102 102
+word 1 1234 102 102 102 102
+word 1 zzzz 103 103 103 103
+word 1 value 104 104 104 104 104
+word 1 1234 104 104 104 104
+word 1 zzzz 105 105 105 105
+word 1 value 106 106 106 106 106
+word 1 1234 106 106 106 106
+word 1 zzzz 107 107 107 107
+word 1 value 108 108 108 108 108
+word 1 1234 108 108 108 108
+word 1 zzzz 109 109 109 109
+word 1 value 110 110 110 110 110
+word 1 1234 110 110 110 110
+word 1 zzzz 111 111 111 111
+word 1 abcd 112 112 112 112
+word 1 efgh 113 113 113 113
+word 1 zzzz 113 113 113 113
+word 1 abcd 114 114 114 114
+word 1 efgh 115 115 115 115
+word 1 zzzz 115 115 115 115
+word 1 abcd 116 116 116 116
+word 1 efgh 116 116 116 116
+word 1 zzzz 117 117 117 117
+word 1 abcd 118 118 118 118
+word 1 efgh 118 118 118 118
+word 1 zzzz 119 119 119 119
+word 1 abcd 120 120 120 120
+word 1 efgh 120 120 120 120
+word 1 zzzz 121 121 121 121
+word 1 abcd 122 122 122 122
+word 1 efgh 122 122 122 122
+word 1 zzzz 123 123 123 123
+word 1 abcd 124 124 124 124
+word 1 efgh 124 124 124 124
+word 1 zzzz 125 125 125 125
+word 1 ffff 126 127
+word 1 gggg 128 128 128 128
+word 1 hhhh 128 128 128 128
+word 1 iiii 129 129 129 129
+word 1 zzzz 129 129 129 129
+word 1 ffff 130 131
+word 1 gggg 132 132 132 132
+word 1 hhhh 132 132 132 132
+word 1 iiii 133 133 133 133
+word 1 zzzz 133 133 133 133
+word 1 ffff 134 135
+word 1 gggg 136 136 136 136
+word 1 hhhh 136 136 136 136
+word 1 iiii 137 137 137 137
+word 1 zzzz 137 137 137 137
+word 1 ffff 138 139
+word 1 gggg 140 140 140 140
+word 1 hhhh 140 140 140 140
+word 1 iiii 141 141 141 141
+word 1 zzzz 141 141 141 141
+word 1 ffff 142 143
+word 1 gggg 144 144 144 144
+word 1 hhhh 144 144 144 144
+word 1 iiii 144 144 144 144
+word 1 zzzz 145 145 145 145
+word 1 ffff 146 147
+word 1 gggg 148 148 148 148
+word 1 hhhh 148 148 148 148
+word 1 iiii 148 148 148 148
+word 1 zzzz 149 149 149 149
+word 1 ffff 150 151
+word 1 gggg 152 152 152 152
+word 1 hhhh 152 152 152 152
+word 1 iiii 152 152 152 152
+word 1 zzzz 153 153 153 153
+word 1 value 154 154 154 154 154
+word 1 1234 155 155 155 155
+word 1 zzzz 155 155 155 155
+word 1 value 156 156 156 156 156
+word 1 1234 156 156 156 156
+word 1 zzzz 157 157 157 157
+word 1 value 158 158 158 158 158
+word 1 1234 158 158 158 158
+word 1 zzzz 159 159 159 159
+word 1 value 160 160 160 160 160
+word 1 1234 160 160 160 160
+word 1 zzzz 161 161 161 161
+word 1 value 162 162 162 162 162
+word 1 1234 162 162 162 162
+word 1 zzzz 163 163 163 163
+word 1 value 164 164 164 164 164
+word 1 1234 164 164 164 164
+word 1 zzzz 165 165 165 165
+word 1 value 166 166 166 166 166
+word 1 1234 166 166 166 166
+word 1 zzzz 167 167 167 167
+word 1 abcd 168 168 168 168
+word 1 efgh 169 169 169 169
+word 1 zzzz 169 169 169 169
+word 1 abcd 170 170 170 170
+word 1 efgh 171 171 171 171
+word 1 zzzz 171 171 171 171
+word 1 abcd 172 172 172 172
+word 1 efgh 172 172 172 172
+word 1 zzzz 173 173 173 173
+word 1 abcd 174 174 174 174
+word 1 efgh 174 174 174 174
+word 1 zzzz 175 175 175 175
+word 1 abcd 176 176 176 176
+word 1 efgh 176 176 176 176
+word 1 zzzz 177 177 177 177
+word 1 abcd 178 178 178 178
+word 1 efgh 178 178 178 178
+word 1 zzzz 179 179 179 179
+word 1 abcd 180 180 180 180
+word 1 efgh 180 180 180 180
+word 1 zzzz 181 181 181 181
+word 1 ffff 182 183
+word 1 gggg 184 184 184 184
+word 1 hhhh 184 184 184 184
+word 1 iiii 185 185 185 185
+word 1 zzzz 185 185 185 185
+word 1 ffff 186 187
+word 1 gggg 188 188 188 188
+word 1 hhhh 188 188 188 188
+word 1 iiii 189 189 189 189
+word 1 zzzz 189 189 189 189
+word 1 ffff 190 191
+word 1 gggg 192 192 192 192
+word 1 hhhh 192 192 192 192
+word 1 iiii 193 193 193 193
+word 1 zzzz 193 193 193 193
+word 1 ffff 194 195
+word 1 gggg 196 196 196 196
+word 1 hhhh 196 196 196 196
+word 1 iiii 197 197 197 197
+word 1 zzzz 197 197 197 197
+word 1 ffff 198 199
+word 1 gggg 200 200 200 200
+word 1 hhhh 200 200 200 200
+word 1 iiii 200 200 200 200
+word 1 zzzz 201 201 201 201
+word 1 ffff 202 203
+word 1 gggg 204 204 204 204
+word 1 hhhh 204 204 204 204
+word 1 iiii 204 204 204 204
+word 1 zzzz 205 205 205 205
+word 1 ffff 206 207
+word 1 gggg 208 208 208 208
+word 1 hhhh 208 208 208 208
+word 1 iiii 208 208 208 208
+word 1 zzzz 209 209 209 209
+word 1 value 210 210 210 210 210
+word 1 1234 211 211 211 211
+word 1 zzzz 211 211 211 211
+word 1 value 212 212 212 212 212
+word 1 1234 212 212 212 212
+word 1 zzzz 213 213 213 213
+word 1 value 214 214 214 214 214
+word 1 1234 214 214 214 214
+word 1 zzzz 215 215 215 215
+word 1 value 216 216 216 216 216
+word 1 1234 216 216 216 216
+word 1 zzzz 217 217 217 217
+word 1 value 218 218 218 218 218
+word 1 1234 218 218 218 218
+word 1 zzzz 219 219 219 219
+word 1 value 220 220 220 220 220
+word 1 1234 220 220 220 220
+word 1 zzzz 221 221 221 221
+word 1 value 222 222 222 222 222
+word 1 1234 222 222 222 222
+word 1 zzzz 223 223 223 223
+word 1 abcd 224 224 224 224
+word 1 efgh 224 224 224 224
+word 1 zzzz 225 225 225 225
+word 1 abcd 226 226 226 226
+word 1 efgh 226 226 226 226
+word 1 zzzz 227 227 227 227
+word 1 abcd 228 228 228 228
+word 1 efgh 228 228 228 228
+word 1 zzzz 229 229 229 229
+word 1 abcd 230 230 230 230
+word 1 efgh 230 230 230 230
+word 1 zzzz 231 231 231 231
+word 1 abcd 232 232 232 232
+word 1 efgh 232 232 232 232
+word 1 zzzz 233 233 233 233
+word 1 abcd 234 234 234 234
+word 1 efgh 234 234 234 234
+word 1 zzzz 235 235 235 235
+word 1 abcd 236 236 236 236
+word 1 efgh 236 236 236 236
+word 1 zzzz 237 237 237 237
+word 1 ffff 238 239
+word 1 gggg 240 240 240 240
+word 1 hhhh 240 240 240 240
+word 1 iiii 241 241 241 241
+word 1 zzzz 241 241 241 241
+word 1 ffff 242 243
+word 1 gggg 244 244 244 244
+word 1 hhhh 244 244 244 244
+word 1 iiii 244 244 244 244
+word 1 zzzz 245 245 245 245
+word 1 ffff 246 247
+word 1 gggg 248 248 248 248
+word 1 hhhh 248 248 248 248
+word 1 iiii 248 248 248 248
+word 1 zzzz 249 249 249 249
+word 1 ffff 250 251
+word 1 gggg 252 252 252 252
+word 1 hhhh 252 252 252 252
+word 1 iiii 252 252 252 252
+word 1 zzzz 253 253 253 253
+word 1 ffff 254 255
+word 1 gggg 256 256 256 256
+word 1 hhhh 256 256 256 256
+word 1 iiii 256 256 256 256
+word 1 zzzz 257 257 257 257
+word 1 ffff 258 259
+word 1 gggg 260 260 260 260
+word 1 hhhh 260 260 260 260
+word 1 iiii 260 260 260 260
+word 1 zzzz 261 261 261 261
+word 1 ffff 262 263
+word 1 gggg 264 264 264 264
+word 1 hhhh 264 264 264 264
+word 1 iiii 264 264 264 264
+word 1 zzzz 265 265 265 265
+word 1 value 266 266 266 266 266
+word 1 1234 267 267 267 267
+word 1 zzzz 267 267 267 267
+word 1 value 268 268 268 268 268
+word 1 1234 269 269 269 269
+word 1 zzzz 269 269 269 269
+word 1 value 270 270 270 270 270
+word 1 1234 270 270 270 270
+word 1 zzzz 271 271 271 271
+word 1 value 272 272 272 272 272
+word 1 1234 272 272 272 272
+word 1 zzzz 273 273 273 273
+word 1 value 274 274 274 274 274
+word 1 1234 274 274 274 274
+word 1 zzzz 275 275 275 275
+word 1 value 276 276 276 276 276
+word 1 1234 276 276 276 276
+word 1 zzzz 277 277 277 277
+word 1 value 278 278 278 278 278
+word 1 1234 278 278 278 278
+word 1 zzzz 279 279 279 279
+word 1 abcd 280 280 280 280
+word 1 efgh 280 280 280 280
+word 1 zzzz 281 281 281 281
+word 1 abcd 282 282 282 282
+word 1 efgh 282 282 282 282
+word 1 zzzz 283 283 283 283
+word 1 abcd 284 284 284 284
+word 1 efgh 284 284 284 284
+word 1 zzzz 285 285 285 285
+word 1 abcd 286 286 286 286
+word 1 efgh 286 286 286 286
+word 1 zzzz 287 287 287 287
+word 1 abcd 288 288 288 288
+word 1 efgh 288 288 288 288
+word 1 zzzz 289 289 289 289
+word 1 abcd 290 290 290 290
+word 1 efgh 290 290 290 290
+word 1 zzzz 291 291 291 291
+word 1 abcd 292 292 292 292
+word 1 efgh 292 292 292 292
+word 1 zzzz 293 293 293 293
+word 1 ffff 294 295
+word 1 gggg 296 296 296 296
+word 1 hhhh 296 296 296 296
+word 1 iiii 297 297 297 297
+word 1 zzzz 297 297 297 297
+word 1 ffff 298 299
+word 1 gggg 300 300 300 300
+word 1 hhhh 300 300 300 300
+word 1 iiii 300 300 300 300
+word 1 zzzz 301 301 301 301
+word 1 ffff 302 303
+word 1 gggg 304 304 304 304
+word 1 hhhh 304 304 304 304
+word 1 iiii 304 304 304 304
+word 1 zzzz 305 305 305 305
+word 1 ffff 306 307
+word 1 gggg 308 308 308 308
+word 1 hhhh 308 308 308 308
+word 1 iiii 308 308 308 308
+word 1 zzzz 309 309 309 309
+word 1 ffff 310 311
+word 1 gggg 312 312 312 312
+word 1 hhhh 312 312 312 312
+word 1 iiii 312 312 312 312
+word 1 zzzz 313 313 313 313
+word 1 ffff 314 315
+word 1 gggg 316 316 316 316
+word 1 hhhh 316 316 316 316
+word 1 iiii 316 316 316 316
+word 1 zzzz 317 317 317 317
+word 1 ffff 318 319
+word 1 gggg 320 320 320 320
+word 1 hhhh 320 320 320 320
+word 1 iiii 320 320 320 320
+word 1 zzzz 321 321 321 321
+word 1 value 322 322 322 322 322
+word 1 1234 323 323 323 323
+word 1 zzzz 323 323 323 323
+word 1 value 324 324 324 324 324
+word 1 1234 325 325 325 325
+word 1 zzzz 325 325 325 325
+word 1 value 326 326 326 326 326
+word 1 1234 326 326 326 326
+word 1 zzzz 327 327 327 327
+word 1 value 328 328 328 328 328
+word 1 1234 328 328 328 328
+word 1 zzzz 329 329 329 329
+word 1 value 330 330 330 330 330
+word 1 1234 330 330 330 330
+word 1 zzzz 331 331 331 331
+word 1 value 332 332 332 332 332
+word 1 1234 332 332 332 332
+word 1 zzzz 333 333 333 333
+word 1 value 334 334 334 334 334
+word 1 1234 334 334 334 334
+word 1 zzzz 335 335 335 335
+word 1 abcd 336 336 336 336
+word 1 efgh 337 337 337 337
+word 1 zzzz 337 337 337 337
+word 1 abcd 338 338 338 338
+word 1 efgh 338 338 338 338
+word 1 zzzz 339 339 339 339
+word 1 abcd 340 340 340 340
+word 1 efgh 340 340 340 340
+word 1 zzzz 341 341 341 341
+word 1 abcd 342 342 342 342
+word 1 efgh 342 342 342 342
+word 1 zzzz 343 343 343 343
+word 1 abcd 344 344 344 344
+word 1 efgh 344 344 344 344
+word 1 zzzz 345 345 345 345
+word 1 abcd 346 346 346 346
+word 1 efgh 346 346 346 346
+word 1 zzzz 347 347 347 347
+word 2 abcd 0 0 0 0
+word 2 efgh 0 0 0 0
+word 2 zzzz 1 1 1 1
+word 2 ffff 2 3
+word 2 gggg 4 4 4 4
+word 2 hhhh 4 4 4 4
+word 2 iiii 5 5 5 5
+word 2 zzzz 5 5 5 5
+word 2 ffff 6 7
+word 2 gggg 8 8 8 8
+word 2 hhhh 8 8 8 8
+word 2 iiii 8 8 8 8
+word 2 zzzz 9 9 9 9
+word 2 ffff 10 11
+word 2 gggg 12 12 12 12
+word 2 hhhh 12 12 12 12
+word 2 iiii 12 12 12 12
+word 2 zzzz 13 13 13 13
+word 2 ffff 14 15
+word 2 gggg 16 16 16 16
+word 2 hhhh 16 16 16 16
+word 2 iiii 16 16 16 16
+word 2 zzzz 17 17 17 17
+word 2 ffff 18 19
+word 2 gggg 20 20 20 20
+word 2 hhhh 20 20 20 20
+word 2 iiii 20 20 20 20
+word 2 zzzz 21 21 21 21
+word 2 ffff 22 23
+word 2 gggg 24 24 24 24
+word 2 hhhh 24 24 24 24
+word 2 iiii 24 24 24 24
+word 2 zzzz 25 25 25 25
+word 2 ffff 26 27
+word 2 gggg 28 28 28 28
+word 2 hhhh 28 28 28 28
+word 2 iiii 28 28 28 28
+word 2 zzzz 29 29 29 29
+word 2 value 30 30 30 30 30
+word 2 1234 31 31 31 31
+word 2 zzzz 31 31 31 31
+word 2 value 32 32 32 32 32
+word 2 1234 33 33 33 33
+word 2 zzzz 33 33 33 33
+word 2 value 34 34 34 34 34
+word 2 1234 34 34 34 34
+word 2 zzzz 35 35 35 35
+word 2 value 36 36 36 36 36
+word 2 1234 36 36 36 36
+word 2 zzzz 37 37 37 37
+word 2 value 38 38 38 38 38
+word 2 1234 38 38 38 38
+word 2 zzzz 39 39 39 39
+word 2 value 40 40 40 40 40
+word 2 1234 40 40 40 40
+word 2 zzzz 41 41 41 41
+word 2 value 42 42 42 42 42
+word 2 1234 42 42 42 42
+word 2 zzzz 43 43 43 43
+word 2 abcd 44 44 44 44
+word 2 efgh 45 45 45 45
+word 2 zzzz 45 45 45 45
+word 2 abcd 46 46 46 46
+word 2 efgh 46 46 46 46
+word 2 zzzz 47 47 47 47
+word 2 abcd 48 48 48 48
+word 2 efgh 48 48 48 48
+word 2 zzzz 49 49 49 49
+word 2 abcd 50 50 50 50
+word 2 efgh 50 50 50 50
+word 2 zzzz 51 51 51 51
+word 2 abcd 52 52 52 52
+word 2 efgh 52 52 52 52
+word 2 zzzz 53 53 53 53
+word 2 abcd 54 54 54 54
+word 2 efgh 54 54 54 54
+word 2 zzzz 55 55 55 55
+word 2 abcd 56 56 56 56
+word 2 efgh 56 56 56 56
+word 2 zzzz 57 57 57 57
+word 2 ffff 58 59
+word 2 gggg 60 60 60 60
+word 2 hhhh 60 60 60 60
+word 2 iiii 61 61 61 61
+word 2 zzzz 61 61 61 61
+word 2 ffff 62 63
+word 2 gggg 64 64 64 64
+word 2 hhhh 64 64 64 64
+word 2 iiii 64 64 64 64
+word 2 zzzz 65 65 65 65
+word 2 ffff 66 67
+word 2 gggg 68 68 68 68
+word 2 hhhh 68 68 68 68
+word 2 iiii 68 68 68 68
+word 2 zzzz 69 69 69 69
+word 2 ffff 70 71
+word 2 gggg 72 72 72 72
+word 2 hhhh 72 72 72 72
+word 2 iiii 72 72 72 72
+word 2 zzzz 73 73 73 73
+word 2 ffff 74 75
+word 2 gggg 76 76 76 76
+word 2 hhhh 76 76 76 76
+word 2 iiii 76 76 76 76
+word 2 zzzz 77 77 77 77
+word 2 ffff 78 79
+word 2 gggg 80 80 80 80
+word 2 hhhh 80 80 80 80
+word 2 iiii 80 80 80 80
+word 2 zzzz 81 81 81 81
+word 2 ffff 82 83
+word 2 gggg 84 84 84 84
+word 2 hhhh 84 84 84 84
+word 2 iiii 84 84 84 84
+word 2 zzzz 85 85 85 85
+word 2 value 86 86 86 86 86
+word 2 1234 87 87 87 87
+word 2 zzzz 87 87 87 87
+word 2 value 88 88 88 88 88
+word 2 1234 89 89 89 89
+word 2 zzzz 89 89 89 89
+word 2 value 90 90 90 90 90
+word 2 1234 90 90 90 90
+word 2 zzzz 91 91 91 91
+word 2 value 92 92 92 92 92
+word 2 1234 92 92 92 92
+word 2 zzzz 93 93 93 93
+word 2 value 94 94 94 94 94
+word 2 1234 94 94 94 94
+word 2 zzzz 95 95 95 95
+word 2 value 96 96 96 96 96
+word 2 1234 96 96 96 96
+word 2 zzzz 97 97 97 97
+word 2 value 98 98 98 98 98
+word 2 1234 98 98 98 98
+word 2 zzzz 99 99 99 99
+word 2 \\a\b 100 100 100 100 100
+word 2 a,£b 100 100 100 100
+word 2 Nov- 100 100 100 100
+word 2 28 101 101
+word 2 "a/b" 101 101 101 101 101
+word 2 \\a\b 102 102 102 102 102
+word 2 a,£b 102 102 102 102
+word 2 Nov-28 102 102 102 102 102 102
+word 2 "a/b" 103 103 103 103 103
+word 2 \\a\b 104 104 104 104 104
+word 2 a,£b 104 104 104 104
+word 2 Nov-28 104 104 104 104 104 104
+word 2 "a/b" 105 105 105 105 105
+word 2 aaaa 106 106 106 106
+word 2 bbbb 106 106 106 106
+word 2 cc 106 106
+word 2 dddd 107 107 107 107
+word 2 eeee 107 107 107 107
+word 2 ffff 108 109
+word 2 gggg 110 110 110 110
+word 2 hhhh 111 111 111 111
+word 2 iiii 111 111 111 111
+word 2 aaaa 112 112 112 112
+word 2 bbbb 112 112 112 112
+word 2 cc 112 112
+word 2 dddd 113 113 113 113
+word 2 eeee 113 113 113 113
+word 2 ffff 114 115
+word 2 gggg 116 116 116 116
+word 2 hhhh 116 116 116 116
+word 2 iiii 116 116 116 116
+word 2 aaaa 117 117 117 117
+word 2 bbbb 117 117 117 117
+word 2 cc 117 117
+word 2 dddd 118 118 118 118
+word 2 eeee 118 118 118 118
+word 2 ffff 119 120
+word 2 gggg 121 121 121 121
+word 2 hhhh 121 121 121 121
+word 2 iiii 121 121 121 121
+word 2 aaaa 122 122 122 122
+word 2 bbbb 122 122 122 122
+word 2 cc 122 122
+word 2 dddd 123 123 123 123
+word 2 eeee 123 123 123 123
+word 2 ffff 124 125
+word 2 gggg 126 126 126 126
+word 2 hhhh 126 126 126 126
+word 2 iiii 126 126 126 126
+word 2 aaaa 127 127 127 127
+word 2 bbbb 127 127 127 127
+word 2 cc 127 127
+word 2 dddd 127 127 127 127
+word 2 eeee 128 128 128 128
+word 2 ffff 129 130
+word 2 gggg 131 131 131 131
+word 2 hhhh 132 132 132 132
+word 2 iiii 132 132 132 132
+word 2 aaaa 133 133 133 133
+word 2 bbbb 133 133 133 133
+word 2 cc 133 133
+word 2 dddd 133 133 133 133
+word 2 eeee 134 134 134 134
+word 2 ffff 135 136
+word 2 gggg 137 137 137 137
+word 2 hhhh 137 137 137 137
+word 2 iiii 138 138 138 138
+word 2 aaaa 139 139 139 139
+word 2 bbbb 139 139 139 139
+word 2 cc 139 139
+word 2 dddd 139 139 139 139
+word 2 eeee 140 140 140 140
+word 2 ffff 141 142
+word 2 gggg 143 143 143 143
+word 2 hhhh 143 143 143 143
+word 2 iiii 143 143 143 143
+word 2 aaaa 144 144 144 144
+word 2 bbbb 144 144 144 144
+word 2 cc 144 144
+word 2 dddd 144 144 144 144
+word 2 eeee 145 145 145 145
+word 2 ffff 146 147
+word 2 gggg 148 148 148 148
+word 2 hhhh 148 148 148 148
+word 2 iiii 148 148 148 148
+word 2 aaaa 149 149 149 149
+word 2 bbbb 149 149 149 149
+word 2 cc 149 149
+word 2 dddd 149 149 149 149
+word 2 eeee 149 149 149 149
+word 2 ffff 150 151
+word 2 gggg 152 152 152 152
+word 2 hhhh 152 152 152 152
+word 2 iiii 152 152 152 152
+word 2 aaaa 153 153 153 153
+word 2 bbbb 153 153 153 153
+word 2 cc 153 153
+word 2 dddd 153 153 153 153
+word 2 eeee 153 153 153 153
+word 2 ffff 154 155
+word 2 gggg 156 156 156 156
+word 2 hhhh 156 156 156 156
+word 2 iiii 156 156 156 156
+word 2 aaaa 157 157 157 157
+word 2 bbbb 157 157 157 157
+word 2 cc 157 157
+word 2 dddd 157 157 157 157
+word 2 eeee 157 157 157 157
+word 2 ffff 158 159
+word 2 gggg 160 160 160 160
+word 2 hhhh 160 160 160 160
+word 2 iiii 160 160 160 160

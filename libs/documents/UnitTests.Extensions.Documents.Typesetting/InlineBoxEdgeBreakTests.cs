@@ -20,6 +20,8 @@ public class InlineBoxEdgeBreakTests
 
     private static ValueList<ShapedGlyph> End(double advance) => [ShapedGlyph.BoxEdge(advance, InlineBoxEdge.End)];
 
+    private static readonly ValueList<ShapedGlyph> Break = [new ShapedGlyph(new GlyphId(0), 0, "\u2028") { IsLineBreak = true, IsInvisible = true }];
+
     /// <summary>Each line's glyphs as text, a start edge as "[" and an end edge as "]".</summary>
     private static IEnumerable<string> Texts(ValueList<TextLine> lines) =>
         lines.Select(line => string.Concat(line.Segments.SelectMany(segment => segment.Glyphs).Select(glyph => glyph.Edge switch
@@ -117,4 +119,31 @@ public class InlineBoxEdgeBreakTests
 
         Texts(lines.Value).Should().Equal("aa [bb", "cc");
     }
+
+    [Fact]
+    public void An_empty_box_that_takes_room_after_the_last_forced_break_makes_a_line_of_its_own()
+    {
+        // THE RULE FOR AN EMPTY INLINE BOX: "a<br><span style="padding: 0 3pt"></span>" is two lines in Chromium.
+        var lines = GreedyLineBreaker.BreakLines([Unit("aa"), Break, Start(3), End(3)], availableWidth: 100);
+        Texts(lines).Should().Equal("aa\u2028", "[]");
+        lines[0].EndsWithForcedBreak.Should().BeTrue();
+        Texts(GreedyLineBreaker.BreakLines([Unit("aa"), Break, Start(3), End(0), Start(0), End(0)], availableWidth: 100)).Should().Equal("aa\u2028", "[][]");
+    }
+
+    [Fact]
+    public void An_empty_box_without_room_after_the_last_forced_break_makes_no_line() =>
+        Texts(GreedyLineBreaker.BreakLines([Unit("aa"), Break, Start(0), End(0)], availableWidth: 100)).Should().Equal("aa\u2028[]");
+
+    [Fact]
+    public void An_empty_box_after_a_forced_break_lies_on_the_line_after_it()
+    {
+        Texts(GreedyLineBreaker.BreakLines([Unit("aa"), Break, Start(3), End(3), Unit("bb")], availableWidth: 100)).Should().Equal("aa\u2028", "[]bb");
+        Texts(GreedyLineBreaker.BreakLines([Unit("aa"), Break, Start(0), End(0), Unit("bb")], availableWidth: 100)).Should().Equal("aa\u2028", "[]bb");
+        Texts(GreedyLineBreaker.BreakLines([Unit("aa"), Break, Start(3), End(3), Break, Unit("cc")], availableWidth: 100)).Should().Equal("aa\u2028", "[]\u2028", "cc");
+    }
+
+    [Fact]
+    public void An_empty_box_that_takes_room_between_spaces_after_the_last_forced_break_makes_a_line() =>
+        // "a<br> <span style="padding: 0 3pt"></span> ": the spaces go at the line's ends, the box's line stays.
+        Texts(GreedyLineBreaker.BreakLines([Unit("aa"), Break, Unit(" "), Start(3), End(3), Unit(" ")], availableWidth: 100)).Should().Equal("aa\u2028", "[]");
 }

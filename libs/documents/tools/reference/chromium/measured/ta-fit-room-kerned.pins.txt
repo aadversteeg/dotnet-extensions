@@ -1,0 +1,7 @@
+ta-fit-room-kerned.boxes.txt 1
+ta-fit-room-kerned.clips.txt 189
+ta-fit-room-kerned.glyphs.txt 189
+ta-fit-room-kerned.lines.txt 0
+ta-fit-room-kerned.order.txt 189
+ta-fit-room-kerned.print.txt 190
+ta-fit-room-kerned.words.txt 189

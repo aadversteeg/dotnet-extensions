@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.Css.Values;
+using Ave.Extensions.Documents.DocumentModel;
 
 namespace Ave.Extensions.Documents.Html.Boxes;
 
@@ -97,5 +98,19 @@ public static partial class HtmlBoxGenerator
             block.Atomic = (frame.Target, frame.Element);
             stack.Push(block);
         }
+
+        /// <summary>
+        /// The inline-block <paramref name="box"/> with the wrap mode of the element it lies in on its text style (THE RULE
+        /// FOR AN ATOMIC INLINE IN A NOWRAP ELEMENT): an atomic inline is one unbreakable thing on the line of that element, so
+        /// that element's <c>white-space</c> decides the breaks before and after it, as for an image, whose text style is that
+        /// element's. Its own <c>white-space</c> wraps its inside only (case <c>ws-nowrap-span-end</c>: in
+        /// <c>&lt;span style="white-space: nowrap"&gt;ab&lt;span style="display: inline-block; white-space: normal"&gt;x
+        /// y&lt;/span&gt;cd&lt;/span&gt;</c> Chromium breaks between x and y and nowhere outside). A box without lines
+        /// (an empty one, or one of blocks) gets its own text style for it.
+        /// </summary>
+        private Box WrapsAsItsParent(Box box, StyledElement element, StyledElement parent) =>
+            (box.Style.Text ?? TextStyleOf(element)) is { } text && TextStyleOf(parent) is { } outside
+                ? box with { Style = box.Style with { Text = text with { TextWrapMode = outside.TextWrapMode } } }
+                : box;
     }
 }

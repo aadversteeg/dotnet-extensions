@@ -1,0 +1,7 @@
+ib-empty-tiny-padding.boxes.txt 1
+ib-empty-tiny-padding.clips.txt 5
+ib-empty-tiny-padding.glyphs.txt 5
+ib-empty-tiny-padding.lines.txt 0
+ib-empty-tiny-padding.order.txt 5
+ib-empty-tiny-padding.print.txt 6
+ib-empty-tiny-padding.words.txt 5

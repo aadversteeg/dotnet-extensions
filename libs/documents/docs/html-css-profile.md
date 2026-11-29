@@ -703,6 +703,10 @@ in Chromium, which draws no hyphen there, and as wide as nothing in the engine (
 `ws-invisible-cell-soft-hyphen`, listed). The PDF's text does not hold these characters, where Chromium's does: a listed
 difference of the text layer.
 
+An empty inline element with a border, padding or margin in the inline direction has a line of its own line height
+after a `<br>` as alone in a block, also at the end of a block, a table cell or a list item; one with only a
+background, or nothing, has none there (case `ib-empty-after-break`).
+
 ## Where a line may end
 
 The HTML front-end ends lines where Chromium 159's print ends them. Its rules are the Unicode Line Breaking Algorithm
@@ -735,6 +739,19 @@ For a template author that means:
 To keep two words together, put a no-break space (`&nbsp;`) between them, or wrap them in an element with
 `white-space: nowrap`. To allow a break where these rules forbid one, put a zero width space (`&#x200B;`) there; `wbr`
 is refused.
+
+Where an element with `white-space: nowrap` or `pre` ends, a line may break after the hyphen, slash or dash it ends
+with when the text after the element wraps (`<span style="white-space: nowrap">2026-</span>11` may break after the
+hyphen), not after a space it ends with (case `ws-nowrap-span-end`). An inline-block or an image inside such an
+element keeps to it: no break before or after it there (case `ws-nowrap-atomic`). A limit: where such an element ends
+and another starts at once, one that ends in a space is followed by a space, or an empty element ends it, Chromium may
+break there and the engine does not (case `ws-nowrap-span-end-adjacent`, listed).
+
+A word stays on its line while the line's text, each element's part of it rounded up to 1/64 px, is at most 1/64 px
+(0.0117 pt) wider than the line box (case `ta-fit-room`). A limit: on a justified line whose last word is shaped
+again before the space after it (a letter such as r, V or T that forms a kerning pair with that space), Chromium keeps
+or moves that word within this 1/64 px differently by font size (cases `ta-fit-room-shaped`, `ta-fit-room-kerned`,
+listed).
 
 Measured against Chromium's print: every pair of printable ASCII characters, between letters and between digits; every
 pair of 55 characters met in documents in both contexts; 104 strings of ordinary documents (addresses, paths, dates,
