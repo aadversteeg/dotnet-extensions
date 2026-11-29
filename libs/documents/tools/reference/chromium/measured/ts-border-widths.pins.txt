@@ -1,0 +1,7 @@
+ts-border-widths.boxes.txt 4
+ts-border-widths.clips.txt 3
+ts-border-widths.glyphs.txt 3
+ts-border-widths.lines.txt 0
+ts-border-widths.order.txt 6
+ts-border-widths.print.txt 13
+ts-border-widths.words.txt 3

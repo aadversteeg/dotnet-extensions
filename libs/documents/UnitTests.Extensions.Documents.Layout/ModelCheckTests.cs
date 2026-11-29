@@ -204,6 +204,41 @@ public class ModelCheckTests
         }
     }
 
+    /// <summary>A page-margin box and a box in a line take a vertical alignment of their own (a margin box places its
+    /// content in its height by it), but not the baseline one: it is refused at that box, as on a block.</summary>
+    [Fact]
+    public void A_page_margin_box_and_a_box_in_a_line_aligned_on_the_baseline_are_refused()
+    {
+        static StyledDocument InMarginBox(VerticalAlign align)
+        {
+            var marginBox = new Box(new NodeId(61), SemanticRole.Generic, LayoutAlgorithmId.Inline,
+                BoxStyle.Initial with { MarginBoxPlace = MarginBoxPlace.End, VerticalAlign = align, Text = Text() },
+                [new TextRun(new NodeId(62), "x", Text(), At(0))], At(0));
+            var row = new Box(new NodeId(60), SemanticRole.Generic, LayoutAlgorithmId.MarginBoxes, BoxStyle.Initial, [marginBox], At(0));
+            var document = WithStyle(BoxStyle.Initial);
+            return document with { Page = document.Page with { Template = new PageTemplate(null, new PageArea(row, 20.Pt())) } };
+        }
+
+        static StyledDocument InLine(VerticalAlign align) =>
+            Document(new Box(new NodeId(1), SemanticRole.Paragraph, LayoutAlgorithmId.Inline, BoxStyle.Initial,
+            [
+                new TextRun(new NodeId(2), "ab ", Text(), At(0)),
+                new Box(new NodeId(10), SemanticRole.Figure("figure"), LayoutAlgorithmId.Image, BoxStyle.Initial with { VerticalAlign = align },
+                    [new ImageNode(new NodeId(11), TestImages.Load("baseline-rgb.jpg"), 12.Pt(), null, At(0))], At(0)),
+            ], At(0)));
+
+        foreach (var (document, node) in new[] { (InMarginBox(VerticalAlign.Baseline), 61), (InLine(VerticalAlign.Baseline), 10) })
+        {
+            var error = Refused(document);
+            error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Table);
+            error.Message.Should().Contain("Only a table cell");
+            error.Metadata![ErrorMetadataKeys.Node].Should().Be(new NodeId(node).ToString());
+        }
+
+        ModelCheck.Check(InMarginBox(VerticalAlign.Bottom)).IsSuccess.Should().BeTrue();
+        ModelCheck.Check(InLine(VerticalAlign.Top)).IsSuccess.Should().BeTrue();
+    }
+
     [Fact]
     public void A_header_cell_with_a_scope_outside_the_three_is_refused()
     {
