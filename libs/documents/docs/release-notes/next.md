@@ -152,9 +152,10 @@ These change the output or the result of code that is not changed itself.
   defaults keep the pages of the code front-end). A page break before the first element of a list item moves the item
   with its label to the next page, and a list in a table cell whose row a page end cuts prints, cut as in HTML.
 - A cell aligned on the baseline: `VerticalAlign.Baseline`, a new value of the enumeration after `Bottom` (the numbers of
-  the other values are unchanged), for `CellElement.VerticalAlign(…)` and `RowElement.VerticalAlign(…)`. The cell's
-  content stays at its top, and its row is as tall as its baseline cells would be with their first baselines on one
-  line, as Chromium prints it. The document model refuses the value on a box that is no table cell
+  the other values are unchanged), for `CellElement.VerticalAlign(…)` and `RowElement.VerticalAlign(…)`. The row is as
+  tall as its baseline cells would be with their first baselines on one line. In the rows of a table's body the content
+  stays at the top, as Chromium prints it; in header and footer rows Chromium lines the first baselines up and the engine
+  does not yet. The document model refuses the value on a box that is no table cell
   (`Documents.Input.Invalid.Table`). In HTML, `vertical-align: baseline` and `valign="baseline"` on a cell, a row or
   a row group now give this alignment, where they were drawn as `top`: a row whose baseline cells differ in font size,
   line height, top padding or border, or in what comes first, is taller than before (3 pt in a row of a 10.5 pt cell

@@ -935,8 +935,10 @@ header rows and rows with a height keep theirs; a height less than the rows' has
 `tg-table-small`). A cell's content keeps its alignment in the taller row. A row with cells aligned on the baseline
 (`VerticalAlign.Baseline`) is at least as tall as those cells would be with their first baselines on one line: the largest
 distance from such a cell's top to its first baseline plus the largest distance from a first baseline to the bottom of such
-a cell that ends in the row; each cell's content stays at its top, as Chromium prints it (THE RULE FOR A ROW OF CELLS
-ALIGNED ON THE BASELINE, `Layout/Tracks/TableSegments.cs`). A cell's first baseline is that of its first line, or of the
+a cell that ends in the row (THE RULE FOR A ROW OF CELLS ALIGNED ON THE BASELINE, `Layout/Tracks/TableSegments.cs`). In
+the rows of a table's body the content stays at the top, as Chromium prints it; in header and footer rows Chromium lines
+the first baselines up and the engine does not yet (Known limits, "Cells aligned on the baseline in header and footer
+rows"). A cell's first baseline is that of its first line, or of the
 first row of a table that comes first (the largest first baseline of its cells aligned on the baseline, else the bottom of
 its first cell's content); an empty cell takes no part, a cell over several rows gives its first row only the part above
 its first baseline, and a row a page break cuts keeps that height over the break (cases `tv-baseline-*`). A cell over several rows that is taller than
@@ -1263,6 +1265,17 @@ Each is documented next to its code as well.
   (case `tg-span-break`, open). A table cut twice so takes 3 pages where Chromium prints 2. A tall spanning cell in a repeated
   header or footer gets Chromium's row heights, but the table takes 2 pages where Chromium prints 3, as before. Not
   built yet.
+- **Cells aligned on the baseline in header and footer rows (HTML):** in a `thead` or `tfoot` row Chromium 159 lines
+  the cells' first baselines up: a 9 pt cell beside a 20 pt cell moves its line down to the 20 pt line (both at 34.5 pt).
+  The engine keeps each cell's content at its top there (the 9 pt line's baseline at 24 pt), as Chromium does in the
+  rows of a table's body, also in one whose first cell is a `th`. The rows are as tall in both, so nothing else moves; both border models (case
+  `tv-baseline-header`, open). Not built yet.
+- **A separated cell's border of one colour with sides of different widths (HTML):** Chromium fills such a border as one
+  shape on whole pixels, the engine as four rectangles at the laid-out edges, so a side whose edge is not on a whole pixel
+  lies up to a pixel apart (a cell with 6 pt on top and 0.75 pt on the other sides: the right side at 37.184 to 37.934 pt,
+  Chromium 37.5 to 38.25; the bottom at 40.734 to 41.484, Chromium 40.5 to 41.25). Printed at 96 dpi the two paint the same
+  pixels but one, and the comparison, which pairs the shape only with rectangles that sample to it, counts the whole border
+  as differing (case `ts-border-widths`, open). Also in rows aligned at the top. Not built yet.
 - **Forced breaks in tables (HTML):** a forced page break (`break-before` or `break-after: page`, or `page-break-*:
   always`) on a body row, a row group or a cell, or on the first block of a cell (also one inside a block) or after its
   last, ends the page before that row, or after it, as Chromium 159 prints it (cases `tb-row-*`, `tb-group*`, `tb-cell*`);

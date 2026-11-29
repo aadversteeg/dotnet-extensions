@@ -472,7 +472,9 @@ internal static class TableSegments
     /// measured in both border models): the row's least height (<see cref="Least"/>) is at least what its baseline cells
     /// need with their first baselines on one line, the largest distance from a cell's top to its first baseline over the
     /// baseline cells that start in the row plus the largest distance from the first baseline to the cell's bottom over
-    /// those of them that end in it; each cell's content stays at its top (<see cref="Stretch"/>). A cell's first baseline
+    /// those of them that end in it. In the rows of a table's body each cell's content stays at its top, as Chromium prints
+    /// it (<see cref="Stretch"/>); in header and footer rows Chromium lines the first baselines up and the engine does not
+    /// yet (case <c>tv-baseline-header</c>: the rows are as tall, the smaller content stands higher). A cell's first baseline
     /// is that of its first line (<see cref="FirstBaseline"/>); a cell without one takes no part, nor does a cell that goes
     /// on from an earlier page. As a least height, it goes on past a page break that cuts the row: the row's part on the
     /// next page holds what the page before did not (<see cref="TracksBreakToken.RowRest"/>). Cases
@@ -678,8 +680,8 @@ internal static class TableSegments
     internal static BoxFragment EmptyCell(Box box, double width, double height) => new(box, new Size(width, height), []);
 
     /// <summary>A cell fragment made as tall as its rows; with middle or bottom alignment its content moves down by half
-    /// or all of the extra height (§17.5.3); with top and baseline alignment it stays at the top (a baseline cell's content
-    /// is where Chromium prints it, <see cref="BaselineRows"/>). Background and box keep the full height.</summary>
+    /// or all of the extra height (§17.5.3); with top and baseline alignment it stays at the top (where Chromium prints a
+    /// baseline cell's content in a body row, <see cref="BaselineRows"/>). Background and box keep the full height.</summary>
     internal static BoxFragment Stretch(BoxFragment fragment, double height, VerticalAlign align)
     {
         var extra = Math.Max(0, height - fragment.Size.Height);

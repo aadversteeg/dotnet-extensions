@@ -299,8 +299,9 @@ public enum VerticalAlign
     /// <summary>The content ends at the bottom of the cell (<c>bottom</c>).</summary>
     Bottom,
 
-    /// <summary>The cell is aligned on its first baseline (<c>baseline</c>), as Chromium prints it: the content starts at
-    /// the top of the cell, and the row is as tall as its cells would be with their first baselines on one line. Only a
-    /// table cell (a child of a row) takes it.</summary>
+    /// <summary>The cell is aligned on its first baseline (<c>baseline</c>): the row is as tall as its cells would be with
+    /// their first baselines on one line. In the rows of a table's body the content stays at the top, as Chromium prints
+    /// it; in header and footer rows Chromium lines the first baselines up and the engine does not yet. Only a table cell
+    /// (a child of a row) takes it.</summary>
     Baseline,
 }

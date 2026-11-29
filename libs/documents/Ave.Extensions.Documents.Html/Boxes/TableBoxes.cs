@@ -526,9 +526,11 @@ public static partial class HtmlBoxGenerator
         /// <summary>The vertical alignment of a box's content in its height, for a table cell and a page-margin box (CSS 2.1
         /// §17.5.3, CSS Paged Media 3 §5.3): middle, bottom, a cell's <c>baseline</c> (the initial value, also from
         /// <c>valign</c> and from its row or row group, which the user-agent style passes on), else top. A cell aligned on
-        /// the baseline is drawn as Chromium prints it (<see cref="VerticalAlign.Baseline"/>): its content at its top, the
-        /// row as tall as its cells would be with their first baselines on one line (cases <c>tv-baseline-rows</c>,
-        /// <c>tv-baseline-first</c>, <c>tv-baseline-attributes</c>, <c>tv-baseline-sizes</c>, <c>tv-baseline-height</c>).
+        /// the baseline is drawn as Chromium prints it in a table's body (<see cref="VerticalAlign.Baseline"/>): its content
+        /// at its top, the row as tall as its cells would be with their first baselines on one line (cases
+        /// <c>tv-baseline-rows</c>, <c>tv-baseline-first</c>, <c>tv-baseline-attributes</c>, <c>tv-baseline-sizes</c>,
+        /// <c>tv-baseline-height</c>); in a header or footer row Chromium lines the first baselines up and the engine does
+        /// not yet (case <c>tv-baseline-header</c>).
         /// A page-margin box takes no baseline: it is drawn at the top, as before.</summary>
         private VerticalAlign VerticalAlignOf(StyledElement element, bool cell = true) => Value(element, "vertical-align") switch
         {

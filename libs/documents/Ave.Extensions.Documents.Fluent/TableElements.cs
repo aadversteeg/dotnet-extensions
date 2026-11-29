@@ -156,7 +156,8 @@ public sealed record CellElement(ValueList<Element> Content, CellSpan Span, Vert
 
     /// <summary>Places the content at the top, middle or bottom of the cell's height, or aligns the cell on its first
     /// baseline with the other cells of its row that are (CSS <c>vertical-align</c> on a table cell; baseline as Chromium
-    /// prints it: the content at the top, the row as tall as the cells with their first baselines on one line).</summary>
+    /// prints it in a body row: the content at the top, the row as tall as the cells with their first baselines on one
+    /// line; in a header or footer row Chromium lines the first baselines up and the engine does not yet).</summary>
     /// <param name="align">The alignment.</param>
     /// <returns>A copy with the alignment.</returns>
     public CellElement VerticalAlign(VerticalAlign align) => this with { VerticalAlignment = align };
