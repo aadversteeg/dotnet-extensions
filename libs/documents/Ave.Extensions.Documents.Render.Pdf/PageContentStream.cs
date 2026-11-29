@@ -136,7 +136,8 @@ internal static class PageContentStream
     /// stretch of glyphs (<see cref="Stretches"/>), it moves the text origin to the first glyph of the stretch and shows
     /// the glyphs. A stretch whose glyph needs its own text is enclosed in a <c>/Span</c> marked-content sequence with
     /// an <c>/ActualText</c> entry (§14.9.4): a reader takes that text instead of the ToUnicode text of the glyph.
-    /// Marked-content operators may appear inside a text object (§9.4.1, Figure 9).
+    /// Marked-content operators may appear inside a text object (§9.4.1, Figure 9). A run that ends at a word break ends
+    /// with the font's space glyph (<see cref="WordBreakSpace"/>).
     /// </summary>
     private static ImmutableArray<ContentOperation> Text(GlyphRun run, UsedFont font, double pageHeight) =>
     [
@@ -144,7 +145,7 @@ internal static class PageContentStream
         ContentOperators.BeginText(),
         ContentOperators.SetFont(font.ResourceName, run.FontSize),
         FillColor(run.Color),
-        .. Stretches(run.Glyphs, font).SelectMany(stretch => Replaced(stretch, font, new[]
+        .. Stretches(WordBreakSpace.Glyphs(run), font).SelectMany(stretch => Replaced(stretch, font, new[]
         {
             ContentOperators.MoveTextTo(run.Origin.X + stretch[0].X, pageHeight - (run.Origin.Y + stretch[0].Y)),
             ContentOperators.ShowGlyphsWithAdjustments(GlyphArray(run, stretch)),

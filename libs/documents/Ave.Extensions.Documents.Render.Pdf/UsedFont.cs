@@ -18,7 +18,8 @@ internal sealed record UsedFont(TrueTypeFont Font, PdfName ResourceName, Immutab
     /// depend on anything but the document. One glyph can show different texts in different places (the space glyph
     /// for U+0020 and U+00A0, the hyphen glyph for U+002D and a soft hyphen at a break), but a ToUnicode map holds one
     /// text per glyph code. A glyph's default text is the text it shows most often, the first one used on a tie; every
-    /// other occurrence carries its own text as replacement text where it is drawn (<see cref="NeedsReplacement"/>).
+    /// other occurrence carries its own text as replacement text where it is drawn (<see cref="NeedsReplacement"/>). The
+    /// space glyph written at a word break (<see cref="WordBreakSpace"/>) is used as any other, with the text " ".
     /// </summary>
     public static ImmutableArray<UsedFont> Collect(PageDocument document) =>
         [.. document.Pages
@@ -27,7 +28,7 @@ internal sealed record UsedFont(TrueTypeFont Font, PdfName ResourceName, Immutab
             .Select((runs, index) => new UsedFont(
                 runs.Key,
                 new PdfName($"F{index + 1}"),
-                runs.SelectMany(run => run.Glyphs)
+                runs.SelectMany(run => WordBreakSpace.Glyphs(run).Items)
                     .GroupBy(glyph => glyph.Glyph.Value)
                     .ToImmutableSortedDictionary(glyphs => glyphs.Key, DefaultText)))];
 

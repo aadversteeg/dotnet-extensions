@@ -6,7 +6,8 @@ namespace Ave.Extensions.Documents.PageModel;
 
 /// <summary>
 /// Writes a page document as stable, human-readable text: one line per draw item, grouped by page. Used for
-/// golden-file tests and for checking by eye what will be drawn, without opening a PDF.
+/// golden-file tests and for checking by eye what will be drawn, without opening a PDF. A glyph run that ends at a word
+/// break (<see cref="GlyphRun.EndsAtWordBreak"/>) ends its line with <c>word-break</c>.
 /// </summary>
 /// <remarks>
 /// This type is public so that the engine's own packages can use it; a caller may use it too, but it may change in any
@@ -82,6 +83,6 @@ public static class PageModelText
         var glyphs = string.Join(" ", run.Glyphs.Select(glyph =>
             $"{glyph.Glyph}@{InvariantNumber.Format(glyph.X)}" + (glyph.Y == 0 ? string.Empty : $",{InvariantNumber.Format(glyph.Y)}")));
         return $"glyphs {run.Font} {InvariantNumber.Format(run.FontSize)}pt {run.Color} at {run.Origin} "
-            + $"{QuotedText.Quote(text)} {glyphs}";
+            + $"{QuotedText.Quote(text)} {glyphs}" + (run.EndsAtWordBreak ? " word-break" : string.Empty);
     }
 }

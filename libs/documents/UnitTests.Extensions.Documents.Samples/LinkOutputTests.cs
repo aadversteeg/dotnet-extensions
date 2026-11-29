@@ -223,7 +223,7 @@ public class LinkOutputTests
         }
 
         PdfStructureReadBack.ParentTreeDifferences(pdf).Should().BeEmpty();
-        PdfStructureReadBack.Outline(PdfStructureReadBack.Read(pdf)).Should().Contain("  P \"See \"\n    Link \"ourmailaddress\"\n", "the forced breaks between the lines are no text");
+        PdfStructureReadBack.Outline(PdfStructureReadBack.Read(pdf)).Should().Contain("  P \"See \"\n    Link \"our mail address\"\n", "a forced break between two lines is a word break, written as a space");
     }
 
     [Fact]
