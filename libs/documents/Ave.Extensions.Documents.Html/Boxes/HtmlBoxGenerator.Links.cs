@@ -71,11 +71,11 @@ public static partial class HtmlBoxGenerator
         /// (measured: case <c>lk-empty</c>). A description with a character that text may not hold
         /// (<see cref="TextCharacters"/>, from a <c>title</c>) is refused at the start tag.
         /// </summary>
-        private void FinishLink(InlineFrame frame, LinkFrame link)
+        private void FinishLink(Stack<object> stack, InlineFrame frame, LinkFrame link)
         {
             var content = frame.Target;
             var html = frame.Element.Element;
-            if (!content.Any(node => node is Box or InlineGroup || (node is TextRun run && !run.Text.All(IsCollapsible))))
+            if (!content.Any(node => node is Box || (node is InlineGroup && !IsEmptyElement(node)) || (node is TextRun run && !run.Text.All(IsCollapsible))))
             {
                 if (link.Box is not null)
                 {
@@ -83,7 +83,9 @@ public static partial class HtmlBoxGenerator
                         link.Uri, html.Position, "href");
                 }
 
+                var start = link.Parent.Count;
                 link.Parent.AddRange(content);
+                Enclose(stack, link.Parent, start, frame.Element, frame.Depth);
                 return;
             }
 

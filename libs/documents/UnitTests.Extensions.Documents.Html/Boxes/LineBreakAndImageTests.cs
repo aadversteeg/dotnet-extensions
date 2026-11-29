@@ -63,12 +63,50 @@ public class LineBreakAndImageTests
     public void A_br_with_display_none_is_nothing_and_a_block_level_br_is_refused_at_its_start_tag()
     {
         var p = (Box)Body(Doc("<p>a<br style=\"display:none\">b<span><br style=\"display:none\"></span></p>")).Children.Single();
-        p.Children.OfType<TextRun>().Select(run => run.Text).Should().Equal("a", "b", string.Empty);
+        p.Children.OfType<TextRun>().Select(run => run.Text).Should().Equal("a", "b");
+        p.Children.OfType<InlineGroup>().Single().Children.Should().ContainSingle().Which.Should().BeOfType<TextRun>().Which.Text.Should().BeEmpty("the span holds nothing: its empty run is in a group of its own");
 
         var refusal = Refusal(Doc("<p>a</p>\n<br style=\"display:block\">"));
         (refusal.Code, Property(refusal)).Should().Be((HtmlStyleErrorCodes.Unsupported.Value, "display"));
         refusal.Metadata![ErrorMetadataKeys.SourceLine].Should().Be(2);
     }
+
+    [Theory]
+    [InlineData("<span style=\"line-height: 30pt\"> </span>", "|·")]
+    [InlineData("<span style=\"line-height: 30pt\">\n  </span>", "|·")]
+    [InlineData("<span style=\"line-height: 30pt\"> <!-- c --> </span>", "|··")]
+    [InlineData("<span style=\"line-height: 30pt\"> <b></b></span>", "|·(|)")]
+    [InlineData("<span style=\"line-height: 30pt\">\n<b></b>\n</span>", "|·(|)·")]
+    [InlineData("<span style=\"line-height: 30pt\"><b></b> <b></b></span>", "|(|)·(|)")]
+    public void An_inline_element_of_white_space_that_collapses_away_and_empty_elements_is_one_group_with_all_its_content(string element, string group)
+    {
+        var p = (Box)Body(Doc($"<p>a {element}<span>bbb</span></p>")).Children.Single();
+
+        p.Children.Select(node => node.GetType().Name).Should().Equal("TextRun", "InlineGroup", "TextRun", "TextRun");
+        Shape(p.Children[1]).Should().Be($"({group})", "the white space after \"a \" collapses away, so the element holds nothing: its group takes its white space before, between and after empty elements");
+    }
+
+    [Theory]
+    [InlineData("<p>a<span style=\"line-height: 30pt\"> </span><span>bbb</span></p>", "after a letter")]
+    [InlineData("<p>a<span style=\"line-height: 30pt\"> <b></b></span><span>bbb</span></p>", "after a letter, before an empty element")]
+    [InlineData("<p>a<br><span style=\"line-height: 30pt\"> </span><span>bbb</span></p>", "after a forced break")]
+    [InlineData("<p style=\"white-space: pre-wrap\">a <span style=\"line-height: 30pt\"> </span><span>bbb</span></p>", "kept white space is content")]
+    public void An_inline_element_whose_white_space_stands_after_anything_but_collapsible_white_space_holds_content_and_is_no_group(string html, string because)
+    {
+        var p = (Box)Body(Doc(html)).Children.Single();
+
+        p.Children.Select(Shape).Should().Contain(["|", "\u00b7"], because).And.NotContain(shape => shape.Contains('\u00b7') && shape.StartsWith('('), "the white space lies in no group");
+    }
+
+    /// <summary>A node as text: an empty run <c>|</c>, a run of white space <c>·</c>, a group its children in brackets.</summary>
+    private static string Shape(Node node) => node switch
+    {
+        InlineGroup group => $"({string.Concat(group.Children.Select(Shape))})",
+        TextRun { Text.Length: 0 } => "|",
+        TextRun run when string.IsNullOrWhiteSpace(run.Text) => "·",
+        TextRun run => run.Text,
+        _ => "?",
+    };
 
     [Fact]
     public void A_block_with_only_a_br_has_a_line_and_one_with_only_white_space_has_none()

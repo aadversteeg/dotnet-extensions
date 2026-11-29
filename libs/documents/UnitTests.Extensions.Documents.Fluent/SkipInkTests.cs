@@ -179,7 +179,8 @@ public class SkipInkTests(ITestOutputHelper output)
             var box = (Box)body[paragraph];
             body[paragraph] = box with
             {
-                Children = [.. box.Children.Select((child, index) => (Node)((TextRun)child with
+                // An empty span is a group around its run; the change keeps the run alone, as one more run of the row.
+                Children = [.. box.Children.Select(child => child is InlineGroup group ? group.Children[0] : child).Select((child, index) => (Node)((TextRun)child with
                 {
                     Style = ((TextRun)child).Style with { FontSize = runs[index].Size.Pt(), Decorations = [.. runs[index].Lines] },
                 }))],

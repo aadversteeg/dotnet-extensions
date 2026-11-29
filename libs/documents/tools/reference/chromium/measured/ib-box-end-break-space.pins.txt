@@ -1,0 +1,7 @@
+ib-box-end-break-space.boxes.txt 1
+ib-box-end-break-space.clips.txt 10
+ib-box-end-break-space.glyphs.txt 10
+ib-box-end-break-space.lines.txt 8
+ib-box-end-break-space.order.txt 18
+ib-box-end-break-space.print.txt 19
+ib-box-end-break-space.words.txt 10

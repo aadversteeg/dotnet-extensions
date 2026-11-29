@@ -1,0 +1,12 @@
+page 1 300.000 799.920
+word 1 12.000 17.229 23.250 10.500 x #000000 Lato-Regular
+word 1 14.695 20.113 53.250 10.500 y #000000 Lato-Regular
+word 1 12.000 32.874 71.250 10.500 aaaa #000000 Lato-Regular
+word 1 41.521 65.041 71.250 10.500 bbbb #000000 Lato-Regular
+word 1 75.691 85.630 71.250 10.500 cc #000000 Lato-Regular
+word 1 12.000 35.520 86.250 10.500 dddd #000000 Lato-Regular
+word 1 44.934 67.110 86.250 10.500 eeee #000000 Lato-Regular
+word 1 76.525 90.506 86.250 10.500 ffff #000000 Lato-Regular
+word 1 12.000 33.777 101.250 10.500 gggg #000000 Lato-Regular
+word 1 36.465 59.901 101.250 10.500 hhhh #000000 Lato-Regular
+rect 1 73.500 60.750 93.000 73.500 #cccccc

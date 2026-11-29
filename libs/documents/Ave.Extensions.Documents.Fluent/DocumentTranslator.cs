@@ -189,8 +189,9 @@ public static class DocumentTranslator
         _ => 0,
     };
 
-    /// <summary>How many model nodes a span becomes: one run, an image's nodes, or a link's group and its run.</summary>
-    private static int SpanNodeCount(Span span) => span.Image is { } image ? NodeCount(image) : span.Link is null && span.LinkAnchor is null && span.LanguageTag is null ? 1 : 2;
+    /// <summary>How many model nodes a span becomes: one run, an image's nodes, or a group and its run (a link, a span with a
+    /// language, an empty span).</summary>
+    private static int SpanNodeCount(Span span) => span.Image is { } image ? NodeCount(image) : span.Link is null && span.LinkAnchor is null && span.LanguageTag is null && !IsEmpty(span) ? 1 : 2;
 
     /// <summary>The computed box style of an element from its specified box values and the inherited paragraph
     /// properties it computes (its own <see cref="Inherited"/>).</summary>
@@ -296,7 +297,9 @@ public static class DocumentTranslator
                 ? LinkGroup(item.Span, item.Id, own.With(Cascade.Text(item.Span.Format, item.Span.Style)).Text, inherited.Links)
                 : item.Span.LanguageTag is { } language
                     ? SpanGroup(item.Span, item.Id, own.With(Cascade.Text(item.Span.Format, item.Span.Style)).Text, language)
-                    : Run(item.Span, item.Id, IsLineBreaks(item.Span) ? own.Text : own.With(Cascade.Text(item.Span.Format, item.Span.Style)).Text)));
+                    : IsEmpty(item.Span)
+                        ? EmptyGroup(item.Span, item.Id, own.With(Cascade.Text(item.Span.Format, item.Span.Style)).Text)
+                        : Run(item.Span, item.Id, IsLineBreaks(item.Span) ? own.Text : own.With(Cascade.Text(item.Span.Format, item.Span.Style)).Text)));
         // The paragraph's own font and line height make the strut of its lines (CSS 2.1 §10.8.1).
         return runs.OnSuccessMap(children => (Node)new Box(
             id, paragraph.Role, LayoutAlgorithmId.Inline, BoxStyleOf(box, pageBreakBefore, own) with { Text = own.Text }, children.ToValueList(), paragraph.Source)
@@ -336,6 +339,15 @@ public static class DocumentTranslator
     /// run of its text, both in the span's text style.</summary>
     private static Node SpanGroup(Span span, NodeId id, TextStyle style, string language) =>
         new InlineGroup(id, SemanticRole.Span, style, [Run(span, new NodeId(id.Value + 1), style)], span.Source) { Language = language };
+
+    /// <summary>A span without text (<c>Text("")</c>): no glyph, but its line height and font count for the line it lies on
+    /// (CSS 2.1 §10.8). It is an element that ends where it starts, so its run goes into a span group of its own, which
+    /// tells layout that what follows does not lie in it (THE RULE FOR AN ELEMENT'S START AT A BREAK): it lies with what
+    /// stands before it, as an empty element in HTML. The group draws nothing and opens no structure element.</summary>
+    private static Node EmptyGroup(Span span, NodeId id, TextStyle style) =>
+        new InlineGroup(id, SemanticRole.Span, style, [Run(span, new NodeId(id.Value + 1), style)], span.Source);
+
+    private static bool IsEmpty(Span span) => span.Counter is null && span.Image is null && span.Text.Length == 0;
 
     private static Node Run(Span span, NodeId id, TextStyle style) =>
         span.Counter is { } counter ? new CounterRun(id, counter, style, span.Source) : new TextRun(id, span.Text, style, span.Source);
