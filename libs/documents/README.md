@@ -96,11 +96,15 @@ This writes `invoice.pdf`, which passes veraPDF for PDF/A-3a and PDF/UA-1. The f
 (the samples use Lato, in `assets/fonts/lato`). Formatting is set with modifiers (`.MarginBottom(…)`, `.Color(…)`,
 `.FontSize(…)`): each returns a new value with one property set, and they give the same result in any order.
 
-Every step returns `Result<T, Error>` (`Ave.Extensions.Functional`, `Ave.Extensions.ErrorPaths`); exceptions are only
-for programming errors. An error carries a path code such as `Documents.Font.GlyphMissing` or
-`Documents.Layout.DoesNotFit` and the file and line of the call in your code that caused it. A profile refuses what
-its standard forbids, with a code that says why: an image without alternative text under PDF/UA-1 fails with
-`Documents.Pdf.Conformance.PdfUa1.FigureWithoutAlternativeText`.
+Every step returns `Result<T, Error>` (`Ave.Extensions.Functional`, `Ave.Extensions.ErrorPaths`); the engine throws
+only for programming errors (a null argument, a call out of order), and it does not catch an exception your own code
+throws inside a call, such as the HTML front-end's resource resolver (see *The timesheet from HTML*). An error carries
+a path code such as `Documents.Font.GlyphMissing` or `Documents.Layout.DoesNotFit` and the file and line of the call
+in your code that caused it. A profile refuses what its standard forbids, with a code that says why: an image without
+alternative text under PDF/UA-1 fails with `Documents.Pdf.Conformance.PdfUa1.FigureWithoutAlternativeText`. A message
+that quotes the input writes a control, bidirectional or other invisible character as an escape of its code point
+(`\u{202E}`), so the message shows as written in a log or on a screen; the error's metadata keeps the input as
+written.
 
 Read next: `docs/code-front-end.md` (every element and modifier), `docs/pdf-profiles-and-accessibility.md` (the
 profiles, what each refuses, and the checks a person must still make for PDF/UA), `docs/architecture.md` (how it
@@ -220,6 +224,17 @@ sample does). A scheme name in the option that is not a scheme (`"file:"`, `" fi
 decides what it serves: it maps a URL to a file only inside a folder it chose (the HtmlStyles sample checks
 `folder.IsBaseOf(uri)`), fetches only from hosts it trusts, and gives null for anything else. The engine itself opens
 no file, socket or process.
+
+The resolver is asked for style sheets (`<link>`, `@import`), images (`<img>`, an image in a page-margin box) and
+font files (the sources of `@font-face` rules). Null means the resource is not there: a style sheet or an image that
+is not there is refused, or under `UnsupportedPolicy.Warn` reported in the diagnostics and left out; a font file that
+is not there fails the render under both policies when text is set in its face. An exception the resolver throws is
+not caught: it leaves the render call as it was thrown, so a resolver whose source can fail (a network fetch) decides
+itself whether that is an exception or null. An absolute URL reaches the resolver as .NET's `Uri.AbsoluteUri` writes
+it, which can differ from the document's text: the host in lower case (`EXAMPLE.com` becomes `example.com`), an IPv4
+address in another form written out (`0x7f.1` becomes `127.0.0.1`), a host beyond ASCII as it is, not in Punycode. So
+a resolver that allows only some hosts parses the URL it is handed (`new Uri(url)`) and compares its `Host`, not the
+text of the document.
 
 The HTML the sample writes is, byte for byte, the document the family measures against Chromium 159's print
 (`tools/reference/chromium/documents/timesheet-*.html`; `HtmlSampleTests`), so the sample's pages are the ones that

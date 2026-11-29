@@ -10,7 +10,8 @@ A document engine in pure managed .NET 10: a document written in C# goes in, a P
 no P/Invoke, no external program at run time; reference tools (veraPDF, qpdf, poppler, MuPDF, HarfBuzz, Chromium)
 are used only by tests and scripts. Everything that can fail returns `Result<T, Error>` (Ave.Extensions.Functional /
 Ave.Extensions.ErrorPaths) with a path-shaped error code and the author's source file and line; exceptions mean a
-bug in the engine.
+bug in the engine or a misuse of its API, or come from the caller's own code (a resource resolver), which the engine
+does not catch.
 
 ## Layers
 
