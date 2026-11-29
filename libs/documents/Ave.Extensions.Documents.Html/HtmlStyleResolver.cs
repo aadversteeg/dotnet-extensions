@@ -176,7 +176,7 @@ public static class HtmlStyleResolver
                 return null;
             }
 
-            return Limit is null ? new StyledHtmlDocument(document, root, index.FontFaces, index.PageRules, Capped(_diagnostics), _sourceName) { Page = options.Page, PageContexts = pages.Value, ResourceSchemes = options.Resources is null ? ResourceTable.DefaultSchemeNames : ResourceTable.Names(options.AllowedResourceSchemes) } : null;
+            return Limit is null ? new StyledHtmlDocument(document, root, index.FontFaces, index.PageRules, Capped(_diagnostics), _sourceName) { Page = options.Page, PageContexts = pages.Value, ResourceSchemes = options.Resources is null ? ResourceTable.DefaultSchemeNames : ResourceTable.Names(options.AllowedResourceSchemes), Resources = options.Resources, BaseUrl = options.BaseUrl, AllowBaseElement = options.AllowBaseElement } : null;
         }
 
         /// <summary>Keeps a diagnostic, at most <see cref="HtmlInputLimits.MaxDiagnostics"/> in all (the parts are capped

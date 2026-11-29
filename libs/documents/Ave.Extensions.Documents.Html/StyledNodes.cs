@@ -63,4 +63,18 @@ public sealed record StyledHtmlDocument(
     /// <c>https</c>. What box generation takes when <see cref="Boxes.HtmlBoxOptions.AllowedResourceSchemes"/> is null; data
     /// of the document, so a copy made with <c>with</c> keeps it.</summary>
     internal ValueList<string> ResourceSchemes { get; init; } = ResourceTable.DefaultSchemeNames;
+
+    /// <summary>The resolver its style resolution was given (<see cref="HtmlStyleOptions.Resources"/>), or null: what box
+    /// generation takes when <see cref="Boxes.HtmlBoxOptions.Resources"/> is null.</summary>
+    internal ResourceResolver? Resources { get; init; }
+
+    /// <summary>The base URL its style resolution was given (<see cref="HtmlStyleOptions.BaseUrl"/>), or null: what box
+    /// generation takes when <see cref="Boxes.HtmlBoxOptions.BaseUrl"/> is null.</summary>
+    internal string? BaseUrl { get; init; }
+
+    /// <summary>Whether its style resolution let a <c>base</c> element replace the base URL
+    /// (<see cref="HtmlStyleOptions.AllowBaseElement"/>): what box generation takes when both
+    /// <see cref="Boxes.HtmlBoxOptions.BaseUrl"/> and <see cref="Boxes.HtmlBoxOptions.AllowBaseElement"/> are left at
+    /// their defaults.</summary>
+    internal bool AllowBaseElement { get; init; }
 }

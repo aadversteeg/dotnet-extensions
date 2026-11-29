@@ -24,15 +24,22 @@ public sealed record HtmlBoxOptions
     /// family they do not map is refused (<see cref="Boxes.GenericFamilies"/>).</summary>
     public GenericFamilies GenericFamilies { get; init; } = GenericFamilies.None;
 
-    /// <summary>Gives the font files <c>@font-face</c> rules name; null for none (each one needed is then refused).</summary>
+    /// <summary>Gives the images and the font files the document names (<see cref="ResourceResolver"/>). Null, the
+    /// default, is the resolver the styled document was resolved with (<see cref="HtmlStyleOptions.Resources"/>), also
+    /// for a copy of it made with <c>with</c>; so a caller sets it once, on the style options, and here only to differ.
+    /// When neither gives one, each resource needed is not there.</summary>
     public ResourceResolver? Resources { get; init; }
 
-    /// <summary>The document's URL, the base of the font URLs of an <c>@font-face</c> rule without a base of its own
-    /// (<see cref="Css.Rules.FontFaceRule.BaseUrl"/>); null when it has none (URLs are then passed as written).</summary>
+    /// <summary>The document's URL, the base of its images, links and of the font URLs of an <c>@font-face</c> rule
+    /// without a base of its own (<see cref="Css.Rules.FontFaceRule.BaseUrl"/>). Null, the default, is the base URL the
+    /// styled document was resolved with (<see cref="HtmlStyleOptions.BaseUrl"/>); when neither gives one the document has
+    /// none (URLs are then passed as written).</summary>
     public string? BaseUrl { get; init; }
 
-    /// <summary>Whether a <c>base</c> element may replace <see cref="BaseUrl"/> (<see cref="HtmlStyleOptions.AllowBaseElement"/>;
-    /// give both the same value). Default false.</summary>
+    /// <summary>Whether a <c>base</c> element may replace <see cref="BaseUrl"/> (<see cref="HtmlStyleOptions.AllowBaseElement"/>).
+    /// When this and <see cref="BaseUrl"/> are both left at their defaults (false and null), box generation does what the
+    /// styled document was resolved with: its base URL and whether its <c>base</c> element replaces it; true here allows
+    /// the base element whatever the style options said.</summary>
     public bool AllowBaseElement { get; init; }
 
     /// <summary>The URL schemes the resolver may be asked for (<see cref="HtmlStyleOptions.AllowedResourceSchemes"/>), as

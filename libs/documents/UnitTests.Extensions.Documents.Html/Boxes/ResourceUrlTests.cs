@@ -241,6 +241,68 @@ public class ResourceUrlTests
         (styled with { }).Should().Be(styled);
     }
 
+    private const string WithBase = "<!DOCTYPE html><html lang=\"en\"><head><title>t</title><base href=\"http://b.example/dir/\"><link rel=\"stylesheet\" href=\"s.css\"><style>body { font-family: Lato }</style></head><body><p><img src=\"x.png\" alt=\"a\"> <a href=\"page.html\">l</a></p></body></html>";
+
+    /// <summary>Styles <see cref="WithBase"/> with a base URL and a resolver, then generates its boxes with other box
+    /// options: what the resolver was asked, and the diagnostics.</summary>
+    private static (List<string> Asked, List<Error> Diagnostics) Layered(bool allowBaseElement, Func<ResourceResolver, HtmlBoxOptions> boxes, bool copy = false)
+    {
+        var asked = new List<string>();
+        var resolver = Recorder(asked);
+        var style = HtmlStyleOptions.Default with { BaseUrl = "http://a.example/", AllowBaseElement = allowBaseElement, Resources = resolver, Unsupported = UnsupportedPolicy.Warn };
+        var styled = HtmlParser.Parse(WithBase).OnSuccessBind(parsed => HtmlStyleResolver.Resolve(parsed, style)).Value;
+
+        var generated = HtmlBoxGenerator.Generate(copy ? styled with { } : styled, boxes(resolver) with { Fonts = TestFonts.Set, Unsupported = UnsupportedPolicy.Warn });
+
+        generated.IsSuccess.Should().BeTrue(generated.IsFailure ? generated.Error.ToString() : string.Empty);
+        return ([.. asked], [.. generated.Value.Diagnostics]);
+    }
+
+    /// <summary>
+    /// Box generation takes the resolver, the base URL and whether the base element replaces it from the styled document
+    /// when its own options leave them at their defaults, as it takes the schemes: the image is resolved against the
+    /// base element as the style sheet was, and the link is made against it, with or without the resolver repeated.
+    /// </summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void Box_generation_resolves_against_what_the_document_was_styled_with(bool repeatResolver, bool copy)
+    {
+        var (asked, diagnostics) = Layered(allowBaseElement: true, resolver => repeatResolver ? new HtmlBoxOptions { Resources = resolver } : new HtmlBoxOptions(), copy);
+
+        asked.Should().Equal("http://b.example/dir/s.css", "http://b.example/dir/x.png");
+        diagnostics.Should().NotContain(error => error.Code == HtmlStyleErrorCodes.Unsupported.Link);
+    }
+
+    [Fact]
+    public void Without_the_base_element_allowed_in_the_style_options_box_generation_resolves_against_their_base_url()
+    {
+        var (asked, diagnostics) = Layered(allowBaseElement: false, _ => new HtmlBoxOptions());
+
+        asked.Should().Equal("http://a.example/s.css", "http://a.example/x.png");
+        diagnostics.Should().NotContain(error => error.Code == HtmlStyleErrorCodes.Unsupported.Link);
+    }
+
+    [Fact]
+    public void A_base_url_in_the_box_options_replaces_the_one_the_document_was_styled_with()
+    {
+        // The box options' own base URL, without the base element (their default): the image goes there.
+        var (asked, _) = Layered(allowBaseElement: true, _ => new HtmlBoxOptions { BaseUrl = "http://c.example/" });
+
+        asked.Should().Equal("http://b.example/dir/s.css", "http://c.example/x.png");
+    }
+
+    [Fact]
+    public void A_resolver_in_the_box_options_replaces_the_one_the_document_was_styled_with()
+    {
+        var other = new List<string>();
+        var (asked, _) = Layered(allowBaseElement: true, _ => new HtmlBoxOptions { Resources = Recorder(other) });
+
+        asked.Should().Equal("http://b.example/dir/s.css");
+        other.Should().Equal("http://b.example/dir/x.png");
+    }
+
     /// <summary>What the resolver is asked for one reference in one place, the body font aside, under Warn.</summary>
     private static List<string> Asked(string place, string reference, string? baseUrl)
     {

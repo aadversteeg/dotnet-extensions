@@ -102,7 +102,14 @@ public static partial class HtmlBoxGenerator
             return Result<HtmlBoxes, Error>.Failure(Combined(problems));
         }
 
-        // The caller's resolver is asked at most once per URL in this generation and the style resolution before it.
+        // What the box options leave at their defaults is what the document was styled with; the caller's resolver is
+        // asked at most once per URL in this generation and the style resolution before it.
+        options = options with
+        {
+            Resources = options.Resources ?? styled.Resources,
+            BaseUrl = options.BaseUrl ?? styled.BaseUrl,
+            AllowBaseElement = options.AllowBaseElement || (options.BaseUrl is null && styled.AllowBaseElement),
+        };
         var run = new Run(styled, options with { Resources = ResourceTable.Once(options.Resources, options.AllowedResourceSchemes ?? ResourceTable.SchemesOf(styled), $"{nameof(HtmlBoxOptions)}.{nameof(HtmlBoxOptions.AllowedResourceSchemes)}", styled) });
         var document = run.Generate();
         if (run.Failures.Count > 0)
