@@ -487,6 +487,17 @@ public class ProfileDocumentTests
         Line("  event handler attribute (`on…`) are refused; a data block (any other type) is not.");
         Line("- Style sheets: style elements, link rel=stylesheet (not alternate; the preferred title set), with media and type;");
         Line("  linked sheets and imports through the caller's `ResourceResolver`; a sheet it does not give is refused.");
+        Line("- Structure elements of a tagged PDF, element by element (what is written, not what HTML means): the root is the");
+        Line("  `Document`; `p` a `P`; `h1` to `h6` `H1` to `H6`; `ul`, `ol`, `menu` and `dir` an `L` (one without items a `Div`), each");
+        Line("  `li` an `LI` with its marker as `Lbl` and its content as `LBody`; `img` a `Figure` with its `alt` as `/Alt` (`alt=\"\"`:");
+        Line("  an artifact, no element); `table` a `Table` with its `caption` as `Caption`, its rows `TR`, its cells `TH` and `TD`, its");
+        Line("  head and body rows `THead` and `TBody`; an `a` with `href` a `Link`; an inline element whose language differs from its");
+        Line("  parent's a `Span` (below). Every other element that makes a block box is a `Div`, which carries no meaning:");
+        Line("  among them `div`, `section`, `article`, `header`, `footer`, `nav`, `main`, `aside`, `address`, `figure` and");
+        Line("  `figcaption` (two `Div`, the image a `Figure` inside), `pre`, `blockquote`, `dl`, `dt` and `dd`, and a block");
+        Line("  `::before` or `::after` with text. Other inline elements (`span`, `b`, `em`, `code`, …) make no element: their text is");
+        Line("  their parent's. There is no `Figure` for a `figure`, no `Caption` for a `figcaption`, no `BlockQuote`, `Code`, `Quote`");
+        Line("  or `Note`.");
         Line("- Links: an `a` with `href` inside a line of text is a link to a URI (a link annotation; in a tagged PDF a Link element),");
         Line("  around all of its content: text, images and the inline elements inside it. Its URI is the `href` resolved as HTML");
         Line("  resolves it (`LinkUrls`): white space at the ends and tabs and line breaks inside removed, the scheme in lower case, a");
