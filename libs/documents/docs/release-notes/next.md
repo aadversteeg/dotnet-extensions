@@ -74,6 +74,9 @@ These change the output or the result of code that is not changed itself.
   it, and justified lines share their space accordingly.
 - An empty inline box with a border, padding or margin right after a `LineBreak()` stands on a line of its own, and an
   empty run right after a `LineBreak()` counts for the line after the break.
+- `Text("")` (without a counter, an image, a link or a language) is a span group around its empty run: code that walks
+  the model sees one more level there, and the ids of later nodes are one higher per empty text. Such a span lies with
+  what stands before it, and after a paragraph's last `LineBreak()` on no line.
 - In a box whose minimum or maximum height changes its height, the last child's bottom margin no longer adds room
   below the box (the code front-end sets these heights only on images).
 
@@ -136,7 +139,11 @@ These change the output or the result of code that is not changed itself.
   `HtmlBoxGenerator`. A forced page break on a table row, a row group or a cell, or on the first block of a list item,
   is taken where Chromium takes it, or refused with a message and its place (line and column) where Chromium breaks in
   a way this version does not draw. A list in a table cell whose row a page end cuts is cut as Chromium cuts it, each
-  bullet with the first line of its item.
+  bullet with the first line of its item. An inline element lies on the line of its first content, so where its first word wraps the
+  line before it does not take its line height or font size; an element without content lies with what stands before
+  it, also where it holds only white space that collapses away, comments or empty elements, and after the last `<br>`
+  of a block on no line. In the model, such an element is a span group around its content; it opens no structure
+  element and no link area in the tagged PDF.
 - In the code front-end: lists (`BulletedList`, `NumberedList`, `ListItem`), links to a URI and inside the document
   (`Link`, `LinkTo`, `.Anchor(…)`), images inside a line (`InlineImage`), a language per paragraph and span
   (`.Language(…)`), line heights, white-space modes, underline, overline and line-through, a table that fills its
