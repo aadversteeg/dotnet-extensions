@@ -83,7 +83,14 @@ public class ProfileDocumentTests
         Line();
         Line("`overflow-x` and `overflow-y`: `hidden` on one axis while the other stays `visible` is refused, since Chromium");
         Line("computes the visible axis to auto then (Known limits); set both, as `overflow: hidden` does. `clip` does not scroll,");
-        Line("so `clip` beside `visible` is accepted and kept, as in Chromium.");
+        Line("so the CSS reader keeps `clip` beside `visible`, as Chromium does. Box generation draws no clipped overflow: `clip` is");
+        Line("refused on a block box, and so is `hidden`, except on a block box with no children and a border, padding or height");
+        Line("that is not 0 at its top or bottom, where it clips nothing (the `hr` element); on an inline box and an image both are");
+        Line("accepted.");
+        Line();
+        Line("`display: table` is drawn only on the `table` element, and a table part only inside the table part it belongs in: on");
+        Line("another element the table and a part outside its place are refused, since the anonymous table boxes CSS would wrap");
+        Line("around them are not built.");
         Line();
         Line("`border-style: inset` and `outset` on a block box: the top and left sides are drawn darker and the bottom and right");
         Line("sides lighter for `inset`, the other way round for `outset`, in two colours taken from the border colour as Chromium");
@@ -93,9 +100,7 @@ public class ProfileDocumentTests
         Line("`bs-*`, `hr-*`). Refused: on a table or a part of one, whose lines are drawn solid, and inset beside outset sides on");
         Line("one box. Solid sides of more than one colour on a block box are split at the corners in the same way (cases");
         Line("`bs-solid-*`); a solid border of one colour is drawn as four rectangles. `hr` is drawn with its default style and");
-        Line("its `color`, `noshade`, `size`, `width` and `align` attributes:");
-        Line("`overflow: hidden` is accepted on a block box with no children and a border, padding or height that is not 0 at its");
-        Line("top or bottom, where it clips nothing.");
+        Line("its `color`, `noshade`, `size`, `width` and `align` attributes.");
         Line();
         Line("`border-radius` and its longhands: one length or percentage per corner on a block box, an inline box, an inline-block,");
         Line("a list item, a table and a table cell, with a background, a solid border of one width and one colour, or both. A");
@@ -392,7 +397,8 @@ public class ProfileDocumentTests
         Line("and `<bdi>` without `dir=\"ltr\"` (its default is auto), are refused: Chromium takes that direction from the first strong");
         Line("character of the element's text, also of text that is not laid out (cases `bidi-dir-auto`, `bidi-bdi`). `unicode-bidi:");
         Line("isolate` on an inline box, from `<bdi>`, a `dir` attribute on an inline element or the value itself, is refused: Chromium");
-        Line("does not kern across the edges of an inline isolate (cases `bidi-span-dir-ltr`, `bidi-span-isolate`). On a block-level");
+        Line("does not kern across the edges of an inline isolate (cases `bidi-span-dir-ltr`, `bidi-span-isolate`). So is");
+        Line("`display: inline` on an element the user-agent style sheet isolates, such as `div`, `p`, `section` or `li`. On a block-level");
         Line("box an isolate has no edge inside a line: `dir=\"ltr\"` on a block, `direction: ltr` and `unicode-bidi: isolate` on a block");
         Line("are accepted and change nothing (cases `bidi-block-dir-ltr`, `bidi-direction-ltr`, `bidi-block-isolate`).");
         Line();

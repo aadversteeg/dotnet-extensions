@@ -40,17 +40,21 @@ public class LimitsTableTests
             [C("PageModel", "PageModel.PageModelRules", "MaxClipDepth", 27)]),
         ["pages of one document"] = ("10 000 unless the render call sets another limit, at least 1 (`HtmlRenderOptions.MaxPages`; `DocumentRenderOptions.MaxPages` for the `DocumentRendering` calls on a document; `LayoutEnvironment.MaxPages`); pagination stops before the first page past it (the long timesheet of the samples repeated 1 000 times has 4 667 pages)",
             [C("Layout", "Layout.LayoutEnvironment", "DefaultMaxPages", 10_000)]),
+        ["layout passes of the page-count fixpoint"] = ("5", [C("Layout", "Layout.Paginator", "MaxPasses", 5)]),
         ["slices of one piece of content taller than the page area (`MonolithicOverflow.Slice`)"] = ("100, one per page", [C("Layout", "Layout.MonolithicSlices", "MaxSlices", 100)]),
         ["slices of one document, all pieces together (`MonolithicOverflow.Slice`)"] = ("1 000, counted page by page; a document without a piece taller than the page area has none",
             [C("Layout", "Layout.MonolithicSlices", "MaxSlicesPerDocument", 1_000)]),
         ["pixels of one page drawn as an image"] = ("2^26", [C("Graphics", "Graphics.Canvas", "MaxPixels", 1L << 26)]),
         ["coordinates the graphics library draws with"] = ("±10^150 after the transform; a clip box within ±2^30 pixels",
             [C("Graphics", "Graphics.Canvas", "MaxCoordinate", 1e150), C("Graphics", "Graphics.Canvas", "MaxPixelCoordinate", 1 << 30)]),
+        ["work of the exact coverage of the fills of one canvas"] = ("2^27 units for one fill, 2^28 for all fills of one canvas together; 2^18 pieces of edges in one row of pixels of a fill", [C("Graphics", "Graphics.Canvas", "MaxFillWork", 1L << 27), C("Graphics", "Graphics.Canvas", "MaxCanvasWork", 1L << 28), C("Graphics", "Graphics.Canvas", "MaxRowPieces", 1 << 18)]),
         ["PDF/UA grid of one table"] = ("the first row's width; 4 194 304 slots", [C("Render.Pdf", "Render.Pdf.Tagging.TableRegularity", "MaxGridSlots", 4_194_304)]),
-        ["nesting of elements"] = ("64 levels", [C("Fluent", "Fluent.InputLimits", "MaxNestingDepth", 64)]),
+        ["a PDF/A file"] = ("a string 32 767 bytes, a name 127 bytes, a page side 3 to 14 400 units, 8 388 607 indirect objects (veraPDF rules 6.1.13-3, 6.1.13-4, 6.1.13-11, 6.1.13-7)", [C("Render.Pdf", "Render.Pdf.ProfileLimits", "MaxStringBytes", 32_767), C("Render.Pdf", "Render.Pdf.ProfileLimits", "MaxNameBytes", 127), C("Render.Pdf", "Render.Pdf.ProfileLimits", "MinPageSide", 3), C("Render.Pdf", "Render.Pdf.ProfileLimits", "MaxPageSide", 14_400), C("Render.Pdf", "Render.Pdf.ProfileLimits", "MaxIndirectObjects", 8_388_607)]),
+        ["nesting of elements"] = ("64 levels", [C("Fluent", "Fluent.InputLimits", "MaxNestingDepth", 64), C("DocumentModel", "DocumentModel.ModelLimits", "MaxNestingDepth", 64)]),
         ["a list: its items, how deep lists nest, the text of one label"] = ("10 000 items; 16 lists one inside another; 64 UTF-16 code units",
             [C("DocumentModel", "DocumentModel.ModelLimits", "MaxListItems", 10_000), C("DocumentModel", "DocumentModel.ModelLimits", "MaxListDepth", 16),
              C("DocumentModel", "DocumentModel.ModelLimits", "MaxLabelLength", 64), C("Fluent", "Fluent.InputLimits", "MaxListItems", 10_000)]),
+        ["decorations of one run"] = ("16", [C("DocumentModel", "DocumentModel.ModelLimits", "MaxDecorations", 16)]),
         ["a link's URI"] = ("32 767 characters of printable ASCII (the longest string a PDF/A file may hold, veraPDF rule 6.1.13-3)", [C("Core", "Core.LinkUris", "MaxLength", 32_767)]),
         ["link areas on one page"] = ("8 191, a fixed bound on the annotations one page writes (one object and one `/Annots` entry each), far more than a page of text can show", [C("PageModel", "PageModel.PageModelRules", "MaxLinkAreasPerPage", 8_191)]),
         ["nodes the links inside one document lead to"] = ("65 536 in the model, and as many anchors in a page model", [C("DocumentModel", "DocumentModel.ModelLimits", "MaxLinkTargets", 65_536), C("PageModel", "PageModel.PageModelRules", "MaxAnchors", 65_536)]),
@@ -58,7 +62,8 @@ public class LimitsTableTests
         ["a document's author or description"] = ("4 096 UTF-16 code units each (from an HTML `meta`, after stripping white space at both ends); the title has no bound of its own, under PDF/A the 32 767 bytes of any string", [C("Core", "Core.MetadataTexts", "MaxLength", 4_096)]),
         ["nesting of arrays and dictionaries in one PDF object"] = ("64 levels", [C("Pdf", "Pdf.PdfSerializer", "MaxNestingDepth", 64)]),
         ["nesting of arrays and structures in one XMP property"] = ("64 levels", [C("Pdf", "Pdf.Xmp.XmpPacket", "MaxNestingDepth", 64)]),
-        ["a length in the front-end"] = ("14 400 pt", [C("Fluent", "Fluent.InputLimits", "MaxLength", 14_400)]),
+        ["a length in the front-end"] = ("14 400 pt", [C("Fluent", "Fluent.InputLimits", "MaxLength", 14_400), C("DocumentModel", "DocumentModel.ModelLimits", "MaxLength", 14_400)]),
+        ["a column's width as a percentage"] = ("10 000, 100 times the width it is of", [C("DocumentModel", "DocumentModel.ModelLimits", "MaxPercent", 10_000)]),
         ["an HTML document"] = ("2^24 UTF-16 code units (bytes are checked against the same number); nesting 512 elements, the depth at which Chromium stops nesting; 2^18 elements and 2^20 nodes made, the elements the parser opens again or clones included; selectedcontent clones 4 nodes and characters per input character, at least 65 536; 10 000 diagnostics kept",
             [C("Html.Parsing", "Html.Parsing.HtmlInputLimits", "MaxCharacters", 1 << 24), C("Html.Parsing", "Html.Parsing.HtmlInputLimits", "MaxDepth", 512),
              C("Html.Parsing", "Html.Parsing.HtmlInputLimits", "MaxElements", 1 << 18), C("Html.Parsing", "Html.Parsing.HtmlInputLimits", "MaxNodes", 1 << 20),
@@ -67,6 +72,7 @@ public class LimitsTableTests
         ["a style sheet"] = ("2^24 UTF-16 code units; as bytes, 3 × 2^24 before decoding (UTF-8 takes at most 3 bytes per code unit), then 2^24 code units; nesting of blocks, functions and rules 64",
             [C("Css", "Css.CssInputLimits", "MaxCharacters", 1 << 24), C("Css", "Css.CssParser", "MaxBytesPerCharacter", 3), C("Css", "Css.CssInputLimits", "MaxDepth", 64)]),
         ["nesting of selectors (pseudo-class arguments and nested style rules together)"] = ("32 levels below the top one (a style rule and 32 nested in it)", [C("Css", "Css.CssInputLimits", "MaxSelectorNesting", 32)]),
+        ["A and B of the An+B of an `:nth-*()` selector"] = ("2^30 − 1 in size either way, past which Chromium 159 matches nothing (measured)", [C("Css", "Css.Selectors.SelectorParser", "MaxAnPlusB", (1L << 30) - 1)]),
         ["work of one cascade"] = ("2^26 units: a matching fact computed, a simple selector tested, 64 characters compared, a sibling counted, a rule or declaration collected, a candidate looked at, a comparison of a sort, a var() reference followed",
             [C("Css", "Css.CssInputLimits", "MaxCascadeWork", 1L << 26), C("Css", "Css.Cascade.CascadeBudget", "CharactersPerUnit", 64)]),
         ["generated text of one `::before` or `::after`"] = ("16 items in its `content`; 4 096 characters of text, its strings and attribute values together",
@@ -81,6 +87,7 @@ public class LimitsTableTests
             [C("Css", "Css.CssInputLimits", "MaxSubstitutionLength", 2_097_152), C("Css", "Css.Cascade.VarSubstitution", "UncertainCharactersPerSubstitution", 8), C("Css", "Css.CssInputLimits", "MaxDepth", 64)]),
         ["all var() substitutions of one cascade"] = ("2^23 characters", [C("Css", "Css.CssInputLimits", "MaxSubstitutionWork", 1L << 23)]),
         ["a computed length or percentage"] = ("2^24 px (or percent) either way; Chromium clamps near 3.36 × 10^7 px", [C("Css", "Css.CssInputLimits", "MaxLengthPixels", 1 << 24)]),
+        ["a computed font size"] = ("at most 10 000 px; above 0, at least 2 × 10^-7 px; at least 6 px where it is made from a relative size (Chromium 159's bounds, measured)", [C("Css", "Css.Properties.PropertyRegistry", "MaxFontSizePixels", 10_000), C("Css", "Css.Properties.PropertyRegistry", "MinKeptFontSizePixels", 2e-7), C("Css", "Css.Properties.PropertyRegistry", "MinLogicalFontSizePixels", 6)]),
         ["diagnostics of one style sheet, one cascade, one resolution"] = ("10 000 kept; each quotes at most 100 characters of one name or value from the input, with `…` where it is cut",
             [C("Css", "Css.CssInputLimits", "MaxDiagnostics", 10_000), C("Html.Parsing", "Html.Parsing.HtmlInputLimits", "MaxDiagnostics", 10_000),
              C("Css", "InputQuote", "MaxCharacters", 100), C("Html", "InputQuote", "MaxCharacters", 100),
@@ -93,6 +100,7 @@ public class LimitsTableTests
         ["resources one HTML render asks the resolver for"] = ("4 096 distinct URLs, each asked once per render (style resolution and the box generation of its result share one table); a URL of at most 32 767 characters, the bound of a link's URI, without tabs, newlines and fragment; only a URL whose scheme the caller allows (`AllowedResourceSchemes`, default `http` and `https`), read from the reference before it is resolved, or the base URL's for a reference without one; a reference without a scheme and without a host is handed on as written when there is no base URL and it neither starts nor ends with white space or a control character, one that names a host never; never a `data:` URL",
             [C("Html", "Html.ResourceTable", "MaxResources", 4_096), C("Html", "Html.ResourceTable", "MaxUrlLength", 32_767)]),
         ["characters without a glyph one HTML document is refused for"] = ("64, each pair of face and character once, in source order", [C("Html", "Html.Boxes.HtmlBoxGenerator", "MaxMissingGlyphs", 64)]),
+        ["inline-blocks one inside another in HTML"] = ("2: an inline-block inside one other", [C("Html", "Html.Boxes.HtmlBoxGenerator", "MaxInlineBlockNesting", 2)]),
     };
 
     /// <summary>Per row, the "Where" and "Error" cells: where the limit is enforced and what reaching it gives.</summary>
@@ -110,20 +118,25 @@ public class LimitsTableTests
         ["every number of a page model (sizes, positions, font sizes, areas), and the edges computed from them (x + width, y + height, the place of a glyph, the height above the foot of the page)"] = ("`PageModel/PageModelRules.cs`", "`Documents.Pdf.Write.InvalidPageModel` or `Documents.Raster.InvalidPageModel`"),
         ["pixels of one page drawn as an image"] = ("`Render.Raster/PageRasterizer.cs`, `Graphics/Canvas.cs`", "`Documents.Raster.TooLarge`; `Documents.Graphics.TooLarge`"),
         ["coordinates the graphics library draws with"] = ("`Graphics/Canvas.cs`", "`Documents.Graphics.InvalidValue`"),
+        ["work of the exact coverage of the fills of one canvas"] = ("`Graphics/Canvas.cs` (`MaxFillWork`, `MaxCanvasWork`, `MaxRowPieces`)", "`Documents.Graphics.TooMuchWork` (the fill is not painted; the fills before it stay)"),
         ["PDF/UA grid of one table"] = ("`Render.Pdf/Tagging/TableRegularity.cs`", "`Documents.Pdf.Conformance.PdfUa1.TableTooLarge`"),
-        ["nesting of elements"] = ("`Fluent/InputLimits.cs`", "`Documents.Input.Invalid.TooDeep`"),
+        ["a PDF/A file"] = ("`Render.Pdf/ProfileLimits.cs`", "`Documents.Pdf.Conformance.PdfA3.TextTooLong`, `NameTooLong`, `PageSize`, `TooManyObjects`"),
+        ["nesting of elements"] = ("`Fluent/InputLimits.cs`, `DocumentModel/ModelLimits.cs`", "`Documents.Input.Invalid.TooDeep`"),
         ["a list: its items, how deep lists nest, the text of one label"] = ("`DocumentModel/ModelLimits.cs`", "`Documents.Input.Invalid.List`"),
+        ["decorations of one run"] = ("`DocumentModel/ModelLimits.cs` (`MaxDecorations`), `DocumentModel/ModelCheck.cs`", "`Documents.Input.Invalid.TextDecoration`"),
         ["a link's URI"] = ("`Core/LinkUris.cs`", "`Documents.Input.Invalid.Link`, from the front-end and the model check; in a page model the back-end's code, `Documents.Pdf.Write.InvalidPageModel` or `Documents.Raster.InvalidPageModel`"),
         ["link areas on one page"] = ("`PageModel/PageModelRules.cs`", "`Documents.Pdf.Write.InvalidPageModel` or `Documents.Raster.InvalidPageModel`"),
-        ["nodes the links inside one document lead to"] = ("`DocumentModel/ModelCheck.cs`, `PageModel/PageModelRules.cs`", "`Documents.Input.Invalid.Link`; in a page model the back-end's code, `Documents.Pdf.Write.InvalidPageModel` or `Documents.Raster.InvalidPageModel`"),
-        ["an anchor's name in the code front-end"] = ("`Fluent/InternalLinks.cs`", "`Documents.Input.Invalid.Link`"),
+        ["nodes the links inside one document lead to"] = ("`DocumentModel/ModelLimits.cs` (`MaxLinkTargets`), `DocumentModel/ModelCheck.cs`, `PageModel/PageModelRules.cs`", "`Documents.Input.Invalid.Link`; in a page model the back-end's code, `Documents.Pdf.Write.InvalidPageModel` or `Documents.Raster.InvalidPageModel`"),
+        ["an anchor's name in the code front-end"] = ("`Fluent/Elements.cs` (`MaxAnchorLength`), `Fluent/InternalLinks.cs`", "`Documents.Input.Invalid.Link`"),
         ["a document's author or description"] = ("`Core/MetadataTexts.cs`", "`Documents.Input.Invalid.MetadataText`, from the code front-end and the model check; from HTML `Documents.Html.Unsupported.Metadata` (at the `meta`; the document has no author or description); in a page model the back-end's code, `Documents.Pdf.Write.InvalidPageModel` or `Documents.Raster.InvalidPageModel`"),
         ["nesting of arrays and dictionaries in one PDF object"] = ("`Pdf/PdfSerializer.cs`", "`Documents.Pdf.Write.NestedTooDeep`"),
         ["nesting of arrays and structures in one XMP property"] = ("`Pdf/Xmp/XmpPacket.cs`", "`Documents.Pdf.Write.NestedTooDeep`"),
-        ["a length in the front-end"] = ("`Fluent/InputLimits.cs`", "the property's `Documents.Input.Invalid.*` code"),
+        ["a length in the front-end"] = ("`Fluent/InputLimits.cs`, `DocumentModel/ModelLimits.cs`", "the property's `Documents.Input.Invalid.*` code"),
+        ["a column's width as a percentage"] = ("`DocumentModel/ModelLimits.cs` (`MaxPercent`), `DocumentModel/ModelCheck.cs`", "`Documents.Input.Invalid.Columns`"),
         ["an HTML document"] = ("`Html.Parsing/HtmlInputLimits.cs`, `Html.Parsing/TreeBuilding/TreeBuilder.Select.cs`", "`Documents.Html.TooLarge`, `TooDeep` (the parse fails); `Documents.TooManyDiagnostics` (the last diagnostic)"),
         ["a style sheet"] = ("`Css/CssInputLimits.cs`", "`Documents.Css.TooLarge`, `TooDeep` (the reading fails; a style resolution fails with it)"),
         ["nesting of selectors (pseudo-class arguments and nested style rules together)"] = ("`Css/CssInputLimits.cs`", "`Documents.Css.TooDeep` (the style resolution fails)"),
+        ["A and B of the An+B of an `:nth-*()` selector"] = ("`Css/Selectors/SelectorParser.cs` (`MaxAnPlusB`)", "`Documents.Css.Unsupported.Selector` (the rule is refused)"),
         ["work of one cascade"] = ("`Css/CssInputLimits.cs` (`MaxCascadeWork`)", "`Documents.Css.TooLarge` (the style resolution fails)"),
         ["generated text of one `::before` or `::after`"] = ("`Css/CssInputLimits.cs` (`MaxGeneratedContentItems`, `MaxGeneratedTextLength`)", "`Documents.Css.Unsupported.GeneratedContent` (the declaration is refused, the text left out)"),
         ["counters"] = ("`Css/CssInputLimits.cs` (`MaxCounterNames`, `MaxLiveCounters`, `MaxCountersLevels`)", "a value beyond 32 bits or more names: `Documents.Css.Unsupported.Value` (the declaration is refused); a count that leaves 32 bits or more levels: `Documents.Html.Unsupported.Counter` (refused at the declaration); more live counters: `Documents.Html.Unsupported.Counter` (box generation fails)"),
@@ -133,7 +146,8 @@ public class LimitsTableTests
         ["one var() substitution"] = ("`Css/CssInputLimits.cs` (`MaxSubstitutionLength`, `MaxDepth`)", "past the length: invalid at computed-value time, as in Chromium (`Documents.Css.Invalid.ComputedValue`); within 8 characters per substitution of it, where the engine's measure cannot tell: refused (`Documents.Css.Unsupported.Value`); deeper: `Documents.Css.TooDeep` (the style resolution fails)"),
         ["all var() substitutions of one cascade"] = ("`Css/CssInputLimits.cs` (`MaxSubstitutionWork`)", "`Documents.Css.TooLarge` (the style resolution fails)"),
         ["a computed length or percentage"] = ("`Css/CssInputLimits.cs` (`MaxLengthPixels`)", "`Documents.Css.Unsupported.Value` (the declaration is refused)"),
-        ["diagnostics of one style sheet, one cascade, one resolution"] = ("`Css/CssInputLimits.cs`, `Html.Parsing/HtmlInputLimits.cs`, `Shared/InputQuote.cs` (compiled into Css, Html.Parsing and Html)", "`Documents.TooManyDiagnostics`: how many were left out, and how many of those refuse the document"),
+        ["a computed font size"] = ("`Css/Properties/PropertyRegistry.Fonts.cs`", "`Documents.Css.Unsupported.Value` (the declaration is refused)"),
+        ["diagnostics of one style sheet, one cascade, one resolution"] = ("`Css/CssInputLimits.cs`, `Html.Parsing/HtmlInputLimits.cs`, `Shared/InputQuote.cs` (compiled into every library whose messages quote the input: Core, Css, DocumentModel, Fluent, Fonts, Html, Html.Parsing, PageModel, Render.Pdf and Typesetting)", "`Documents.TooManyDiagnostics`: how many were left out, and how many of those refuse the document"),
         ["diagnostics of one render, every stage together (parse, style resolution, box generation, and each failure's parts), and the message of an error"] = ("`Core/DiagnosticLimits.cs`", "`Documents.TooManyDiagnostics`: how many were left out, and how many of those refuse the document"),
         ["points of one glyph outline, components included"] = ("`Fonts/Tables/GlyphOutlineDecoder.cs`", "`Documents.Font.Parse.InvalidValue`"),
         ["component references one glyph outline visits"] = ("`Fonts/Tables/GlyphOutlineDecoder.cs`", "`Documents.Font.Parse.InvalidValue`"),
@@ -141,20 +155,24 @@ public class LimitsTableTests
         ["segments of one filled path, its contours together, for both back-ends"] = ("`PageModel/PageModelRules.cs`", "`Documents.Pdf.Write.InvalidPageModel`, `Documents.Raster.InvalidPageModel`"),
         ["resources one HTML render asks the resolver for"] = ("`Html/ResourceTable.cs` (`MaxResources`, `MaxUrlLength`)", "not asked: the style sheet or font file is not found (`Documents.Html.Resource.NotFound`), the image is refused (`Documents.Html.Unsupported.Rendering`), each with the reason"),
         ["characters without a glyph one HTML document is refused for"] = ("`Html/Boxes/HtmlBoxGenerator.cs` (`MaxMissingGlyphs`)", "`Documents.Font.GlyphMissing`, in both modes; the characters past the limit are not reported"),
+        ["inline-blocks one inside another in HTML"] = ("`Html/Boxes/HtmlBoxGenerator.InlineBlocks.cs` (`MaxInlineBlockNesting`)", "`Documents.Html.Unsupported.InlineBox` (at the start tag of the inner one)"),
         ["clips open one inside the other on a page, for both back-ends"] = ("`PageModel/PageModelRules.cs`", "`Documents.Pdf.Write.InvalidPageModel`, `Documents.Raster.InvalidPageModel`"),
         ["pages of one document"] = ("`Layout/LayoutEnvironment.cs` (`DefaultMaxPages`), `Layout/Paginator.cs`", "`Documents.Layout.TooManyPages` (the message names the option of the call that was used); a limit below 1: `Documents.Layout.InvalidOptions`"),
+        ["layout passes of the page-count fixpoint"] = ("`Layout/Paginator.cs` (`MaxPasses`)", "`Documents.Layout.NotConverging`"),
         ["slices of one piece of content taller than the page area (`MonolithicOverflow.Slice`)"] = ("`Layout/MonolithicSlices.cs`", "`Documents.Layout.TooManySlices`"),
         ["slices of one document, all pieces together (`MonolithicOverflow.Slice`)"] = ("`Layout/MonolithicSlices.cs`, `Layout/Paginator.cs`", "`Documents.Layout.TooManySlices` (the message names the limit for one document)"),
     };
 
-    /// <summary>The types whose public constants are limits: each such constant has a row.</summary>
-    private static readonly (string Assembly, string Type)[] LimitTypes =
-    [
-        ("Ave.Extensions.Documents.Css", "Ave.Extensions.Documents.Css.CssInputLimits"),
-        ("Ave.Extensions.Documents.Html.Parsing", "Ave.Extensions.Documents.Html.Parsing.HtmlInputLimits"),
-        ("Ave.Extensions.Documents.Images", "Ave.Extensions.Documents.Images.ImageLimits"),
-        ("Ave.Extensions.Documents.Fluent", "Ave.Extensions.Documents.Fluent.InputLimits"),
-    ];
+    /// <summary>The types whose public constants are limits, each such constant with a row: every static class of the
+    /// family's libraries whose name ends in <c>Limits</c> (<c>CssInputLimits</c>, <c>ModelLimits</c>, <c>ProfileLimits</c>, …),
+    /// found in the built assemblies, so a new one is checked without being named here.</summary>
+    private static IEnumerable<Type> LimitTypes() =>
+        Directory.GetFiles(AppContext.BaseDirectory, "Ave.Extensions.Documents*.dll")
+            .Select(Path.GetFileNameWithoutExtension)
+            .Where(name => name is not ("Ave.Extensions.Documents.TestSupport" or "Ave.Extensions.Documents.Samples"))
+            .Select(name => Assembly.Load(new AssemblyName(name!)))
+            .SelectMany(assembly => assembly.GetTypes())
+            .Where(type => type.IsAbstract && type.IsSealed && !type.IsNested && type.Name.EndsWith("Limits", StringComparison.Ordinal));
 
     /// <summary>The rows of the table: limit and value cell.</summary>
     private static List<(string Limit, string Value, string Where, string Error)> Table()
@@ -182,18 +200,23 @@ public class LimitsTableTests
     }
 
     [Fact]
+    public void The_limit_types_are_found()
+    {
+        LimitTypes().Select(type => type.Name).Should().Contain(["CssInputLimits", "HtmlInputLimits", "ImageLimits", "InputLimits", "ModelLimits", "DiagnosticLimits", "ProfileLimits"]);
+    }
+
+    [Fact]
     public void Every_public_limit_constant_has_a_row()
     {
         var checkedConstants = Rows.Values.SelectMany(row => row.Constants).Select(constant => (constant.Type, constant.Member)).ToHashSet();
-        foreach (var (assembly, typeName) in LimitTypes)
-        {
-            var type = Assembly.Load(new AssemblyName(assembly)).GetType(typeName, throwOnError: true)!;
-            foreach (var member in type.GetFields(BindingFlags.Static | BindingFlags.Public).Where(field => field.IsLiteral || field.IsInitOnly)
-                .Select(field => field.Name).Concat(type.GetProperties(BindingFlags.Static | BindingFlags.Public).Select(property => property.Name)))
-            {
-                checkedConstants.Should().Contain((typeName, member), $"{typeName}.{member} is a public limit, so it has a row");
-            }
-        }
+        var missing = LimitTypes()
+            .SelectMany(type => type.GetFields(BindingFlags.Static | BindingFlags.Public).Where(field => field.IsLiteral || field.IsInitOnly)
+                .Select(field => field.Name).Concat(type.GetProperties(BindingFlags.Static | BindingFlags.Public).Select(property => property.Name))
+                .Select(member => (Type: type.FullName!, Member: member)))
+            .Where(constant => !checkedConstants.Contains(constant))
+            .Select(constant => $"{constant.Type}.{constant.Member}");
+
+        string.Join(", ", missing).Should().BeEmpty("a public limit has a row");
     }
 
     [Fact]
