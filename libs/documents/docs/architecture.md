@@ -627,8 +627,11 @@ Known limits of stage 3 (also in the profile document):
   blocks as well as text; `border-style: inset` and `outset` (hr, table border) are drawn in two shades by Chromium;
   `overflow: hidden | clip` (hr, img) clips; `aspect-ratio: auto` with a ratio (the width and height attributes of
   img) gives a ratio to an element that is not replaced; `unicode-bidi: isolate` is accepted as it changes nothing in
-  left-to-right text. Box generation (next section) aligns text with the `-webkit-*` values (a descendant block is as
-  wide as its container while sizes are refused, so aligning it changes nothing), draws `inset` and `outset` borders on
+  left-to-right text. Box generation (next section) aligns text with the `-webkit-*` values and places a block child
+  narrower than its parent at the start, the middle or the end by giving it the auto margins of the value, unless one
+  of its own horizontal margins is auto (`HtmlBoxGenerator.AlignedByParent`; Chromium 159, cases `al-*`; plain
+  `center` and `right` move no block), refuses a table that is not `width: 100%` and a block-level image in a parent of
+  `-webkit-center` or `-webkit-right` (Chromium places them too; case `al-table`), draws `inset` and `outset` borders on
   block boxes in two shades as Chromium does (refused on table parts), refuses `overflow: hidden | clip` on a block box
   but `hidden` on one with no children (hr), and `aspect-ratio` with a ratio on a block box, and draws `isolate` as
   `normal`.

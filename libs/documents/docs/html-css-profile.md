@@ -175,6 +175,13 @@ percentage, `fit-content`), a minimum or maximum width on a table part or an ima
 on a box inside a table cell or a page-margin box (`Documents.Input.Unsupported.Size`: their columns are sized by
 their content's widths, and a sized box's share in them is not built).
 
+`text-align: -webkit-left`, `-webkit-center` and `-webkit-right` (the `center` element, `align` on `div`, `p` and the
+table parts, a caption) align the lines as `left`, `center` and `right` do, and also place a block child narrower
+than its parent at the start, the middle or the end, unless the child has an `auto` margin of its own, as in
+Chromium; the value inherits, so it places blocks deeper down too. Plain `center` and `right` move no block (cases
+`al-*`). Refused: a table that is not `width: 100%` and a block-level image in a parent of `-webkit-center` or
+`-webkit-right`, which Chromium places at the middle or the end and the engine does not (case `al-table`).
+
 `height`, `min-height` and `max-height` on a block box: a length, cut toward zero to 1/64 px, for the content box or
 the border box; `max-height` limits the height and `min-height` wins over both. A percentage height is of the
 parent's height where that is a length in a content box, floored to 1/64 px, and `auto` where the parent's height

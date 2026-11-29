@@ -1,0 +1,7 @@
+al-plain-center.boxes.txt 1
+al-plain-center.clips.txt 16
+al-plain-center.glyphs.txt 16
+al-plain-center.lines.txt 14
+al-plain-center.order.txt 31
+al-plain-center.print.txt 35
+al-plain-center.words.txt 16

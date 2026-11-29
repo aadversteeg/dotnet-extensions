@@ -1,0 +1,7 @@
+al-table.boxes.txt 5
+al-table.clips.txt 5
+al-table.glyphs.txt 5
+al-table.lines.txt 20
+al-table.order.txt 25
+al-table.print.txt 26
+al-table.words.txt 5

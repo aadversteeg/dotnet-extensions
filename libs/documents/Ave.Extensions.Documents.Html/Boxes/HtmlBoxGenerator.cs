@@ -685,6 +685,11 @@ public static partial class HtmlBoxGenerator
                 return;
             }
 
+            if (block.IsBlockChild[index] && node is StyledElement placed && PlacedByParent(block.Element, placed))
+            {
+                return;
+            }
+
             if (RefusedInList(block, node) || TableChild(stack, block, node))
             {
                 RefuseBreakBetweenBlocks(null);
@@ -1243,6 +1248,11 @@ public static partial class HtmlBoxGenerator
             var (left, right) = hasWidth
                 ? (Value(element, "margin-left") is CssKeyword { Name: "auto" }, Value(element, "margin-right") is CssKeyword { Name: "auto" })
                 : (false, false);
+            if (hasWidth && !left && !right && parent is not null)
+            {
+                (left, right) = AlignedByParent(parent);
+            }
+
             return sized with
             {
                 BoxSizing = Value(element, "box-sizing") is CssKeyword { Name: "border-box" } ? BoxSizing.BorderBox : BoxSizing.ContentBox,
@@ -1254,6 +1264,57 @@ public static partial class HtmlBoxGenerator
                     _ => AutoMargins.None,
                 },
             };
+        }
+
+        /// <summary>
+        /// THE RULE FOR A BLOCK IN A PARENT OF TEXT-ALIGN -WEBKIT-LEFT, -WEBKIT-CENTER OR -WEBKIT-RIGHT: these values align
+        /// the parent's lines as left, center and right do, and also place each block child that is narrower than the
+        /// parent's content box at its start, middle or end, unless one of the child's own horizontal margins is
+        /// <c>auto</c>; then its auto margins decide. The child's own margins of a length stay; the width they leave is
+        /// shared as two auto margins (center) or one on the left (right) would share it. So the child gets the auto
+        /// margins of the value: both for <c>-webkit-center</c>, the left one for <c>-webkit-right</c>, none for
+        /// <c>-webkit-left</c> (left to right only). The value inherits, so it also places blocks deeper down, until an
+        /// element sets another value. Plain <c>center</c> and <c>right</c> move no block. Chromium 159
+        /// (<c>ResolveInlineAutoMargins</c>, <c>length_utils.cc</c>) measured on <c>&lt;center&gt;</c>,
+        /// <c>align="center|right"</c> on a <c>div</c> and <c>p</c>, and the three values themselves, for a child with a
+        /// width, a <c>max-width</c>, one auto margin, a margin of a length, padding and a border, and nested (cases
+        /// <c>al-webkit-center</c>, <c>al-webkit-right</c>, <c>al-webkit-left</c>, <c>al-center-element</c>,
+        /// <c>al-align-attribute</c>, <c>al-nested</c>; plain values: <c>al-plain-center</c>, <c>al-plain-right</c>).
+        /// </summary>
+        /// <param name="parent">The parent element.</param>
+        /// <returns>Whether the child's left and right margins are to be taken as <c>auto</c>.</returns>
+        private (bool Left, bool Right) AlignedByParent(StyledElement parent) => Value(parent, "text-align") switch
+        {
+            CssKeyword { Name: "-webkit-center" } => (true, true),
+            CssKeyword { Name: "-webkit-right" } => (true, false),
+            _ => (false, false),
+        };
+
+        /// <summary>
+        /// A table or a block image in a parent of <c>text-align: -webkit-center</c> or <c>-webkit-right</c> (see
+        /// <see cref="AlignedByParent"/>): refused, unless a table is <c>width: 100%</c>. Chromium places a narrower one at
+        /// the middle or the end (case <c>al-table</c>: an automatic table and one of 100pt in
+        /// <c>&lt;center&gt;</c> centred, one in <c>-webkit-right</c> at the end), and the engine places neither a table
+        /// nor an image by its auto margins in this version.
+        /// </summary>
+        /// <param name="parent">The parent element.</param>
+        /// <param name="child">The block-level child.</param>
+        /// <returns>True when the child is refused.</returns>
+        private bool PlacedByParent(StyledElement parent, StyledElement child)
+        {
+            var isTable = PartOf(child) == TablePart.Table;
+            if (!(isTable || IsHtml(child, "img")) || AlignedByParent(parent) == (false, false)
+                || (isTable && Value(child, "width") is CssPercentage { Value: 100 }))
+            {
+                return false;
+            }
+
+            var align = Value(parent, "text-align");
+            var what = isTable ? "table" : "image";
+            Refuse(HtmlStyleErrorCodes.Unsupported.Value,
+                $"A block-level <{child.Element.LocalName}> in an element of 'text-align: {align}' is not drawn in this version: Chromium places it at the {(align is CssKeyword { Name: "-webkit-center" } ? "middle" : "end")} of the element, and the engine does not place a {what} so; {(isTable ? "give the table 'width: 100%', or " : string.Empty)}give the element another text-align.",
+                align?.ToString() ?? string.Empty, child.Element.Position, "text-align");
+            return true;
         }
 
         /// <summary>
