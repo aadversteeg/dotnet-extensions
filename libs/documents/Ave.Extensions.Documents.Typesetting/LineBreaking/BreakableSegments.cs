@@ -70,6 +70,16 @@ internal static class BreakableSegments
         /// </summary>
         public bool HasNoPlace(int run, ShapedGlyph glyph) => IsCollapsibleSpace(run, glyph) || glyph.IsLineBreak || glyph.Edge != InlineBoxEdge.None;
 
+        /// <summary>THE RULE FOR AN EMPTY INLINE BOX: true for the edge of an inline box that takes room in the line, a border,
+        /// padding or margin of non-zero width on its side (<see cref="ShapedGlyph.Advance"/>). Such an edge has no place at a
+        /// line's ends, as any edge (<see cref="HasNoPlace"/>), but an empty box with one, after a forced break, makes a line of
+        /// the box's own line height where nothing else would (<see cref="GreedyLineBreaker"/>), as one alone in a block does
+        /// (<c>InlineLayout</c>); an empty box with only a background, or with nothing, makes none. Chromium prints so: an empty
+        /// <c>span</c> with a border, a padding or a margin in the inline direction, also on one side only, after a
+        /// <c>&lt;br&gt;</c>, between two, before the end of a block, of a table cell or of a list item, and with a line height
+        /// or font size of its own (case <c>ib-empty-after-break</c>).</summary>
+        public static bool TakesRoom(ShapedGlyph glyph) => glyph.Edge != InlineBoxEdge.None && glyph.Advance > 0;
+
         /// <summary>True for a glyph that has no place at a line's end: one that has none at either end (<see cref="HasNoPlace"/>),
         /// or a space that hangs there.</summary>
         public bool HasNoPlaceAtEnd(int run, ShapedGlyph glyph) => HasNoPlace(run, glyph) || Hangs(run, glyph);
@@ -413,8 +423,9 @@ internal static class BreakableSegments
     /// The paragraph's glyphs with every edge of an inline box (<see cref="ShapedGlyph.Edge"/>) placed in the cluster it stays
     /// with (THE RULE FOR AN INLINE BOX'S EDGES IN A LINE): a start edge in the next cluster with text, an end edge in the
     /// cluster before it. A start edge with no text before the next end edge (an empty box) stays with the cluster before it
-    /// as well, so the places never go back; an edge with no cluster on its side takes the other side's. Two passes over the
-    /// glyphs.
+    /// as well, so the places never go back; an edge with no cluster on its side takes the other side's. An edge whose
+    /// cluster before is a forced break takes the next cluster's place instead, when there is one: the box lies on the line
+    /// after the break (THE RULE FOR AN EMPTY INLINE BOX; case <c>ib-empty-after-break</c>). Two passes over the glyphs.
     /// </summary>
     private static ImmutableArray<Placed> GluedEdges(ImmutableArray<Placed>.Builder glyphs)
     {
@@ -424,10 +435,18 @@ internal static class BreakableSegments
         }
 
         var forward = new bool[glyphs.Count];
+        var following = new (int Start, int End)?[glyphs.Count];
         (int Start, int End)? next = null;
+        (int Start, int End)? nextCluster = null;
         for (var index = glyphs.Count - 1; index >= 0; index--)
         {
             var glyph = glyphs[index];
+            following[index] = nextCluster;
+            if (glyph.Glyph.Edge == InlineBoxEdge.None)
+            {
+                nextCluster = (glyph.Start, glyph.End);
+            }
+
             switch (glyph.Glyph.Edge)
             {
                 case InlineBoxEdge.End:
@@ -444,12 +463,18 @@ internal static class BreakableSegments
         }
 
         (int Start, int End)? previous = null;
+        var afterBreak = false;
         for (var index = 0; index < glyphs.Count; index++)
         {
             var glyph = glyphs[index];
             if (glyph.Glyph.Edge == InlineBoxEdge.None)
             {
                 previous = (glyph.Start, glyph.End);
+                afterBreak = glyph.Glyph.IsLineBreak;
+            }
+            else if (!forward[index] && afterBreak && following[index] is { } later)
+            {
+                glyphs[index] = glyph with { Start = later.Start, End = later.End };
             }
             else if (!forward[index] && previous is { } cluster)
             {

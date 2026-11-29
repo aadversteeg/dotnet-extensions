@@ -404,6 +404,10 @@ public class ProfileDocumentTests
         Line("`ws-invisible-cell-soft-hyphen`, listed). The PDF's text does not hold these characters, where Chromium's does: a listed");
         Line("difference of the text layer.");
         Line();
+        Line("An empty inline element with a border, padding or margin in the inline direction has a line of its own line height");
+        Line("after a `<br>` as alone in a block, also at the end of a block, a table cell or a list item; one with only a");
+        Line("background, or nothing, has none there (case `ib-empty-after-break`).");
+        Line();
         Line("## Where a line may end");
         Line();
         Line("The HTML front-end ends lines where Chromium 159's print ends them. Its rules are the Unicode Line Breaking Algorithm");

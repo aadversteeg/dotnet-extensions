@@ -289,7 +289,7 @@ public static class GreedyLineBreaker
 
             if (candidates.Count == 0 || Fitting.Fits(WidthOf(last.Value, textItemStep), room))
             {
-                Add(lines, paragraph.Rules, last.Value, forced: false, textItemStep);
+                AddLast(lines, paragraph.Rules, last.Value, textItemStep);
                 return Result<ValueList<TextLine>, Error>.Success(lines.ToImmutable());
             }
 
@@ -358,13 +358,33 @@ public static class GreedyLineBreaker
         return textItemStep;
     }
 
+    /// <summary>Adds the paragraph's last line (<see cref="Add"/>). THE RULE FOR AN EMPTY INLINE BOX: after a forced break,
+    /// a line of nothing with a place is a line when the edge of an inline box on it takes room
+    /// (<see cref="BreakableSegments.LineEndRules.TakesRoom"/>); so the edges after the paragraph's last forced break, when
+    /// one of them takes room, are a line of their own after the line of the break, and the line the spaces and edges after
+    /// a forced break make is kept. Edges without width stay where they are and make no line.</summary>
+    private static void AddLast(ImmutableArray<TextLine>.Builder lines, BreakableSegments.LineEndRules rules, List<BreakableSegments.RunGlyph> all, double textItemStep)
+    {
+        var lastBreak = all.FindLastIndex(glyph => glyph.Glyph.IsLineBreak);
+        var after = all.GetRange(lastBreak + 1, lastBreak < 0 ? 0 : all.Count - lastBreak - 1);
+        if (after.Count > 0 && after.TrueForAll(glyph => glyph.Glyph.Edge != InlineBoxEdge.None) && after.Exists(glyph => BreakableSegments.LineEndRules.TakesRoom(glyph.Glyph)))
+        {
+            Add(lines, rules, all.GetRange(0, lastBreak + 1), forced: true, textItemStep);
+            Add(lines, rules, after, forced: false, textItemStep, afterForcedBreak: true);
+            return;
+        }
+
+        Add(lines, rules, all, forced: false, textItemStep, afterForcedBreak: lines.Count > 0 && lines[^1].EndsWithForcedBreak);
+    }
+
     /// <summary>Adds a line, one segment per consecutive stretch of the same run, unless nothing with a place of its own
     /// (a visible glyph, an invisible character, a preserved space; THE RULE FOR A CHARACTER WITHOUT WIDTH) and no forced
-    /// break is on it; each segment of text gets <paramref name="textItemStep"/> (THE RULE FOR THE TEXT ITEM
+    /// break is on it, and, <paramref name="afterForcedBreak"/>, no edge of an inline box that takes room (THE RULE FOR AN
+    /// EMPTY INLINE BOX); each segment of text gets <paramref name="textItemStep"/> (THE RULE FOR THE TEXT ITEM
     /// WIDTH).</summary>
-    private static void Add(ImmutableArray<TextLine>.Builder lines, BreakableSegments.LineEndRules rules, List<BreakableSegments.RunGlyph> all, bool forced, double textItemStep)
+    private static void Add(ImmutableArray<TextLine>.Builder lines, BreakableSegments.LineEndRules rules, List<BreakableSegments.RunGlyph> all, bool forced, double textItemStep, bool afterForcedBreak = false)
     {
-        if (!all.Exists(glyph => glyph.Glyph.IsLineBreak || !rules.HasNoPlace(glyph.Run, glyph.Glyph)))
+        if (!all.Exists(glyph => glyph.Glyph.IsLineBreak || !rules.HasNoPlace(glyph.Run, glyph.Glyph) || (afterForcedBreak && BreakableSegments.LineEndRules.TakesRoom(glyph.Glyph))))
         {
             return;
         }
