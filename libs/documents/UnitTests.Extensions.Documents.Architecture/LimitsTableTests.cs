@@ -47,7 +47,7 @@ public class LimitsTableTests
         ["pixels of one page drawn as an image"] = ("2^26", [C("Graphics", "Graphics.Canvas", "MaxPixels", 1L << 26)]),
         ["coordinates the graphics library draws with"] = ("±10^150 after the transform; a clip box within ±2^30 pixels",
             [C("Graphics", "Graphics.Canvas", "MaxCoordinate", 1e150), C("Graphics", "Graphics.Canvas", "MaxPixelCoordinate", 1 << 30)]),
-        ["work of the exact coverage of the fills of one canvas"] = ("2^27 units for one fill, 2^28 for all fills of one canvas together; 2^18 pieces of edges in one row of pixels of a fill", [C("Graphics", "Graphics.Canvas", "MaxFillWork", 1L << 27), C("Graphics", "Graphics.Canvas", "MaxCanvasWork", 1L << 28), C("Graphics", "Graphics.Canvas", "MaxRowPieces", 1 << 18)]),
+        ["work of the exact coverage of the fills of one canvas"] = ("2^27 units for one fill, 2^28 for all fills of one canvas together; 2^18 pieces of edges in one row of pixels of a fill", [C("Graphics", "Graphics.Canvas", "MaxFillWork", 1L << 27), C("Graphics", "Graphics.Canvas", "MaxCanvasWork", 1L << 28), C("Graphics", "Graphics.Canvas", "MaxRowPieces", 1 << 18), C("Graphics", "Graphics.AreaRasterizer", "MaxRowPieces", 1 << 18)]),
         ["PDF/UA grid of one table"] = ("the first row's width; 4 194 304 slots", [C("Render.Pdf", "Render.Pdf.Tagging.TableRegularity", "MaxGridSlots", 4_194_304)]),
         ["a PDF/A file"] = ("a string 32 767 bytes, a name 127 bytes, a page side 3 to 14 400 units, 8 388 607 indirect objects (veraPDF rules 6.1.13-3, 6.1.13-4, 6.1.13-11, 6.1.13-7)", [C("Render.Pdf", "Render.Pdf.ProfileLimits", "MaxStringBytes", 32_767), C("Render.Pdf", "Render.Pdf.ProfileLimits", "MaxNameBytes", 127), C("Render.Pdf", "Render.Pdf.ProfileLimits", "MinPageSide", 3), C("Render.Pdf", "Render.Pdf.ProfileLimits", "MaxPageSide", 14_400), C("Render.Pdf", "Render.Pdf.ProfileLimits", "MaxIndirectObjects", 8_388_607)]),
         ["nesting of elements"] = ("64 levels", [C("Fluent", "Fluent.InputLimits", "MaxNestingDepth", 64), C("DocumentModel", "DocumentModel.ModelLimits", "MaxNestingDepth", 64)]),
@@ -101,6 +101,17 @@ public class LimitsTableTests
             [C("Html", "Html.ResourceTable", "MaxResources", 4_096), C("Html", "Html.ResourceTable", "MaxUrlLength", 32_767)]),
         ["characters without a glyph one HTML document is refused for"] = ("64, each pair of face and character once, in source order", [C("Html", "Html.Boxes.HtmlBoxGenerator", "MaxMissingGlyphs", 64)]),
         ["inline-blocks one inside another in HTML"] = ("2: an inline-block inside one other", [C("Html", "Html.Boxes.HtmlBoxGenerator", "MaxInlineBlockNesting", 2)]),
+        ["characters one paragraph has shaped again at its line ends"] = ("16 per character of the paragraph, at least 4 096",
+            [C("Typesetting", "Typesetting.LineShapingBudget", "CharactersPerCharacter", 16), C("Typesetting", "Typesetting.LineShapingBudget", "MinCharacters", 4_096)]),
+        ["how far an image the graphics library draws reaches from the origin"] = ("2^40 pixels", [C("Graphics", "Graphics.Canvas", "MaxImageReach", 1L << 40)]),
+        ["a page's width and height in a page model"] = ("at least 0.0001 each", [C("PageModel", "PageModel.PageModelRules", "MinPageSide", 0.0001)]),
+        ["dashes of one dashed border side"] = ("1 365, so that one side is one path of at most 4 096 segments", [C("Layout", "Layout.DashedBorder", "MaxDashes", 1_365)]),
+        ["a language tag"] = ("64 characters", [C("Core", "Core.LanguageTags", "MaxLength", 64)]),
+        ["a number of a PDF object"] = ("finite, within ±3.403 × 10^38", [C("Pdf", "Pdf.PdfSerializer", "MaxReal", 3.403e38)]),
+        ["a PDF file identifier"] = ("32 767 bytes, the longest PDF string", [C("Pdf", "Pdf.PdfWriter", "MaxFileIdentifierLength", 32_767)]),
+        ["`orphans` and `widows`"] = ("32 767, to which Chromium 159 clamps a larger value (measured)", [C("Css", "Css.Properties.PropertyRegistry", "MaxShortInteger", 32_767)]),
+        ["the hue of a color function"] = ("2^24 degrees either way", [C("Css", "Css.Values.Colors", "MaxHueDegrees", 1 << 24)]),
+        ["a family name of `GenericFamilies`"] = ("32 767 characters, the longest family name a font's 'name' table can hold", [C("Html", "Html.Boxes.GenericFamilies", "MaxNameLength", 32_767)]),
     };
 
     /// <summary>Per row, the "Where" and "Error" cells: where the limit is enforced and what reaching it gives.</summary>
@@ -161,18 +172,55 @@ public class LimitsTableTests
         ["layout passes of the page-count fixpoint"] = ("`Layout/Paginator.cs` (`MaxPasses`)", "`Documents.Layout.NotConverging`"),
         ["slices of one piece of content taller than the page area (`MonolithicOverflow.Slice`)"] = ("`Layout/MonolithicSlices.cs`", "`Documents.Layout.TooManySlices`"),
         ["slices of one document, all pieces together (`MonolithicOverflow.Slice`)"] = ("`Layout/MonolithicSlices.cs`, `Layout/Paginator.cs`", "`Documents.Layout.TooManySlices` (the message names the limit for one document)"),
+        ["characters one paragraph has shaped again at its line ends"] = ("`Typesetting/LineShapingBudget.cs`", "`Documents.Typesetting.TooMuchWork` (the paragraph is refused)"),
+        ["how far an image the graphics library draws reaches from the origin"] = ("`Graphics/Canvas.cs` (`MaxImageReach`)", "`Documents.Graphics.InvalidValue`"),
+        ["a page's width and height in a page model"] = ("`PageModel/PageModelRules.cs` (`MinPageSide`)", "`Documents.Pdf.Write.InvalidPageModel` or `Documents.Raster.InvalidPageModel`"),
+        ["dashes of one dashed border side"] = ("`Layout/DashedBorder.cs` (`MaxDashes`)", "`Documents.Layout.DashedBorder` (the side is not drawn)"),
+        ["a language tag"] = ("`Core/LanguageTags.cs`", "`Documents.Input.Invalid.Language`"),
+        ["a number of a PDF object"] = ("`Pdf/PdfSerializer.cs` (`MaxReal`)", "`Documents.Pdf.Write.InvalidNumber`"),
+        ["a PDF file identifier"] = ("`Pdf/PdfWriter.cs` (`MaxFileIdentifierLength`)", "`Documents.Pdf.Write.InvalidFileIdentifier`"),
+        ["`orphans` and `widows`"] = ("`Css/Properties/PropertyRegistry.Tables.cs` (`MaxShortInteger`)", "`Documents.Css.Unsupported.Value` (the declaration is refused)"),
+        ["the hue of a color function"] = ("`Css/Values/Colors.cs` (`MaxHueDegrees`)", "`Documents.Css.Unsupported.ColorFunction` (the declaration is refused)"),
+        ["a family name of `GenericFamilies`"] = ("`Html/Boxes/GenericFamilies.cs` (`MaxNameLength`)", "`Documents.Html.InvalidOptions`"),
+    };
+
+    /// <summary>The constants named as a bound (<c>Max…</c>, <c>Min…</c>) that refuse nothing, each with what it does
+    /// instead. Every other such constant of the family, in any class and of any visibility, stands behind a row.</summary>
+    private static readonly Dictionary<string, string> BoundsThatRefuseNothing = new(StringComparer.Ordinal)
+    {
+        ["Ave.Extensions.Documents.RenderErrors.MaxNameLength"] = "cuts a name quoted in a message",
+        ["Ave.Extensions.Documents.Graphics.CellArrangement.MaxCharge"] = "caps a count of work at a value no budget reaches",
+        ["Ave.Extensions.Documents.Graphics.CellFlags.MaxSlopes"] = "a cell with more slopes takes the general way",
+        ["Ave.Extensions.Documents.Graphics.Flattening.MaxPiecesPerCurve"] = "a curve is cut into at most this many pieces",
+        ["Ave.Extensions.Documents.Images.Jpeg.JpegReader.MinimumScanHeaderLength"] = "the format's shortest header; a shorter one is malformed",
+        ["Ave.Extensions.Documents.Layout.InkGaps.MaxDilationPixels"] = "a measure of drawing",
+        ["Ave.Extensions.Documents.Render.Pdf.PageContentStream.MaxGlyphsPerString"] = "a longer run is written as several strings",
+        ["Ave.Extensions.Documents.Render.Pdf.ToUnicodeCMap.MaximumEntriesPerBlock"] = "a longer map is written as several blocks",
+        ["Ave.Extensions.Documents.Typesetting.Unicode.Normalization.MaxReorderedMarks"] = "a longer run of marks keeps its order, as HarfBuzz keeps it",
+        ["Ave.Extensions.Documents.Typesetting.GreedyLineBreaker.MaxEarlierBreaksTried"] = "bounds the search for a break; the line still breaks",
+        ["Ave.Extensions.Documents.Fonts.OpenType.LayoutTable.MaxKeptSelections"] = "entries a cache keeps; more are computed again",
     };
 
     /// <summary>The types whose public constants are limits, each such constant with a row: every static class of the
     /// family's libraries whose name ends in <c>Limits</c> (<c>CssInputLimits</c>, <c>ModelLimits</c>, <c>ProfileLimits</c>, …),
     /// found in the built assemblies, so a new one is checked without being named here.</summary>
     private static IEnumerable<Type> LimitTypes() =>
+        FamilyTypes().Where(type => type.IsAbstract && type.IsSealed && !type.IsNested && type.Name.EndsWith("Limits", StringComparison.Ordinal));
+
+    /// <summary>Every type of the family's libraries, found in the built assemblies.</summary>
+    private static IEnumerable<Type> FamilyTypes() =>
         Directory.GetFiles(AppContext.BaseDirectory, "Ave.Extensions.Documents*.dll")
             .Select(Path.GetFileNameWithoutExtension)
             .Where(name => name is not ("Ave.Extensions.Documents.TestSupport" or "Ave.Extensions.Documents.Samples"))
             .Select(name => Assembly.Load(new AssemblyName(name!)))
-            .SelectMany(assembly => assembly.GetTypes())
-            .Where(type => type.IsAbstract && type.IsSealed && !type.IsNested && type.Name.EndsWith("Limits", StringComparison.Ordinal));
+            .SelectMany(assembly => assembly.GetTypes());
+
+    /// <summary>A constant or static read-only number of any visibility whose name says it is a bound: it starts with
+    /// <c>Max</c> or <c>Min</c>.</summary>
+    private static bool IsNamedBound(FieldInfo field) =>
+        (field.IsLiteral || (field.IsStatic && field.IsInitOnly))
+        && (field.Name.StartsWith("Max", StringComparison.Ordinal) || field.Name.StartsWith("Min", StringComparison.Ordinal))
+        && (field.FieldType == typeof(int) || field.FieldType == typeof(long) || field.FieldType == typeof(double) || field.FieldType.Name == "Length");
 
     /// <summary>The rows of the table: limit and value cell.</summary>
     private static List<(string Limit, string Value, string Where, string Error)> Table()
@@ -217,6 +265,29 @@ public class LimitsTableTests
             .Select(constant => $"{constant.Type}.{constant.Member}");
 
         string.Join(", ", missing).Should().BeEmpty("a public limit has a row");
+    }
+
+    [Fact]
+    public void Every_bound_of_any_class_has_a_row_or_refuses_nothing()
+    {
+        var checkedConstants = Rows.Values.SelectMany(row => row.Constants).Select(constant => $"{constant.Type}.{constant.Member}").ToHashSet();
+        const BindingFlags Static = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        var missing = FamilyTypes()
+            .Where(type => !type.Name.Contains('<', StringComparison.Ordinal))
+            .SelectMany(type => type.GetFields(Static).Where(IsNamedBound).Select(field => $"{type.FullName}.{field.Name}"))
+            .Where(name => !checkedConstants.Contains(name) && !BoundsThatRefuseNothing.ContainsKey(name))
+            .Order(StringComparer.Ordinal);
+
+        string.Join(", ", missing).Should().BeEmpty("a bound that refuses input has a row");
+    }
+
+    [Fact]
+    public void Every_bound_said_to_refuse_nothing_exists()
+    {
+        const BindingFlags Static = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        var bounds = FamilyTypes().SelectMany(type => type.GetFields(Static).Where(IsNamedBound).Select(field => $"{type.FullName}.{field.Name}")).ToHashSet();
+
+        BoundsThatRefuseNothing.Keys.Where(name => !bounds.Contains(name)).Should().BeEmpty();
     }
 
     [Fact]
