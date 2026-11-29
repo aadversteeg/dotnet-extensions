@@ -148,6 +148,71 @@ public class PackageRulesTests
         withoutVersion.Should().BeEmpty();
     }
 
+    /// <summary>
+    /// The words by which a source file of a library says it holds data taken from the Unicode Character Database: a
+    /// generated table names it in its first lines, a hand-written one in its summary.
+    /// </summary>
+    private const string UnicodeDataMark = "Unicode Character Database";
+
+    /// <summary>Where a package carries the licence of the Unicode data files.</summary>
+    private const string UnicodeLicencePath = "licenses/Unicode-LICENSE.txt";
+
+    /// <summary>The source files a project compiles: those in its folder (not under bin or obj) and those it links in.</summary>
+    private static IEnumerable<string> SourcesOf(string project)
+    {
+        var folder = Path.Combine(ProjectRulesTests.FamilyRoot(), project);
+        var own = Directory.GetFiles(folder, "*.cs", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(folder, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"));
+        var linked = ProjectFile(project).Descendants("Compile")
+            .Select(item => (string?)item.Attribute("Include"))
+            .Where(include => include is not null)
+            .Select(include => Path.GetFullPath(Path.Combine(folder, include!.Replace('\\', Path.DirectorySeparatorChar))));
+
+        return own.Concat(linked);
+    }
+
+    /// <summary>The files a project packs as the Unicode licence, as paths on disk.</summary>
+    private static IEnumerable<string> PackedUnicodeLicences(string project)
+    {
+        var folder = Path.Combine(ProjectRulesTests.FamilyRoot(), project);
+
+        return ProjectFile(project).Descendants("None")
+            .Where(item => (string?)item.Attribute("Pack") == "true" && (string?)item.Attribute("PackagePath") == UnicodeLicencePath)
+            .Select(item => ((string?)item.Attribute("Include") ?? string.Empty).Replace("$(MSBuildThisFileDirectory)", folder + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            .Select(Path.GetFullPath);
+    }
+
+    private static bool HoldsUnicodeData(string project) =>
+        SourcesOf(project).Any(path => File.ReadAllText(path).Contains(UnicodeDataMark, StringComparison.Ordinal));
+
+    /// <summary>
+    /// The Unicode licence asks for its notice to go with every copy of data derived from the Unicode data files, so a
+    /// package whose code holds such a table carries the licence text itself: a caller who uses only that package gets
+    /// the notice too.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(AssemblyRulesTests.Libraries), MemberType = typeof(AssemblyRulesTests))]
+    public void A_package_whose_code_holds_unicode_data_carries_the_unicode_licence(string library)
+    {
+        if (!HoldsUnicodeData(library))
+        {
+            return;
+        }
+
+        var licences = PackedUnicodeLicences(library).ToList();
+
+        licences.Should().ContainSingle($"{library} holds data from the Unicode Character Database and packs it as {UnicodeLicencePath}");
+        File.Exists(licences[0]).Should().BeTrue($"the packed licence {licences[0]} exists");
+        File.ReadAllText(licences[0]).Should().Contain("UNICODE LICENSE");
+    }
+
+    [Fact]
+    public void The_unicode_rule_sees_the_libraries_that_hold_unicode_data() =>
+        // Positive control: the generated tables of Core and Typesetting and the hand-written one of DocumentModel; a
+        // reader that found none of them would let every library pass.
+        AssemblyRulesTests.LibraryNames.Where(HoldsUnicodeData).Should().Contain(
+            [Core, "Ave.Extensions.Documents.DocumentModel", "Ave.Extensions.Documents.Typesetting"]);
+
     [Fact]
     public void The_rule_sees_packages_and_project_references()
     {
