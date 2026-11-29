@@ -165,7 +165,7 @@ public class GeneratedContentTests
     [InlineData("p::before { content: linear-gradient(red, blue) }", "put an img in the HTML")]
     [InlineData("p::before { content: attr(data-x, \"none\") }", "write attr(name) alone")]
     [InlineData("p::before { content: attr(data-x type(<number>)) }", "write attr(name) alone")]
-    [InlineData("p::before { content: \"✓\" / \"\" }", "the alternative text after '/' is not drawn yet")]
+    [InlineData("p::before { content: \"✓\" / \"\" }", "the alternative text after '/' is not drawn")]
     [InlineData("p::before { content: \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" \"a\" }", "it has 17 items, and at most 16 are drawn")]
     [InlineData("p::before { content: var(--x) }", "write the value")]
     [InlineData("p::before { content: revert }", "write the value")]

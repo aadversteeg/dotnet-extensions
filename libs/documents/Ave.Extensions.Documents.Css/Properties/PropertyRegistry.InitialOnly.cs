@@ -143,7 +143,7 @@ public static partial class PropertyRegistry
         var first = reader.Length(percentages: true, nonNegative: true, name);
         if (first is { IsValid: true } && !reader.AtEnd && reader.Length(percentages: true, nonNegative: true, name) is { IsValid: true } && reader.AtEnd)
         {
-            return ParsedValue.Refused($"an elliptical corner (two radii in '{name}') is not drawn yet; give one radius");
+            return ParsedValue.Refused($"an elliptical corner (two radii in '{name}') is not drawn; give one radius");
         }
 
         return first is { IsValid: true } && !reader.AtEnd ? ParsedValue.Invalid($"not a value of {name}") : Whole(reader, first, name);

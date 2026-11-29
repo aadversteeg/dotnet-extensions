@@ -157,9 +157,9 @@ public class CounterTests
     }
 
     [Theory]
-    [InlineData("div { counter-reset: list-item 4 }", "'counter-reset' of list-item is not drawn yet")]
-    [InlineData("div { counter-increment: list-item 2 }", "'counter-increment' of list-item is not drawn yet")]
-    [InlineData("div { counter-set: list-item 1 }", "'counter-set' of list-item is not drawn yet")]
+    [InlineData("div { counter-reset: list-item 4 }", "'counter-reset' of list-item is not drawn")]
+    [InlineData("div { counter-increment: list-item 2 }", "'counter-increment' of list-item is not drawn")]
+    [InlineData("div { counter-set: list-item 1 }", "'counter-set' of list-item is not drawn")]
     [InlineData("div { counter-reset: n 2147483648 }", "beyond a 32-bit integer")]
     [InlineData("div { counter-increment: n -2147483649 }", "beyond a 32-bit integer")]
     [InlineData("div { counter-reset: a b c d e f g h i j k l m n o p q }", "more than 16 counters")]
@@ -175,8 +175,8 @@ public class CounterTests
 
     [Theory]
     [InlineData("p::before { content: counter(n, thai) }", "@counter-style is not")]
-    [InlineData("p::before { content: counter(n, symbols(cyclic \"*\")) }", "symbols() is not drawn yet")]
-    [InlineData("p::before { content: counters(n, \".\", \"-\") }", "a string as the counter style is not drawn yet")]
+    [InlineData("p::before { content: counter(n, symbols(cyclic \"*\")) }", "symbols() is not drawn")]
+    [InlineData("p::before { content: counters(n, \".\", \"-\") }", "a string as the counter style is not drawn")]
     [InlineData("p::before { content: counters(n) }", "it is not a valid counters()")]
     [InlineData("p::before { content: counter(n, decimal, x) }", "it is not a valid counter()")]
     [InlineData("p::before { content: counter(page) }", "page numbers exist only in page-margin boxes")]
