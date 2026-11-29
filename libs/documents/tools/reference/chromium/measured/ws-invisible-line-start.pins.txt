@@ -1,0 +1,7 @@
+ws-invisible-line-start.boxes.txt 1
+ws-invisible-line-start.clips.txt 55
+ws-invisible-line-start.glyphs.txt 55
+ws-invisible-line-start.lines.txt 0
+ws-invisible-line-start.order.txt 55
+ws-invisible-line-start.print.txt 56
+ws-invisible-line-start.words.txt 55

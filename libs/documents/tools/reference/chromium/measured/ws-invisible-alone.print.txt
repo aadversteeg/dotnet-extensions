@@ -1,0 +1,21 @@
+page 1 300.000 900.000
+word 1 12.000 35.389 23.250 10.500 zwsp #000000 Lato-Regular
+word 1 12.000 33.373 53.250 10.500 zwnj #000000 Lato-Regular
+word 1 12.000 27.514 83.250 10.500 zwj #000000 Lato-Regular
+word 1 12.000 22.768 113.250 10.500 wj #000000 Lato-Regular
+word 1 12.000 27.692 143.250 10.500 shy #000000 Lato-Regular
+word 1 12.000 32.475 173.250 10.500 bom #000000 Lato-Regular
+word 1 12.000 26.941 203.250 10.500 lrm #000000 Lato-Regular
+word 1 12.000 23.629 233.250 10.500 lre #000000 Lato-Regular
+word 1 12.000 24.038 263.250 10.500 lro #000000 Lato-Regular
+word 1 12.000 20.820 293.250 10.500 lri #000000 Lato-Regular
+word 1 12.000 22.747 323.250 10.500 fsi #000000 Lato-Regular
+word 1 12.000 27.451 353.250 10.500 pdf #000000 Lato-Regular
+word 1 12.000 26.285 383.250 10.500 pdi #000000 Lato-Regular
+word 1 12.000 33.509 413.250 10.500 span #000000 Lato-Regular
+word 1 12.000 37.583 443.250 10.500 break #000000 Lato-Regular
+word 1 12.000 17.229 458.250 10.500 x #000000 Lato-Regular
+word 1 12.000 54.031 488.250 10.500 pre-wrap #000000 Lato-Regular
+word 1 12.000 46.828 518.250 10.500 nowrap #000000 Lato-Regular
+word 1 12.000 29.892 548.250 10.500 two #000000 Lato-Regular
+word 1 12.000 29.283 578.250 10.500 end #000000 Lato-Regular

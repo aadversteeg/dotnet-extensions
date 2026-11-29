@@ -1,0 +1,7 @@
+ws-invisible-justify-sides.boxes.txt 1
+ws-invisible-justify-sides.clips.txt 68
+ws-invisible-justify-sides.glyphs.txt 68
+ws-invisible-justify-sides.lines.txt 0
+ws-invisible-justify-sides.order.txt 68
+ws-invisible-justify-sides.print.txt 69
+ws-invisible-justify-sides.words.txt 68

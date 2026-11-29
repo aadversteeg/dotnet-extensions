@@ -105,12 +105,11 @@ public class LayoutErrorTests
     }
 
     [Fact]
-    public void A_run_of_only_left_to_right_formatting_characters_is_refused()
+    public void A_run_of_only_a_left_to_right_formatting_character_is_laid_out()
     {
-        var error = Fail(Document(Paragraph(1, " \u200E ")));
+        var result = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), Document(Paragraph(1, " \u200E "), Paragraph(2, "After")));
 
-        error.Code.Should().Be(DocumentErrorCodes.Input.Unsupported.FormattingOnly);
-        error.Metadata![ErrorMetadataKeys.Offset].Should().Be(1);
+        result.IsSuccess.Should().BeTrue();
     }
 
     [Fact]

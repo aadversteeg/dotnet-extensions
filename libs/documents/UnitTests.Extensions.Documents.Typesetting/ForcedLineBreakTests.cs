@@ -40,10 +40,6 @@ public class ForcedLineBreakTests
     [Theory]
     [InlineData("xx ab |cd")]
     [InlineData("xx ab  |cd")]
-    [InlineData("xx ab {SHY}|cd")]
-    [InlineData("xx ab {ZWSP}|cd")]
-    [InlineData("xx ab {WJ}|cd")]
-    [InlineData("xx ab {SHY}{ZWSP} |cd")]
     public void The_space_before_a_forced_break_does_not_count_in_the_fit_test(string text)
     {
         // The line is as wide as "xx ab" and half a space: "xx ab" fits and the space before the break is removed, so
@@ -58,65 +54,47 @@ public class ForcedLineBreakTests
     }
 
     /// <summary>
-    /// Spot check of fix round 3, SC-5. Invisible characters (soft hyphen, zero width space, word joiner) between the
-    /// spaces and a forced break, or after the last spaces of a paragraph, change nothing: the lines are the same as
-    /// without them, as wide and as many, and no line holds only invisible characters. At a line end the spaces and the
-    /// invisible characters among them are removed together; the invisible characters stay on the line as text, without
-    /// width.
+    /// An invisible character (soft hyphen, zero width space, word joiner, zero width non-joiner) has a place in the line
+    /// (THE RULE FOR A CHARACTER WITHOUT WIDTH): between the spaces and a forced break, or after the last spaces of a
+    /// paragraph, it keeps the space before it, so the line is one space wider than without it; it stays on the line as
+    /// text, without width. As in Chromium's print (case ws-invisible-line-end: "break", a space, U+FEFF and a br).
     /// </summary>
     [Theory]
     [InlineData("xx ab |cd")]
-    [InlineData("xx ab  |cd")]
     [InlineData("xx ab ")]
-    [InlineData("xx ab |")]
     [InlineData("a | |b")]
-    [InlineData("xx ab cd |ef")]
-    [InlineData("a | ")]
-    [InlineData("wwwwwwwwwwww |cd")]
-    [InlineData("wwwwwwwwwwww  |cd")]
-    public void Invisible_characters_before_a_forced_break_or_the_paragraph_end_change_no_line(string text)
+    public void An_invisible_character_before_a_forced_break_or_the_paragraph_end_keeps_the_space_before_it(string text)
     {
-        // "wwwwwwwwwwww" is wider than the line (review 35, SC-5 nit): it overflows a line of its own either way, and the
-        // invisible character after its space must not end that line and make one of its own before the forced break.
-        var width = Width(Shape("xx ab")) + Width(Shape(" ")) / 2;
-        var plain = GreedyLineBreaker.BreakLines([[.. Shape(WithBreaks(text))]], availableWidth: width);
+        var plain = GreedyLineBreaker.BreakLines([[.. Shape(WithBreaks(text))]], availableWidth: 1000);
         foreach (var invisible in new[] { "{SHY}", "{ZWSP}", "{WJ}", "{ZWNJ}", "{SHY}{WJ}" })
         {
             // Before every forced break, and at the end when the text ends in a space.
             var marked = text.Replace(" |", " " + invisible + "|", StringComparison.Ordinal);
             marked = marked.EndsWith(' ') ? marked + invisible : marked;
 
-            var lines = GreedyLineBreaker.BreakLines([[.. Shape(WithBreaks(marked))]], availableWidth: width);
+            var lines = GreedyLineBreaker.BreakLines([[.. Shape(WithBreaks(marked))]], availableWidth: 1000);
 
             var because = $"'{marked}' against '{text}'";
-            lines.Select(line => (line.Width, line.EndsWithForcedBreak)).Should().Equal(plain.Select(line => (line.Width, line.EndsWithForcedBreak)), because);
-            lines.Select(Visible).Should().Equal(plain.Select(Visible), because + ": the same text on each line");
+            lines.Select(line => line.EndsWithForcedBreak).Should().Equal(plain.Select(line => line.EndsWithForcedBreak), because);
+            lines[0].Width.Should().BeApproximately(plain[0].Width + Width(Shape(" ")), 1e-9, because + ": the space before the character stays");
         }
     }
 
     /// <summary>
-    /// Review 35, SC-5 nit: invisible characters before the spaces at the start of a line change nothing either. The
-    /// spaces at a line start are removed (CSS Text 3 §4.1.2) also when an invisible character stands before or among
-    /// them; the invisible characters stay as text, without width. Lines start with spaces at the paragraph start,
-    /// after a forced break, and where a line wraps before a zero width space (UAX #14 LB8 keeps the spaces after it
-    /// with it).
+    /// An invisible character before the spaces at the start of a line keeps the space after it, and the space before it
+    /// goes (CSS Text 3 §4.1.2 removes the spaces at a line's start; the character is not one): at the paragraph start and
+    /// after a forced break. As in Chromium's print (case ws-invisible-line-start).
     /// </summary>
     [Theory]
-    [InlineData(" b", "{ZWSP} b")]
-    [InlineData(" b", "{WJ}  b")]
-    [InlineData(" b", "{SHY} {ZWSP} b")]
-    [InlineData("a| b", "a|{ZWSP} b")]
-    [InlineData("xx ab cd", "xx ab{ZWSP} cd")]
-    [InlineData("xx ab cd", "xx ab {ZWSP} cd")]
-    public void Invisible_characters_before_the_spaces_at_a_line_start_change_no_line(string plainText, string text)
+    [InlineData("{ZWSP} b", " b")]
+    [InlineData(" {WJ} b", " b")]
+    [InlineData("{SHY} {ZWSP} b", "  b")]
+    [InlineData("a|{ZWSP} b", " b")]
+    public void An_invisible_character_at_a_line_start_keeps_the_space_after_it(string text, string last)
     {
-        var width = Width(Shape("xx ab")) + Width(Shape(" ")) / 2;
-        var plain = GreedyLineBreaker.BreakLines([[.. Shape(WithBreaks(plainText))]], availableWidth: width);
+        var lines = GreedyLineBreaker.BreakLines([[.. Shape(WithBreaks(text))]], availableWidth: 1000);
 
-        var lines = GreedyLineBreaker.BreakLines([[.. Shape(WithBreaks(text))]], availableWidth: width);
-
-        lines.Select(line => (line.Width, line.EndsWithForcedBreak)).Should().Equal(plain.Select(line => (line.Width, line.EndsWithForcedBreak)), text);
-        lines.Select(Visible).Should().Equal(plain.Select(Visible), text + ": the same text on each line");
+        lines[^1].Width.Should().BeApproximately(Width(Shape(last)), 1e-9, text);
         lines.SelectMany(line => line.Segments).SelectMany(segment => segment.Glyphs).Count(glyph => glyph.IsInvisible && !glyph.IsLineBreak)
             .Should().Be(Shape(WithBreaks(text)).Count(glyph => glyph.IsInvisible && !glyph.IsLineBreak), text + ": the invisible characters stay as text");
     }

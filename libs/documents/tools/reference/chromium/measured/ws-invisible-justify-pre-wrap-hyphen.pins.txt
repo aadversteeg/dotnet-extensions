@@ -1,0 +1,7 @@
+ws-invisible-justify-pre-wrap-hyphen.boxes.txt 1
+ws-invisible-justify-pre-wrap-hyphen.clips.txt 48
+ws-invisible-justify-pre-wrap-hyphen.glyphs.txt 48
+ws-invisible-justify-pre-wrap-hyphen.lines.txt 0
+ws-invisible-justify-pre-wrap-hyphen.order.txt 48
+ws-invisible-justify-pre-wrap-hyphen.print.txt 49
+ws-invisible-justify-pre-wrap-hyphen.words.txt 48

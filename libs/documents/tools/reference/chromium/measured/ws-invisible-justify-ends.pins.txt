@@ -1,0 +1,7 @@
+ws-invisible-justify-ends.boxes.txt 1
+ws-invisible-justify-ends.clips.txt 96
+ws-invisible-justify-ends.glyphs.txt 96
+ws-invisible-justify-ends.lines.txt 5
+ws-invisible-justify-ends.order.txt 107
+ws-invisible-justify-ends.print.txt 127
+ws-invisible-justify-ends.words.txt 96

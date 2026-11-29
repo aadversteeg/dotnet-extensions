@@ -641,17 +641,19 @@ only: remove it."
 A code point that Unicode 18.0 has not assigned (General_Category Cn; `Documents.Input.Unsupported.Unassigned`,
 `UnassignedCharacters`) is refused the same way: its direction and its line-break class are not known (case
 `bidi-unassigned`). Private-use code points are assigned and are not refused for that; the noncharacters are refused as
-characters text cannot hold.
+characters text cannot hold. A limit: a code point that Unicode 18.0 assigns and the older Unicode data of Chromium 159
+does not is accepted, and Chromium may lay it out otherwise where a font draws it. Measured: U+05C8 and U+05C9, two
+Hebrew points, in a font that maps them, `x &#x5C8;&#x5C9;! y` prints the two in the other order in Chromium. The
+family's fonts draw neither.
 
 Accepted, as characters without width or glyph: U+202A LEFT-TO-RIGHT EMBEDDING, U+202D LEFT-TO-RIGHT OVERRIDE, U+2066
 LEFT-TO-RIGHT ISOLATE, U+2068 FIRST STRONG ISOLATE, U+202C POP DIRECTIONAL FORMATTING, U+2069 POP DIRECTIONAL ISOLATE and
 U+200E LEFT-TO-RIGHT MARK. Chromium places every glyph as it does without them (cases `bidi-lrm`, `bidi-lre`, `bidi-lri`,
 `bidi-fsi`; a first strong isolate takes left to right, since no right-to-left character can follow it), and keeps them in
 the PDF's text, where the engine's PDF does not: a listed difference of the text layer, as for the zero width characters.
-Chromium also gives them a place in the line: a text of only such characters and white space is refused
-(`Documents.Input.Unsupported.FormattingOnly`), as Chromium gives it a line where it stands alone in a block (case
-`bidi-controls-only`); a space after one at the start of a line stays in Chromium and is removed by the engine (case
-`bidi-control-line-start`, listed).
+They keep their place in the line as every character without width does ("Characters without width"): alone in a
+block such a character has a line (case `bidi-controls-only`), and a space after one at the start of a line stays
+(case `bidi-control-line-start`).
 
 `dir="rtl"` and `direction: rtl` are refused, and so are `<bdo>` and `unicode-bidi` values other than `normal` and
 `isolate` (cases `bidi-dir-rtl`, `bidi-direction-rtl`, `bidi-bdo-rtl`, `bidi-bidi-override`). `dir="auto"` on any element,
@@ -661,6 +663,27 @@ isolate` on an inline box, from `<bdi>`, a `dir` attribute on an inline element 
 does not kern across the edges of an inline isolate (cases `bidi-span-dir-ltr`, `bidi-span-isolate`). On a block-level
 box an isolate has no edge inside a line: `dir="ltr"` on a block, `direction: ltr` and `unicode-bidi: isolate` on a block
 are accepted and change nothing (cases `bidi-block-dir-ltr`, `bidi-direction-ltr`, `bidi-block-isolate`).
+
+## Characters without width
+
+U+200B ZERO WIDTH SPACE, U+200C ZERO WIDTH NON-JOINER, U+200D ZERO WIDTH JOINER, U+2060 WORD JOINER, U+00AD SOFT
+HYPHEN, U+FEFF and the left-to-right formatting characters above take no room and draw nothing, and they are not white
+space: each keeps its place in the line, as in Chromium's print. Alone in a block, a table cell, a list item or an inline
+box, or after a `<br>`, such a character has a line of the line height. A space after it at the start of a line stays, and
+so does a space before it at the end of a line; a space before it at the start of a line and a space after it at the end
+go, as every space there (cases `ws-invisible-alone`, `ws-invisible-line-start`, `ws-invisible-line-end`). A soft hyphen
+shows its hyphen where the line breaks at it or at the spaces after it (case `ws-invisible-soft-hyphen`). On a justified
+line a space kept before such a character at the end of the line does not widen, also when spaces hang after it under
+`pre-wrap` or an inline box ends after it; a space after one at the start of the line, and the spaces beside one inside it,
+widen as every space does (cases `ws-invisible-justify`, `ws-invisible-justify-sides`, `ws-invisible-justify-ends`).
+A soft hyphen shows no hyphen at the spaces after it when an inline box's edge or another text node lies between it and
+the next line, but where it ends its text node the line keeps room for the hyphen (case `ws-invisible-soft-hyphen-box`).
+A limit: under `pre-wrap` a space before a shown soft hyphen with spaces hanging after it widens on a justified line in
+the engine and not in Chromium (case `ws-invisible-justify-pre-wrap-hyphen`, listed).
+A limit: a soft hyphen alone in an inline block or a table cell makes the block, or the cell's column, as wide as a hyphen
+in Chromium, which draws no hyphen there, and as wide as nothing in the engine (cases `ws-invisible-inline-block`,
+`ws-invisible-cell-soft-hyphen`, listed). The PDF's text does not hold these characters, where Chromium's does: a listed
+difference of the text layer.
 
 ## Where a line may end
 

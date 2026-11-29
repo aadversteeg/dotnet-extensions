@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A space kept before a character without width at the end of a justified line, with spaces hanging after it or an inline box ending after it: Chromium does not widen it. -->
+<style>@page { size: 300pt 400pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } p { margin: 0 0 3pt 0; } .j { text-align: justify; } .a { width: 67pt; } .b { width: 81pt; } .w { white-space: pre-wrap; } .g { background: #ccc; } .p { padding: 0 2pt; } .d { border: 1pt solid black; }</style></head><body>
+<p class="j a w">aaaa bbbb cc &#x200B; dddd eeee ffff</p>
+<p class="j b w">aaaa bbbb cc &#x2060; dddd eeee ffff</p>
+<p class="j a w">aaaa bbbb cc &#x2060;  dddd eeee ffff</p>
+<p class="j b w">aaaa bbbb cc &#x200B;  dddd eeee ffff</p>
+<p class="j a">aaaa bbbb <span class="g">cc &#x200B;</span> dddd eeee ffff</p>
+<p class="j b">aaaa bbbb <span class="g">cc &#x2060;</span> dddd eeee ffff</p>
+<p class="j a">aaaa bbbb cc <span class="d">&#x2060;</span> dddd eeee ffff</p>
+<p class="j b">aaaa bbbb cc <span class="d">&#x200B;</span> dddd eeee ffff</p>
+<p class="j a">aaaa bbbb <span class="p">cc </span>&#x200B; dddd eeee ffff</p>
+<p class="j b">aaaa bbbb <span class="p">cc </span>&#x2060; dddd eeee ffff</p>
+<p class="j a">aaaa bbbb <span class="g"><span class="d">cc &#x2060;</span></span> dddd eeee ffff</p>
+<p class="j b">aaaa bbbb <span class="g"><span class="d">cc &#x200B;</span></span> dddd eeee ffff</p>
+<p class="j a">aaaa bbbb <span class="g"><span class="d">cc </span></span>&#x200B; dddd eeee ffff</p>
+<p class="j b">aaaa bbbb <span class="d">cc </span>&#xAD; dddd eeee ffff</p>
+</body></html>
