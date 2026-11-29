@@ -454,9 +454,12 @@ internal static class BreakableSegments
     /// The paragraph's glyphs with every edge of an inline box (<see cref="ShapedGlyph.Edge"/>) placed in the cluster it stays
     /// with (THE RULE FOR AN INLINE BOX'S EDGES IN A LINE): a start edge in the next cluster with text, an end edge in the
     /// cluster before it. A start edge with no text before the next end edge (an empty box) stays with the cluster before it
-    /// as well, so the places never go back; an edge with no cluster on its side takes the other side's. An edge whose
-    /// cluster before is a forced break takes the next cluster's place instead, when there is one: the box lies on the line
-    /// after the break (THE RULE FOR AN EMPTY INLINE BOX; case <c>ib-empty-after-break</c>). Two passes over the glyphs.
+    /// as well, so the places never go back; an edge with no cluster on its side takes the other side's. An edge of an empty
+    /// box whose cluster before is a forced break takes the next cluster's place instead, when there is one: the box lies on
+    /// the line after the break (THE RULE FOR AN EMPTY INLINE BOX; case <c>ib-empty-after-break</c>); the end edge of a box
+    /// with content stays on the line of its last content, also where that is a forced break (THE RULE FOR AN ELEMENT'S
+    /// START AT A BREAK; case <c>ib-start-at-break</c>: <c>&lt;span style="padding: 0 3pt"&gt;a&lt;br&gt;&lt;/span&gt;b</c>
+    /// puts the padding on the first line, as Chromium does). Two passes over the glyphs.
     /// </summary>
     private static ImmutableArray<Placed> GluedEdges(ImmutableArray<Placed>.Builder glyphs)
     {
@@ -495,15 +498,39 @@ internal static class BreakableSegments
 
         (int Start, int End)? previous = null;
         var afterBreak = false;
+        var open = new Stack<bool>();
         for (var index = 0; index < glyphs.Count; index++)
         {
             var glyph = glyphs[index];
-            if (glyph.Glyph.Edge == InlineBoxEdge.None)
+            var ended = false;
+            switch (glyph.Glyph.Edge)
             {
-                previous = (glyph.Start, glyph.End);
-                afterBreak = glyph.Glyph.IsLineBreak;
+                case InlineBoxEdge.None:
+                    previous = (glyph.Start, glyph.End);
+                    afterBreak = glyph.Glyph.IsLineBreak;
+                    if (open.Count > 0 && !open.Peek())
+                    {
+                        open.Pop();
+                        open.Push(true);
+                    }
+
+                    continue;
+                case InlineBoxEdge.Start:
+                    open.Push(false);
+                    break;
+                case InlineBoxEdge.End when open.Count > 0:
+                    ended = open.Pop();
+                    if (ended && open.Count > 0 && !open.Peek())
+                    {
+                        open.Pop();
+                        open.Push(true);
+                    }
+
+                    break;
             }
-            else if (!forward[index] && afterBreak && following[index] is { } later)
+
+            // The end edge of a box with content stays with its last content, also a forced break.
+            if (!forward[index] && afterBreak && !ended && following[index] is { } later)
             {
                 glyphs[index] = glyph with { Start = later.Start, End = later.End };
             }

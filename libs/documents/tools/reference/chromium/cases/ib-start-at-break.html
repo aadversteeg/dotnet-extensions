@@ -1,0 +1,188 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- An inline element with its own line height, font size, padding, border or background whose start or end meets a line break: its start lies on the line of its first content (after a soft wrap the line before keeps its own height, a box that starts a justified line takes its start edge once), its end on the line of its last; an empty element lies with what stands before it, after a forced break on the line after it, and after the last forced break on none. -->
+<style>@page { size: 300pt 9600pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } div, p { margin: 0 0 3pt 0; } table { border-collapse: collapse; margin: 0 0 3pt 0; } td { padding: 0; } ul { margin: 0 0 3pt 0; padding-left: 20pt; } .j { text-align: justify; } .r { text-align: right; } .bg { background: #ccc; } .pd { padding: 0 2pt; } .bd { border: 1pt solid black; }</style></head><body>
+<div style="width: 100pt">aa <span style="line-height: 30pt">bb</span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt">bbb</span> cc</div>
+<div style="width: 40pt">aaaa<span style="line-height: 30pt"> bbb</span></div>
+<div style="width: 100pt">a<br><span style="line-height: 30pt">b</span></div>
+<div style="width: 40pt"><span style="line-height: 30pt">aaaa</span> bbb</div>
+<div style="width: 40pt"><span style="line-height: 30pt">aaaa </span>bbb</div>
+<div style="width: 100pt"><span style="line-height: 30pt">aaaa</span><br>b</div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"><span style="font-size: 12pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 12pt"><span style="line-height: 30pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt">bbb ccc</span> dd</div>
+<div style="width: 40pt"><span style="line-height: 30pt"></span>aaaa bbb</div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"></span>bbb</div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"></span> bbb</div>
+<div style="width: 40pt">aaaa<span style="line-height: 30pt"></span> bbb</div>
+<div style="width: 40pt">aaaa bbb <span style="line-height: 30pt"></span></div>
+<div style="width: 40pt">aaaa bbb<span style="line-height: 30pt"></span></div>
+<div style="width: 100pt">a<br><span style="line-height: 30pt"></span></div>
+<div style="width: 100pt">a<br><span style="line-height: 30pt"></span> </div>
+<div style="width: 100pt">a<br><span style="line-height: 30pt"></span><br>b</div>
+<div style="width: 40pt"><span style="white-space: pre-wrap">aaaa <span style="line-height: 30pt">bbb</span></span></div>
+<table><tr><td style="width: 40pt">aaaa <span style="line-height: 30pt">bbb</span></td></tr></table>
+<ul style="width: 60pt"><li>aaaa <span style="line-height: 30pt">bbb</span></li></ul>
+<div style="width: 100pt">aa <span style="font-size: 16pt">bb</span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 16pt">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 16pt">bbb</span> cc</div>
+<div style="width: 40pt">aaaa<span style="font-size: 16pt"> bbb</span></div>
+<div style="width: 100pt">a<br><span style="font-size: 16pt">b</span></div>
+<div style="width: 40pt"><span style="font-size: 16pt">aaaa</span> bbb</div>
+<div style="width: 40pt"><span style="font-size: 16pt">aaaa </span>bbb</div>
+<div style="width: 100pt"><span style="font-size: 16pt">aaaa</span><br>b</div>
+<div style="width: 40pt">aaaa <span style="font-size: 16pt"><span style="font-size: 12pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 12pt"><span style="font-size: 16pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 16pt">bbb ccc</span> dd</div>
+<div style="width: 40pt"><span style="font-size: 16pt"></span>aaaa bbb</div>
+<div style="width: 40pt">aaaa <span style="font-size: 16pt"></span>bbb</div>
+<div style="width: 40pt">aaaa <span style="font-size: 16pt"></span> bbb</div>
+<div style="width: 40pt">aaaa<span style="font-size: 16pt"></span> bbb</div>
+<div style="width: 40pt">aaaa bbb <span style="font-size: 16pt"></span></div>
+<div style="width: 40pt">aaaa bbb<span style="font-size: 16pt"></span></div>
+<div style="width: 100pt">a<br><span style="font-size: 16pt"></span></div>
+<div style="width: 100pt">a<br><span style="font-size: 16pt"></span> </div>
+<div style="width: 100pt">a<br><span style="font-size: 16pt"></span><br>b</div>
+<div style="width: 40pt"><span style="white-space: pre-wrap">aaaa <span style="font-size: 16pt">bbb</span></span></div>
+<table><tr><td style="width: 40pt">aaaa <span style="font-size: 16pt">bbb</span></td></tr></table>
+<ul style="width: 60pt"><li>aaaa <span style="font-size: 16pt">bbb</span></li></ul>
+<div style="width: 100pt">aa <span style="padding: 0 3pt">bb</span></div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt">bbb</span> cc</div>
+<div style="width: 40pt">aaaa<span style="padding: 0 3pt"> bbb</span></div>
+<div style="width: 100pt">a<br><span style="padding: 0 3pt">b</span></div>
+<div style="width: 40pt"><span style="padding: 0 3pt">aaaa</span> bbb</div>
+<div style="width: 40pt"><span style="padding: 0 3pt">aaaa </span>bbb</div>
+<div style="width: 100pt"><span style="padding: 0 3pt">aaaa</span><br>b</div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt"><span style="font-size: 12pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 12pt"><span style="padding: 0 3pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt">bbb ccc</span> dd</div>
+<div style="width: 40pt"><span style="padding: 0 3pt"></span>aaaa bbb</div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt"></span>bbb</div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt"></span> bbb</div>
+<div style="width: 40pt">aaaa<span style="padding: 0 3pt"></span> bbb</div>
+<div style="width: 40pt">aaaa bbb <span style="padding: 0 3pt"></span></div>
+<div style="width: 40pt">aaaa bbb<span style="padding: 0 3pt"></span></div>
+<div style="width: 100pt">a<br><span style="padding: 0 3pt"></span></div>
+<div style="width: 100pt">a<br><span style="padding: 0 3pt"></span> </div>
+<div style="width: 100pt">a<br><span style="padding: 0 3pt"></span><br>b</div>
+<div style="width: 40pt"><span style="white-space: pre-wrap">aaaa <span style="padding: 0 3pt">bbb</span></span></div>
+<table><tr><td style="width: 40pt">aaaa <span style="padding: 0 3pt">bbb</span></td></tr></table>
+<ul style="width: 60pt"><li>aaaa <span style="padding: 0 3pt">bbb</span></li></ul>
+<div style="width: 100pt">aa <span style="border: 0.75pt solid #f00">bb</span></div>
+<div style="width: 40pt">aaaa <span style="border: 0.75pt solid #f00">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="border: 0.75pt solid #f00">bbb</span> cc</div>
+<div style="width: 40pt">aaaa<span style="border: 0.75pt solid #f00"> bbb</span></div>
+<div style="width: 100pt">a<br><span style="border: 0.75pt solid #f00">b</span></div>
+<div style="width: 40pt"><span style="border: 0.75pt solid #f00">aaaa</span> bbb</div>
+<div style="width: 40pt"><span style="border: 0.75pt solid #f00">aaaa </span>bbb</div>
+<div style="width: 100pt"><span style="border: 0.75pt solid #f00">aaaa</span><br>b</div>
+<div style="width: 40pt">aaaa <span style="border: 0.75pt solid #f00"><span style="font-size: 12pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 12pt"><span style="border: 0.75pt solid #f00">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="border: 0.75pt solid #f00">bbb ccc</span> dd</div>
+<div style="width: 40pt"><span style="border: 0.75pt solid #f00"></span>aaaa bbb</div>
+<div style="width: 40pt">aaaa <span style="border: 0.75pt solid #f00"></span>bbb</div>
+<div style="width: 40pt">aaaa <span style="border: 0.75pt solid #f00"></span> bbb</div>
+<div style="width: 40pt">aaaa<span style="border: 0.75pt solid #f00"></span> bbb</div>
+<div style="width: 40pt">aaaa bbb <span style="border: 0.75pt solid #f00"></span></div>
+<div style="width: 40pt">aaaa bbb<span style="border: 0.75pt solid #f00"></span></div>
+<div style="width: 100pt">a<br><span style="border: 0.75pt solid #f00"></span></div>
+<div style="width: 100pt">a<br><span style="border: 0.75pt solid #f00"></span> </div>
+<div style="width: 100pt">a<br><span style="border: 0.75pt solid #f00"></span><br>b</div>
+<div style="width: 40pt"><span style="white-space: pre-wrap">aaaa <span style="border: 0.75pt solid #f00">bbb</span></span></div>
+<table><tr><td style="width: 40pt">aaaa <span style="border: 0.75pt solid #f00">bbb</span></td></tr></table>
+<ul style="width: 60pt"><li>aaaa <span style="border: 0.75pt solid #f00">bbb</span></li></ul>
+<div style="width: 100pt">aa <span style="background: #ccc">bb</span></div>
+<div style="width: 40pt">aaaa <span style="background: #ccc">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="background: #ccc">bbb</span> cc</div>
+<div style="width: 40pt">aaaa<span style="background: #ccc"> bbb</span></div>
+<div style="width: 100pt">a<br><span style="background: #ccc">b</span></div>
+<div style="width: 40pt"><span style="background: #ccc">aaaa</span> bbb</div>
+<div style="width: 40pt"><span style="background: #ccc">aaaa </span>bbb</div>
+<div style="width: 100pt"><span style="background: #ccc">aaaa</span><br>b</div>
+<div style="width: 40pt">aaaa <span style="background: #ccc"><span style="font-size: 12pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 12pt"><span style="background: #ccc">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="background: #ccc">bbb ccc</span> dd</div>
+<div style="width: 40pt"><span style="background: #ccc"></span>aaaa bbb</div>
+<div style="width: 40pt">aaaa <span style="background: #ccc"></span>bbb</div>
+<div style="width: 40pt">aaaa <span style="background: #ccc"></span> bbb</div>
+<div style="width: 40pt">aaaa<span style="background: #ccc"></span> bbb</div>
+<div style="width: 40pt">aaaa bbb <span style="background: #ccc"></span></div>
+<div style="width: 40pt">aaaa bbb<span style="background: #ccc"></span></div>
+<div style="width: 100pt">a<br><span style="background: #ccc"></span></div>
+<div style="width: 100pt">a<br><span style="background: #ccc"></span> </div>
+<div style="width: 100pt">a<br><span style="background: #ccc"></span><br>b</div>
+<div style="width: 40pt"><span style="white-space: pre-wrap">aaaa <span style="background: #ccc">bbb</span></span></div>
+<table><tr><td style="width: 40pt">aaaa <span style="background: #ccc">bbb</span></td></tr></table>
+<ul style="width: 60pt"><li>aaaa <span style="background: #ccc">bbb</span></li></ul>
+<div style="width: 100pt">aa <span style="padding: 0 3pt; line-height: 30pt">bb</span></div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt; line-height: 30pt">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt; line-height: 30pt">bbb</span> cc</div>
+<div style="width: 40pt">aaaa<span style="padding: 0 3pt; line-height: 30pt"> bbb</span></div>
+<div style="width: 100pt">a<br><span style="padding: 0 3pt; line-height: 30pt">b</span></div>
+<div style="width: 40pt"><span style="padding: 0 3pt; line-height: 30pt">aaaa</span> bbb</div>
+<div style="width: 40pt"><span style="padding: 0 3pt; line-height: 30pt">aaaa </span>bbb</div>
+<div style="width: 100pt"><span style="padding: 0 3pt; line-height: 30pt">aaaa</span><br>b</div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt; line-height: 30pt"><span style="font-size: 12pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 12pt"><span style="padding: 0 3pt; line-height: 30pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt; line-height: 30pt">bbb ccc</span> dd</div>
+<div style="width: 40pt"><span style="padding: 0 3pt; line-height: 30pt"></span>aaaa bbb</div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt; line-height: 30pt"></span>bbb</div>
+<div style="width: 40pt">aaaa <span style="padding: 0 3pt; line-height: 30pt"></span> bbb</div>
+<div style="width: 40pt">aaaa<span style="padding: 0 3pt; line-height: 30pt"></span> bbb</div>
+<div style="width: 40pt">aaaa bbb <span style="padding: 0 3pt; line-height: 30pt"></span></div>
+<div style="width: 40pt">aaaa bbb<span style="padding: 0 3pt; line-height: 30pt"></span></div>
+<div style="width: 100pt">a<br><span style="padding: 0 3pt; line-height: 30pt"></span></div>
+<div style="width: 100pt">a<br><span style="padding: 0 3pt; line-height: 30pt"></span> </div>
+<div style="width: 100pt">a<br><span style="padding: 0 3pt; line-height: 30pt"></span><br>b</div>
+<div style="width: 40pt"><span style="white-space: pre-wrap">aaaa <span style="padding: 0 3pt; line-height: 30pt">bbb</span></span></div>
+<table><tr><td style="width: 40pt">aaaa <span style="padding: 0 3pt; line-height: 30pt">bbb</span></td></tr></table>
+<ul style="width: 60pt"><li>aaaa <span style="padding: 0 3pt; line-height: 30pt">bbb</span></li></ul>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt"><span style="font-size: 16pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="font-size: 16pt"><span style="line-height: 30pt">bbb</span></span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt">bbb</span><br>c</div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt">bbb</span> <span style="font-size: 16pt">ccc</span></div>
+<div style="width: 40pt">aaaa <!-- x --><span style="line-height: 30pt">bbb</span></div>
+<div style="width: 40pt">aaaa <span style="line-height: 30pt">bbb</span></div>
+<div style="width: 40pt">aaaa-<span style="line-height: 30pt">bbb</span></div>
+<div style="width: 40pt">aaaa/<span style="line-height: 30pt">bbb</span></div>
+<div style="width: 40pt"><b>aaaa</b> <span style="line-height: 30pt">bbb</span></div>
+<div style="width: 40pt">aaaa <a href="https://example.org/" style="line-height: 30pt">bbb</a></div>
+<div style="width: 100pt">a<br><span style="background: #ccc">b<br></span><span style="line-height: 30pt"></span></div>
+<div style="width: 100pt"><span style="background: #ccc">a<br></span><span style="line-height: 30pt"></span></div>
+<div style="width: 100pt"><span style="padding: 0 3pt; background: #ccc">a<br></span><span style="line-height: 30pt"></span>b</div>
+<p class="j" style="width: 67pt">aaaa bbbb cc <span class="pd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="j" style="width: 74pt">aaaa bbbb cc <span class="pd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="j" style="width: 81pt">aaaa bbbb cc <span class="pd">dddd</span> eeee ffff gggg hhhh</p>
+<p style="width: 74pt">aaaa bbbb cc <span class="pd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="r" style="width: 74pt">aaaa bbbb cc <span class="pd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="j" style="width: 60pt">aaaa bbbb <span class="pd">cccc</span> dddd eeee ffff gggg</p>
+<p class="j" style="width: 60pt">aaaa <span class="pd">bbbb</span> cccc dddd eeee ffff gggg</p>
+<p class="j" style="width: 74pt">aaaa bbbb <span class="pd">cccc</span> dddd eeee ffff gggg</p>
+<p class="j" style="width: 74pt">aaaa <span class="pd">bbbb</span> cccc dddd eeee ffff gggg</p>
+<p class="r" style="width: 67pt">aaaa bbbb <span class="pd">cccc</span> dddd eeee ffff gggg</p>
+<p class="r" style="width: 67pt">aaaa <span class="pd">bbbb</span> cccc dddd eeee ffff gggg</p>
+<p class="j" style="width: 67pt">aaaa bbbb cc <span class="bd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="j" style="width: 74pt">aaaa bbbb cc <span class="bd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="j" style="width: 81pt">aaaa bbbb cc <span class="bd">dddd</span> eeee ffff gggg hhhh</p>
+<p style="width: 74pt">aaaa bbbb cc <span class="bd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="r" style="width: 74pt">aaaa bbbb cc <span class="bd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="j" style="width: 60pt">aaaa bbbb <span class="bd">cccc</span> dddd eeee ffff gggg</p>
+<p class="j" style="width: 60pt">aaaa <span class="bd">bbbb</span> cccc dddd eeee ffff gggg</p>
+<p class="j" style="width: 74pt">aaaa bbbb <span class="bd">cccc</span> dddd eeee ffff gggg</p>
+<p class="j" style="width: 74pt">aaaa <span class="bd">bbbb</span> cccc dddd eeee ffff gggg</p>
+<p class="r" style="width: 67pt">aaaa bbbb <span class="bd">cccc</span> dddd eeee ffff gggg</p>
+<p class="r" style="width: 67pt">aaaa <span class="bd">bbbb</span> cccc dddd eeee ffff gggg</p>
+<p class="j" style="width: 67pt">aaaa bbbb cc <span class="pd bd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="j" style="width: 74pt">aaaa bbbb cc <span class="pd bd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="j" style="width: 81pt">aaaa bbbb cc <span class="pd bd">dddd</span> eeee ffff gggg hhhh</p>
+<p style="width: 74pt">aaaa bbbb cc <span class="pd bd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="r" style="width: 74pt">aaaa bbbb cc <span class="pd bd">dddd</span> eeee ffff gggg hhhh</p>
+<p class="j" style="width: 60pt">aaaa bbbb <span class="pd bd">cccc</span> dddd eeee ffff gggg</p>
+<p class="j" style="width: 60pt">aaaa <span class="pd bd">bbbb</span> cccc dddd eeee ffff gggg</p>
+<p class="j" style="width: 74pt">aaaa bbbb <span class="pd bd">cccc</span> dddd eeee ffff gggg</p>
+<p class="j" style="width: 74pt">aaaa <span class="pd bd">bbbb</span> cccc dddd eeee ffff gggg</p>
+<p class="r" style="width: 67pt">aaaa bbbb <span class="pd bd">cccc</span> dddd eeee ffff gggg</p>
+<p class="r" style="width: 67pt">aaaa <span class="pd bd">bbbb</span> cccc dddd eeee ffff gggg</p>
+</body></html>
