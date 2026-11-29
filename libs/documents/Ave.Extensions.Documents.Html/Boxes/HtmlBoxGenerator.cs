@@ -186,6 +186,13 @@ public static partial class HtmlBoxGenerator
         /// <summary>True when the box is the first box of each box up to <see cref="Within"/>.</summary>
         public bool FirstWithin { get; set; }
 
+        /// <summary>True for the table's footer kept together (<c>IsKeptFooter</c>).</summary>
+        public bool KeptFooter { get; set; }
+
+        /// <summary>True for a box inside the table's footer kept together, at any depth: a forced break there is left out,
+        /// not refused (<c>ForcedBreakWithin</c>).</summary>
+        public bool InKeptFooter { get; set; }
+
         /// <summary>A block, a list element's list or a list item.</summary>
         public FrameKind Kind { get; init; }
 
@@ -697,8 +704,10 @@ public static partial class HtmlBoxGenerator
 
         /// <summary>Opens the frame of a box in <paramref name="parent"/>: a forced break pending there goes before the box, and
         /// the box learns the cell or inline-block around it (<see cref="ForcedBreakWithin"/>).</summary>
-        private static void Open(Stack<object> stack, BlockFrame parent, BlockFrame frame)
+        private void Open(Stack<object> stack, BlockFrame parent, BlockFrame frame)
         {
+            frame.KeptFooter = IsKeptFooter(frame.Element, parent.Element);
+            frame.InKeptFooter = parent.KeptFooter || parent.InKeptFooter;
             frame.ForcedBreakBefore = parent.ForcedBreakPending;
             frame.ForcedBreakBeforeFrom = parent.ForcedBreakPending ? parent.ForcedBreakPendingFrom : null;
             parent.ForcedBreakPending = false;
@@ -723,6 +732,10 @@ public static partial class HtmlBoxGenerator
         /// that asks for it (<c>Documents.Html.Unsupported.Value</c>, its line and column): Chromium cuts the row there and
         /// the cell goes on on the next page beside its row's other cells (case <c>tb-cell-inside-refused</c>), a cut at a
         /// chosen place that this version does not make. Under <see cref="UnsupportedPolicy.Warn"/> the break is left out.
+        /// Inside the table's footer kept together Chromium takes no forced break at all, at any depth: not between two boxes
+        /// of a cell, not on a list item in a cell, not on a row of a table in a cell (cases <c>tb-footer-ignored</c>,
+        /// <c>tb-footer-deep</c>), so there such a break is left out without a word, before any refusal; the footer group
+        /// strips the rest (<c>IsKeptFooter</c>).
         /// </summary>
         private (Box Box, bool ForcedAfter) ForcedBreakWithin(BlockFrame block, (Box Box, bool ForcedAfter) finished)
         {
@@ -748,7 +761,11 @@ public static partial class HtmlBoxGenerator
                 return finished;
             }
 
-            RefuseBreakInCell(block.ForcedBreakBeforeFrom ?? block.Element, block.ForcedBreakBeforeFrom is null ? "break-before" : "break-after");
+            if (!block.InKeptFooter)
+            {
+                RefuseBreakInCell(block.ForcedBreakBeforeFrom ?? block.Element, block.ForcedBreakBeforeFrom is null ? "break-before" : "break-after");
+            }
+
             return (box with { Style = box.Style with { BreakBefore = BreakBetween.Auto } }, forcedAfter);
         }
 
@@ -771,7 +788,7 @@ public static partial class HtmlBoxGenerator
                 inline = within.Atomic is not null;
             }
 
-            if (!inline)
+            if (!inline && !block.InKeptFooter)
             {
                 RefuseBreakInCell(block.ForcedBreakPendingFrom ?? block.Element, "break-after");
             }
@@ -1278,7 +1295,7 @@ public static partial class HtmlBoxGenerator
 
             // CSS Fragmentation 3 §3.1: a forced break after the last child is a break after this box; not out of a table
             // footer kept together (IsKeptFooter).
-            var keptFooter = IsKeptFooter(element, parent, style);
+            var keptFooter = IsKeptFooter(element, parent);
             var forcedAfter = (!keptFooter && (block.ForcedBreakPending || block.RowForcedAfter)) || Value(element, "break-after") is CssKeyword { Name: "page" };
             var box = block.Kind switch
             {

@@ -51,6 +51,9 @@ public class TableForcedBreakTests
     [InlineData("tb-cell-inside-refused", "break-before", 4, 67, "Put the break on the table row, or before the first box of the cell.")]
     [InlineData("tb-cell-after-refused", "break-after", 4, 16, "Put the break on the table row, or before the first box of the cell.")]
     [InlineData("tb-nested-refused", "break-before", 4, 74, "of a table that stands in a cell of another table is not drawn in this version: the break would cut the outer table's cell. Put the break on the row of the outer table.")]
+    [InlineData("tb-footer-auto-cell-refused", "break-before", 4, 128, "Put the break on the table row, or before the first box of the cell.")]
+    [InlineData("tb-footer-auto-item-refused", "break-before", 4, 147, "Put the break on the table row, or before the first box of the cell.")]
+    [InlineData("tb-footer-auto-nested-refused", "break-before", 4, 142, "of a table that stands in a cell of another table is not drawn in this version: the break would cut the outer table's cell. Put the break on the row of the outer table.")]
     public void A_forced_break_between_two_boxes_of_a_cell_is_refused_at_its_element_and_left_out_under_warn(string name, string property, int line, int column, string advice)
     {
         var refused = HtmlCases.Boxes(name, UnsupportedPolicy.Refuse);

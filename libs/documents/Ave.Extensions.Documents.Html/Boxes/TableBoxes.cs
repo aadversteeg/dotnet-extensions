@@ -574,18 +574,19 @@ public static partial class HtmlBoxGenerator
         /// THE RULE FOR A FORCED BREAK IN A TABLE FOOTER, as measured in Chromium 159's print (cases <c>tb-footer-*</c>): the
         /// table's footer, its first footer group, takes no forced break inside it while it is kept together
         /// (<c>break-inside: avoid</c>, the user-agent style of <c>tfoot</c>). A <c>break-before</c> or <c>break-after: page</c>
-        /// on one of its rows, on a cell or on a cell's first block is not taken, wherever the footer stands in the source,
-        /// and the break-after of its last row does not become the group's; they are left out here, as the model's table has
+        /// on one of its rows, on a cell or on a cell's first block is not taken, nor one deeper in a cell (between two of its
+        /// boxes, on a list item, on a row of a table in it: <c>ForcedBreakWithin</c> leaves those out before any refusal),
+        /// wherever the footer stands in the source, and the break-after of its last row does not become the group's; they
+        /// are left out here, as the model's table has
         /// no footer group (its rows are the last body rows, <see cref="DrawOrder"/>). A break before or after the footer group
         /// itself is taken, and so is one after the row or group above it. A footer group with <c>break-inside: auto</c>, and a
         /// later footer group (a body group, <see cref="DrawOrder"/>), break as a body group does.
         /// </summary>
         /// <param name="element">The element of the box.</param>
         /// <param name="parent">Its parent.</param>
-        /// <param name="style">Its box's style.</param>
         /// <returns>True for a footer group kept together.</returns>
-        private static bool IsKeptFooter(StyledElement element, StyledElement? parent, BoxStyle style) =>
-            style.BreakInside == BreakInside.Avoid && IsFooter(element, parent);
+        private bool IsKeptFooter(StyledElement element, StyledElement? parent) =>
+            IsFooter(element, parent) && Value(element, "break-inside") is CssKeyword { Name: "avoid" or "avoid-page" };
 
         /// <summary>True for the table's footer: the first footer group of its table, which the table draws after its other
         /// row groups (<see cref="DrawOrder"/>).</summary>
