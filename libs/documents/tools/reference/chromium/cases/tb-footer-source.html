@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Forced breaks inside a tfoot written before the tbody, and inside a tfoot of a table with a thead, are not taken either: the footer is drawn after the body. -->
+<style>@page { size: 300pt 400pt; margin: 12pt; } body { font-size: 10.5pt; } </style></head><body>
+<p>a</p><table><tfoot><tr><td>f1</td></tr><tr style="break-before:page"><td>f2</td></tr></tfoot><tbody><tr><td>r1</td></tr><tr><td>r2</td></tr></tbody></table><p>b</p><table><tfoot><tr><td>f1</td></tr><tr style="break-after:page"><td>f2</td></tr></tfoot><tbody><tr><td>r1</td></tr><tr><td>r2</td></tr></tbody></table><p>c</p><table><thead><tr><th>h</th></tr></thead><tbody><tr><td>r1</td></tr><tr><td>r2</td></tr></tbody><tfoot><tr style="break-before:page"><td>f1</td></tr></tfoot></table><p>tail</p>
+</body></html>

@@ -1,0 +1,7 @@
+tb-footer-after.boxes.txt 8
+tb-footer-after.clips.txt 11
+tb-footer-after.glyphs.txt 11
+tb-footer-after.lines.txt 26
+tb-footer-after.order.txt 37
+tb-footer-after.print.txt 40
+tb-footer-after.words.txt 11

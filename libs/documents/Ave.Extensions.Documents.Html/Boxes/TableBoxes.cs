@@ -369,12 +369,12 @@ public static partial class HtmlBoxGenerator
         private static bool IsCaption(Box box) => box.Style.TableDisplay == TableDisplay.Caption;
 
         /// <summary>The box of a finished block frame, made the table part its element is.</summary>
-        private Box TablePartBox(BlockFrame block, Box box) => PartOf(block.Element) switch
+        private Box TablePartBox(BlockFrame block, Box box, bool keptFooter) => PartOf(block.Element) switch
         {
             TablePart.Table => TableBox(block.Element, box),
             TablePart.Caption => CaptionBox(block.Element, box),
             TablePart.HeaderGroup or TablePart.RowGroup => GroupBox(block.Element, box),
-            TablePart.FooterGroup => Footer(GroupBox(block.Element, box)),
+            TablePart.FooterGroup => Footer(GroupBox(block.Element, box), keptFooter),
             TablePart.Row => box with
             {
                 Role = SemanticRole.TableRow,
@@ -570,11 +570,43 @@ public static partial class HtmlBoxGenerator
             };
         }
 
-        private Box Footer(Box group)
+        /// <summary>
+        /// THE RULE FOR A FORCED BREAK IN A TABLE FOOTER, as measured in Chromium 159's print (cases <c>tb-footer-*</c>): the
+        /// table's footer, its first footer group, takes no forced break inside it while it is kept together
+        /// (<c>break-inside: avoid</c>, the user-agent style of <c>tfoot</c>). A <c>break-before</c> or <c>break-after: page</c>
+        /// on one of its rows, on a cell or on a cell's first block is not taken, wherever the footer stands in the source,
+        /// and the break-after of its last row does not become the group's; they are left out here, as the model's table has
+        /// no footer group (its rows are the last body rows, <see cref="DrawOrder"/>). A break before or after the footer group
+        /// itself is taken, and so is one after the row or group above it. A footer group with <c>break-inside: auto</c>, and a
+        /// later footer group (a body group, <see cref="DrawOrder"/>), break as a body group does.
+        /// </summary>
+        /// <param name="element">The element of the box.</param>
+        /// <param name="parent">Its parent.</param>
+        /// <param name="style">Its box's style.</param>
+        /// <returns>True for a footer group kept together.</returns>
+        private static bool IsKeptFooter(StyledElement element, StyledElement? parent, BoxStyle style) =>
+            style.BreakInside == BreakInside.Avoid && IsFooter(element, parent);
+
+        /// <summary>True for the table's footer: the first footer group of its table, which the table draws after its other
+        /// row groups (<see cref="DrawOrder"/>).</summary>
+        /// <param name="element">The element.</param>
+        /// <param name="parent">Its parent.</param>
+        /// <returns>Whether it is its table's footer.</returns>
+        private static bool IsFooter(StyledElement element, StyledElement? parent) =>
+            PartOf(element) == TablePart.FooterGroup && parent is not null
+            && ReferenceEquals(parent.Children.OfType<StyledElement>().First(child => PartOf(child) == TablePart.FooterGroup), element);
+
+        private Box Footer(Box group, bool kept)
         {
             _footers.Add(group.Id);
-            return group;
+            return kept ? WithoutForcedBreaks(group) : group;
         }
+
+        private static Box WithoutForcedBreaks(Box group) =>
+            group with { Children = [.. group.Children.Select(child => child is Box box ? WithoutForcedBreak(box) : child)] };
+
+        private static Box WithoutForcedBreak(Box box) => WithoutForcedBreaks(
+            box.Style.BreakBefore == BreakBetween.Page ? box with { Style = box.Style with { BreakBefore = BreakBetween.Auto } } : box);
 
         /// <summary>
         /// The table's row groups in the order they are drawn: the first footer group last, wherever it stands in the

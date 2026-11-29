@@ -167,7 +167,8 @@ public static partial class HtmlBoxGenerator
         /// <summary>The element whose break-after set <see cref="ForcedBreakBefore"/>; null for the box's own break-before.</summary>
         public StyledElement? ForcedBreakBeforeFrom { get; set; }
 
-        /// <summary>A row's forced break after it, from the break-after of one of its cells (a cell's break is its row's).</summary>
+        /// <summary>A row's forced break after it, from the break-after of one of its cells (a cell's break is its row's); a
+        /// table's, from the break-after of its footer group.</summary>
         public bool RowForcedAfter { get; set; }
 
         /// <summary>The frame of the nearest table cell or inline-block around the box, or null
@@ -622,9 +623,11 @@ public static partial class HtmlBoxGenerator
                         {
                             var parent = (BlockFrame)stack.Peek();
                             (block.Kind == FrameKind.Item && parent.Implied is { } implied ? implied.Items : parent.Nodes).Add(LanguageOf(block.Element, parent.Element) is { } language ? box with { Language = language } : box);
-                            if (HtmlBoxGenerator.PartOf(block.Element.Style[PropertyRegistry.Display]) == TablePart.Cell)
+                            if (HtmlBoxGenerator.PartOf(block.Element.Style[PropertyRegistry.Display]) == TablePart.Cell || IsFooter(block.Element, parent.Element))
                             {
                                 // A cell's forced break after it is its row's (Chromium 159, case tb-cell): not one before the next cell.
+                                // The table's footer is drawn after its other rows wherever it stands in the source, so a break
+                                // after it is one after the table (case tb-footer-after).
                                 parent.RowForcedAfter |= forcedAfter;
                             }
                             else
@@ -1223,13 +1226,15 @@ public static partial class HtmlBoxGenerator
                 style = style with { BreakBefore = BreakBetween.Page };
             }
 
-            // CSS Fragmentation 3 §3.1: a forced break after the last child is a break after this box.
-            var forcedAfter = block.ForcedBreakPending || block.RowForcedAfter || Value(element, "break-after") is CssKeyword { Name: "page" };
+            // CSS Fragmentation 3 §3.1: a forced break after the last child is a break after this box; not out of a table
+            // footer kept together (IsKeptFooter).
+            var keptFooter = IsKeptFooter(element, parent, style);
+            var forcedAfter = (!keptFooter && (block.ForcedBreakPending || block.RowForcedAfter)) || Value(element, "break-after") is CssKeyword { Name: "page" };
             var box = block.Kind switch
             {
                 FrameKind.Item => Item(block, layout, children, style),
                 FrameKind.List => ListBox(block, children, style),
-                _ => TablePartBox(block, new Box(block.Id, RoleOf(element, children), layout, style, children, TablePartSource(element, style))),
+                _ => TablePartBox(block, new Box(block.Id, RoleOf(element, children), layout, style, children, TablePartSource(element, style)), keptFooter),
             };
             return (box, forcedAfter);
         }
