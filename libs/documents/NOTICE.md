@@ -110,7 +110,8 @@ the Chromium licence below:
   the code cites were also read at the Chromium 159 commit), `table/table_layout_algorithm_types.cc` (2020);
 - `third_party/blink/renderer/core/paint/`: `decoration_line_painter.cc` (2014), `text_decoration_info.cc` (2020);
 - `third_party/blink/renderer/core/css/`: `parser/css_parser_fast_paths.cc` (2014), `properties/css_parsing_utils.cc`
-  (2017), `properties/longhands/longhands_custom.cc` (2019);
+  (2017), `properties/longhands/longhands_custom.cc` (2019), and the keyword list `css_value_keywords.json5` (a data
+  file without a header of its own, under the Chromium licence of its tree);
 - `third_party/blink/renderer/core/html/html_image_fallback_helper.cc` (2014);
 - `printing/common/metafile_utils.cc` (2017), `components/printing/renderer/print_render_frame_helper.cc` (2012),
   `ui/gfx/geometry/size_f.h` (2012).
@@ -319,7 +320,9 @@ the Unicode License v3 (`assets/unicode/18.0.0/LICENSE.txt`). The table in
 decompositions and composition exclusions, from `UnicodeData.txt` and `DerivedNormalizationProps.txt`), and so is
 `Ave.Extensions.Documents.Core/RightToLeftCharacters.g.cs` (the code points whose Bidi_Class is R, AL, AN, RLE, RLO or
 RLI, from `UnicodeData.txt`), and so is `Ave.Extensions.Documents.Core/UnassignedCharacters.g.cs` (the code points whose
-General_Category is Cn, but the noncharacters, from `DerivedGeneralCategory.txt`). The line
+General_Category is Cn, but the noncharacters, from `DerivedGeneralCategory.txt`). `Ave.Extensions.Documents.Html/Boxes/TextTransforms.cs`
+writes out in code the rules of the database's `SpecialCasing.txt` for i, ı and İ in Turkish and Azerbaijani (© Unicode,
+Inc., the same licence); the file is not in `assets/`, and the code names no version of it. The line
 breaking algorithm is written from UAX #14, revision 57; normalization from UAX #15 and the Unicode Standard §3.11.
 The Unicode License v3 asks for its copyright and permission notice "with all copies of the Data Files or Software,
 or ... in associated Documentation": the notice is `assets/unicode/18.0.0/LICENSE.txt`, and it applies to the data
