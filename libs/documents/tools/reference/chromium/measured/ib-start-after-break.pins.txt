@@ -1,0 +1,9 @@
+ib-start-after-break.boxes.txt 1
+ib-start-after-break.clips.txt 54
+ib-start-after-break.destinations.txt 1
+ib-start-after-break.glyphs.txt 54
+ib-start-after-break.lines.txt 2
+ib-start-after-break.links.txt 1
+ib-start-after-break.order.txt 56
+ib-start-after-break.print.txt 57
+ib-start-after-break.words.txt 54
