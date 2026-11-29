@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A space after a character without width at the start of a justified line, and the spaces on both sides of one inside it: Chromium widens them. -->
+<style>@page { size: 300pt 500pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } p { margin: 0 0 3pt 0; } .j { text-align: justify; } .a { width: 67pt; } .b { width: 81pt; } .c { width: 130pt; }</style></head><body>
+<p class="j a">&#x200B; xxxx yyyy zz wwww vvvv</p>
+<p class="j b">aaaa &#x200B; bbbb cc dddd eeee</p>
+<p class="j a">&#x2060; xxxx yyyy zz wwww vvvv</p>
+<p class="j b">aaaa &#x2060; bbbb cc dddd eeee</p>
+<p class="j a">&#x200E; xxxx yyyy zz wwww vvvv</p>
+<p class="j b">aaaa &#x200E; bbbb cc dddd eeee</p>
+<p class="j a">&#xAD; xxxx yyyy zz wwww vvvv</p>
+<p class="j b">aaaa &#xAD; bbbb cc dddd eeee</p>
+<p class="j a">&#x200B; xxxx yy &#x200B; mmmmmmmmmmmmmm</p>
+<p class="j b">&#x200E; xxxx yy &#x2060; mmmmmmmmmmmmmm</p>
+<p class="j c">aaaa bbbb cc &#x200B;</p>
+<p class="j c">&#x2060; xxxx yy</p>
+<p class="j c">aaaa &#xAD; bbbb</p>
+</body></html>

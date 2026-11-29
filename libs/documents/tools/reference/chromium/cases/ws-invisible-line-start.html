@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A space after a character without width at the start of a line: Chromium keeps it; a space before it goes. -->
+<style>@page { size: 300pt 500pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } td { padding: 0; border: 0; } ul { margin: 0; padding-left: 20pt; list-style: none; } .r { text-align: right; } .w { width: 40pt; } .m { width: 30pt; } .ib { display: inline-block; }</style></head><body>
+<p>&#x200B; zwsp</p>
+<p>&#x200C; zwnj</p>
+<p>&#x200D; zwj</p>
+<p>&#x2060; wj</p>
+<p>&#xAD; shy</p>
+<p>&#xFEFF; bom</p>
+<p>&#x200E; lrm</p>
+<p>&#x202A; lre</p>
+<p>&#x202D; lro</p>
+<p>&#x2066; lri</p>
+<p>&#x2068; fsi</p>
+<p>&#x202C; pdf</p>
+<p>&#x2069; pdi</p>
+<p class="w">mmmmmm &#x200B; wrap</p>
+<p class="w">mmmmmm &#x2060; wrap</p>
+<p class="w">mmmmmm &#xAD; wrap</p>
+<p class="w">mmmmmm &#x2066; wrap</p>
+<p>x<br> &#x200C; break</p>
+<p>x<br>&#x202D; break</p>
+<p> &#x200D;before</p>
+<p>&#xFEFF; &#x200B; two</p>
+<p style="white-space: nowrap">&#x2068; nowrap</p>
+<table><tr><td>&#x202C; cell</td></tr></table>
+<ul><li>&#x2069; item</li></ul>
+<p><span>&#x200E;</span> span</p>
+</body></html>

@@ -1,0 +1,23 @@
+word 1 abc 0 0 0
+word 1 ­‐ 2
+word 1 def 3 3 3
+word 1 abc 4 4 4
+word 1 ­‐ 6
+word 1 def 7 7 7
+word 1 abc­‐ 8 8 8 10
+word 1 def 11 11 11
+word 1 abc­‐ 12 12 12 14
+word 1 def 15 15 15
+word 1 abc 16 16 16
+word 1 ­‐ 18
+word 1 mmmmmmmm 19 19 19 19 19 19 19 19
+word 1 abc­‐ 20 20 20 22
+word 1 mmmmmmmm 23 23 23 23 23 23 23 23
+word 1 abc 24 24 24
+word 1 ­‐ 26
+word 1 def 28 28 28
+word 1 abc 29 29 29
+word 1 ­‐ 31
+word 1 def 32 32 32
+word 1 abc­‐ 33 33 33 35
+word 1 def 36 36 36

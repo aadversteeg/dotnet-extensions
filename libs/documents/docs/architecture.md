@@ -1719,7 +1719,11 @@ Each is documented next to its code as well.
   (General_Category Cn, `Core/UnassignedCharacters.cs`, a table generated from `DerivedGeneralCategory.txt`) has no
   known direction or line-break class, and is refused the same way with its own code,
   `Documents.Input.Unsupported.Unassigned` (case `bidi-unassigned`); private-use code points are assigned, and the
-  noncharacters are refused before as characters text cannot hold. Three places apply the rules: the HTML front-end
+  noncharacters are refused before as characters text cannot hold. LIMIT: a code point that Unicode 18.0 assigns and
+  the older Unicode data of Chromium 159 does not is accepted, and Chromium may lay it out otherwise where a font draws
+  it: U+05C8 and U+05C9, two Hebrew points, in a font that maps them, print in the other order in Chromium
+  (`x &#x5C8;&#x5C9;! y`, measured); the family's fonts draw neither, and the engine has no data on the age of a code
+  point. Three places apply the rules: the HTML front-end
   beside its glyph check, at the character's line and column (generated text, a marker's and a page-margin box's text at
   their `content` declaration), once per text and place; `ModelCheck` for every text run of any document, at the run's
   line, so a document built in code is refused the same way; and the shaper, for every text it shapes, so the public
@@ -1729,13 +1733,10 @@ Each is documented next to its code as well.
   U+2066, FSI U+2068, PDF U+202C, PDI U+2069 and U+200E LEFT-TO-RIGHT MARK; Chromium places every glyph as without them
   (cases `bidi-lrm`, `bidi-lre`, `bidi-lri`, `bidi-fsi`; FSI takes left to right, as no right-to-left character can
   follow it) and keeps them in its PDF's text, which the engine's does not (listed:
-  `HtmlListedDifferenceTests.A_left_to_right_formatting_character_is_not_in_the_text_where_Chromium_keeps_it`). Chromium
-  also gives them a place in the line, which the engine does not: a text of only such characters and white space has a
-  line of its own in Chromium where it stands alone in a block, so it is refused
-  (`Documents.Input.Unsupported.FormattingOnly`, case `bidi-controls-only`), and a collapsible space after one at a
-  line's start stays in Chromium, where the engine removes it (listed:
-  `HtmlListedDifferenceTests.A_space_after_a_left_to_right_formatting_character_at_a_line_start_is_removed_where_Chromium_keeps_it`,
-  case `bidi-control-line-start`). `dir="rtl"`, `direction: rtl`, `<bdo>` and `unicode-bidi` other than `normal` and
+  `HtmlListedDifferenceTests.A_left_to_right_formatting_character_is_not_in_the_text_where_Chromium_keeps_it`). They keep
+  their place in the line as every character without width does (THE RULE FOR A CHARACTER WITHOUT WIDTH, below): alone
+  in a block such a character has a line (case `bidi-controls-only`), and a space after one at a line's start stays
+  (case `bidi-control-line-start`). `dir="rtl"`, `direction: rtl`, `<bdo>` and `unicode-bidi` other than `normal` and
   `isolate` are refused as values (cases `bidi-dir-rtl`, `bidi-direction-rtl`, `bidi-bdo-rtl`, `bidi-bidi-override`).
   `dir="auto"` on any element, and `<bdi>` without `dir="ltr"` (its default is auto), are refused at the attribute or the
   element: Chromium takes that direction from the first strong character of the element's text, also of text that is
@@ -1764,8 +1765,35 @@ Only
   "must be treated as forced line breaks". (Its §4 asks for control characters other than tab, line feed and carriage
   return to be shown as visible glyphs; for U+000B, U+000C and U+0085 the two rules conflict, and the engine follows
   §5.5.) A
-  soft hyphen (U+00AD) shows a hyphen only where the line breaks. Default-ignorable characters, such as U+2060 WORD
-  JOINER and the zero-width space, take no space and need no glyph (`Shaper.NeedsNoGlyph`). A character the font has
+  soft hyphen (U+00AD) shows a hyphen only where the line breaks: at it, or at the spaces after it (THE RULE FOR A
+  SHOWN HYPHEN, `GreedyLineBreaker`; case `ws-invisible-soft-hyphen`); at the spaces only when the soft hyphen, the spaces
+  and the next line's first glyph lie in one run (for HTML: one text node), and where the soft hyphen ends its run the
+  line keeps room for the hyphen it does not show (Chromium 159; case `ws-invisible-soft-hyphen-box`). Default-ignorable characters, such as U+2060 WORD
+  JOINER and the zero-width space, take no space and need no glyph (`Shaper.NeedsNoGlyph`). THE RULE FOR A CHARACTER
+  WITHOUT WIDTH (`LineEndRules.HasNoPlace`): such a character is not white space and keeps its place in the line, in
+  every front-end. Alone it makes a line of the line height; a collapsible space after it at a line's start and one
+  before it at a line's end stay, as CSS Text 3 §4.1.2 removes only the spaces at a line's ends; a line may end before
+  it after a space, as before a word. Chromium 159 prints the same for U+200B, U+200C, U+200D, U+2060, U+00AD, U+FEFF
+  and the seven accepted left-to-right formatting characters, alone in a block, a cell, a list item and an inline box,
+  after a forced break, at the start of a line after a soft wrap, at a line's end before a soft wrap, under `pre-wrap`
+  and `nowrap` (cases `ws-invisible-alone`, `ws-invisible-line-start`, `ws-invisible-line-end`). THE RULE FOR THE
+  SPACES OF A JUSTIFIED LINE (`LineJustification.Justify`): the line's last glyph is its last glyph that is not such a
+  character, not a space that hangs and not the edge of an inline box, so a space kept before one at the end of a
+  justified line gets no share of the free space, also under `pre-wrap` with spaces hanging after it and where an inline
+  box (with or without a background, padding or border, nested or not) ends after it or between the space and it; a space kept
+  after one at the line's start, and the spaces on both sides of one inside the line, widen as every space; a soft hyphen
+  that shows its hyphen is visible, so the space before it widens (Chromium 159 for U+200B, U+2060, U+200E and U+00AD;
+  cases `ws-invisible-justify`, `ws-invisible-justify-sides`, `ws-invisible-justify-ends`). LIMIT: under `pre-wrap`, on a
+  justified line that ends in a space, a shown soft hyphen and spaces hanging after it, Chromium gives the space before the
+  hyphen no share of the free space and the engine widens it (listed:
+  `HtmlListedDifferenceTests.A_space_before_a_shown_soft_hyphen_with_spaces_hanging_after_it_widens_where_Chromium_gives_it_no_share`,
+  case `ws-invisible-justify-pre-wrap-hyphen`). LIMIT: a soft hyphen alone in an inline block or a table
+  cell makes the block, or the cell's column, as wide as a hyphen in Chromium, which draws no hyphen there; the engine
+  makes it as wide as nothing (listed:
+  `HtmlListedDifferenceTests.A_soft_hyphen_alone_in_an_inline_block_is_as_wide_as_nothing_where_Chromium_makes_it_a_hyphen_wide`,
+  case `ws-invisible-inline-block`;
+  `HtmlListedDifferenceTests.A_table_cell_of_only_a_soft_hyphen_makes_its_column_as_wide_as_nothing_where_Chromium_makes_it_a_hyphen_wide`,
+  case `ws-invisible-cell-soft-hyphen`). A character the font has
   no glyph for is the error `GlyphMissing`; there is no fallback font and no substitute character, except U+2011
   NON-BREAKING HYPHEN, drawn with the font's U+2010 glyph where the font has that one (above). The HTML front-end
   refuses every such character of a document before layout, each pair of face and character once, at the character's

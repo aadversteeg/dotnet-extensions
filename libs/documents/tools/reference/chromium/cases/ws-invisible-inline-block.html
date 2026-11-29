@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A soft hyphen alone in an inline block: Chromium makes the block as wide as a hyphen. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } td { padding: 0; border: 0; } ul { margin: 0; padding-left: 20pt; list-style: none; } .r { text-align: right; } .w { width: 40pt; } .m { width: 30pt; } .ib { display: inline-block; }</style></head><body>
+<p>x <span class="ib">&#xAD;</span> y</p>
+<p>x <span class="ib">q&#xAD;</span> y</p>
+<p>x <span class="ib">&#x200B;</span> y</p>
+<p>x <span class="ib">q&#x200B;</span> y</p>
+</body></html>

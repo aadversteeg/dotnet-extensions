@@ -1,0 +1,7 @@
+ws-invisible-soft-hyphen.boxes.txt 1
+ws-invisible-soft-hyphen.clips.txt 23
+ws-invisible-soft-hyphen.glyphs.txt 23
+ws-invisible-soft-hyphen.lines.txt 0
+ws-invisible-soft-hyphen.order.txt 23
+ws-invisible-soft-hyphen.print.txt 24
+ws-invisible-soft-hyphen.words.txt 23

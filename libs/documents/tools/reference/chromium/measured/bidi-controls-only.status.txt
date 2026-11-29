@@ -1,1 +1,1 @@
-bidi-controls-only refused Documents.Input.Unsupported.FormattingOnly U+200E at 4:4
+bidi-controls-only equal

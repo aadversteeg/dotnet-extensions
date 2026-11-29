@@ -203,6 +203,36 @@ public class LayoutWorkTests(ITestOutputHelper output)
         return text.Append("</body></html>").ToString();
     }
 
+    /// <summary>One preformatted paragraph of empty lines over many pages: it is shaped and broken into lines once, and
+    /// each page stacks its own lines, so the bytes a page do not grow with the paragraph. Shaping and breaking the whole
+    /// paragraph again on each page would make them grow with its lines, about twice at twice the lines.</summary>
+    [Fact]
+    public void A_paragraph_over_pages_takes_the_same_bytes_a_page_at_twice_the_lines()
+    {
+        var (small, large) = (PreformattedBytesPerPage(2_500), PreformattedBytesPerPage(5_000));
+
+        output.WriteLine($"preformatted lines: {small:N0} bytes a page at 2,500 lines, {large:N0} at 5,000 ({(double)large / small:F3})");
+        ((double)large / small).Should().BeLessThan(1.3, $"{small:N0} bytes a page at 2,500 lines and {large:N0} at 5,000");
+    }
+
+    /// <summary>The bytes the second of two layouts of a <c>pre</c> of <paramref name="lines"/> empty lines allocates per
+    /// page, on the engine's own environment.</summary>
+    private static long PreformattedBytesPerPage(int lines)
+    {
+        var regular = new Uri(Path.Combine(Family(), "assets", "fonts", "lato", "Lato-Regular.ttf")).AbsoluteUri;
+        var html = $"<!DOCTYPE html><html lang=\"en\"><head><title>Lines</title><style>@font-face {{ font-family: Lato; src: url({regular}); }}\n"
+            + $"body {{ font-family: Lato; margin: 0; }}\npre {{ font-family: Lato; }}\n</style></head><body><pre>{new string('\n', lines)}x</pre></body></html>";
+        var (document, fonts) = Html(html, "preformatted-lines");
+        var environment = LayoutEnvironment.Create(fonts);
+        Paginator.Paginate(environment, document).IsSuccess.Should().BeTrue();
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var laidOut = Paginator.Paginate(environment, document).Value;
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        laidOut.Count.Should().BeGreaterThan(lines / 100, "the lines run over many pages");
+        return allocated / laidOut.Count;
+    }
+
     /// <summary>The files under the family folder, by file URL: the documents' fonts and images.</summary>
     /// <summary>The default resource schemes and <c>file</c>: the cases' base URL is the file they are read from.</summary>
     private static ImmutableHashSet<string> FileSchemes { get; } = HtmlStyleOptions.Default.AllowedResourceSchemes.Add("file");

@@ -24,6 +24,11 @@ public sealed record LayoutEnvironment(FontSet Fonts, ImmutableDictionary<Layout
     /// (<see cref="DocumentLayout.Run(StyledDocument, FontSet)"/>) stay as they are.</summary>
     public LayoutProfile Profile { get; internal init; } = LayoutProfile.Default;
 
+    /// <summary>The paragraphs the pagination that runs this layout has cut and not yet finished, with their shaped
+    /// runs and lines (<see cref="ParagraphStore"/>): the paginator gives each pagination a store of its own; an
+    /// environment outside a pagination keeps nothing (<see cref="ParagraphStore.None"/>).</summary>
+    internal ParagraphStore Paragraphs { get; init; } = ParagraphStore.None;
+
     /// <summary>
     /// The default of <see cref="MaxPages"/>: 10 000 pages. The longest document of the samples, a timesheet of
     /// 1 000 times its usual length, has 4 667.

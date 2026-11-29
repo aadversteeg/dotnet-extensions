@@ -1,0 +1,68 @@
+word 1 ​
+word 1 xxxx 1 1 1 1
+word 1 yyyy 1 1 1 1
+word 1 zz 1 1
+word 1 wwww 2 2 2 2
+word 1 vvvv 2 2 2 2
+word 1 aaaa 3 3 3 3
+word 1 ​
+word 1 bbbb 5 5 5 5
+word 1 cc 5 5
+word 1 dddd 6 6 6 6
+word 1 eeee 6 6 6 6
+word 1 ⁠
+word 1 xxxx 8 8 8 8
+word 1 yyyy 8 8 8 8
+word 1 zz 8 8
+word 1 wwww 9 9 9 9
+word 1 vvvv 9 9 9 9
+word 1 aaaa 10 10 10 10
+word 1 ⁠
+word 1 bbbb 12 12 12 12
+word 1 cc 12 12
+word 1 dddd 13 13 13 13
+word 1 eeee 13 13 13 13
+word 1 ‎
+word 1 xxxx 15 15 15 15
+word 1 yyyy 15 15 15 15
+word 1 zz 15 15
+word 1 wwww 16 16 16 16
+word 1 vvvv 16 16 16 16
+word 1 aaaa 17 17 17 17
+word 1 ‎
+word 1 bbbb 19 19 19 19
+word 1 cc 19 19
+word 1 dddd 20 20 20 20
+word 1 eeee 20 20 20 20
+word 1 ­
+word 1 xxxx 22 22 22 22
+word 1 yyyy 22 22 22 22
+word 1 zz 22 22
+word 1 wwww 23 23 23 23
+word 1 vvvv 23 23 23 23
+word 1 aaaa 24 24 24 24
+word 1 ­
+word 1 bbbb 26 26 26 26
+word 1 cc 26 26
+word 1 dddd 27 27 27 27
+word 1 eeee 27 27 27 27
+word 1 ​
+word 1 xxxx 29 29 29 29
+word 1 yy 29 29
+word 1 ​
+word 1 mmmmmmmmmmmmmm 31 31 31 31 31 31 31 31 31 31 31 31 31 31
+word 1 ‎
+word 1 xxxx 33 33 33 33
+word 1 yy 33 33
+word 1 ⁠
+word 1 mmmmmmmmmmmmmm 35 35 35 35 35 35 35 35 35 35 35 35 35 35
+word 1 aaaa 36 36 36 36
+word 1 bbbb 36 36 36 36
+word 1 cc 36 36
+word 1 ​
+word 1 ⁠
+word 1 xxxx 39 39 39 39
+word 1 yy 39 39
+word 1 aaaa 40 40 40 40
+word 1 ­
+word 1 bbbb 42 42 42 42
