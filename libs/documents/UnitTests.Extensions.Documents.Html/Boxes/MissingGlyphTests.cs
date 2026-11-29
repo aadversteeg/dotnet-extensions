@@ -301,4 +301,50 @@ public class MissingGlyphTests
 
         refusal.Metadata![ErrorMetadataKeys.CodePoint].Should().Be($"U+{(int)hyphen[0]:X4}");
     }
+
+    private static Result<HtmlBoxes, Error> GenerateWith(Func<string, TrueTypeFont, System.Collections.Immutable.ImmutableArray<(int Offset, System.Text.Rune Character)>> rule) =>
+        HtmlParser.Parse(Document("<p>a\u2714b</p><p>cd</p>"), new HtmlParseOptions("doc.html"))
+            .OnSuccessBind(parsed => HtmlStyleResolver.Resolve(parsed, new HtmlStyleOptions()))
+            .OnSuccessBind(styled => HtmlBoxGenerator.Generate(styled, new HtmlBoxOptions
+            {
+                Fonts = new FontSet([TestFonts.Regular]),
+                MissingCharacters = rule,
+            }));
+
+    /// <summary>The caller's missing-characters rule is checked: an offset outside the text it was given, or the default
+    /// value of the array, is refused once as an invalid option that says what was broken, not thrown.</summary>
+    [Theory]
+    [InlineData(1, "it returned the offset {length}, outside the text of {length} UTF-16 code units it was given")]
+    [InlineData(-1, "it returned the offset -1, outside the text of {length} UTF-16 code units it was given")]
+    [InlineData(0, "it returned the default value of ImmutableArray, not an array")]
+    public void A_missing_characters_rule_that_breaks_its_contract_is_refused_as_an_invalid_option(int kind, string broken)
+    {
+        var lengths = new List<int>();
+
+        var result = GenerateWith((text, face) =>
+        {
+            lengths.Add(text.Length);
+            return kind switch
+            {
+                1 => [(text.Length, new System.Text.Rune('x'))],
+                -1 => [(-1, new System.Text.Rune('x'))],
+                _ => default,
+            };
+        });
+
+        result.IsFailure.Should().BeTrue();
+        var refusal = result.Error.Parts().Single();
+        refusal.Code.Should().Be(HtmlStyleErrorCodes.InvalidOptions);
+        refusal.Message.Should().Be("The rule of HtmlBoxOptions.MissingCharacters broke its contract: " + broken.Replace("{length}", lengths[0].ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal) + ".");
+        refusal.Metadata![ErrorMetadataKeys.Property].Should().Be("HtmlBoxOptions.MissingCharacters");
+    }
+
+    [Fact]
+    public void A_missing_characters_rule_that_keeps_its_contract_refuses_the_character_it_names()
+    {
+        var result = GenerateWith((text, face) => text.IndexOf('\u2714', StringComparison.Ordinal) is var at and >= 0 ? [(at, new System.Text.Rune('\u2714'))] : []);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Parts().Select(error => error.Code).Should().Equal(FontErrorCodes.GlyphMissing);
+    }
 }

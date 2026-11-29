@@ -135,7 +135,9 @@ public static class HtmlStyleErrorCodes
     }
 
     /// <summary>Options that cannot be used, a caller's error: a family name of <c>GenericFamilies</c> that is empty, holds a
-    /// control character, is too long or is itself a generic family keyword. Metadata: Property (the option), Value.</summary>
+    /// control character, is too long or is itself a generic family keyword (Metadata: Property (the option), Value); a
+    /// rule of <c>HtmlBoxOptions.MissingCharacters</c> that returns an offset outside the text it was given or the default
+    /// value of the array (Metadata: Property).</summary>
     public static readonly ErrorCode InvalidOptions = _ / "InvalidOptions";
 
     /// <summary>A document with no element (made in code; the parser always makes the html element): there is nothing to

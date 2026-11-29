@@ -57,6 +57,16 @@ public sealed record HtmlBoxOptions
     /// not reference the shaper). With it, box generation refuses every such character of the document at its own place
     /// (<see cref="HtmlBoxGenerator"/>); without it (null, the default), layout refuses those of the first paragraph that
     /// has one, at the line of its text.</summary>
+    /// <remarks>
+    /// The contract of the rule. It is given a text (UTF-16; a character that needs no glyph is already replaced by the
+    /// zero width space U+200B, so every offset stays where it is) and the face that draws it, and it may be asked again
+    /// for one character with each other face of the element's family list. It returns the characters the face has no
+    /// glyph for, each with the offset of its cluster in the text it was given, in UTF-16 code units, from 0 to one less
+    /// than the text's length; an empty array when the face has them all; never the default value of
+    /// <see cref="ImmutableArray{T}"/>. A result that breaks this is refused once, with
+    /// <see cref="HtmlStyleErrorCodes.InvalidOptions"/> and a message that says what was broken. The rule must not throw:
+    /// an exception it throws is not caught and leaves <see cref="HtmlBoxGenerator.Generate"/> as it is.
+    /// </remarks>
     public Func<string, TrueTypeFont, ImmutableArray<(int Offset, Rune Character)>>? MissingCharacters { get; init; }
 }
 

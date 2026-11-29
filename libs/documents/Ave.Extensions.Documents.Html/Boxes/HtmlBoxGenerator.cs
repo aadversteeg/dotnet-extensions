@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -240,6 +241,9 @@ public static partial class HtmlBoxGenerator
         private readonly Dictionary<StyledElement, TrueTypeFont> _faces = new(ReferenceEqualityComparer.Instance);
         private readonly HashSet<(TrueTypeFont Face, int CodePoint)> _missingGlyphs = [];
 
+        /// <summary>Whether the caller's missing-characters rule has been refused for breaking its contract (once per run).</summary>
+        private bool _ruleRefused;
+
         /// <summary>The places at which right-to-left text or an unassigned code point was refused, by code
         /// (<see cref="RefuseRightToLeft"/>): generated text of many elements has the one place of its declaration, which is
         /// refused once.</summary>
@@ -419,7 +423,21 @@ public static partial class HtmlBoxGenerator
                 i += length;
             }
 
-            foreach (var (offset, character) in missingCharacters(checkedText.ToString(), face))
+            var text = checkedText.ToString();
+            var found = missingCharacters(text, face);
+            if (BrokenRule(found, text.Length) is { } broken)
+            {
+                if (!_ruleRefused)
+                {
+                    _ruleRefused = true;
+                    Failures.Add(new Error(HtmlStyleErrorCodes.InvalidOptions, $"The rule of {nameof(HtmlBoxOptions)}.{nameof(HtmlBoxOptions.MissingCharacters)} broke its contract: {broken}.")
+                        .With(ErrorMetadataKeys.Property, $"{nameof(HtmlBoxOptions)}.{nameof(HtmlBoxOptions.MissingCharacters)}"));
+                }
+
+                return;
+            }
+
+            foreach (var (offset, character) in found)
             {
                 if (_missingGlyphs.Count >= MaxMissingGlyphs)
                 {
@@ -429,11 +447,33 @@ public static partial class HtmlBoxGenerator
                 // The font raises the error; a character the face has after all (a caller's rule) is not refused.
                 if (face.RequireGlyph(character) is { IsFailure: true } raised && _missingGlyphs.Add((face, character.Value)))
                 {
-                    var later = Fonts.Describe(element.Style, face, other => missingCharacters(character.ToString(), other).IsEmpty);
+                    var later = Fonts.Describe(element.Style, face, other => missingCharacters(character.ToString(), other) is { IsDefault: false, IsEmpty: true });
                     var madeOf = Rune.TryGetRuneAt(written, offset, out var source) && source != character ? (transform, source) : ((string, Rune)?)null;
                     Failures.Add(MissingGlyph(raised.Error, face, character, later, madeOf).WithSource(_sourceName, place(offset)));
                 }
             }
+        }
+
+        /// <summary>What a result of the caller's missing-characters rule breaks of its contract, or null when it keeps it:
+        /// an array (not the default value), each offset inside the text it was given.</summary>
+        /// <param name="found">What the rule returned.</param>
+        /// <param name="length">The length of the text it was given, in UTF-16 code units.</param>
+        private static string? BrokenRule(ImmutableArray<(int Offset, Rune Character)> found, int length)
+        {
+            if (found.IsDefault)
+            {
+                return "it returned the default value of ImmutableArray, not an array";
+            }
+
+            foreach (var (offset, _) in found)
+            {
+                if (offset < 0 || offset >= length)
+                {
+                    return $"it returned the offset {offset}, outside the text of {length} UTF-16 code units it was given";
+                }
+            }
+
+            return null;
         }
 
         /// <summary>
