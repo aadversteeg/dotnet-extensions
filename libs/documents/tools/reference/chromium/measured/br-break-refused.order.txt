@@ -1,0 +1,170 @@
+word 1 Lead. 4 4 4 4 4
+word 1 alpha 5 5 5 5 5
+word 1 bravo 5 5 5 5 5
+word 1 charlie 5 5 5 5 5 5 5
+word 1 delta 5 5 5 5 5
+word 1 echo 5 5 5 5
+word 1 foxtrot 5 5 5 5 5 5 5
+word 1 golf 5 5 5 5
+word 1 hotel 5 5 5 5 5
+word 1 india 5 5 5 5 5
+word 1 juliet 6 6 6 6 6 6
+word 1 kilo 6 6 6 6
+word 1 lima 6 6 6 6
+word 1 mike 6 6 6 6
+word 1 november 6 6 6 6 6 6 6 6
+word 1 oscar 6 6 6 6 6
+word 1 papa 6 6 6 6
+word 1 quebec 6 6 6 6 6 6
+word 1 romeo 7 7 7 7 7
+word 1 sierra 7 7 7 7 7 7
+word 1 tango 7 7 7 7 7
+word 1 uniform 7 7 7 7 7 7 7
+word 1 victor 7 7 7 7 7 7
+word 1 whiskey 7 7 7 7 7 7 7
+word 1 xray 7 7 7 7
+word 1 yankee 8 8 8 8 8 8
+word 1 zulu 8 8 8 8
+word 1 alpha 8 8 8 8 8
+word 1 bravo 8 8 8 8 8
+word 1 charlie 8 8 8 8 8 8 8
+word 1 delta 8 8 8 8 8
+word 1 echo 8 8 8 8
+word 1 foxtrot 8 8 8 8 8 8 8
+word 1 golf 8 8 8 8
+word 1 hotel 9 9 9 9 9
+word 1 india 9 9 9 9 9
+word 1 juliet 9 9 9 9 9 9
+word 1 kilo 9 9 9 9
+word 1 lima 9 9 9 9
+word 1 mike 9 9 9 9
+word 1 november 9 9 9 9 9 9 9 9
+word 1 oscar 9 9 9 9 9
+word 1 papa 9 9 9 9
+word 1 quebec 10 10 10 10 10 10
+word 1 romeo 10 10 10 10 10
+word 1 sierra 10 10 10 10 10 10
+word 1 tango 10 10 10 10 10
+word 1 uniform 10 10 10 10 10 10 10
+word 1 victor 10 10 10 10 10 10
+word 1 whiskey 10 10 10 10 10 10 10
+word 1 xray 11 11 11 11
+word 1 yankee 11 11 11 11 11 11
+word 1 zulu 11 11 11 11
+word 1 alpha 11 11 11 11 11
+word 1 bravo 11 11 11 11 11
+word 1 charlie 11 11 11 11 11 11 11
+word 1 delta 11 11 11 11 11
+word 1 echo 11 11 11 11
+word 1 foxtrot 12 12 12 12 12 12 12
+word 1 golf 12 12 12 12
+word 1 hotel 12 12 12 12 12
+word 1 india 12 12 12 12 12
+word 1 juliet 12 12 12 12 12 12
+word 1 kilo 12 12 12 12
+word 1 lima 12 12 12 12
+word 1 mike 12 12 12 12
+word 1 november 12 12 12 12 12 12 12 12
+word 1 oscar 13 13 13 13 13
+word 1 papa 13 13 13 13
+word 1 quebec 13 13 13 13 13 13
+word 1 romeo 13 13 13 13 13
+word 1 sierra 13 13 13 13 13 13
+word 1 tango 13 13 13 13 13
+word 1 uniform 13 13 13 13 13 13 13
+word 1 victor 13 13 13 13 13 13
+word 1 whiskey 14 14 14 14 14 14 14
+word 1 xray 14 14 14 14
+word 1 yankee 14 14 14 14 14 14
+word 1 zulu 14 14 14 14
+word 1 alpha 14 14 14 14 14
+word 1 bravo 14 14 14 14 14
+word 1 charlie 14 14 14 14 14 14 14
+word 1 delta 14 14 14 14 14
+word 1 echo 15 15 15 15
+word 1 foxtrot 15 15 15 15 15 15 15
+word 1 golf 15 15 15 15
+word 1 hotel 15 15 15 15 15
+word 1 india 15 15 15 15 15
+word 1 juliet 15 15 15 15 15 15
+word 1 kilo 15 15 15 15
+word 1 lima 15 15 15 15
+word 1 mike 15 15 15 15
+word 1 november 16 16 16 16 16 16 16 16
+word 1 oscar 16 16 16 16 16
+word 1 papa 16 16 16 16
+word 1 quebec 16 16 16 16 16 16
+word 1 romeo 16 16 16 16 16
+word 1 sierra 16 16 16 16 16 16
+word 1 tango 16 16 16 16 16
+word 1 uniform 17 17 17 17 17 17 17
+word 1 victor 17 17 17 17 17 17
+word 1 whiskey 17 17 17 17 17 17 17
+word 1 xray 17 17 17 17
+word 1 yankee 17 17 17 17 17 17
+word 1 zulu 17 17 17 17
+word 1 alpha 17 17 17 17 17
+word 1 bravo 17 17 17 17 17
+word 1 charlie 18 18 18 18 18 18 18
+word 1 delta 18 18 18 18 18
+word 1 echo 18 18 18 18
+word 1 foxtrot 18 18 18 18 18 18 18
+word 1 golf 18 18 18 18
+word 1 hotel 18 18 18 18 18
+word 1 india 18 18 18 18 18
+word 1 juliet 18 18 18 18 18 18
+word 1 kilo 18 18 18 18
+word 1 lima 19 19 19 19
+word 1 mike 19 19 19 19
+word 1 november 19 19 19 19 19 19 19 19
+word 1 oscar 19 19 19 19 19
+word 1 papa 19 19 19 19
+word 1 quebec 19 19 19 19 19 19
+word 1 romeo 19 19 19 19 19
+word 1 sierra 19 19 19 19 19 19
+word 1 tango 20 20 20 20 20
+word 1 uniform 20 20 20 20 20 20 20
+word 1 victor 20 20 20 20 20 20
+word 1 whiskey 20 20 20 20 20 20 20
+word 1 xray 20 20 20 20
+word 1 yankee 20 20 20 20 20 20
+word 1 zulu 20 20 20 20
+word 1 alpha 20 20 20 20 20
+word 1 bravo 21 21 21 21 21
+word 1 charlie 21 21 21 21 21 21 21
+word 1 delta 21 21 21 21 21
+word 1 echo 21 21 21 21
+word 1 foxtrot 21 21 21 21 21 21 21
+word 1 golf 21 21 21 21
+word 1 hotel 21 21 21 21 21
+word 1 india 21 21 21 21 21
+word 1 juliet 21 21 21 21 21 21
+word 1 kilo 22 22 22 22
+word 1 lima 22 22 22 22
+word 1 mike 22 22 22 22
+word 1 november 22 22 22 22 22 22 22 22
+word 1 oscar 22 22 22 22 22
+word 1 papa 22 22 22 22
+word 1 quebec 22 22 22 22 22 22
+word 1 romeo 22 22 22 22 22
+paint 1 0 18.750 37.500 281.250 282.000 #eeeeff
+paint 1 1 18.000 36.750 282.000 41.500 #333333
+paint 1 2 277.250 36.750 282.000 282.000 #333333
+paint 1 3 18.000 36.750 22.750 282.000 #333333
+word 2 sierra 4 4 4 4 4 4
+word 2 tango 4 4 4 4 4
+word 2 uniform 4 4 4 4 4 4 4
+word 2 victor 4 4 4 4 4 4
+word 2 whiskey 4 4 4 4 4 4 4
+word 2 xray 4 4 4 4
+word 2 yankee 4 4 4 4 4 4
+word 2 zulu 4 4 4 4
+word 2 alpha 5 5 5 5 5
+word 2 bravo 5 5 5 5 5
+word 2 charlie 5 5 5 5 5 5 5
+word 2 delta 5 5 5 5 5
+word 2 Tail. 6 6 6 6 6
+paint 2 0 18.750 18.000 281.250 50.250 #eeeeff
+paint 2 1 18.000 46.250 282.000 51.000 #333333
+paint 2 2 277.250 18.000 282.000 51.000 #333333
+paint 2 3 18.000 18.000 22.750 51.000 #333333

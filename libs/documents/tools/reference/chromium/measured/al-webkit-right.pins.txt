@@ -1,0 +1,7 @@
+al-webkit-right.boxes.txt 1
+al-webkit-right.clips.txt 16
+al-webkit-right.glyphs.txt 16
+al-webkit-right.lines.txt 14
+al-webkit-right.order.txt 31
+al-webkit-right.print.txt 35
+al-webkit-right.words.txt 16

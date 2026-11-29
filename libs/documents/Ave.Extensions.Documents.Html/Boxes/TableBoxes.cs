@@ -276,7 +276,7 @@ public static partial class HtmlBoxGenerator
 
         /// <summary>A computed <c>background-color</c> of alpha 1, or null (transparent; another alpha is refused).</summary>
         private Color? BackgroundOf(StyledElement element) =>
-            Value(element, "background-color") is { } background && BoxProperties.Alpha(background) == 1 ? ColorOf(background) : null;
+            Value(element, "background-color") is { } background && BoxProperties.Resolved(background, element.Style) is var drawn && BoxProperties.Alpha(drawn) == 1 ? ColorOf(drawn) : null;
 
         /// <summary>
         /// The backgrounds of the table's row groups, rows, columns and column groups, given to its cells (CSS 2.1 §17.5.1,

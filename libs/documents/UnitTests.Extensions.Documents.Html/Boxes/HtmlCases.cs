@@ -62,7 +62,9 @@ internal static class HtmlCases
     /// <c>sz-height-forced</c>), or a list item's label that would start left of the sheet
     /// (<see cref="LayoutErrorCodes.MarkerOutsideSheet"/>, at the item's source line, where Chromium cuts the label at the
     /// sheet's edge or leaves it out), or a table with separated borders that would break over pages
-    /// (<see cref="LayoutErrorCodes.TableBreak"/>: the room it had, at the table's source line), or an inline box layout
+    /// (<see cref="LayoutErrorCodes.TableBreak"/>: the room it had, at the table's source line), or a box with rounded
+    /// corners and a border that a page break cuts (<see cref="LayoutErrorCodes.RoundedBorderBreak"/>, at the line and
+    /// column of the element: case <c>br-break-refused</c>), or an inline box layout
     /// does not draw where it stands (<see cref="DocumentErrorCodes.Input.Unsupported.InlineBox"/>, at the line and column
     /// of the element that made it; the front-end's own <see cref="HtmlStyleErrorCodes.Unsupported.InlineBox"/> is in the
     /// list as one of its codes), or a character that asks for right-to-left text (<see cref="DocumentErrorCodes.Input.Unsupported.RightToLeft"/>,
@@ -107,6 +109,7 @@ internal static class HtmlCases
         LayoutErrorCodes.MarkerOutsideSheet.ToString(),
         LayoutErrorCodes.TableBreak.ToString(),
         LayoutErrorCodes.RoundedBorderLineBreak.ToString(),
+        LayoutErrorCodes.RoundedBorderBreak.ToString(),
         DocumentErrorCodes.Input.Unsupported.InlineBox.ToString(),
         DocumentErrorCodes.Input.Unsupported.RightToLeft.ToString(),
         DocumentErrorCodes.Input.Unsupported.Unassigned.ToString(),

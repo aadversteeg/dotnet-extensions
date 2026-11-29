@@ -154,6 +154,13 @@ public class ProfileDocumentTests
         Line("on a box inside a table cell or a page-margin box (`Documents.Input.Unsupported.Size`: their columns are sized by");
         Line("their content's widths, and a sized box's share in them is not built).");
         Line();
+        Line("`text-align: -webkit-left`, `-webkit-center` and `-webkit-right` (the `center` element, `align` on `div`, `p` and the");
+        Line("table parts, a caption) align the lines as `left`, `center` and `right` do, and also place a block child narrower");
+        Line("than its parent at the start, the middle or the end, unless the child has an `auto` margin of its own, as in");
+        Line("Chromium; the value inherits, so it places blocks deeper down too. Plain `center` and `right` move no block (cases");
+        Line("`al-*`). Refused: a table that is not `width: 100%` and a block-level image in a parent of `-webkit-center` or");
+        Line("`-webkit-right`, which Chromium places at the middle or the end and the engine does not (case `al-table`).");
+        Line();
         Line("`height`, `min-height` and `max-height` on a block box: a length, cut toward zero to 1/64 px, for the content box or");
         Line("the border box; `max-height` limits the height and `min-height` wins over both. A percentage height is of the");
         Line("parent's height where that is a length in a content box, floored to 1/64 px, and `auto` where the parent's height");
@@ -163,7 +170,10 @@ public class ProfileDocumentTests
         Line("height elsewhere (on the root, of a parent's percentage, border-box, minimum or maximum height), a percentage minimum");
         Line("or maximum, a height on a table part, and content that goes on past a page break after the box's height ended on");
         Line("the page (`Documents.Layout.OverflowAcrossPages`: Chromium prints the rest of it on the next page while what follows");
-        Line("the box stays on the first, cases `sz-height-overflow-page`, `sz-height-forced`).");
+        Line("the box stays on the first, cases `sz-height-overflow-page`, `sz-height-forced`). The last child's bottom margin");
+        Line("leaves the box through its bottom edge only where the box is as tall as its content; where `min-height` makes it");
+        Line("taller or `max-height` shorter, the margin is dropped and what follows starts right below the box, as in Chromium");
+        Line("(cases `sz-min-height-margin`, `sz-max-height-margin`, `sz-height-margin-*`).");
         Line();
         Line("### Supported at the initial value only");
         Line();

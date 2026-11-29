@@ -1,0 +1,7 @@
+al-plain-right.boxes.txt 1
+al-plain-right.clips.txt 16
+al-plain-right.glyphs.txt 16
+al-plain-right.lines.txt 14
+al-plain-right.order.txt 31
+al-plain-right.print.txt 35
+al-plain-right.words.txt 16

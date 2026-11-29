@@ -90,8 +90,8 @@ internal static class BoxProperties
             (value, facts) => value is CssKeyword { Name: "auto" } || !facts.IsBlock || (facts.IsReplaced && IsAutoAndRatio(value)) ? null : "a preferred aspect ratio sizes the box, and sizes are not drawn in this version");
 
         // CSS Backgrounds 3 §2.2 (background-color), §2.11.2 (the canvas background).
-        yield return new("background-color", "a colour of alpha 1 on a block box and an inline box; transparent everywhere", (value, facts) =>
-            Alpha(value) switch
+        yield return new("background-color", "a colour of alpha 1 on a block box and an inline box, or currentcolor where the colour has alpha 1; transparent everywhere", (value, facts) =>
+            Alpha(Resolved(value, facts.Style)) switch
             {
                 0 => null,
                 _ when facts.IsCanvasElement => "a background on the root or body element is painted on the page canvas (CSS Backgrounds 3 §2.11.2), and the document model has no page background",
@@ -317,7 +317,7 @@ internal static class BoxProperties
         var where = display switch
         {
             _ when facts.IsReplaced => "an image",
-            "table" when !TableProperties.IsSeparated(facts) && Alpha(facts.Style[PropertyRegistry.Find("background-color")!]) > 0 =>
+            "table" when !TableProperties.IsSeparated(facts) && Alpha(Resolved(facts.Style[PropertyRegistry.Find("background-color")!], facts.Style)) > 0 =>
                 "a table in the collapsed border model with a background",
             "table" or "table-cell" => null,
             _ when TableProperties.IsPart(facts) => "a row, a row group, a column or a caption of a table",
@@ -422,5 +422,5 @@ internal static class BoxProperties
     /// <summary>A border, padding or background on the box.</summary>
     private static bool HasDecoration(ComputedStyle style) =>
         Sides.Any(side => !IsZero(style, $"border-{side}-width") || !IsZero(style, $"padding-{side}"))
-        || Alpha(style[PropertyRegistry.Find("background-color")!]) is not 0;
+        || Alpha(Resolved(style[PropertyRegistry.Find("background-color")!], style)) is not 0;
 }

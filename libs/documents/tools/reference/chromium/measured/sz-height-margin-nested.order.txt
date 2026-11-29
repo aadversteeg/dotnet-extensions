@@ -1,0 +1,9 @@
+word 1 n1 3 3
+word 1 y1 4 4
+word 1 n2 5 5
+word 1 y2 6 6
+word 1 n3 7 7
+word 1 y3 8 8
+paint 1 0 18.000 18.000 282.000 38.250 #ccddff
+paint 1 1 18.000 51.000 282.000 70.500 #eeeeff
+paint 1 2 18.000 83.250 282.000 96.000 #eeeeff

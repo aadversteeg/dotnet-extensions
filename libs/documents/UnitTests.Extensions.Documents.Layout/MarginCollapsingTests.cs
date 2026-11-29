@@ -76,6 +76,70 @@ public class MarginCollapsingTests
         RootChildren(page)[1].Offset.Y.Should().Be(LineBoxHeight + 9, "max(4, 9) below the parent");
     }
 
+    [Theory]
+    [InlineData(null, null, 12, 21)]
+    [InlineData(30.0, null, 30, 34)]
+    [InlineData(15.0, null, 15, 19)]
+    [InlineData(12.0, null, 12, 21)]
+    [InlineData(5.0, null, 12, 21)]
+    [InlineData(null, 5.0, 5, 9)]
+    [InlineData(null, 15.0, 12, 21)]
+    [InlineData(null, 100.0, 12, 21)]
+    [InlineData(15.0, 40.0, 15, 19)]
+    public void The_last_childs_bottom_margin_leaves_a_parent_of_a_minimum_or_maximum_height_only_where_the_parent_is_as_tall_as_its_content(
+        double? minimum, double? maximum, double height, double next)
+    {
+        var parentStyle = Margins(0, 4) with { MinHeight = minimum?.Pt(), MaxHeight = maximum?.Pt() };
+        var page = Paginate(Document(Flow(1, [Paragraph(2, "One", Margins(0, 9))], parentStyle), Paragraph(3, "Two")))[0];
+
+        RootChildren(page)[0].Fragment.Size.Height.Should().Be(height, "the margin never adds to the parent's height");
+        RootChildren(page)[1].Offset.Y.Should().Be(next, "a parent another height than its content drops the margin: only its own 4 pt stays");
+    }
+
+    [Fact]
+    public void A_box_of_a_minimum_height_drops_its_last_childs_bottom_margin_also_inside_a_box_without_a_height()
+    {
+        var inner = Margins(0, 0) with { MinHeight = 20.Pt() };
+        var page = Paginate(Document(Flow(1, [Flow(2, [Paragraph(3, "One", Margins(0, 9))], inner)], Margins(0, 0)), Paragraph(4, "Two")))[0];
+
+        RootChildren(page)[0].Fragment.Size.Height.Should().Be(20);
+        RootChildren(page)[1].Offset.Y.Should().Be(20, "the margin left neither the inner box nor the outer one");
+    }
+
+    [Theory]
+    [InlineData(9.0, 0.0, 0.0)]
+    [InlineData(9.0, 6.0, 6.0)]
+    [InlineData(9.0, 12.0, 0.0)]
+    [InlineData(0.0, 0.0, 9.0)]
+    public void An_empty_last_child_leaves_a_parent_of_a_minimum_height_taller_than_its_content(double margin, double emptyTop, double emptyBottom)
+    {
+        var parentStyle = Margins(0, 4) with { MinHeight = 15.Pt() };
+        var page = Paginate(Document(
+            Flow(1, [Paragraph(2, "One", Margins(0, margin)), Flow(3, [], Margins(emptyTop, emptyBottom)), Flow(4, [], Margins(0, 3))], parentStyle),
+            Paragraph(5, "Two")))[0];
+
+        RootChildren(page)[0].Fragment.Size.Height.Should().Be(15);
+        RootChildren(page)[1].Offset.Y.Should().Be(19, "the content ends at the line, not at the empty boxes after the margins that collapse through them; the parent is taller, so it drops them");
+    }
+
+    [Theory]
+    [InlineData(false, 140.0, true)]
+    [InlineData(true, 140.0, true)]
+    [InlineData(false, 50.0, false)]
+    [InlineData(true, 50.0, false)]
+    public void A_box_of_a_minimum_height_cut_by_a_page_break_compares_its_whole_height_with_its_whole_content(bool wrapped, double minimum, bool dropped)
+    {
+        // Eight lines and a last one of 12 pt each: six fill page 1, the box ends on page 2.
+        var inner = Flow(2, [Paragraph(3, Words(8), BoxStyle.Initial with { Margin = new Edges(0.Pt(), 160.Pt(), 0.Pt(), 0.Pt()) }), Paragraph(4, "end", Margins(0, 9))], Margins(0, 0) with { MinHeight = minimum.Pt() });
+        var pages = Paginate(Document(wrapped ? Flow(1, [inner], Margins(0, 0)) : inner, Paragraph(5, "Two")));
+
+        pages.Should().HaveCount(2);
+        var box = RootChildren(pages[1])[0].Fragment.Size.Height;
+        RootChildren(pages[1])[1].Offset.Y.Should().Be(dropped ? box : box + 9, dropped
+            ? "the minimum makes the box taller than its 108 pt of content: the margin is dropped, also inside a box without a height"
+            : "the pages before and this one together show the box as tall as its content: the margin leaves it");
+    }
+
     [Fact]
     public void Bottom_padding_keeps_the_last_childs_bottom_margin_inside_the_parent()
     {
