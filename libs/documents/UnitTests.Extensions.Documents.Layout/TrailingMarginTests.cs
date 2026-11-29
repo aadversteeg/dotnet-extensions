@@ -48,7 +48,7 @@ public class TrailingMarginTests
         new(new DocumentMetadata("Test", null), new PageStyle(300.Pt(), (areaHeight + 20).Pt(), Edges.All(10.Pt())), Flow(0, [.. children]));
 
     /// <summary>
-    /// An empty box with bottom padding or a bottom border, where the page ends inside it (found in fix round 5 while
+    /// An empty box with bottom padding or a bottom border, where the page ends inside it (found while
     /// testing the row-cut rule): its bottom padding and border are no place for a break, so when they do not fit, the
     /// box moves to the next page whole. Before, an empty box was placed anyway — empty content "fits" even the
     /// negative height left once that room is kept free — and its bottom ran past the page end by up to its padding
@@ -169,8 +169,8 @@ public class TrailingMarginTests
 
     /// <summary>
     /// The rule is general (CSS Fragmentation 3 §5.2: margins adjoining an unforced break are truncated): it holds in
-    /// every box without a bottom inset, a table cell included, not only in the page root. Spot check of fix round 3,
-    /// mutant R3N1c: a cell with two paragraphs, each with a 10 pt bottom margin, beside a long cell; no grid lines and no
+    /// every box without a bottom inset, a table cell included, not only in the page root. The case:
+    /// a cell with two paragraphs, each with a 10 pt bottom margin, beside a long cell; no grid lines and no
     /// cell padding, so nothing of the cell follows the second paragraph's margin. When the page ends inside the row,
     /// that margin adjoins the break and is cut off there: the paragraph stays on its page. With bottom padding in the
     /// cell the margin cannot be cut (the padding must end on the page with the cell), and the paragraph moves on.

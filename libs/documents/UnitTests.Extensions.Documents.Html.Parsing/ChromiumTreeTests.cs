@@ -75,7 +75,7 @@ public class ChromiumTreeTests
     [Fact]
     public void A_nul_before_the_doctype_keeps_the_doctype_and_the_mode()
     {
-        // HD-1: before the fix one stray NUL byte turned an accepted document into a quirks-mode one.
+        // Case hd1-doctype: one stray NUL byte before the doctype once turned an accepted document into a quirks-mode one.
         var parsed = HtmlParser.Parse("\0<!DOCTYPE html><p>x").Match(result => result, error => throw new InvalidOperationException(error.ToString()));
 
         parsed.Document.Mode.Should().Be(DocumentMode.NoQuirks);
@@ -101,7 +101,7 @@ public class ChromiumTreeTests
     }
 
     [Theory]
-    // Listed limit (docs/architecture.md, HD-8): a fragment in a foreign context keeps the standard, where the adjusted
+    // Listed limit (docs/architecture.md, cases limit-hd8-*): a fragment in a foreign context keeps the standard, where the adjusted
     // current node is the context element, so </strong> is ignored. Chromium 159 (innerHTML, measured) gives
     // "<b><strong></strong></b><strong></strong>" for the first three and puts "y" inside the svg for the fourth.
     [InlineData(ElementNamespace.MathMl, "math", "<b><strong></b></strong><strong>", "| <b>\n|   <strong>\n| <strong>\n|   <strong>\n")]
@@ -115,7 +115,7 @@ public class ChromiumTreeTests
     [Fact]
     public void A_fragment_in_a_title_context_keeps_the_standard_a_listed_limit()
     {
-        // Listed limit (docs/architecture.md, HD-8): the standard replaces a NUL in RCDATA by U+FFFD; Chromium 159
+        // Listed limit (docs/architecture.md, cases limit-hd8-*): the standard replaces a NUL in RCDATA by U+FFFD; Chromium 159
         // (innerHTML of a title, measured) drops it and gives "fillertext".
         var tree = HtmlParser.ParseFragment("\0filler\0text", new HtmlFragmentContext(ElementNamespace.Html, "title"))
             .Match(result => HtmlTreeText.Format(result.Fragment), error => $"error: {error}\n");
@@ -124,7 +124,7 @@ public class ChromiumTreeTests
     }
 
     [Theory]
-    // Listed limit (docs/architecture.md, HD-10): an <option> after a selectedcontent that is still open. The engine's
+    // Listed limit (docs/architecture.md, case limit-hd10-selectedcontent): an <option> after a selectedcontent that is still open. The engine's
     // clones are its own: Chromium 159 (DOMParser, measured) leaves the first two selectedcontent elements empty and
     // puts no embed in the third. The style front-end refuses every such document (select).
     [InlineData("<select>\n<selectedcontent><option value=v></table><embed><embed>", "| <html>\n|   <head>\n|   <body>\n|     <select>\n|       \"\n\"\n|       <selectedcontent>\n|         <embed>\n|         <embed>\n")]

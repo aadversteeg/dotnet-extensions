@@ -1,4 +1,4 @@
-# Architecture of Ave.Extensions.Documents (milestone M1, and milestone M2 as far as it is merged)
+# Architecture of Ave.Extensions.Documents
 
 For a reviewer who has never seen the code. It says what each part is for, where the contracts are, where every
 policy and whole algorithm lives, what is known not to work, and how each claim is checked. Paths are relative to the
@@ -383,7 +383,7 @@ far out a double keeps few bits of a pixel. A known limit, to be repaired
 holds pixels and no font, and refused by the PDF back-end (`Documents.Pdf.Write.FontEmbeddingNotPermitted`), so
 `ToPng` draws a document that `ToPdf` refuses. JPEG: arithmetic coding, 12-bit, lossless and four components are refused, as when a
 PDF embeds them. Encoding a PNG costs more than drawing the page (about 50 ms at 96 dpi, 500 ms at 300 dpi for an A4
-page); speed is stage 5's work. Memory and time not yet bounded beyond the limits below: `ToPngPages` draws and keeps
+page); that speed is not tuned. Memory and time not yet bounded beyond the limits below: `ToPngPages` draws and keeps
 every page before it returns (about 35 MB per A4 page at 300 dpi); a damaged JPEG can cost the decoder hundreds of MB and
 seconds before it reports its error (inside the limit of 2^26 pixels, so a cost, not a breach); and a page model has no
 work limit, so a hostile one (thousands of glyphs that each cover the page) can take many seconds. Each distinct image
@@ -472,7 +472,7 @@ per slot and takes minutes (measured on a Linux development machine, .NET 10, Re
 2^22 slots, 4 096 × 1 024, about 210 s and 61 GB; the peak stays under 200 MB). Making that time grow with the table
 is work on the table layout, not a lower limit.
 
-In stage 3 a limit that is reached ends the work where it is reached: the style resolution fails with the limit's
+In style resolution a limit that is reached ends the work where it is reached: the style resolution fails with the limit's
 error, in both modes of `HtmlStyleOptions.Unsupported`, and returns no partly styled tree. Selector matching
 (`Css/Selectors/SelectorMatcher.cs`) computes, per step of a selector and element, whether the steps up to it match
 and whether some ancestor's or earlier sibling's do, with an explicit stack, each once per cascade while the memo has
@@ -524,7 +524,7 @@ equal on x64 Linux, x64 Windows and arm64 Linux in CI for .NET 10; a manual chec
 construction (no clock, no machine state), but no test compares it across platforms; and with another runtime or
 another zlib build the same content can come out as other compressed bytes.
 
-## HTML/CSS front-end (stage 3: text to computed styles)
+## HTML/CSS front-end: text to computed styles
 
 ```
 HTML text ──HtmlParser.Parse──▶ HtmlParseResult ─┐
@@ -577,7 +577,7 @@ number line-height as number × font size, the used value Chromium returns even 
 Chromium's own values where Chromium computes one (`-webkit-center`, `-webkit-left`, `-webkit-right`), so no value is
 mapped in the comparison.
 
-Known limits of stage 3 (also in the profile document):
+Known limits of parsing and style resolution (also in the profile document):
 
 - Refused, not implemented: quirks-mode documents; form controls that are drawn; the elements Chromium gives rules or
   a layout of their own (details, summary, marquee, option, optgroup, audio, canvas, embed, iframe, object, svg, math)
@@ -596,7 +596,7 @@ Known limits of stage 3 (also in the profile document):
 - Encodings: the HTML parser decodes UTF-8 and UTF-16. It refuses a `meta` element or an XML declaration that names
   another encoding, and bytes that are not UTF-8 with nothing declaring an encoding, which a browser would decode by a
   detected legacy encoding. Valid UTF-8 with no declaration is read as UTF-8, as Chromium 159 reads a local file; over
-  HTTP Chromium would detect windows-1252 for it (E-1). Of two `charset` attributes on one `meta`, the last counts in
+  HTTP Chromium would detect windows-1252 for it. Of two `charset` attributes on one `meta`, the last counts in
   the first 1024 bytes, as in Chromium; past them tree construction sees only the first (the tokenizer drops a
   repeated attribute). The CSS reader decodes UTF-8 and UTF-16; a style sheet in another encoding is read only when
   its bytes are ASCII, else refused.
@@ -604,13 +604,13 @@ Known limits of stage 3 (also in the profile document):
   in the data state, after `<` and in CDATA; U+FFFD and frameset-ok; `search` not special; formatting elements with
   `is`; a NUL in a processing instruction; the selectedcontent clone of script, object, iframe and embed; a UTF-16
   tail). It keeps the standard, a listed limit, where the input is rare and the tree is not styled: head elements
-  inside `template` (HD-6); an HTML element named like a camel-case SVG element closed from inside SVG (HD-7);
+  inside `template` (cases `limit-hd6-*`); an HTML element named like a camel-case SVG element closed from inside SVG (case `limit-hd7-clippath`);
   fragment parsing in a `template`, `textarea`, `title` or `select` context, or in a foreign context (`math`, `mi`,
-  svg `title` and `desc`; HD-8); an `<option>` opened inside an open `<selectedcontent>` (HD-10, behind the refused
+  svg `title` and `desc`; cases `limit-hd8-*`); an `<option>` opened inside an open `<selectedcontent>` (case `limit-hd10-selectedcontent`, behind the refused
   `select`; the clones the engine makes there are its own, neither the standard's nor Chromium's); white space after a
-  row with an open formatting element in a template (HD-11). Each is a case of
-  `tools/reference/chromium/html-tree/cases.tsv`, pinned as still different; the foreign contexts and the HD-10
-  clones are pinned by the engine's own tree (`ChromiumTreeTests`).
+  row with an open formatting element in a template (case `limit-hd11-template-row`). Each is a case of
+  `tools/reference/chromium/html-tree/cases.tsv`, pinned as still different; the foreign contexts and the clones of
+  `limit-hd10-selectedcontent` are pinned by the engine's own tree (`ChromiumTreeTests`).
 - No pseudo-elements but `::before` and `::after` with strings, `attr()` and counters (see **Generated text**), no `:has()`,
   `:lang()`, `:dir()`; selectors Chromium 159 rejects are invalid here too (the `s`
   attribute modifier, `:heading`).
@@ -638,8 +638,8 @@ Known limits of stage 3 (also in the profile document):
   an img with alt text and a size whose image is not there (Chromium shows the alt text inline, and the size computes
   to auto); `fencedframe` and `geolocation`. An inline img whose image is not there and that has no alt text gets
   Chromium's values: its width, height and aspect-ratio compute to auto, unless it has both sizes, or an aspect-ratio
-  and one of them. Whether an image is there, stage 3 decides by its signature only: the bytes start as a PNG or a
-  JPEG file. Whether they decode is checked where the image is read, in stage 4.
+  and one of them. Whether an image is there, style resolution decides by its signature only: the bytes start as a PNG or a
+  JPEG file. Whether they decode is checked where the image is read, in box generation.
 - `-webkit-left`, `-webkit-right`, `-webkit-center` (from align attributes and the caption) must align descendant
   blocks as well as text; `border-style: inset` and `outset` (hr, table border) are drawn in two shades by Chromium;
   `overflow: hidden | clip` (hr, img) clips; `aspect-ratio: auto` with a ratio (the width and height attributes of
@@ -659,7 +659,7 @@ Known limits of stage 3 (also in the profile document):
   tied: box generation reads the registry for the HTML front-end only, and a later package ties the code front-end to
   it.
 
-## HTML front-end (stage 4: box generation)
+## HTML front-end: box generation
 
 ```
 StyledHtmlDocument ──HtmlBoxGenerator.Generate──▶ HtmlBoxes (StyledDocument + FontSet) ──DocumentLayout.Run──▶ PageDocument
@@ -1360,7 +1360,7 @@ Each is documented next to its code as well.
   take 130 calls, a quarter of a second, 10 MB and 304 KB of stack. The cost per page is not constant: the same nesting
   over 20 pages takes 155,776 calls, 74 s and 68 GB allocated (peak about 150 MB), and over 200 pages it does not finish
   in 30 minutes, because a paragraph and the boxes around it are laid out again on every page. A layout result kept
-  within the page and carried from page to page is the follow-up, in the next stage 1 pull request.
+  within the page and carried from page to page is not built.
 - **Text decoration:** only solid lines of the automatic thickness and position exist: `text-decoration-style` other than `solid`, `text-decoration-thickness` and `text-underline-offset` other than `auto`, `text-underline-position` other than `auto`, `text-emphasis` and `text-shadow` are not in the model. `text-decoration-skip-ink: all` is not in the model (`auto` and `none` are). Under whole-pixel metrics a line's top is rounded to a whole pixel counted from its line box's top, so it lies a whole number of pixels from its text's baseline; Chromium paints each baseline at a whole pixel of the page and its lines from there. Where line tops lie on whole pixels the two are equal (every case but one); where they do not, each line lies the same distance from its baseline in both and moves with the engine's unrounded baseline, by at most half a pixel (case `dl-fraction`, 17 of 18 rows; pinned by `TextDecorationTests.Where_a_line_top_is_off_the_whole_pixel_each_line_lies_from_its_baseline_as_in_Chromium_and_moves_with_the_unrounded_baseline`).
 - **Against Chromium:** at most font sizes Chromium's text is narrower than the font's advances, by a share that
   depends on the size (0.039 % at 10 pt, 0.071 % at 11 pt, more at small sizes; none at 9, 10.5 and 12 pt), so a line

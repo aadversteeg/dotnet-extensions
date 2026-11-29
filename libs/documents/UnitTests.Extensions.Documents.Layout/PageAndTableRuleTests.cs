@@ -158,7 +158,7 @@ public class PageAndTableRuleTests
     /// its children, never before the first one of a fragment. The first cell of a table's first row passes it on up
     /// to the table (each is its container's first child), which then moves to the next page; any other cell is no
     /// first child, and the break meets no flow that could honour it (cells of a row are side by side). So a hand-made
-    /// second cell whose first paragraph has <c>break-before: page</c> is laid out as without it (round-2 mutant N15).
+    /// second cell whose first paragraph has <c>break-before: page</c> is laid out as without it.
     /// </summary>
     [Fact]
     public void A_forced_break_before_the_first_child_of_a_later_cell_is_the_cell_s_own_and_breaks_nothing()
@@ -180,8 +180,8 @@ public class PageAndTableRuleTests
     /// A row whose text cell has no line on the page yet moves to the next page whole, also where an empty block with
     /// padding and a background beside it fits: cutting the row there would break the text cell before its first line, a
     /// last resort, and the break before the row is perfect. Chromium prints the same (cases <c>c-cell-first-line</c> and
-    /// <c>fr-cell-first-line-block-fits</c>, Fluent <c>OrphansWidowsTests</c>). Milestone 1 cut the row there and ended the
-    /// page with the coloured block alone (probe run 35, SP-1).
+    /// <c>fr-cell-first-line-block-fits</c>, Fluent <c>OrphansWidowsTests</c>). The engine once cut the row there and ended the
+    /// page with the coloured block alone.
     /// </summary>
     [Fact]
     public void A_row_whose_cell_has_no_line_on_the_page_yet_moves_whole_although_a_coloured_block_beside_it_fits()
@@ -189,7 +189,7 @@ public class PageAndTableRuleTests
         // A cell holding only a padded coloured block (6 pt) beside a cell "x" (12 pt). Where the block fits on the page
         // but the line does not, cutting the row would break the text cell before its first line, a last resort; the
         // break before the row is perfect, so the row moves to the next page whole. Chromium prints the same
-        // (tools/reference/chromium, case c-cell-first-line). (Milestone 1 cut the row there and placed the block alone.)
+        // (tools/reference/chromium, case c-cell-first-line). (The engine once cut the row there and placed the block alone.)
         var blue = new Color(0x20, 0x40, 0xC0);
         var moved = 0;
         for (var offset = 120.0; offset < 150; offset += 0.5)
@@ -199,7 +199,7 @@ public class PageAndTableRuleTests
                 BoxStyle.Initial with { Padding = new Edges(3.Pt(), 0.Pt(), 3.Pt(), 0.Pt()), Background = blue }, [], Models.At(0));
             var cells = new Box(t.Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, BoxStyle.Initial, [block], Models.At(0));
             var table = t.Table([new TrackSize.Fill(1), new TrackSize.Fill(1)], t.Body(t.Row(t.Cell("x", BoxStyle.Initial), cells)));
-            // A paragraph before the table, its bottom margin moving the table down (as the spot check's probes do).
+            // A paragraph before the table, its bottom margin moving the table down by the offset.
             var intro = Models.Paragraph(900, "intro", BoxStyle.Initial with { Margin = new Edges(0.Pt(), 0.Pt(), (offset - 12).Pt(), 0.Pt()) });
 
             var result = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), TableModels.Page(280, 150, intro, table));

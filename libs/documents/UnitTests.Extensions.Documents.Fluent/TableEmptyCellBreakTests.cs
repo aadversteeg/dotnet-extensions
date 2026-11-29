@@ -10,8 +10,8 @@ using static Ave.Extensions.Documents.Fluent.Elements;
 namespace UnitTests.Extensions.Documents.Fluent;
 
 /// <summary>
-/// A table row with a cell that draws nothing at a page break (spot check of fix round 3, finding SC-1, probes K6 and
-/// K7; probe run 35, SP-1). The rule: a row is cut inside itself only when, on this page and below the top of that row,
+/// A table row with a cell that draws nothing at a page break.
+/// The rule: a row is cut inside itself only when, on this page and below the top of that row,
 /// some cell draws something, and something of the row is left for the next page. A cell without content, or with
 /// content that draws nothing (invisible characters, an empty block with padding only), never makes that cut; so a row
 /// that does not fit moves to the next page whole, and no page shows a strip of a row without text.
@@ -168,7 +168,7 @@ public class TableEmptyCellBreakTests
             .Concat(Boxes(page.Root.Fragment, new Point(0, 0), SemanticRole.TableCell))
             .Select(box => $"{number} {box.Box.Box.Role} {box.At.X:0.###} {box.At.Y:0.###} {box.Box.Size.Width:0.###} {box.Box.Size.Height:0.###}"));
 
-    /// <summary>The row shapes of probe K7: one-line rows, two-line rows, and three-line text beside an empty and a
+    /// <summary>The row shapes that showed such a strip before the rule: one-line rows, two-line rows, and three-line text beside an empty and a
     /// short cell; each with the empty cell of the given kind.</summary>
     private static (string Name, ValueList<TrackSize> Columns, Func<int, TableRowElement> Row, Func<int, IEnumerable<string>> Words)[] Shapes(string empty) =>
     [
@@ -205,7 +205,7 @@ public class TableEmptyCellBreakTests
     [Fact]
     public void Rows_with_text_in_every_cell_still_break_as_before()
     {
-        // The control of probe K7: one-line rows with text in both cells never showed a strip; they still do not.
+        // The control: one-line rows with text in both cells never showed a strip; they still do not.
         for (var offset = 0.0; offset < 30; offset += 0.25)
         {
             var table = Table(Columns(Fill(1), Fill(1)), [.. Enumerable.Range(0, 30).Select(i => TableRow([Cell($"r{i:00}"), Cell("v")]))]).GridLines(1.Pt(), Color.Black);

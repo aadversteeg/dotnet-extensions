@@ -11,7 +11,7 @@ namespace UnitTests.Extensions.Documents.Architecture;
 /// names refers to one of the rule's codes in its source. That is what is checked: the named class tests the code, not
 /// necessarily this rule. Several rules share one code and one class (ten rows name only Pdf.Write.InvalidPageModel and
 /// Render.Pdf PageModelContractTests), so one mention satisfies all of them; whether a test fails when a particular
-/// refusal is removed is shown by the mutant runs of the fix rounds, not here. The matrix builder
+/// refusal is removed is shown by mutation testing, not here. The matrix builder
 /// (tools/conformance/build-matrix.py) lists every rule id on its own.
 /// </summary>
 public class ConformanceMatrixTests

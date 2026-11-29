@@ -10,7 +10,7 @@ using static Ave.Extensions.Documents.Fluent.Elements;
 namespace UnitTests.Extensions.Documents.Fluent;
 
 /// <summary>
-/// The rule for a row that a page break cuts (fix round 5, SP-1, after probe run 35): a row is cut inside itself only
+/// The rule for a row that a page break cuts: a row is cut inside itself only
 /// when, on this page and below the top of that row, some cell draws something, and something of the row is left for
 /// the next page. Decided from the placed result, not from the document tree. So a short label that spans rows, whose
 /// text sits above the row that does not fit, does not make that row a strip at the page end; nor does a cell that
@@ -112,7 +112,7 @@ public class TableRowCutTests
     [MemberData(nameof(LabelShapes))]
     public void A_short_label_that_spans_rows_never_leaves_an_empty_strip_at_the_page_end(int span, int lines, bool kept)
     {
-        // Probe P2 of review 35: up to 120 of 120 start offsets ended a page with a strip of the row that did not fit,
+        // Before the rule, up to 120 of 120 start offsets ended a page with a strip of the row that did not fit,
         // because the label beside it had placed its text in an earlier row and still counted as placing part of it.
         foreach (var clone in new[] { true, false })
         {
@@ -185,7 +185,7 @@ public class TableRowCutTests
         // count as showing something (NoEmptyStrip on every page).
         EveryShape(kind).Should().Be(0, "a part of a row that shows only the drawing never ends a page");
 
-    /// <summary>The cell kind in one-line rows beside text (probe P3 of review 35), and as the third cell beside a
+    /// <summary>The cell kind in one-line rows beside text (a shape that ended pages with a strip before the rule), and as the third cell beside a
     /// label over three one-line rows and over two rows of three lines. In the one-line rows the text is 14 pt, so its
     /// line is taller than a line of the cell beside it (12 pt): page ends fall where that line fits and the text does
     /// not, and only what the cell draws decides the cut there. Returns how many pages of the one-line rows end with a
@@ -234,8 +234,8 @@ public class TableRowCutTests
         }
     }
 
-    /// <summary>A label over three rows that holds only <paramref name="label"/>, beside 14 pt text in every row (probe
-    /// Q5 of review 36). Eighteen rows; returns the table and its words.</summary>
+    /// <summary>A label over three rows that holds only <paramref name="label"/>, beside 14 pt text in every row.
+    /// Eighteen rows; returns the table and its words.</summary>
     private static (TableElement Table, string[] Words) LabelHolding(Func<Element> label)
     {
         var table = Table(
@@ -252,7 +252,7 @@ public class TableRowCutTests
     [MemberData(nameof(DrawsOnlyInTheFirstRow))]
     public void A_rule_or_an_image_counts_as_drawn_only_where_it_lies(string kind)
     {
-        // Review 36, surviving mutant IM1: with a rule or an image counted wherever it lies, a label that holds only a
+        // A variant of the rule that counts a rule or an image wherever it lies fails here: a label that holds only a
         // small nested table with lines (rules) or a small image, all within its first row, made a cut inside the
         // rows below it, and 91 of 120 pages ended with an empty strip. What the label draws lies above those rows.
         // The table is the one of the twin test below (with one-line rows the row is never cut any more, so
@@ -290,7 +290,7 @@ public class TableRowCutTests
     [Fact]
     public void The_bottom_border_of_a_box_counts_as_drawn_at_the_bottom_of_the_box()
     {
-        // Review 36, surviving mutant BB1: a label that holds only an empty block with 28 pt top padding and a 2 pt
+        // A label that holds only an empty block with 28 pt top padding and a 2 pt
         // bottom border; the border lies in the label's second row (its first row is one 14 pt line high). Beside it, the
         // second row's cell starts with a line that shows nothing (a zero width space) and goes on with text. Where that
         // first line and the border fit but the text does not, the row is cut and the border is all the page shows of it.
@@ -315,9 +315,9 @@ public class TableRowCutTests
     [Fact]
     public void P1_a_label_over_three_one_line_rows_moves_the_row_that_does_not_fit_whole()
     {
-        // Probe P1 of review 35, clone with 1 pt lines, page area 180: page 1 ended with "row #57, 10.6 high: NO TEXT"
+        // Clone with 1 pt lines, page area 180: before the rule page 1 ended with "row #57, 10.6 high: NO TEXT"
         // under "Day3 a3", and the whole row "b3" followed on page 2. That cut is refused now, and the latest break left
-        // is the one between "a3" and "b3": a row span does not keep its rows together (fix round 6, SL-1), so page 1
+        // is the one between "a3" and "b3": a row span does not keep its rows together, so page 1
         // ends with "Day3 a3" and the label continues on page 2 beside "b3" and "c3".
         var table = Table(Columns(60.Pt(), Fill(1)), [.. Enumerable.Range(0, 6).SelectMany(u => new TablePart[]
         {
@@ -336,7 +336,7 @@ public class TableRowCutTests
     [Fact]
     public void P3_a_cell_of_only_a_zero_width_space_does_not_cut_the_row_beside_it()
     {
-        // Probe P3 of review 35: the table on page 1 was 165.6 high, its last 10.6 a strip without text (row "r10" on
+        // Before the rule the table on page 1 was 165.6 high, its last 10.6 a strip without text (row "r10" on
         // page 2). The cell's text is a paragraph in the document tree, but its line draws nothing.
         var table = Table(Columns(Fill(1), Fill(1)), [.. Enumerable.Range(0, 14).Select(i => (TablePart)TableRow([Cell($"r{i:00}"), Cell("\u200B")]))]).GridLines(1.Pt(), Color.Black);
 

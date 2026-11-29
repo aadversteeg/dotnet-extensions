@@ -91,7 +91,7 @@ public class EncodingTests
     }
 
     [Theory]
-    // A listed limit (docs/architecture.md, stage 3, the encodings): past the first 1024 bytes the prescan does not see the meta, and
+    // A listed limit (docs/architecture.md, known limits of parsing and style resolution, the encodings): past the first 1024 bytes the prescan does not see the meta, and
     // tree construction sees only the first of two charset attributes (the tokenizer drops a repeated attribute).
     [InlineData("<meta charset=utf-8 charset=shift_jis>", true)]
     [InlineData("<meta charset=shift_jis charset=utf-8>", false)]

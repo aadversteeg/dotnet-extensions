@@ -12,7 +12,7 @@ using static Ave.Extensions.Documents.Fluent.Elements;
 namespace UnitTests.Extensions.Documents.Fluent;
 
 /// <summary>
-/// The sweep of item A of milestone 2 (where a page starts and where a row is cut): generated documents of every kind of
+/// The sweep of where a page starts and where a row is cut: generated documents of every kind of
 /// leading space before every kind of first piece, at 51 start offsets each, on the 276 × 150 pt page area of the
 /// <c>a1-*</c> reference cases. For every document: it is laid out (no refusal: nothing in it is taller than a page),
 /// every word is on some page exactly once, nothing passes the end of the page area, and no part of a table row that
