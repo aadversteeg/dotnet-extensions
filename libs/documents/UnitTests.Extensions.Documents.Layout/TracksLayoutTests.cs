@@ -90,6 +90,34 @@ public class TracksLayoutTests
         Cells(fragment).First().Size.Height.Should().Be(60);
     }
 
+    /// <summary>THE RULE under rounding to 1/64 px (the HTML profile), on a cell with a height of its own over three rows of
+    /// one 12 pt line: each part is floored to 1/64 px and the last receiving row takes what is left; the parts are in
+    /// proportion to the receiving rows alone. A cell of 37.5 pt: 0.5 pt each, floored to 0.492 pt, the last row 0.516 pt.
+    /// A cell of 72 pt beside a middle row of 19.5 pt of its own and a last row of two lines: rows 1 and 3 share the 16.5 pt
+    /// by their 12 and 24 pt, not by all 55.5 pt (5.496 pt and 11.004 pt).</summary>
+    [Theory]
+    [InlineData(37.5, null, 1, 12.4921875, 12.4921875, 12.515625)]
+    [InlineData(72.0, 19.5, 2, 17.49609375, 19.5, 35.00390625)]
+    public void A_cell_spanning_rows_floors_each_part_to_the_layout_s_step_and_gives_the_rest_to_the_last_receiving_row(double height, double? middle, int lastLines, double first, double second, double third)
+    {
+        var t = new TableModels();
+        var plain = BoxStyle.Initial;
+        var tall = t.Cell("s", plain with { Span = new CellSpan(1, 3), TableHeight = height.Pt() });
+        var table = t.Table(
+            [new TrackSize.Fixed(50.Pt()), new TrackSize.Fixed(50.Pt())],
+            t.Body(
+                t.Row(tall, t.Cell("a", plain)),
+                t.Row(middle is { } points ? plain with { TableHeight = points.Pt() } : null, t.Cell("b", plain)),
+                t.Row(t.Lines([.. Enumerable.Range(1, lastLines).Select(line => $"c{line}")]) with { Style = plain })));
+        var document = TableModels.Page(300, 300, table) with { Profile = LayoutProfile.Default with { LengthRounding = LengthRounding.SixtyFourthPixels } };
+
+        var fragment = TableOn(Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), document).Value.Single());
+
+        var rows = ((BoxFragment)fragment.Children[0].Fragment).Children.Select(row => row.Fragment.Size.Height);
+        rows.Should().Equal([first, second, third]);
+        Cells(fragment).First().Size.Height.Should().Be(height);
+    }
+
     [Fact]
     public void A_cell_spanning_two_rows_gives_what_it_asks_beyond_them_to_a_row_in_which_another_spanning_cell_starts()
     {
