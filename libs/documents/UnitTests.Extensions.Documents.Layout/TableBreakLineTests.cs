@@ -22,8 +22,9 @@ public class TableBreakLineTests
     /// block whose margin moves the table <paramref name="offset"/> down.</summary>
     /// <summary>With <paramref name="empty"/> set, every row has a third cell, without content of that kind
     /// (<see cref="TableModels.EmptyKinds"/>).</summary>
-    /// <summary>With <paramref name="third"/> set, every row has a third cell of one paragraph of that text.</summary>
-    private static StyledDocument Rows(double lineWidth, double offset, double pageHeight, int count = 30, double fontSize = 10, BoxDecorationBreak mode = BoxDecorationBreak.Slice, string? empty = null, string? third = null)
+    /// <summary>With <paramref name="third"/> set, every row has a third cell of one paragraph of that text; with
+    /// <paramref name="alone"/> also set, that cell is the row's only cell.</summary>
+    private static StyledDocument Rows(double lineWidth, double offset, double pageHeight, int count = 30, double fontSize = 10, BoxDecorationBreak mode = BoxDecorationBreak.Slice, string? empty = null, string? third = null, bool alone = false)
     {
         var t = new TableModels();
         var cell = Lined(lineWidth);
@@ -34,10 +35,16 @@ public class TableBreakLineTests
         Box[] Cells(int i) => (empty, third) switch
         {
             (null, null) => [Cell($"row{i:00}"), Cell("value")],
+            (null, _) when alone => [Cell(third)],
             (null, _) => [Cell($"row{i:00}"), Cell("value"), Cell(third)],
             _ => [Cell($"row{i:00}"), Cell("value"), t.Empty(empty, cell)],
         };
-        ValueList<TrackSize> columns = empty is null && third is null ? [new TrackSize.Fill(1), new TrackSize.Fill(1)] : [new TrackSize.Fill(1), new TrackSize.Fill(1), new TrackSize.Fill(1)];
+        ValueList<TrackSize> columns = (empty, third) switch
+        {
+            (null, null) => [new TrackSize.Fill(1), new TrackSize.Fill(1)],
+            (null, _) when alone => [new TrackSize.Fill(1)],
+            _ => [new TrackSize.Fill(1), new TrackSize.Fill(1), new TrackSize.Fill(1)],
+        };
         var table = t.Table(columns, t.Body([.. Enumerable.Range(0, count).Select(i => t.Row(Cells(i)))]));
         return TableModels.Page(280, pageHeight, spacer, table with { Style = table.Style with { DecorationBreak = mode } });
     }
@@ -140,15 +147,30 @@ public class TableBreakLineTests
     [InlineData("\u00AD", 1.0)]
     [InlineData("\u2060", 0.0)]
     [InlineData("\u2060", 1.0)]
-    public void A_cell_of_only_a_character_without_width_breaks_as_a_cell_of_one_line(string character, double lineWidth)
+    public void A_cell_of_only_a_character_without_width_breaks_as_a_cell_of_one_line(string character, double lineWidth) =>
+        BreaksAsACellOfOneLine(character, lineWidth, alone: false);
+
+    /// <summary>The same sweep where that cell is its row's only cell, so its one line alone sets the row's height: a cell
+    /// of such a character without a line would make every row lower than with "x".</summary>
+    [Theory]
+    [InlineData("\u200B", 0.0)]
+    [InlineData("\u200B", 1.0)]
+    [InlineData("\u00AD", 0.0)]
+    [InlineData("\u00AD", 1.0)]
+    [InlineData("\u2060", 0.0)]
+    [InlineData("\u2060", 1.0)]
+    public void A_row_of_only_a_cell_of_a_character_without_width_breaks_as_a_row_of_one_line(string character, double lineWidth) =>
+        BreaksAsACellOfOneLine(character, lineWidth, alone: true);
+
+    private static void BreaksAsACellOfOneLine(string character, double lineWidth, bool alone)
     {
         foreach (var mode in new[] { BoxDecorationBreak.Clone, BoxDecorationBreak.Slice })
         {
             for (var offset = 0.0; offset < 40; offset += 0.5)
             {
-                var because = $"{mode}, line width {lineWidth}, offset {offset}";
-                var pages = Paginate(Rows(lineWidth, offset, 150, mode: mode, third: character));
-                var control = Paginate(Rows(lineWidth, offset, 150, mode: mode, third: "x"));
+                var because = $"{mode}, line width {lineWidth}, offset {offset}, alone {alone}";
+                var pages = Paginate(Rows(lineWidth, offset, 150, mode: mode, third: character, alone: alone));
+                var control = Paginate(Rows(lineWidth, offset, 150, mode: mode, third: "x", alone: alone));
 
                 Geometry(pages).Should().Equal(Geometry(control), because);
                 pages.SelectMany(page => Boxes(page.Root.Fragment, new Point(0, 0), SemanticRole.TableCell))

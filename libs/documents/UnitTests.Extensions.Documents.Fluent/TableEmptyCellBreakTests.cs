@@ -126,6 +126,33 @@ public class TableEmptyCellBreakTests
         }
     }
 
+    /// <summary>The same where the cell of only such a character is the only cell with content in its row: 30 rows of it beside
+    /// a cell without children, so that cell's one line alone sets the row's height. Every page holds the same rows and cells
+    /// at the same places and of the same sizes as with "x", and the same lines and fills, in both modes and at every offset.</summary>
+    [Theory]
+    [InlineData("\u200B")]
+    [InlineData("\u00AD")]
+    [InlineData("\u2060")]
+    public void A_row_whose_only_content_is_a_character_without_width_breaks_as_a_row_of_one_line(string character)
+    {
+        foreach (var clone in new[] { true, false })
+        {
+            for (var offset = 0.0; offset < 30; offset += 0.5)
+            {
+                TableElement Table(string text)
+                {
+                    var table = Elements.Table(Columns(Fill(1), Fill(1)), [.. Enumerable.Range(0, 30).Select(_ => TableRow([Cell(text), Empty("no children")]))])
+                        .GridLines(1.Pt(), Color.Black);
+                    return clone ? table : table.SplitLinesAtBreaks();
+                }
+
+                var because = $"{(clone ? "clone" : "slice")}, offset {offset}";
+                Geometry(Paginate(Table(character), offset)).Should().Equal(Geometry(Paginate(Table("x"), offset)), because);
+                Painted(Table(character), offset).Should().Equal(Painted(Table("x"), offset), because + ": the same lines and fills on every page");
+            }
+        }
+    }
+
     /// <summary>Per page, every fill and path the painter draws (the grid lines and borders; the glyphs of "x" left out).</summary>
     private static IEnumerable<string> Painted(TableElement table, double offset)
     {
