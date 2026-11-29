@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A forced break on a row of a table inside a cell of another table: Chromium cuts the outer cell; refused, at the inner row. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } </style></head><body>
+<p>lead</p><table><tr><td>o1</td></tr><tr><td><table><tr><td>i1</td></tr><tr style="break-before:page"><td>i2</td></tr><tr><td>i3</td></tr></table></td><td>side</td></tr><tr><td>o3</td></tr></table>
+</body></html>

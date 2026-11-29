@@ -733,10 +733,13 @@ public static partial class HtmlBoxGenerator
         }
 
         /// <summary>Refuses a forced break between two boxes inside a table cell at the element that asks for it
-        /// (<see cref="ForcedBreakWithin"/>).</summary>
+        /// (<see cref="ForcedBreakWithin"/>). A row, row group or cell there belongs to a table that stands in the cell of
+        /// another table: its break would cut the outer table's cell (cases <c>tb-nested-refused</c>).</summary>
         private void RefuseBreakInCell(StyledElement element, string property) =>
             Refuse(HtmlStyleErrorCodes.Unsupported.Value,
-                $"'{property}: page' on <{element.Element.LocalName}> inside a table cell is not drawn in this version: a forced page break between two boxes in a cell is not supported. Put the break on the table row, or before the first box of the cell.",
+                HtmlBoxGenerator.PartOf(element.Style[PropertyRegistry.Display]) == TablePart.None
+                    ? $"'{property}: page' on <{element.Element.LocalName}> inside a table cell is not drawn in this version: a forced page break between two boxes in a cell is not supported. Put the break on the table row, or before the first box of the cell."
+                    : $"'{property}: page' on <{element.Element.LocalName}> of a table that stands in a cell of another table is not drawn in this version: the break would cut the outer table's cell. Put the break on the row of the outer table.",
                 "page", element.Element.Position, property);
 
         private BlockFrame Frame(StyledElement element, NodeId id, int depth, FrameKind kind = FrameKind.Block, int lists = 0, (NodeId, NodeId, NodeId, NodeId)? itemIds = null)

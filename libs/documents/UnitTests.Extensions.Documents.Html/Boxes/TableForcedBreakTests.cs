@@ -48,9 +48,10 @@ public class TableForcedBreakTests
     }
 
     [Theory]
-    [InlineData("tb-cell-inside-refused", "break-before", 4, 67)]
-    [InlineData("tb-cell-after-refused", "break-after", 4, 16)]
-    public void A_forced_break_between_two_boxes_of_a_cell_is_refused_at_its_element_and_left_out_under_warn(string name, string property, int line, int column)
+    [InlineData("tb-cell-inside-refused", "break-before", 4, 67, "Put the break on the table row, or before the first box of the cell.")]
+    [InlineData("tb-cell-after-refused", "break-after", 4, 16, "Put the break on the table row, or before the first box of the cell.")]
+    [InlineData("tb-nested-refused", "break-before", 4, 74, "of a table that stands in a cell of another table is not drawn in this version: the break would cut the outer table's cell. Put the break on the row of the outer table.")]
+    public void A_forced_break_between_two_boxes_of_a_cell_is_refused_at_its_element_and_left_out_under_warn(string name, string property, int line, int column, string advice)
     {
         var refused = HtmlCases.Boxes(name, UnsupportedPolicy.Refuse);
         var warned = HtmlCases.Boxes(name, UnsupportedPolicy.Warn);
@@ -58,6 +59,7 @@ public class TableForcedBreakTests
         refused.IsFailure.Should().BeTrue();
         var error = refused.Error.Parts().Should().ContainSingle().Which;
         error.Code.Should().Be(HtmlStyleErrorCodes.Unsupported.Value);
+        error.Message.Should().EndWith(advice);
         error.Metadata![ErrorMetadataKeys.Value].Should().Be("page");
         error.Metadata[ErrorMetadataKeys.Property].Should().Be(property);
         error.Metadata[ErrorMetadataKeys.SourceLine].Should().Be(line);
