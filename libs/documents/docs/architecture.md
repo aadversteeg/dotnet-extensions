@@ -1261,6 +1261,18 @@ Each is documented next to its code as well.
   one (case `ib-break-justify`: "kk ll" in a box with 5 pt padding and a 1 px border, listed; `HtmlListedDifferenceTests`;
   the cases `ib-justify-*` are equal). Which rounding of Chromium's makes the 1/64 px is not known, so the engine cannot
   tell when it happens.
+- **A soft hyphen or a zero width space at an element's end where the line breaks (HTML):** where a soft hyphen ends an
+  element and a space follows it, or a space and the next element's start (`<span>cc&shy; </span>dddd`, `cc&shy; <span
+  class="bd">dddd</span>`), Chromium counts that space for the line and moves "cc" to the next line where the line is up
+  to 2.69 pt too narrow for it; the engine keeps it. Before an empty padded or bordered box (`cc&shy;<span
+  style="padding: 0 2pt"></span> dddd`) Chromium leaves the justified line 3.9 pt short; the engine fills it. On a
+  justified line that ends in a soft hyphen or a zero width space at an element's end (`<span>cc&shy;</span>dddd`) the
+  engine measures the line 0.07 pt wider than Chromium. Open, case `ib-box-end-invisible`.
+- **Preserved spaces beside a box and vertical-align beside a forced break (HTML):** under `white-space: break-spaces`
+  a letter after a preserved space and a line feed stands 0.27 pt left of Chromium's (the kerning across the space: "y"
+  at 14.425 pt, Chromium 14.695), and on a justified line a padded box that ends in two preserved spaces gives one of
+  them a share where Chromium gives neither. An element with `vertical-align` right after or before a `<br>` has
+  Chromium's lines, but its row is 0.2 to 0.5 pt higher or lower. Open, case `ws-break-spaces-box-va`.
 - **What follows the row of an image sliced in a table (HTML):** Chromium lays an image taller than the page area out
   whole on the page where it starts and draws it in slices on the following pages. It ends the image's row on the next
   page, as tall as the rest of the image, also past the page end. In a row of two or more cells the next row starts

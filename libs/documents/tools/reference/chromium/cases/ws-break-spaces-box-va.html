@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Older differences beside preserved spaces and forced breaks (open): under break-spaces kerning across a preserved space and the share of two spaces that end a padded box on a justified line; the row height of an element with vertical-align beside a forced break. -->
+<style>@page { size: 300pt 800pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } div, p { margin: 0 0 3pt 0; } table { border-collapse: collapse; margin: 0 0 3pt 0; } td { padding: 0; } ul { margin: 0 0 3pt 0; padding-left: 20pt; } .j { text-align: justify; } .r { text-align: right; } .bg { background: #ccc; } .pd { padding: 0 2pt; } .bd { border: 1pt solid black; }</style></head><body>
+<p style="white-space: break-spaces">x
+&#x200B;
+ y</p>
+<p class="j" style="width: 81pt; white-space: break-spaces">aaaa bbbb <span class="pd bg">cc  </span>dddd eeee ffff gggg hhhh</p>
+<div style="width: 100pt">a<br><span style="vertical-align: 4pt">x</span> tail</div>
+<div style="width: 100pt">a<br><span style="vertical-align: super">x</span> tail</div>
+<div style="width: 100pt">a<br><span style="vertical-align: -4pt">x</span> tail</div>
+<div style="width: 100pt"><span style="vertical-align: 4pt">x</span><br>b</div>
+</body></html>

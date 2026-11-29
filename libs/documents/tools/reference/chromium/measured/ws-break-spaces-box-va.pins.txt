@@ -1,0 +1,7 @@
+ws-break-spaces-box-va.boxes.txt 1
+ws-break-spaces-box-va.clips.txt 21
+ws-break-spaces-box-va.glyphs.txt 21
+ws-break-spaces-box-va.lines.txt 1
+ws-break-spaces-box-va.order.txt 22
+ws-break-spaces-box-va.print.txt 23
+ws-break-spaces-box-va.words.txt 21
