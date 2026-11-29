@@ -1,0 +1,8 @@
+br-break-refused-list.boxes.txt 1
+br-break-refused-list.clips.txt 40
+br-break-refused-list.glyphs.txt 40
+br-break-refused-list.ink.txt 18
+br-break-refused-list.lines.txt 6
+br-break-refused-list.order.txt 47
+br-break-refused-list.print.txt 49
+br-break-refused-list.words.txt 40

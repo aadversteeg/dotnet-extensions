@@ -1118,7 +1118,7 @@ public static partial class HtmlBoxGenerator
             {
                 FrameKind.Item => Item(block, layout, children, style),
                 FrameKind.List => ListBox(block, children, style),
-                _ => TablePartBox(block, new Box(block.Id, RoleOf(element, children), layout, style, children, BlockSource(element, style))),
+                _ => TablePartBox(block, new Box(block.Id, RoleOf(element, children), layout, style, children, BlockSource(element.Element.Position, style))),
             };
             return (box, forcedAfter);
         }
@@ -1221,13 +1221,14 @@ public static partial class HtmlBoxGenerator
             };
         }
 
-        /// <summary>The source of a block box: the element's line, and its column too for a box with rounded corners and a
-        /// border, which layout refuses at that place when a page break cuts it
-        /// (<c>Documents.Layout.RoundedBorderBreak</c>, case <c>br-break-refused</c>).</summary>
-        private SourceLocation BlockSource(StyledElement element, BoxStyle style) =>
+        /// <summary>The source of a box of an element: the element's line, and its column too for a box with rounded corners
+        /// and a border, which layout refuses at that place when a page break cuts it
+        /// (<c>Documents.Layout.RoundedBorderBreak</c>): a block, a list, a list item and a block image (cases
+        /// <c>br-break-refused</c>, <c>br-break-refused-list</c>, <c>br-break-refused-item</c>).</summary>
+        private SourceLocation BlockSource(TextPosition position, BoxStyle style) =>
             style is { BorderRadius.IsZero: false, Border.Top.IsVisible: true }
-                ? Source(element.Element.Position) with { Column = element.Element.Position.Column }
-                : Source(element.Element.Position);
+                ? Source(position) with { Column = position.Column }
+                : Source(position);
 
         /// <summary>
         /// The width, minimum and maximum width, sizing box and auto horizontal margins of a block box that is not a table

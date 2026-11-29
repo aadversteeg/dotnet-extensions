@@ -311,7 +311,7 @@ public static partial class HtmlBoxGenerator
                 : children;
             var body = new Box(ids.Body, SemanticRole.ListBody, LayoutAlgorithmId.Flow, BoxStyle.Initial, bodyChildren, source);
             var label = Label(element, ids.Label, ids.Mark, source);
-            return new Box(block.Id, SemanticRole.ListItem, LayoutAlgorithmId.ListItem, style, label is null ? [body] : [label, body], source);
+            return new Box(block.Id, SemanticRole.ListItem, LayoutAlgorithmId.ListItem, style, label is null ? [body] : [label, body], BlockSource(element.Element.Position, style));
         }
 
         private Box? Label(StyledElement element, NodeId id, NodeId mark, SourceLocation source)
@@ -368,7 +368,7 @@ public static partial class HtmlBoxGenerator
         {
             var element = block.Element;
             var role = children.Count == 0 ? SemanticRole.Generic : SemanticRole.List(NumberingOf(ListStyleType(element)));
-            return new Box(block.Id, role, LayoutAlgorithmId.Flow, style, children, Source(element.Element.Position));
+            return new Box(block.Id, role, LayoutAlgorithmId.Flow, style, children, BlockSource(element.Element.Position, style));
         }
 
         /// <summary>

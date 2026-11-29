@@ -160,7 +160,7 @@ public static partial class HtmlBoxGenerator
             var image = new ImageNode(NewId(), decoded.Value, width, height, Source(html.Position) with { Column = html.Position.Column }) { Name = url };
             var alt = html.Attribute("alt");
             var role = alt is { Length: 0 } ? SemanticRole.Decorative : SemanticRole.Figure(alt);
-            return new Box(id, role, LayoutAlgorithmId.Image, style, [image], Source(html.Position));
+            return new Box(id, role, LayoutAlgorithmId.Image, style, [image], BlockSource(html.Position, style));
         }
 
         /// <summary>A computed width or height of an image: a length, or null for auto (a refused value is auto too).</summary>
