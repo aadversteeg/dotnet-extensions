@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A space kept before a character without width at the end of a justified line: Chromium does not widen it. -->
+<style>@page { size: 300pt 500pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } p { margin: 0 0 3pt 0; } .j { text-align: justify; } .a { width: 67pt; } .b { width: 81pt; } .c { width: 130pt; }</style></head><body>
+<p class="j a">aaaa bbbb cc &#x200B; dddd eeee ffff</p>
+<p class="j b">aaaa bbbb cc &#x200B; dddd eeee ffff</p>
+<p class="j a">aaaa bbbb cc &#x2060; dddd eeee ffff</p>
+<p class="j b">aaaa bbbb cc &#x2060; dddd eeee ffff</p>
+<p class="j a">aaaa bbbb cc &#x200E; dddd eeee ffff</p>
+<p class="j b">aaaa bbbb cc &#x200E; dddd eeee ffff</p>
+<p class="j a">aaaa bbbb &#x200B; cc &#x2060; mmmmmmmmmmmmmm</p>
+<p class="j b">aaaa bbbb &#x200E; cc &#x200B; mmmmmmmmmmmmmm</p>
+<p class="j a">aaaa bbbb cc &#xAD; dddd eeee ffff</p>
+<p class="j b">aaaa bbbb cc &#xAD; dddd eeee ffff</p>
+</body></html>

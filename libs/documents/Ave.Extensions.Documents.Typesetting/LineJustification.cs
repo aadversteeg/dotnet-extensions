@@ -30,8 +30,9 @@ public static class LineJustification
     /// <list type="bullet">
     /// <item>Left, right, centre: the line moves; nothing inside it changes (§6.1).</item>
     /// <item>Justify: the free space is shared equally by the word separators inside the line (<c>text-justify:
-    /// inter-word</c>, §6.4; the word-separator characters are listed with <c>word-spacing</c>, §7.1); the spaces at the line's ends were
-    /// already removed by line breaking. The last line of the paragraph and a line that ends in a forced break are
+    /// inter-word</c>, §6.4; the word-separator characters are listed with <c>word-spacing</c>, §7.1); the collapsible spaces at the
+    /// line's ends were removed by line breaking, and a space kept before a character without width at the line's end has no
+    /// share (THE RULE FOR THE SPACES OF A JUSTIFIED LINE, <see cref="Justify"/>). The last line of the paragraph and a line that ends in a forced break are
     /// not justified but start-aligned (<c>text-align-last: auto</c>, §6.3). A line without a word separator cannot
     /// be justified inter-word and is start-aligned too.</item>
     /// <item>A line wider than its box is start-aligned: "If … the inline contents of a line box are too long to
@@ -65,10 +66,15 @@ public static class LineJustification
     /// justified lines of <c>break-spaces</c>, whose spaces stay at a line's end: "aa bb" and three spaces share the free space
     /// three ways; case <c>ws-justify</c>), nor to a no-break space that ends a line (case <c>ws-justify-nbsp</c>: with one
     /// no-break space at the end the space before it takes all the free space, with two the first of them shares it).
-    /// Collapsible spaces never end a line (they are removed there), and preserved ones that hang have no share either.</summary>
+    /// Collapsible spaces never end a line (they are removed there), and preserved ones that hang have no share either.
+    /// THE RULE FOR THE SPACES OF A JUSTIFIED LINE: the line's last glyph is its last glyph that is not a character without width
+    /// (<see cref="ShapedGlyph.IsInvisible"/>), so a space kept before such a character at the line's end gets no share, while a
+    /// space kept after one at the line's start, and the spaces on both sides of one inside the line, widen as any space. A
+    /// soft hyphen that shows its hyphen is visible, so the space before it widens. Chromium 159 prints it so for U+200B,
+    /// U+2060, U+200E and U+00AD (cases <c>ws-invisible-justify</c>, <c>ws-invisible-justify-sides</c>).</summary>
     private static TextLine Justify(TextLine line, double free)
     {
-        var (lastSegment, lastGlyph) = (line.Segments.Count - 1, line.Segments.Count == 0 ? -1 : line.Segments[^1].Glyphs.Count - 1);
+        var (lastSegment, lastGlyph) = LastVisible(line);
         bool Widens(int segment, int glyph, ShapedGlyph shaped) => IsWordSeparator(shaped) && !(segment == lastSegment && glyph == lastGlyph);
         var separators = line.Segments.Select((segment, index) => segment.Glyphs.Where((glyph, at) => Widens(index, at, glyph)).Count()).Sum();
         if (separators == 0)
@@ -84,6 +90,24 @@ public static class LineJustification
                 Glyphs = [.. segment.Glyphs.Select((glyph, at) => Widens(index, at, glyph) ? glyph with { Advance = glyph.Advance + share } : glyph)],
             })],
         };
+    }
+
+    /// <summary>The place of the line's last glyph that is not a character without width, or (count - 1, -1) for a line of none.</summary>
+    private static (int Segment, int Glyph) LastVisible(TextLine line)
+    {
+        for (var segment = line.Segments.Count - 1; segment >= 0; segment--)
+        {
+            var glyphs = line.Segments[segment].Glyphs;
+            for (var glyph = glyphs.Count - 1; glyph >= 0; glyph--)
+            {
+                if (!glyphs[glyph].IsInvisible)
+                {
+                    return (segment, glyph);
+                }
+            }
+        }
+
+        return (line.Segments.Count - 1, -1);
     }
 
     /// <summary>A word separator that does not hang at the line's end (<see cref="ShapedGlyph.Hangs"/>): a hanging space is

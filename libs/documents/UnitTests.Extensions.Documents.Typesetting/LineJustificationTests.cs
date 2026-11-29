@@ -7,8 +7,14 @@ namespace UnitTests.Extensions.Documents.Typesetting;
 /// <summary>text-align and inter-word justification (CSS Text 3 §6.1, §6.4) on lines of 1-point-wide glyphs.</summary>
 public class LineJustificationTests
 {
+    /// <summary>A line of 1-point-wide glyphs, where a character without width (U+200B, U+2060, U+200E, U+00AD) is an invisible
+    /// glyph of no width, as the shaper makes it.</summary>
     private static TextLine Line(string text, bool forcedBreak = false) =>
-        new([new LineSegment(0, [.. text.Select(character => new ShapedGlyph(new GlyphId(1), 1, character.ToString()))])], forcedBreak);
+        new([new LineSegment(0, [.. text.Select(Glyph)])], forcedBreak);
+
+    private static ShapedGlyph Glyph(char character) => character is '\u200B' or '\u2060' or '\u200E' or '\u00AD'
+        ? new ShapedGlyph(new GlyphId(0), 0, character.ToString()) { IsInvisible = true }
+        : new ShapedGlyph(new GlyphId(1), 1, character.ToString());
 
     [Theory]
     [InlineData(TextAlign.Left, 0)]
@@ -32,6 +38,24 @@ public class LineJustificationTests
         at.Should().Be(0);
         placed.Width.Should().Be(11);
         placed.Segments[0].Glyphs.Select(glyph => glyph.Advance).Should().Equal(new double[] { 1, 4, 1, 4, 1 }, "6 points of free space over a space and a no-break space");
+    }
+
+    [Theory]
+    [InlineData("ab cd \u200B", new double[] { 1, 1, 7, 1, 1, 1, 0 })]
+    [InlineData("ab cd \u2060", new double[] { 1, 1, 7, 1, 1, 1, 0 })]
+    [InlineData("ab cd \u200E", new double[] { 1, 1, 7, 1, 1, 1, 0 })]
+    [InlineData("ab cd \u00AD", new double[] { 1, 1, 7, 1, 1, 1, 0 })]
+    [InlineData("ab cd \u200B\u2060", new double[] { 1, 1, 7, 1, 1, 1, 0, 0 })]
+    [InlineData("\u200B ab cd", new double[] { 0, 4, 1, 1, 4, 1, 1 })]
+    [InlineData("\u00AD ab cd", new double[] { 0, 4, 1, 1, 4, 1, 1 })]
+    [InlineData("ab \u200B cd", new double[] { 1, 1, 4, 0, 4, 1, 1 })]
+    [InlineData("ab \u2060 cd", new double[] { 1, 1, 4, 0, 4, 1, 1 })]
+    [InlineData("\u200E ab cd \u200E", new double[] { 0, 3.5, 1, 1, 3.5, 1, 1, 1, 0 })]
+    public void A_space_kept_before_a_character_without_width_at_the_line_end_does_not_widen_and_every_other_space_does(string text, double[] advances)
+    {
+        var (placed, _) = LineJustification.Place(Line(text), width: 12, TextAlign.Justify, isLastLine: false);
+
+        placed.Segments[0].Glyphs.Select(glyph => glyph.Advance).Should().Equal(advances);
     }
 
     [Fact]

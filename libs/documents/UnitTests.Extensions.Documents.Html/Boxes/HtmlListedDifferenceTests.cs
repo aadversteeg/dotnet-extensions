@@ -248,6 +248,8 @@ public class HtmlListedDifferenceTests
     [InlineData("ws-invisible-line-start")]
     [InlineData("ws-invisible-line-end")]
     [InlineData("ws-invisible-soft-hyphen")]
+    [InlineData("ws-invisible-justify")]
+    [InlineData("ws-invisible-justify-sides")]
     [InlineData("bidi-control-line-start")]
     public void A_character_without_width_keeps_its_place_beside_a_space_like_Chromium_whose_text_keeps_it(string name)
     {
