@@ -163,7 +163,10 @@ group's), as Chromium prints it; a table's background is drawn in both models, u
 
 `vertical-align: baseline` on a table cell, the initial value, is drawn as `top`, as Chromium prints it: each cell's
 first line at its own content top, whatever the font sizes and paddings in the row (cases `tv-baseline-sizes`,
-`tv-baseline-height`). A browser window aligns the cells' first baselines instead.
+`tv-baseline-height`). A browser window aligns the cells' first baselines instead. The row is as tall as its
+tallest cell, where Chromium makes it as tall as the cells would be with their first baselines aligned, so a row
+whose baseline cells differ in font size, line height, top padding or what comes first can be shorter, and a cell
+aligned at the bottom stands higher (cases `tv-baseline-rows`, `tv-baseline-first`, `tv-baseline-attributes`, listed).
 
 `width`, `min-width`, `max-width` and `box-sizing` on a block box: a length or a percentage of the containing block's
 width, for the content box or the border box; `max-width` limits the width and `min-width` wins over both. The

@@ -530,7 +530,9 @@ public static partial class HtmlBoxGenerator
         /// Chromium prints it: each cell's first line at its own content top, whatever the font sizes and top paddings of
         /// the row, in both border models and in a row taller by a height (cases <c>tv-baseline-sizes</c>,
         /// <c>tv-baseline-height</c>: first baselines 25.5, 31.5 and 36 pt in one row, where a baseline alignment puts
-        /// all at 36 pt). A browser window aligns the baselines.</summary>
+        /// all at 36 pt). A browser window aligns the baselines. The row is as tall as its tallest cell; Chromium makes it as
+        /// tall as the cells would be with their first baselines aligned (a listed difference: cases <c>tv-baseline-rows</c>,
+        /// <c>tv-baseline-first</c>, <c>tv-baseline-attributes</c>).</summary>
         private VerticalAlign VerticalAlignOf(StyledElement element) => Value(element, "vertical-align") switch
         {
             CssKeyword { Name: "middle" } => VerticalAlign.Middle,

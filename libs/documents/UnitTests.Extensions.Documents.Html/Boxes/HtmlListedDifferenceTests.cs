@@ -1166,4 +1166,39 @@ public class HtmlListedDifferenceTests
         }
     }
 
+    /// <summary>
+    /// Cells aligned on the baseline (<c>vertical-align: baseline</c>, the <c>valign</c> attribute on a cell or a row):
+    /// the engine draws them as <c>top</c> (docs/architecture.md, "Known limits"), so a row is as tall as its tallest cell.
+    /// Chromium 159 prints each cell's first line at the cell's own top too, but makes the row as tall as the cells would
+    /// be with their first baselines on one line: the largest part above a first baseline plus the largest part below one.
+    /// Where one cell's first baseline lies lower (a larger font, a top padding or border, a paragraph with a margin, an
+    /// image) and another reaches deeper below its own, Chromium's row is taller: in the first table of each case 3 pt
+    /// (<c>tv-baseline-rows</c>, <c>tv-baseline-attributes</c>) and 16.5 pt (<c>tv-baseline-first</c>), so a cell aligned
+    /// at the bottom stands that much higher in the engine, and what follows the tables starts 34.4, 8.8 and 45.1 pt
+    /// higher. The first lines of the cells aligned on the baseline are at the same places in both (to Chromium's whole
+    /// pixel). An empty cell aligned on the baseline takes no part in Chromium's row either (<c>tv-baseline-rows</c> f).
+    /// </summary>
+    /// <param name="name">The case.</param>
+    /// <param name="first">The first lines of the first table's cells aligned on the baseline.</param>
+    /// <param name="bottom">The engine's and Chromium's baseline of the first table's cell aligned at the bottom.</param>
+    /// <param name="after">The engine's and Chromium's baseline of the paragraph after the tables.</param>
+    [Theory]
+    [InlineData("tv-baseline-rows", new[] { "aa", "ba" }, new[] { 37.992, 41.25 }, new[] { 396.879, 431.25 })]
+    [InlineData("tv-baseline-first", new[] { "da", "ba" }, new[] { 45.492, 62.25 }, new[] { 304.406, 349.5 })]
+    [InlineData("tv-baseline-attributes", new[] { "aa", "ba" }, new[] { 37.992, 41.25 }, new[] { 184.688, 193.5 })]
+    public void A_row_of_cells_aligned_on_the_baseline_is_as_tall_as_its_tallest_cell_where_Chromium_aligns_their_first_baselines(
+        string name, string[] first, double[] bottom, double[] after)
+    {
+        var (engine, chromium) = (Engine(name), Chromium(name));
+        static double At(PrintedPages pages, string text) => pages.Pages.SelectMany(page => page.Words).First(word => word.Text == text).Baseline;
+
+        (engine.Pages.Count(), chromium.Pages.Count()).Should().Be((1, 1));
+        foreach (var word in first)
+        {
+            At(engine, word).Should().BeApproximately(At(chromium, word), 0.375, $"'{word}' starts at its cell's top in both");
+        }
+
+        new[] { At(engine, "ca"), At(chromium, "ca") }.Should().BeEquivalentTo(bottom, options => options.WithStrictOrdering().Using<double>(context => context.Subject.Should().BeApproximately(context.Expectation, 0.001)).WhenTypeIs<double>());
+        new[] { At(engine, "after"), At(chromium, "after") }.Should().BeEquivalentTo(after, options => options.WithStrictOrdering().Using<double>(context => context.Subject.Should().BeApproximately(context.Expectation, 0.001)).WhenTypeIs<double>());
+    }
 }

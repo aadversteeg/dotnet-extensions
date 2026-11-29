@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- The alignment of a cell from attributes and the row, without an author rule on the cells (common.css aligns them at the top): a, valign on the cells; b, valign on the row; c, vertical-align on the row beside a middle cell; d, the same cells without alignment (middle). -->
+<style>@font-face { font-family: Lato; src: url(../../../../assets/fonts/lato/Lato-Regular.ttf); font-weight: 400; } @font-face { font-family: Lato; src: url(../../../../assets/fonts/lato/Lato-Bold.ttf); font-weight: 700; } html, body { margin: 0; padding: 0; } body { font-family: Lato; font-size: 10pt; line-height: normal; font-kerning: normal; } table { border-collapse: collapse; border-spacing: 0; } td, th { border: 0.75pt solid #000; padding: 2pt 4pt; text-align: left; font-weight: 400; } p { margin: 0; } @page { size: 300pt 400pt; margin: 12pt; } body { font-size: 10.5pt; } td, th { border-color: #0000ff; }</style></head><body>
+<table id="a"><tr id="a-r"><td valign="baseline">aa<br>ab</td><td valign="baseline" style="font-size: 14pt">ba</td><td valign="bottom">ca</td></tr></table>
+<p>next 1</p>
+<table id="b"><tr id="b-r" valign="baseline"><td>aa<br>ab</td><td style="font-size: 14pt">ba</td><td style="vertical-align: bottom">ca</td></tr></table>
+<p>next 2</p>
+<table id="c"><tr id="c-r" style="vertical-align: baseline"><td>aa<br>ab</td><td style="font-size: 14pt">ba</td><td style="vertical-align: middle">ca</td></tr></table>
+<p>next 3</p>
+<table id="d"><tr id="d-r"><td>aa<br>ab</td><td style="font-size: 14pt">ba</td><td style="vertical-align: bottom">ca</td></tr></table>
+<p>after</p>
+</body></html>

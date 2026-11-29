@@ -142,7 +142,10 @@ public class ProfileDocumentTests
         Line();
         Line("`vertical-align: baseline` on a table cell, the initial value, is drawn as `top`, as Chromium prints it: each cell's");
         Line("first line at its own content top, whatever the font sizes and paddings in the row (cases `tv-baseline-sizes`,");
-        Line("`tv-baseline-height`). A browser window aligns the cells' first baselines instead.");
+        Line("`tv-baseline-height`). A browser window aligns the cells' first baselines instead. The row is as tall as its");
+        Line("tallest cell, where Chromium makes it as tall as the cells would be with their first baselines aligned, so a row");
+        Line("whose baseline cells differ in font size, line height, top padding or what comes first can be shorter, and a cell");
+        Line("aligned at the bottom stands higher (cases `tv-baseline-rows`, `tv-baseline-first`, `tv-baseline-attributes`, listed).");
         Line();
         Line("`width`, `min-width`, `max-width` and `box-sizing` on a block box: a length or a percentage of the containing block's");
         Line("width, for the content box or the border box; `max-width` limits the width and `min-width` wins over both. The");
