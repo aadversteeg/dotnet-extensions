@@ -670,8 +670,9 @@ box, or after a `<br>`, such a character has a line of the line height. A space 
 so does a space before it at the end of a line; a space before it at the start of a line and a space after it at the end
 go, as every space there (cases `ws-invisible-alone`, `ws-invisible-line-start`, `ws-invisible-line-end`). A soft hyphen
 shows its hyphen where the line breaks at it or at the spaces after it (case `ws-invisible-soft-hyphen`). On a justified
-line a space kept before such a character at the end of the line does not widen; a space after one at the start of the line,
-and the spaces beside one inside it, widen as every space does (cases `ws-invisible-justify`, `ws-invisible-justify-sides`).
+line a space kept before such a character at the end of the line does not widen, also when spaces hang after it under
+`pre-wrap` or an inline box ends after it; a space after one at the start of the line, and the spaces beside one inside it,
+widen as every space does (cases `ws-invisible-justify`, `ws-invisible-justify-sides`, `ws-invisible-justify-ends`).
 A limit: a soft hyphen alone in an inline block or a table cell makes the block, or the cell's column, as wide as a hyphen
 in Chromium, which draws no hyphen there, and as wide as nothing in the engine (cases `ws-invisible-inline-block`,
 `ws-invisible-cell-soft-hyphen`, listed). The PDF's text does not hold these characters, where Chromium's does: a listed

@@ -32,7 +32,7 @@ public static class LineJustification
     /// <item>Justify: the free space is shared equally by the word separators inside the line (<c>text-justify:
     /// inter-word</c>, §6.4; the word-separator characters are listed with <c>word-spacing</c>, §7.1); the collapsible spaces at the
     /// line's ends were removed by line breaking, and a space kept before a character without width at the line's end has no
-    /// share (THE RULE FOR THE SPACES OF A JUSTIFIED LINE, <see cref="Justify"/>). The last line of the paragraph and a line that ends in a forced break are
+    /// share, also with spaces hanging or an inline box ending after it (THE RULE FOR THE SPACES OF A JUSTIFIED LINE, <see cref="Justify"/>). The last line of the paragraph and a line that ends in a forced break are
     /// not justified but start-aligned (<c>text-align-last: auto</c>, §6.3). A line without a word separator cannot
     /// be justified inter-word and is start-aligned too.</item>
     /// <item>A line wider than its box is start-aligned: "If … the inline contents of a line box are too long to
@@ -68,10 +68,13 @@ public static class LineJustification
     /// no-break space at the end the space before it takes all the free space, with two the first of them shares it).
     /// Collapsible spaces never end a line (they are removed there), and preserved ones that hang have no share either.
     /// THE RULE FOR THE SPACES OF A JUSTIFIED LINE: the line's last glyph is its last glyph that is not a character without width
-    /// (<see cref="ShapedGlyph.IsInvisible"/>), so a space kept before such a character at the line's end gets no share, while a
-    /// space kept after one at the line's start, and the spaces on both sides of one inside the line, widen as any space. A
-    /// soft hyphen that shows its hyphen is visible, so the space before it widens. Chromium 159 prints it so for U+200B,
-    /// U+2060, U+200E and U+00AD (cases <c>ws-invisible-justify</c>, <c>ws-invisible-justify-sides</c>).</summary>
+    /// (<see cref="ShapedGlyph.IsInvisible"/>), not a space that hangs (<see cref="ShapedGlyph.Hangs"/>) and not the edge of an
+    /// inline box (<see cref="ShapedGlyph.Edge"/>, with or without a background, padding or border, nested or not), so a space
+    /// kept before such a character at the line's end gets no share, also under <c>pre-wrap</c> with spaces hanging after it and
+    /// where an inline box ends after it or between the space and it, while a space kept after one at the line's start, and the
+    /// spaces on both sides of one inside the line, widen as any space. A soft hyphen that shows its hyphen is visible, so the
+    /// space before it widens. Chromium 159 prints it so for U+200B, U+2060, U+200E and U+00AD (cases
+    /// <c>ws-invisible-justify</c>, <c>ws-invisible-justify-sides</c>, <c>ws-invisible-justify-ends</c>).</summary>
     private static TextLine Justify(TextLine line, double free)
     {
         var (lastSegment, lastGlyph) = LastVisible(line);
@@ -92,7 +95,8 @@ public static class LineJustification
         };
     }
 
-    /// <summary>The place of the line's last glyph that is not a character without width, or (count - 1, -1) for a line of none.</summary>
+    /// <summary>The place of the line's last glyph that is not a character without width, a space that hangs or the edge of an
+    /// inline box (THE RULE FOR THE SPACES OF A JUSTIFIED LINE), or (count - 1, -1) for a line of none.</summary>
     private static (int Segment, int Glyph) LastVisible(TextLine line)
     {
         for (var segment = line.Segments.Count - 1; segment >= 0; segment--)
@@ -100,7 +104,7 @@ public static class LineJustification
             var glyphs = line.Segments[segment].Glyphs;
             for (var glyph = glyphs.Count - 1; glyph >= 0; glyph--)
             {
-                if (!glyphs[glyph].IsInvisible)
+                if (!PassedOver(glyphs[glyph]))
                 {
                     return (segment, glyph);
                 }
@@ -109,6 +113,8 @@ public static class LineJustification
 
         return (line.Segments.Count - 1, -1);
     }
+
+    private static bool PassedOver(ShapedGlyph glyph) => glyph.IsInvisible || glyph.Hangs || glyph.Edge != InlineBoxEdge.None;
 
     /// <summary>A word separator that does not hang at the line's end (<see cref="ShapedGlyph.Hangs"/>): a hanging space is
     /// outside the line, so it does not widen (case <c>ws-hang-pre-wrap</c>, justified lines: the word before it ends at

@@ -1755,10 +1755,12 @@ Only
   after a forced break, at the start of a line after a soft wrap, at a line's end before a soft wrap, under `pre-wrap`
   and `nowrap` (cases `ws-invisible-alone`, `ws-invisible-line-start`, `ws-invisible-line-end`). THE RULE FOR THE
   SPACES OF A JUSTIFIED LINE (`LineJustification.Justify`): the line's last glyph is its last glyph that is not such a
-  character, so a space kept before one at the end of a justified line gets no share of the free space; a space kept
+  character, not a space that hangs and not the edge of an inline box, so a space kept before one at the end of a
+  justified line gets no share of the free space, also under `pre-wrap` with spaces hanging after it and where an inline
+  box (with or without a background, padding or border, nested or not) ends after it or between the space and it; a space kept
   after one at the line's start, and the spaces on both sides of one inside the line, widen as every space; a soft hyphen
   that shows its hyphen is visible, so the space before it widens (Chromium 159 for U+200B, U+2060, U+200E and U+00AD;
-  cases `ws-invisible-justify`, `ws-invisible-justify-sides`). LIMIT: a soft hyphen alone in an inline block or a table
+  cases `ws-invisible-justify`, `ws-invisible-justify-sides`, `ws-invisible-justify-ends`). LIMIT: a soft hyphen alone in an inline block or a table
   cell makes the block, or the cell's column, as wide as a hyphen in Chromium, which draws no hyphen there; the engine
   makes it as wide as nothing (listed:
   `HtmlListedDifferenceTests.A_soft_hyphen_alone_in_an_inline_block_is_as_wide_as_nothing_where_Chromium_makes_it_a_hyphen_wide`,
