@@ -1,0 +1,7 @@
+al-webkit-left.boxes.txt 1
+al-webkit-left.clips.txt 16
+al-webkit-left.glyphs.txt 16
+al-webkit-left.lines.txt 14
+al-webkit-left.order.txt 31
+al-webkit-left.print.txt 35
+al-webkit-left.words.txt 16

@@ -1,0 +1,7 @@
+al-align-attribute.boxes.txt 1
+al-align-attribute.clips.txt 8
+al-align-attribute.glyphs.txt 8
+al-align-attribute.lines.txt 8
+al-align-attribute.order.txt 16
+al-align-attribute.print.txt 17
+al-align-attribute.words.txt 8

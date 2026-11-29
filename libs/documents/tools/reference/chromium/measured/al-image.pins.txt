@@ -1,0 +1,8 @@
+al-image.boxes.txt 1
+al-image.clips.txt 0
+al-image.glyphs.txt 0
+al-image.images.txt 1
+al-image.lines.txt 0
+al-image.order.txt 0
+al-image.print.txt 2
+al-image.words.txt 1

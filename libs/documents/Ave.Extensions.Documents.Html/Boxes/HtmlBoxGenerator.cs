@@ -699,6 +699,11 @@ public static partial class HtmlBoxGenerator
                 return;
             }
 
+            if (block.IsBlockChild[index] && node is StyledElement placed && PlacedByParent(block.Element, placed))
+            {
+                return;
+            }
+
             if (RefusedInList(block, node) || TableChild(stack, block, node))
             {
                 RefuseBreakBetweenBlocks(null);
@@ -1113,7 +1118,7 @@ public static partial class HtmlBoxGenerator
             {
                 FrameKind.Item => Item(block, layout, children, style),
                 FrameKind.List => ListBox(block, children, style),
-                _ => TablePartBox(block, new Box(block.Id, RoleOf(element, children), layout, style, children, Source(element.Element.Position))),
+                _ => TablePartBox(block, new Box(block.Id, RoleOf(element, children), layout, style, children, BlockSource(element.Element.Position, style))),
             };
             return (box, forcedAfter);
         }
@@ -1206,7 +1211,7 @@ public static partial class HtmlBoxGenerator
                 Margin = new Edges(Side("margin-top"), Side("margin-right"), Side("margin-bottom"), Side("margin-left")),
                 Padding = new Edges(Side("padding-top"), Side("padding-right"), Side("padding-bottom"), Side("padding-left")),
                 Border = new Border(Border("top"), Border("right"), Border("bottom"), Border("left")),
-                Background = Value(element, "background-color") is { } background && BoxProperties.Alpha(background) == 1 ? ColorOf(background) : null,
+                Background = Value(element, "background-color") is { } background && BoxProperties.Resolved(background, element.Style) is var drawn && BoxProperties.Alpha(drawn) == 1 ? ColorOf(drawn) : null,
                 BorderRadius = new BorderRadius(Radius("top-left"), Radius("top-right"), Radius("bottom-right"), Radius("bottom-left")),
                 BreakBefore = Between(Value(element, "break-before")),
 
@@ -1215,6 +1220,15 @@ public static partial class HtmlBoxGenerator
                 BreakInside = Value(element, "break-inside") is CssKeyword { Name: "avoid" or "avoid-page" } ? BreakInside.Avoid : BreakInside.Auto,
             };
         }
+
+        /// <summary>The source of a box of an element: the element's line, and its column too for a box with rounded corners
+        /// and a border, which layout refuses at that place when a page break cuts it
+        /// (<c>Documents.Layout.RoundedBorderBreak</c>): a block, a list, a list item and a block image (cases
+        /// <c>br-break-refused</c>, <c>br-break-refused-list</c>, <c>br-break-refused-item</c>).</summary>
+        private SourceLocation BlockSource(TextPosition position, BoxStyle style) =>
+            style is { BorderRadius.IsZero: false, Border.Top.IsVisible: true }
+                ? Source(position) with { Column = position.Column }
+                : Source(position);
 
         /// <summary>
         /// The width, minimum and maximum width, sizing box and auto horizontal margins of a block box that is not a table
@@ -1257,6 +1271,11 @@ public static partial class HtmlBoxGenerator
             var (left, right) = hasWidth
                 ? (Value(element, "margin-left") is CssKeyword { Name: "auto" }, Value(element, "margin-right") is CssKeyword { Name: "auto" })
                 : (false, false);
+            if (hasWidth && !left && !right && parent is not null)
+            {
+                (left, right) = AlignedByParent(parent);
+            }
+
             return sized with
             {
                 BoxSizing = Value(element, "box-sizing") is CssKeyword { Name: "border-box" } ? BoxSizing.BorderBox : BoxSizing.ContentBox,
@@ -1268,6 +1287,57 @@ public static partial class HtmlBoxGenerator
                     _ => AutoMargins.None,
                 },
             };
+        }
+
+        /// <summary>
+        /// THE RULE FOR A BLOCK IN A PARENT OF TEXT-ALIGN -WEBKIT-LEFT, -WEBKIT-CENTER OR -WEBKIT-RIGHT: these values align
+        /// the parent's lines as left, center and right do, and also place each block child that is narrower than the
+        /// parent's content box at its start, middle or end, unless one of the child's own horizontal margins is
+        /// <c>auto</c>; then its auto margins decide. The child's own margins of a length stay; the width they leave is
+        /// shared as two auto margins (center) or one on the left (right) would share it. So the child gets the auto
+        /// margins of the value: both for <c>-webkit-center</c>, the left one for <c>-webkit-right</c>, none for
+        /// <c>-webkit-left</c> (left to right only). The value inherits, so it also places blocks deeper down, until an
+        /// element sets another value. Plain <c>center</c> and <c>right</c> move no block. Chromium 159
+        /// (<c>ResolveInlineAutoMargins</c>, <c>length_utils.cc</c>) measured on <c>&lt;center&gt;</c>,
+        /// <c>align="center|right"</c> on a <c>div</c> and <c>p</c>, and the three values themselves, for a child with a
+        /// width, a <c>max-width</c>, one auto margin, a margin of a length, padding and a border, and nested (cases
+        /// <c>al-webkit-center</c>, <c>al-webkit-right</c>, <c>al-webkit-left</c>, <c>al-center-element</c>,
+        /// <c>al-align-attribute</c>, <c>al-nested</c>; plain values: <c>al-plain-center</c>, <c>al-plain-right</c>).
+        /// </summary>
+        /// <param name="parent">The parent element.</param>
+        /// <returns>Whether the child's left and right margins are to be taken as <c>auto</c>.</returns>
+        private (bool Left, bool Right) AlignedByParent(StyledElement parent) => Value(parent, "text-align") switch
+        {
+            CssKeyword { Name: "-webkit-center" } => (true, true),
+            CssKeyword { Name: "-webkit-right" } => (true, false),
+            _ => (false, false),
+        };
+
+        /// <summary>
+        /// A table or a block image in a parent of <c>text-align: -webkit-center</c> or <c>-webkit-right</c> (see
+        /// <see cref="AlignedByParent"/>): refused, unless a table is <c>width: 100%</c>. Chromium places a narrower one at
+        /// the middle or the end (case <c>al-table</c>: an automatic table and one of 100pt in
+        /// <c>&lt;center&gt;</c> centred, one in <c>-webkit-right</c> at the end), and the engine places neither a table
+        /// nor an image by its auto margins in this version.
+        /// </summary>
+        /// <param name="parent">The parent element.</param>
+        /// <param name="child">The block-level child.</param>
+        /// <returns>True when the child is refused.</returns>
+        private bool PlacedByParent(StyledElement parent, StyledElement child)
+        {
+            var isTable = PartOf(child) == TablePart.Table;
+            if (!(isTable || IsHtml(child, "img")) || AlignedByParent(parent) == (false, false)
+                || (isTable && Value(child, "width") is CssPercentage { Value: 100 }))
+            {
+                return false;
+            }
+
+            var align = Value(parent, "text-align");
+            var what = isTable ? "a table" : "an image";
+            Refuse(HtmlStyleErrorCodes.Unsupported.Value,
+                $"A block-level <{child.Element.LocalName}> in an element of 'text-align: {align}' is not drawn in this version: Chromium places it at the {(align is CssKeyword { Name: "-webkit-center" } ? "middle" : "end")} of the element, and the engine does not place {what} so; {(isTable ? "give the table 'width: 100%', or " : string.Empty)}give the element another text-align.",
+                align?.ToString() ?? string.Empty, child.Element.Position, "text-align");
+            return true;
         }
 
         /// <summary>

@@ -1,0 +1,1 @@
+br-break-refused-list refused Documents.Layout.RoundedBorderBreak The list numbering=disc made at br-break-refused-list.html:4 has rounded corners and a border, and a page break cuts it; such a border is not drawn in this version. Keep the box on one page (break-inside: avoid), or leave out its border or its radius. at 4:1

@@ -1,0 +1,7 @@
+al-center-element.boxes.txt 1
+al-center-element.clips.txt 16
+al-center-element.glyphs.txt 16
+al-center-element.lines.txt 14
+al-center-element.order.txt 31
+al-center-element.print.txt 35
+al-center-element.words.txt 16

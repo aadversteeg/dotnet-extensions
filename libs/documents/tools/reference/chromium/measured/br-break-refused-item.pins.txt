@@ -1,0 +1,8 @@
+br-break-refused-item.boxes.txt 1
+br-break-refused-item.clips.txt 40
+br-break-refused-item.glyphs.txt 40
+br-break-refused-item.ink.txt 18
+br-break-refused-item.lines.txt 6
+br-break-refused-item.order.txt 47
+br-break-refused-item.print.txt 49
+br-break-refused-item.words.txt 40
