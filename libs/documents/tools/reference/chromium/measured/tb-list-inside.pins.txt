@@ -1,0 +1,7 @@
+tb-list-inside.boxes.txt 1
+tb-list-inside.clips.txt 26
+tb-list-inside.glyphs.txt 26
+tb-list-inside.lines.txt 0
+tb-list-inside.order.txt 28
+tb-list-inside.print.txt 33
+tb-list-inside.words.txt 26

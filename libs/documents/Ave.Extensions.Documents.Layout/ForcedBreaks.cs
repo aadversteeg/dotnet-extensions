@@ -1,4 +1,5 @@
 using System.Linq;
+using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 
 namespace Ave.Extensions.Documents.Layout;
@@ -23,11 +24,14 @@ internal static class ForcedBreaks
 
     /// <summary>
     /// The box whose own <c>break-before: page</c> forces the break before <paramref name="box"/> (<see cref="Before"/>):
-    /// the box itself, or the first box going down the first children, or null.
+    /// the box itself, or the first box going down the first children, or null. A list item's label is no child of its
+    /// flow (it lies outside the item), so the item's first child is its body: a break before the body's first block
+    /// moves the whole item, its label with it, as Chromium 159 prints it (cases <c>tb-list-first</c>,
+    /// <c>tb-list-paragraph</c>).
     /// </summary>
     public static Box? Carrier(Box box)
     {
-        for (Box? current = box; current is not null; current = current.Children.FirstOrDefault() as Box)
+        for (Box? current = box; current is not null; current = current.Children.FirstOrDefault(child => child is not Box { Role: SemanticRole.ListLabelRole }) as Box)
         {
             if (current.Style.BreakBefore == BreakBetween.Page)
             {
