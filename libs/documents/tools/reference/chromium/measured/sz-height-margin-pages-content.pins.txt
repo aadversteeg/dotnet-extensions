@@ -1,0 +1,7 @@
+sz-height-margin-pages-content.boxes.txt 1
+sz-height-margin-pages-content.clips.txt 32
+sz-height-margin-pages-content.glyphs.txt 32
+sz-height-margin-pages-content.lines.txt 2
+sz-height-margin-pages-content.order.txt 34
+sz-height-margin-pages-content.print.txt 36
+sz-height-margin-pages-content.words.txt 32

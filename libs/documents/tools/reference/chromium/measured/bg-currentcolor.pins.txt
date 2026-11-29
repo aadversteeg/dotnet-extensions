@@ -1,0 +1,7 @@
+bg-currentcolor.boxes.txt 1
+bg-currentcolor.clips.txt 7
+bg-currentcolor.glyphs.txt 7
+bg-currentcolor.lines.txt 5
+bg-currentcolor.order.txt 14
+bg-currentcolor.print.txt 21
+bg-currentcolor.words.txt 7
