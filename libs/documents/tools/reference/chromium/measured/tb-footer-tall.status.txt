@@ -1,0 +1,9 @@
+tb-footer-tall open 1 pages, Chromium 2 (print.txt)
+7 differences:
+- 1 pages, Chromium 2 (print.txt)
+- page 1 reads 'lead r1 r2 f1 f2 f3', Chromium 'lead r1 r2 f1'; the engine's page 1: digest ad7f1b31dda44878 (print.txt)
+- page 1 painted area: the pixel at (12, 78): the engine paints it and Chromium does not; the engine paints 380 px #000000, Chromium 238 px; 142 px differ so, from (12, 78) to (31.5, 113.25) (print.txt)
+- rectangles on page 2, the engine has 1 pages (lines.txt)
+- page 1 painted area: the pixel at (12, 78): the engine paints it and Chromium does not; the engine paints 380 px, Chromium 238 px; 142 px differ so, from (12, 78) to (31.5, 113.25) (lines.txt)
+- words on page 2, the engine has 1 pages (words.txt)
+- page 1 has 6 words inside the page, Chromium 4; the engine's words inside page 1: digest a45845b5b69f7197 (words.txt)

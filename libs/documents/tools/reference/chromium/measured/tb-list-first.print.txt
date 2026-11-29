@@ -1,0 +1,21 @@
+page 1 300.000 199.920
+word 1 36.000 53.356 22.500 10.500 one #000000 Lato-Regular
+path 1 24.000 17.250 27.750 21.000 #000000 2cfc2/cfffc/fffff/cfffc/2cfc2
+page 2 300.000 199.920
+word 2 36.000 53.892 22.500 10.500 two #000000 Lato-Regular
+word 2 56.580 61.798 22.500 10.500 a #000000 Lato-Regular
+word 2 36.000 53.892 35.250 10.500 two #000000 Lato-Regular
+word 2 56.580 62.460 35.250 10.500 b #000000 Lato-Regular
+word 2 36.000 60.318 48.000 10.500 three #000000 Lato-Regular
+word 2 24.738 33.306 60.750 10.500 1. #000000 Lato-Regular
+word 2 36.000 53.356 60.750 10.500 one #000000 Lato-Regular
+path 2 24.000 17.250 27.750 21.000 #000000 2cfc2/cfffc/fffff/cfffc/2cfc2
+path 2 24.000 42.750 27.750 46.500 #000000 2cfc2/cfffc/fffff/cfffc/2cfc2
+page 3 300.000 199.920
+word 3 24.738 33.306 22.500 10.500 2. #000000 Lato-Regular
+word 3 36.000 53.892 22.500 10.500 two #000000 Lato-Regular
+word 3 56.580 61.798 22.500 10.500 a #000000 Lato-Regular
+word 3 36.000 53.892 35.250 10.500 two #000000 Lato-Regular
+word 3 56.580 62.460 35.250 10.500 b #000000 Lato-Regular
+word 3 24.738 33.306 48.000 10.500 3. #000000 Lato-Regular
+word 3 36.000 60.318 48.000 10.500 three #000000 Lato-Regular

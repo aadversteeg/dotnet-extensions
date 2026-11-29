@@ -1,0 +1,7 @@
+tb-caption-refused.boxes.txt 1
+tb-caption-refused.clips.txt 4
+tb-caption-refused.glyphs.txt 4
+tb-caption-refused.lines.txt 4
+tb-caption-refused.order.txt 8
+tb-caption-refused.print.txt 10
+tb-caption-refused.words.txt 4

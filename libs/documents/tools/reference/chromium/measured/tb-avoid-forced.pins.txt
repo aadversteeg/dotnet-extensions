@@ -1,0 +1,7 @@
+tb-avoid-forced.boxes.txt 1
+tb-avoid-forced.clips.txt 3
+tb-avoid-forced.glyphs.txt 3
+tb-avoid-forced.lines.txt 0
+tb-avoid-forced.order.txt 3
+tb-avoid-forced.print.txt 5
+tb-avoid-forced.words.txt 3

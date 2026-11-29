@@ -1,0 +1,7 @@
+tb-footer-source.boxes.txt 12
+tb-footer-source.clips.txt 16
+tb-footer-source.glyphs.txt 16
+tb-footer-source.lines.txt 39
+tb-footer-source.order.txt 55
+tb-footer-source.print.txt 56
+tb-footer-source.words.txt 16

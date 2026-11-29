@@ -730,6 +730,24 @@ public class HtmlListedDifferenceTests
     }
 
     /// <summary>
+    /// A forced break before a body row of a table with a footer group: the page ends there in both, and Chromium draws the
+    /// repeated footer at the end of each page (case <c>tb-footer-forced</c>), where the engine draws it once, after the last
+    /// row (<see cref="A_footer_group_is_drawn_once_after_the_body_where_Chromium_repeats_it_on_every_page"/>). The page
+    /// count is the same. A second footer group is a row group in its place, so a forced break in it is taken
+    /// (<c>tb-footer-second</c>).
+    /// </summary>
+    [Theory]
+    [InlineData("tb-footer-forced", "lead r1 foot|r2 r3 foot", "lead r1|r2 r3 foot")]
+    [InlineData("tb-footer-second", "lead r1 r2 g1 f1|g2 f1", "lead r1 r2 g1|g2 f1")]
+    public void A_forced_break_in_a_table_with_a_footer_group_ends_the_page_without_the_footer_that_Chromium_repeats(string name, string chromiumPages, string enginePages)
+    {
+        var (engine, chromium) = (Engine(name), Chromium(name));
+
+        chromium.PageTexts.Should().Equal(chromiumPages.Split('|'));
+        engine.PageTexts.Should().Equal(enginePages.Split('|'));
+    }
+
+    /// <summary>
     /// A face of an <c>@font-face</c> family that only a page-margin box uses: Chromium has not loaded it when it prints
     /// the margin boxes and prints that box's text in its fallback serif face, the engine draws the face (case
     /// <c>pm-family-unused</c>: the body uses Lato Regular only, <c>@bottom-left</c> asks for Lato Bold; three prints of

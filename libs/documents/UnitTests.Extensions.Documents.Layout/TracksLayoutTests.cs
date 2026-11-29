@@ -118,6 +118,31 @@ public class TracksLayoutTests
         Cells(fragment).First().Size.Height.Should().Be(height);
     }
 
+    /// <summary>Two spanning cells that start in the same row and end in different rows are not cells over the same rows:
+    /// each shares what it asks. The cell of 60 pt over rows 1–2 gives 18 pt to each (rows of 30 pt); then the cell of 100 pt
+    /// over rows 1–3 shares its 28 pt by 30, 30 and 12 pt (41.667, 41.667, 16.667 pt). Shared once by the taller alone,
+    /// the rows would be 33.333 pt each.</summary>
+    [Fact]
+    public void Two_cells_spanning_rows_from_the_same_row_to_different_rows_each_share_what_they_ask()
+    {
+        var t = new TableModels();
+        var plain = BoxStyle.Initial;
+        var table = t.Table(
+            [new TrackSize.Fixed(50.Pt()), new TrackSize.Fixed(50.Pt()), new TrackSize.Fixed(50.Pt())],
+            t.Body(
+                t.Row(t.Cell("s", plain with { Span = new CellSpan(1, 2), TableHeight = 60.Pt() }), t.Cell("u", plain with { Span = new CellSpan(1, 3), TableHeight = 100.Pt() }), t.Cell("a", plain)),
+                t.Row(t.Cell("b", plain)),
+                t.Row(t.Cell("d", plain), t.Cell("c", plain))));
+
+        var fragment = TableOn(Paginate(TableModels.Page(300, 300, table)).Value.Single());
+
+        var rows = ((BoxFragment)fragment.Children[0].Fragment).Children.Select(row => row.Fragment.Size.Height).ToList();
+        rows.Should().HaveCount(3);
+        rows[0].Should().BeApproximately(41.666667, 1e-5);
+        rows[1].Should().BeApproximately(41.666667, 1e-5);
+        rows[2].Should().BeApproximately(16.666667, 1e-5);
+    }
+
     [Fact]
     public void A_cell_spanning_two_rows_gives_what_it_asks_beyond_them_to_a_row_in_which_another_spanning_cell_starts()
     {

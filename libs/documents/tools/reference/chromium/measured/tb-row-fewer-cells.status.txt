@@ -1,0 +1,4 @@
+tb-row-fewer-cells open page 1 painted area: the pixel at (65.25, 42): the engine paints it and Chromium does not; the engine paints 152 px #000000, Chromium 151 px; 1 px differ so, from (65.25, 42) to (66, 42.75) (print.txt)
+2 differences:
+- page 1 painted area: the pixel at (65.25, 42): the engine paints it and Chromium does not; the engine paints 152 px #000000, Chromium 151 px; 1 px differ so, from (65.25, 42) to (66, 42.75) (print.txt)
+- page 1 painted area: the pixel at (65.25, 42): the engine paints it and Chromium does not; the engine paints 152 px, Chromium 151 px; 1 px differ so, from (65.25, 42) to (66, 42.75) (lines.txt)

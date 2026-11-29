@@ -1,0 +1,7 @@
+tb-footer-ignored.boxes.txt 21
+tb-footer-ignored.clips.txt 29
+tb-footer-ignored.glyphs.txt 29
+tb-footer-ignored.lines.txt 70
+tb-footer-ignored.order.txt 99
+tb-footer-ignored.print.txt 100
+tb-footer-ignored.words.txt 29

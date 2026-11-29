@@ -1,0 +1,7 @@
+tb-list-paragraph.boxes.txt 1
+tb-list-paragraph.clips.txt 6
+tb-list-paragraph.glyphs.txt 6
+tb-list-paragraph.lines.txt 0
+tb-list-paragraph.order.txt 10
+tb-list-paragraph.print.txt 13
+tb-list-paragraph.words.txt 6

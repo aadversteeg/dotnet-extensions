@@ -1,0 +1,7 @@
+tb-footer-second listed A_forced_break_in_a_table_with_a_footer_group_ends_the_page_without_the_footer_that_Chromium_repeats: page 1 reads 'lead r1 r2 g1', Chromium 'lead r1 r2 g1 f1'; the engine's page 1: digest 5324cf8ccd742d51 (print.txt)
+5 differences:
+- page 1 reads 'lead r1 r2 g1', Chromium 'lead r1 r2 g1 f1'; the engine's page 1: digest 5324cf8ccd742d51 (print.txt)
+- page 1 painted area: the pixel at (12, 78): Chromium paints it and the engine does not; the engine paints 246 px #000000, Chromium 318 px; 72 px differ so, from (12, 78) to (33, 95.25) (print.txt)
+- page 1 painted area: the pixel at (12, 78): Chromium paints it and the engine does not; the engine paints 246 px, Chromium 318 px; 72 px differ so, from (12, 78) to (33, 95.25) (lines.txt)
+- page 1 has 4 words inside the page, Chromium 5; the engine's words inside page 1: digest 8173093fd509ff99 (words.txt)
+- page 1 has no word 'f1'; the engine's words inside page 1: digest 8173093fd509ff99 (words.txt)

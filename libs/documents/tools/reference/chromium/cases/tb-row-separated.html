@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Forced breaks before and after a row of a table with separated borders: the table is sliced at the break. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } table.s { border-collapse: separate; border-spacing: 3pt; border: 1.5pt solid #ff0000; } </style></head><body>
+<p>lead</p><table class="s"><tr><td>r1</td></tr><tr style="break-before:page"><td>r2</td></tr><tr style="break-after:page"><td>r3</td></tr><tr><td>r4</td></tr></table><p>tail</p>
+</body></html>

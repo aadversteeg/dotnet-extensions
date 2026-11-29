@@ -135,6 +135,17 @@ public class ProfileDocumentTests
         Line("`tfoot` is drawn after the body rows, once; Chromium repeats a small one on every page of a table that breaks (Known");
         Line("limits).");
         Line();
+        Line("Forced page breaks in tables: `break-before` and `break-after: page` (and `page-break-*: always`) on a body row, a row");
+        Line("group or a cell, or on the first or the last block of a cell, end the page before or after that row, as Chromium");
+        Line("prints it; the header rows repeat on the next page. In a header group, below header rows alone (no caption above");
+        Line("them) and inside a `tfoot` kept together (`break-inside: avoid`, its user-agent style) no break is taken, as in");
+        Line("Chromium; a break before or after the `tfoot` itself is. A break before the first row moves the whole table, also");
+        Line("when its caption is at the bottom. Refused: a forced break between two blocks inside a cell, also on a row of a table");
+        Line("in a cell, at the element (Chromium cuts the row there); and at layout a forced break before a row that a cell of an");
+        Line("earlier row spans, and one before the first body row below a caption at the top, also below header rows. A forced");
+        Line("break inside an inline-block is not taken, as in Chromium; one before the first block of a list item moves the item");
+        Line("with its marker.");
+        Line();
         Line("`border-collapse`: both models are drawn. A table with separated borders (`separate`, the initial value) keeps its");
         Line("border, padding and background, each cell paints its own border, and `border-spacing` lies between the cells and");
         Line("around them, in whole CSS pixels (another spacing is refused). Such a table breaks over pages as Chromium prints it,");

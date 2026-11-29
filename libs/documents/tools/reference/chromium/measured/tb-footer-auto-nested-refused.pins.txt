@@ -1,0 +1,7 @@
+tb-footer-auto-nested-refused.boxes.txt 5
+tb-footer-auto-nested-refused.clips.txt 6
+tb-footer-auto-nested-refused.glyphs.txt 6
+tb-footer-auto-nested-refused.lines.txt 20
+tb-footer-auto-nested-refused.order.txt 26
+tb-footer-auto-nested-refused.print.txt 28
+tb-footer-auto-nested-refused.words.txt 6

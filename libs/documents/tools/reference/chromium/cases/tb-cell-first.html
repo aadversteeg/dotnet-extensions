@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A forced break before the first block of a cell, also a block inside a block, and after the last block of a cell: the break is the row's. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } </style></head><body>
+<p>lead</p><table><tr><td>r1</td></tr><tr><td><p style="break-before:page">p2 first</p><p>p3</p></td></tr><tr><td><div><p style="break-before:page">deep first</p></div></td></tr><tr><td><p>p5</p><p style="break-after:page">p6 last</p></td><td>q</td></tr><tr><td>r7</td><td>q7</td></tr></table>
+</body></html>

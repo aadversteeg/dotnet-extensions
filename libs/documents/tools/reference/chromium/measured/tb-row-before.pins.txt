@@ -1,0 +1,7 @@
+tb-row-before.boxes.txt 3
+tb-row-before.clips.txt 5
+tb-row-before.glyphs.txt 5
+tb-row-before.lines.txt 11
+tb-row-before.order.txt 16
+tb-row-before.print.txt 18
+tb-row-before.words.txt 5

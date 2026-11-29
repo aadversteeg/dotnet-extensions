@@ -1,0 +1,7 @@
+tb-footer-auto.boxes.txt 12
+tb-footer-auto.clips.txt 16
+tb-footer-auto.glyphs.txt 16
+tb-footer-auto.lines.txt 44
+tb-footer-auto.order.txt 60
+tb-footer-auto.print.txt 65
+tb-footer-auto.words.txt 16

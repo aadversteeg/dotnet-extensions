@@ -1,0 +1,7 @@
+tb-group-footer.boxes.txt 2
+tb-group-footer.clips.txt 2
+tb-group-footer.glyphs.txt 2
+tb-group-footer.lines.txt 8
+tb-group-footer.order.txt 10
+tb-group-footer.print.txt 12
+tb-group-footer.words.txt 2

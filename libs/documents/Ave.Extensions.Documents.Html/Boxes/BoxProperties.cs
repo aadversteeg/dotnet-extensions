@@ -262,8 +262,8 @@ internal static class BoxProperties
         yield return new("text-transform", "none, uppercase, lowercase, capitalize, mapped in each text (a character the transform does not map is refused at its text)", (_, _) => null);
 
         // CSS Fragmentation 3 §3.1, §3.2, §5.4; break properties apply to block-level boxes only.
-        yield return new("break-before", "every value (avoid-page as avoid); no effect on an inline box", (_, _) => null);
-        yield return new("break-after", "every value (avoid-page as avoid, page as a forced break before the next box); no effect on an inline box", (_, _) => null);
+        yield return new("break-before", "every value (avoid-page as avoid; page on a table row, row group or cell before its row); no effect on an inline box or inside an inline-block; page between two blocks in a table cell is refused", (_, _) => null);
+        yield return new("break-after", "every value (avoid-page as avoid, page as a forced break before the next box; on a cell after its row); no effect on an inline box or inside an inline-block; page between two blocks in a table cell is refused", (_, _) => null);
         yield return new("break-inside", "every value (avoid-page as avoid); no effect on an inline box", (_, _) => null);
         yield return new("box-decoration-break", "slice; clone on a box with no border, padding or background, and on an inline box without horizontal margins too", (value, facts) =>
             IsKeyword(value, "slice") || !(HasDecoration(facts.Style) || (!facts.IsBlock && HasHorizontalMargin(facts.Style))) ? null

@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A forced break on a row of a table kept together (break-inside: avoid): Chromium breaks there and the table starts on the first page. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } </style></head><body>
+<p>lead</p><table style="break-inside:avoid"><tr><td>r1</td></tr><tr><td>r2</td></tr><tr style="break-before:page"><td>r3</td></tr><tr><td>r4</td></tr></table>
+</body></html>

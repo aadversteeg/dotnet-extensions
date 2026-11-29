@@ -1,0 +1,5 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A forced break inside a div kept together (break-inside: avoid): Chromium breaks there and the div starts on the first page. -->
+<style>@page { size: 300pt 200pt; margin: 12pt; } body { font-size: 10.5pt; } </style></head><body>
+<p>lead</p><div style="break-inside:avoid"><p>a</p><p style="break-before:page">b</p></div>
+</body></html>
