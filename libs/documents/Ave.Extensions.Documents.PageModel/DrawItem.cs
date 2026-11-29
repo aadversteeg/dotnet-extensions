@@ -121,7 +121,7 @@ public enum PathFillRule
 public sealed record GlyphRun(TrueTypeFont Font, double FontSize, Color Color, Point Origin, ValueList<PositionedGlyph> Glyphs) : DrawItem
 {
     /// <summary>
-    /// True on the last run of drawn text of a line that ends at a word break before the next line of its paragraph (a
+    /// True on the last run of drawn text of a line that ends at a word break before later drawn text of its paragraph (a
     /// space removed or hanging at the line's end, or a forced break; not a break inside a word, after a hyphen or between
     /// ideographs). The glyphs do not show it; a back-end that writes text puts a word break there (ISO 32000-1 §14.8.2.5:
     /// the PDF back-end writes a space after the run unless its text already ends with white space).

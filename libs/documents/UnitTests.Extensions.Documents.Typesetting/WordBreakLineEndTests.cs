@@ -8,7 +8,7 @@ namespace UnitTests.Extensions.Documents.Typesetting;
 
 /// <summary>
 /// THE RULE FOR A WORD BREAK AT A LINE'S END (<see cref="TextLine.EndsAtWordBreak"/>): a line ends at a word break when a
-/// space it ends with is removed or hangs there, or a forced break ends it, and another line follows; a break inside a
+/// space it ends with is removed or hangs there, or a forced break ends it, and a later line holds drawn text; a break inside a
 /// word, after a hyphen, at a zero width space or between ideographs is none.
 /// </summary>
 public class WordBreakLineEndTests
@@ -41,7 +41,14 @@ public class WordBreakLineEndTests
     [InlineData("aa\u200Bbb", 3, "aa\u200B|bb", "false false")]
     [InlineData("漢字漢字", 2, "漢字|漢字", "false false")]
     [InlineData("aa", 100, "aa", "false")]
-    public void A_line_ends_at_a_word_break_where_a_space_or_a_forced_break_ends_it_and_a_line_follows(string text, double width, string lines, string flags)
+    [InlineData("aa \u2028", 100, "aa\u2028", "false")]
+    [InlineData("aa\u2028 ", 100, "aa\u2028", "false")]
+    [InlineData("aa bb\u2028 ", 3, "aa|bb\u2028", "true false")]
+    [InlineData("aa bb\u2028cc", 3, "aa|bb\u2028|cc", "true true false")]
+    [InlineData("bb\u2028\u2028", 100, "bb\u2028|\u2028", "false false")]
+    [InlineData("bb\u2028\u2028cc", 100, "bb\u2028|\u2028|cc", "true true false")]
+    [InlineData("bb\u2028 \u2028 ", 100, "bb\u2028|\u2028", "false false")]
+    public void A_line_ends_at_a_word_break_where_a_space_or_a_forced_break_ends_it_and_a_later_line_holds_drawn_text(string text, double width, string lines, string flags)
     {
         var broken = Break(text, width, RunWhiteSpace.Initial);
 

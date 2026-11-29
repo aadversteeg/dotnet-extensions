@@ -292,11 +292,18 @@ public static class GreedyLineBreaker
             {
                 AddLast(lines, paragraph.Rules, last.Value, textItemStep);
 
-                // No line follows the paragraph's last line, also where it ends with a forced break (THE RULE FOR A WORD
-                // BREAK AT A LINE'S END).
-                if (lines.Count > 0 && lines[^1].EndsAtWordBreak)
+                // A line ends at a word break only when a later line of the paragraph holds drawn text: not the paragraph's
+                // last line, also where it ends with a forced break, nor a line followed only by lines without drawn text
+                // (THE RULE FOR A WORD BREAK AT A LINE'S END).
+                var drawnTextLater = false;
+                for (var at = lines.Count - 1; at >= 0; at--)
                 {
-                    lines[^1] = lines[^1] with { EndsAtWordBreak = false };
+                    if (!drawnTextLater && lines[at].EndsAtWordBreak)
+                    {
+                        lines[at] = lines[at] with { EndsAtWordBreak = false };
+                    }
+
+                    drawnTextLater = drawnTextLater || lines[at].Segments.Any(segment => segment.Glyphs.Any(HoldsDrawnText));
                 }
 
                 return Result<ValueList<TextLine>, Error>.Success(lines.ToImmutable());
@@ -411,6 +418,11 @@ public static class GreedyLineBreaker
 
         lines.Add(new TextLine(segments.ToImmutable(), forced) { EndsAtWordBreak = wordBreak });
     }
+
+    /// <summary>True for a glyph that draws text: not white space, a forced break, an invisible character, an atomic inline
+    /// or the edge of an inline box.</summary>
+    private static bool HoldsDrawnText(ShapedGlyph glyph) =>
+        !glyph.IsInvisible && !glyph.IsLineBreak && !glyph.IsAtomicInline && glyph.Edge == InlineBoxEdge.None && !string.IsNullOrWhiteSpace(glyph.Text);
 
     /// <summary>The line that is taken, and the segment the next line starts with.</summary>
     private sealed record Taken(List<BreakableSegments.RunGlyph> Glyphs, int Segment);

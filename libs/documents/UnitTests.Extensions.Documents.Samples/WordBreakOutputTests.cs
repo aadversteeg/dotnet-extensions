@@ -9,7 +9,7 @@ namespace UnitTests.Extensions.Documents.Samples;
 /// Lines that end at a word break, from HTML to the tagged PDF: the page model marks the last run of drawn text of each
 /// such line (<see cref="GlyphRun.EndsAtWordBreak"/>), and the PDF's structure text holds a space there, so the words of
 /// two lines are not joined (ISO 32000-1 §14.8.2.5). No space is added where the line's text already ends with one, and
-/// none at a paragraph's end.
+/// none at a paragraph's end, also where only empty lines follow.
 /// </summary>
 public class WordBreakOutputTests
 {
@@ -48,6 +48,16 @@ public class WordBreakOutputTests
 
         Runs(pages).Select(run => run.EndsAtWordBreak).Should().Equal(true, false);
         Structure(pages).Should().Contain("P \"one two\"\n");
+    }
+
+    [Theory]
+    [InlineData("<p>aa<br> </p>", "P \"aa\"\n")]
+    [InlineData("<p style=\"width: 60pt\">alpha bravo charlie delta<br> </p>", "P \"alpha bravo charlie delta\"\n")]
+    [InlineData("<p>bb<br><br></p>", "P \"bb\"\n")]
+    [InlineData("<p>bb<br><br>cc</p>", "P \"bb cc\"\n")]
+    public void A_paragraph_s_text_ends_without_a_space_and_holds_one_before_later_text(string body, string paragraph)
+    {
+        Structure(Pages(Document(body))).Should().Contain(paragraph);
     }
 
     [Fact]
