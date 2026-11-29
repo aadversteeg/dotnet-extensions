@@ -1759,7 +1759,9 @@ Only
   return to be shown as visible glyphs; for U+000B, U+000C and U+0085 the two rules conflict, and the engine follows
   §5.5.) A
   soft hyphen (U+00AD) shows a hyphen only where the line breaks: at it, or at the spaces after it (THE RULE FOR A
-  SHOWN HYPHEN, `GreedyLineBreaker`; case `ws-invisible-soft-hyphen`). Default-ignorable characters, such as U+2060 WORD
+  SHOWN HYPHEN, `GreedyLineBreaker`; case `ws-invisible-soft-hyphen`); at the spaces only when the soft hyphen, the spaces
+  and the next line's first glyph lie in one run (for HTML: one text node), and where the soft hyphen ends its run the
+  line keeps room for the hyphen it does not show (Chromium 159; case `ws-invisible-soft-hyphen-box`). Default-ignorable characters, such as U+2060 WORD
   JOINER and the zero-width space, take no space and need no glyph (`Shaper.NeedsNoGlyph`). THE RULE FOR A CHARACTER
   WITHOUT WIDTH (`LineEndRules.HasNoPlace`): such a character is not white space and keeps its place in the line, in
   every front-end. Alone it makes a line of the line height; a collapsible space after it at a line's start and one

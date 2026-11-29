@@ -382,7 +382,9 @@ public static class GreedyLineBreaker
     /// <param name="BodyEnd">Before the forced breaks the line ends with.</param>
     /// <param name="Last">After the line's last glyph.</param>
     /// <param name="Hyphen">True when the line shows a hyphen at the soft hyphen it ends with.</param>
-    private readonly record struct Parts(int First, int LeadingEnd, int TrailingStart, int BodyEnd, int Last, bool Hyphen);
+    /// <param name="UnshownHyphen">The width of the hyphen the line does not show but must have room for (THE RULE FOR A
+    /// SHOWN HYPHEN), 0 for none.</param>
+    private readonly record struct Parts(int First, int LeadingEnd, int TrailingStart, int BodyEnd, int Last, bool Hyphen, double UnshownHyphen = 0);
 
     /// <summary>The lines of one paragraph: their widths measured with the paragraph's glyphs, and their glyphs with the
     /// ends shaped again (THE RULE FOR SHAPING AT A BREAK).</summary>
@@ -408,15 +410,26 @@ public static class GreedyLineBreaker
             // (the soft hyphen is the last glyph with a place on the line), and not before a forced break. Chromium's print
             // shows it so: "abc&shy; def" and "abc &shy; def" broken before "def" end with "abc-" and "abc -" (case
             // ws-invisible-soft-hyphen). Broken at a later word, the soft hyphen stays invisible. A shown hyphen is visible,
-            // so the spaces before it stay.
+            // so the spaces before it stay. At the spaces after it the hyphen shows only when the soft hyphen, the spaces and
+            // the next line's first glyph lie in one run (for HTML: one text node). The edge of an inline box, also of a plain
+            // span, or another text node between them hides it: Chromium prints "<span>abc&shy;</span> def",
+            // "<span>abc&shy; </span>def", "abc&shy;<span> def</span>" and "abc&shy;<!-- --> def" without a hyphen. Where the
+            // soft hyphen ends its run, the line must still have room for the hyphen it does not show: Chromium moves "abc" of
+            // "<span>abc&shy;</span> def" to the next line where "abc" fits and "abc-" does not (case
+            // ws-invisible-soft-hyphen-box).
             var atSoftHyphen = breaksHere && bodyEnd == last && bodyEnd > first && EndsWithSoftHyphen(paragraph, end);
             var leadingEnd = first < bodyEnd && _glyphs[first].Start >= start ? Math.Min(paragraph.NextShowing(first), bodyEnd) : first;
             var trailingStart = atSoftHyphen || bodyEnd == leadingEnd || _glyphs[bodyEnd - 1].End > end
                 ? bodyEnd
                 : Math.Max(leadingEnd, paragraph.PreviousShowing(bodyEnd) + 1);
-            var beforeSpaces = breaksHere && bodyEnd == last && trailingStart > leadingEnd && trailingStart < bodyEnd
+            var atSpacesAfter = breaksHere && bodyEnd == last && trailingStart > leadingEnd && trailingStart < bodyEnd
                 && EndsWithSoftHyphen(paragraph, _glyphs[trailingStart - 1].End);
-            return new Parts(first, leadingEnd, trailingStart, bodyEnd, last, atSoftHyphen || beforeSpaces);
+            var softHyphen = trailingStart - 1;
+            var beforeSpaces = atSpacesAfter && last < _glyphs.Length && _glyphs[last].Run == _glyphs[softHyphen].Run;
+            var unshown = atSpacesAfter && !beforeSpaces && _glyphs[trailingStart].Run != _glyphs[softHyphen].Run
+                ? _glyphs[softHyphen].Glyph.BreakHyphen?.Advance ?? 0
+                : 0;
+            return new Parts(first, leadingEnd, trailingStart, bodyEnd, last, atSoftHyphen || beforeSpaces, unshown);
         }
 
         /// <summary>
@@ -456,7 +469,8 @@ public static class GreedyLineBreaker
 
         /// <summary>
         /// The line that ends before one of <paramref name="candidates"/> (segment indices, in order, the last being the
-        /// piece that no longer fits): the latest whose line, shaped as it is, fits, trying at most
+        /// piece that no longer fits): the latest whose line, shaped as it is and with room for a hyphen it does not show
+        /// (<see cref="Parts.UnshownHyphen"/>), fits, trying at most
         /// <see cref="MaxEarlierBreaksTried"/> after the first; otherwise the first, which always may hold the line's
         /// first piece.
         /// </summary>
@@ -465,13 +479,14 @@ public static class GreedyLineBreaker
             var tried = 0;
             for (var position = candidates.Count - 1; position > 0 && tried <= MaxEarlierBreaksTried; position--, tried++)
             {
-                var line = Line(start, paragraph.Segments[candidates[position]].Start, breaksHere: true);
+                var end = paragraph.Segments[candidates[position]].Start;
+                var line = Line(start, end, breaksHere: true);
                 if (line.IsFailure)
                 {
                     return Result<Taken, Error>.Failure(line.Error);
                 }
 
-                if (Fitting.Fits(WidthOf(line.Value, textItemStep), availableWidth))
+                if (Fitting.Fits(WidthOf(line.Value, textItemStep) + PartsOf(start, end, breaksHere: true).UnshownHyphen, availableWidth))
                 {
                     return Result<Taken, Error>.Success(new Taken(line.Value, candidates[position]));
                 }

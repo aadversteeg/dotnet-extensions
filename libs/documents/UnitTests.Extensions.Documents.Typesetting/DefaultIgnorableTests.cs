@@ -1,3 +1,4 @@
+using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.Fonts;
 using Ave.Extensions.Documents.TestSupport;
 using Ave.Extensions.Documents.Typesetting;
@@ -18,6 +19,19 @@ public class DefaultIgnorableTests
     private static ShapedGlyph[] Shape(string text) => [.. Shaper.Shape(text, TestFonts.Regular, 10).Value];
 
     private static double Width(IEnumerable<ShapedGlyph> glyphs) => glyphs.Sum(glyph => glyph.Advance);
+
+    /// <summary>The runs of <paramref name="text"/> split at '|', each shaped on its own.</summary>
+    private static List<ValueList<ShapedGlyph>> Runs(string text)
+    {
+        var runs = new List<ValueList<ShapedGlyph>>();
+        foreach (var run in text.Split('|'))
+        {
+            ValueList<ShapedGlyph> glyphs = [.. Shape(run)];
+            runs.Add(glyphs);
+        }
+
+        return runs;
+    }
 
     [Theory]
     [InlineData(0x00AD)]
@@ -116,6 +130,45 @@ public class DefaultIgnorableTests
         first.Select(glyph => glyph.Text).Should().Equal(["f", "o", "o", "\u00ad"]);
         first[^1].Glyph.Should().Be(hyphen);
         lines[0].Width.Should().BeApproximately(Width(Shape("foo\u2010")), 1e-9);
+    }
+
+    [Theory]
+    [InlineData("foo\u00AD| bar")]
+    [InlineData("foo\u00AD |bar")]
+    [InlineData("foo|\u00AD| bar")]
+    [InlineData("foo\u00AD|| bar")]
+    public void A_line_broken_at_a_space_after_a_soft_hyphen_in_another_run_shows_no_hyphen(string runs)
+    {
+        // The runs are split at '|' (for HTML: text nodes, with an inline box's edge between). The soft hyphen, the spaces and
+        // the next line's first glyph do not lie in one run, so the hyphen does not show and the line is as wide as "foo", as
+        // Chromium prints "<span>foo&shy;</span> bar" and "foo&shy;<!-- --> bar" (THE RULE FOR A SHOWN HYPHEN, case
+        // ws-invisible-soft-hyphen-box).
+        var hyphen = TestFonts.Regular.GlyphFor(new System.Text.Rune(0x2010)).Value;
+
+        var lines = GreedyLineBreaker.BreakLines(Runs(runs), availableWidth: Width(Shape("foo\u2010")) + 0.5);
+
+        lines.Should().HaveCount(2);
+        var first = lines[0].Segments.SelectMany(segment => segment.Glyphs).ToList();
+        string.Concat(first.Select(glyph => glyph.Text)).Should().Be("foo\u00AD");
+        first.Select(glyph => glyph.Glyph).Should().NotContain(hyphen, "no hyphen shows");
+        first[^1].IsInvisible.Should().BeTrue();
+        lines[0].Width.Should().BeApproximately(Width(Shape("foo")), 1e-9);
+    }
+
+    [Theory]
+    [InlineData("aa foo\u00AD bar", "aa")]
+    [InlineData("aa foo\u00AD| bar", "aa")]
+    [InlineData("aa foo|\u00AD| bar", "aa")]
+    [InlineData("aa foo\u00AD|| bar", "aa")]
+    [InlineData("aa foo| bar", "aa foo")]
+    public void A_line_broken_at_the_spaces_after_a_soft_hyphen_that_ends_its_run_keeps_room_for_the_hyphen_it_does_not_show(string runs, string line)
+    {
+        // "aa foo" fits and "aa foo-" does not. Where the soft hyphen ends its run, Chromium moves "foo" to the next line
+        // although no hyphen shows there ("<span>foo&shy;</span> bar", case ws-invisible-soft-hyphen-box), as where it shows;
+        // without a soft hyphen "foo" stays (THE RULE FOR A SHOWN HYPHEN).
+        var lines = GreedyLineBreaker.BreakLines(Runs(runs), availableWidth: Width(Shape("aa foo")) + 0.1);
+
+        string.Concat(lines[0].Segments.SelectMany(segment => segment.Glyphs).Select(glyph => glyph.Text)).Should().Be(line);
     }
 
     [Fact]
