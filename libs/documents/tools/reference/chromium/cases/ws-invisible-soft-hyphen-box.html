@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A soft hyphen before the spaces a line breaks at, with an inline box edge or another text node between them: Chromium shows no hyphen, but the line keeps room for it. -->
+<style>@page { size: 300pt 400pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } p { margin: 0 0 3pt 0; } .j { text-align: justify; } .a { width: 67pt; } .b { width: 81pt; } .n { width: 63pt; } .w { white-space: pre-wrap; } .g { background: #ccc; } .d { border: 1pt solid black; }</style></head><body>
+<p class="j a">aaaa bbbb cc&#xAD; dddd eeee ffff</p>
+<p class="j b">aaaa bbbb <span>cc&#xAD;</span> dddd eeee ffff</p>
+<p class="j a">aaaa bbbb <span>cc &#xAD;</span> dddd eeee ffff</p>
+<p class="j b">aaaa bbbb <span>cc&#xAD; </span>dddd eeee ffff</p>
+<p class="j a">aaaa bbbb cc&#xAD;<span> dddd</span> eeee ffff</p>
+<p class="j b">aaaa bbbb cc<span>&#xAD;</span> dddd eeee ffff</p>
+<p class="j a">aaaa bbbb <span><span>cc&#xAD;</span></span> dddd eeee ffff</p>
+<p class="j b">aaaa bbbb <span><span>cc&#xAD;</span> </span>dddd eeee ffff</p>
+<p class="j a">aaaa bbbb cc&#xAD;<!-- a comment --> dddd eeee ffff</p>
+<p class="j b">aaaa bbbb cc&#xAD;<span></span> dddd eeee ffff</p>
+<p class="j a">aaaa bbbb <span>cc&#xAD;<!-- a comment --> dddd</span> eeee ffff</p>
+<p class="j b">aaaa bbbb cc&#xAD; <!-- a comment -->dddd eeee ffff</p>
+<p class="j a">aaaa bbbb cc&#xAD;<span class="g"> dddd</span> eeee ffff</p>
+<p class="j b">aaaa bbbb cc&#xAD;<span class="d"></span> dddd eeee ffff</p>
+<p class="n">aaaa bbbb cc&#xAD; dddd eeee ffff</p>
+<p class="n">aaaa bbbb <span>cc&#xAD;</span> dddd eeee ffff</p>
+<p class="n">aaaa bbbb cc&#xAD;<span> dddd</span> eeee ffff</p>
+<p class="n">aaaa bbbb cc&#xAD;<!-- a comment --> dddd eeee ffff</p>
+</body></html>

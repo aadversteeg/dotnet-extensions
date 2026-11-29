@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A character without width alone in a block, an inline box and after a forced break: Chromium gives it a line. -->
+<style>@page { size: 300pt 900pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } td { padding: 0; border: 0; } ul { margin: 0; padding-left: 20pt; list-style: none; } .r { text-align: right; } .w { width: 40pt; } .m { width: 30pt; } .ib { display: inline-block; }</style></head><body>
+<p>zwsp</p>
+<p>&#x200B;</p>
+<p>zwnj</p>
+<p>&#x200C;</p>
+<p>zwj</p>
+<p>&#x200D;</p>
+<p>wj</p>
+<p>&#x2060;</p>
+<p>shy</p>
+<p>&#xAD;</p>
+<p>bom</p>
+<p>&#xFEFF;</p>
+<p>lrm</p>
+<p>&#x200E;</p>
+<p>lre</p>
+<p>&#x202A;</p>
+<p>lro</p>
+<p>&#x202D;</p>
+<p>lri</p>
+<p>&#x2066;</p>
+<p>fsi</p>
+<p>&#x2068;</p>
+<p>pdf</p>
+<p>&#x202C;</p>
+<p>pdi</p>
+<p>&#x2069;</p>
+<p>span</p>
+<p><span>&#xAD;</span></p>
+<p>break</p>
+<p>x<br>&#x200E;</p>
+<p>pre-wrap</p>
+<p style="white-space: pre-wrap">&#x202A;</p>
+<p>nowrap</p>
+<p style="white-space: nowrap">&#xFEFF;</p>
+<p>two</p>
+<p> &#x200C;&#x2069; </p>
+<p>end</p>
+</body></html>

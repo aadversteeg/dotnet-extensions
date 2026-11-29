@@ -1,0 +1,12 @@
+ws-invisible-soft-hyphen listed A_character_without_width_keeps_its_place_beside_a_space_like_Chromium_whose_text_keeps_it: page 1 reads 'abc ­ def abc ­ def abc­ def abc­ def abc ­ mmmmmmmm abc­ mmmmmmmm abc ­ def abc ­ def abc­ def', Chromium 'abc ­‐ def abc ­‐ def abc­‐ def abc­‐ def abc ­‐ mmmmmmmm abc­‐ mmmmmmmm abc ­‐ def abc ­‐ def abc­‐ def'; the engine's page 1: digest aafe8bf0df03f817 (print.txt)
+10 differences:
+- page 1 reads 'abc ­ def abc ­ def abc­ def abc­ def abc ­ mmmmmmmm abc­ mmmmmmmm abc ­ def abc ­ def abc­ def', Chromium 'abc ­‐ def abc ­‐ def abc­‐ def abc­‐ def abc ­‐ mmmmmmmm abc­‐ mmmmmmmm abc ­‐ def abc ­‐ def abc­‐ def'; the engine's page 1: digest aafe8bf0df03f817 (print.txt)
+- page 1 has no word '­‐'; the engine's words inside page 1: digest a08d37068c1c6e0f (words.txt)
+- page 1 has no word '­‐'; the engine's words inside page 1: digest a08d37068c1c6e0f (words.txt)
+- page 1 has no word 'abc­‐'; the engine's words inside page 1: digest a08d37068c1c6e0f (words.txt)
+- page 1 has no word 'abc­‐'; the engine's words inside page 1: digest a08d37068c1c6e0f (words.txt)
+- page 1 has no word '­‐'; the engine's words inside page 1: digest a08d37068c1c6e0f (words.txt)
+- page 1 has no word 'abc­‐'; the engine's words inside page 1: digest a08d37068c1c6e0f (words.txt)
+- page 1 has no word '­‐'; the engine's words inside page 1: digest a08d37068c1c6e0f (words.txt)
+- page 1 has no word '­‐'; the engine's words inside page 1: digest a08d37068c1c6e0f (words.txt)
+- page 1 has no word 'abc­‐'; the engine's words inside page 1: digest a08d37068c1c6e0f (words.txt)

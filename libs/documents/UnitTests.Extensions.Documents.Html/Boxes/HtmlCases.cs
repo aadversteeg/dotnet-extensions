@@ -67,9 +67,7 @@ internal static class HtmlCases
     /// of the element that made it; the front-end's own <see cref="HtmlStyleErrorCodes.Unsupported.InlineBox"/> is in the
     /// list as one of its codes), or a character that asks for right-to-left text (<see cref="DocumentErrorCodes.Input.Unsupported.RightToLeft"/>,
     /// at its line and column: cases <c>bidi-*</c>), or a code point Unicode has not assigned
-    /// (<see cref="DocumentErrorCodes.Input.Unsupported.Unassigned"/>, case <c>bidi-unassigned</c>), or a text of only
-    /// left-to-right formatting characters and white space (<see cref="DocumentErrorCodes.Input.Unsupported.FormattingOnly"/>,
-    /// case <c>bidi-controls-only</c>). Any other error, also another code under the same parent, is a failure of the case.</summary>
+    /// (<see cref="DocumentErrorCodes.Input.Unsupported.Unassigned"/>, case <c>bidi-unassigned</c>). Any other error, also another code under the same parent, is a failure of the case.</summary>
     private static readonly HashSet<string> Refusals = new(StringComparer.Ordinal)
     {
         CssErrorCodes.Unsupported.Property.ToString(),
@@ -112,7 +110,6 @@ internal static class HtmlCases
         DocumentErrorCodes.Input.Unsupported.InlineBox.ToString(),
         DocumentErrorCodes.Input.Unsupported.RightToLeft.ToString(),
         DocumentErrorCodes.Input.Unsupported.Unassigned.ToString(),
-        DocumentErrorCodes.Input.Unsupported.FormattingOnly.ToString(),
     };
 
     /// <summary>The cases folder in the source tree.</summary>

@@ -1,0 +1,7 @@
+ws-invisible-line-end.boxes.txt 1
+ws-invisible-line-end.clips.txt 53
+ws-invisible-line-end.glyphs.txt 53
+ws-invisible-line-end.lines.txt 0
+ws-invisible-line-end.order.txt 53
+ws-invisible-line-end.print.txt 54
+ws-invisible-line-end.words.txt 53

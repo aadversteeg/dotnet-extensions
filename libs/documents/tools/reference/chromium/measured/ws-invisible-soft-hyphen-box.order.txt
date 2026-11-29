@@ -1,0 +1,111 @@
+word 1 aaaa 0 0 0 0
+word 1 bbbb 0 0 0 0
+word 1 cc­‐ 0 0 2
+word 1 dddd 3 3 3 3
+word 1 eeee 3 3 3 3
+word 1 ffff 4 5
+word 1 aaaa 6 6 6 6
+word 1 bbbb 6 6 6 6
+word 1 cc­ 7 7
+word 1 dddd 9 9 9 9
+word 1 eeee 9 9 9 9
+word 1 ffff 10 11
+word 1 aaaa 12 12 12 12
+word 1 bbbb 12 12 12 12
+word 1 cc 13 13
+word 1 ­
+word 1 dddd 15 15 15 15
+word 1 eeee 15 15 15 15
+word 1 ffff 16 17
+word 1 aaaa 18 18 18 18
+word 1 bbbb 18 18 18 18
+word 1 cc­ 19 19
+word 1 dddd 21 21 21 21
+word 1 eeee 21 21 21 21
+word 1 ffff 22 23
+word 1 aaaa 24 24 24 24
+word 1 bbbb 24 24 24 24
+word 1 cc­ 24 24
+word 1 dddd 26 26 26 26
+word 1 eeee 27 27 27 27
+word 1 ffff 28 29
+word 1 aaaa 30 30 30 30
+word 1 bbbb 30 30 30 30
+word 1 cc 30 30
+word 1 dddd 31 31 31 31
+word 1 eeee 31 31 31 31
+word 1 ffff 32 33
+word 1 aaaa 34 34 34 34
+word 1 bbbb 34 34 34 34
+word 1 cc­ 35 35
+word 1 dddd 37 37 37 37
+word 1 eeee 37 37 37 37
+word 1 ffff 38 39
+word 1 aaaa 40 40 40 40
+word 1 bbbb 40 40 40 40
+word 1 cc­ 41 41
+word 1 dddd 43 43 43 43
+word 1 eeee 43 43 43 43
+word 1 ffff 44 45
+word 1 aaaa 46 46 46 46
+word 1 bbbb 46 46 46 46
+word 1 cc­ 46 46
+word 1 dddd 48 48 48 48
+word 1 eeee 48 48 48 48
+word 1 ffff 49 50
+word 1 aaaa 51 51 51 51
+word 1 bbbb 51 51 51 51
+word 1 cc­ 51 51
+word 1 dddd 53 53 53 53
+word 1 eeee 53 53 53 53
+word 1 ffff 54 55
+word 1 aaaa 56 56 56 56
+word 1 bbbb 56 56 56 56
+word 1 cc­ 57 57
+word 1 dddd 59 59 59 59
+word 1 eeee 60 60 60 60
+word 1 ffff 61 62
+word 2 aaaa 0 0 0 0
+word 2 bbbb 0 0 0 0
+word 2 cc­ 0 0
+word 2 dddd 2 2 2 2
+word 2 eeee 2 2 2 2
+word 2 ffff 3 4
+word 2 aaaa 5 5 5 5
+word 2 bbbb 5 5 5 5
+word 2 cc­ 5 5
+word 2 dddd 8 8 8 8
+word 2 eeee 9 9 9 9
+word 2 ffff 10 11
+word 2 aaaa 12 12 12 12
+word 2 bbbb 12 12 12 12
+word 2 cc­ 12 12
+word 2 dddd 15 15 15 15
+word 2 eeee 15 15 15 15
+word 2 ffff 16 17
+word 2 aaaa 18 18 18 18
+word 2 bbbb 18 18 18 18
+word 2 cc­ 19 19
+word 2 dddd 21 21 21 21
+word 2 eeee 21 21 21 21
+word 2 ffff 22 23
+word 2 aaaa 24 24 24 24
+word 2 bbbb 24 24 24 24
+word 2 cc­ 25 25
+word 2 dddd 27 27 27 27
+word 2 eeee 27 27 27 27
+word 2 ffff 28 29
+word 2 aaaa 30 30 30 30
+word 2 bbbb 30 30 30 30
+word 2 cc­ 31 31
+word 2 dddd 33 33 33 33
+word 2 eeee 34 34 34 34
+word 2 ffff 35 36
+word 2 aaaa 37 37 37 37
+word 2 bbbb 37 37 37 37
+word 2 cc­ 38 38
+word 2 dddd 40 40 40 40
+word 2 eeee 40 40 40 40
+word 2 ffff 41 42
+paint 2 7 12.000 60.750 35.250 73.500 #cccccc
+paint 2 14 91.500 78.000 93.000 92.250 #000000

@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- A space before a character without width at the end of a line: Chromium keeps it; a space after it goes. -->
+<style>@page { size: 300pt 500pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } td { padding: 0; border: 0; } ul { margin: 0; padding-left: 20pt; list-style: none; } .r { text-align: right; } .w { width: 40pt; } .m { width: 30pt; } .ib { display: inline-block; }</style></head><body>
+<p class="r">zwsp &#x200B;</p>
+<p class="r">zwnj &#x200C;</p>
+<p class="r">wj &#x2060;</p>
+<p class="r">shy &#xAD;</p>
+<p class="r">bom &#xFEFF;</p>
+<p class="r">lrm &#x200E;</p>
+<p class="r">lre &#x202A;</p>
+<p class="r">lro &#x202D;</p>
+<p class="r">lri &#x2066;</p>
+<p class="r">fsi &#x2068;</p>
+<p class="r">pdf &#x202C;</p>
+<p class="r">pdi &#x2069;</p>
+<p class="r">after&#x200B; </p>
+<p class="r">both &#x2060; </p>
+<p class="r">two &#x200C; &#x2060;</p>
+<p class="r">break &#xFEFF;<br>x</p>
+<p class="r" style="white-space: nowrap">nowrap &#x200E;</p>
+<p class="r w">abc &#x200B; mmmmmmmm</p>
+<p class="r w">abc &#x2060; mmmmmmmm</p>
+<p class="r w">abc &#x202A; mmmmmmmm</p>
+<p class="r w">abc&#x2069; mmmmmmmm</p>
+<p class="r w">abc &#x200B;mmmmmmmm</p>
+<p class="w">abc &#x2060; def ghi</p>
+</body></html>

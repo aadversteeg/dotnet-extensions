@@ -273,15 +273,25 @@ public class RightToLeftTests
     }
 
     [Theory]
-    [InlineData("<p>&#x200E;</p><p>after</p>", "&#x200E;", UnsupportedPolicy.Refuse)]
-    [InlineData("<p> &#x202A;&#x202C; </p><p>after</p>", "&#x202A;", UnsupportedPolicy.Refuse)]
-    [InlineData("<p>&#x200E;</p><p>after</p>", "&#x200E;", UnsupportedPolicy.Warn)]
-    public void A_text_of_only_left_to_right_formatting_characters_is_refused_at_its_first_one_under_both_policies(string body, string first, UnsupportedPolicy policy)
+    [InlineData("<p>&#x200E;</p><p>after</p>", UnsupportedPolicy.Refuse)]
+    [InlineData("<p> &#x202A;&#x202C; </p><p>after</p>", UnsupportedPolicy.Refuse)]
+    [InlineData("<p>&#x200E;&#x200B;</p><p>after</p>", UnsupportedPolicy.Refuse)]
+    [InlineData("<p>&#x200E;</p><p>after</p>", UnsupportedPolicy.Warn)]
+    public void A_text_of_only_left_to_right_formatting_characters_is_accepted_under_both_policies(string body, UnsupportedPolicy policy)
     {
-        var html = Document(body);
+        var result = HtmlRendering.ToPages(Document(body), Options with { Style = HtmlStyleOptions.Default with { Unsupported = policy } });
 
-        var refusal = Errors(html, policy).Single();
-        refusal.Code.Should().Be(DocumentErrorCodes.Input.Unsupported.FormattingOnly);
-        Place(refusal).Should().Be(((object?)PlaceOf(html, first).Line, (object?)PlaceOf(html, first).Column));
+        result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error.ToString() : string.Empty);
+        result.Value.Diagnostics.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Generated_text_with_an_unassigned_code_point_is_refused_once_at_its_content_declaration()
+    {
+        var html = Document("<p class=\"g\">a</p><p class=\"g\">b</p>", ".g::after { content: \"x \\7FB y\" }");
+
+        var refusal = Errors(html).Should().ContainSingle(error => error.Code == DocumentErrorCodes.Input.Unsupported.Unassigned).Which;
+
+        Place(refusal).Should().Be(((object?)PlaceOf(html, "content").Line, (object?)PlaceOf(html, "content").Column));
     }
 }

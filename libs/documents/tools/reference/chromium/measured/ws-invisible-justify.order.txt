@@ -1,0 +1,68 @@
+word 1 aaaa 0 0 0 0
+word 1 bbbb 0 0 0 0
+word 1 cc 0 0
+word 1 ​
+word 1 dddd 2 2 2 2
+word 1 eeee 2 2 2 2
+word 1 ffff 3 4
+word 1 aaaa 5 5 5 5
+word 1 bbbb 5 5 5 5
+word 1 cc 5 5
+word 1 ​
+word 1 dddd 7 7 7 7
+word 1 eeee 7 7 7 7
+word 1 ffff 8 9
+word 1 aaaa 10 10 10 10
+word 1 bbbb 10 10 10 10
+word 1 cc 10 10
+word 1 ⁠
+word 1 dddd 12 12 12 12
+word 1 eeee 12 12 12 12
+word 1 ffff 13 14
+word 1 aaaa 15 15 15 15
+word 1 bbbb 15 15 15 15
+word 1 cc 15 15
+word 1 ⁠
+word 1 dddd 17 17 17 17
+word 1 eeee 17 17 17 17
+word 1 ffff 18 19
+word 1 aaaa 20 20 20 20
+word 1 bbbb 20 20 20 20
+word 1 cc 20 20
+word 1 ‎
+word 1 dddd 22 22 22 22
+word 1 eeee 22 22 22 22
+word 1 ffff 23 24
+word 1 aaaa 25 25 25 25
+word 1 bbbb 25 25 25 25
+word 1 cc 25 25
+word 1 ‎
+word 1 dddd 27 27 27 27
+word 1 eeee 27 27 27 27
+word 1 ffff 28 29
+word 1 aaaa 30 30 30 30
+word 1 bbbb 30 30 30 30
+word 1 ​
+word 1 cc 32 32
+word 1 ⁠
+word 1 mmmmmmmmmmmmmm 34 34 34 34 34 34 34 34 34 34 34 34 34 34
+word 1 aaaa 35 35 35 35
+word 1 bbbb 35 35 35 35
+word 1 ‎
+word 1 cc 37 37
+word 1 ​
+word 1 mmmmmmmmmmmmmm 39 39 39 39 39 39 39 39 39 39 39 39 39 39
+word 1 aaaa 40 40 40 40
+word 1 bbbb 40 40 40 40
+word 1 cc 40 40
+word 1 ­‐ 42
+word 1 dddd 43 43 43 43
+word 1 eeee 43 43 43 43
+word 1 ffff 44 45
+word 1 aaaa 46 46 46 46
+word 1 bbbb 46 46 46 46
+word 1 cc 46 46
+word 1 ­‐ 48
+word 1 dddd 49 49 49 49
+word 1 eeee 49 49 49 49
+word 1 ffff 50 51

@@ -1,0 +1,7 @@
+ws-invisible-alone.boxes.txt 1
+ws-invisible-alone.clips.txt 20
+ws-invisible-alone.glyphs.txt 20
+ws-invisible-alone.lines.txt 0
+ws-invisible-alone.order.txt 20
+ws-invisible-alone.print.txt 21
+ws-invisible-alone.words.txt 20

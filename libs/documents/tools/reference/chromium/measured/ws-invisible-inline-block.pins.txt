@@ -1,0 +1,7 @@
+ws-invisible-inline-block.boxes.txt 1
+ws-invisible-inline-block.clips.txt 12
+ws-invisible-inline-block.glyphs.txt 12
+ws-invisible-inline-block.lines.txt 0
+ws-invisible-inline-block.order.txt 12
+ws-invisible-inline-block.print.txt 13
+ws-invisible-inline-block.words.txt 12

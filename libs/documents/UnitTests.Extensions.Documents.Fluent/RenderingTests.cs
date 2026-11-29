@@ -83,15 +83,11 @@ public class RenderingTests
     }
 
     [Fact]
-    public void A_text_of_only_a_left_to_right_mark_is_an_error_at_its_line()
+    public void A_text_of_only_a_left_to_right_mark_is_laid_out()
     {
-        var line = CurrentLine() + 1;
-        var span = Text("\u200E");
+        var result = Document([Paragraph([Text("\u200E")]), Paragraph("After")]).FontFamily("Lato").ToPdf(TestFonts.Set, Options);
 
-        var error = Document([Paragraph([span]), Paragraph("After")]).FontFamily("Lato").ToPdf(TestFonts.Set, Options).Error;
-
-        error.Code.Should().Be(DocumentErrorCodes.Input.Unsupported.FormattingOnly);
-        error.Metadata![ErrorMetadataKeys.SourceLine].Should().Be(line);
+        result.IsSuccess.Should().BeTrue();
     }
 
     [Theory]
