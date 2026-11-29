@@ -35,7 +35,9 @@ You do not build any of this; the profile does.
   reading order. Reading order is the order you wrote the elements in.
 - **Spaces between words.** Where a line ends at a space or a forced break, the text of the file holds a space there,
   so a screen reader or a search does not join the last word of one line to the first of the next. No space is added
-  inside a word broken at a hyphen, or after a space the line already draws.
+  inside a word broken at a hyphen, after a space the line already draws, or at the end of a paragraph (also when only
+  empty lines follow, as after `<br><br>`). The space follows the line's last drawn text: when an image ends the line,
+  the space stands before the image; when a link ends the line, the space is part of the link's text.
 - **Decoration and page furniture.** Backgrounds, borders and table grid lines are marked as decoration. The page
   header and footer are marked as page furniture, so a screen reader does not read "page 3 of 7" between two
   paragraphs. A table's header row that repeats on every page is in the structure once.
