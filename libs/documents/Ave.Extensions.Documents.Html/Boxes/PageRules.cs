@@ -50,7 +50,7 @@ internal sealed class PageRules(string sourceName, List<Error> refusals)
             {
                 foreach (var declaration in rule.Declarations.Where(declaration => declaration.Name == "size" || declaration.Name.StartsWith("margin", System.StringComparison.Ordinal)))
                 {
-                    refusals.Add(new Error(HtmlStyleErrorCodes.Unsupported.PageRule, $"'{declaration.Name}' in an @page :first rule is not drawn in this version: every page takes the size and the margins of the @page rules without a selector.")
+                    refusals.Add(new Error(HtmlStyleErrorCodes.Unsupported.PageRule, $"'{InputQuote.Of(declaration.Name)}' in an @page :first rule is not drawn in this version: every page takes the size and the margins of the @page rules without a selector.")
                         .With(ErrorMetadataKeys.Value, declaration.Name).WithSource(sourceName, declaration.Position));
                 }
             }
@@ -96,7 +96,7 @@ internal sealed class PageRules(string sourceName, List<Error> refusals)
                 case var name when HasNoEffect(name):
                     break;
                 default:
-                    Refuse($"'{declaration.Name}' with this value in an @page rule", declaration.Name, declaration.Position);
+                    Refuse($"'{InputQuote.Of(declaration.Name)}' with this value in an @page rule", declaration.Name, declaration.Position);
                     break;
             }
         }
@@ -187,7 +187,7 @@ internal sealed class PageRules(string sourceName, List<Error> refusals)
     /// Declarations in an <c>@page</c> rule that are not the page box's: the inherited properties (they reach only the
     /// margin boxes, CSS Paged Media 3 §5.3) and the page counters' changes, both checked by the page-context cascade.
     /// Every other declaration but the size and the margins is refused, also one the registry does not know: CSS reads
-    /// an @page rule's declarations unchecked (stage 3 keeps them as written).
+    /// an @page rule's declarations unchecked (style resolution keeps them as written).
     /// </summary>
     internal static bool HasNoEffect(string name) =>
         name is "counter-reset" or "counter-increment" or "counter-set"

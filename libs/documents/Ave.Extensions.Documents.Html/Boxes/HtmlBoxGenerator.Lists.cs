@@ -178,7 +178,7 @@ public static partial class HtmlBoxGenerator
                 return value;
             }
 
-            ListRefusal(element, $"The {name} attribute '{text}' is beyond a 32-bit integer and is not drawn in this version.", name);
+            ListRefusal(element, $"The {name} attribute '{InputQuote.Of(text)}' is beyond a 32-bit integer and is not drawn in this version.", name);
             return null;
         }
 
@@ -319,7 +319,7 @@ public static partial class HtmlBoxGenerator
             var type = ListStyleType(element);
             if (type == "none" && element.Marker is { Text: not null })
             {
-                Refuse(HtmlStyleErrorCodes.Unsupported.List, $"The content of the ::marker of <{element.Element.LocalName}>, whose list-style-type is none, is not drawn in this version: remove list-style-type: none.", "content", element.Element.Position);
+                Refuse(HtmlStyleErrorCodes.Unsupported.List, $"The content of the ::marker of <{InputQuote.Of(element.Element.LocalName)}>, whose list-style-type is none, is not drawn in this version: remove list-style-type: none.", "content", element.Element.Position);
             }
 
             // CSS Lists 3 §3.1: a ::marker rule gives the marker its colour, weight and style, a shape as a number, and a
@@ -348,7 +348,7 @@ public static partial class HtmlBoxGenerator
 
             if (TextStyleOf(element) is { Decorations.Count: > 0 })
             {
-                Refuse(HtmlStyleErrorCodes.Unsupported.List, $"The marker of the decorated list item <{element.Element.LocalName}> is not drawn in this version.", "text-decoration", element.Element.Position);
+                Refuse(HtmlStyleErrorCodes.Unsupported.List, $"The marker of the decorated list item <{InputQuote.Of(element.Element.LocalName)}> is not drawn in this version.", "text-decoration", element.Element.Position);
             }
 
             var style = face with { WhiteSpaceCollapse = WhiteSpaceCollapse.Preserve, TextWrapMode = TextWrapMode.NoWrap };
@@ -387,8 +387,8 @@ public static partial class HtmlBoxGenerator
                 return true;
             }
 
-            var what = node is StyledElement other ? $"<{other.Element.LocalName}>" : "text";
-            Refuse(HtmlStyleErrorCodes.Unsupported.List, $"The {what} inside the list <{block.Element.Element.LocalName}> is not drawn in this version: a list holds only list items.", node is StyledElement named ? named.Element.LocalName : "text", Position(node));
+            var what = node is StyledElement other ? $"<{InputQuote.Of(other.Element.LocalName)}>" : "text";
+            Refuse(HtmlStyleErrorCodes.Unsupported.List, $"The {what} inside the list <{InputQuote.Of(block.Element.Element.LocalName)}> is not drawn in this version: a list holds only list items.", node is StyledElement named ? named.Element.LocalName : "text", Position(node));
             return true;
         }
 

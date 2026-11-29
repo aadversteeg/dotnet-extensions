@@ -88,7 +88,7 @@ public static partial class PropertyRegistry
                     if (reader.Peek is FunctionValue function)
                     {
                         return function.IsNamed("reversed")
-                            ? ParsedValue.Refused($"'{CssSerializer.Shortened([function])}' is not drawn yet: a counter that counts down is not; reset it to its first number")
+                            ? ParsedValue.Refused($"'{CssSerializer.Shortened([function])}' is not drawn: a counter that counts down is not; reset it to its first number")
                             : ParsedValue.Invalid($"not a value of {name}");
                     }
 
@@ -113,7 +113,7 @@ public static partial class PropertyRegistry
 
                     if (counter == "list-item")
                     {
-                        return ParsedValue.Refused($"'{name}' of list-item is not drawn yet: the numbers of a list follow its own rules here (ol start, reversed, li value); write them there");
+                        return ParsedValue.Refused($"'{name}' of list-item is not drawn: the numbers of a list follow its own rules here (ol start, reversed, li value); write them there");
                     }
 
                     if (value is > int.MaxValue or < int.MinValue)

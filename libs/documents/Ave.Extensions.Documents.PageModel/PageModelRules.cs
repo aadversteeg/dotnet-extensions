@@ -211,7 +211,7 @@ public static class PageModelRules
             Invalid(code, $"A glyph run on page {number} has the font size {Number(run.FontSize)}; {(run.FontSize > MaxNumber ? $"that is above the limit of {Number(MaxNumber)}" : "it must be a positive number")}.", Number(run.FontSize)),
         GlyphRun run when run.Glyphs.Any(glyph => glyph is null) => Invalid(code, $"A glyph run on page {number} has a missing glyph.", Number(number)),
         GlyphRun run when run.Glyphs.FirstOrDefault(glyph => glyph.Glyph.Value >= run.Font.GlyphCount) is { } glyph =>
-            Invalid(code, $"Page {number} draws glyph {glyph.Glyph.Value} of font '{run.Font.Names.PostScriptName}', which has {run.Font.GlyphCount} glyphs.", glyph.Glyph.Value.ToString(CultureInfo.InvariantCulture)),
+            Invalid(code, $"Page {number} draws glyph {glyph.Glyph.Value} of font '{InputQuote.Of(run.Font.Names.PostScriptName)}', which has {run.Font.GlyphCount} glyphs.", glyph.Glyph.Value.ToString(CultureInfo.InvariantCulture)),
         GlyphRun run when run.Glyphs.Any(glyph => glyph.Text is null) =>
             Invalid(code, $"A glyph on page {number} has no text; every shown glyph needs one for its ToUnicode entry (empty for a glyph that continues the text of the glyph before it).", Number(number)),
         DrawImage { Image: null } => Invalid(code, $"An image on page {number} has no image data.", Number(number)),
@@ -228,7 +228,7 @@ public static class PageModelRules
             Invalid(code, $"A filled path on page {number} has a point that is not a number within ±{Number(MaxNumber)}, or whose height above the foot of the page is not.", $"{point}"),
         StructureStart { Role: null } start => Invalid(code, $"Node {start.Node} on page {number} has no role.", start.Node.ToString()).WithSource(start.Source),
         StructureStart { Language: { } language } start when !LanguageTags.IsWellFormed(language) =>
-            Invalid(code, $"Node {start.Node} on page {number} has the language '{language}', which is not a well-formed language tag (BCP 47 syntax, at most {LanguageTags.MaxLength} characters).", language).WithSource(start.Source),
+            Invalid(code, $"Node {start.Node} on page {number} has the language '{InputQuote.Of(language)}', which is not a well-formed language tag (BCP 47 syntax, at most {LanguageTags.MaxLength} characters).", language).WithSource(start.Source),
         StructureStart start when !TableSlots.IsValidSpan(start.Span) =>
             Invalid(code, $"Node {start.Node} on page {number} spans {start.Span}; a cell spans 1 to {TableSlots.MaxColumnSpan} columns and 1 to {TableSlots.MaxRowSpan} rows.", start.Span.ToString()).WithSource(start.Source),
         GlyphRun run when !InRange(run.Origin) || run.Glyphs.Any(glyph => !InRange(glyph.X) || !InRange(glyph.Y)) =>
@@ -379,18 +379,18 @@ public static class PageModelRules
 
             if (string.IsNullOrWhiteSpace(attachment.MediaType))
             {
-                yield return Invalid(code, $"Attachment '{attachment.FileName}' has no media type.", attachment.MediaType ?? "null").WithSource(attachment.Source);
+                yield return Invalid(code, $"Attachment '{InputQuote.Of(attachment.FileName ?? string.Empty)}' has no media type.", attachment.MediaType ?? "null").WithSource(attachment.Source);
             }
 
             if (attachment.Relationship is { } relationship && !Enum.IsDefined(relationship))
             {
-                yield return Invalid(code, $"Attachment '{attachment.FileName}' has the relationship {(int)relationship}, which is not a relationship.", ((int)relationship).ToString(CultureInfo.InvariantCulture)).WithSource(attachment.Source);
+                yield return Invalid(code, $"Attachment '{InputQuote.Of(attachment.FileName ?? string.Empty)}' has the relationship {(int)relationship}, which is not a relationship.", ((int)relationship).ToString(CultureInfo.InvariantCulture)).WithSource(attachment.Source);
             }
         }
 
         foreach (var duplicate in attachments.Where(attachment => attachment?.FileName is not null).GroupBy(attachment => attachment.FileName).Where(group => group.Count() > 1))
         {
-            yield return Invalid(code, $"Two attachments have the file name '{duplicate.Key}'; a name can be embedded once.", duplicate.Key)
+            yield return Invalid(code, $"Two attachments have the file name '{InputQuote.Of(duplicate.Key)}'; a name can be embedded once.", duplicate.Key)
                 .WithSource(duplicate.Last().Source);
         }
     }

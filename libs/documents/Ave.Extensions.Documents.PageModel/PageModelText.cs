@@ -6,8 +6,12 @@ namespace Ave.Extensions.Documents.PageModel;
 
 /// <summary>
 /// Writes a page document as stable, human-readable text: one line per draw item, grouped by page. Used for
-/// golden-file tests and for checking by eye (or by an agent) what will be drawn, without opening a PDF.
+/// golden-file tests and for checking by eye what will be drawn, without opening a PDF.
 /// </summary>
+/// <remarks>
+/// This type is public so that the engine's own packages can use it; a caller may use it too, but it may change in any
+/// release.
+/// </remarks>
 /// <example>
 /// <code>
 /// document title="Letter"

@@ -120,7 +120,7 @@ public sealed record CssCalc(CalcNode Expression) : CssValue
 
 /// <summary>
 /// A colour in sRGB with alpha (CSS Color 4 §4): channels from 0 to 255 as numbers, so <c>hsl()</c> keeps its exact
-/// value until it is serialised, and alpha from 0 to 1. Core's <c>Color</c> has no alpha; stage 4 maps this to the
+/// value until it is serialised, and alpha from 0 to 1. Core's <c>Color</c> has no alpha; box generation maps this to the
 /// document model.
 /// </summary>
 /// <param name="Red">Red, 0–255.</param>

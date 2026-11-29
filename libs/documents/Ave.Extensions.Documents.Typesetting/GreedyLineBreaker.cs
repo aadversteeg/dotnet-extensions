@@ -32,8 +32,9 @@ public delegate Result<ValueList<ShapedGlyph>, Error> LineShaper(int run, string
 /// opportunities of the Unicode Line Breaking Algorithm (<see cref="UnicodeLineBreaking"/>, UAX #14).
 /// </summary>
 /// <remarks>
-/// The function works on a whole paragraph — the pieces come from <see cref="BreakableSegments"/> — so an optimal
-/// (Knuth–Plass) breaker can later take its place with the same inputs and outputs.
+/// The function works on a whole paragraph — the pieces come from <see cref="BreakableSegments"/> — and decides each
+/// line from the lines before it only; it does not weigh the paragraph as a whole as an optimal (Knuth–Plass) breaker
+/// does.
 /// </remarks>
 public static class GreedyLineBreaker
 {

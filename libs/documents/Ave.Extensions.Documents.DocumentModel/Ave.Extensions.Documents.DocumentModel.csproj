@@ -12,4 +12,15 @@
     <PackageReference Include="Ave.Extensions.Documents.Images" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The default-ignorable code points this library leaves out of a link's description are taken from the
+         Unicode Character Database, whose licence asks for its notice to travel with data derived from it -->
+    <None Include="$(MSBuildThisFileDirectory)../assets/unicode/18.0.0/LICENSE.txt" Pack="true" PackagePath="licenses/Unicode-LICENSE.txt" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The diagnostics' quoting rule, one source for every package whose messages quote the input -->
+    <Compile Include="..\Shared\InputQuote.cs" Link="InputQuote.cs" />
+  </ItemGroup>
+
 </Project>

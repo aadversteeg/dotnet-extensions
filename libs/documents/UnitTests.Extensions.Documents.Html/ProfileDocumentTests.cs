@@ -113,7 +113,7 @@ public class ProfileDocumentTests
         Line("`bd-*`); beside it solid sides of the same width and colour or none. Refused: dashed on an inline box, an");
         Line("inline-block, a list item and a table or a part of one, beside sides of another width or colour, with a radius, and a");
         Line("dashed side shorter than two dashes and a gap (Chromium draws it as a solid line). `dotted`, `double`, `groove` and");
-        Line("`ridge` are refused: they are not drawn yet.");
+        Line("`ridge` are refused: they are not drawn.");
         Line();
         Line("`width` on a table part: a table is drawn at `auto`, a length or a percentage of its container (its border box; never");
         Line("narrower than its content needs, and refused where wider than its container); a cell (`td`, `th`) takes a length, of");

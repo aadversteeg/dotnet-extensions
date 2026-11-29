@@ -170,7 +170,7 @@ public static partial class HtmlBoxGenerator
             var reason = language.Length == 0
                 ? "the empty tag says the language is unknown, which a tagged PDF cannot declare (PDF/UA-1 asks a language tag)"
                 : $"it is not a well-formed language tag (BCP 47 syntax, at most {LanguageTags.MaxLength} characters)";
-            Refuse(HtmlStyleErrorCodes.Unsupported.Language, $"The language '{InputQuote.Of(language)}' of <{element.Element.LocalName}> is not written: {reason}; the element keeps its parent's language.",
+            Refuse(HtmlStyleErrorCodes.Unsupported.Language, $"The language '{InputQuote.Of(language)}' of <{InputQuote.Of(element.Element.LocalName)}> is not written: {reason}; the element keeps its parent's language.",
                 language, element.Element.Position, "lang");
             return null;
         }
@@ -218,7 +218,7 @@ public static partial class HtmlBoxGenerator
                 {
                     var reason = element is null
                         ? $"no element has the id '{InputQuote.Of(fragment)}', and no a element that name"
-                        : $"the element <{element.Element.LocalName}> it leads to makes no box or text a link can lead to in this version (it is not rendered, draws nothing, or is an image)";
+                        : $"the element <{InputQuote.Of(element.Element.LocalName)}> it leads to makes no box or text a link can lead to in this version (it is not rendered, draws nothing, or is an image)";
                     Refuse(HtmlStyleErrorCodes.Unsupported.Link, $"The link of <a href=\"{InputQuote.Of(href)}\"> is not made: {reason}.", href, position, "href");
                 }
 

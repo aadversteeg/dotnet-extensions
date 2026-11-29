@@ -315,8 +315,8 @@ internal static class DeclarationPreparer
     /// <summary>A diagnostic about a declaration: at its place, with its property and value.</summary>
     public static Error Diagnostic(ErrorCode code, string message, PreparedDeclaration declaration) =>
         CssDiagnostics.At(code, message, declaration.SourceName, declaration.Source.Position)
-            .With(ErrorMetadataKeys.Property, CssSerializer.Shortened(declaration.Name))
-            .With(ErrorMetadataKeys.Value, CssSerializer.Shortened(Trim(declaration.Source.Value)));
+            .With(ErrorMetadataKeys.Property, InputQuote.Data(declaration.Name))
+            .With(ErrorMetadataKeys.Value, InputQuote.Data(CssSerializer.Serialize(Trim(declaration.Source.Value)).Trim()));
 
     /// <summary>The CSS-wide keyword the whole value is, or null (CSS Cascade 5 §7.3; white space around it does not
     /// count).</summary>

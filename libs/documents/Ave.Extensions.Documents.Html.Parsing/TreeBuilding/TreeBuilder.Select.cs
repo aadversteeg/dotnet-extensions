@@ -307,7 +307,7 @@ internal sealed partial class TreeBuilder
         switch (node)
         {
             case MutableElement element:
-                // Chromium 159 clones every element, script, object, iframe and embed too (HD-12, measured).
+                // Chromium 159 clones every element, script, object, iframe and embed too (measured).
                 var copy = new MutableElement
                 {
                     Namespace = element.Namespace,

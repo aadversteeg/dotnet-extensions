@@ -142,7 +142,7 @@ public static partial class HtmlBoxGenerator
                 if (Innermost(item.Name) is { Value: > int.MaxValue or < int.MinValue } counter)
                 {
                     CounterRefusal(frame.Element, new Error(HtmlStyleErrorCodes.Unsupported.Counter,
-                            $"'{property}: {changes}' takes the counter '{item.Name}' to {counter.Value.ToString(CultureInfo.InvariantCulture)}, beyond a 32-bit integer, where a browser stops at the bound; it is not drawn in this version: count within ±2147483647.")
+                            $"'{property}: {InputQuote.Of(changes.ToString()!)}' takes the counter '{InputQuote.Of(item.Name)}' to {counter.Value.ToString(CultureInfo.InvariantCulture)}, beyond a 32-bit integer, where a browser stops at the bound; it is not drawn in this version: count within ±2147483647.")
                         .With(ErrorMetadataKeys.Value, item.Name).With(ErrorMetadataKeys.Property, property)
                         .WithSource(changes.SourceName ?? _sourceName, changes.Position));
                     counter.Value = System.Math.Clamp(counter.Value, int.MinValue, int.MaxValue);
@@ -248,7 +248,7 @@ public static partial class HtmlBoxGenerator
                         if (levels.Count > CssInputLimits.MaxCountersLevels)
                         {
                             GeneratedRefusal(frame.Element, generated, counters.ToString(),
-                                $"'{counters}' joins {levels.Count.ToString(CultureInfo.InvariantCulture)} levels, and at most {CssInputLimits.MaxCountersLevels} are drawn; the generated text is left out.");
+                                $"'{InputQuote.Of(counters.ToString())}' joins {levels.Count.ToString(CultureInfo.InvariantCulture)} levels, and at most {CssInputLimits.MaxCountersLevels} are drawn; the generated text is left out.");
                             return;
                         }
 

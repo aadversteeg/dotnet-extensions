@@ -12,7 +12,7 @@ internal static class FontParseErrors
         Result<T, Error>.Failure(
             new Error(
                     FontErrorCodes.Parse.Truncated,
-                    $"Font table '{table}' needs {needed} bytes but has {available}.")
+                    $"Font table '{InputQuote.Of(table)}' needs {needed} bytes but has {available}.")
                 .With(ErrorMetadataKeys.Table, table)
                 .With(ErrorMetadataKeys.Offset, available));
 
@@ -29,14 +29,14 @@ internal static class FontParseErrors
     /// <summary>The table holds a value the OpenType specification does not allow.</summary>
     public static Result<T, Error> InvalidValue<T>(string table, string message, object value) =>
         Result<T, Error>.Failure(
-            new Error(FontErrorCodes.Parse.InvalidValue, $"Font table '{table}': {message}")
+            new Error(FontErrorCodes.Parse.InvalidValue, $"Font table '{InputQuote.Of(table)}': {message}")
                 .With(ErrorMetadataKeys.Table, table)
                 .With(ErrorMetadataKeys.Value, value.ToString() ?? string.Empty));
 
     /// <summary>A required table is absent.</summary>
     public static Result<T, Error> MissingTable<T>(string table) =>
         Result<T, Error>.Failure(
-            new Error(FontErrorCodes.Parse.MissingTable, $"The font has no '{table}' table.")
+            new Error(FontErrorCodes.Parse.MissingTable, $"The font has no '{InputQuote.Of(table)}' table.")
                 .With(ErrorMetadataKeys.Table, table));
 
     /// <summary>The file is a font format this reader does not read.</summary>

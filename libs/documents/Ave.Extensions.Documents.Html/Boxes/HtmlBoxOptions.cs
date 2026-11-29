@@ -24,15 +24,34 @@ public sealed record HtmlBoxOptions
     /// family they do not map is refused (<see cref="Boxes.GenericFamilies"/>).</summary>
     public GenericFamilies GenericFamilies { get; init; } = GenericFamilies.None;
 
-    /// <summary>Gives the font files <c>@font-face</c> rules name; null for none (each one needed is then refused).</summary>
+    /// <summary>Gives the images and the font files the document names (<see cref="ResourceResolver"/>). Null, the
+    /// default, is the resolver the styled document was resolved with (<see cref="HtmlStyleOptions.Resources"/>), also
+    /// for a copy of it made with <c>with</c>; so a caller sets it once, on the style options, and here only to differ.
+    /// When neither gives one, each resource needed is not there. It is asked for a URL as resolved; a URL written in a
+    /// style sheet was resolved when the document was styled (<see cref="BaseUrl"/>).</summary>
     public ResourceResolver? Resources { get; init; }
 
-    /// <summary>The document's URL, the base of the font URLs of an <c>@font-face</c> rule without a base of its own
-    /// (<see cref="Css.Rules.FontFaceRule.BaseUrl"/>); null when it has none (URLs are then passed as written).</summary>
+    /// <summary>The document's URL: the base of the references written in the document that box generation resolves, the
+    /// source of an <c>img</c> and the target of a link. Null, the default, is the base URL the styled document was
+    /// resolved with (<see cref="HtmlStyleOptions.BaseUrl"/>); when neither gives one the document has none (URLs are then
+    /// passed as written).</summary>
+    /// <remarks>A URL written in a style sheet (an <c>@import</c>, a font file of an <c>@font-face</c> rule, an image in
+    /// the <c>content</c> of a page-margin box) was resolved when the document was styled, against the base that held
+    /// then: the sheet's own location, or for a <c>style</c> element the document's base under the style options (their
+    /// base URL, or a <c>base</c> element they allowed). Box generation does not resolve it again, and neither this base
+    /// URL nor <see cref="AllowBaseElement"/> changes it; only a font file or a margin-box image that styling left without
+    /// any base (<see cref="Css.Rules.FontFaceRule.BaseUrl"/> null) is resolved against this base URL, never against a
+    /// <c>base</c> element. Style options with a base URL and box options with none cannot mean "no base URL": box
+    /// generation then takes the one the document was styled with.</remarks>
     public string? BaseUrl { get; init; }
 
-    /// <summary>Whether a <c>base</c> element may replace <see cref="BaseUrl"/> (<see cref="HtmlStyleOptions.AllowBaseElement"/>;
-    /// give both the same value). Default false.</summary>
+    /// <summary>Whether a <c>base</c> element may replace <see cref="BaseUrl"/> for the references written in the document
+    /// that box generation resolves, images and links (<see cref="HtmlStyleOptions.AllowBaseElement"/>); a URL written in
+    /// a style sheet keeps the base it was resolved against when the document was styled (<see cref="BaseUrl"/>).
+    /// When this and <see cref="BaseUrl"/> are both left at their defaults (false and null), box generation does what the
+    /// styled document was resolved with: its base URL and whether its <c>base</c> element replaces it; true here allows
+    /// the base element whatever the style options said. So a document styled with the base element allowed is given
+    /// boxes without it only when a base URL is set here.</summary>
     public bool AllowBaseElement { get; init; }
 
     /// <summary>The URL schemes the resolver may be asked for (<see cref="HtmlStyleOptions.AllowedResourceSchemes"/>), as
@@ -57,6 +76,16 @@ public sealed record HtmlBoxOptions
     /// not reference the shaper). With it, box generation refuses every such character of the document at its own place
     /// (<see cref="HtmlBoxGenerator"/>); without it (null, the default), layout refuses those of the first paragraph that
     /// has one, at the line of its text.</summary>
+    /// <remarks>
+    /// The contract of the rule. It is given a text (UTF-16; a character that needs no glyph is already replaced by the
+    /// zero width space U+200B, so every offset stays where it is) and the face that draws it, and it may be asked again
+    /// for one character with each other face of the element's family list. It returns the characters the face has no
+    /// glyph for, each with the offset of its cluster in the text it was given, in UTF-16 code units, from 0 to one less
+    /// than the text's length; an empty array when the face has them all; never the default value of
+    /// <see cref="ImmutableArray{T}"/>. A result that breaks this is refused once, with
+    /// <see cref="HtmlStyleErrorCodes.InvalidOptions"/> and a message that says what was broken. The rule must not throw:
+    /// an exception it throws is not caught and leaves <see cref="HtmlBoxGenerator.Generate"/> as it is.
+    /// </remarks>
     public Func<string, TrueTypeFont, ImmutableArray<(int Offset, Rune Character)>>? MissingCharacters { get; init; }
 }
 

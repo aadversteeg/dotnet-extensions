@@ -66,7 +66,7 @@ internal static class PagePainter
                 DrawImage image => Image(canvas, image, scale, clip, images),
                 // Markers, and a link's area, draw nothing: a page as pixels has no structure and nothing to click.
                 StructureStart or StructureEnd or ArtifactStart or ArtifactEnd or LinkArea or Anchor => Result<Unit, Error>.Success(Unit.Value),
-                _ => throw new InvalidOperationException($"The raster back-end cannot draw a {item.GetType().Name} yet."),
+                _ => throw new InvalidOperationException($"The raster back-end cannot draw a {item.GetType().Name}."),
             };
 
             if (drawn.IsFailure)

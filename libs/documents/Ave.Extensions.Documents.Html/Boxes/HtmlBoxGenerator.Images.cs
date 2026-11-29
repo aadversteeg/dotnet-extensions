@@ -84,7 +84,7 @@ public static partial class HtmlBoxGenerator
 
             if (ShiftOf(frame.Element) != Length.Zero)
             {
-                Refuse(HtmlStyleErrorCodes.Unsupported.Element, $"An <img> inside the raised or lowered <{frame.Element.Element.LocalName}> is not drawn in this version: it sits on the line's baseline.",
+                Refuse(HtmlStyleErrorCodes.Unsupported.Element, $"An <img> inside the raised or lowered <{InputQuote.Of(frame.Element.Element.LocalName)}> is not drawn in this version: it sits on the line's baseline.",
                     "img", element.Element.Position);
             }
 

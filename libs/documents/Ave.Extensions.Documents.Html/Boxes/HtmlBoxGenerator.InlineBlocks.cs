@@ -56,14 +56,14 @@ public static partial class HtmlBoxGenerator
 
             if (Value(element, "vertical-align") is { } align and not CssKeyword { Name: "baseline" })
             {
-                RefuseValue("vertical-align", align, $"'vertical-align: {align}' on an inline-block <{name}> is not drawn in this version: it sits on the baseline. Leave vertical-align at baseline.");
+                RefuseValue("vertical-align", align, $"'vertical-align: {align}' on an inline-block <{InputQuote.Of(name)}> is not drawn in this version: it sits on the baseline. Leave vertical-align at baseline.");
             }
 
             foreach (var size in new[] { "width", "min-width", "max-width", "height" })
             {
                 if (Value(element, size) is CssPercentage percentage)
                 {
-                    RefuseValue(size, percentage, $"'{size}: {percentage}' on an inline-block <{name}> is not drawn in this version: a percentage of the line is not measured. Give it a length.");
+                    RefuseValue(size, percentage, $"'{size}: {percentage}' on an inline-block <{InputQuote.Of(name)}> is not drawn in this version: a percentage of the line is not measured. Give it a length.");
                 }
             }
 
@@ -71,20 +71,20 @@ public static partial class HtmlBoxGenerator
             {
                 if (Value(element, property) is { } value and not CssKeyword { Name: "auto" })
                 {
-                    RefuseValue(property, value, $"'{property}: {value}' on an inline-block <{name}> is not drawn: page breaks apply to block-level boxes only, and an inline-block moves with its line.");
+                    RefuseValue(property, value, $"'{property}: {value}' on an inline-block <{InputQuote.Of(name)}> is not drawn: page breaks apply to block-level boxes only, and an inline-block moves with its line.");
                 }
             }
 
             if (frame.InLink || frame.InBox || ShiftOf(frame.Element) != Length.Zero || TextStyleOf(frame.Element) is { Decorations.Count: > 0 })
             {
-                Refuse(HtmlStyleErrorCodes.Unsupported.InlineBox, $"An inline-block <{name}> inside a link, inside an element with a background, border, padding or margin of its own, inside a raised or lowered element or inside underlined text is not drawn in this version; put it outside that element.",
+                Refuse(HtmlStyleErrorCodes.Unsupported.InlineBox, $"An inline-block <{InputQuote.Of(name)}> inside a link, inside an element with a background, border, padding or margin of its own, inside a raised or lowered element or inside underlined text is not drawn in this version; put it outside that element.",
                     name, element.Element.Position, "display");
                 refused = true;
             }
 
             if (stack.OfType<BlockFrame>().Count(open => open.Atomic is not null) >= MaxInlineBlockNesting)
             {
-                Refuse(HtmlStyleErrorCodes.Unsupported.InlineBox, $"An inline-block <{name}> inside {MaxInlineBlockNesting} other inline-blocks is not drawn in this version: they may nest {MaxInlineBlockNesting} deep. Make the inner one an inline element.",
+                Refuse(HtmlStyleErrorCodes.Unsupported.InlineBox, $"An inline-block <{InputQuote.Of(name)}> inside {MaxInlineBlockNesting} other inline-blocks is not drawn in this version: they may nest {MaxInlineBlockNesting} deep. Make the inner one an inline element.",
                     name, element.Element.Position, "display");
                 refused = true;
             }

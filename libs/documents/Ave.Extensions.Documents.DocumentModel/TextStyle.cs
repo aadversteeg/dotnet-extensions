@@ -4,7 +4,7 @@ namespace Ave.Extensions.Documents.DocumentModel;
 
 /// <summary>The computed text properties of an <see cref="InlineRun"/>, and of a box with lines (its strut,
 /// <see cref="BoxStyle.Text"/>).</summary>
-/// <param name="FontFamily">One family name (CSS Fonts 4 §2.1; a fallback list comes later).</param>
+/// <param name="FontFamily">One family name (CSS Fonts 4 §2.1; not a fallback list).</param>
 /// <param name="FontSize">The font size (CSS Fonts 4 §2.5), positive.</param>
 /// <param name="FontWeight">The weight (CSS Fonts 4 §2.2).</param>
 /// <param name="Color">The text colour (CSS Color 4 §3.2, property <c>color</c>).</param>
