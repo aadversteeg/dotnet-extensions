@@ -162,8 +162,8 @@ public static partial class HtmlBoxGenerator
                 }
 
                 RefuseTable(part == TablePart.Table
-                    ? $"'display: table' on <{element!.Element.LocalName}> is not drawn in this version: only the table element is a table, with its structure role."
-                    : $"The <{element!.Element.LocalName}> ({DisplayName(part)}) outside the table part it belongs in is not drawn in this version: CSS would wrap it in anonymous table boxes (CSS 2.1 §17.2.1).",
+                    ? $"'display: table' on <{InputQuote.Of(element!.Element.LocalName)}> is not drawn in this version: only the table element is a table, with its structure role."
+                    : $"The <{InputQuote.Of(element!.Element.LocalName)}> ({DisplayName(part)}) outside the table part it belongs in is not drawn in this version: CSS would wrap it in anonymous table boxes (CSS 2.1 §17.2.1).",
                     part == TablePart.Table ? $"display: table on {element.Element.LocalName}" : $"{element.Element.LocalName} outside a table", position);
                 return true;
             }
@@ -177,15 +177,15 @@ public static partial class HtmlBoxGenerator
             };
             if (!belongs)
             {
-                var what = element is null ? "text" : $"<{element.Element.LocalName}> ({(part == TablePart.None ? "not a table part" : DisplayName(part))})";
-                RefuseTable($"The {what} directly inside the <{host}> ({DisplayName(parent)}) is not drawn in this version: CSS would wrap it in an anonymous table box (CSS 2.1 §17.2.1).",
+                var what = element is null ? "text" : $"<{InputQuote.Of(element.Element.LocalName)}> ({(part == TablePart.None ? "not a table part" : DisplayName(part))})";
+                RefuseTable($"The {what} directly inside the <{InputQuote.Of(host)}> ({DisplayName(parent)}) is not drawn in this version: CSS would wrap it in an anonymous table box (CSS 2.1 §17.2.1).",
                     $"{element?.Element.LocalName ?? "text"} in {host}", position);
                 return true;
             }
 
             if (!IsElementOf(part, element!.Element))
             {
-                RefuseTable($"'display: {DisplayName(part)}' on <{element.Element.LocalName}> is not drawn in this version: only the HTML element of that display type is that table part, with its structure role.",
+                RefuseTable($"'display: {DisplayName(part)}' on <{InputQuote.Of(element.Element.LocalName)}> is not drawn in this version: only the HTML element of that display type is that table part, with its structure role.",
                     $"display: {DisplayName(part)} on {element.Element.LocalName}", position);
                 return true;
             }
@@ -200,7 +200,7 @@ public static partial class HtmlBoxGenerator
             // caption element (case tc-two: the second above the grid too, below the first).
             if (part == TablePart.Caption && block.Nodes.OfType<Box>().Any(IsCaption))
             {
-                RefuseTable($"A second table caption <{element.Element.LocalName}> is not drawn in this version: a table has one caption. Put its text in the first caption.",
+                RefuseTable($"A second table caption <{InputQuote.Of(element.Element.LocalName)}> is not drawn in this version: a table has one caption. Put its text in the first caption.",
                     $"second {element.Element.LocalName}", position);
                 return true;
             }
@@ -209,7 +209,7 @@ public static partial class HtmlBoxGenerator
             // after the caption.
             if (part == TablePart.HeaderGroup && block.Nodes.OfType<Box>().Any(node => !IsCaption(node)))
             {
-                RefuseTable($"The header row group <{element.Element.LocalName}> after another row group is not drawn in this version: the document model's header rows come first.",
+                RefuseTable($"The header row group <{InputQuote.Of(element.Element.LocalName)}> after another row group is not drawn in this version: the document model's header rows come first.",
                     $"{element.Element.LocalName} after a row group", position);
                 return true;
             }
@@ -394,7 +394,7 @@ public static partial class HtmlBoxGenerator
         {
             if (box.Layout != LayoutAlgorithmId.Inline && box.Children.Count > 0)
             {
-                RefuseTable($"A block inside the table caption <{element.Element.LocalName}> is not drawn in this version: a caption holds text and inline elements.",
+                RefuseTable($"A block inside the table caption <{InputQuote.Of(element.Element.LocalName)}> is not drawn in this version: a caption holds text and inline elements.",
                     $"block in {element.Element.LocalName}", element.Element.Position);
             }
 
@@ -415,7 +415,7 @@ public static partial class HtmlBoxGenerator
             var rows = Span(html.Attribute("rowspan"), TableSlots.MaxRowSpan, zero: 0);
             if (rows == 0)
             {
-                RefuseTable($"'rowspan=0' on <{html.LocalName}> (the cell spans the rest of its row group) is not drawn in this version.", "rowspan=0", html.Position);
+                RefuseTable($"'rowspan=0' on <{InputQuote.Of(html.LocalName)}> (the cell spans the rest of its row group) is not drawn in this version.", "rowspan=0", html.Position);
                 rows = 1;
             }
 
@@ -469,7 +469,7 @@ public static partial class HtmlBoxGenerator
 
             if (elements.Count > 0 || (element.Children.Count > 0 && CollapseOf(element.Style) != WhiteSpaceCollapse.Collapse))
             {
-                Refuse(HtmlStyleErrorCodes.Unsupported.Value, $"'empty-cells: hide' on a <{element.Element.LocalName}> of only elements that are not displayed, or of white space that is preserved, is not drawn in this version: no case measures whether such a cell is empty. Leave the cell empty, or use empty-cells: show.", "hide", element.Element.Position, "empty-cells");
+                Refuse(HtmlStyleErrorCodes.Unsupported.Value, $"'empty-cells: hide' on a <{InputQuote.Of(element.Element.LocalName)}> of only elements that are not displayed, or of white space that is preserved, is not drawn in this version: no case measures whether such a cell is empty. Leave the cell empty, or use empty-cells: show.", "hide", element.Element.Position, "empty-cells");
             }
 
             return elements.Count == 0;
@@ -514,7 +514,7 @@ public static partial class HtmlBoxGenerator
 
             if (Value(element, "border-collapse") is CssKeyword { Name: "collapse" })
             {
-                Refuse(HtmlStyleErrorCodes.Unsupported.Value, $"'box-sizing: border-box' on the <{element.Element.LocalName}> with a height in a table with collapsed borders is not drawn in this version: give the cell the height of its content box.",
+                Refuse(HtmlStyleErrorCodes.Unsupported.Value, $"'box-sizing: border-box' on the <{InputQuote.Of(element.Element.LocalName)}> with a height in a table with collapsed borders is not drawn in this version: give the cell the height of its content box.",
                     "border-box", element.Element.Position, "box-sizing");
                 return height;
             }
@@ -545,7 +545,7 @@ public static partial class HtmlBoxGenerator
             var rows = box.Children.OfType<Box>().Select(row => WithHeaderScopes(row, PartOf(element) == TablePart.HeaderGroup)).ToList();
             if (rows.Count == 0)
             {
-                RefuseTable($"The row group <{element.Element.LocalName}> without rows is not drawn in this version.", $"{element.Element.LocalName} without rows", element.Element.Position);
+                RefuseTable($"The row group <{InputQuote.Of(element.Element.LocalName)}> without rows is not drawn in this version.", $"{element.Element.LocalName} without rows", element.Element.Position);
             }
 
             ValueList<Node> children = [.. rows.Select((row, index) => (Node)(row with
@@ -638,7 +638,7 @@ public static partial class HtmlBoxGenerator
             var groups = DrawOrder([.. box.Children.OfType<Box>().Where(group => group.Children.Count > 0 && !IsCaption(group))]);
             if (groups.Count == 0)
             {
-                RefuseTable($"The table <{html.LocalName}> without rows is not drawn in this version.", "table without rows", html.Position);
+                RefuseTable($"The table <{InputQuote.Of(html.LocalName)}> without rows is not drawn in this version.", "table without rows", html.Position);
                 return box with { Role = SemanticRole.Generic, Layout = LayoutAlgorithmId.Flow, Children = [] };
             }
 
@@ -649,7 +649,7 @@ public static partial class HtmlBoxGenerator
             if (grid.Problems.Any(problem => problem.Kind == TableSlots.ProblemKind.Overlap))
             {
                 // Under Warn the spans are the model's initial value, one slot each, so no cells overlap.
-                RefuseTable($"The table <{html.LocalName}> has cells that cover the same slot (HTML Standard §4.9.12.1, a table model error), which is not drawn in this version.", "cells that overlap", html.Position);
+                RefuseTable($"The table <{InputQuote.Of(html.LocalName)}> has cells that cover the same slot (HTML Standard §4.9.12.1, a table model error), which is not drawn in this version.", "cells that overlap", html.Position);
                 groups = [.. groups.Select(group => group with
                 {
                     Children = [.. Parts(group).Select(row => (Node)(row with { Children = [.. Parts(row).Select(cell => (Node)(cell with { Style = cell.Style with { Span = CellSpan.Single } }))] }))],
@@ -662,21 +662,21 @@ public static partial class HtmlBoxGenerator
             var rowCount = grid.Slots.Length > 0 ? grid.Slots.Length : groups.Sum(group => Parts(group).Count());
             if (grid.Problems.Any(problem => problem.Kind == TableSlots.ProblemKind.TooLarge))
             {
-                RefuseTable($"The table <{html.LocalName}> is larger than a table may be: at most {TableSlots.MaxColumns} columns and {TableSlots.MaxSlots} slots (rows times columns). Split it into smaller tables.",
+                RefuseTable($"The table <{InputQuote.Of(html.LocalName)}> is larger than a table may be: at most {TableSlots.MaxColumns} columns and {TableSlots.MaxSlots} slots (rows times columns). Split it into smaller tables.",
                     $"more than {TableSlots.MaxColumns} columns or {TableSlots.MaxSlots} slots in {rowCount} rows", html.Position);
                 return box with { Role = SemanticRole.Generic, Layout = LayoutAlgorithmId.Flow, Children = [] };
             }
 
             if (!_tableSlots.TryAdd(TableSlots.SlotsOf(rowCount, grid.ColumnCount)))
             {
-                RefuseTable($"The tables of the document have more than {TableSlots.MaxDocumentSlots} slots (rows times columns) together; the table <{html.LocalName}> passes that limit. Split the document.",
+                RefuseTable($"The tables of the document have more than {TableSlots.MaxDocumentSlots} slots (rows times columns) together; the table <{InputQuote.Of(html.LocalName)}> passes that limit. Split the document.",
                     $"{grid.ColumnCount}x{rowCount}", html.Position);
                 return box with { Role = SemanticRole.Generic, Layout = LayoutAlgorithmId.Flow, Children = [] };
             }
 
             if (grid.ColumnCount == 0)
             {
-                RefuseTable($"The table <{html.LocalName}> without cells is not drawn in this version.", "table without cells", html.Position);
+                RefuseTable($"The table <{InputQuote.Of(html.LocalName)}> without cells is not drawn in this version.", "table without cells", html.Position);
                 return box with { Role = SemanticRole.Generic, Layout = LayoutAlgorithmId.Flow, Children = [] };
             }
 
@@ -730,7 +730,7 @@ public static partial class HtmlBoxGenerator
                 return height;
             }
 
-            Refuse(HtmlStyleErrorCodes.Unsupported.Value, $"A height on the table <{element.Element.LocalName}> {problem} is not drawn in this version.",
+            Refuse(HtmlStyleErrorCodes.Unsupported.Value, $"A height on the table <{InputQuote.Of(element.Element.LocalName)}> {problem} is not drawn in this version.",
                 height.ToString(), element.Element.Position, "height");
             return null;
         }
@@ -768,7 +768,7 @@ public static partial class HtmlBoxGenerator
             var elements = given.Sum(column => (long)column.Span);
             if (elements > count)
             {
-                RefuseTable($"The table <{html.LocalName}> has {elements} column elements for {count} columns of cells, which is not drawn in this version.", $"{elements} column elements for {count} columns", html.Position);
+                RefuseTable($"The table <{InputQuote.Of(html.LocalName)}> has {elements} column elements for {count} columns of cells, which is not drawn in this version.", $"{elements} column elements for {count} columns", html.Position);
                 return (Equal(count), width);
             }
 
@@ -781,7 +781,7 @@ public static partial class HtmlBoxGenerator
             var empty = Array.IndexOf(starts, false);
             if (empty >= 0)
             {
-                RefuseTable($"Column {empty + 1} of <{html.LocalName}>, in which no cell starts, is not drawn in this version: only spanning cells give it a width.", $"column {empty + 1} without a cell that starts in it", html.Position);
+                RefuseTable($"Column {empty + 1} of <{InputQuote.Of(html.LocalName)}>, in which no cell starts, is not drawn in this version: only spanning cells give it a width.", $"column {empty + 1} without a cell that starts in it", html.Position);
                 return (Equal(count), width);
             }
 
@@ -871,7 +871,7 @@ public static partial class HtmlBoxGenerator
                 var spanning = grid.Cells.FirstOrDefault(cell => cell.Span.Columns > 1 && Enumerable.Range(cell.Column, cell.Span.Columns).Any(column => column < count && percents[column].Count > 0));
                 if (spanning.Span.Columns > 1)
                 {
-                    RefuseTable($"The table <{table.Element.LocalName}> has a cell over several columns of which one has a percentage, which is not drawn in this version.", "a cell over a percent column", table.Element.Position);
+                    RefuseTable($"The table <{InputQuote.Of(table.Element.LocalName)}> has a cell over several columns of which one has a percentage, which is not drawn in this version.", "a cell over a percent column", table.Element.Position);
                 }
 
                 var total = percents.Sum(values => values.Count > 0 ? values.Max() : 0);

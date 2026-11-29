@@ -6,6 +6,10 @@ namespace Ave.Extensions.Documents.Core;
 /// Writes text between double quotes with escapes, for the text serialisations of the intermediate models.
 /// Every line of a serialisation then stays one line, whatever the document's text contains.
 /// </summary>
+/// <remarks>
+/// This type is public so that the engine's own packages can use it; a caller may use it too, but it may change in any
+/// release.
+/// </remarks>
 public static class QuotedText
 {
     /// <summary>

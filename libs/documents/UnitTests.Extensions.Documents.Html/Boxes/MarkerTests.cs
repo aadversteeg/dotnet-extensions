@@ -106,12 +106,12 @@ public class MarkerTests
 
     [Theory]
     // gc-marker-font: a 16 pt marker makes the item's first line 18 pt high in Chromium.
-    [InlineData("li::marker {\n  font-size: 16pt }", "'font-size' on ::marker is not drawn yet")]
-    [InlineData("li::marker {\n  font-family: serif }", "'font-family' on ::marker is not drawn yet")]
-    [InlineData("li::marker {\n  background-color: #eee }", "'background-color' on ::marker is not drawn yet")]
-    [InlineData("li::marker {\n  content: counter(list-item) }", "A counter in the content of ::marker is not drawn yet")]
-    [InlineData("li::marker {\n  content: none }", "'content: none' on ::marker is not drawn yet")]
-    [InlineData("li::marker {\n  all: unset }", "'all' on ::marker is not drawn yet")]
+    [InlineData("li::marker {\n  font-size: 16pt }", "'font-size' on ::marker is not drawn")]
+    [InlineData("li::marker {\n  font-family: serif }", "'font-family' on ::marker is not drawn")]
+    [InlineData("li::marker {\n  background-color: #eee }", "'background-color' on ::marker is not drawn")]
+    [InlineData("li::marker {\n  content: counter(list-item) }", "A counter in the content of ::marker is not drawn")]
+    [InlineData("li::marker {\n  content: none }", "'content: none' on ::marker is not drawn")]
+    [InlineData("li::marker {\n  all: unset }", "'all' on ::marker is not drawn")]
     public void Any_other_declaration_of_a_marker_rule_is_refused_at_its_place(string css, string message)
     {
         var refusal = Refusal(Doc("<ol><li>a</li></ol>", css));

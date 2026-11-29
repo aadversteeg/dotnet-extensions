@@ -25,8 +25,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The diagnostics' quoting rule, one source for the three front-end packages. -->
+    <!-- The diagnostics' quoting rule, one source for every package whose messages quote the input -->
     <Compile Include="..\Shared\InputQuote.cs" Link="InputQuote.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The quoting rule compiled into this library holds the default-ignorable code points of the Unicode Character
+         Database, whose licence asks for its notice to travel with data derived from it -->
+    <None Include="$(MSBuildThisFileDirectory)../assets/unicode/18.0.0/LICENSE.txt" Pack="true" PackagePath="licenses/Unicode-LICENSE.txt" Visible="false" />
   </ItemGroup>
 
 </Project>

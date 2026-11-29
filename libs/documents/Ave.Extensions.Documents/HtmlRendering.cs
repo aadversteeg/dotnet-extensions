@@ -33,9 +33,12 @@ public sealed record HtmlRenderOptions
     /// (<see cref="Html.Boxes.GenericFamilies"/>).</summary>
     public GenericFamilies GenericFamilies { get; init; } = GenericFamilies.None;
 
-    /// <summary>The style options: the page without <c>@page</c> rules, media, values, the resolver of style sheets and
-    /// font files, the base URL and the policy for what is not supported; one set for style resolution and for box
-    /// generation.</summary>
+    /// <summary>The style options: the page without <c>@page</c> rules, media, values, the resolver of style sheets,
+    /// images and font files (<see cref="HtmlStyleOptions.Resources"/>), the base URL and the policy for what is not
+    /// supported; one set for style resolution and for box generation. A resource the resolver does not give is refused,
+    /// or under <see cref="UnsupportedPolicy.Warn"/> reported and left out, except a font file, which fails the render
+    /// under both policies when text is set in its face; an exception the resolver throws is not caught
+    /// (<see cref="ResourceResolver"/>).</summary>
     public HtmlStyleOptions Style { get; init; } = HtmlStyleOptions.Default;
 
     /// <summary>The document's name in every diagnostic (for example its file name).</summary>
@@ -102,6 +105,7 @@ public static class HtmlRendering
     /// <param name="options">The fonts, the style options and the document's name.</param>
     /// <param name="pdf">The PDF file's creation date and identifier.</param>
     /// <returns>The PDF bytes and the diagnostics, or the first failing step's error.</returns>
+    /// <exception cref="ArgumentNullException">The text or the options are null.</exception>
     public static Result<HtmlRendered<ImmutableArray<byte>>, Error> ToPdf(string html, HtmlRenderOptions options, PdfRenderOptions pdf) =>
         ToPages(html, options).OnSuccessBind(pages => Beside(pages, pages.Output.ToPdf(pdf)));
 
@@ -111,6 +115,7 @@ public static class HtmlRendering
     /// <param name="pageNumber">The page, counting from 1.</param>
     /// <param name="raster">The resolution and background.</param>
     /// <returns>The PNG file and the diagnostics, or the error.</returns>
+    /// <exception cref="ArgumentNullException">The text or the options are null.</exception>
     public static Result<HtmlRendered<ImmutableArray<byte>>, Error> ToPng(string html, HtmlRenderOptions options, int pageNumber, RasterOptions raster) =>
         Laid(html, options).OnSuccessBind(laid => Beside(laid.Pages, laid.Pages.Output.ToPng(pageNumber, raster).MapError(error => RenderErrors.ImagePlace(error, laid.Model))));
 
@@ -119,6 +124,7 @@ public static class HtmlRendering
     /// <param name="options">The fonts, the style options and the document's name.</param>
     /// <param name="raster">The resolution and background.</param>
     /// <returns>One PNG file per page, in order, and the diagnostics, or the error.</returns>
+    /// <exception cref="ArgumentNullException">The text or the options are null.</exception>
     public static Result<HtmlRendered<ImmutableArray<ImmutableArray<byte>>>, Error> ToPngPages(string html, HtmlRenderOptions options, RasterOptions raster) =>
         Laid(html, options).OnSuccessBind(laid => Beside(laid.Pages, laid.Pages.Output.ToPngPages(raster).MapError(error => RenderErrors.ImagePlace(error, laid.Model))));
 
@@ -127,6 +133,7 @@ public static class HtmlRendering
     /// <param name="options">The fonts, the style options and the document's name.</param>
     /// <param name="raster">The resolution and background.</param>
     /// <returns>One image per page (8-bit RGBA, sRGB), in order, and the diagnostics, or the error.</returns>
+    /// <exception cref="ArgumentNullException">The text or the options are null.</exception>
     public static Result<HtmlRendered<ImmutableArray<RgbaImage>>, Error> ToImages(string html, HtmlRenderOptions options, RasterOptions raster) =>
         Laid(html, options).OnSuccessBind(laid => Beside(laid.Pages, laid.Pages.Output.ToImages(raster).MapError(error => RenderErrors.ImagePlace(error, laid.Model))));
 

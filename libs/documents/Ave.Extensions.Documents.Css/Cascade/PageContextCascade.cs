@@ -353,7 +353,7 @@ public static class PageContextCascade
             var name = InfraAscii.ToLower(declaration.Name);
             if (name is "counter-reset" or "counter-increment" or "counter-set")
             {
-                return Refuse(rule, declaration.Position, name, $"'{name}' in @page is not drawn: page counters start at 1 and count every page (CSS Paged Media 3 §6.1).");
+                return Refuse(rule, declaration.Position, name, $"'{InputQuote.Of(name)}' in @page is not drawn: page counters start at 1 and count every page (CSS Paged Media 3 §6.1).");
             }
 
             if (name == "text-align")
@@ -374,7 +374,7 @@ public static class PageContextCascade
 
             if ((longhand is not null && !MarginBoxLonghands.Contains(longhand.Name)) || (shorthand is not null && !MarginBoxShorthands.Contains(shorthand.Name)))
             {
-                return Refuse(rule, declaration.Position, name, $"'{name}' in @page reaches the margin boxes, which do not draw it: a margin box takes font, color, line-height, white-space, letter-spacing and word-spacing from @page.");
+                return Refuse(rule, declaration.Position, name, $"'{InputQuote.Of(name)}' in @page reaches the margin boxes, which do not draw it: a margin box takes font, color, line-height, white-space, letter-spacing and word-spacing from @page.");
             }
 
             return CheckCommon(rule, declaration, name);
@@ -387,17 +387,17 @@ public static class PageContextCascade
             var name = declaration.IsCustomProperty ? declaration.Name : InfraAscii.ToLower(declaration.Name);
             if (name is "width" or "height" or "min-width" or "min-height" or "max-width" or "max-height" or "inline-size" or "block-size")
             {
-                return Refuse(rule, declaration.Position, name, $"'{name}' on a margin box is not drawn: the row sets the boxes' widths and heights from their content and the page margin (CSS Paged Media 3 §5.3); change the content or the page margin.");
+                return Refuse(rule, declaration.Position, name, $"'{InputQuote.Of(name)}' on a margin box is not drawn: the row sets the boxes' widths and heights from their content and the page margin (CSS Paged Media 3 §5.3); change the content or the page margin.");
             }
 
             if (name.StartsWith("background-", StringComparison.Ordinal) && name != "background-color")
             {
-                return Refuse(rule, declaration.Position, name, $"'{name}' on a margin box is not drawn: only background-color is.");
+                return Refuse(rule, declaration.Position, name, $"'{InputQuote.Of(name)}' on a margin box is not drawn: only background-color is.");
             }
 
             if (!declaration.IsCustomProperty && !MarginBoxLonghands.Contains(name) && !MarginBoxShorthands.Contains(name))
             {
-                return Refuse(rule, declaration.Position, name, $"'{name}' on a margin box is not drawn: a margin box takes content, font, color, line-height, white-space, text-align, letter-spacing, word-spacing, vertical-align, margins, padding, borders and background-color.");
+                return Refuse(rule, declaration.Position, name, $"'{InputQuote.Of(name)}' on a margin box is not drawn: a margin box takes content, font, color, line-height, white-space, text-align, letter-spacing, word-spacing, vertical-align, margins, padding, borders and background-color.");
             }
 
             if (name == "vertical-align" && !IsRowAlignment(declaration.Value))
@@ -407,7 +407,7 @@ public static class PageContextCascade
 
             if (name is not ("font-size" or "line-height" or "font") && HasToken(declaration.Value, token => token.Kind == CssTokenKind.Percentage))
             {
-                return Refuse(rule, declaration.Position, name, $"A percentage in '{name}' on a margin box is not drawn: use a length.");
+                return Refuse(rule, declaration.Position, name, $"A percentage in '{InputQuote.Of(name)}' on a margin box is not drawn: use a length.");
             }
 
             return CheckCommon(rule, declaration, name);
@@ -423,7 +423,7 @@ public static class PageContextCascade
 
             if (HasToken(declaration.Value, token => token.Kind == CssTokenKind.Dimension && InfraAscii.EqualsIgnoreCase(token.Text, "rem")))
             {
-                return Refuse(rule, declaration.Position, name, $"'rem' in '{name}' is the page context's font size in a page or margin rule, not the root element's: use pt or em.");
+                return Refuse(rule, declaration.Position, name, $"'rem' in '{InputQuote.Of(name)}' is the page context's font size in a page or margin rule, not the root element's: use pt or em.");
             }
 
             return true;

@@ -263,6 +263,6 @@ public static class HtmlParser
     private static Result<HtmlParseResult, Error> EncodingError(HtmlParseOptions options, string label, TextPosition position, string declaration) =>
         Result<HtmlParseResult, Error>.Failure(
             new Error(HtmlErrorCodes.Encoding, $"{declaration} says the bytes are in the encoding '{InputQuote.Of(label)}'; the parser reads UTF-8 and UTF-16 only. Convert the document to UTF-8.")
-                .With(ErrorMetadataKeys.Value, InputQuote.Of(label))
+                .With(ErrorMetadataKeys.Value, InputQuote.Data(label))
                 .WithSource(options.SourceName, position));
 }

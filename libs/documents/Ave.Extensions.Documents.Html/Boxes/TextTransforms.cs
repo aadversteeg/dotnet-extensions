@@ -91,7 +91,7 @@ internal static class TextTransforms
             var category = char.GetUnicodeCategory(c);
             if ((category is UnicodeCategory.LowercaseLetter or UnicodeCategory.TitlecaseLetter && UpperOf(c, turkic) == c) || c is >= '\u1F80' and <= '\u1FFF')
             {
-                return Refused(text, i, $"'{c}' has no capital of one letter (Unicode SpecialCasing.txt): write the capitals in the text");
+                return Refused(text, i, $"'{InputQuote.Of(c.ToString())}' has no capital of one letter (Unicode SpecialCasing.txt): write the capitals in the text");
             }
 
             if (primary == "el" && IsGreek(c))
@@ -212,7 +212,7 @@ internal static class TextTransforms
     {
         if (text.Length > 0 && ClassOf(text[0]) == WordClass.Letter && ClassOf(previous) is null)
         {
-            return Refused(text, 0, $"'text-transform: capitalize' does not tell whether a word starts here after '{previous}' in this version: write the capitals in the text");
+            return Refused(text, 0, $"'text-transform: capitalize' does not tell whether a word starts here after '{InputQuote.Of(previous.ToString())}' in this version: write the capitals in the text");
         }
 
         var result = new StringBuilder(text.Length);
@@ -221,7 +221,7 @@ internal static class TextTransforms
             var c = text[i];
             if (ClassOf(c) is not { } kind)
             {
-                return Refused(text, i, $"'text-transform: capitalize' does not tell where a word starts at '{c}' in this version: write the capitals in the text");
+                return Refused(text, i, $"'text-transform: capitalize' does not tell where a word starts at '{InputQuote.Of(c.ToString())}' in this version: write the capitals in the text");
             }
 
             if (kind != WordClass.Letter || !StartsWord(text, i, previous))
@@ -233,7 +233,7 @@ internal static class TextTransforms
             var title = Title(c, turkic);
             if (title == c && char.IsLower(c))
             {
-                return Refused(text, i, $"'{c}' has no capital of one letter (Unicode SpecialCasing.txt): write the capitals in the text");
+                return Refused(text, i, $"'{InputQuote.Of(c.ToString())}' has no capital of one letter (Unicode SpecialCasing.txt): write the capitals in the text");
             }
 
             if (primary == "nl" && c is 'i' or 'I' && i + 1 < text.Length && text[i + 1] is 'j' or 'J')

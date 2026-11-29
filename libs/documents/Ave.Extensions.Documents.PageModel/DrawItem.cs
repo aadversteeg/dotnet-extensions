@@ -8,11 +8,10 @@ namespace Ave.Extensions.Documents.PageModel;
 /// One entry of a page's display list. Coordinates are page coordinates in points: origin top-left, y down.
 /// </summary>
 /// <remarks>
-/// How this grows to "everything PDF can draw" without breaking existing users: new cases are ADDED next to
-/// these — a filled path (<see cref="FillPath"/>, of which <see cref="FillRectangle"/> stays the common special case),
-/// later a stroked path and other paints, and a group with a transform, a clip and compositing (opacity, blend mode,
-/// soft mask) that holds its own items. Existing cases keep their meaning; a back-end that meets a case it does not know
-/// reports it instead of skipping it.
+/// Only the cases in this assembly exist (a filled path, <see cref="FillPath"/>, of which <see cref="FillRectangle"/> is
+/// the common special case). A new case is added next to these, and the existing cases keep their meaning. A back-end
+/// that meets a case it does not draw throws an <see cref="System.InvalidOperationException"/> instead of skipping
+/// it.
 /// <para><b>THE NESTING RULE FOR MARKERS</b>, for all three kinds — structure (<see cref="StructureStart"/>,
 /// <see cref="StructureEnd"/>), artifact (<see cref="ArtifactStart"/>, <see cref="ArtifactEnd"/>) and clip
 /// (<see cref="ClipStart"/>, <see cref="ClipEnd"/>): the markers of a page nest as one sequence of pairs. Every end

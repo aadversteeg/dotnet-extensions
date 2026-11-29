@@ -6,10 +6,17 @@ namespace Ave.Extensions.Documents.Core;
 /// The root of the engine's error-code tree and the branch every layer shares: errors in the input. Codes are paths
 /// (Ave.Extensions.ErrorPaths): a caller can match a whole branch with <c>error.Is(DocumentErrorCodes.Input._)</c>
 /// or one leaf with <c>error.Code == DocumentErrorCodes.Input.Invalid.Length</c>. Each nested class's <c>_</c> is its
-/// branch. Each library defines its own branch next to the code that raises it, under this root:
-/// <c>FontErrorCodes</c> (Ave.Extensions.Documents.Fonts, <c>Documents.Font</c>), <c>ImageErrorCodes</c> (Ave.Extensions.Documents.Images,
-/// <c>Documents.Image</c>), <c>LayoutErrorCodes</c> (Ave.Extensions.Documents.Layout, <c>Documents.Layout</c>) and
-/// <c>PdfErrorCodes</c> (Ave.Extensions.Documents.Pdf, <c>Documents.Pdf</c>), so a new back-end rule never edits this file.
+/// branch. Each library defines its own codes next to the code that raises them, under this root:
+/// <c>CssErrorCodes</c> (Ave.Extensions.Documents.Css, <c>Documents.Css</c>), <c>FontErrorCodes</c>
+/// (Ave.Extensions.Documents.Fonts, <c>Documents.Font</c>), <c>GraphicsErrorCodes</c> (Ave.Extensions.Documents.Graphics,
+/// <c>Documents.Graphics</c>), <c>HtmlErrorCodes</c> (Ave.Extensions.Documents.Html.Parsing, <c>Documents.Html</c>),
+/// <c>HtmlStyleErrorCodes</c> (Ave.Extensions.Documents.Html, also <c>Documents.Html</c>), <c>ImageErrorCodes</c>
+/// (Ave.Extensions.Documents.Images, <c>Documents.Image</c>), <c>LayoutErrorCodes</c> (Ave.Extensions.Documents.Layout,
+/// <c>Documents.Layout</c>), <c>PdfErrorCodes</c> (Ave.Extensions.Documents.Pdf, <c>Documents.Pdf</c>),
+/// <c>PdfRenderErrorCodes</c> (Ave.Extensions.Documents.Render.Pdf, also under <c>Documents.Pdf</c>),
+/// <c>RasterErrorCodes</c> (Ave.Extensions.Documents.Render.Raster, <c>Documents.Raster</c>) and
+/// <c>TypesettingErrorCodes</c> (Ave.Extensions.Documents.Typesetting, <c>Documents.Typesetting</c>), so a new back-end
+/// rule never edits this file.
 /// </summary>
 /// <remarks>
 /// Which metadata each error carries is listed per code; the keys are in <see cref="ErrorMetadataKeys"/>.
@@ -173,13 +180,13 @@ public static class DocumentErrorCodes
             public static readonly ErrorCode InlineGroup = _ / "InlineGroup";
         }
 
-        /// <summary>A value the input language allows but this version of the engine does not implement yet.</summary>
+        /// <summary>A value the input language allows but this version of the engine does not implement.</summary>
         public static class Unsupported
         {
             /// <summary><c>Documents.Input.Unsupported</c>.</summary>
             public static readonly ErrorCode _ = Input._ / "Unsupported";
 
-            /// <summary>A negative margin (allowed by CSS, not implemented yet). Metadata: Value, Property.</summary>
+            /// <summary>A negative margin (allowed by CSS, not implemented in this version). Metadata: Value, Property.</summary>
             public static readonly ErrorCode NegativeMargin = _ / "NegativeMargin";
 
             /// <summary>A box among the text runs of an inline box that this version cannot set in a line: one laid out by

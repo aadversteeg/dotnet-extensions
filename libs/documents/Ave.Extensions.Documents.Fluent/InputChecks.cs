@@ -43,7 +43,7 @@ internal static class InputChecks
 
     /// <summary>
     /// Margins and padding. Padding may not be negative (CSS Box Model 3 §4.1: "Negative values for padding
-    /// properties are invalid"). Negative margins are valid CSS but not implemented yet, so they are reported as
+    /// properties are invalid"). Negative margins are valid CSS but not implemented in this version, so they are reported as
     /// unsupported rather than drawn wrongly.
     /// </summary>
     public static IEnumerable<Error> Box(Cascade.BoxValues box, SourceLocation source) =>

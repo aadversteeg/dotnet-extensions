@@ -68,12 +68,12 @@ internal static class ProfileLimits
                 .With(ErrorMetadataKeys.Value, text.Bytes.ToString(CultureInfo.InvariantCulture)), text.Source));
         var mediaTypes = document.Metadata.Attachments
             .Where(attachment => !PdfA3MediaType.IsMatch(attachment.MediaType))
-            .Select(attachment => new Error(PdfRenderErrorCodes.Conformance.PdfA3.MediaType, $"{profile} needs a media type of letters, digits and _ - + . on both sides of the slash; '{attachment.MediaType}' of attachment '{attachment.FileName}' is not (veraPDF rule 6.8-1) ({attachment.Source}).")
+            .Select(attachment => new Error(PdfRenderErrorCodes.Conformance.PdfA3.MediaType, $"{profile} needs a media type of letters, digits and _ - + . on both sides of the slash; '{InputQuote.Of(attachment.MediaType)}' of attachment '{InputQuote.Of(attachment.FileName)}' is not (veraPDF rule 6.8-1) ({attachment.Source}).")
                 .With(ErrorMetadataKeys.Value, attachment.MediaType)
                 .WithSource(attachment.Source));
         var names = WrittenNames(document)
             .Where(name => Encoding.UTF8.GetByteCount(name.Name) + name.ExtraBytes > MaxNameBytes)
-            .Select(name => Located(new Error(PdfRenderErrorCodes.Conformance.PdfA3.NameTooLong, $"{profile} allows names of at most {MaxNameBytes} bytes; the {name.Property} '{name.Name}' would be longer (veraPDF rule 6.1.13-4).")
+            .Select(name => Located(new Error(PdfRenderErrorCodes.Conformance.PdfA3.NameTooLong, $"{profile} allows names of at most {MaxNameBytes} bytes; the {name.Property} '{InputQuote.Of(name.Name)}' would be longer (veraPDF rule 6.1.13-4).")
                 .With(ErrorMetadataKeys.Property, name.Property)
                 .With(ErrorMetadataKeys.Value, name.Name), name.Source));
         var privateUse = profile.PdfA3 == PdfA3Level.A ? PrivateUseGlyphs(document, profile) : [];
@@ -112,7 +112,7 @@ internal static class ProfileLimits
         && document.Metadata.Language is { Length: > 0 } language
         && !LanguageTags.IsWellFormed(language)
         && !(profile.IsPdfUa1 && string.IsNullOrWhiteSpace(language))
-            ? [new Error(PdfRenderErrorCodes.Conformance.Tagged.InvalidLanguage, $"{profile} needs a language tag such as nl-NL as the document language, not '{language}' (veraPDF rules 6.7.4-1, 7.2-29).")
+            ? [new Error(PdfRenderErrorCodes.Conformance.Tagged.InvalidLanguage, $"{profile} needs a language tag such as nl-NL as the document language, not '{InputQuote.Of(language)}' (veraPDF rules 6.7.4-1, 7.2-29).")
                 .With(ErrorMetadataKeys.Value, language)]
             : [];
 

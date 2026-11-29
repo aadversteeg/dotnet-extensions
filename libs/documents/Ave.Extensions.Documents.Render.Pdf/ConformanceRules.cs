@@ -58,7 +58,7 @@ internal static class ConformanceRules
                 .Where(attachment => attachment.Relationship is null)
                 .Select(attachment => new Error(
                         PdfRenderErrorCodes.Conformance.PdfA3.AttachmentWithoutRelationship,
-                        $"{profile} needs the relationship of attachment '{attachment.FileName}' to the document (ISO 19005-3 §6.8) ({attachment.Source}).")
+                        $"{profile} needs the relationship of attachment '{InputQuote.Of(attachment.FileName)}' to the document (ISO 19005-3 §6.8) ({attachment.Source}).")
                     .With(ErrorMetadataKeys.Value, attachment.FileName)
                     .WithSource(attachment.Source));
 

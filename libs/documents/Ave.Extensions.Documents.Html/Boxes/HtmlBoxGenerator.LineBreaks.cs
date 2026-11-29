@@ -33,7 +33,7 @@ public static partial class HtmlBoxGenerator
 
             if (ShiftOf(frame.Element) != Length.Zero)
             {
-                Refuse(HtmlStyleErrorCodes.Unsupported.Element, $"A <br> inside the raised or lowered <{frame.Element.Element.LocalName}> is not drawn in this version: where Chromium puts its line height is not measured.",
+                Refuse(HtmlStyleErrorCodes.Unsupported.Element, $"A <br> inside the raised or lowered <{InputQuote.Of(frame.Element.Element.LocalName)}> is not drawn in this version: where Chromium puts its line height is not measured.",
                     "br", element.Element.Position);
             }
 

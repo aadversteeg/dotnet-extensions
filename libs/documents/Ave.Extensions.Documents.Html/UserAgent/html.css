@@ -6,12 +6,13 @@
  * that reading it gives no diagnostic.
  *
  * Written as CSS that the engine supports, element by element, so that a rule only refuses a document that has the
- * element: what an element outside the v0 set needs (a float, a ruby box, a strike-through) is refused when its
+ * element: what an element outside the profile needs (a float, a ruby box, a strike-through) is refused when its
  * rule applies. Left out, with the reason:
  * - @namespace (not supported): every rule here is about HTML elements, which the selectors match only in HTML.
  * - The rules with a selector that never matches in a static document (:visited, :active, :focus-visible, :modal,
- *   :popover-open) and with pseudo-elements (q::before, dialog::backdrop): the engine has no pseudo-elements; stage 4
- *   refuses the elements that need them.
+ *   :popover-open) and with the pseudo-elements q::before, q::after and dialog::backdrop. The engine draws ::before,
+ *   ::after and ::marker of the author's rules, but the front-end refuses q (the quotation marks these rules make),
+ *   and ::backdrop belongs to a modal dialog, which a static document does not have.
  * - @media (scripting): the parser runs with scripting off, so noscript is shown, as in a browser without scripts.
  * - counter-reset: list-item on lists: Chromium keeps the list-item counter implicit (counter-reset computes to none).
  * - cursor (ignored by rule) and br/wbr display-outside (no such property in CSS 2; line breaks are made by layout).

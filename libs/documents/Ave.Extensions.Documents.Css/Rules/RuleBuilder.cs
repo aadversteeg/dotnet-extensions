@@ -587,7 +587,7 @@ internal sealed class RuleBuilder(string sourceName, DiagnosticCollector diagnos
                     margins.Add(new PageMarginRule(InfraAscii.ToLower(margin.Name), SyntaxParser.Materialise(margin.Contents).Declarations, margin.Position));
                     break;
                 case SyntaxAtRule other:
-                    Report(CssErrorCodes.Unsupported.AtRule, $"'@{other.Name}' in @page is not valid or not supported in this profile (it is not a page-margin rule); the rule is skipped.", other.Position);
+                    Report(CssErrorCodes.Unsupported.AtRule, $"'@{CssSerializer.Shortened(other.Name)}' in @page is not valid or not supported in this profile (it is not a page-margin rule); the rule is skipped.", other.Position);
                     break;
             }
         }

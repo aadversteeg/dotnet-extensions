@@ -233,7 +233,7 @@ public static partial class PropertyRegistry
             {
                 if (reader.Delim('/'))
                 {
-                    return ShorthandParse.Refused("elliptical corners (a '/' in 'border-radius') are not drawn yet; give one radius per corner");
+                    return ShorthandParse.Refused("elliptical corners (a '/' in 'border-radius') are not drawn; give one radius per corner");
                 }
 
                 reader.Next();

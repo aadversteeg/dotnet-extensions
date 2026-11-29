@@ -42,7 +42,7 @@ internal static class FontEmbedding
             return Result<ImmutableArray<IndirectObject>, Error>.Failure(
                 new Error(
                         PdfRenderErrorCodes.Write.FontEmbeddingNotPermitted,
-                        $"The licence bits of font '{font.Names.PostScriptName}' (OS/2 fsType 0x{font.Embedding.FsType:X4}) do not allow embedding.")
+                        $"The licence bits of font '{InputQuote.Of(font.Names.PostScriptName)}' (OS/2 fsType 0x{font.Embedding.FsType:X4}) do not allow embedding.")
                     .With(ErrorMetadataKeys.FontName, font.Names.PostScriptName));
         }
 

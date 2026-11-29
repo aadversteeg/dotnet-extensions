@@ -24,7 +24,7 @@ public static class HtmlStyleErrorCodes
         /// attribute), SourceFile, SourceLine, SourceColumn.</summary>
         public static readonly ErrorCode Attribute = _ / "Attribute";
 
-        /// <summary>An element outside the v0 set: a form control that would be drawn (input, button, select, textarea,
+        /// <summary>An element outside the profile: a form control that would be drawn (input, button, select, textarea,
         /// meter, progress have a native appearance and widget styles the engine does not have); an element Chromium
         /// gives rules or a layout of its own (details, summary, option, svg, math …); an element whose user-agent
         /// style the engine does not support (sub, del …). Metadata: Value (the element's name), SourceFile,
@@ -135,7 +135,9 @@ public static class HtmlStyleErrorCodes
     }
 
     /// <summary>Options that cannot be used, a caller's error: a family name of <c>GenericFamilies</c> that is empty, holds a
-    /// control character, is too long or is itself a generic family keyword. Metadata: Property (the option), Value.</summary>
+    /// control character, is too long or is itself a generic family keyword (Metadata: Property (the option), Value); a
+    /// rule of <c>HtmlBoxOptions.MissingCharacters</c> that returns an offset outside the text it was given or the default
+    /// value of the array (Metadata: Property).</summary>
     public static readonly ErrorCode InvalidOptions = _ / "InvalidOptions";
 
     /// <summary>A document with no element (made in code; the parser always makes the html element): there is nothing to

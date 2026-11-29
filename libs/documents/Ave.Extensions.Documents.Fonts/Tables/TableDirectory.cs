@@ -40,7 +40,7 @@ internal sealed record TableDirectory(FrozenDictionary<string, ReadOnlyMemory<by
                 break;
             case CffTag:
                 return FontParseErrors.UnsupportedFormat<TableDirectory>(
-                    "OpenType fonts with CFF outlines are not supported yet; use a TrueType (glyf) font.", "OTTO");
+                    "OpenType fonts with CFF outlines are not supported; use a TrueType (glyf) font.", "OTTO");
             case CollectionTag:
                 return FontParseErrors.UnsupportedFormat<TableDirectory>(
                     "Font collections (.ttc) are not supported; pass a single font file.", "ttcf");

@@ -7,7 +7,7 @@ namespace Ave.Extensions.Documents.Pdf.Xmp;
 /// <summary>
 /// The description of an XMP schema that PDF/A does not predefine. PDF/A accepts a property only from the predefined
 /// schemas or from a schema described in the file itself (ISO 19005-3 §6.6.2.3.1, veraPDF rule 6.6.2.3.1-1), with the
-/// extension schema container of §6.6.2.3.3. This is how a new schema (PDF/UA identification now, Factur-X later) is
+/// extension schema container of §6.6.2.3.3. This is how a schema such as the PDF/UA identification is
 /// added: describe it here, write its properties, and <see cref="ContainerProperty"/> lists the description.
 /// </summary>
 /// <param name="Name">What the schema is, for people (field <c>pdfaSchema:schema</c>).</param>

@@ -34,7 +34,7 @@ public static partial class PropertyRegistry
 
         yield return Keywords("text-wrap-mode", inherited: true, "wrap", ["wrap", "nowrap"], [], "text", "CSS Text 4 §6.1");
 
-        // The engine is left-to-right only (bidi is out of v0): isolating a block-level box changes nothing in such text,
+        // The engine is left-to-right only (bidi is outside the profile): isolating a block-level box changes nothing in such text,
         // and the user-agent style sheet isolates most block elements (HTML Standard §15.3.5), so isolate is accepted here;
         // box generation refuses it on an inline box.
         yield return Keywords(

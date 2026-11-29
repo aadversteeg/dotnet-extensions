@@ -134,8 +134,9 @@ here, which paints at 307.5); the widths computed in 1/64 px would give Chromium
 
 **The seam for later front-ends.** The layout contract (a pure function from box, space and break token to fragment
 and token) is what a later front-end — markup, a Typst-like language, a report definition — plugs into. Today the
-engine ships six algorithms (flow, inline, tracks, image, margin-boxes, list-item) and registering another is internal
-(`LayoutEnvironment.WithAlgorithm`); `BreakToken` can only be derived inside the layout assembly, and the parts of a
+engine ships six algorithms (flow, inline, tracks, image, margin-boxes, list-item); the constructor of `LayoutEnvironment`
+and its `Algorithms` table are public, so a caller can register another, but they are public for the engine's own
+packages and may change in any release; `BreakToken` can only be derived inside the layout assembly, and the parts of a
 table are a display type (`TableDisplay`), not algorithms. When a front-end needs an algorithm of its own, these are
 the three places to open, with that front-end as their first user.
 
