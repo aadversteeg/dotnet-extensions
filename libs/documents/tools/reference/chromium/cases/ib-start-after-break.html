@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- An element with its own line height, font size or box that starts right after a forced break: its line height counts on the line after the break only; one that ends before the break or holds it counts on its own lines. -->
+<style>@page { size: 300pt 1800pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } div { width: 100pt; margin: 0 0 3pt 0; } p { margin: 0; }</style></head><body>
+<div>a<br><span style="line-height: 30pt">x</span> tail</div>
+<div>a<br><span style="font-size: 16pt">big</span> tail</div>
+<div>a<br><span style="padding: 0 3pt; font-size: 16pt">x</span> tail</div>
+<div>a<br><span style="border-left: 0.75pt solid #f00; line-height: 30pt">x</span> tail</div>
+<div>a<br><b style="font-size: 16pt">x</b></div>
+<div>a<br><a href="#x" style="font-size: 16pt">x</a></div>
+<div>a<br> <span style="line-height: 30pt">x</span></div>
+<div>a<br><br><span style="line-height: 30pt">x</span> tail</div>
+<div>a<br><br><span style="font-size: 16pt">x</span></div>
+<div>a b<br><span style="line-height: 30pt">x</span><br>c</div>
+<div><span style="line-height: 30pt">a</span><br>b</div>
+<div>q <span style="font-size: 16pt">a</span><br>b</div>
+<div><span style="line-height: 30pt">a<br>b</span></div>
+<div><span style="font-size: 16pt">a<br>b</span></div>
+<div>q <span style="line-height: 30pt">a<br>b<br>c</span></div>
+<div>a<br><span style="font-size: 16pt"><span style="line-height: 30pt">x</span></span></div>
+<div>a<br><span style="line-height: 30pt"><b>x</b></span></div>
+<div>a<span style="font-size: 16pt"><br><span style="line-height: 30pt">x</span></span></div>
+<div>a<br><span style="font-size: 6pt">s</span></div>
+<div>a<br><span style="line-height: 5pt">x</span> tail</div>
+<div><div style="white-space: pre">a
+<span style="line-height: 30pt">x</span></div></div>
+<p id="x">end</p>
+</body></html>

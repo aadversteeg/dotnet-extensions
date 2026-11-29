@@ -70,6 +70,16 @@ internal static class BreakableSegments
         /// </summary>
         public bool HasNoPlace(int run, ShapedGlyph glyph) => IsCollapsibleSpace(run, glyph) || glyph.IsLineBreak || glyph.Edge != InlineBoxEdge.None;
 
+        /// <summary>THE RULE FOR AN EMPTY INLINE BOX: true for the edge of an inline box that takes room in the line, a border,
+        /// padding or margin of non-zero width on its side (<see cref="ShapedGlyph.Advance"/>). Such an edge has no place at a
+        /// line's ends, as any edge (<see cref="HasNoPlace"/>), but an empty box with one, after a forced break, makes a line of
+        /// the box's own line height where nothing else would (<see cref="GreedyLineBreaker"/>), as one alone in a block does
+        /// (<c>InlineLayout</c>); an empty box with only a background, or with nothing, makes none. Chromium prints so: an empty
+        /// <c>span</c> with a border, a padding or a margin in the inline direction, also on one side only, after a
+        /// <c>&lt;br&gt;</c>, between two, before the end of a block, of a table cell or of a list item, and with a line height
+        /// or font size of its own (case <c>ib-empty-after-break</c>).</summary>
+        public static bool TakesRoom(ShapedGlyph glyph) => glyph.Edge != InlineBoxEdge.None && glyph.Advance > 0;
+
         /// <summary>True for a glyph that has no place at a line's end: one that has none at either end (<see cref="HasNoPlace"/>),
         /// or a space that hangs there.</summary>
         public bool HasNoPlaceAtEnd(int run, ShapedGlyph glyph) => HasNoPlace(run, glyph) || Hangs(run, glyph);
@@ -385,9 +395,18 @@ internal static class BreakableSegments
             // nowrap " bb" stay on one line, a nowrap "aa" and " bb" break). Between two other characters §5.5 asks for "the
             // white-space property on the nearest common ancestor of the two characters", which runs do not know; Chromium
             // decides by its element's tags there (Blink LineBreaker::HandleOpenTag, HandleCloseTag), the engine by the
-            // character before, and the two differ where an element that wraps differently from its parent ends (listed in
-            // docs/architecture.md, cases ws-border). An atomic inline has the mode of the element it lies in (InlineLayout).
-            if (!opportunity.IsMandatory && !rules.Wraps(runOfCharacter[opportunity.Offset - 1]))
+            // character before. THE RULE FOR THE END OF A NOWRAP ELEMENT, with Chromium's rules (the HTML profile): where
+            // elements end between the two characters and none starts, the opportunity is also taken when the character after
+            // wraps, as Chromium decides at a closing tag by the element the text goes on in (case ws-nowrap-span-end:
+            // "<span nowrap>ab-</span>cd" breaks after the hyphen, and so after a slash, a dash or any character before which
+            // the line may break, also at the end of a pre element). An opportunity after a space stays the space's run's. A
+            // run without glyphs is an element's start, as the HTML front-end writes one where a plain element opens; runs
+            // built in code mark no start, so there the rule is not used. Where an element starts between them too, the
+            // engine cannot see the mode of the element around both (listed in docs/architecture.md, case
+            // ws-nowrap-span-end-adjacent). An atomic inline has the mode of the element it lies in (InlineLayout).
+            if (!opportunity.IsMandatory && !rules.Wraps(runOfCharacter[opportunity.Offset - 1])
+                && !(tailoring == LineBreakTailoring.Chromium && opportunity.Offset < text.Length && text[opportunity.Offset - 1] != ' '
+                    && rules.Wraps(runOfCharacter[opportunity.Offset]) && OnlyEndsBetween(runs, runOfCharacter[opportunity.Offset - 1], runOfCharacter[opportunity.Offset])))
             {
                 continue;
             }
@@ -409,12 +428,35 @@ internal static class BreakableSegments
         return new Paragraph(text, placed, runStarts.ToImmutable(), segments.ToImmutable(), rules);
     }
 
+    /// <summary>True when the runs <paramref name="before"/> and <paramref name="after"/> are different runs and every run
+    /// between them holds only end edges of inline boxes (<see cref="InlineBoxEdge.End"/>): elements end between them and
+    /// none starts. A run without glyphs starts an element (the HTML front-end gives a plain inline element one where it
+    /// opens), as does a start edge.</summary>
+    private static bool OnlyEndsBetween(IReadOnlyList<ValueList<ShapedGlyph>> runs, int before, int after)
+    {
+        if (after == before)
+        {
+            return false;
+        }
+
+        for (var run = before + 1; run < after; run++)
+        {
+            if (runs[run].Count == 0 || runs[run].Any(glyph => glyph.Edge != InlineBoxEdge.End))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>
     /// The paragraph's glyphs with every edge of an inline box (<see cref="ShapedGlyph.Edge"/>) placed in the cluster it stays
     /// with (THE RULE FOR AN INLINE BOX'S EDGES IN A LINE): a start edge in the next cluster with text, an end edge in the
     /// cluster before it. A start edge with no text before the next end edge (an empty box) stays with the cluster before it
-    /// as well, so the places never go back; an edge with no cluster on its side takes the other side's. Two passes over the
-    /// glyphs.
+    /// as well, so the places never go back; an edge with no cluster on its side takes the other side's. An edge whose
+    /// cluster before is a forced break takes the next cluster's place instead, when there is one: the box lies on the line
+    /// after the break (THE RULE FOR AN EMPTY INLINE BOX; case <c>ib-empty-after-break</c>). Two passes over the glyphs.
     /// </summary>
     private static ImmutableArray<Placed> GluedEdges(ImmutableArray<Placed>.Builder glyphs)
     {
@@ -424,10 +466,18 @@ internal static class BreakableSegments
         }
 
         var forward = new bool[glyphs.Count];
+        var following = new (int Start, int End)?[glyphs.Count];
         (int Start, int End)? next = null;
+        (int Start, int End)? nextCluster = null;
         for (var index = glyphs.Count - 1; index >= 0; index--)
         {
             var glyph = glyphs[index];
+            following[index] = nextCluster;
+            if (glyph.Glyph.Edge == InlineBoxEdge.None)
+            {
+                nextCluster = (glyph.Start, glyph.End);
+            }
+
             switch (glyph.Glyph.Edge)
             {
                 case InlineBoxEdge.End:
@@ -444,12 +494,18 @@ internal static class BreakableSegments
         }
 
         (int Start, int End)? previous = null;
+        var afterBreak = false;
         for (var index = 0; index < glyphs.Count; index++)
         {
             var glyph = glyphs[index];
             if (glyph.Glyph.Edge == InlineBoxEdge.None)
             {
                 previous = (glyph.Start, glyph.End);
+                afterBreak = glyph.Glyph.IsLineBreak;
+            }
+            else if (!forward[index] && afterBreak && following[index] is { } later)
+            {
+                glyphs[index] = glyph with { Start = later.Start, End = later.End };
             }
             else if (!forward[index] && previous is { } cluster)
             {

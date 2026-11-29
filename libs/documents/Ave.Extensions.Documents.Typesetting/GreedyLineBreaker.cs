@@ -185,7 +185,8 @@ public static class GreedyLineBreaker
     /// <param name="textItemStep">The step each text item's width is rounded up to, in points; 0 (the default) keeps the
     /// widths exact. THE RULE FOR THE TEXT ITEM WIDTH: a text item is the part of one run that lies on one line, its
     /// <see cref="LineSegment"/>; with a positive step its width is its glyphs' advances rounded up to the step
-    /// (<see cref="LineSegment.Width"/>), and a line fits when the sum of its items' widths fits, as Blink's line breaker
+    /// (<see cref="LineSegment.Width"/>), and a line fits when the sum of its items' widths fits in the line's room, the
+    /// available width and one step (THE RULE FOR THE ROOM OF A LINE, <see cref="RoomOf"/>), as Blink's line breaker
     /// sums each item's <c>ShapeResult::SnappedWidth</c> (<c>LayoutUnit::FromFloatCeil</c>, 1/64 px;
     /// <c>core/layout/inline/line_breaker.cc</c>, <c>LineBreaker::HandleText</c>). An atomic inline is not a text item: its
     /// width stays as it is. The running sum that finds the first piece that no longer fits stays exact; the line it
@@ -205,6 +206,7 @@ public static class GreedyLineBreaker
     {
         var paragraph = BreakableSegments.Split(runs, modes, canShapeAgain: reshape is not null, tailoring);
         var shaping = new LineEnds(paragraph, reshape, reshape is null ? null : new LineShapingBudget(paragraph.Text.Length), atSpace, availableWidth);
+        var room = RoomOf(availableWidth, textItemStep);
         var lines = ImmutableArray.CreateBuilder<TextLine>();
         var segments = paragraph.Segments;
         var candidates = new List<int>();
@@ -220,9 +222,9 @@ public static class GreedyLineBreaker
             if (occupied && !segment.IsBlank)
             {
                 candidates.Add(index);
-                if (!Fitting.Fits(shaping.Width(lineStart, segment.End), availableWidth))
+                if (!Fitting.Fits(shaping.Width(lineStart, segment.End), room))
                 {
-                    var taken = shaping.LineBefore(lineStart, candidates, availableWidth, textItemStep);
+                    var taken = shaping.LineBefore(lineStart, candidates, room, textItemStep);
                     if (taken.IsFailure)
                     {
                         return Result<ValueList<TextLine>, Error>.Failure(taken.Error);
@@ -251,9 +253,9 @@ public static class GreedyLineBreaker
 
                 // The line before a forced break, shaped as it is, may not fit where its glyphs in the paragraph did: then it
                 // breaks before one of its pieces, as any other line.
-                if (candidates.Count > 0 && candidates[^1] == index && !Fitting.Fits(WidthOf(line.Value, textItemStep), availableWidth))
+                if (candidates.Count > 0 && candidates[^1] == index && !Fitting.Fits(WidthOf(line.Value, textItemStep), room))
                 {
-                    var taken = shaping.LineBefore(lineStart, candidates, availableWidth, textItemStep);
+                    var taken = shaping.LineBefore(lineStart, candidates, room, textItemStep);
                     if (taken.IsFailure)
                     {
                         return Result<ValueList<TextLine>, Error>.Failure(taken.Error);
@@ -285,14 +287,14 @@ public static class GreedyLineBreaker
                 return Result<ValueList<TextLine>, Error>.Failure(last.Error);
             }
 
-            if (candidates.Count == 0 || Fitting.Fits(WidthOf(last.Value, textItemStep), availableWidth))
+            if (candidates.Count == 0 || Fitting.Fits(WidthOf(last.Value, textItemStep), room))
             {
-                Add(lines, paragraph.Rules, last.Value, forced: false, textItemStep);
+                AddLast(lines, paragraph.Rules, last.Value, textItemStep);
                 return Result<ValueList<TextLine>, Error>.Success(lines.ToImmutable());
             }
 
             // Too wide: break before one of its pieces, and lay out the rest as the last line again.
-            var taken = shaping.LineBefore(lineStart, candidates, availableWidth, textItemStep);
+            var taken = shaping.LineBefore(lineStart, candidates, room, textItemStep);
             if (taken.IsFailure)
             {
                 return Result<ValueList<TextLine>, Error>.Failure(taken.Error);
@@ -304,6 +306,16 @@ public static class GreedyLineBreaker
             candidates.RemoveAll(candidate => candidate <= restart);
         }
     }
+
+    /// <summary>The width a line may take (THE RULE FOR THE ROOM OF A LINE): the available width, and with a positive
+    /// <paramref name="textItemStep"/> one step more. Chromium's print keeps a line on which the text items' widths, each
+    /// rounded up to 1/64 CSS pixel (THE RULE FOR THE TEXT ITEM WIDTH), add up to one 1/64 pixel more than the line box,
+    /// whose width is cut to 1/64 pixel (<c>LengthRounding.SixtyFourthPixels</c>), and wraps one that is two over, as Blink's
+    /// line breaker fits a line to <c>AvailableWidthToFit()</c>, the available width plus one layout unit
+    /// (<c>AvailableWidth().AddEpsilon()</c>, <c>core/layout/inline/line_breaker.h</c>, <c>LineBreaker::CanFitOnLine</c>).
+    /// Measured on Chromium 159's print: case <c>ta-fit-room</c> of <c>tools/reference/chromium</c>, from a sweep of eight
+    /// texts at 8 to 16pt, left-aligned and justified, the box width in steps of 0.002pt around the line's width.</summary>
+    private static double RoomOf(double availableWidth, double textItemStep) => textItemStep > 0 ? availableWidth + textItemStep : availableWidth;
 
     private static bool EndsWithSoftHyphen(BreakableSegments.Paragraph paragraph, int end) => end > 0 && paragraph.Text[end - 1] == SoftHyphen;
 
@@ -346,13 +358,33 @@ public static class GreedyLineBreaker
         return textItemStep;
     }
 
+    /// <summary>Adds the paragraph's last line (<see cref="Add"/>). THE RULE FOR AN EMPTY INLINE BOX: after a forced break,
+    /// a line of nothing with a place is a line when the edge of an inline box on it takes room
+    /// (<see cref="BreakableSegments.LineEndRules.TakesRoom"/>); so the edges after the paragraph's last forced break, when
+    /// one of them takes room, are a line of their own after the line of the break, and the line the spaces and edges after
+    /// a forced break make is kept. Edges without width stay where they are and make no line.</summary>
+    private static void AddLast(ImmutableArray<TextLine>.Builder lines, BreakableSegments.LineEndRules rules, List<BreakableSegments.RunGlyph> all, double textItemStep)
+    {
+        var lastBreak = all.FindLastIndex(glyph => glyph.Glyph.IsLineBreak);
+        var after = all.GetRange(lastBreak + 1, lastBreak < 0 ? 0 : all.Count - lastBreak - 1);
+        if (after.Count > 0 && after.TrueForAll(glyph => glyph.Glyph.Edge != InlineBoxEdge.None) && after.Exists(glyph => BreakableSegments.LineEndRules.TakesRoom(glyph.Glyph)))
+        {
+            Add(lines, rules, all.GetRange(0, lastBreak + 1), forced: true, textItemStep);
+            Add(lines, rules, after, forced: false, textItemStep, afterForcedBreak: true);
+            return;
+        }
+
+        Add(lines, rules, all, forced: false, textItemStep, afterForcedBreak: lines.Count > 0 && lines[^1].EndsWithForcedBreak);
+    }
+
     /// <summary>Adds a line, one segment per consecutive stretch of the same run, unless nothing with a place of its own
     /// (a visible glyph, an invisible character, a preserved space; THE RULE FOR A CHARACTER WITHOUT WIDTH) and no forced
-    /// break is on it; each segment of text gets <paramref name="textItemStep"/> (THE RULE FOR THE TEXT ITEM
+    /// break is on it, and, <paramref name="afterForcedBreak"/>, no edge of an inline box that takes room (THE RULE FOR AN
+    /// EMPTY INLINE BOX); each segment of text gets <paramref name="textItemStep"/> (THE RULE FOR THE TEXT ITEM
     /// WIDTH).</summary>
-    private static void Add(ImmutableArray<TextLine>.Builder lines, BreakableSegments.LineEndRules rules, List<BreakableSegments.RunGlyph> all, bool forced, double textItemStep)
+    private static void Add(ImmutableArray<TextLine>.Builder lines, BreakableSegments.LineEndRules rules, List<BreakableSegments.RunGlyph> all, bool forced, double textItemStep, bool afterForcedBreak = false)
     {
-        if (!all.Exists(glyph => glyph.Glyph.IsLineBreak || !rules.HasNoPlace(glyph.Run, glyph.Glyph)))
+        if (!all.Exists(glyph => glyph.Glyph.IsLineBreak || !rules.HasNoPlace(glyph.Run, glyph.Glyph) || (afterForcedBreak && BreakableSegments.LineEndRules.TakesRoom(glyph.Glyph))))
         {
             return;
         }
@@ -474,7 +506,7 @@ public static class GreedyLineBreaker
         /// <see cref="MaxEarlierBreaksTried"/> after the first; otherwise the first, which always may hold the line's
         /// first piece.
         /// </summary>
-        public Result<Taken, Error> LineBefore(int start, List<int> candidates, double availableWidth, double textItemStep)
+        public Result<Taken, Error> LineBefore(int start, List<int> candidates, double room, double textItemStep)
         {
             var tried = 0;
             for (var position = candidates.Count - 1; position > 0 && tried <= MaxEarlierBreaksTried; position--, tried++)
@@ -486,7 +518,7 @@ public static class GreedyLineBreaker
                     return Result<Taken, Error>.Failure(line.Error);
                 }
 
-                if (Fitting.Fits(WidthOf(line.Value, textItemStep) + PartsOf(start, end, breaksHere: true).UnshownHyphen, availableWidth))
+                if (Fitting.Fits(WidthOf(line.Value, textItemStep) + PartsOf(start, end, breaksHere: true).UnshownHyphen, room))
                 {
                     return Result<Taken, Error>.Success(new Taken(line.Value, candidates[position]));
                 }

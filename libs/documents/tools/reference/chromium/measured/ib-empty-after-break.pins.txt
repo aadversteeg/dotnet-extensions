@@ -1,0 +1,7 @@
+ib-empty-after-break.boxes.txt 10
+ib-empty-after-break.clips.txt 141
+ib-empty-after-break.glyphs.txt 141
+ib-empty-after-break.lines.txt 105
+ib-empty-after-break.order.txt 282
+ib-empty-after-break.print.txt 361
+ib-empty-after-break.words.txt 141

@@ -1,0 +1,290 @@
+word 1 the 0 0 0
+word 1 quick 0 0 0 0 0
+word 1 brown 0 0 0 0 0
+word 1 fox 0 0 0
+word 1 jumps 0 0 0 0 0
+word 1 over 1 1 1 1
+word 1 zzzz 1 1 1 1
+word 1 the 2 2 2
+word 1 quick 2 2 2 2 2
+word 1 brown 2 2 2 2 2
+word 1 fox 2 2 2
+word 1 jumps 2 2 2 2 2
+word 1 over 3 3 3 3
+word 1 zzzz 3 3 3 3
+word 1 the 4 4 4
+word 1 quick 4 4 4 4 4
+word 1 brown 4 4 4 4 4
+word 1 fox 4 4 4
+word 1 jumps 4 4 4 4 4
+word 1 over 5 5 5 5
+word 1 zzzz 5 5 5 5
+word 1 the 6 6 6
+word 1 quick 6 6 6 6 6
+word 1 brown 6 6 6 6 6
+word 1 fox 6 6 6
+word 1 jumps 6 6 6 6 6
+word 1 over 7 7 7 7
+word 1 zzzz 7 7 7 7
+word 1 the 8 8 8
+word 1 quick 8 8 8 8 8
+word 1 brown 8 8 8 8 8
+word 1 fox 8 8 8
+word 1 jumps 8 8 8 8 8
+word 1 over 9 9 9 9
+word 1 zzzz 9 9 9 9
+word 1 the 10 10 10
+word 1 quick 10 10 10 10 10
+word 1 brown 10 10 10 10 10
+word 1 fox 10 10 10
+word 1 jumps 10 10 10 10 10
+word 1 over 11 11 11 11
+word 1 zzzz 11 11 11 11
+word 1 the 12 12 12
+word 1 quick 12 12 12 12 12
+word 1 brown 12 12 12 12 12
+word 1 fox 12 12 12
+word 1 jumps 12 12 12 12 12
+word 1 over 13 13 13 13
+word 1 zzzz 13 13 13 13
+word 1 the 14 14 14
+word 1 quick 14 14 14 14 14
+word 1 brown 14 14 14 14 14
+word 1 fox 14 14 14
+word 1 jumps 14 14 14 14 14
+word 1 over 15 15 15 15
+word 1 zzzz 15 15 15 15
+word 1 the 16 16 16
+word 1 quick 16 16 16 16 16
+word 1 brown 16 16 16 16 16
+word 1 fox 16 16 16
+word 1 jumps 16 16 16 16 16
+word 1 over 16 16 16 16
+word 1 zzzz 17 17 17 17
+word 1 the 18 18 18
+word 1 quick 18 18 18 18 18
+word 1 brown 18 18 18 18 18
+word 1 fox 18 18 18
+word 1 jumps 18 18 18 18 18
+word 1 over 18 18 18 18
+word 1 zzzz 19 19 19 19
+word 1 the 20 20 20
+word 1 quick 20 20 20 20 20
+word 1 brown 20 20 20 20 20
+word 1 fox 20 20 20
+word 1 jumps 20 20 20 20 20
+word 1 over 21 21 21 21
+word 1 zzzz 21 21 21 21
+word 1 the 22 22 22
+word 1 quick 22 22 22 22 22
+word 1 brown 22 22 22 22 22
+word 1 fox 22 22 22
+word 1 jumps 22 22 22 22 22
+word 1 over 23 23 23 23
+word 1 zzzz 23 23 23 23
+word 1 the 24 24 24
+word 1 quick 24 24 24 24 24
+word 1 brown 24 24 24 24 24
+word 1 fox 24 24 24
+word 1 jumps 24 24 24 24 24
+word 1 over 25 25 25 25
+word 1 zzzz 25 25 25 25
+word 1 the 26 26 26
+word 1 quick 26 26 26 26 26
+word 1 brown 26 26 26 26 26
+word 1 fox 26 26 26
+word 1 jumps 26 26 26 26 26
+word 1 over 27 27 27 27
+word 1 zzzz 27 27 27 27
+word 1 the 28 28 28
+word 1 quick 28 28 28 28 28
+word 1 brown 28 28 28 28 28
+word 1 fox 28 28 28
+word 1 jumps 28 28 28 28 28
+word 1 over 29 29 29 29
+word 1 zzzz 29 29 29 29
+word 1 the 30 30 30
+word 1 quick 30 30 30 30 30
+word 1 brown 30 30 30 30 30
+word 1 fox 30 30 30
+word 1 jumps 30 30 30 30 30
+word 1 over 31 31 31 31
+word 1 zzzz 31 31 31 31
+word 1 the 32 32 32
+word 1 quick 32 32 32 32 32
+word 1 brown 32 32 32 32 32
+word 1 fox 32 32 32
+word 1 jumps 32 32 32 32 32
+word 1 over 33 33 33 33
+word 1 zzzz 33 33 33 33
+word 1 the 34 34 34
+word 1 quick 34 34 34 34 34
+word 1 brown 34 34 34 34 34
+word 1 fox 34 34 34
+word 1 jumps 34 34 34 34 34
+word 1 over 35 35 35 35
+word 1 zzzz 35 35 35 35
+word 1 the 36 36 36
+word 1 quick 36 36 36 36 36
+word 1 brown 36 36 36 36 36
+word 1 fox 36 36 36
+word 1 jumps 36 36 36 36 36
+word 1 over 37 37 37 37
+word 1 zzzz 37 37 37 37
+word 1 the 38 38 38
+word 1 quick 38 38 38 38 38
+word 1 brown 38 38 38 38 38
+word 1 fox 38 38 38
+word 1 jumps 38 38 38 38 38
+word 1 over 38 38 38 38
+word 1 zzzz 39 39 39 39
+word 1 the 40 40 40
+word 1 quick 40 40 40 40 40
+word 1 brown 40 40 40 40 40
+word 1 fox 40 40 40
+word 1 jumps 40 40 40 40 40
+word 1 over 41 41 41 41
+word 1 zzzz 41 41 41 41
+word 1 the 42 42 42
+word 1 quick 42 42 42 42 42
+word 1 brown 42 42 42 42 42
+word 1 fox 42 42 42
+word 1 jumps 42 42 42 42 42
+word 1 over 43 43 43 43
+word 1 zzzz 43 43 43 43
+word 1 the 44 44 44
+word 1 quick 44 44 44 44 44
+word 1 brown 44 44 44 44 44
+word 1 fox 44 44 44
+word 1 jumps 44 44 44 44 44
+word 1 over 45 45 45 45
+word 1 zzzz 45 45 45 45
+word 1 the 46 46 46
+word 1 quick 46 46 46 46 46
+word 1 brown 46 46 46 46 46
+word 1 fox 46 46 46
+word 1 jumps 46 46 46 46 46
+word 1 over 47 47 47 47
+word 1 zzzz 47 47 47 47
+word 1 the 48 48 48
+word 1 quick 48 48 48 48 48
+word 1 brown 48 48 48 48 48
+word 1 fox 48 48 48
+word 1 jumps 48 48 48 48 48
+word 1 over 49 49 49 49
+word 1 zzzz 49 49 49 49
+word 1 the 50 50 50
+word 1 quick 50 50 50 50 50
+word 1 brown 50 50 50 50 50
+word 1 fox 50 50 50
+word 1 jumps 50 50 50 50 50
+word 1 over 50 50 50 50
+word 1 zzzz 51 51 51 51
+word 1 the 52 52 52
+word 1 quick 52 52 52 52 52
+word 1 brown 52 52 52 52 52
+word 1 fox 52 52 52
+word 1 jumps 52 52 52 52 52
+word 1 over 52 52 52 52
+word 1 zzzz 53 53 53 53
+word 1 the 54 54 54
+word 1 quick 54 54 54 54 54
+word 1 brown 54 54 54 54 54
+word 1 fox 54 54 54
+word 1 jumps 54 54 54 54 54
+word 1 over 54 54 54 54
+word 1 zzzz 55 55 55 55
+word 1 the 56 56 56
+word 1 quick 56 56 56 56 56
+word 1 brown 56 56 56 56 56
+word 1 fox 56 56 56
+word 1 jumps 56 56 56 56 56
+word 1 over 56 56 56 56
+word 1 zzzz 57 57 57 57
+word 1 the 58 58 58
+word 1 quick 58 58 58 58 58
+word 1 brown 58 58 58 58 58
+word 1 fox 58 58 58
+word 1 jumps 58 58 58 58 58
+word 1 over 58 58 58 58
+word 1 zzzz 59 59 59 59
+word 1 open 60 60 60 60
+word 1 the 60 60 60
+word 1 door 61 61 61 61
+word 1 zzzz 61 61 61 61
+word 1 open 62 62 62 62
+word 1 the 62 62 62
+word 1 door 63 63 63 63
+word 1 zzzz 63 63 63 63
+word 1 open 64 64 64 64
+word 1 the 64 64 64
+word 1 door 65 65 65 65
+word 1 zzzz 65 65 65 65
+word 1 open 66 66 66 66
+word 1 the 66 66 66
+word 1 door 67 67 67 67
+word 1 zzzz 67 67 67 67
+word 1 open 68 68 68 68
+word 1 the 68 68 68
+word 1 door 69 69 69 69
+word 1 zzzz 69 69 69 69
+word 1 open 70 70 70 70
+word 1 the 70 70 70
+word 1 door 71 71 71 71
+word 1 zzzz 71 71 71 71
+word 1 open 72 72 72 72
+word 1 the 72 72 72
+word 1 door 73 73 73 73
+word 1 zzzz 73 73 73 73
+word 1 open 74 74 74 74
+word 1 the 74 74 74
+word 1 door 74 74 74 74
+word 1 zzzz 75 75 75 75
+word 1 open 76 76 76 76
+word 1 the 76 76 76
+word 1 door 76 76 76 76
+word 1 zzzz 77 77 77 77
+word 1 open 78 78 78 78
+word 1 the 78 78 78
+word 1 door 78 78 78 78
+word 1 zzzz 79 79 79 79
+word 1 open 80 80 80 80
+word 1 the 80 80 80
+word 1 door 81 81 81 81
+word 1 zzzz 81 81 81 81
+word 1 open 82 82 82 82
+word 1 the 82 82 82
+word 1 door 83 83 83 83
+word 1 zzzz 83 83 83 83
+word 1 open 84 84 84 84
+word 1 the 84 84 84
+word 1 door 85 85 85 85
+word 1 zzzz 85 85 85 85
+word 1 open 86 86 86 86
+word 1 the 86 86 86
+word 1 door 87 87 87 87
+word 1 zzzz 87 87 87 87
+word 1 open 88 88 88 88
+word 1 the 88 88 88
+word 1 door 88 88 88 88
+word 1 zzzz 89 89 89 89
+word 1 open 90 90 90 90
+word 1 the 90 90 90
+word 1 door 90 90 90 90
+word 1 zzzz 91 91 91 91
+word 1 open 92 92 92 92
+word 1 the 92 92 92
+word 1 door 92 92 92 92
+word 1 zzzz 93 93 93 93
+word 1 open 94 94 94 94
+word 1 the 94 94 94
+word 1 door 94 94 94 94
+word 1 zzzz 95 95 95 95
+word 1 open 96 96 96 96
+word 1 the 96 96 96
+word 1 door 96 96 96 96
+word 1 zzzz 97 97 97 97
+word 1 open 98 98 98 98
+word 1 the 98 98 98
+word 1 door 98 98 98 98
+word 1 zzzz 99 99 99 99
