@@ -772,13 +772,14 @@ Documents built in code (the fluent front-end) follow the standard rules (`LineB
   `Document`; `p` a `P`; `h1` to `h6` `H1` to `H6`; `ul`, `ol`, `menu` and `dir` an `L` (one without items a `Div`), each
   `li` an `LI` with its marker as `Lbl` and its content as `LBody`; `img` a `Figure` with its `alt` as `/Alt` (`alt=""`:
   an artifact, no element); `table` a `Table` with its `caption` as `Caption`, its rows `TR`, its cells `TH` and `TD`, its
-  head and body rows `THead` and `TBody`; an `a` with `href` a `Link`; an inline element whose language differs from its
-  parent's a `Span` (below). Every other element that makes a block box is a `Div`, which carries no meaning:
-  among them `div`, `section`, `article`, `header`, `footer`, `nav`, `main`, `aside`, `address`, `figure` and
+  head and body rows `THead` and `TBody` (the rows of a `tfoot` a second `TBody`, after the body rows); an `a` with
+  `href` a `Link`; an inline element whose language differs from its parent's a `Span` (below). Every other element
+  that makes a block box is a `Div`, which carries no meaning: among them `div`, `section`, `article`, `header`,
+  `footer`, `nav`, `main`, `aside`, `address`, `figure` and
   `figcaption` (two `Div`, the image a `Figure` inside), `pre`, `blockquote`, `dl`, `dt` and `dd`, and a block
-  `::before` or `::after` with text. Other inline elements (`span`, `b`, `em`, `code`, …) make no element: their text is
-  their parent's. There is no `Figure` for a `figure`, no `Caption` for a `figcaption`, no `BlockQuote`, `Code`, `Quote`
-  or `Note`.
+  `::before` or `::after` with text. An inline-block (a `span` with `display: inline-block`) is a `Div` inside the `P` of
+  its line. Other inline elements (`span`, `b`, `em`, `code`, …) make no element: their text is their parent's. There
+  is no `Figure` for a `figure`, no `Caption` for a `figcaption`, no `BlockQuote`, `Code`, `Quote` or `Note`.
 - Links: an `a` with `href` inside a line of text is a link to a URI (a link annotation; in a tagged PDF a Link element),
   around all of its content: text, images and the inline elements inside it. Its URI is the `href` resolved as HTML
   resolves it (`LinkUrls`): white space at the ends and tabs and line breaks inside removed, the scheme in lower case, a
