@@ -1753,11 +1753,18 @@ Only
   it after a space, as before a word. Chromium 159 prints the same for U+200B, U+200C, U+200D, U+2060, U+00AD, U+FEFF
   and the seven accepted left-to-right formatting characters, alone in a block, a cell, a list item and an inline box,
   after a forced break, at the start of a line after a soft wrap, at a line's end before a soft wrap, under `pre-wrap`
-  and `nowrap` (cases `ws-invisible-alone`, `ws-invisible-line-start`, `ws-invisible-line-end`). LIMIT: a soft hyphen
-  alone in an inline block makes the block as wide as a hyphen in Chromium, which draws no hyphen there; the engine
+  and `nowrap` (cases `ws-invisible-alone`, `ws-invisible-line-start`, `ws-invisible-line-end`). THE RULE FOR THE
+  SPACES OF A JUSTIFIED LINE (`LineJustification.Justify`): the line's last glyph is its last glyph that is not such a
+  character, so a space kept before one at the end of a justified line gets no share of the free space; a space kept
+  after one at the line's start, and the spaces on both sides of one inside the line, widen as every space; a soft hyphen
+  that shows its hyphen is visible, so the space before it widens (Chromium 159 for U+200B, U+2060, U+200E and U+00AD;
+  cases `ws-invisible-justify`, `ws-invisible-justify-sides`). LIMIT: a soft hyphen alone in an inline block or a table
+  cell makes the block, or the cell's column, as wide as a hyphen in Chromium, which draws no hyphen there; the engine
   makes it as wide as nothing (listed:
   `HtmlListedDifferenceTests.A_soft_hyphen_alone_in_an_inline_block_is_as_wide_as_nothing_where_Chromium_makes_it_a_hyphen_wide`,
-  case `ws-invisible-inline-block`). A character the font has
+  case `ws-invisible-inline-block`;
+  `HtmlListedDifferenceTests.A_table_cell_of_only_a_soft_hyphen_makes_its_column_as_wide_as_nothing_where_Chromium_makes_it_a_hyphen_wide`,
+  case `ws-invisible-cell-soft-hyphen`). A character the font has
   no glyph for is the error `GlyphMissing`; there is no fallback font and no substitute character, except U+2011
   NON-BREAKING HYPHEN, drawn with the font's U+2010 glyph where the font has that one (above). The HTML front-end
   refuses every such character of a document before layout, each pair of face and character once, at the character's

@@ -669,10 +669,13 @@ space: each keeps its place in the line, as in Chromium's print. Alone in a bloc
 box, or after a `<br>`, such a character has a line of the line height. A space after it at the start of a line stays, and
 so does a space before it at the end of a line; a space before it at the start of a line and a space after it at the end
 go, as every space there (cases `ws-invisible-alone`, `ws-invisible-line-start`, `ws-invisible-line-end`). A soft hyphen
-shows its hyphen where the line breaks at it or at the spaces after it (case `ws-invisible-soft-hyphen`). A limit: a soft
-hyphen alone in an inline block makes the block as wide as a hyphen in Chromium, which draws no hyphen there, and as wide as
-nothing in the engine (case `ws-invisible-inline-block`, listed). The PDF's text does not hold these characters, where
-Chromium's does: a listed difference of the text layer.
+shows its hyphen where the line breaks at it or at the spaces after it (case `ws-invisible-soft-hyphen`). On a justified
+line a space kept before such a character at the end of the line does not widen; a space after one at the start of the line,
+and the spaces beside one inside it, widen as every space does (cases `ws-invisible-justify`, `ws-invisible-justify-sides`).
+A limit: a soft hyphen alone in an inline block or a table cell makes the block, or the cell's column, as wide as a hyphen
+in Chromium, which draws no hyphen there, and as wide as nothing in the engine (cases `ws-invisible-inline-block`,
+`ws-invisible-cell-soft-hyphen`, listed). The PDF's text does not hold these characters, where Chromium's does: a listed
+difference of the text layer.
 
 ## Where a line may end
 
