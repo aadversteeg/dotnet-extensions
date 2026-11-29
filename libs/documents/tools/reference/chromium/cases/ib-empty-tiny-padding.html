@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- An empty inline box after a forced break whose inline padding is below 1/64 px: Chromium makes a line for it, the engine does not. -->
+<style>@page { size: 300pt 600pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } div { width: 100pt; margin: 0 0 3pt 0; } .b { padding-left: 0.01pt; background: #00aaaa; }</style></head><body>
+<div>a<br><span class="b"></span></div>
+<div>a<br><span class="b"> </span></div>
+<div><span style="white-space: pre">a
+<span class="b"></span></span></div>
+<div><span style="text-align: center">a<br><span class="b"></span></span></div>
+<p>end</p>
+</body></html>

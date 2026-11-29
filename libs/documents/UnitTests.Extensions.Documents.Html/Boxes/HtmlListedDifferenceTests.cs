@@ -1044,6 +1044,31 @@ public class HtmlListedDifferenceTests
     };
 
     /// <summary>
+    /// An empty inline box after a forced break whose inline padding is below 1/64 px (case <c>ib-empty-tiny-padding</c>,
+    /// <c>padding-left: 0.01pt</c> with a background, after a <c>&lt;br&gt;</c>, after a <c>&lt;br&gt;</c> with a space,
+    /// after a preserved newline and in a centred element): Chromium makes a line for it, as it decides by the computed
+    /// padding. The front-end puts the padding on 1/64 px, where it is 0, so the box has only a background and makes no
+    /// line (THE RULE FOR AN EMPTY INLINE BOX; a limit, docs/architecture.md). Those four lines are the whole difference:
+    /// with each block's words one line of 15 pt lower per block before it, the engine's print is Chromium's.
+    /// </summary>
+    /// <param name="name">The case.</param>
+    [Theory]
+    [InlineData("ib-empty-tiny-padding")]
+    public void An_empty_inline_box_whose_inline_padding_is_below_one_sixty_fourth_pixel_makes_no_line_after_a_forced_break_where_Chromium_makes_one(string name)
+    {
+        var (engine, chromium) = (Engine(name), HtmlCases.ChromiumPrint(name));
+        var page = engine.Pages.Single();
+        page.Words.Select(word => word.Text).Should().Equal("a", "a", "a", "a", "end");
+        chromium.Pages.Single().Words.Select(word => word.Text).Should().Equal("a", "a", "a", "a", "end");
+
+        var moved = new PrintedPages([page with
+        {
+            Words = [.. page.Words.Select((word, block) => word with { Baseline = word.Baseline + (block * 15) })],
+        }]);
+        HtmlCases.Difference(moved, chromium).Should().BeNull("the line each box makes in Chromium is the whole difference");
+    }
+
+    /// <summary>
     /// A soft hyphen and a zero width space in text of each white space mode (case <c>ws-soft</c>; the code front-end's
     /// <c>WhiteSpaceTests</c> pins the same lines): the lines are Chromium's, the text layer differs (docs/architecture.md,
     /// a listed difference of the text layer). Chromium's PDF text keeps every soft hyphen and zero width space and adds
