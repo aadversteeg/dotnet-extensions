@@ -153,6 +153,18 @@ These change the output or the result of code that is not changed itself.
   with its label to the next page, and a list in a table cell whose row a page end cuts prints, cut as in HTML.
 - The raster back-end. `ToPng`, `ToPngPages` and `ToImages` draw the pages of either front-end as PNG files or as
   8-bit RGBA pixels, deterministically.
+- A limit on the pixels of all pages drawn at once: `ToImages` (and `PageRasterizer.Render` on a page document) returns
+  every page's image together, so the pages together may have at most `RasterOptions.MaxTotalPixels` pixels, default
+  `RasterOptions.DefaultMaxTotalPixels` = 2^28 (1 GiB of pixels: 301 A4 pages at 96 pixels per inch, 30 at 300). The sum is
+  taken before any page is drawn; a larger document is refused with `Documents.Raster.TooManyPixels` where the call
+  used to try to hold it all, and the message says to raise the option or use `ToPngPages`. A value below 1 is refused
+  with `Documents.Raster.InvalidOptions`.
+- `ToPngPages` draws, encodes and lets go of one page at a time, so it holds one page's pixels and the PNG files
+  instead of every page's pixels and every PNG file; the files are the same bytes. It is not bound by
+  `RasterOptions.MaxTotalPixels`. It decodes the images of each page for that page, so the 2^27 pixels of decoded images
+  count per page.
+- Drawing the pages of a document one call each (`ToPng`, `PageRasterizer.Render(document, pageNumber, options)`)
+  checks the document once per instance instead of once per call.
 - A page limit: at most 10 000 pages by default, set with `DocumentRenderOptions.MaxPages` (the calls on a document
   built in code), `HtmlRenderOptions.MaxPages` (the HTML entries) or `LayoutEnvironment.MaxPages`
   (`DocumentLayout.Run`).

@@ -14,4 +14,21 @@ public sealed record RasterOptions(double Resolution = 96)
     /// <summary>The opaque colour the page is painted with first, as paper; null for transparent pixels. White unless
     /// set.</summary>
     public Color? Background { get; init; } = Color.White;
+
+    /// <summary>
+    /// The default of <see cref="MaxTotalPixels"/>: 2^28 pixels, 1 GiB of pixels at 4 bytes each. That is 301 A4 pages
+    /// at 96 pixels per inch, 534 at 72 and 30 at 300.
+    /// </summary>
+    public const long DefaultMaxTotalPixels = 1L << 28;
+
+    /// <summary>
+    /// The most pixels all pages of a document may have together when they are drawn at once
+    /// (<see cref="PageRasterizer.Render(PageModel.PageDocument, RasterOptions)"/>, which returns every page's image, so
+    /// all of them are held at the same time; default <see cref="DefaultMaxTotalPixels"/>). The sum of width × height
+    /// of the pages at <see cref="Resolution"/> is taken before anything is drawn, and a larger one is refused with
+    /// <c>Documents.Raster.TooManyPixels</c>. Raise it to draw more at once, or draw one page at a time
+    /// (<see cref="PageRasterizer.Render(PageModel.PageDocument, int, RasterOptions)"/>). A call that draws one page does
+    /// not read it. A value below 1 is refused (<c>Documents.Raster.InvalidOptions</c>).
+    /// </summary>
+    public long MaxTotalPixels { get; init; } = DefaultMaxTotalPixels;
 }

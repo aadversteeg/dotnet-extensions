@@ -119,7 +119,8 @@ public static class HtmlRendering
     public static Result<HtmlRendered<ImmutableArray<byte>>, Error> ToPng(string html, HtmlRenderOptions options, int pageNumber, RasterOptions raster) =>
         Laid(html, options).OnSuccessBind(laid => Beside(laid.Pages, laid.Pages.Output.ToPng(pageNumber, raster).MapError(error => RenderErrors.ImagePlace(error, laid.Model))));
 
-    /// <summary>Draws every page of an HTML document as a PNG file.</summary>
+    /// <summary>Draws every page of an HTML document as a PNG file, one page at a time
+    /// (<see cref="DocumentRendering.ToPngPages(PageDocument, RasterOptions)"/>).</summary>
     /// <param name="html">The HTML text.</param>
     /// <param name="options">The fonts, the style options and the document's name.</param>
     /// <param name="raster">The resolution and background.</param>
@@ -128,7 +129,8 @@ public static class HtmlRendering
     public static Result<HtmlRendered<ImmutableArray<ImmutableArray<byte>>>, Error> ToPngPages(string html, HtmlRenderOptions options, RasterOptions raster) =>
         Laid(html, options).OnSuccessBind(laid => Beside(laid.Pages, laid.Pages.Output.ToPngPages(raster).MapError(error => RenderErrors.ImagePlace(error, laid.Model))));
 
-    /// <summary>Draws every page of an HTML document as pixels.</summary>
+    /// <summary>Draws every page of an HTML document as pixels, all pages at once within
+    /// <see cref="RasterOptions.MaxTotalPixels"/> (<see cref="DocumentRendering.ToImages(PageDocument, RasterOptions)"/>).</summary>
     /// <param name="html">The HTML text.</param>
     /// <param name="options">The fonts, the style options and the document's name.</param>
     /// <param name="raster">The resolution and background.</param>

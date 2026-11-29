@@ -383,11 +383,13 @@ far out a double keeps few bits of a pixel. A known limit, to be repaired
 holds pixels and no font, and refused by the PDF back-end (`Documents.Pdf.Write.FontEmbeddingNotPermitted`), so
 `ToPng` draws a document that `ToPdf` refuses. JPEG: arithmetic coding, 12-bit, lossless and four components are refused, as when a
 PDF embeds them. Encoding a PNG costs more than drawing the page (about 50 ms at 96 dpi, 500 ms at 300 dpi for an A4
-page); that speed is not tuned. Memory and time not yet bounded beyond the limits below: `ToPngPages` draws and keeps
-every page before it returns (about 35 MB per A4 page at 300 dpi); a damaged JPEG can cost the decoder hundreds of MB and
+page); that speed is not tuned. `ToPngPages` draws, encodes and lets go of one page at a
+time, so it holds one page's pixels (about 35 MB for an A4 page at 300 dpi) and the PNG files; `ToImages` holds every
+page's pixels and is bound by `RasterOptions.MaxTotalPixels` (below). Memory and time not yet bounded beyond the limits
+below: a damaged JPEG can cost the decoder hundreds of MB and
 seconds before it reports its error (inside the limit of 2^26 pixels, so a cost, not a breach); and a page model has no
 work limit, so a hostile one (thousands of glyphs that each cover the page) can take many seconds. Each distinct image
-is decoded once per render call, however often it is drawn.
+is decoded once per render call, however often it is drawn (`ToPngPages` draws each page by a call of its own).
 
 ## Bounded work: the one rule every reader of input follows
 
@@ -412,7 +414,7 @@ the size of its input, or by a fixed and named limit; never by a number the inpu
 | --- | --- | --- | --- |
 | work of a layout table parse | 8 units per byte, at least 16 384 | `Fonts/OpenType/TableReader.cs` | `Documents.Font.Parse.InvalidValue` |
 | decoded image (PNG, and JPEG decoded to samples) | 2^26 pixels | `Images/ImageLimits.cs` | `Documents.Image.TooLarge` |
-| decoded images of one document, all together | 2^27 pixels (two images at the limit of one, or about 60 screenshots of 1920 × 1080), charged from each image's header before it is decoded and given back when its data does not decode; each distinct image decoded and charged once (in HTML by its URL, in the code front-end and the raster back-end by its file); a JPEG that is only embedded is not decoded and not charged | `Images/ImageLimits.cs` (`MaxDocumentPixels`), `Images/ImagePixelBudget.cs` | `Documents.Image.TooLarge`, from the code front-end (at the image) and the raster back-end; from HTML `Documents.Html.Unsupported.Rendering` (at the `img` or the `content` declaration, left out under Warn) |
+| decoded images of one document, all together | 2^27 pixels (two images at the limit of one, or about 60 screenshots of 1920 × 1080), charged from each image's header before it is decoded and given back when its data does not decode; each distinct image decoded and charged once (in HTML by its URL, in the code front-end and the raster back-end by its file; the raster back-end counts per call, so a call that draws one page, and `ToPngPages`, count each page on its own); a JPEG that is only embedded is not decoded and not charged | `Images/ImageLimits.cs` (`MaxDocumentPixels`), `Images/ImagePixelBudget.cs` | `Documents.Image.TooLarge`, from the code front-end (at the image) and the raster back-end; from HTML `Documents.Html.Unsupported.Rendering` (at the `img` or the `content` declaration, left out under Warn) |
 | work of the image decodes of one document that fail, all together | 2^27 pixels of what they produced (a PNG: the pixels of the rows its data filled or began, inflated in reads of at most 64 KiB and counted after each, the read in which the inflate fails in full; the buffer growing with the data; a JPEG: its whole frame), never given back; once reached, no later image of the document is decoded, so they produce less than 2^27 + 2^26 | `Images/ImageLimits.cs` (`MaxFailedDocumentPixels`), `Images/ImagePixelBudget.cs`, `Images/Png/PngDecoder.cs` | `Documents.Image.TooLarge`, from the code front-end (at the image) and the raster back-end; from HTML `Documents.Html.Unsupported.Rendering` (at the `img` or the `content` declaration, left out under Warn) |
 | blocks the scans of one JPEG visit together | 32 times the blocks of its frame | `Images/Jpeg/JpegDecoder.cs` | `Documents.Image.TooMuchWork` |
 | glyphs of one text | 64 per input glyph, at least 16 384 | `Typesetting/Shaping/GlyphSubstitution.cs` | `Documents.Typesetting.TooManyGlyphs` |
@@ -424,6 +426,7 @@ the size of its input, or by a fixed and named limit; never by a number the inpu
 | a page's width and height in a page model | at least 0.0001 each | `PageModel/PageModelRules.cs` (`MinPageSide`) | `Documents.Pdf.Write.InvalidPageModel` or `Documents.Raster.InvalidPageModel` |
 | dashes of one dashed border side | 1 365, so that one side is one path of at most 4 096 segments | `Layout/DashedBorder.cs` (`MaxDashes`) | `Documents.Layout.DashedBorder` (the side is not drawn) |
 | pixels of one page drawn as an image | 2^26 | `Render.Raster/PageRasterizer.cs`, `Graphics/Canvas.cs` | `Documents.Raster.TooLarge`; `Documents.Graphics.TooLarge` |
+| pixels of all pages drawn as images by one call that returns them together | 2^28 unless the call sets another limit, at least 1 (`RasterOptions.MaxTotalPixels`; 1 GiB of pixels: 301 A4 pages at 96 pixels per inch, 30 at 300), summed before any page is drawn; the calls that draw one page, and `ToPngPages`, which draws one page at a time, do not read it | `Render.Raster/RasterOptions.cs` (`DefaultMaxTotalPixels`), `Render.Raster/PageRasterizer.cs` | `Documents.Raster.TooManyPixels` (the message names the option); a limit below 1: `Documents.Raster.InvalidOptions` |
 | coordinates the graphics library draws with | ±10^150 after the transform; a clip box within ±2^30 pixels | `Graphics/Canvas.cs` | `Documents.Graphics.InvalidValue` |
 | how far an image the graphics library draws reaches from the origin | 2^40 pixels | `Graphics/Canvas.cs` (`MaxImageReach`) | `Documents.Graphics.InvalidValue` |
 | work of the exact coverage of the fills of one canvas | 2^27 units for one fill, 2^28 for all fills of one canvas together; 2^18 pieces of edges in one row of pixels of a fill | `Graphics/Canvas.cs` (`MaxFillWork`, `MaxCanvasWork`, `MaxRowPieces`) | `Documents.Graphics.TooMuchWork` (the fill is not painted; the fills before it stay) |

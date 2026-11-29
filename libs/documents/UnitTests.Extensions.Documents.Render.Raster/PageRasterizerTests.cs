@@ -600,4 +600,89 @@ public class PageRasterizerTests
 
         budget.Used.Should().Be(0, "a failed decode costs nothing");
     }
+
+    private static PageDocument Blank(int pages, double width = 10, double height = 10) =>
+        new(Metadata, [.. Enumerable.Range(0, pages).Select(_ => PageOf(width, height))]);
+
+    [Fact]
+    public void The_pixels_of_all_pages_drawn_at_once_are_at_most_2_to_the_28_unless_set()
+    {
+        RasterOptions.DefaultMaxTotalPixels.Should().Be(268_435_456);
+        new RasterOptions().MaxTotalPixels.Should().Be(RasterOptions.DefaultMaxTotalPixels);
+    }
+
+    [Fact]
+    public void A_document_drawn_at_once_is_drawn_at_its_total_pixels_and_refused_one_pixel_below_before_any_page_is_drawn()
+    {
+        // Three pages of 10 x 10 pt at 72 pixels per inch: 100 pixels each, 300 together.
+        var document = Blank(3);
+
+        var atLimit = PageRasterizer.Render(document, new RasterOptions(72) { MaxTotalPixels = 300 });
+        var below = PageRasterizer.Render(document, new RasterOptions(72) { MaxTotalPixels = 299 });
+
+        atLimit.Value.Should().HaveCount(3);
+        below.Error.Code.Should().Be(RasterErrorCodes.TooManyPixels);
+        below.Error.Message.Should().Contain("300 pixels together").And.Contain("at most 299")
+            .And.Contain("Raise the limit with RasterOptions.MaxTotalPixels (default 268435456), or use ToPngPages, which holds one page at a time");
+        below.Error.Metadata![ErrorMetadataKeys.Property].Should().Be("RasterOptions.MaxTotalPixels");
+        below.Error.Metadata[ErrorMetadataKeys.Value].Should().Be("300");
+    }
+
+    [Fact]
+    public void A_page_drawn_alone_does_not_read_the_limit_of_all_pages()
+    {
+        var options = new RasterOptions(72) { MaxTotalPixels = 1 };
+
+        PageRasterizer.Render(Blank(3), 2, options).Value.Width.Should().Be(10);
+        PageRasterizer.Render(PageOf(10, 10), options).IsSuccess.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(long.MinValue)]
+    public void A_limit_of_all_pages_below_1_is_refused(long limit)
+    {
+        var result = PageRasterizer.Render(Blank(1), new RasterOptions(72) { MaxTotalPixels = limit });
+
+        result.Error.Code.Should().Be(RasterErrorCodes.InvalidOptions);
+        result.Error.Metadata![ErrorMetadataKeys.Property].Should().Be("RasterOptions.MaxTotalPixels");
+    }
+
+    [Fact]
+    public void Pixels_that_do_not_fit_64_bits_are_above_every_limit()
+    {
+        // A side converts to at most long.MaxValue pixels. One page whose sides both do: the product overflows. Two pages
+        // of long.MaxValue x 1 pixels: the sum overflows.
+        var square = new PageDocument(Metadata, [PageOf(3.4e38, 3.4e38)]);
+        var strips = Blank(2, 3.4e38, PageModelRules.MinPageSide);
+        var options = new RasterOptions(1) { MaxTotalPixels = long.MaxValue };
+
+        PageRasterizer.PixelSize(strips.Pages[0].Size, 1).Should().Be((long.MaxValue, 1L));
+        foreach (var document in new[] { square, strips })
+        {
+            var result = PageRasterizer.Render(document, options);
+
+            result.Error.Code.Should().Be(RasterErrorCodes.TooManyPixels);
+            result.Error.Metadata![ErrorMetadataKeys.Value].Should().Be("more than 9223372036854775807");
+        }
+    }
+
+    [Fact]
+    public void A_document_drawn_one_page_at_a_time_is_checked_once_per_instance()
+    {
+        var document = Blank(3);
+        var broken = new PageDocument(Metadata, [PageOf(10, 10, Run(TestFonts.Regular, 10, new Point(double.NaN, 5), "A"))]);
+
+        PageRasterizer.CheckedOnce(document).Should().BeSameAs(PageRasterizer.CheckedOnce(document));
+        PageRasterizer.CheckedOnce(document).Should().NotBeSameAs(PageRasterizer.CheckedOnce(document with { }), "a copy is another instance, checked on its own");
+        PageRasterizer.CheckedOnce(broken).Should().BeSameAs(PageRasterizer.CheckedOnce(broken));
+        foreach (var pageNumber in new[] { 1, 2, 3 })
+        {
+            PageRasterizer.Render(document, pageNumber, new RasterOptions(72)).IsSuccess.Should().BeTrue();
+        }
+
+        PageRasterizer.Render(broken, 1, new RasterOptions(72)).Error.Code.Should().Be(RasterErrorCodes.InvalidPageModel);
+        PageRasterizer.Render(broken, 1, new RasterOptions(72)).Error.Code.Should().Be(RasterErrorCodes.InvalidPageModel, "the kept outcome is the refusal");
+    }
 }

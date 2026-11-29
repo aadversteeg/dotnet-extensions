@@ -16,8 +16,8 @@ public static class RasterErrorCodes
     /// Value, and SourceFile, SourceLine where the page model has a location.</summary>
     public static readonly ErrorCode InvalidPageModel = _ / "InvalidPageModel";
 
-    /// <summary>Options the back-end cannot draw with: a resolution that is not a positive finite number. Metadata:
-    /// Value.</summary>
+    /// <summary>Options the back-end cannot draw with: a resolution that is not a positive finite number, or a
+    /// <c>RasterOptions.MaxTotalPixels</c> below 1. Metadata: Value; Property for the limit.</summary>
     public static readonly ErrorCode InvalidOptions = _ / "InvalidOptions";
 
     /// <summary>A page number that is not a page of the document: below 1 or above the page count. Metadata: Value (the
@@ -27,6 +27,11 @@ public static class RasterErrorCodes
     /// <summary>A page that would have more pixels at the resolution asked for than the back-end draws (2^26, the
     /// limit of a canvas). Metadata: Value (width x height in pixels).</summary>
     public static readonly ErrorCode TooLarge = _ / "TooLarge";
+
+    /// <summary>A document whose pages together would have more pixels at the resolution asked for than a call that
+    /// draws them all at once holds (<c>RasterOptions.MaxTotalPixels</c>, default 2^28), refused before any page is
+    /// drawn. Metadata: Property (the option), Value (the pixels of the pages together).</summary>
+    public static readonly ErrorCode TooManyPixels = _ / "TooManyPixels";
 
     /// <summary>An image whose rectangle reaches so far from the page's origin, at the resolution asked for, that its
     /// pixel edges cannot be placed within a fraction of a pixel (beyond <c>Canvas.MaxImageReach</c>, 2^40 pixels; about

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.Graphics;
 using Ave.Extensions.Documents.PageModel;
@@ -35,13 +36,17 @@ public static class PageRasterizer
         Checked(options, code => PageModelRules.Check(page, code))
             .OnSuccessBind(checkedPage => Draw(checkedPage, options, new PagePainter.Images()));
 
-    /// <summary>Draws every page of a document, after checking the whole document by the contract. Each distinct image is
-    /// decoded once for all pages.</summary>
+    /// <summary>Draws every page of a document, after checking the whole document by the contract and the pixels of all
+    /// pages together (<see cref="RasterOptions.MaxTotalPixels"/>: the images are returned together, so they are all held
+    /// at once). Each distinct image is decoded once for all pages.</summary>
     /// <param name="document">The page document.</param>
-    /// <param name="options">The resolution and background.</param>
-    /// <returns>One image per page, in order, or the first error (see <see cref="Render(Page, RasterOptions)"/>).</returns>
+    /// <param name="options">The resolution, background and the most pixels of all pages together.</param>
+    /// <returns>One image per page, in order, or the first error: <c>Documents.Raster.TooManyPixels</c> before any page
+    /// is drawn when the pages together have more pixels than <see cref="RasterOptions.MaxTotalPixels"/>, or an error of
+    /// <see cref="Render(Page, RasterOptions)"/>.</returns>
     public static Result<ImmutableArray<RgbaImage>, Error> Render(PageDocument document, RasterOptions options) =>
         Checked(options, code => PageModelRules.Check(document, code))
+            .OnSuccessBind(checkedDocument => FitsAtOnce(checkedDocument, options))
             .OnSuccessBind(checkedDocument =>
             {
                 var images = ImmutableArray.CreateBuilder<RgbaImage>(checkedDocument.Pages.Count);
@@ -62,7 +67,10 @@ public static class PageRasterizer
 
     /// <summary>
     /// Draws one page of a document, after checking the whole document by the contract (so a page drawn alone is refused
-    /// for the same reasons as the document it belongs to).
+    /// for the same reasons as the document it belongs to). The check is made once for each document instance and its
+    /// outcome kept while the instance lives, so drawing the pages of a document one call each costs one check in all.
+    /// Each call decodes the images of its page anew. <see cref="RasterOptions.MaxTotalPixels"/> is not read: the call
+    /// holds one page.
     /// </summary>
     /// <param name="document">The page document.</param>
     /// <param name="pageNumber">The page, counting from 1.</param>
@@ -70,7 +78,7 @@ public static class PageRasterizer
     /// <returns>The page's pixels, <c>Documents.Raster.PageNotFound</c> for a number outside 1 to the page count, or an
     /// error of <see cref="Render(Page, RasterOptions)"/>.</returns>
     public static Result<RgbaImage, Error> Render(PageDocument document, int pageNumber, RasterOptions options) =>
-        Checked(options, code => PageModelRules.Check(document, code))
+        Checked(options, _ => CheckedOnce(document).Outcome)
             .OnSuccessBind(checkedDocument => pageNumber >= 1 && pageNumber <= checkedDocument.Pages.Count
                 ? Draw(checkedDocument.Pages[pageNumber - 1], options, new PagePainter.Images())
                 : Result<RgbaImage, Error>.Failure(
@@ -101,13 +109,65 @@ public static class PageRasterizer
         return pixels == 0 && points > 0 && resolution > 0 ? 1 : pixels;
     }
 
+    /// <summary>The outcome of the contract check of each document instance drawn one page at a time, kept as long as the
+    /// instance lives. A page document is a value that cannot change, so its outcome cannot either.</summary>
+    private static readonly ConditionalWeakTable<PageDocument, CheckedDocument> CheckedDocuments = new();
+
+    /// <summary>The outcome of the contract check of one document instance.</summary>
+    internal sealed record CheckedDocument(Result<PageDocument, Error> Outcome);
+
+    /// <summary>The contract check of a document, made once per instance: the same instance asked again gets the same
+    /// outcome object.</summary>
+    internal static CheckedDocument CheckedOnce(PageDocument document) =>
+        document is null
+            ? new CheckedDocument(PageModelRules.Check(document!, RasterErrorCodes.InvalidPageModel))
+            : CheckedDocuments.GetValue(document, candidate => new CheckedDocument(PageModelRules.Check(candidate, RasterErrorCodes.InvalidPageModel)));
+
+    /// <summary>The pixels of all pages of a document together at the options' resolution, refused above
+    /// <see cref="RasterOptions.MaxTotalPixels"/>. A page side is at most <see cref="long.MaxValue"/>; the products and
+    /// the sum are checked, and one that does not fit 64 bits is above every limit.</summary>
+    internal static Result<PageDocument, Error> FitsAtOnce(PageDocument document, RasterOptions options)
+    {
+        var total = 0L;
+        var overflow = false;
+        foreach (var page in document.Pages)
+        {
+            var (width, height) = PixelSize(page.Size, options.Resolution);
+            if ((height != 0 && width > long.MaxValue / height) || total > long.MaxValue - (width * height))
+            {
+                overflow = true;
+                break;
+            }
+
+            total += width * height;
+        }
+
+        if (!overflow && total <= options.MaxTotalPixels)
+        {
+            return Result<PageDocument, Error>.Success(document);
+        }
+
+        var pixels = overflow ? $"more than {long.MaxValue.ToString(CultureInfo.InvariantCulture)}" : total.ToString(CultureInfo.InvariantCulture);
+        return Result<PageDocument, Error>.Failure(
+            new Error(RasterErrorCodes.TooManyPixels, $"The {document.Pages.Count} pages have {pixels} pixels together at {options.Resolution.ToString(CultureInfo.InvariantCulture)} pixels per inch; drawn at once they may have at most {options.MaxTotalPixels.ToString(CultureInfo.InvariantCulture)}. Raise the limit with {MaxTotalPixelsOption} (default {RasterOptions.DefaultMaxTotalPixels.ToString(CultureInfo.InvariantCulture)}), or use ToPngPages, which holds one page at a time.")
+                .With(ErrorMetadataKeys.Property, MaxTotalPixelsOption)
+                .With(ErrorMetadataKeys.Value, pixels));
+    }
+
+    private const string MaxTotalPixelsOption = $"{nameof(RasterOptions)}.{nameof(RasterOptions.MaxTotalPixels)}";
+
     /// <summary>The one check every entry point makes: the options, then the page model's contract (by the shared
     /// <see cref="PageModelRules"/>, reported under <c>Documents.Raster.InvalidPageModel</c>).</summary>
     private static Result<T, Error> Checked<T>(RasterOptions? options, Func<ErrorCode, Result<T, Error>> contract) =>
         CheckOptions(options).OnSuccessBind(_ => contract(RasterErrorCodes.InvalidPageModel));
 
     private static Result<RasterOptions, Error> CheckOptions(RasterOptions? options) =>
-        options is { Resolution: > 0 and < double.PositiveInfinity }
+        options is { Resolution: > 0 and < double.PositiveInfinity, MaxTotalPixels: < 1 }
+            ? Result<RasterOptions, Error>.Failure(
+                new Error(RasterErrorCodes.InvalidOptions, $"{MaxTotalPixelsOption} must be at least 1; it is {options.MaxTotalPixels.ToString(CultureInfo.InvariantCulture)}.")
+                    .With(ErrorMetadataKeys.Property, MaxTotalPixelsOption)
+                    .With(ErrorMetadataKeys.Value, options.MaxTotalPixels.ToString(CultureInfo.InvariantCulture)))
+            : options is { Resolution: > 0 and < double.PositiveInfinity }
             ? Result<RasterOptions, Error>.Success(options)
             : Result<RasterOptions, Error>.Failure(
                 new Error(RasterErrorCodes.InvalidOptions, $"The resolution must be a positive finite number of pixels per inch; it is {options?.Resolution.ToString(CultureInfo.InvariantCulture) ?? "missing"}.")
