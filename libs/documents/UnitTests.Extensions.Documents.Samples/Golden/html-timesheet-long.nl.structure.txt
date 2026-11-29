@@ -40,7 +40,7 @@ Document
             TD "Overleg met Jansen & Zn. over factuurflow"
             TD RowSpan=2 "8,95"
           TR
-            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopenzonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
+            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopen zonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
         TBody
           TR
             TD "2026-09-01"
@@ -76,7 +76,7 @@ Document
             TD "Code review PR #128 & #131"
             TD RowSpan=2 "6,14"
           TR
-            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopenzonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
+            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopen zonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
         TBody
           TR
             TD "2026-09-02"
@@ -104,7 +104,7 @@ Document
             TD "Logging naar OTLP-collector"
             TD RowSpan=2 "5,97"
           TR
-            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopenzonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
+            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopen zonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
         TBody
           TR
             TD "2026-09-02"
@@ -118,7 +118,7 @@ Document
             TD "Performance-analyse rapportage"
             TD RowSpan=2 "11,16"
           TR
-            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopenzonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
+            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopen zonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
         TBody
           TR
             TD RowSpan=2 "2026-09-03"
@@ -332,7 +332,7 @@ Document
             TD "Refinement sprint 42"
             TD RowSpan=2 "13,12"
           TR
-            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopenzonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
+            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopen zonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
         TBody
           TR
             TD RowSpan=2 "2026-09-10"
@@ -370,7 +370,7 @@ Document
             TD "Prijsberekening 50% korting = $x? (onderzoek)"
             TD RowSpan=2 "14,09"
           TR
-            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopenzonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
+            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopen zonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
         TBody
           TR
             TD RowSpan=2 "2026-09-10"
@@ -712,7 +712,7 @@ Document
             TD "Code review PR #128 & #131"
             TD RowSpan=2 "4,68"
           TR
-            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopenzonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
+            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopen zonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
         TBody
           TR
             TD "2026-09-23"
@@ -748,7 +748,7 @@ Document
             TD "Overleg met Jansen & Zn. over factuurflow"
             TD RowSpan=2 "11,09"
           TR
-            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopenzonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
+            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopen zonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
         TBody
           TR
             TD "2026-09-25"
@@ -792,7 +792,7 @@ Document
             TD "Performance-analyse rapportage"
             TD RowSpan=2 "6,79"
           TR
-            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopenzonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
+            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopen zonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
         TBody
           TR
             TD RowSpan=2 "2026-09-30"
@@ -844,7 +844,7 @@ Document
             TD "Migratie naar Aspire 13.6"
             TD RowSpan=2 "10,32"
           TR
-            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopenzonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
+            TD ColSpan=2 "Lange omschrijving om het afbreken van tekst te testen: de rapportage moet over meerdere regels netjes doorlopen zonder dat de kolom voor de duur in de knel komt, ook als iemand een hele alinea typt."
         TBody
           TR
             TD "2026-09-30"

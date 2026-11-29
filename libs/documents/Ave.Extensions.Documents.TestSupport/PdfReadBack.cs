@@ -105,7 +105,9 @@ public static class PdfReadBack
     /// <summary>
     /// Compares the PDF with its page model. Returns one line per difference; an empty list means every glyph of
     /// the page model was read back with its text, font and size, within <see cref="PositionTolerance"/> of
-    /// where the page model placed it.
+    /// where the page model placed it, and after each run that ends at a word break (<see cref="GlyphRun.EndsAtWordBreak"/>)
+    /// the font's space, where the pen stands after the run's last glyph, unless the run's text ends with white space or
+    /// the font has no space glyph.
     /// </summary>
     /// <param name="model">The page model.</param>
     /// <param name="pdf">The PDF written from it.</param>
@@ -129,7 +131,7 @@ public static class PdfReadBack
                 run.Origin.X + glyph.X,
                 page.Size.Height - (run.Origin.Y + glyph.Y),
                 run.Font.Names.PostScriptName,
-                run.FontSize)))
+                run.FontSize)).Concat(WordBreakSpace(run, page)))
             .ToImmutableArray();
         if (expected.Length != letters.Length)
         {
@@ -146,6 +148,21 @@ public static class PdfReadBack
                 yield return $"Page {number}: expected {want}, read {got}.";
             }
         }
+    }
+
+    /// <summary>The space a run that ends at a word break is written with (<see cref="Differences"/>), or none.</summary>
+    private static IEnumerable<ReadLetter> WordBreakSpace(GlyphRun run, Page page)
+    {
+        var text = string.Concat(run.Glyphs.Select(glyph => glyph.Text));
+        if (!run.EndsAtWordBreak || run.Glyphs.Count == 0 || (text.Length > 0 && char.IsWhiteSpace(text[^1]))
+            || run.Font.GlyphFor(new System.Text.Rune(' ')) is not { HasValue: true })
+        {
+            yield break;
+        }
+
+        var last = run.Glyphs[^1];
+        var advance = run.Font.AdvanceWidth(last.Glyph) * run.FontSize / run.Font.Metrics.UnitsPerEm;
+        yield return new ReadLetter(" ", run.Origin.X + last.X + advance, page.Size.Height - (run.Origin.Y + last.Y), run.Font.Names.PostScriptName, run.FontSize);
     }
 
     /// <summary>A filled rectangle or an image as PdfPig reads it, in PDF coordinates (origin bottom-left, y up).</summary>
