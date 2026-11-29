@@ -1,0 +1,189 @@
+word 1 aaaa 0 0 0 0
+word 1 fair 1 1 1 1
+word 1 zzzz 1 1 1 1
+word 1 aaaa 2 2 2 2
+word 1 fair 3 3 3 3
+word 1 zzzz 3 3 3 3
+word 1 aaaa 4 4 4 4
+word 1 fair 5 5 5 5
+word 1 zzzz 5 5 5 5
+word 1 aaaa 6 6 6 6
+word 1 fair 7 7 7 7
+word 1 zzzz 7 7 7 7
+word 1 aaaa 8 8 8 8
+word 1 fair 9 9 9 9
+word 1 zzzz 9 9 9 9
+word 1 aaaa 10 10 10 10
+word 1 fair 11 11 11 11
+word 1 zzzz 11 11 11 11
+word 1 aaaa 12 12 12 12
+word 1 fair 13 13 13 13
+word 1 zzzz 13 13 13 13
+word 1 aaaa 14 14 14 14
+word 1 fair 15 15 15 15
+word 1 zzzz 15 15 15 15
+word 1 aaaa 16 16 16 16
+word 1 fair 17 17 17 17
+word 1 zzzz 17 17 17 17
+word 1 aaaa 18 18 18 18
+word 1 fair 19 19 19 19
+word 1 zzzz 19 19 19 19
+word 1 aaaa 20 20 20 20
+word 1 fair 21 21 21 21
+word 1 zzzz 21 21 21 21
+word 1 aaaa 22 22 22 22
+word 1 fair 23 23 23 23
+word 1 zzzz 23 23 23 23
+word 1 aaaa 24 24 24 24
+word 1 fair 25 25 25 25
+word 1 zzzz 25 25 25 25
+word 1 aaaa 26 26 26 26
+word 1 fair 27 27 27 27
+word 1 zzzz 27 27 27 27
+word 1 aaaa 28 28 28 28
+word 1 fair 28 28 28 28
+word 1 zzzz 29 29 29 29
+word 1 aaaa 30 30 30 30
+word 1 fair 30 30 30 30
+word 1 zzzz 31 31 31 31
+word 1 aaaa 32 32 32 32
+word 1 fair 32 32 32 32
+word 1 zzzz 33 33 33 33
+word 1 aaaa 34 34 34 34
+word 1 fair 34 34 34 34
+word 1 zzzz 35 35 35 35
+word 1 aaaa 36 36 36 36
+word 1 fair 36 36 36 36
+word 1 zzzz 37 37 37 37
+word 1 aaaa 38 38 38 38
+word 1 fair 38 38 38 38
+word 1 zzzz 39 39 39 39
+word 1 aaaa 40 40 40 40
+word 1 fair 40 40 40 40
+word 1 zzzz 41 41 41 41
+word 1 aaaa 42 42 42 42
+word 1 WAV 43 43 43
+word 1 zzzz 43 43 43 43
+word 1 aaaa 44 44 44 44
+word 1 WAV 45 45 45
+word 1 zzzz 45 45 45 45
+word 1 aaaa 46 46 46 46
+word 1 WAV 47 47 47
+word 1 zzzz 47 47 47 47
+word 1 aaaa 48 48 48 48
+word 1 WAV 49 49 49
+word 1 zzzz 49 49 49 49
+word 1 aaaa 50 50 50 50
+word 1 WAV 51 51 51
+word 1 zzzz 51 51 51 51
+word 1 aaaa 52 52 52 52
+word 1 WAV 53 53 53
+word 1 zzzz 53 53 53 53
+word 1 aaaa 54 54 54 54
+word 1 WAV 55 55 55
+word 1 zzzz 55 55 55 55
+word 1 aaaa 56 56 56 56
+word 1 WAV 57 57 57
+word 1 zzzz 57 57 57 57
+word 1 aaaa 58 58 58 58
+word 1 WAV 59 59 59
+word 1 zzzz 59 59 59 59
+word 1 aaaa 60 60 60 60
+word 1 WAV 61 61 61
+word 1 zzzz 61 61 61 61
+word 1 aaaa 62 62 62 62
+word 1 WAV 63 63 63
+word 1 zzzz 63 63 63 63
+word 1 aaaa 64 64 64 64
+word 1 WAV 65 65 65
+word 1 zzzz 65 65 65 65
+word 1 aaaa 66 66 66 66
+word 1 WAV 67 67 67
+word 1 zzzz 67 67 67 67
+word 1 aaaa 68 68 68 68
+word 1 WAV 68 68 68
+word 1 zzzz 69 69 69 69
+word 1 aaaa 70 70 70 70
+word 1 WAV 70 70 70
+word 1 zzzz 71 71 71 71
+word 1 aaaa 72 72 72 72
+word 1 WAV 72 72 72
+word 1 zzzz 73 73 73 73
+word 1 aaaa 74 74 74 74
+word 1 WAV 74 74 74
+word 1 zzzz 75 75 75 75
+word 1 aaaa 76 76 76 76
+word 1 WAV 76 76 76
+word 1 zzzz 77 77 77 77
+word 1 aaaa 78 78 78 78
+word 1 WAV 78 78 78
+word 1 zzzz 79 79 79 79
+word 1 aaaa 80 80 80 80
+word 1 WAV 80 80 80
+word 1 zzzz 81 81 81 81
+word 1 aaaa 82 82 82 82
+word 1 WAV 82 82 82
+word 1 zzzz 83 83 83 83
+word 1 aaaa 84 84 84 84
+word 1 AT 85 85
+word 1 zzzz 85 85 85 85
+word 1 aaaa 86 86 86 86
+word 1 AT 87 87
+word 1 zzzz 87 87 87 87
+word 1 aaaa 88 88 88 88
+word 1 AT 89 89
+word 1 zzzz 89 89 89 89
+word 1 aaaa 90 90 90 90
+word 1 AT 91 91
+word 1 zzzz 91 91 91 91
+word 1 aaaa 92 92 92 92
+word 1 AT 93 93
+word 1 zzzz 93 93 93 93
+word 1 aaaa 94 94 94 94
+word 1 AT 95 95
+word 1 zzzz 95 95 95 95
+word 1 aaaa 96 96 96 96
+word 1 AT 97 97
+word 1 zzzz 97 97 97 97
+word 1 aaaa 98 98 98 98
+word 1 AT 98 98
+word 1 zzzz 99 99 99 99
+word 1 aaaa 100 100 100 100
+word 1 AT 100 100
+word 1 zzzz 101 101 101 101
+word 1 aaaa 102 102 102 102
+word 1 AT 102 102
+word 1 zzzz 103 103 103 103
+word 1 aaaa 104 104 104 104
+word 1 AT 104 104
+word 1 zzzz 105 105 105 105
+word 1 aaaa 106 106 106 106
+word 1 AT 106 106
+word 1 zzzz 107 107 107 107
+word 1 aaaa 108 108 108 108
+word 1 AT 108 108
+word 1 zzzz 109 109 109 109
+word 1 aaaa 110 110 110 110
+word 1 AT 110 110
+word 1 zzzz 111 111 111 111
+word 1 aaaa 112 112 112 112
+word 1 AT 112 112
+word 1 zzzz 113 113 113 113
+word 1 aaaa 114 114 114 114
+word 1 AT 114 114
+word 1 zzzz 115 115 115 115
+word 1 aaaa 116 116 116 116
+word 1 AT 116 116
+word 1 zzzz 117 117 117 117
+word 1 aaaa 118 118 118 118
+word 1 AT 118 118
+word 1 zzzz 119 119 119 119
+word 1 aaaa 120 120 120 120
+word 1 AT 120 120
+word 1 zzzz 121 121 121 121
+word 1 aaaa 122 122 122 122
+word 1 AT 122 122
+word 1 zzzz 123 123 123 123
+word 1 aaaa 124 124 124 124
+word 1 AT 124 124
+word 1 zzzz 125 125 125 125

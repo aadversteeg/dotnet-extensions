@@ -1003,18 +1003,22 @@ public class HtmlListedDifferenceTests
     /// the line is at most one 1/64 px wider than the box at 12 pt, and only while it is no wider at 10, 10.5 and 11 pt; the
     /// engine keeps it within one 1/64 px at every size (THE RULE FOR THE ROOM OF A LINE), so at those three sizes it keeps
     /// the word on six rows each where Chromium moves it to the next line (a limit, docs/architecture.md). With Chromium's
-    /// two lines put in place of the engine's on those rows, the engine's print is Chromium's.
+    /// two lines put in place of the engine's on those rows, the engine's print is Chromium's. The same for other letters
+    /// kerned with the space (case <c>ta-fit-room-kerned</c>: "fair" and "WAV" at 10.5 pt, "AT" at 13 pt, the box from 0.020
+    /// pt below to 0.020 pt above the line's width at the paragraph's end in steps of 0.002 pt): Chromium moves the word
+    /// on rows where the line is up to 0.006 pt narrower than the box, the engine keeps it, on six rows each.
     /// </summary>
     /// <param name="name">The case.</param>
     [Theory]
     [InlineData("ta-fit-room-shaped")]
+    [InlineData("ta-fit-room-kerned")]
     public void A_justified_line_whose_last_word_is_shaped_again_keeps_or_moves_that_word_within_one_sixty_fourth_pixel_unlike_Chromium(string name)
     {
         var (engine, chromium) = (Engine(name), HtmlCases.ChromiumPrint(name));
         var baselines = chromium.Pages.Single().Words.Select(word => word.Baseline).Distinct().Order().ToList();
         string Line(PrintedPages pages, double baseline) => string.Join(" ", pages.Pages.Single().Words.Where(word => On(word.Baseline, baseline)).Select(word => word.Text));
         var differing = Enumerable.Range(0, baselines.Count / 2).Where(row => Line(engine, baselines[2 * row]) != Line(chromium, baselines[2 * row])).ToList();
-        differing.Should().Equal(Rows);
+        differing.Should().Equal(Rows[name]);
         foreach (var row in differing)
         {
             var (first, second) = (Line(chromium, baselines[2 * row]), Line(chromium, baselines[(2 * row) + 1]));
@@ -1031,8 +1035,13 @@ public class HtmlListedDifferenceTests
         HtmlCases.Difference(replaced, chromium).Should().BeNull("the lines of those rows are the whole difference");
     }
 
-    /// <summary>The rows of <c>ta-fit-room-shaped</c> (ten per text and size, in order) where the engine keeps the last word.</summary>
-    private static readonly int[] Rows = [2, 3, 4, 5, 6, 7, 13, 14, 15, 16, 17, 18, 31, 32, 33, 34, 35, 36];
+    /// <summary>The rows where the engine keeps the last word: of <c>ta-fit-room-shaped</c> (ten per text and size, in
+    /// order) and of <c>ta-fit-room-kerned</c> (21 per word, in order).</summary>
+    private static readonly Dictionary<string, int[]> Rows = new()
+    {
+        ["ta-fit-room-shaped"] = [2, 3, 4, 5, 6, 7, 13, 14, 15, 16, 17, 18, 31, 32, 33, 34, 35, 36],
+        ["ta-fit-room-kerned"] = [8, 9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 33, 43, 44, 45, 46, 47, 48],
+    };
 
     /// <summary>
     /// A soft hyphen and a zero width space in text of each white space mode (case <c>ws-soft</c>; the code front-end's

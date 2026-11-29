@@ -738,8 +738,9 @@ engine does not (case `ws-nowrap-span-end-adjacent`, listed).
 
 A word stays on its line while the line's text, each element's part of it rounded up to 1/64 px, is at most 1/64 px
 (0.0117 pt) wider than the line box (case `ta-fit-room`). A limit: on a justified line whose last word is shaped
-again before the space after it (a kerning pair with that space), Chromium keeps or moves that word within this 1/64
-px differently by font size (case `ta-fit-room-shaped`, listed).
+again before the space after it (a letter such as r, V or T that forms a kerning pair with that space), Chromium keeps
+or moves that word within this 1/64 px differently by font size (cases `ta-fit-room-shaped`, `ta-fit-room-kerned`,
+listed).
 
 Measured against Chromium's print: every pair of printable ASCII characters, between letters and between digits; every
 pair of 55 characters met in documents in both contexts; 104 strings of ordinary documents (addresses, paths, dates,
