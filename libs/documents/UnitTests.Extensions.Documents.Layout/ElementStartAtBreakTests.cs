@@ -115,6 +115,16 @@ public class ElementStartAtBreakTests
     private static InlineGroup Empty(int id, TextRun run, params TextRun[] more) => new(new NodeId(id), SemanticRole.Span, run.Style, [run, .. more], At(id));
 
     [Fact]
+    public void An_element_without_content_last_in_a_wrapped_paragraph_counts_on_its_last_line()
+    {
+        var plain = Narrow(Run(2, "aaaa "), Run(3, "bbb "));
+        var page = Narrow(Run(2, "aaaa "), Run(3, "bbb "), Empty(6, Tall(4)));
+
+        Baseline(page, "aaaa").Should().BeApproximately(Baseline(plain, "aaaa"), 1e-9, "the element stands after the wrap, with what stands before it");
+        Baseline(page, "bbb").Should().BeApproximately(Baseline(plain, "bbb") + 9, 1e-9);
+    }
+
+    [Fact]
     public void An_element_of_only_white_space_that_collapses_away_before_another_element_counts_on_the_line_before_it()
     {
         // The HTML front-end puts the element's white space in its group with its empty run (aaaa <i> </i><b>bbb</b>).
