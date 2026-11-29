@@ -2,7 +2,9 @@ namespace Ave.Extensions.Documents.Core;
 
 /// <summary>
 /// The metadata keys the engine puts on its errors (<c>Error.With(key, value)</c>). One list, so producers and
-/// consumers (tests, front-end diagnostics) cannot drift apart through a typo.
+/// consumers (tests, front-end diagnostics) cannot drift apart through a typo. A value taken from the input is kept as
+/// written, control and bidirectional characters included, where the error's message quotes it with those characters
+/// escaped: a caller who shows metadata as text should escape it, or show the message.
 /// </summary>
 public static class ErrorMetadataKeys
 {
