@@ -27,7 +27,10 @@ internal static class DrawnContent
         LineFragment line => ChildrenDrawBelow(line.Children, y),
         TextFragment text => text.Glyphs.Any(IsVisible) && AreaBelow(0, text.Size.Height, y),
         ImageFragment or RuleFragment => AreaBelow(0, fragment.Size.Height, y),
-        // A bullet is drawn in its box (PagePainter.Bullet); one of no width draws nothing.
+        // A bullet is drawn in its box (PagePainter.Bullet); one of no width draws nothing. The answer decides no cut in
+        // the documents measured: a bullet stands beside the first line of its item, which answers the same, and the
+        // bullet of an empty last item that goes on alone to the next page sits in a row taller than a page, which is cut
+        // either way. The arm is here so that a cut of a cell with a list asks without throwing (cases tb-list-in-cell*).
         MarkerFragment marker => marker.Size.Width > 0 && AreaBelow(0, marker.Size.Height, y),
         // A slice draws its content clipped to its own height (counted as the content's areas are: a line by its box).
         SliceFragment slice => AreaBelow(0, slice.Size.Height, y) && DrawsBelow(slice.Content.Fragment, y - slice.Content.Offset.Y),
