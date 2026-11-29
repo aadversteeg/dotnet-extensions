@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.IO;
 using System.Text;
+using Ave.Extensions.Documents;
 using Ave.Extensions.Documents.Core;
+using Ave.Extensions.Documents.Html;
 using Ave.Extensions.Documents.Images;
 using Ave.Extensions.Documents.PageModel;
 using Ave.Extensions.Documents.Render.Pdf;
@@ -70,11 +72,18 @@ public sealed class RasterReferenceTests
         /// the engine's page again with every such baseline on the viewer's row
         /// (<see cref="RasterComparison.BaselinesOnPixelRows"/>).</summary>
         BaselineOnWholePixel = 2,
+
+        /// <summary>Clip edges inside a pixel: where a clip's edge falls inside a pixel, the engine draws the exact part of the
+        /// pixel inside the clip (its coverage), MuPDF and poppler paint the whole pixel row or column. Removed by counting the
+        /// one row or column of pixels each such edge runs through as an edge and leaving it out of the mean squared error and
+        /// the counts (<see cref="RasterComparison.ClipEdges"/>).</summary>
+        ClipEdgeInPixel = 4,
     }
 
     /// <summary>
-    /// The rows of the sliced sample where the rule does not hold, measured on 2026-11-18 (tools/reference/raster/README.md,
-    /// "The sliced sample"): each with its raw distances (engine–MuPDF, engine–poppler, MuPDF–poppler), pinned so a change is
+    /// The rows where the rule does not hold: of the sliced sample, measured on 2026-11-18 (tools/reference/raster/README.md,
+    /// "The sliced sample"), and of the page whose clip edges fall inside a pixel, measured on 2026-11-29 ("Cause: clip edges
+    /// inside a pixel"): each with its raw distances (engine–MuPDF, engine–poppler, MuPDF–poppler), pinned so a change is
     /// seen, and the causes that, removed, make the rule hold. These pages hold little but an image or a few lines of text,
     /// so the viewers' distance to each other, the allowance, is small, and two differences present on every sample show:
     /// image interiors and baselines on whole pixels (<see cref="Cause"/>).
@@ -90,6 +99,21 @@ public sealed class RasterReferenceTests
         ("sample-c-sliced", 300, 6, "1 | 2.53 | 424 / 232 / 0 | 0 | 11.04 | 1758 / 418 / 163 | 1 | 10.77 | 1728 / 355 / 160", Cause.BaselineOnWholePixel),
         ("sample-c-sliced", 300, 7, "1 | 12.68 | 3672 / 1638 / 886 | 0 | 19.47 | 4585 / 1778 / 849 | 1 | 19.80 | 5216 / 2248 / 757", Cause.ImageInterior | Cause.BaselineOnWholePixel),
         ("sample-c-sliced", 300, 8, "1 | 7.04 | 1974 / 624 / 148 | 0 | 20.60 | 2740 / 1164 / 511 | 1 | 17.10 | 1591 / 826 / 356", Cause.ImageInterior | Cause.BaselineOnWholePixel),
+
+        // The link of a 400 pt letter sliced over pages (2026-11-29): page 2 ends at the body clip's bottom edge, row 485.22;
+        // page 3 is the slice under a clip whose bottom edge is row 143.22, where the engine draws the row at about a fifth
+        // of the colour (the glyph's and the underline's parts inside the clip) and both viewers paint it whole.
+        (ClipEdgeName, 96, 2, "171 | 9.43 | 102 / 101 / 100 | 171 | 96.97 | 2046 / 1580 / 906 | 1 | 90.30 | 1959 / 1518 / 845", Cause.ClipEdgeInPixel),
+        (ClipEdgeName, 96, 3, "171 | 27.84 | 304 / 304 / 304 | 171 | 27.92 | 304 / 304 / 304 | 32 | 0.15 | 0 / 0 / 0", Cause.ClipEdgeInPixel),
+    ];
+
+    /// <summary>How many pixels the clip edges of each named page with <see cref="Cause.ClipEdgeInPixel"/> leave out
+    /// (<see cref="RasterComparison.ClipEdges"/>): one row or column per edge inside a pixel along the open clip, pinned so a
+    /// mask that grows, up to the whole page, is seen.</summary>
+    private static readonly (string Name, double Resolution, int Page, int Pixels)[] ClipEdgeMasks =
+    [
+        (ClipEdgeName, 96, 2, 304),
+        (ClipEdgeName, 96, 3, 608),
     ];
 
     [DockerTheory]
@@ -101,6 +125,35 @@ public sealed class RasterReferenceTests
 
         Compare(name, pages, resolution);
     }
+
+    /// <summary>
+    /// A clip edge inside a pixel (<see cref="Cause.ClipEdgeInPixel"/>), on the smallest document that shows it: a link of
+    /// one letter in 400 pt type, taller than the page area, sliced over pages, each slice under a clip whose edges fall
+    /// inside a pixel row at 96 dpi. Where a slice's clip ends, the engine draws that row at the coverage of the glyph's and
+    /// the underline's parts inside the clip; both viewers paint the whole row, and so agree with each other to the pixel
+    /// there. Its pages that break the rule are named exceptions (<see cref="NamedExceptions"/>): pinned, and the rule holds
+    /// with those pixels left out.
+    /// </summary>
+    [DockerFact]
+    public void A_page_whose_clip_edges_fall_inside_a_pixel_is_as_close_to_each_viewer_as_the_rule_asks_with_those_pixels_named()
+    {
+        var html = $$"""
+            <!doctype html><html lang="en"><head><meta charset="utf-8"><title>A line sliced over pages</title><style>
+            @font-face { font-family: Lato; src: url({{TimesheetHtml.FontFolder}}Lato-Regular.ttf) }
+            @page { size: 300pt 400pt; margin: 36pt }
+            html, body { margin: 0; font-family: Lato; font-size: 11pt }
+            </style></head><body><p>Line one.</p><p style="font-size:400pt;line-height:1"><a href="https://example.com/tall">X</a></p><p>after</p></body></html>
+            """;
+        var options = new HtmlRenderOptions
+        {
+            Style = new HtmlStyleOptions { Resources = HtmlSamples.Resources(AppContext.BaseDirectory), BaseUrl = HtmlSamples.DocumentsUrl + ClipEdgeName + ".html" },
+            SourceName = ClipEdgeName + ".html",
+        };
+
+        Compare(ClipEdgeName, HtmlRendering.ToPages(html, options).Value.Output, 96);
+    }
+
+    private const string ClipEdgeName = "clip-edge-in-pixel";
 
     /// <summary>
     /// Image interiors against MuPDF, where resampling plays no part: the image at 1:1 on the pixel grid (at 96 dpi a
@@ -216,6 +269,7 @@ public sealed class RasterReferenceTests
 
             var breaches = new List<string>();
             var table = new StringBuilder();
+            var met = new HashSet<int>();
             for (var index = 0; index < engine.Length; index++)
             {
                 var edges = RasterComparison.EdgeMask(pages.Pages[index], resolution);
@@ -242,7 +296,7 @@ public sealed class RasterReferenceTests
                 table.AppendLine(CultureInfo.InvariantCulture, $"| {name} | {dpi} | {index + 1} | {toMupdf} | {toPoppler} | {between} |");
                 if (Environment.GetEnvironmentVariable("RASTER_REFERENCE_DIAGNOSE") is { Length: > 0 } diagnose)
                 {
-                    foreach (var cause in new[] { Cause.None, Cause.ImageInterior, Cause.BaselineOnWholePixel, Cause.ImageInterior | Cause.BaselineOnWholePixel })
+                    foreach (var cause in new[] { Cause.None, Cause.ImageInterior, Cause.BaselineOnWholePixel, Cause.ImageInterior | Cause.BaselineOnWholePixel, Cause.ClipEdgeInPixel })
                     {
                         var (m, p, b) = Adjusted(pages.Pages[index], resolution, cause, mupdf[index], poppler[index], edges);
                         File.AppendAllText(diagnose, FormattableString.Invariant($"| {name} | {dpi} | {index + 1} | {cause} | {m} | {p} | {b} | {string.Join("; ", RasterComparison.Breaches(m, p, b))} |\n"));
@@ -254,10 +308,26 @@ public sealed class RasterReferenceTests
                 {
                     // The row as measured, then the rule with its named causes removed. A changed row is a breach, and the
                     // comparison goes on, so one run reports every page that moved.
+                    met.Add(index + 1);
                     var raw = $"{toMupdf} | {toPoppler} | {between}";
                     if (raw != named[0].Raw)
                     {
                         breaches.Add($"page {index + 1}: a named exception with other numbers than pinned: {raw}, pinned {named[0].Raw}");
+                    }
+
+                    if (!RasterComparison.Breaches(toMupdf, judged, between).Any())
+                    {
+                        breaches.Add($"page {index + 1}: a named exception is stale: the page holds the rule without its causes removed");
+                    }
+
+                    if (named[0].Causes.HasFlag(Cause.ClipEdgeInPixel))
+                    {
+                        var masked = RasterComparison.ClipEdges(pages.Pages[index], resolution).Count(pixel => pixel);
+                        var pinned = ClipEdgeMasks.Single(mask => (mask.Name, mask.Resolution, mask.Page) == (name, resolution, index + 1)).Pixels;
+                        if (masked != pinned)
+                        {
+                            breaches.Add(FormattableString.Invariant($"page {index + 1}: the clip edges leave out {masked} pixels, pinned {pinned}"));
+                        }
                     }
 
                     var (m, p, b) = Adjusted(pages.Pages[index], resolution, named[0].Causes, mupdf[index], poppler[index], edges);
@@ -270,6 +340,10 @@ public sealed class RasterReferenceTests
                 breaches.AddRange(RasterComparison.Breaches(toMupdf, judged, between).Select(breach => $"page {index + 1}: {breach}"));
                 Write(name, dpi, index, engine[index], mupdf[index], poppler[index]);
             }
+
+            // A named exception whose page is gone (its cause no longer there) is stale.
+            breaches.AddRange(NamedExceptions.Where(exception => (exception.Name, exception.Resolution) == (name, resolution) && !met.Contains(exception.Page))
+                .Select(exception => FormattableString.Invariant($"page {exception.Page}: a named exception is stale: the document has no such page or the page was not met")));
 
             if (Environment.GetEnvironmentVariable("RASTER_REFERENCE_OUT") is { Length: > 0 } outFolder)
             {
@@ -286,7 +360,8 @@ public sealed class RasterReferenceTests
     }
 
     /// <summary>The three distances of a page with the named causes removed (<see cref="Cause"/>): the engine's page drawn
-    /// again with its baselines on each viewer's rows, and the image interiors left out of all three comparisons.</summary>
+    /// again with its baselines on each viewer's rows, and the image interiors and the pixels clip edges run through left out
+    /// of all three comparisons.</summary>
     private static (RasterComparison.Distance ToMupdf, RasterComparison.Distance ToPoppler, RasterComparison.Distance Between) Adjusted(
         Page page, double resolution, Cause causes,
         (int Width, int Height, int Channels, byte[] Pixels) mupdf, (int Width, int Height, int Channels, byte[] Pixels) poppler, (int Width, int Height, bool[] AtEdge) edges)
@@ -299,6 +374,21 @@ public sealed class RasterReferenceTests
         }
 
         var leftOut = causes.HasFlag(Cause.ImageInterior) ? RasterComparison.ImageInteriors(page, resolution) : new bool[edges.Width * edges.Height];
+        if (causes.HasFlag(Cause.ClipEdgeInPixel))
+        {
+            // A clip's edge is an edge of what is drawn, as an item's is: its pixels leave the largest difference away from
+            // edges, the mean squared error and the counts.
+            var through = RasterComparison.ClipEdges(page, resolution);
+            var atEdge = (bool[])edges.AtEdge.Clone();
+            for (var index = 0; index < leftOut.Length; index++)
+            {
+                leftOut[index] |= through[index];
+                atEdge[index] |= through[index];
+            }
+
+            edges = (edges.Width, edges.Height, atEdge);
+        }
+
         return (
             RasterComparison.Compare(Engine(RasterComparison.MupdfRow, RasterComparison.MupdfLargestEmOnRow), mupdf, edges, leftOut),
             RasterComparison.Compare(Engine(RasterComparison.PopplerRow, RasterComparison.PopplerLargestEmOnRow), poppler, edges, leftOut),
