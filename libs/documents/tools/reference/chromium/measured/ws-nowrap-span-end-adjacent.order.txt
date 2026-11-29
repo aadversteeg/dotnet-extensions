@@ -6,4 +6,6 @@ word 1 ab— 4 4 4
 word 1 cd 5 5
 word 1 ab 6 6
 word 1 cd 7 7
-word 1 end 8 8 8
+word 1 ab- 8 8 8
+word 1 cd 9 9
+word 1 end 10 10 10

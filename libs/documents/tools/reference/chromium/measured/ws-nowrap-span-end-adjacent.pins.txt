@@ -1,7 +1,7 @@
 ws-nowrap-span-end-adjacent.boxes.txt 1
-ws-nowrap-span-end-adjacent.clips.txt 9
-ws-nowrap-span-end-adjacent.glyphs.txt 9
+ws-nowrap-span-end-adjacent.clips.txt 11
+ws-nowrap-span-end-adjacent.glyphs.txt 11
 ws-nowrap-span-end-adjacent.lines.txt 0
-ws-nowrap-span-end-adjacent.order.txt 9
-ws-nowrap-span-end-adjacent.print.txt 10
-ws-nowrap-span-end-adjacent.words.txt 9
+ws-nowrap-span-end-adjacent.order.txt 11
+ws-nowrap-span-end-adjacent.print.txt 12
+ws-nowrap-span-end-adjacent.words.txt 11

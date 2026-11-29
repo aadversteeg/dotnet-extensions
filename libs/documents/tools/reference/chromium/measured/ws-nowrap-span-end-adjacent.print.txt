@@ -7,4 +7,6 @@ word 1 12.000 31.435 89.250 10.500 ab— #000000 Lato-Regular
 word 1 12.000 22.820 104.250 10.500 cd #000000 Lato-Regular
 word 1 12.000 23.098 122.250 10.500 ab #000000 Lato-Regular
 word 1 12.000 22.820 137.250 10.500 cd #000000 Lato-Regular
-word 1 12.000 29.283 155.250 10.500 end #000000 Lato-Regular
+word 1 12.000 27.004 155.250 10.500 ab- #000000 Lato-Regular
+word 1 12.000 22.820 170.250 10.500 cd #000000 Lato-Regular
+word 1 12.000 29.283 188.250 10.500 end #000000 Lato-Regular

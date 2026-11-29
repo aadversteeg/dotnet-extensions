@@ -1764,8 +1764,8 @@ Only
   spaces and the engine, which takes the opportunity after them by their own run, does not (`ws-border`: a wrapping `aa`
   before a nowrap ` bb` of its parent; listed:
   `HtmlListedDifferenceTests.Where_an_element_that_wraps_ends_before_the_spaces_of_a_parent_that_does_not_the_engine_follows_the_spaces_not_Chromium_in_the_HTML_case`).
-  LIMIT: where a nowrap element ends and another starts at once, or one that ends in a space is followed by a collapsible
-  space, Chromium breaks there; the engine sees only the runs, not the mode of the element around both, and does not
+  LIMIT: where a nowrap element ends and another starts at once, one that ends in a space is followed by a collapsible
+  space, or an empty element ends it (`<span style="white-space: nowrap">ab-<b></b></span>cd`), Chromium breaks there; the engine sees only the runs, not the mode of the element around both, and does not
   (listed:
   `HtmlListedDifferenceTests.Where_a_nowrap_element_ends_and_another_starts_or_a_space_follows_its_last_space_the_engine_does_not_break_where_Chromium_does`,
   case `ws-nowrap-span-end-adjacent`). For an opportunity after a space the engine's rule is CSS Text 3

@@ -455,8 +455,8 @@ public class ProfileDocumentTests
         Line("with when the text after the element wraps (`<span style=\"white-space: nowrap\">2026-</span>11` may break after the");
         Line("hyphen), not after a space it ends with (case `ws-nowrap-span-end`). An inline-block or an image inside such an");
         Line("element keeps to it: no break before or after it there (case `ws-nowrap-atomic`). A limit: where such an element ends");
-        Line("and another starts at once, or one that ends in a space is followed by a space, Chromium may break there and the");
-        Line("engine does not (case `ws-nowrap-span-end-adjacent`, listed).");
+        Line("and another starts at once, one that ends in a space is followed by a space, or an empty element ends it, Chromium may");
+        Line("break there and the engine does not (case `ws-nowrap-span-end-adjacent`, listed).");
         Line();
         Line("A word stays on its line while the line's text, each element's part of it rounded up to 1/64 px, is at most 1/64 px");
         Line("(0.0117 pt) wider than the line box (case `ta-fit-room`). A limit: on a justified line whose last word is shaped");

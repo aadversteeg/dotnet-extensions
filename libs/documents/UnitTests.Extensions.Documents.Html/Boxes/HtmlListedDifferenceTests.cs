@@ -968,13 +968,13 @@ public class HtmlListedDifferenceTests
     }
 
     /// <summary>
-    /// Where a nowrap element ends and another starts at once, or a nowrap element that ends in a space is followed by a
-    /// collapsible space (case <c>ws-nowrap-span-end-adjacent</c>, 1 pt wide blocks on 15 pt lines): Chromium breaks there,
-    /// as the text between the two elements, or the space after the first, belongs to a parent that wraps. The engine sees
-    /// only the runs: the run after the first element does not wrap, or the space is the first element's, so it does not
-    /// break (THE RULE FOR THE END OF A NOWRAP ELEMENT takes the opportunity only where no element starts; a limit,
-    /// docs/architecture.md). Those four breaks are the whole difference: with each taken in the engine's print, the
-    /// engine's print is Chromium's.
+    /// Where a nowrap element ends and another starts at once, a nowrap element that ends in a space is followed by a
+    /// collapsible space, or an empty element ends a nowrap element (case <c>ws-nowrap-span-end-adjacent</c>, 1 pt wide
+    /// blocks on 15 pt lines): Chromium breaks there, as the text between the two elements, or the space after the first,
+    /// belongs to a parent that wraps. The engine sees only the runs: the run after the first element does not wrap, the
+    /// space is the first element's, or the empty element's start lies between, so it does not break (THE RULE FOR THE END
+    /// OF A NOWRAP ELEMENT takes the opportunity only where no element starts; a limit, docs/architecture.md). Those five
+    /// breaks are the whole difference: with each taken in the engine's print, the engine's print is Chromium's.
     /// </summary>
     /// <param name="name">The case.</param>
     [Theory]
@@ -983,17 +983,17 @@ public class HtmlListedDifferenceTests
     {
         var (engine, chromium) = (Engine(name), HtmlCases.ChromiumPrint(name));
         var lines = engine.Pages.Single().Words.GroupBy(word => word.Baseline).OrderBy(line => line.Key).ToList();
-        lines.Select(line => string.Join(" ", line.Select(word => word.Text))).Should().Equal("ab- cd", "ab\u2013 cd", "ab\u2014 cd", "ab cd", "end");
+        lines.Select(line => string.Join(" ", line.Select(word => word.Text))).Should().Equal("ab- cd", "ab\u2013 cd", "ab\u2014 cd", "ab cd", "ab- cd", "end");
         var lines2 = chromium.Pages.Single().Words.GroupBy(word => word.Baseline).OrderBy(line => line.Key).ToList();
-        lines2.Select(line => string.Join(" ", line.Select(word => word.Text))).Should().Equal("ab-", "cd", "ab\u2013", "cd", "ab\u2014", "cd", "ab", "cd", "end");
+        lines2.Select(line => string.Join(" ", line.Select(word => word.Text))).Should().Equal("ab-", "cd", "ab\u2013", "cd", "ab\u2014", "cd", "ab", "cd", "ab-", "cd", "end");
 
-        // Each block one line lower: Chromium's two lines in place of the engine's one, what follows four lines of 15 pt lower.
+        // Each block one line lower: Chromium's two lines in place of the engine's one, what follows five lines of 15 pt lower.
         var page = engine.Pages.Single();
         var broken = new PrintedPages([page with
         {
-            Words = [.. chromium.Pages.Single().Words.Where(word => word.Text != "end").Concat(page.Words.Where(word => word.Text == "end").Select(word => word with { Baseline = word.Baseline + (4 * 15) }))],
+            Words = [.. chromium.Pages.Single().Words.Where(word => word.Text != "end").Concat(page.Words.Where(word => word.Text == "end").Select(word => word with { Baseline = word.Baseline + (5 * 15) }))],
         }]);
-        HtmlCases.Difference(broken, chromium).Should().BeNull("the four breaks where the elements end are the whole difference");
+        HtmlCases.Difference(broken, chromium).Should().BeNull("the five breaks where the elements end are the whole difference");
     }
 
     /// <summary>
