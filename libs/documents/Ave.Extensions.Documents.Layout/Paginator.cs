@@ -167,6 +167,12 @@ public static class Paginator
                 return Result<Pass, Error>.Failure(LayoutErrors.NoBodyArea(template, number));
             }
 
+            // A header or footer of measured height is known only here: the body clip's inset may leave none of the body.
+            if (environment.Profile.BodyClip == BodyClip.BodyArea && !(bodyHeight - page.BodyClipInset.Height > 0))
+            {
+                return Result<Pass, Error>.Failure(LayoutErrors.NoBodyArea(template, number, bodyHeight, page.BodyClipInset.Height));
+            }
+
             // The root establishes the block formatting context, so its margins never collapse with its
             // children's (CSS 2.1 §8.3.1). Its top margin belongs to its first fragment only (slice, CSS
             // Fragmentation 3 §5.4); on later pages the root continues at the top of the body area. Below its top margin

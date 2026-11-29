@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 
@@ -64,6 +65,31 @@ public class ConformanceMatrixTests
         rows.Should().HaveCountGreaterThan(250);
         rows.Select(row => row.Rule).Should().OnlyHaveUniqueItems();
         rows.Select(row => row.Class).Distinct().Should().BeSubsetOf(["by construction", "checked", "cannot occur"]);
+    }
+
+    private static int Number(Match match, int group) => int.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture);
+
+    /// <summary>The counts by class the matrix states, the counts the family's README states, and the counts of its rows agree:
+    /// a row added or moved to another class without the two sentences, or a sentence edited alone, fails here.</summary>
+    [Fact]
+    public void The_counts_the_matrix_and_the_readme_state_are_those_of_its_rows()
+    {
+        var rows = Rows();
+        var counted = (rows.Count, Checked: rows.Count(row => row.Class == "checked"), Construction: rows.Count(row => row.Class == "by construction"),
+            Never: rows.Count(row => row.Class == "cannot occur"));
+        var matrix = Regex.Match(
+            File.ReadAllText(Path.Combine(ProjectRulesTests.FamilyRoot(), "docs", "conformance-matrix.md")),
+            @"^(\d+) rules by construction, (\d+) checked, (\d+) cannot occur \((\d+) rules\)\.\r?$", RegexOptions.Multiline | RegexOptions.CultureInvariant);
+        var readme = Regex.Match(
+            File.ReadAllText(Path.Combine(ProjectRulesTests.FamilyRoot(), "README.md")),
+            @"lists all (\d+) rules of the three profiles: (\d+) checked by the engine .*?, (\d+) met by construction .*? and (\d+) about features the engine never writes", RegexOptions.CultureInvariant);
+
+        matrix.Success.Should().BeTrue("the matrix states its counts in one sentence");
+        readme.Success.Should().BeTrue("the README states the matrix's counts in one sentence");
+        (Number(matrix, 4), Number(matrix, 2), Number(matrix, 1), Number(matrix, 3))
+            .Should().Be(counted, "the matrix's sentence counts its rows");
+        (Number(readme, 1), Number(readme, 2), Number(readme, 3), Number(readme, 4))
+            .Should().Be(counted, "the README's sentence counts the matrix's rows");
     }
 
     [Fact]

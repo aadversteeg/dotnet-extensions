@@ -419,8 +419,9 @@ public static class Elements
     /// the PDF the link's destination is the page where that paragraph starts and the top of its box; the reader's
     /// horizontal position and zoom are left as they are. A name that no paragraph has is refused when the document is
     /// translated (<c>Documents.Input.Invalid.Link</c>), and so is a link to an anchor inside a page header or footer, or
-    /// from one. The link's description is its text, or the name when the text is blank. Format the span as any text
-    /// span.
+    /// from one. The link's description is its text. A link whose text is blank or holds only characters without width
+    /// (a zero width space, a soft hyphen, …) draws nothing and has no link area in the file, so the name is never written
+    /// into it. Format the span as any text span.
     /// </summary>
     /// <param name="anchor">The anchor's name.</param>
     /// <param name="text">The text that is the link.</param>

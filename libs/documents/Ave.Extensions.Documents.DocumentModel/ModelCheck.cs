@@ -24,15 +24,18 @@ public static class ModelCheck
     /// <returns>The same document, or the first problem.</returns>
     public static Result<StyledDocument, Error> Check(StyledDocument document)
     {
-        var problem = Page(document.Page) ?? Metadata(document.Metadata) ?? Nodes(document) ?? Targets(document);
+        var problem = Page(document.Page, document.Profile.BodyClip) ?? Metadata(document.Metadata) ?? Nodes(document) ?? Targets(document);
         return problem is null ? Result<StyledDocument, Error>.Success(document) : Result<StyledDocument, Error>.Failure(problem.Value);
     }
 
     /// <summary>The page: a positive width and height of at most <see cref="ModelLimits.MaxLength"/>, margins finite, not
     /// negative and at most that long, header and footer heights positive and at most that long, and how far each starts
     /// in the page margin (<see cref="PageArea.StartInMargin"/>) not negative and at most the left margin, the body clip's
-    /// inset (<see cref="PageStyle.BodyClipInset"/>) 0 or more and at most the page area's sides.</summary>
-    private static Error? Page(PageStyle page)
+    /// inset (<see cref="PageStyle.BodyClipInset"/>) 0 or more and, where the body is clipped (<see cref="BodyClip.BodyArea"/>),
+    /// smaller than the body's area on every page, so the clip leaves a body area to show (an inset as large as the area
+    /// would clip every page's content away while its tags and text stay in the file; unclipped, an inset has no
+    /// effect).</summary>
+    private static Error? Page(PageStyle page, BodyClip clip)
     {
         if (!(IsPositiveAndBounded(page.Width) && IsPositiveAndBounded(page.Height)))
         {
@@ -65,8 +68,27 @@ public static class ModelCheck
             }
         }
 
+        // A page whose header and footer leave no body at all is layout's to refuse (it names the page); here only an inset
+        // that takes away a body area there is.
+        var (bodyWidth, bodyHeight) = (page.AreaWidth.Points, BodyHeight(page));
+        if (clip == BodyClip.BodyArea && bodyWidth > 0 && bodyHeight > 0 && !(inset.Width < bodyWidth && inset.Height < bodyHeight))
+        {
+            return Problem(DocumentErrorCodes.Input.Invalid.Length,
+                $"The body clip's inset of {Points(inset.Width)} x {Points(inset.Height)} pt leaves no body area to show: the body's area is {Points(bodyWidth)} x {Points(bodyHeight)} pt, and the inset must be smaller than its width and its height.",
+                inset.ToString(), "body-clip-inset", null);
+        }
+
         return null;
     }
+
+    /// <summary>The smallest height of the body's area on any page: the page area's height less the fixed heights of the
+    /// header and footer of each template; an area that takes the height of its content counts as 0 here, as its height
+    /// is known only once it is laid out.</summary>
+    private static double BodyHeight(PageStyle page) =>
+        new[] { page.Template, page.FirstPage }.OfType<PageTemplate>()
+            .Min(template => page.AreaHeight.Points - (template.Header?.Height?.Points ?? 0) - (template.Footer?.Height?.Points ?? 0));
+
+    private static string Points(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 
     /// <summary>The title, the author and the description by THE RULE FOR A DOCUMENT'S METADATA TEXT
     /// (<see cref="MetadataTexts"/>): the first one it does not accept.</summary>

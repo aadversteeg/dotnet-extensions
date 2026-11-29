@@ -175,7 +175,8 @@ it as any text span (`Link(uri, "here").Bold().Underline()`); it takes no colour
   top of its box, the reader's horizontal position and zoom unchanged. A name is 1 to 1 024 characters
   (`Elements.MaxAnchorLength`), unique, and never written into the file. Refused with `Documents.Input.Invalid.Link`: a
   name no paragraph has (at the link), a name given twice (at the second anchor), an anchor or a `LinkTo` in a page header
-  or footer. The description is the link's text, else the name.
+  or footer. The description is the link's text, else the name, without the soft hyphen and the other characters that
+  have no width.
 
 ## Modifiers
 

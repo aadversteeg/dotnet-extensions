@@ -64,8 +64,9 @@ public static partial class HtmlBoxGenerator
 
         /// <summary>
         /// The link's group, once its content is built, with its description by THE RULE FOR A LINK'S DESCRIPTION
-        /// (<see cref="LinkDescription"/>): the element's <c>title</c>, else the text of its runs, else the alternative text of
-        /// an image inside it, else the URI. A link whose content draws nothing (no character that does not collapse, no
+        /// (<see cref="LinkDescription"/>): the element's <c>title</c>, else the text of its content in reading order with
+        /// the alternative text of each image in its place (<see cref="ReadingText"/>), else the alternative text of an image
+        /// inside it, else the URI. A link whose content draws nothing (no character that does not collapse, no
         /// image and no group, which always draws: case <c>ib-link-cell</c>, a link around a span with a box) is no link and its content goes on as written: Chromium 159 writes no annotation for an empty <c>a</c>
         /// (measured: case <c>lk-empty</c>). A description with a character that text may not hold
         /// (<see cref="TextCharacters"/>, from a <c>title</c>) is refused at the start tag.
@@ -86,7 +87,7 @@ public static partial class HtmlBoxGenerator
                 return;
             }
 
-            var text = string.Concat(content.OfType<TextRun>().Select(run => run.Text));
+            var text = ReadingText(content);
             var alternative = content.OfType<Box>().Select(box => box.Role).OfType<SemanticRole.FigureRole>().Select(figure => figure.AlternativeText)
                 .FirstOrDefault(alt => !string.IsNullOrWhiteSpace(alt));
             var description = LinkDescription.Of(html.Attribute("title"), text, alternative, link.Uri);
@@ -105,6 +106,43 @@ public static partial class HtmlBoxGenerator
                 Box = link.Box,
             });
             Placed(frame.Element, link.Id);
+        }
+
+        /// <summary>The text of a link's content in reading order: the text of its runs, of the runs of the groups inside it,
+        /// and the alternative text of each image in its place, so a link of text and an image is described by both
+        /// (<c>text &lt;img alt="mid image"&gt; more</c>: "text mid image more"). Each alternative text is a word of its own,
+        /// with a space before and after it that the collapse of the description makes one and takes off the ends
+        /// (<c>a&lt;img alt="x"&gt;b</c>: "a x b"; two images <c>alt="one"</c> and <c>alt="two"</c>: "one two"), as Chromium 159
+        /// computes the link's accessible name. An image without alternative text (a decorative one) adds nothing, not even a
+        /// space (<c>a&lt;img alt=""&gt;b</c>: "ab", as in Chromium 159).</summary>
+        private static string ReadingText(IEnumerable<Node> content)
+        {
+            var text = new System.Text.StringBuilder();
+            var pending = new Stack<IEnumerator<Node>>();
+            pending.Push(content.GetEnumerator());
+            while (pending.Count > 0)
+            {
+                if (!pending.Peek().MoveNext())
+                {
+                    pending.Pop().Dispose();
+                    continue;
+                }
+
+                switch (pending.Peek().Current)
+                {
+                    case TextRun run:
+                        text.Append(run.Text);
+                        break;
+                    case Box { Role: SemanticRole.FigureRole { AlternativeText: { Length: > 0 } alternative } }:
+                        text.Append(' ').Append(alternative).Append(' ');
+                        break;
+                    case InlineGroup group:
+                        pending.Push(group.Children.AsEnumerable().GetEnumerator());
+                        break;
+                }
+            }
+
+            return text.ToString();
         }
 
         /// <summary>An <c>a</c> with an <c>href</c> that is not inside a line (a block-level or table display) is drawn as its
