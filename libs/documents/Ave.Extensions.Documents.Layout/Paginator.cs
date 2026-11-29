@@ -61,8 +61,9 @@ public static class Paginator
     private static Result<Pagination, Error> PaginateChecked(LayoutEnvironment environment, StyledDocument document)
     {
         // The document's policies are the ones its front-end chose; every algorithm reads them from the environment. A
-        // model without a profile gets the default one.
-        var withProfile = environment with { Profile = document.Profile ?? LayoutProfile.Default };
+        // model without a profile gets the default one. The pagination keeps the lines of the paragraphs it cuts in a store
+        // of its own, which ends with it.
+        var withProfile = environment with { Profile = document.Profile ?? LayoutProfile.Default, Paragraphs = new ParagraphStore() };
         var page = document.Page;
         if (!(page.AreaWidth.Points > 0 && page.AreaHeight.Points > 0))
         {
@@ -74,7 +75,7 @@ public static class Paginator
         // Without a page count shown anywhere, no pass can change what an earlier one laid out: one pass is final.
         if (!PageCountReferences(document).Any())
         {
-            return LayOutPages(withProfile, document, pageCount: 1).OnSuccessMap(pass => new Pagination(pass.Pages, 1));
+            return LayOutPages(withProfile, document, pageCount: 1).OnSuccessMap(pass => new Pagination(pass.Pages, 1) { Paragraphs = withProfile.Paragraphs });
         }
 
         var onlyInAreas = environment.HasOnlyEngineAlgorithms && !PageCountReferences(document.Root).Any();
@@ -85,13 +86,13 @@ public static class Paginator
             var laidOut = LayOutPages(withProfile, document, assumedCount);
             if (laidOut.IsFailure || laidOut.Value.Pages.Count == assumedCount)
             {
-                return laidOut.OnSuccessMap(result => new Pagination(result.Pages, pass));
+                return laidOut.OnSuccessMap(result => new Pagination(result.Pages, pass) { Paragraphs = withProfile.Paragraphs });
             }
 
             var count = laidOut.Value.Pages.Count;
             if (onlyInAreas && WithAreasRedone(withProfile, document, laidOut.Value, count) is { } settled)
             {
-                return Result<Pagination, Error>.Success(new Pagination(settled, pass));
+                return Result<Pagination, Error>.Success(new Pagination(settled, pass) { Paragraphs = withProfile.Paragraphs });
             }
 
             counts.Add(count);
@@ -288,7 +289,11 @@ public static class Paginator
     /// <summary>The pages of a document, and how many times the paginator laid its body out to settle them.</summary>
     /// <param name="Pages">One fragment per page.</param>
     /// <param name="BodyPasses">The body layouts: 1 without a page count, otherwise the passes of the fixpoint.</param>
-    internal sealed record Pagination(ValueList<PageFragment> Pages, int BodyPasses);
+    internal sealed record Pagination(ValueList<PageFragment> Pages, int BodyPasses)
+    {
+        /// <summary>The store of cut paragraphs the pagination used (<see cref="ParagraphStore"/>).</summary>
+        public ParagraphStore Paragraphs { get; init; } = ParagraphStore.None;
+    }
 
     /// <summary>One layout pass: its pages, and the height the header and footer areas took on each.</summary>
     private sealed record Pass(ValueList<PageFragment> Pages, ImmutableArray<(double Header, double Footer)> AreaHeights);
