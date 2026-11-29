@@ -168,6 +168,28 @@ public class ElementStartAtBreakTests
         X(page, "b").Should().BeApproximately(X(plain, "b"), 1e-9, "the end padding stays after the box's last content, on the line before");
     }
 
+    [Fact]
+    public void Nested_boxes_whose_content_ends_in_a_forced_break_keep_both_end_edges_on_that_line()
+    {
+        var box = new InlineBoxStyle(Length.Zero, Length.Zero, new Edges(0.Pt(), 3.Pt(), 0.Pt(), 0.Pt()), default, null);
+        InlineGroup Boxed(int id, params Node[] children) => new(new NodeId(id), null, Text(), [.. children], At(id)) { Box = box };
+        var plain = Laid(Run(2, "a\u2028"), Run(3, "b"));
+        var page = Laid(Boxed(6, Boxed(7, Run(2, "a\u2028"))), Run(3, "b"));
+
+        X(page, "b").Should().BeApproximately(X(plain, "b"), 1e-9, "the inner box's content is the outer box's too: both end paddings stay on the line before");
+    }
+
+    [Fact]
+    public void An_element_whose_first_content_is_an_atomic_inline_in_another_style_counts_on_that_inline_s_line()
+    {
+        var image = new Box(new NodeId(8), SemanticRole.Figure("x"), LayoutAlgorithmId.Image, BoxStyle.Initial with { Text = Text() },
+            [new ImageNode(new NodeId(9), TestImages.Load("baseline-rgb.jpg"), 12.Pt(), null, At(0))], At(8));
+        var plain = Narrow(Run(2, "aaaa "), image, Run(3, "bbb"));
+        var page = Narrow(Run(2, "aaaa "), Tall(4), image, Run(3, "bbb", TallStyle));
+
+        Baseline(page, "aaaa").Should().BeApproximately(Baseline(plain, "aaaa"), 1e-9, "the image is the element's first content, also where its own style differs (an underlined element's image has none)");
+    }
+
     private static double X(Page page, string text) =>
         page.Items.OfType<GlyphRun>().Single(run => string.Concat(run.Glyphs.Select(glyph => glyph.Text)).Trim() == text).Origin.X;
 }

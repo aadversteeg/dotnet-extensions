@@ -480,9 +480,11 @@ internal static class LineBoxes
     /// style="line-height: 30pt"&gt;bbb&lt;/span&gt;</c> wrapped before "bbb" the first line keeps its own height (case
     /// <c>ib-start-at-break</c>). Its content is the item after it when that item is a run in its style or in a group it does not
     /// lie in, the start of another element (a run without glyphs or a start edge, taken as one nested in it) or an atomic
-    /// inline in its style; a collapsible space that ends the line before puts the start on that line (<c>aaaa&lt;span
-    /// style="line-height: 30pt"&gt; bbb&lt;/span&gt;</c> raises both lines). An element without content lies with what
-    /// stands before it, and after a forced break on the line after the break; after a paragraph's last forced break, where
+    /// inline, whatever its style (the image that starts an underlined element has none of its decoration); a collapsible
+    /// space that ends the line before puts the start on that line (<c>aaaa&lt;span style="line-height: 30pt"&gt;
+    /// bbb&lt;/span&gt;</c> raises both lines). An element without content (the front-ends give it a group of its own, so
+    /// what follows does not lie in it) lies with what stands before it in its parent, and where it stands first in its
+    /// parent, where its parent starts; after a forced break on the line after the break; after a paragraph's last forced break, where
     /// no line follows, on none (<c>a&lt;br&gt;&lt;span style="line-height: 30pt"&gt;&lt;/span&gt;</c> is one line of its own
     /// height). A run whose glyphs all collapse at a line edge (a span of one space) lies with what stands before it. Edges of
     /// inline boxes are placed by the line breaker (<c>BreakableSegments</c>, THE RULE FOR AN INLINE BOX'S EDGES IN A LINE)
@@ -586,14 +588,15 @@ internal static class LineBoxes
             }
         }
 
-        // The line of the content that the start before the item opens, or null when that element has none.
+        // The line of the content that the start before the item opens, or null when that element has none. The item lies
+        // in the start's groups: a start whose element ends before it is one without content (Ended).
         int? ContentLine(Item start, int item)
         {
             var opens = runs[item] switch
             {
                 Edge edge => edge.Side == InlineBoxEdge.Start,
-                ShapedRun text => Inside(start, text) && (text.Groups.Count > start.Groups.Count || text.Run.Style == ((ShapedRun)start).Run.Style),
-                AtomicInline atomic => Inside(start, atomic) && atomic.Box.Style.Text == ((ShapedRun)start).Run.Style,
+                ShapedRun text => text.Groups.Count > start.Groups.Count || text.Run.Style == ((ShapedRun)start).Run.Style,
+                AtomicInline => true,
                 _ => false,
             };
             if (!opens)
