@@ -151,6 +151,14 @@ column without a width is never narrower than its content, where Chromium lets t
 `tfoot` is drawn after the body rows, once; Chromium repeats a small one on every page of a table that breaks (Known
 limits).
 
+Forced page breaks in tables: `break-before` and `break-after: page` (and `page-break-*: always`) on a body row, a row
+group or a cell, or on the first or the last block of a cell, end the page before or after that row, as Chromium
+prints it; the header rows repeat on the next page. In a header group and below header rows alone no break is taken,
+as in Chromium. Refused: a forced break between two blocks inside a cell, at the element (Chromium cuts the row
+there); and at layout a forced break before a row that a cell of an earlier row spans, and one before the first row
+below a caption. A forced break inside an inline-block is not taken, as in Chromium; one before the first block of a
+list item moves the item with its marker.
+
 `border-collapse`: both models are drawn. A table with separated borders (`separate`, the initial value) keeps its
 border, padding and background, each cell paints its own border, and `border-spacing` lies between the cells and
 around them, in whole CSS pixels (another spacing is refused). Such a table breaks over pages as Chromium prints it,
