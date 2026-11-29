@@ -115,17 +115,18 @@ internal static class LayoutErrors
             .With(ErrorMetadataKeys.Value, "break-before: page")
             .WithSource(carrier.Source);
 
-    /// <summary>A forced page break before the first row of a table with a caption (<see cref="LayoutErrorCodes.TableBreak"/>;
-    /// <see cref="TableBreaks.ForcedBefore"/>): Chromium 159 ends the page below the caption and starts the rows on the next
-    /// (cases <c>tb-caption-refused</c>), a break between a caption and its table's rows that this version does not draw.
-    /// Reported at the box that carries the break, or the caption whose break-after set it.</summary>
+    /// <summary>A forced page break before the first body row of a table with a caption at the top
+    /// (<see cref="LayoutErrorCodes.TableBreak"/>; <see cref="TableBreaks.ForcedBefore"/>): Chromium 159 ends the page below
+    /// the caption, and below the header rows when the table has them, and starts the body rows on the next (cases
+    /// <c>tb-caption-refused</c>, <c>tb-caption-header-refused</c>), a break that this version does not draw. Reported at
+    /// the box that carries the break, or the caption whose break-after set it.</summary>
     /// <param name="table">The tracks box.</param>
     /// <param name="carrier">The box with the <c>break-before: page</c>.</param>
     public static Error ForcedBreakBelowCaption(Box table, Box carrier) =>
         new Error(
                 LayoutErrorCodes.TableBreak,
-                $"{Describe(table)} has a caption and a forced page break before its first row, at the box made at {carrier.Source}: "
-                + "a break between a caption and the table's rows is not drawn in this version. Put the break before the table, or after its first row.")
+                $"{Describe(table)} has a caption above its rows and a forced page break before its first body row, at the box made at {carrier.Source}: "
+                + "a break that ends the page below the caption, and below the header rows if there are any, is not drawn in this version. Put the break before the table, or after its first body row.")
             .With(ErrorMetadataKeys.Node, carrier.Id.ToString())
             .With(ErrorMetadataKeys.Value, "break-before: page")
             .WithSource(carrier.Source);

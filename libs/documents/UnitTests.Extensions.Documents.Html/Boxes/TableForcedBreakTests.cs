@@ -66,4 +66,20 @@ public class TableForcedBreakTests
         warned.Value.Diagnostics.Should().ContainSingle().Which.Code.Should().Be(HtmlStyleErrorCodes.Unsupported.Value);
         DocumentLayout.Run(warned.Value.Document, warned.Value.Fonts).Should().Match<Result<PageDocument, Error>>(run => run.IsSuccess && run.Value.Pages.Count == 1, "without the break the table fits one page");
     }
+
+    [Theory]
+    [InlineData("tb-caption-refused", "has a caption above its rows and a forced page break before its first body row")]
+    [InlineData("tb-caption-header-refused", "has a caption above its rows and a forced page break before its first body row")]
+    public void A_forced_break_before_the_first_body_row_below_a_caption_at_the_top_is_refused_also_below_header_rows(string name, string says)
+    {
+        var boxes = HtmlCases.Boxes(name, UnsupportedPolicy.Refuse);
+
+        boxes.IsSuccess.Should().BeTrue();
+        var run = DocumentLayout.Run(boxes.Value.Document, boxes.Value.Fonts);
+        run.IsFailure.Should().BeTrue();
+        var error = run.Error.Parts().Should().ContainSingle().Which;
+        error.Code.Should().Be(LayoutErrorCodes.TableBreak);
+        error.Message.Should().Contain(says).And.Contain("below the header rows if there are any").And.EndWith("Put the break before the table, or after its first body row.");
+        error.Metadata![ErrorMetadataKeys.SourceLine].Should().Be(4);
+    }
 }

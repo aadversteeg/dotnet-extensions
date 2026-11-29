@@ -188,10 +188,11 @@ internal static class TablePage
 
         var isFirst = incoming is null;
 
-        // A forced break before the first row below a caption: Chromium ends the page below the caption (case
-        // tb-caption-refused), a break this version does not draw (TableBreaks.ForcedBefore).
-        if (isFirst && grid.HeaderRowCount == 0 && grid.Rows.Length > 0 && TableCaption.Of(geometry.Box) is not null
-            && TableBreaks.ForcedBefore(grid, 0) is { } belowCaption)
+        // A forced break before the first body row below a caption: Chromium ends the page below the caption, or below the
+        // caption and the header rows, which repeat on the next page (cases tb-caption-refused, tb-caption-header-refused),
+        // a break this version does not draw (TableBreaks.ForcedBefore).
+        if (isFirst && grid.Rows.Length > grid.HeaderRowCount && TableCaption.Of(geometry.Box) is not null
+            && TableBreaks.ForcedBefore(grid, grid.HeaderRowCount) is { } belowCaption)
         {
             return Result<LayoutResult, Error>.Failure(LayoutErrors.ForcedBreakBelowCaption(geometry.Box, belowCaption));
         }

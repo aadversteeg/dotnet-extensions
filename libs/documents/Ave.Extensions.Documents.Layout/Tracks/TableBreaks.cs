@@ -63,9 +63,10 @@ internal static class TableBreaks
     /// before a row that does not fit: where a body row is above it on the page; with nothing but header rows above it
     /// the break has no effect, and a break before the table's first row is the table's own (it propagates to the table).
     /// The repeated header rows start the next page. A forced break before a row that a cell of an earlier row spans is
-    /// refused (<see cref="LayoutErrors.ForcedBreakInSpan"/>). The rows of a table footer kept together carry no forced
-    /// break: the HTML front-end leaves it out, as Chromium takes none there. Returns the box that carries the break, or
-    /// null.
+    /// refused (<see cref="LayoutErrors.ForcedBreakInSpan"/>), and so is one before the first body row below a caption at
+    /// the top (<see cref="LayoutErrors.ForcedBreakBelowCaption"/>). The rows of a table footer kept together carry no
+    /// forced break: the HTML front-end leaves it out, as Chromium takes none there. Returns the box that carries the
+    /// break, or null.
     /// </summary>
     /// <param name="grid">The grid.</param>
     /// <param name="row">The row.</param>
