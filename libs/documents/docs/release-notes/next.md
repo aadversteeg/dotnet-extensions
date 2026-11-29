@@ -96,6 +96,10 @@ These change the output or the result of code that is not changed itself.
   without characters that have no width; files with such links differ in `/Contents` and so in `/ID`.
 - A link to an anchor (`LinkTo`) whose own text has no character with width draws nothing and has no link area, and
   the anchor's name is never written into the file.
+- The tagged text holds a space where a line ends at a word break: after a space removed or hanging at the line's end,
+  or at a forced break, the font's space glyph follows the line's last glyph (ISO 32000-1 §14.8.2.5). Before, a reader
+  of the structure text joined the last word of a line to the first of the next ("doorlopenzonder"). The bytes of every
+  PDF with such a line end change; nothing drawn moves, and the PNG output is the same.
 
 ### Errors and messages
 
@@ -132,6 +136,10 @@ These change the output or the result of code that is not changed itself.
 
 ## New in this release
 
+- `Typesetting.TextLine.EndsAtWordBreak` and `PageModel.GlyphRun.EndsAtWordBreak` (`init`): the line, and the last run
+  of drawn text on it, end at a word break before the next line of the paragraph; the line breaker sets it, for
+  documents built in code and from HTML alike. Record equality of `TextLine` and `GlyphRun` includes the new member, so
+  two values that differ only there are not equal. `PageModelText` ends the line of such a run with `word-break`.
 - The HTML front-end. `HtmlRendering.ToPdf`, `ToPng`, `ToPngPages`, `ToImages` and `ToPages` take an HTML document
   and its style sheets, lay it out as Chromium 159 prints it and give a PDF, PNG files, pixels or the pages, with every
   parse error and refusal as a diagnostic that carries its line and column. What it draws, refuses and ignores is in

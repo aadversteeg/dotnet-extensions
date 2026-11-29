@@ -33,6 +33,9 @@ You do not build any of this; the profile does.
   greys and images are defined exactly.
 - **Structure (tagged PDF).** Every paragraph, heading, table, row, cell and image becomes a structure element, in
   reading order. Reading order is the order you wrote the elements in.
+- **Spaces between words.** Where a line ends at a space or a forced break, the text of the file holds a space there,
+  so a screen reader or a search does not join the last word of one line to the first of the next. No space is added
+  inside a word broken at a hyphen, or after a space the line already draws.
 - **Decoration and page furniture.** Backgrounds, borders and table grid lines are marked as decoration. The page
   header and footer are marked as page furniture, so a screen reader does not read "page 3 of 7" between two
   paragraphs. A table's header row that repeats on every page is in the structure once.
