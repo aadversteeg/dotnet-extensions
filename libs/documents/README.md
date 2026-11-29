@@ -1,21 +1,21 @@
 # Ave.Extensions.Documents
 
-A document engine in pure managed .NET: you build a document in C#, and it lays it out and writes a PDF. It has no
+A document engine in pure managed .NET: you build a document in C#, or write it in HTML and CSS, and it lays it out
+and writes a PDF or preview images. It has no
 native library, no P/Invoke and no external program at run time; the reference tools that check its output (veraPDF,
 qpdf, poppler, MuPDF, HarfBuzz, Chromium) run only in its tests and scripts. It writes PDF/A-3b, PDF/A-3a and PDF/UA-1:
 archivable, tagged and accessible files, as business documents such as invoices and timesheets need.
 
-Status: preview. Milestone M1, the code front-end to PDF, is released as `0.1.0-preview.2`. Milestone M2, the HTML
-front-end, is in progress and not released yet. Its stage 2, the raster back-end for preview images, is in the
-packages `Graphics` and `Render.Raster`. Its stage 3, HTML and CSS to the computed style of every element, is in the
-packages `Html.Parsing`, `Css` and `Html`, which do not lay out or print anything yet. The packages target `net10.0`
-only.
+Status: preview. The engine has two front-ends: the code front-end, a document built from C# function calls, and the
+HTML front-end, an HTML document and its style sheets read as Chromium 159 prints them. Both give the same document
+model, which one layout lays out into pages; the PDF back-end writes the pages as a PDF file, the raster back-end
+draws them as PNG files or pixels. The packages target `net10.0` only.
 
 ## Packages
 
 | Package | What it is |
 | --- | --- |
-| `Ave.Extensions.Documents` | The whole engine in one call: `document.ToPdf(fonts, options)`, or preview images with `ToPng`. Applications reference this one. |
+| `Ave.Extensions.Documents` | The whole engine in one call: `document.ToPdf(fonts, options)` for a document built in code, `HtmlRendering.ToPdf(html, options, pdf)` for HTML, or preview images with `ToPng`. Applications reference this one. |
 | `Ave.Extensions.Documents.Fluent` | The code front-end: a document as an immutable value, built from plain function calls. |
 | `Ave.Extensions.Documents.DocumentModel` | The engine-neutral document model: a styled box tree with CSS semantics. |
 | `Ave.Extensions.Documents.Layout` | Layout: block flow, inline text, tables, images, pagination with page templates, painting. |
@@ -27,7 +27,7 @@ only.
 | `Ave.Extensions.Documents.Pdf` | PDF objects and a PDF file writer (ISO 32000-1); knows nothing about layout or fonts. |
 | `Ave.Extensions.Documents.Fonts` | A TrueType reader (with GSUB, GPOS, GDEF, kern, glyph outlines) and subsetter. |
 | `Ave.Extensions.Documents.Images` | PNG decoding and encoding; JPEG header reading (a PDF embeds JPEG as it is) and decoding. |
-| `Ave.Extensions.Documents.Html` | The HTML front-end, first part: an HTML document and its style sheets to the computed style of every element. |
+| `Ave.Extensions.Documents.Html` | The HTML front-end: an HTML document and its style sheets to the computed style of every element, and those styles to the document model that layout lays out (box generation). |
 | `Ave.Extensions.Documents.Css` | CSS: style sheets, selectors, the cascade with layers, nesting and custom properties, and the property registry. |
 | `Ave.Extensions.Documents.Html.Parsing` | The HTML Standard's parsing algorithm: an immutable tree with source positions and every parse error as a diagnostic. |
 | `Ave.Extensions.Documents.Core` | Shared vocabulary: lengths, geometry, colour, source locations, roles, metadata, error codes. |
@@ -104,7 +104,10 @@ its standard forbids, with a code that says why: an image without alternative te
 
 Read next: `docs/code-front-end.md` (every element and modifier), `docs/pdf-profiles-and-accessibility.md` (the
 profiles, what each refuses, and the checks a person must still make for PDF/UA), `docs/architecture.md` (how it
-works, for a reviewer). The samples in `samples/Ave.Extensions.Documents.Samples` are a letter, a long text, content
+works, for a reviewer), `docs/html-css-profile.md` (what the HTML front-end draws, refuses and ignores). Where the XML
+documentation names a reference case (`case bidi-dir-rtl`, `cases sz-*`), the case is a document in the repository's
+`libs/documents/tools/reference/chromium/cases/`, measured in Chromium 159's print (`tools/reference/chromium/README.md`
+says how); the packages do not hold the cases. The samples in `samples/Ave.Extensions.Documents.Samples` are a letter, a long text, content
 taller than a page sliced over pages, and a timesheet with tables over several pages, in Dutch and English.
 
 ## Preview images
@@ -132,12 +135,14 @@ the same pixels, checked on x64 Linux, x64 Windows and arm64 Linux for .NET 10. 
 runtime's deflate, like PDF streams; see *Deterministic output* below. As a sanity check, the pages are compared with
 MuPDF and poppler renders of the engine's own PDF (`tools/reference/raster/README.md`).
 
-## HTML and CSS to computed style (M2, stage 3)
+## HTML and CSS, step by step
 
-The HTML front-end reads a document as Chromium 159 prints it and refuses what it cannot follow. Stage 3
-parses the HTML (the HTML Standard's algorithm), reads the style sheets (CSS Syntax 3, Selectors 4, Cascade 5) and
-gives every element its computed style, with every parse error, refusal and ignored declaration as a diagnostic that
-carries the file, line and column. Layout of the result comes in a later stage.
+The HTML front-end reads a document as Chromium 159 prints it and refuses what it cannot follow. It
+parses the HTML (the HTML Standard's algorithm), reads the style sheets (CSS Syntax 3, Selectors 4, Cascade 5),
+gives every element its computed style, and turns the styled document into the document model (box generation,
+`HtmlBoxGenerator`), which layout lays out as it lays out a document built in code. Every parse error, refusal and
+ignored declaration is a diagnostic that carries the file, line and column. `HtmlRendering` (next section) runs all
+the steps in one call; each step is public on its own, for a caller that wants the styled tree:
 
 ```csharp
 using Ave.Extensions.Documents.Html;           // HtmlStyleResolver, HtmlStyleOptions, StyledHtmlDocument
@@ -152,7 +157,7 @@ A style sheet alone is read with `CssParser.ParseStyleSheet` (`Ave.Extensions.Do
 `HtmlParser.Parse`. The engine opens no file and no URL: linked style sheets and `@import` are read through
 `HtmlStyleOptions.Resources`, a function the caller gives. What is supported, refused and ignored is listed in
 `docs/html-css-profile.md`, generated from the code; `samples/Ave.Extensions.Documents.Samples.HtmlStyles` prints the
-styled tree and the diagnostics of a file. Its limits are listed in `docs/architecture.md` (stage 3); two of them:
+styled tree and the diagnostics of a file. Its limits are listed in `docs/architecture.md`; two of them:
 `svg` and `math` are refused, so the matching rules of their content are not built, and `StyleComputer.Compute`,
 public for a caller that styles its own tree, throws `InvalidOperationException` when it is called for a child before
 its parent.
@@ -163,6 +168,7 @@ The samples app writes the timesheet a second way: the same data, filled into HT
 then laid out by the HTML front-end. The engine takes finished HTML; filling it with data is the caller's step:
 
 ```csharp
+using System.Globalization;            // CultureInfo
 using Ave.Extensions.Documents;        // HtmlRendering, HtmlRenderOptions, ToPdf
 using Ave.Extensions.Documents.Html;   // HtmlStyleOptions, HtmlResource
 using Ave.Extensions.Functional;       // OnSuccessBind
@@ -319,13 +325,14 @@ assemblies by `UnitTests.Extensions.Documents.Architecture`.
                                          standards
 ```
 
-The HTML front-end (M2) is not in that row yet: it stops at computed style, and a later stage translates it to the
-document model as the code front-end does. Its three packages:
+The HTML front-end stands beside the code front-end: box generation, in `Html`, turns the styled document into the
+document model, as the code front-end's translation does, and from there layout and the back-ends are the same. `Html`
+also uses DocumentModel and Fonts (to choose the faces of `@font-face` rules). Its three packages:
 
 ```
  Ave.Extensions.Documents.Html           HTML front-end: a parsed document and its style sheets to the computed
         │                                style of every element (user-agent sheet, presentational hints, style
-        │                                attributes)
+        │                                attributes), then box generation to the document model
         ├───────────────────────────────────────┐
         ▼                                       ▼
  Ave.Extensions.Documents.Html.Parsing   Ave.Extensions.Documents.Css
@@ -454,8 +461,8 @@ container with font hinting off, within the layout units Chromium snaps
 (`UnitTests.Extensions.Documents.Layout/ChromiumReferenceTests.cs`, `tools/reference/chromium/README.md`).
 
 Known limits, each documented next to the code: negative margins (reported as unsupported), `vertical-align: baseline` in cells, column gaps and column styles, the separated
-border model, diagonal border joins, keep rules that would move a break to a cut inside a row of an earlier table, interlaced
-and 16-bit PNG, CMYK and arithmetic-coded JPEG, contextual and other OpenType
+border model in the code front-end (the HTML front-end draws both border models), diagonal border joins, keep rules that would move a break to a cut inside a row of an earlier table, interlaced
+PNG, 16-bit PNG and greyscale PNG of 1, 2 or 4 bits, CMYK and arithmetic-coded JPEG, contextual and other OpenType
 lookup types (skipped), complex scripts, bidi (text is laid out left to right only, so a character that asks for
 right-to-left text, such as a Hebrew or Arabic letter, an Arabic-Indic digit or U+202E RIGHT-TO-LEFT OVERRIDE, is refused
 with `Documents.Input.Unsupported.RightToLeft` by both front-ends, and so is a code point Unicode has not assigned, with

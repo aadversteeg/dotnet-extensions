@@ -4,7 +4,7 @@
     <!-- net10.0 only: the engine is written for .NET 10 and has no netstandard build (README.md, "Target framework") -->
     <TargetFrameworks>net10.0</TargetFrameworks>
     <PackageTags>html;css;cascade;document</PackageTags>
-    <Description>The HTML front-end of the Ave.Extensions.Documents engine, first part: an HTML document and its style sheets to a tree of elements with the computed value of every supported property, with the user-agent style sheet of the HTML Standard and its presentational hints, and every problem with its line and column.</Description>
+    <Description>The HTML front-end of the Ave.Extensions.Documents engine: an HTML document and its style sheets to a tree of elements with the computed value of every supported property (the user-agent style sheet of the HTML Standard and its presentational hints included), and that tree to the document model that layout lays out (box generation, with the fonts of @font-face rules), as Chromium prints it; every problem with its line and column.</Description>
   </PropertyGroup>
 
   <ItemGroup>

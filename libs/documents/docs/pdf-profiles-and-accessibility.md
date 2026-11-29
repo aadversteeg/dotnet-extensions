@@ -101,7 +101,8 @@ var xml = Attachment("timesheet.xml", bytes, "application/xml")
     .WithRelationship(AttachmentRelationship.Data)
     .WithDescription("Timesheet summary")
     .WithModificationDate(reportDate);
-var document = Document([...], title: "…", language: "nl-NL").Attach(xml);
+var document = Document([Heading(1, "Timesheet"), Paragraph("Hours per day.")], title: "Timesheet", language: "nl-NL")
+    .Attach(xml);
 ```
 
 Relationships: `Data` (the document's data in machine-readable form, such as an invoice's XML), `Source` (what the
@@ -136,7 +137,7 @@ whether the condition cannot occur, is met by the design, or is left to you or s
 | 08-001, 08-002 | OCR text errors, untagged OCR text | Not possible: no OCR. |
 | 09-001 | tags not in logical reading order | Met by design: reading order is document order; columns of a row of blocks are read left to right. |
 | 09-002 | structure nested in a meaningless way | Mostly met: the front-end cannot put a table inside a heading or paragraph. A table inside a table cell is allowed and tagged as written. |
-| 11-007 | the declared language is wrong | **Your part:** one language per document. Open: no language per paragraph or span yet, so a quote in another language is read in the document's language. |
+| 11-007 | the declared language is wrong | **Your part:** the document's language, and the language of a paragraph or span in another language (`.Language("en")` in code, `lang` in HTML); text without its own language is read in the document's language. |
 | 12-001 | stretched characters not represented | Not possible: justification stretches spaces, never glyphs. |
 | 13-001 | a graphic that is not text or artifact is not a Figure | Met: images are Figure or decorative; filled rectangles are always decoration. A filled path of the page model is content or an artifact as its producer marks it, as any drawn item. The layout draws these as filled paths: a box's background with rounded corners, a rounded border (a ring under the even-odd rule), a border side that meets another side at a corner (a four-sided piece), every dashed side (one path of rectangles) and the round list bullets (`disc`, a circle; `circle`, a ring). Backgrounds and borders are decoration (`/Artifact /Layout`) as their square forms are. A round bullet is drawn as content inside its list item's `Lbl`, as a square bullet's rectangle is, and the `Lbl` carries the bullet's character as `ActualText` (• or ◦), so a reader reads the character, not a graphic; it is not a Figure. Both back-ends fill each path by its own rule (non-zero or even-odd), so the PDF and the raster show the same shape. |
 | 13-002 | a link with a meaningful background | Met by design: a link draws nothing of its own, no background and no border; a background behind it is its paragraph's and is decoration. |
@@ -144,14 +145,14 @@ whether the condition cannot occur, is met by the design, or is left to you or s
 | 13-005 | ActualText used where Alt fits better | Met: images and figures get Alt. ActualText is written only on the marked content of a glyph whose text differs from its ToUnicode entry (a ligature, a shared hyphen glyph), to give that glyph's own text, where Alt does not apply. |
 | 13-006 | a graphic that means something only in its group, tagged alone | Not possible: an image is always one picture. |
 | 13-007 | a more accessible form is not used | **Your part.** |
-| 13-008 | an image of text without ActualText | **Open:** an image that shows words (a logo with a name) gets only Alt; there is no ActualText option yet. |
+| 13-008 | an image of text without ActualText | **Open:** an image that shows words (a logo with a name) gets only Alt; there is no ActualText option. **Your part:** check by hand that such an image's Alt says the words it shows. |
 | 14-001 | headings not tagged | Met when you use `Heading`. **Your part** otherwise (see 01-006). |
 | 14-004 | numbered headings not in Arabic numerals | Met: H1–H6. |
 | 14-005 | a 7th-level heading not tagged H7 | **Open (limit):** levels above 6 are refused as input; such content cannot be expressed. |
 | 15-001 | a row header not tagged as header | Met from HTML: a `th` outside a header row is tagged TH with Scope Row (or as its `scope` says). **Open (limit)** in code: header cells exist only in header rows; there are no row headers. |
 | 15-002 | a column header not tagged as header | Met when you use `HeaderRow`; **your part** to use it. |
 | 15-004 | a table used for non-tabular content | Met for `Row(...)`: a row of blocks is a layout, tagged as Div, not Table. **Your part** for `Table(...)`. |
-| 15-005 | a cell's header cannot be determined | Met for simple tables: every header cell has its Scope (Column, or Row for a row header from HTML) and its spans. **Open** for header rows that nest (a header spanning two sub-headers): no Headers/IDs attributes yet. |
+| 15-005 | a cell's header cannot be determined | Met for simple tables: every header cell has its Scope (Column, or Row for a row header from HTML) and its spans. **Open** for header rows that nest (a header spanning two sub-headers): no Headers/IDs attributes. |
 | 16-001, 16-002, 16-003 | lists without list tags or numbering | Met when you use `BulletedList` and `NumberedList`: each list is `L` with its `ListNumbering` attribute (`Disc`, `Circle`, `Square`, `Decimal`, `None` for a list without labels), each item `LI` with `Lbl` and `LBody` (no `Lbl` without a label), a list inside an item in that item's `LBody`; a drawn bullet's `Lbl` carries the bullet's character as `/ActualText`, so the text of the page has no bullet character, as in Chromium's print. The page model's rules refuse an `LI` outside an `L` and an `L` or `LI` with other kids (veraPDF 7.2-17 to 7.2-20). From HTML the same for `ul`, `ol`, `menu`, `dir` and every element of `display: list-item`; items outside a list element are an `L` of their own (veraPDF PDF/A-3a and PDF/UA-1 pass on cases `li-ol-nested` and `li-bare`, `ListMappingTests`). **Your part** for a list written as paragraphs. |
 | 17-001 | a formula not tagged as Formula | **Open (limit):** no formula element. |
 | 18-001 | headers and footers not pagination artifacts | Met. |
