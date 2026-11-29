@@ -56,14 +56,14 @@ Projects that may be studied under the project rules (krilla, MIT/Apache-2.0; Pd
 Apache-2.0): none of their source was used. PdfPig is used as a test-only dependency to read the
 generated PDFs back (see below).
 
-### Followed from Chromium (Blink layout), BSD-3-Clause
+### Followed from Chromium (Blink layout), BSD licences
 
 The behaviour the engine follows is the print of Chromium 159, measured (`tools/reference/chromium`). Its source was
 read at two revisions: at Chromium 159 (`chromium/src`, branch 8154, commit `aa12292cc49e38a844763a7745c97fdfec2182db`),
 and in a Chromium 150 tree (150.0.7871.253, commit `86539fc5de947c93970452ebcc56eb68a36f7ce2`), the tree the code
 comments mean when they say "read in the Chromium 150 source". The layout follows these files, read at the Chromium 159
 commit unless the entry says otherwise, each "Copyright 20xx The Chromium Authors. Use of this source code is governed
-by a BSD-style license that can be found in the LICENSE file":
+by a BSD-style license that can be found in the LICENSE file" unless the entry names another holder and licence:
 
 - read in the Chromium 150 tree, with the Skia revision of that tree (below): `third_party/blink/renderer/core/paint/text_painter.cc` (Copyright 2017 The Chromium Authors; `TextPainter::ClipDecorationLine`: the band inset by half a
   pixel, each gap widened by min(thickness, 13 px)) and `text_decoration_painter.cc` (Copyright 2021 The Chromium Authors; `PaintUnderOrOverLineDecorations`,
@@ -83,7 +83,8 @@ by a BSD-style license that can be found in the LICENSE file":
 - `third_party/blink/renderer/core/layout/box_fragment_builder.cc` (`PropagateBreakInfo`): the `break-inside: avoid` of a
   box between a break and the box that compares it (`Layout/BreakAvoidance.cs`, `Kept`);
 - `third_party/blink/renderer/platform/fonts/font_metrics.cc` (`FontMetrics::AscentDescentWithHacks`) and
-  `simple_font_data.cc` (the line spacing): a font's ascent, descent and line gap each rounded to a whole pixel; and
+  `simple_font_data.cc` (the line spacing), each Copyright 2005, 2008, 2010 Apple Inc. and 2006 Alexey Proskuryakov,
+  BSD-3-Clause, the text in its header: a font's ascent, descent and line gap each rounded to a whole pixel; and
   `third_party/blink/renderer/core/layout/inline/line_utils.cc` (`CalculateLeadingSpace`): the half-leading above the
   text floored to a whole pixel (`DocumentModel/LayoutProfile.cs`, `FontMetricRounding.WholePixels`;
   `Layout/LineBoxes.cs`, `InlineExtent`);
@@ -93,7 +94,8 @@ by a BSD-style license that can be found in the LICENSE file":
   `line_breaker.cc` (`NeedsAccurateEndPosition`, `SetDontReshapeEndIfAtSpace`, `AddHyphen`, `BreakText`), `line_info.cc`
   (`ComputeNeedsAccurateEndPosition`), `hyphen_result.cc` (`HyphenResult::Shape`), and
   `third_party/blink/renderer/platform/fonts/shaping/` `shaping_line_breaker.cc` and `.h` (`ShapeLine`) and
-  `shape_result.cc` (`OffsetForPosition`).
+  `shape_result.cc` (`OffsetForPosition`; Copyright 2012 Google Inc. and 2013 BlackBerry Limited, BSD-3-Clause, the
+  text in its header).
 
 The code also cites these files of Chromium by file and function, for the rule it takes from them; no code of them was
 copied or ported. Read at the Chromium 159 commit: `third_party/blink/renderer/core/layout/inline/inline_items_builder.cc`
@@ -108,7 +110,9 @@ the Chromium licence below:
   `pagination_utils.cc` (2024), `page_container_layout_algorithm.cc` (2024), `text_decoration_offset.cc` (2017),
   `inline/inline_node.cc` (2016), `table/table_layout_algorithm.cc` (2020; the passages
   the code cites were also read at the Chromium 159 commit), `table/table_layout_algorithm_types.cc` (2020);
-- `third_party/blink/renderer/core/paint/`: `decoration_line_painter.cc` (2014), `text_decoration_info.cc` (2020);
+- `third_party/blink/renderer/core/layout/constraint_space_builder.h` (2016);
+- `third_party/blink/renderer/core/paint/`: `decoration_line_painter.cc` (2014), `text_decoration_info.cc` (2020),
+  `text_fragment_painter.cc` (2017);
 - `third_party/blink/renderer/core/css/`: `parser/css_parser_fast_paths.cc` (2014), `properties/css_parsing_utils.cc`
   (2017), `properties/longhands/longhands_custom.cc` (2019), and the keyword list `css_value_keywords.json5` (a data
   file without a header of its own, under the Chromium licence of its tree);
@@ -120,18 +124,13 @@ Read in the Chromium 150 tree, under the licence in each file's own header:
 
 - `third_party/blink/renderer/platform/fonts/font_cache_key.h` (Copyright 2013 Google Inc., BSD-3-Clause);
 - `third_party/blink/renderer/platform/fonts/font_selection_types.h` (Copyright 2017 Apple Inc., BSD-2-Clause);
-- from the KDE and WebKit code Blink grew from, under the GNU Library General Public License, version 2 or later:
-  `third_party/blink/renderer/platform/fonts/font.cc` (Copyright 1999 Lars Knoll, 2003–2011 Apple Inc., 2007–2010
-  Google Inc.), `third_party/blink/renderer/core/html/html_element.cc` (Copyright 1999 Lars Knoll, 2004–2014 Apple Inc.
-  and others), `html_table_element.cc`, `html_table_part_element.cc` and `html_table_caption_element.cc` in the same
-  folder (Copyright 1997 Martin Jones, Apple Inc. and others), `third_party/blink/renderer/core/css/resolver/style_adjuster.cc`
-  (Copyright 1999 Lars Knoll, Apple Inc. and others) and `third_party/blink/renderer/platform/wtf/text/unicode.h`
-  (Copyright 2006 George Staikos, Apple Inc. and others). The engine takes from them the rules its comments name
-  (presentational hints, legacy colour parsing, the style adjustment of an element, the white-space characters, where a
-  text's glyphs cross a band), checked against Chromium 159's print; it holds none of their code.
+- `third_party/blink/renderer/platform/fonts/shaping/shape_result.h` (Copyright 2012 Google Inc., BSD-3-Clause;
+  `SnappedWidth`, a shaped width rounded up to the layout unit);
+- `third_party/blink/renderer/platform/geometry/layout_unit.h` (Copyright 2012 Google Inc., BSD-3-Clause; the layout
+  unit of 1/64 px, `FromFloatRound`, `FromFloatCeil`, `Floor`).
 
-The test support follows `third_party/blink/renderer/platform/fonts/font_description.cc` and
-`third_party/blink/renderer/platform/geometry/layout_unit.h` for Chromium's text widths
+The test support follows `third_party/blink/renderer/platform/fonts/font_description.cc` (Copyright 2007 Nicholas
+Shanks and 2008 Apple Inc., BSD-3-Clause, the text in its header) and `layout_unit.h` (above) for Chromium's text widths
 (`Ave.Extensions.Documents.TestSupport/ChromiumLayout.cs`).
 
 Chromium's licence (`LICENSE`, the file those headers point to):
@@ -166,6 +165,37 @@ Chromium's licence (`LICENSE`, the file those headers point to):
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
+### Followed from Chromium, GNU Library General Public License
+
+These files of Chromium come from the KDE and WebKit code Blink grew from. Each is under the GNU Library General Public
+License, version 2 or later, as its own header says, and was read in the Chromium 150 tree. The engine takes from each
+only the rule its comments name, checked against Chromium 159's print:
+
+- `third_party/blink/renderer/platform/fonts/font.cc` (Copyright 1999 Lars Knoll, 2003–2011 Apple Inc., 2007–2010
+  Google Inc.): where a text's glyphs cross a band;
+- `third_party/blink/renderer/core/html/html_element.cc` (Copyright 1999 Lars Knoll, 2004–2014 Apple Inc. and others):
+  presentational hints and legacy colour parsing;
+- `html_table_element.cc`, `html_table_part_element.cc` and `html_table_caption_element.cc` in the same folder
+  (Copyright 1997 Martin Jones, Apple Inc. and others): the presentational hints of tables;
+- `third_party/blink/renderer/core/css/resolver/style_adjuster.cc` (Copyright 1999 Lars Knoll, Apple Inc. and others):
+  the style adjustment of an element;
+- `third_party/blink/renderer/platform/wtf/text/unicode.h` (Copyright 2006 George Staikos, Apple Inc. and others) and
+  `wtf_string.cc` in the same folder (Copyright 1999 Lars Knoll, 2004–2012 Apple Inc., 2007–2009 Torch Mobile, Inc.;
+  `String::StripWhiteSpace`): the white-space characters stripped from a colour attribute;
+- `third_party/blink/renderer/core/html/html_embed_element.cc` (Copyright 1999 Lars Knoll, 2004–2011 Apple Inc., 2008
+  Nokia Corporation): that embed is left out of the hint of the hidden attribute;
+- `third_party/blink/renderer/core/html/forms/html_button_element.cc` (Copyright 1999 Lars Knoll, 2004–2010 Apple Inc.,
+  2007 Samuel Weinig), `html_select_element.cc` (Copyright 1999 Lars Knoll, 2004–2011 Apple Inc., 2009 Torch Mobile
+  Inc., 2010 Google Inc., 2010 Nokia Corporation) and `html_text_area_element.cc` (Copyright 1999 Lars Knoll, 2004–2010
+  Apple Inc., 2007 Samuel Weinig) in the same folder: that these three elements do not map `align`;
+- `third_party/blink/renderer/core/style/computed_style.cc` (Copyright 1999 Antti Koivisto, 2004–2010 Apple Inc., 2011
+  Adobe Systems Incorporated; `AppliedTextDecorations`): that a text keeps the decorations it gets on its own computed
+  style; and `computed_style.h` in the same folder (Copyright 2000 Lars Knoll, 2003–2011 Apple Inc., 2006 Graham Dennis;
+  `IsFixedTableLayout`): that only a table whose width is not auto takes the fixed table layout.
+
+No text of these files is in the engine. For the first seven above (`font.cc` to `unicode.h`), a comparison of each
+citing place with the cited passage found none.
+
 ### Followed from Skia and Fontations (font line metrics)
 
 `Fonts/FontParser.cs` (`LineMetricsOf`) and `FontMetrics.Line` follow how Chromium on Linux chooses a font's line
@@ -185,6 +215,8 @@ uses): `src/core/SkTextBlob.cpp` (Copyright 2014 Google Inc.; `get_glyph_run_int
 Google LLC; `SkQuads::Roots`), each "Use of this source code is governed by a BSD-style license that can be found in the
 LICENSE file". The crossings of a segment with the band's edges, the points of a segment inside the band (control points
 included), the interval of one glyph and the roots of the quadratic are written after these functions.
+`Html/Boxes/PageRules.cs` cites `src/pdf/SkPDFDocument.cpp` of the same revision (Copyright 2011 Google Inc., under
+the same licence; `SkPDFDocument::onBeginPage`, which rounds the page to device pixels).
 
 Skia's licence (`LICENSE`):
 

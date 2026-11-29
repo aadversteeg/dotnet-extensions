@@ -70,7 +70,7 @@ internal static class TrackSizing
         }).ToArray();
 
         // Step 1: cells in one column set that column's minimum and maximum; a preferred column's maximum takes only
-        // the cells' min-content (Chromium, TableTypes::Column::Encompass: a constrained column encompasses an
+        // the cells' min-content (Chromium, TableTypes::Column::Encompass, table_layout_algorithm_types.cc: a constrained column encompasses an
         // unconstrained cell's minimum).
         foreach (var cell in all.Where(cell => cell.Span == 1 && columns[cell.Column] is not TrackSize.Fixed))
         {

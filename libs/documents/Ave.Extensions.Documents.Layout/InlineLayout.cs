@@ -264,7 +264,7 @@ public static class InlineLayout
 
     /// <summary>The white-space properties of each item for the line breaker, in one pass: a run's from its style. An atomic inline
     /// has no spaces, and wraps by the mode of the element it lies in, as in Chromium (Blink
-    /// <c>LineBreaker::CanBreakAfterAtomicInline</c> reads the line breaker's current mode, that element's): the image box's own
+    /// <c>LineBreaker::CanBreakAfterAtomicInline</c>, line_breaker.cc, reads the line breaker's current mode, that element's): the image box's own
     /// text style (<see cref="BoxStyle.Text"/>, which the front-end sets to the computed values of that element; an
     /// inline-block's is its own with the wrap mode of that element, case <c>ws-nowrap-span-end</c>), else the
     /// paragraph's, else <see cref="TextWrapMode.Wrap"/>. Case <c>ws-image-border</c>: an image inside a wrapping element of a
@@ -412,7 +412,7 @@ public static class InlineLayout
     /// a new formatting context (such as an inline-block or inline-table) and cannot split across lines"), one item of the
     /// line (<see cref="LineBoxes.AtomicInline"/>).
     /// For white-space collapsing it is the object replacement character U+FFFC, as in Chromium's inline text (Blink
-    /// <c>InlineItemsBuilder::AppendAtomicInline</c>): not a space, so a space on each side of it is kept (case
+    /// <c>InlineItemsBuilder::AppendAtomicInline</c>, inline_items_builder.cc): not a space, so a space on each side of it is kept (case
     /// <c>ii-baseline</c>: "ab", a space, the image, a space, "cd"), and a space at a line end next to it goes as at any line
     /// end. It ends the shaping group before it and the text after it starts a new one. Any other box among the runs is
     /// refused (<see cref="ModelCheck"/> refuses it first).
@@ -679,7 +679,7 @@ public static class InlineLayout
     /// Shapes the runs of one group (<see cref="ShapingGroups"/>) as one text, in the font and size of its first run with
     /// text, and gives every run the glyphs whose cluster starts in its text; every run keeps its own font. A ligature across the border of two runs is kept, by the run with its first character, as
     /// Chromium splits the shared result ("When multiple code units shape to one glyph, such as ligatures, the item that has
-    /// its first code unit keeps the glyph", <c>InlineNode::ShapeText</c>): it is drawn in that run's colour, its text is
+    /// its first code unit keeps the glyph", <c>InlineNode::ShapeText</c>, inline_node.cc): it is drawn in that run's colour, its text is
     /// every character it shows, and the next run puts no glyph there (case <c>sr-same-font</c>, "fix" with the i in another
     /// colour). When the group's text cannot be shaped, each run is shaped alone, so that every error names the run that
     /// caused it; an error that only the whole group has (a shaping limit) names the group's first run with text.

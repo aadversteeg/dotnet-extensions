@@ -546,7 +546,7 @@ internal static class TablePage
     /// The room the repeated header rows take from the page area of the table's cells
     /// (<see cref="TableGeometry.CellFragmentainerBlockSize"/>). On the table's first page that is the header's height. On a
     /// later page the repeated header draws the table's whole top grid line, so the room is the header's height plus the
-    /// outer half of that line, as Chromium reserves it (<c>TableLayoutAlgorithm::GenerateFragment</c>: "when repeated it
+    /// outer half of that line, as Chromium reserves it (<c>TableLayoutAlgorithm::GenerateFragment</c>, table_layout_algorithm.cc: "when repeated it
     /// will draw the whole border itself. We need to reserve additional space at the block-start for this additional
     /// border space", <c>child_block_offset += border_padding.block_start</c> where the block-start border is not included
     /// in the fragment, then <c>repeated_header_block_size = child_block_offset - *offset_before_repeated_header +

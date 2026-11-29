@@ -454,7 +454,7 @@ public enum LengthRounding
     /// <item>The width of a text item as line layout sees it, rounded UP: the part of one run's text that lies on one line
     /// (<c>Typesetting.LineSegment</c>), its glyphs' advances summed and rounded up to the next 1/64 px, for placing the
     /// next item, for aligning the line, for whether the line fits and for the width of the item's text decorations. Blink's line breaker takes each text item's width
-    /// as <c>ShapeResult::SnappedWidth</c>, <c>LayoutUnit::FromFloatCeil</c> of the shaped width
+    /// as <c>ShapeResult::SnappedWidth</c> (shape_result.h), <c>LayoutUnit::FromFloatCeil</c> (layout_unit.h) of the shaped width
     /// (<c>core/layout/inline/line_breaker.cc</c>, <c>LineBreaker::HandleText</c>); a new item starts at every element
     /// boundary. The glyphs inside an item keep their exact advances; an image on the line is not a text item. Cases
     /// <c>ta-items</c> (30 inline elements of two one-letter words at 8 and 10.5 pt: every word within 0.0005 pt of the

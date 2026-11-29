@@ -22,7 +22,7 @@ namespace Ave.Extensions.Documents.Layout;
 /// <see cref="DocumentModel.InkGapBand.AtUnroundedLine"/> the gaps are cut again once the line's place on the page is known,
 /// with the band at the line's unrounded place (<see cref="InlineBoxPixels"/>, THE RULE FOR THE GAPS ON THE PAGE).</para>
 /// <para>One glyph's gap: the leftmost and the rightmost x of its outline inside the band (Blink <c>Font::GetTextIntercepts</c>,
-/// platform/fonts/font.cc; Skia <c>SkTextBlob::getIntercepts</c>, <c>SkGlyph::ensureIntercepts</c> and
+/// platform/fonts/font.cc; Skia <c>SkTextBlob::getIntercepts</c> of SkTextBlob.cpp, <c>SkGlyph::ensureIntercepts</c> and
 /// <c>calculate_path_gap</c>, src/core/SkGlyph.cpp): for every segment of the outline whose points reach the band, the points
 /// where it crosses the band's top and its bottom edge, and every point of the segment strictly inside the band. A curve's
 /// control point counts as such a point although the curve does not pass through it: Skia takes it, so the gap can be wider
@@ -35,7 +35,7 @@ namespace Ave.Extensions.Documents.Layout;
 /// <para>Joining: the visible ink of a line is its rectangle minus its own widened gaps over its whole height, and minus the
 /// gaps of each underline or overline painted before it on the same piece over the rows that earlier line's clip reaches
 /// (<see cref="ClipExtent"/>): within one piece of text Chromium keeps the clips of an earlier line while it paints the next
-/// one (one <c>GraphicsContextStateSaver</c> around all of them, <c>TextDecorationPainter::PaintExceptLineThrough</c>; case
+/// one (one <c>GraphicsContextStateSaver</c> around all of them, <c>TextDecorationPainter::PaintExceptLineThrough</c>, text_decoration_painter.cc; case
 /// <c>sk-nest</c>: two equal underlines, the second under both sets of clips; case <c>sk-part</c>: an 8 pt underline inside a
 /// 24 pt one keeps its upper rows where the 24 pt clips reach its lower half). It is written as rectangles, one per column of
 /// equal rows (<see cref="Cut"/>). Each piece of
@@ -53,7 +53,8 @@ internal static class InkGaps
     private const double MaxDilationPixels = 13;
 
     /// <summary>The vertical extent of the clip of a gap, from the line's top, in points: the band outset by one pixel, so half a
-    /// pixel above and below the line's computed rectangle (Blink <c>clip_rect.Outset(gfx::OutsetsF::VH(1.0, dilation))</c>).</summary>
+    /// pixel above and below the line's computed rectangle (Blink <c>clip_rect.Outset(gfx::OutsetsF::VH(1.0, dilation))</c>,
+    /// text_painter.cc).</summary>
     /// <param name="top">The line's top.</param>
     /// <param name="thickness">The line's unrounded thickness.</param>
     /// <returns>The clip's top and bottom.</returns>
@@ -294,7 +295,7 @@ internal static class InkGaps
 
     /// <summary>Where a quadratic curve crosses the horizontal line at <paramref name="y"/>, t in [0, 1]: the roots of
     /// A·t² − 2B·t + C = y with A = P0 − 2P1 + P2, B = P0 − P1, C = P0, as Skia solves them (<c>SkBezierQuad::Intersect</c>,
-    /// <c>SkQuads::Roots</c>, src/base/: the root of larger magnitude from B ± √D, the other as C'/R; a t within a float's step
+    /// <c>SkQuads::Roots</c>, src/base/SkBezierCurves.cpp and SkQuads.cpp: the root of larger magnitude from B ± √D, the other as C'/R; a t within a float's step
     /// of 0 or 1 taken as 0 or 1).</summary>
     private static void CurveCrossing(InkSegment segment, double y, ref double left, ref double right)
     {

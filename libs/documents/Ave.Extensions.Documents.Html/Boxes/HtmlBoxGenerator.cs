@@ -1698,7 +1698,7 @@ public static partial class HtmlBoxGenerator
 
         /// <summary>
         /// The line height in Chromium's layout unit of 1/64 CSS px (<see cref="FontMetricRounding.WholePixels"/>): a
-        /// length rounded to the unit, half away from zero (<c>LayoutUnit::FromFloatRound</c>); a number times the font
+        /// length rounded to the unit, half away from zero (<c>LayoutUnit::FromFloatRound</c>, layout_unit.h); a number times the font
         /// size floored to it. Each element's own value, so a number is already resolved against its own font size
         /// (CSS Inline 3 §5.1: a number inherits as a number).
         /// </summary>
