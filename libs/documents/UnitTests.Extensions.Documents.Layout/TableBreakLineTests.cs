@@ -22,7 +22,8 @@ public class TableBreakLineTests
     /// block whose margin moves the table <paramref name="offset"/> down.</summary>
     /// <summary>With <paramref name="empty"/> set, every row has a third cell, without content of that kind
     /// (<see cref="TableModels.EmptyKinds"/>).</summary>
-    private static StyledDocument Rows(double lineWidth, double offset, double pageHeight, int count = 30, double fontSize = 10, BoxDecorationBreak mode = BoxDecorationBreak.Slice, string? empty = null)
+    /// <summary>With <paramref name="third"/> set, every row has a third cell of one paragraph of that text.</summary>
+    private static StyledDocument Rows(double lineWidth, double offset, double pageHeight, int count = 30, double fontSize = 10, BoxDecorationBreak mode = BoxDecorationBreak.Slice, string? empty = null, string? third = null)
     {
         var t = new TableModels();
         var cell = Lined(lineWidth);
@@ -30,8 +31,13 @@ public class TableBreakLineTests
             [new Box(t.Next(), SemanticRole.Paragraph, LayoutAlgorithmId.Inline, BoxStyle.Initial, [new TextRun(t.Next(), text, Models.Text(fontSize), Models.At(0))], Models.At(0))],
             Models.At(0));
         var spacer = new Box(t.Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Margin = new Edges(0.Pt(), 0.Pt(), offset.Pt(), 0.Pt()) }, [], Models.At(0));
-        Box[] Cells(int i) => empty is null ? [Cell($"row{i:00}"), Cell("value")] : [Cell($"row{i:00}"), Cell("value"), t.Empty(empty, cell)];
-        ValueList<TrackSize> columns = empty is null ? [new TrackSize.Fill(1), new TrackSize.Fill(1)] : [new TrackSize.Fill(1), new TrackSize.Fill(1), new TrackSize.Fill(1)];
+        Box[] Cells(int i) => (empty, third) switch
+        {
+            (null, null) => [Cell($"row{i:00}"), Cell("value")],
+            (null, _) => [Cell($"row{i:00}"), Cell("value"), Cell(third)],
+            _ => [Cell($"row{i:00}"), Cell("value"), t.Empty(empty, cell)],
+        };
+        ValueList<TrackSize> columns = empty is null && third is null ? [new TrackSize.Fill(1), new TrackSize.Fill(1)] : [new TrackSize.Fill(1), new TrackSize.Fill(1), new TrackSize.Fill(1)];
         var table = t.Table(columns, t.Body([.. Enumerable.Range(0, count).Select(i => t.Row(Cells(i)))]));
         return TableModels.Page(280, pageHeight, spacer, table with { Style = table.Style with { DecorationBreak = mode } });
     }
@@ -122,6 +128,49 @@ public class TableBreakLineTests
             RowParts.EmptyStrips(pages).Should().BeEmpty(because);
         }
     }
+
+    /// <summary>A cell of only a character without width has a line (THE RULE FOR A CHARACTER WITHOUT WIDTH), so it is laid
+    /// out and cut over a page as a cell of one line of text: in the sweep of the rows above, with a third cell of U+200B,
+    /// U+00AD or U+2060 in every row, every page holds the same rows and cells at the same places and of the same sizes as
+    /// with a third cell of "x", and each such cell holds one line.</summary>
+    [Theory]
+    [InlineData("\u200B", 0.0)]
+    [InlineData("\u200B", 1.0)]
+    [InlineData("\u00AD", 0.0)]
+    [InlineData("\u00AD", 1.0)]
+    [InlineData("\u2060", 0.0)]
+    [InlineData("\u2060", 1.0)]
+    public void A_cell_of_only_a_character_without_width_breaks_as_a_cell_of_one_line(string character, double lineWidth)
+    {
+        foreach (var mode in new[] { BoxDecorationBreak.Clone, BoxDecorationBreak.Slice })
+        {
+            for (var offset = 0.0; offset < 40; offset += 0.5)
+            {
+                var because = $"{mode}, line width {lineWidth}, offset {offset}";
+                var pages = Paginate(Rows(lineWidth, offset, 150, mode: mode, third: character));
+                var control = Paginate(Rows(lineWidth, offset, 150, mode: mode, third: "x"));
+
+                Geometry(pages).Should().Equal(Geometry(control), because);
+                pages.SelectMany(page => Boxes(page.Root.Fragment, new Point(0, 0), SemanticRole.TableCell))
+                    .Where(cell => Text(cell.Box) == character)
+                    .Should().HaveCount(30, because)
+                    .And.AllSatisfy(cell => Lines(cell.Box).Should().Be(1, because));
+            }
+        }
+    }
+
+    /// <summary>Per page, each row and cell: its role, its place and its size.</summary>
+    private static IEnumerable<string> Geometry(ValueList<PageFragment> pages) =>
+        pages.SelectMany((page, number) => Boxes(page.Root.Fragment, new Point(0, 0), SemanticRole.TableRow)
+            .Concat(Boxes(page.Root.Fragment, new Point(0, 0), SemanticRole.TableCell))
+            .Select(box => $"{number} {box.Box.Box.Role} {box.At.X:0.###} {box.At.Y:0.###} {box.Box.Size.Width:0.###} {box.Box.Size.Height:0.###}"));
+
+    private static int Lines(Fragment fragment) => fragment switch
+    {
+        BoxFragment box => box.Children.Sum(child => Lines(child.Fragment)),
+        LineFragment => 1,
+        _ => 0,
+    };
 
     /// <summary>Every text fragment's text, in tree order: one word per line in these tables.</summary>
     private static IEnumerable<string> Words(Fragment fragment) => fragment switch

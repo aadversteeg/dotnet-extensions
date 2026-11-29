@@ -99,6 +99,48 @@ public class TableEmptyCellBreakTests
         }
     }
 
+    /// <summary>A cell of only a character without width has a line (THE RULE FOR A CHARACTER WITHOUT WIDTH): beside a long
+    /// cell it is laid out, cut over a page and painted as a cell of one line of text, "x". Every page holds the same rows
+    /// and cells at the same places and of the same sizes as with "x", in both modes and at every offset of the sweep.</summary>
+    [Theory]
+    [InlineData("\u200B")]
+    [InlineData("\u00AD")]
+    [InlineData("\u2060")]
+    public void A_cell_of_only_a_character_without_width_beside_a_long_cell_breaks_as_a_cell_of_one_line(string character)
+    {
+        foreach (var clone in new[] { true, false })
+        {
+            for (var offset = 100.0; offset < 180; offset += 0.5)
+            {
+                TableElement Table(string text)
+                {
+                    var table = Elements.Table(Columns(Fill(1), Fill(1)), [TableRow([Cell("a"), Cell("b")]), TableRow([Cell(Text(40, "w")), Cell(text)]), TableRow([Cell("c"), Cell("d")])])
+                        .GridLines(2.Pt(), Color.Black);
+                    return clone ? table : table.SplitLinesAtBreaks();
+                }
+
+                var because = $"{(clone ? "clone" : "slice")}, offset {offset}";
+                Geometry(Paginate(Table(character), offset)).Should().Equal(Geometry(Paginate(Table("x"), offset)), because);
+                Painted(Table(character), offset).Should().Equal(Painted(Table("x"), offset), because + ": the same lines and fills on every page");
+            }
+        }
+    }
+
+    /// <summary>Per page, every fill and path the painter draws (the grid lines and borders; the glyphs of "x" left out).</summary>
+    private static IEnumerable<string> Painted(TableElement table, double offset)
+    {
+        var document = Document([Paragraph("intro").MarginBottom(offset.Pt()), table], Page(300.Pt(), 200.Pt()).Margin(10.Pt()), title: "Title", language: "en").FontFamily("Lato");
+        var result = DocumentTranslator.ToModel(document).OnSuccessBind(model => DocumentLayout.Run(model, TestFonts.SetWithItalic));
+        result.IsSuccess.Should().BeTrue(result.IsFailure ? result.Error.ToString() : string.Empty);
+        return result.Value.Pages.SelectMany((page, number) => page.Items.Where(item => item is Ave.Extensions.Documents.PageModel.FillRectangle or Ave.Extensions.Documents.PageModel.FillPath).Select(item => $"{number} {item}"));
+    }
+
+    /// <summary>Per page, each row and cell of the table: its role, its place and its size.</summary>
+    private static IEnumerable<string> Geometry(ValueList<PageFragment> pages) =>
+        pages.SelectMany((page, number) => Boxes(page.Root.Fragment, new Point(0, 0), SemanticRole.TableRow)
+            .Concat(Boxes(page.Root.Fragment, new Point(0, 0), SemanticRole.TableCell))
+            .Select(box => $"{number} {box.Box.Box.Role} {box.At.X:0.###} {box.At.Y:0.###} {box.Box.Size.Width:0.###} {box.Box.Size.Height:0.###}"));
+
     /// <summary>The row shapes of probe K7: one-line rows, two-line rows, and three-line text beside an empty and a
     /// short cell; each with the empty cell of the given kind.</summary>
     private static (string Name, ValueList<TrackSize> Columns, Func<int, TableRowElement> Row, Func<int, IEnumerable<string>> Words)[] Shapes(string empty) =>
