@@ -24,7 +24,7 @@ public static class HtmlStyleErrorCodes
         /// attribute), SourceFile, SourceLine, SourceColumn.</summary>
         public static readonly ErrorCode Attribute = _ / "Attribute";
 
-        /// <summary>An element outside the v0 set: a form control that would be drawn (input, button, select, textarea,
+        /// <summary>An element outside the profile: a form control that would be drawn (input, button, select, textarea,
         /// meter, progress have a native appearance and widget styles the engine does not have); an element Chromium
         /// gives rules or a layout of its own (details, summary, option, svg, math …); an element whose user-agent
         /// style the engine does not support (sub, del …). Metadata: Value (the element's name), SourceFile,

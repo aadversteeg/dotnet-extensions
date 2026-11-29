@@ -34,7 +34,7 @@ public sealed record StyledElement(HtmlElement Element, ComputedStyle Style, str
 /// <param name="Style">The parent element's computed style.</param>
 public sealed record StyledText(HtmlText Text, ComputedStyle Style) : StyledNode;
 
-/// <summary>An HTML document with the computed style of every element: what stage 4 turns into boxes.</summary>
+/// <summary>An HTML document with the computed style of every element: what box generation turns into boxes.</summary>
 /// <param name="Document">The parsed document.</param>
 /// <param name="Root">The root element, styled.</param>
 /// <param name="FontFaces">The <c>@font-face</c> rules that apply, in order.</param>

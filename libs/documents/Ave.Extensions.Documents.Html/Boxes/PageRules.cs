@@ -187,7 +187,7 @@ internal sealed class PageRules(string sourceName, List<Error> refusals)
     /// Declarations in an <c>@page</c> rule that are not the page box's: the inherited properties (they reach only the
     /// margin boxes, CSS Paged Media 3 §5.3) and the page counters' changes, both checked by the page-context cascade.
     /// Every other declaration but the size and the margins is refused, also one the registry does not know: CSS reads
-    /// an @page rule's declarations unchecked (stage 3 keeps them as written).
+    /// an @page rule's declarations unchecked (style resolution keeps them as written).
     /// </summary>
     internal static bool HasNoEffect(string name) =>
         name is "counter-reset" or "counter-increment" or "counter-set"

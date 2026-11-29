@@ -63,10 +63,10 @@ public static class HtmlStyleResolver
             : Result<StyledHtmlDocument, Error>.Success(styled);
     }
 
-    /// <summary>The form controls, outside v0: refused when they would be drawn.</summary>
+    /// <summary>The form controls, outside the profile: refused when they would be drawn.</summary>
     internal static readonly string[] FormControls = ["input", "button", "select", "textarea", "meter", "progress"];
 
-    /// <summary>The HTML elements outside v0 that Chromium 159 styles with rules or a layout of their own the engine does
+    /// <summary>The HTML elements outside the profile that Chromium 159 styles with rules or a layout of their own the engine does
     /// not have (measured): refused wherever they are, with the reason.</summary>
     internal static readonly IReadOnlyDictionary<string, string> OutsideProfile = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -348,7 +348,7 @@ public static class HtmlStyleResolver
             }
         }
 
-        /// <summary>Computes an element's style, refuses it where it is outside v0, and opens it for its children; null
+        /// <summary>Computes an element's style, refuses it where it is outside the profile, and opens it for its children; null
         /// at a limit (kept in <see cref="Limit"/>).</summary>
         private Open? Begin(StyleElement element, StyleComputer computer, string? inheritedLanguage, bool hidden)
         {
@@ -509,7 +509,7 @@ public static class HtmlStyleResolver
             public int NextElement { get; set; }
         }
 
-        /// <summary>Refuses an element outside v0 at its start tag: a form control that would be drawn, an element of
+        /// <summary>Refuses an element outside the profile at its start tag: a form control that would be drawn, an element of
         /// <see cref="OutsideProfile"/>, an svg or math element (their own matching and style rules), a script a
         /// browser would run, an event handler attribute. True when the element itself is refused.</summary>
         private bool RefuseElement(StyleElement element, bool hidden)

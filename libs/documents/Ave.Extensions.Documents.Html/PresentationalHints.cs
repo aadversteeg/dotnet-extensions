@@ -25,7 +25,7 @@ internal static class PresentationalHints
     private static readonly string[] RowGroups = ["thead", "tbody", "tfoot"];
 
     /// <summary>The elements whose width and height (and often align, border, hspace, vspace) are hints the front-end
-    /// does not map: they are not in the v0 set (§15.4.1, §15.4.3).</summary>
+    /// does not map: they are not in the profile (§15.4.1, §15.4.3).</summary>
     private static readonly string[] EmbeddedContent = ["iframe", "embed", "object", "video", "canvas", "input", "marquee", "applet", "frame"];
 
     /// <summary>The elements whose align is mapped or refused by a rule of their own, or not mapped at all (button,
