@@ -1211,8 +1211,10 @@ Each is documented next to its code as well.
   and another reaches deeper below its own, the engine's row is shorter, and a cell aligned at the bottom or the middle
   stands higher: 3 pt in a row of a 10.5 pt cell of two lines beside a 14 pt cell, 16.5 pt beside an image (cases
   `tv-baseline-rows`, `tv-baseline-first`, `tv-baseline-attributes`, listed; `HtmlListedDifferenceTests`). Rows whose
-  baseline cells do not differ so print the same (`tv-baseline-sizes`, `tv-baseline-height`). The document model has no
-  baseline alignment for a cell, so the layout cannot size the row so.
+  baseline cells do not differ so print the same (`tv-baseline-sizes`, `tv-baseline-height`). The shorter row can also
+  move a page break: the engine keeps a row on a page that Chromium moves to the next (three such rows on the first page
+  of a table where Chromium keeps two). The document model has no baseline alignment for a cell, so the layout cannot
+  size the row so.
 - **A repeated table footer (HTML):** Chromium repeats a footer group at the end of every page its table is on when the
   group is at most a quarter of the page area and does not break inside (`break-inside: avoid`, which the user-agent
   style sheet gives `tfoot`), as it repeats a header group (`TableLayoutAlgorithm::Layout`); the model's table has no
