@@ -185,17 +185,21 @@ pixel taller or one pixel lower, as five other tests of `ClipTests` do.
 | sample-c-sliced (named exception) | 96 | 3 | 0 | 79.33 | 1504 / 666 / 427 | 0 | 232.70 | 2323 / 1604 / 873 | 0 | 241.29 | 1895 / 1181 / 588 |
 | sample-c-sliced | 96 | 4 | 0 | 0.59 | 0 / 0 / 0 | 0 | 3.90 | 71 / 0 / 0 | 0 | 5.13 | 30 / 0 / 0 |
 | sample-c-sliced (named exception) | 96 | 5 | 0 | 83.40 | 1170 / 721 / 25 | 0 | 93.84 | 1517 / 750 / 28 | 0 | 26.25 | 856 / 140 / 0 |
-| sample-c-sliced (named exception) | 96 | 6 | 0 | 9.25 | 121 / 81 / 4 | 0 | 45.33 | 862 / 813 / 4 | 0 | 42.72 | 757 / 736 / 0 |
-| sample-c-sliced (named exception) | 96 | 7 | 0 | 26.82 | 993 / 484 / 37 | 0 | 70.31 | 1769 / 1512 / 150 | 0 | 48.91 | 1358 / 979 / 3 |
-| sample-c-sliced (named exception) | 96 | 8 | 0 | 21.53 | 572 / 211 / 4 | 0 | 55.59 | 1349 / 945 / 4 | 0 | 47.58 | 1212 / 742 / 0 |
+| sample-c-sliced (named exception) | 96 | 6 | 0 | 9.25 | 121 / 81 / 4 | 0 | 45.35 | 862 / 813 / 4 | 0 | 42.72 | 757 / 736 / 0 |
+| sample-c-sliced (named exception) | 96 | 7 | 0 | 37.64 | 993 / 750 / 37 | 0 | 75.35 | 1769 / 1512 / 150 | 0 | 39.52 | 1091 / 712 / 3 |
+| sample-c-sliced (named exception) | 96 | 8 | 0 | 32.42 | 572 / 477 / 4 | 0 | 59.08 | 1083 / 945 / 4 | 0 | 35.83 | 678 / 475 / 0 |
 | sample-c-sliced | 300 | 1 | 0 | 54.32 | 10040 / 4135 / 343 | 0 | 137.46 | 13386 / 8627 / 2947 | 0 | 164.53 | 11511 / 8614 / 3931 |
 | sample-c-sliced | 300 | 2 | 0 | 5.84 | 2867 / 1490 / 93 | 0 | 29.62 | 5978 / 3377 / 882 | 0 | 35.86 | 6293 / 3817 / 1741 |
 | sample-c-sliced | 300 | 3 | 0 | 12.70 | 4014 / 2082 / 6 | 0 | 153.93 | 10426 / 8071 / 3845 | 0 | 183.82 | 9737 / 7651 / 4766 |
 | sample-c-sliced | 300 | 4 | 0 | 0.18 | 0 / 0 / 0 | 255 | 22.28 | 3403 / 490 / 237 | 255 | 22.96 | 3366 / 487 / 237 |
 | sample-c-sliced | 300 | 5 | 0 | 17.57 | 4660 / 1170 / 4 | 0 | 65.65 | 7085 / 3936 / 1376 | 0 | 75.57 | 6224 / 4437 / 1750 |
 | sample-c-sliced (named exception) | 300 | 6 | 1 | 2.53 | 424 / 232 / 0 | 0 | 11.04 | 1758 / 418 / 163 | 1 | 10.77 | 1728 / 355 / 160 |
-| sample-c-sliced (named exception) | 300 | 7 | 1 | 12.42 | 3672 / 1637 / 885 | 0 | 21.79 | 6101 / 2611 / 849 | 1 | 21.97 | 6735 / 2250 / 757 |
-| sample-c-sliced (named exception) | 300 | 8 | 1 | 6.83 | 1973 / 623 / 147 | 0 | 22.27 | 2886 / 1996 / 511 | 1 | 18.63 | 2572 / 827 / 356 |
+| sample-c-sliced (named exception) | 300 | 7 | 1 | 12.68 | 3672 / 1638 / 886 | 0 | 19.47 | 4585 / 1778 / 849 | 1 | 19.80 | 5216 / 2248 / 757 |
+| sample-c-sliced (named exception) | 300 | 8 | 1 | 7.04 | 1974 / 624 / 148 | 0 | 20.60 | 2740 / 1164 / 511 | 1 | 17.10 | 1591 / 826 / 356 |
+
+Since a table paints its grid lines before its content (2026-11-28), the logo in the table covers the grid lines on
+pages 7 and 8, in the engine and in both viewers: the rows of pages 6 to 8 at 96 dpi and 7 and 8 at 300 dpi were measured
+again, and page 8 at 96 dpi now names the image interior too (the logo's pixels where the line was).
 
 The named exceptions with their causes removed (same columns; the mean squared error and the counts leave the image
 interiors out where that cause is named, for all three pairs):
@@ -207,7 +211,7 @@ interiors out where that cause is named, for all three pairs):
 | 96 | 5 | baseline | 0 | 4.02 | 62 / 0 / 0 | 0 | 15.82 | 588 / 18 / 0 | 0 | 26.25 | 856 / 140 / 0 |
 | 96 | 6 | baseline | 0 | 0.62 | 0 / 0 / 0 | 0 | 36.89 | 758 / 740 / 0 | 0 | 42.72 | 757 / 736 / 0 |
 | 96 | 7 | image interior and baseline | 0 | 0.55 | 0 / 0 / 0 | 0 | 23.15 | 220 / 202 / 0 | 0 | 26.46 | 219 / 198 / 0 |
-| 96 | 8 | baseline | 0 | 6.69 | 316 / 48 / 0 | 0 | 41.06 | 1144 / 787 / 0 | 0 | 47.58 | 1212 / 742 / 0 |
+| 96 | 8 | image interior and baseline | 0 | 0.85 | 2 / 0 / 0 | 0 | 15.25 | 295 / 204 / 0 | 0 | 18.79 | 408 / 206 / 0 |
 | 300 | 6 | baseline | 1 | 0.62 | 145 / 0 / 0 | 0 | 9.37 | 1651 / 311 / 144 | 1 | 10.77 | 1728 / 355 / 160 |
 | 300 | 7 | image interior and baseline | 1 | 1.47 | 145 / 0 / 0 | 0 | 17.91 | 811 / 312 / 144 | 1 | 21.24 | 1572 / 357 / 160 |
 | 300 | 8 | image interior and baseline | 1 | 1.47 | 353 / 18 / 0 | 0 | 17.42 | 1411 / 726 / 334 | 1 | 19.38 | 1590 / 826 / 356 |

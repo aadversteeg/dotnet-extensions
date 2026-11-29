@@ -68,6 +68,48 @@ public class LayoutWorkTests(ITestOutputHelper output)
         perPass.Measures.Should().BeLessThan(measuresPerBox, "the inline measurements per paragraph or cell in one pass");
     }
 
+    /// <summary>A body of one-line paragraphs, each forced onto a page of its own: the body is laid out once a page and
+    /// resumes at its next child, so the bytes a page do not grow with the number of children. A check or copy of the
+    /// body's whole child list on each page would add 8 bytes a child to every page: about 19 K a page at 2,400 pages,
+    /// twice that at 4,800.</summary>
+    [Fact]
+    public void Forced_pages_take_the_same_bytes_a_page_at_twice_the_pages()
+    {
+        var (small, large) = (BytesPerPage(2_400), BytesPerPage(4_800));
+
+        output.WriteLine($"forced pages: {small:N0} bytes a page at 2,400 pages, {large:N0} at 4,800 ({(double)large / small:F3})");
+        ((double)large / small).Should().BeLessThan(1.2, $"{small:N0} bytes a page at 2,400 pages and {large:N0} at 4,800");
+    }
+
+    /// <summary>The bytes the second of two layouts of <paramref name="pages"/> forced pages allocates per page, on the
+    /// engine's own environment.</summary>
+    private static long BytesPerPage(int pages)
+    {
+        var (document, fonts) = Html(ForcedPages(pages), "forced-pages");
+        var environment = LayoutEnvironment.Create(fonts);
+        Paginator.Paginate(environment, document).IsSuccess.Should().BeTrue();
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var laidOut = Paginator.Paginate(environment, document).Value;
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        laidOut.Should().HaveCount(pages);
+        return allocated / pages;
+    }
+
+    /// <summary><paramref name="pages"/> paragraphs of one word, each with a page break after it, in Lato.</summary>
+    private static string ForcedPages(int pages)
+    {
+        var regular = new Uri(Path.Combine(Family(), "assets", "fonts", "lato", "Lato-Regular.ttf")).AbsoluteUri;
+        var text = new StringBuilder($"<!DOCTYPE html><html lang=\"en\"><head><title>Pages</title><style>@font-face {{ font-family: Lato; src: url({regular}); }}\n")
+            .Append("body { font-family: Lato; margin: 0; }\np { break-after: page; }\n</style></head><body>");
+        for (var page = 0; page < pages; page++)
+        {
+            text.Append("<p>x</p>");
+        }
+
+        return text.Append("</body></html>").ToString();
+    }
+
     /// <summary>The body layouts (calls for the document's root box), and the inline algorithm's layout and measure calls
     /// and the boxes they were made for (by node: a front-end's box may be rebuilt for a call), in one pagination.</summary>
     private static (int BodyLayouts, int InlineLayouts, int InlineMeasures, int InlineBoxes) Work(LayoutEnvironment environment, StyledDocument document)
