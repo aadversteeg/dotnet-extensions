@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Where a nowrap element ends and another starts at once, or a nowrap element ends in a space and a collapsible space follows, Chromium breaks there; the engine does not. -->
+<style>@page { size: 300pt 700pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } .w { white-space: nowrap; } .r { white-space: normal; } .e { white-space: pre; } .f { white-space: pre-wrap; } .b { border: 0.75pt solid #000000; } .g { background: #cccccc; } div { width: 1pt; margin: 0 0 3pt 0; }</style></head><body>
+<div><span class="w">ab-</span><span class="w">cd</span></div>
+<div><span class="w">ab&#x2013;</span><span class="w">cd</span></div>
+<div><span class="w">ab&#x2014;</span><span class="w">cd</span></div>
+<div><span class="w">ab </span> cd</div>
+<p>end</p>
+</body></html>

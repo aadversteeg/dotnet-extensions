@@ -943,48 +943,57 @@ public class HtmlListedDifferenceTests
     }
 
     /// <summary>
-    /// Where an element that wraps differently from its parent ends (case <c>ws-border</c>, 18 pt lines): Chromium decides a
-    /// break at the end tag by the element (Blink <c>LineBreaker::HandleCloseTag</c>), the engine by the wrap mode of the
-    /// character before the opportunity (docs/architecture.md, the end-tag rule; the code front-end's
-    /// <c>WhiteSpaceTests</c> pins the same lines). So the engine keeps three lines whole that Chromium breaks: a nowrap
-    /// "aa-" before a wrapping "bb" (paragraph 8), a wrapping "aa" before the nowrap " bb" of its parent (paragraph 14), and
-    /// a wrapping "bb cc" before the parent's nowrap " dd" (paragraph 17). Those three breaks are the whole difference:
-    /// with each taken in the engine's print (the rest of the line moved to the start of the next, what follows one line
-    /// lower), the engine's print is Chromium's.
+    /// Where an element that wraps ends before the spaces of a parent that does not (case <c>ws-border</c>, 18 pt lines):
+    /// Chromium decides a break at the end tag by the element (Blink <c>LineBreaker::HandleCloseTag</c>) and breaks before
+    /// those spaces, the engine takes the opportunity after the spaces by their own run, which does not wrap
+    /// (docs/architecture.md, the end-tag rule; the code front-end, whose runs mark no element's start, keeps the character
+    /// before for paragraph 8 too, pinned by <c>WhiteSpaceTests</c>). So the
+    /// engine keeps two lines whole that Chromium breaks: a wrapping "aa" before the nowrap " bb" of its parent (paragraph
+    /// 14), and a wrapping "bb cc" before the parent's nowrap " dd" (paragraph 17). Those two breaks are the whole
+    /// difference: with each taken in the engine's print (the rest of the line moved to the start of the next, what follows
+    /// one line lower), the engine's print is Chromium's. A nowrap "aa-" before a wrapping "bb" (paragraph 8) breaks as in
+    /// Chromium (THE RULE FOR THE END OF A NOWRAP ELEMENT).
     /// </summary>
     [Theory]
     [InlineData("ws-border")]
-    public void Where_an_element_that_wraps_differently_from_its_parent_ends_the_engine_follows_the_character_before_not_Chromium_in_the_HTML_case(string name)
+    public void Where_an_element_that_wraps_ends_before_the_spaces_of_a_parent_that_does_not_the_engine_follows_the_spaces_not_Chromium_in_the_HTML_case(string name)
     {
         var (engine, chromium) = (Engine(name), HtmlCases.ChromiumPrint(name));
         string Line(PrintedPages pages, double baseline) => string.Join(" ", pages.Pages[0].Words.Where(word => On(word.Baseline, baseline)).Select(word => word.Text));
-        (Line(engine, 187.5), Line(chromium, 187.5), Line(chromium, 205.5)).Should().Be(("aa- bb", "aa-", "bb"));
-        (Line(engine, 367.5), Line(chromium, 385.5), Line(chromium, 403.5)).Should().Be(("aa bb", "aa", "bb"));
-        (Line(engine, 457.5), Line(chromium, 493.5), Line(chromium, 511.5)).Should().Be(("cc dd", "cc", "dd"));
+        (Line(engine, 385.5), Line(chromium, 385.5), Line(chromium, 403.5)).Should().Be(("aa bb", "aa", "bb"));
+        (Line(engine, 475.5), Line(chromium, 493.5), Line(chromium, 511.5)).Should().Be(("cc dd", "cc", "dd"));
 
-        var broken = BrokenBefore(BrokenBefore(BrokenBefore(engine, 457.5, 26.427, 18), 367.5, 27.002, 18), 187.5, 28.395, 18);
-        HtmlCases.Difference(broken, chromium).Should().BeNull("the three breaks at the end tags are the whole difference");
+        var broken = BrokenBefore(BrokenBefore(engine, 475.5, 26.427, 18), 385.5, 27.002, 18);
+        HtmlCases.Difference(broken, chromium).Should().BeNull("the two breaks at the end tags are the whole difference");
     }
 
     /// <summary>
-    /// The end-tag rule beside an image (case <c>ws-image-border</c>, 18 pt lines; the code front-end's <c>WhiteSpaceTests</c>
-    /// pins the same lines): Chromium puts "ab", the image and "cd" on three lines in the first two paragraphs. The engine
-    /// keeps the image on the line of a nowrap "ab" before it (paragraph 1), and "cd" on the line of an image inside a
-    /// nowrap element (paragraph 2), as the character before each opportunity does not wrap. Those two breaks are the
-    /// whole difference: with each taken in the engine's print, the engine's print is Chromium's.
+    /// Where a nowrap element ends and another starts at once, or a nowrap element that ends in a space is followed by a
+    /// collapsible space (case <c>ws-nowrap-span-end-adjacent</c>, 1 pt wide blocks on 15 pt lines): Chromium breaks there,
+    /// as the text between the two elements, or the space after the first, belongs to a parent that wraps. The engine sees
+    /// only the runs: the run after the first element does not wrap, or the space is the first element's, so it does not
+    /// break (THE RULE FOR THE END OF A NOWRAP ELEMENT takes the opportunity only where no element starts; a limit,
+    /// docs/architecture.md). Those four breaks are the whole difference: with each taken in the engine's print, the
+    /// engine's print is Chromium's.
     /// </summary>
+    /// <param name="name">The case.</param>
     [Theory]
-    [InlineData("ws-image-border")]
-    public void Beside_an_image_at_the_end_of_an_element_that_wraps_differently_the_engine_follows_the_character_before_not_Chromium_in_the_HTML_case(string name)
+    [InlineData("ws-nowrap-span-end-adjacent")]
+    public void Where_a_nowrap_element_ends_and_another_starts_or_a_space_follows_its_last_space_the_engine_does_not_break_where_Chromium_does(string name)
     {
         var (engine, chromium) = (Engine(name), HtmlCases.ChromiumPrint(name));
-        engine.Pages[0].Images[0].X0.Should().BeApproximately(24.691, 1e-3, "the image follows the nowrap \"ab\" on its line");
-        engine.Pages[0].Images[0].Y1.Should().BeApproximately(25.5, 1e-3);
-        (chromium.Pages[0].Images[0].X0, chromium.Pages[0].Images[0].Y1).Should().Be((12, 43.5), "Chromium breaks before it");
-        engine.Pages[0].Words.Single(word => On(word.Baseline, 79.5)).X0.Should().BeApproximately(20.4, 1e-3, "\"cd\" follows the nowrap image on its line");
+        var lines = engine.Pages.Single().Words.GroupBy(word => word.Baseline).OrderBy(line => line.Key).ToList();
+        lines.Select(line => string.Join(" ", line.Select(word => word.Text))).Should().Equal("ab- cd", "ab\u2013 cd", "ab\u2014 cd", "ab cd", "end");
+        var lines2 = chromium.Pages.Single().Words.GroupBy(word => word.Baseline).OrderBy(line => line.Key).ToList();
+        lines2.Select(line => string.Join(" ", line.Select(word => word.Text))).Should().Equal("ab-", "cd", "ab\u2013", "cd", "ab\u2014", "cd", "ab", "cd", "end");
 
-        var broken = BrokenBefore(BrokenBefore(engine, 79.5, 20.4, 18), 25.5, engine.Pages[0].Images[0].X0, 18);
-        HtmlCases.Difference(broken, chromium).Should().BeNull("the two breaks at the end tags are the whole difference");
+        // Each block one line lower: Chromium's two lines in place of the engine's one, what follows four lines of 15 pt lower.
+        var page = engine.Pages.Single();
+        var broken = new PrintedPages([page with
+        {
+            Words = [.. chromium.Pages.Single().Words.Where(word => word.Text != "end").Concat(page.Words.Where(word => word.Text == "end").Select(word => word with { Baseline = word.Baseline + (4 * 15) }))],
+        }]);
+        HtmlCases.Difference(broken, chromium).Should().BeNull("the four breaks where the elements end are the whole difference");
     }
 
     /// <summary>

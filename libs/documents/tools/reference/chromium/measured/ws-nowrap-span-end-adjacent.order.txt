@@ -1,0 +1,9 @@
+word 1 ab- 0 0 0
+word 1 cd 1 1
+word 1 ab– 2 2 2
+word 1 cd 3 3
+word 1 ab— 4 4 4
+word 1 cd 5 5
+word 1 ab 6 6
+word 1 cd 7 7
+word 1 end 8 8 8

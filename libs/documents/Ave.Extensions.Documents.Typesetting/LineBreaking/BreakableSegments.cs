@@ -395,9 +395,18 @@ internal static class BreakableSegments
             // nowrap " bb" stay on one line, a nowrap "aa" and " bb" break). Between two other characters §5.5 asks for "the
             // white-space property on the nearest common ancestor of the two characters", which runs do not know; Chromium
             // decides by its element's tags there (Blink LineBreaker::HandleOpenTag, HandleCloseTag), the engine by the
-            // character before, and the two differ where an element that wraps differently from its parent ends (listed in
-            // docs/architecture.md, cases ws-border). An atomic inline has the mode of the element it lies in (InlineLayout).
-            if (!opportunity.IsMandatory && !rules.Wraps(runOfCharacter[opportunity.Offset - 1]))
+            // character before. THE RULE FOR THE END OF A NOWRAP ELEMENT, with Chromium's rules (the HTML profile): where
+            // elements end between the two characters and none starts, the opportunity is also taken when the character after
+            // wraps, as Chromium decides at a closing tag by the element the text goes on in (case ws-nowrap-span-end:
+            // "<span nowrap>ab-</span>cd" breaks after the hyphen, and so after a slash, a dash or any character before which
+            // the line may break, also at the end of a pre element). An opportunity after a space stays the space's run's. A
+            // run without glyphs is an element's start, as the HTML front-end writes one where a plain element opens; runs
+            // built in code mark no start, so there the rule is not used. Where an element starts between them too, the
+            // engine cannot see the mode of the element around both (listed in docs/architecture.md, case
+            // ws-nowrap-span-end-adjacent). An atomic inline has the mode of the element it lies in (InlineLayout).
+            if (!opportunity.IsMandatory && !rules.Wraps(runOfCharacter[opportunity.Offset - 1])
+                && !(tailoring == LineBreakTailoring.Chromium && opportunity.Offset < text.Length && text[opportunity.Offset - 1] != ' '
+                    && rules.Wraps(runOfCharacter[opportunity.Offset]) && OnlyEndsBetween(runs, runOfCharacter[opportunity.Offset - 1], runOfCharacter[opportunity.Offset])))
             {
                 continue;
             }
@@ -417,6 +426,28 @@ internal static class BreakableSegments
         }
 
         return new Paragraph(text, placed, runStarts.ToImmutable(), segments.ToImmutable(), rules);
+    }
+
+    /// <summary>True when the runs <paramref name="before"/> and <paramref name="after"/> are different runs and every run
+    /// between them holds only end edges of inline boxes (<see cref="InlineBoxEdge.End"/>): elements end between them and
+    /// none starts. A run without glyphs starts an element (the HTML front-end gives a plain inline element one where it
+    /// opens), as does a start edge.</summary>
+    private static bool OnlyEndsBetween(IReadOnlyList<ValueList<ShapedGlyph>> runs, int before, int after)
+    {
+        if (after == before)
+        {
+            return false;
+        }
+
+        for (var run = before + 1; run < after; run++)
+        {
+            if (runs[run].Count == 0 || runs[run].Any(glyph => glyph.Edge != InlineBoxEdge.End))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>

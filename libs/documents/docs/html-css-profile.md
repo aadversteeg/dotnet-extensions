@@ -719,6 +719,12 @@ To keep two words together, put a no-break space (`&nbsp;`) between them, or wra
 `white-space: nowrap`. To allow a break where these rules forbid one, put a zero width space (`&#x200B;`) there; `wbr`
 is refused.
 
+Where an element with `white-space: nowrap` or `pre` ends, a line may break after the hyphen, slash or dash it ends
+with when the text after the element wraps (`<span style="white-space: nowrap">2026-</span>11` may break after the
+hyphen), not after a space it ends with (case `ws-nowrap-span-end`). A limit: where such an element ends and another
+starts at once, or one that ends in a space is followed by a space, Chromium may break there and the engine does not
+(case `ws-nowrap-span-end-adjacent`, listed).
+
 A word stays on its line while the line's text, each element's part of it rounded up to 1/64 px, is at most 1/64 px
 (0.0117 pt) wider than the line box (case `ta-fit-room`). A limit: on a justified line whose last word is shaped
 again before the space after it (a kerning pair with that space), Chromium keeps or moves that word within this 1/64

@@ -1,6 +1,7 @@
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.Fonts;
 using Ave.Extensions.Documents.Typesetting;
+using Ave.Extensions.Documents.Typesetting.LineBreaking;
 using Ave.Extensions.Functional;
 
 namespace UnitTests.Extensions.Documents.Typesetting;
@@ -45,6 +46,35 @@ public class NoWrapBreakTests
     {
         Lines(1, ("aa-", Wrapping), ("bb", NotWrapping)).Should().Equal("aa-", "bb");
         Lines(1, ("aa-", NotWrapping), ("bb", Wrapping)).Should().Equal("aa-bb");
+    }
+
+    /// <summary>The lines under Chromium's rules (<see cref="LineBreakTailoring.Chromium"/>, the HTML profile's), runs given
+    /// as glyphs with their modes.</summary>
+    private static IEnumerable<string> ChromiumLines(double width, params (ValueList<ShapedGlyph> Glyphs, RunWhiteSpace Mode)[] runs) =>
+        GreedyLineBreaker.BreakLines([.. runs.Select(run => run.Glyphs)], [.. runs.Select(run => run.Mode)], width,
+                (index, piece, _, _) => Result<ValueList<ShapedGlyph>, Ave.Extensions.ErrorPaths.Error>.Success(Unit(piece)), [], 0, LineBreakTailoring.Chromium).Value
+            .Select(line => string.Concat(line.Segments.SelectMany(segment => segment.Glyphs).Select(glyph => glyph.Text)));
+
+    [Fact]
+    public void With_Chromium_s_rules_where_a_nowrap_run_ends_the_opportunity_after_its_last_character_is_also_the_next_run_s()
+    {
+        // THE RULE FOR THE END OF A NOWRAP ELEMENT: "<span nowrap>aa-</span>bb" breaks after the hyphen.
+        ChromiumLines(1, (Unit("aa-"), NotWrapping), (Unit("bb"), Wrapping)).Should().Equal("aa-", "bb");
+        ChromiumLines(1, (Unit("aa-"), NotWrapping), (Unit("bb"), NotWrapping)).Should().Equal("aa-bb");
+        ChromiumLines(1, (Unit("aa-"), NotWrapping), ([ShapedGlyph.BoxEdge(2, InlineBoxEdge.End)], Wrapping), (Unit("bb"), Wrapping)).Should().Equal("aa-", "bb");
+    }
+
+    [Fact]
+    public void With_Chromium_s_rules_where_a_nowrap_run_ends_in_a_space_the_opportunity_after_it_stays_the_space_s() =>
+        ChromiumLines(1, (Unit("aa "), NotWrapping), (Unit("bb"), Wrapping)).Should().Equal("aa bb");
+
+    [Fact]
+    public void With_Chromium_s_rules_where_an_element_starts_between_the_two_characters_the_opportunity_stays_the_character_before_s()
+    {
+        // A run without glyphs is the start of a plain element (as the HTML front-end writes it), a start edge that of a box:
+        // the mode of the element around both is not known.
+        ChromiumLines(1, (Unit("aa-"), NotWrapping), ([], Wrapping), (Unit("bb"), Wrapping)).Should().Equal("aa-bb");
+        ChromiumLines(1, (Unit("aa-"), NotWrapping), ([ShapedGlyph.BoxEdge(2, InlineBoxEdge.Start)], Wrapping), (Unit("bb"), Wrapping)).Should().Equal("aa-bb");
     }
 
     [Fact]
