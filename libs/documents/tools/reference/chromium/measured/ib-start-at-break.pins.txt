@@ -1,0 +1,9 @@
+ib-start-at-break.boxes.txt 8
+ib-start-at-break.clips.txt 609
+ib-start-at-break.destinations.txt 1
+ib-start-at-break.glyphs.txt 609
+ib-start-at-break.lines.txt 58
+ib-start-at-break.links.txt 1
+ib-start-at-break.order.txt 717
+ib-start-at-break.print.txt 850
+ib-start-at-break.words.txt 609

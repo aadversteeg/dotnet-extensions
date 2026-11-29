@@ -621,7 +621,9 @@ public static class GreedyLineBreaker
                 return Result<IEnumerable<BreakableSegments.RunGlyph>, Error>.Success(WithHyphen(Range(first, last), parts.Hyphen));
             }
 
-            // The stretches to shape again: [from, left) at the start and [right, to) at the end; the paragraph's glyphs between.
+            // The stretches to shape again: [from, left) at the start and [right, to) at the end; the paragraph's glyphs between,
+            // within the content: an edge at the line's start or end that shares the content's first or last cluster is one of
+            // the leading or trailing glyphs, added once (THE RULE FOR AN ELEMENT'S START AT A BREAK).
             var left = reshapeLeft ? Math.Min(paragraph.NextSafe(from), to) : from;
             var right = reshapeRight ? Math.Max(paragraph.PreviousSafe(to), from) : to;
             if (right <= left)
@@ -630,7 +632,7 @@ public static class GreedyLineBreaker
                 return Pieces(from, to, parts.Hyphen);
             }
 
-            var middle = Range(paragraph.FirstStartingAt(left), paragraph.FirstStartingAt(right));
+            var middle = Range(Math.Max(first, paragraph.FirstStartingAt(left)), Math.Min(last, paragraph.FirstStartingAt(right)));
             if (right == to)
             {
                 // Only the start is shaped again; the paragraph's soft hyphen at the end becomes the hyphen.

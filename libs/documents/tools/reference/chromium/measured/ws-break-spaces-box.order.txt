@@ -1,0 +1,11 @@
+word 1 x 0
+word 1 y 2
+word 1 aaaa 3 3 3 3
+word 1 bbbb 3 3 3 3
+word 1 cc 5 5
+word 1 dddd 6 6 6 6
+word 1 eeee 6 6 6 6
+word 1 ffff 7 8
+word 1 gggg 10 10 10 10
+word 1 hhhh 10 10 10 10
+paint 1 4 73.500 60.750 93.000 73.500 #cccccc

@@ -238,6 +238,10 @@ public static partial class HtmlBoxGenerator
 
         /// <summary>Whether the frame lies inside an inline element with a box of its own (<see cref="InlineBoxStyle"/>).</summary>
         public bool InBox { get; init; }
+
+        /// <summary>For the frame of an inline element without a group of its own: where its empty run stands in
+        /// <see cref="Target"/>, or -1 when it has none.</summary>
+        public int Start { get; init; } = -1;
     }
 
     /// <summary>A link being built: the content of its parent it goes into, its id, its URI (for a link inside the document
@@ -647,12 +651,17 @@ public static partial class HtmlBoxGenerator
                         stack.Pop();
                         if (inline.Link is { } link)
                         {
-                            FinishLink(inline, link);
+                            FinishLink(stack, inline, link);
                         }
 
                         if (inline.Span is { } span)
                         {
-                            FinishSpan(inline, span);
+                            FinishSpan(stack, inline, span);
+                        }
+
+                        if (inline.Link is null && inline.Span is null && inline.Start >= 0)
+                        {
+                            Enclose(stack, inline.Target, inline.Start, inline.Element, inline.Depth + 1);
                         }
 
                         break;
@@ -1064,11 +1073,18 @@ public static partial class HtmlBoxGenerator
         /// </summary>
         /// <param name="stack">The open frames: the groups being built around the text lie on it, innermost first.</param>
         /// <param name="frame">The frame the text goes into.</param>
-        private static char PreviousCharacter(Stack<object> stack, InlineFrame frame)
+        private static char PreviousCharacter(Stack<object> stack, InlineFrame frame) =>
+            Before(stack, frame.Target, frame.Target.Count).FirstOrDefault(node => node is not TextRun { Text.Length: 0 }) is TextRun run ? run.Text[^1] : ' ';
+
+        /// <summary>The nodes before a place in the inline content, last first: those before it in its own content, then for
+        /// each group being built around it those before the group in the content the group goes into, read past the edges of
+        /// closed groups (their children, last first, in place of the group).</summary>
+        /// <param name="stack">The open frames: the groups being built around the place lie on it, innermost first.</param>
+        /// <param name="content">The content the place lies in.</param>
+        /// <param name="count">How many nodes of that content stand before the place.</param>
+        private static IEnumerable<Node> Before(Stack<object> stack, IReadOnlyList<Node> content, int count)
         {
-            // The contents to look back through, innermost first: the text's own, then for each group being built around it
-            // the content the group goes into. Closed groups in them are read from their end, with an explicit stack.
-            var contents = new List<IReadOnlyList<Node>> { frame.Target };
+            var contents = new List<(IReadOnlyList<Node> Nodes, int Count)> { (content, count) };
             foreach (var open in stack)
             {
                 if (open is not InlineFrame inline)
@@ -1078,39 +1094,33 @@ public static partial class HtmlBoxGenerator
 
                 if ((inline.Link?.Parent ?? inline.Span?.Parent) is { } parent)
                 {
-                    contents.Add(parent);
+                    contents.Add((parent, parent.Count));
                 }
             }
 
             var pending = new Stack<(IReadOnlyList<Node> Nodes, int Next)>();
-            foreach (var content in contents)
+            foreach (var (nodes, before) in contents)
             {
-                pending.Push((content, content.Count - 1));
+                pending.Push((nodes, before - 1));
                 while (pending.Count > 0)
                 {
-                    var (nodes, next) = pending.Pop();
+                    var (list, next) = pending.Pop();
                     if (next < 0)
                     {
                         continue;
                     }
 
-                    pending.Push((nodes, next - 1));
-                    switch (nodes[next])
+                    pending.Push((list, next - 1));
+                    if (list[next] is InlineGroup group)
                     {
-                        case TextRun { Text.Length: 0 }:
-                            break;
-                        case TextRun { Text: var before }:
-                            return before[^1];
-                        case InlineGroup group:
-                            pending.Push((group.Children, group.Children.Count - 1));
-                            break;
-                        default:
-                            return ' ';
+                        pending.Push((group.Children, group.Children.Count - 1));
+                    }
+                    else
+                    {
+                        yield return list[next];
                     }
                 }
             }
-
-            return ' ';
         }
 
         /// <summary>
@@ -1238,12 +1248,14 @@ public static partial class HtmlBoxGenerator
                         // CSS 2.1 §10.8.1: every inline box, also one without a glyph, has a line height that counts
                         // for the line box ("empty inline elements ... still have margins, padding, borders and a line
                         // height"); the model has no inline box, so an empty run in the element's style carries it.
+                        var start = -1;
                         if (TextStyleOf(element) is { } own)
                         {
+                            start = frame.Target.Count;
                             frame.Target.Add(new TextRun(NewId(), string.Empty, own, Source(element.Element.Position)));
                         }
 
-                        stack.Push(new InlineFrame(element, frame.Target, frame.Depth) { InLink = frame.InLink, InBox = frame.InBox });
+                        stack.Push(new InlineFrame(element, frame.Target, frame.Depth) { InLink = frame.InLink, InBox = frame.InBox, Start = start });
                     }
 
                     break;
@@ -1272,7 +1284,7 @@ public static partial class HtmlBoxGenerator
         /// <summary>Lines for inline content with something to draw; else an empty block (white space that collapses away,
         /// CSS 2.1 §9.4.2: a line box with no text and no preserved white space is treated as not there).</summary>
         private static (LayoutAlgorithmId Layout, ValueList<Node> Children) Content(List<Node> runs) =>
-            runs.All(run => run is TextRun text && text.Text.All(c => CollapsesUnder(c, text.Style.WhiteSpaceCollapse)))
+            runs.All(IsEmptyElement)
                 ? (LayoutAlgorithmId.Flow, [])
                 : (LayoutAlgorithmId.Inline, [.. runs]);
 

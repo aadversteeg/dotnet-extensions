@@ -1,0 +1,7 @@
+ib-empty-space-between.boxes.txt 1
+ib-empty-space-between.clips.txt 36
+ib-empty-space-between.glyphs.txt 36
+ib-empty-space-between.lines.txt 0
+ib-empty-space-between.order.txt 36
+ib-empty-space-between.print.txt 37
+ib-empty-space-between.words.txt 36

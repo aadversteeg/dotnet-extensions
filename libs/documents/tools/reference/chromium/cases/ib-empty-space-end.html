@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- An inline element that holds only white space, a line feed or a comment (and empty elements before it) before another element, wrapped and not: where its white space collapses away it is an element without content and lies with what stands before it, its white space carries its line height to no other line; after a letter or a forced break, or kept (pre-wrap), the white space is its content, on the same line. -->
+<style>@page { size: 300pt 1380pt; margin: 12pt; } body { font-size: 10.5pt; line-height: 15pt; } div { margin: 0 0 3pt 0; } i, b { font-style: normal; font-weight: normal; } .l3 { line-height: 30pt; } .f16 { font-size: 16pt; }</style></head><body>
+<div style="width: 40pt">aaaa <i class="l3"> </i><b>bbb</b></div>
+<div style="width: 40pt">aaaa <i class="f16"> </i><b>bbb</b></div>
+<div style="width: 40pt">aaaa <i class="l3">
+</i><b>bbb</b></div>
+<div style="width: 40pt">aaaa <i class="l3">
+  </i><b>bbb</b></div>
+<div style="width: 40pt">aaaa <i class="l3"> <!-- c --> </i><b>bbb</b></div>
+<div style="width: 40pt">aaaa <i class="l3"><b></b> </i><b>bbb</b></div>
+<div style="width: 40pt">aaaa <a href="#end" class="l3"> </a><b>bbb</b></div>
+<div style="width: 40pt">aaaa <i class="l3"> </i>bbb</div>
+<div style="width: 40pt">aaaa <i class="l3"> </i> <b>bbb</b></div>
+<div style="width: 40pt">aaaa <i class="l3"> </i><i class="l3"> </i><b>bbb</b></div>
+<div style="width: 40pt">aaaa <span><i class="l3"> </i>bbb</span></div>
+<div style="width: 40pt">aaaa <span><i class="l3"> </i><b>bbb</b></span></div>
+<div style="width: 40pt">aaaa bbb <i class="l3"> </i></div>
+<div style="width: 40pt"><i class="l3"> </i>aaaa <b>bbb</b></div>
+<div style="width: 40pt">aaaa<i class="l3"> </i><b>bbb</b></div>
+<div style="width: 40pt">aaaa<i class="l3">
+</i><b>bbb</b></div>
+<div style="width: 40pt">aaaa<i class="f16"> </i><b>bbb</b></div>
+<div style="width: 40pt"><span style="white-space: pre-wrap">aaaa <i class="l3"> </i><b>bbb</b></span></div>
+<div style="width: 40pt"><span style="white-space: pre-wrap">aaaa <i class="l3">
+</i><b>bbb</b></span></div>
+<div style="width: 40pt"><span style="white-space: nowrap">aaaa <i class="l3"> </i><b>bbb</b></span> cc</div>
+<div style="width: 100pt">aaaa<br><i class="l3"> </i><b>bbb</b></div>
+<div style="width: 100pt">aaaa <i class="l3">
+</i><b>bbb</b></div>
+<div id="end">end</div>
+</body></html>

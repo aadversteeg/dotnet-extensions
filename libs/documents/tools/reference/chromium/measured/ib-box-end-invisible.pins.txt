@@ -1,0 +1,7 @@
+ib-box-end-invisible.boxes.txt 1
+ib-box-end-invisible.clips.txt 134
+ib-box-end-invisible.glyphs.txt 134
+ib-box-end-invisible.lines.txt 1
+ib-box-end-invisible.order.txt 137
+ib-box-end-invisible.print.txt 145
+ib-box-end-invisible.words.txt 134

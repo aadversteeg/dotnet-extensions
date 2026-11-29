@@ -471,27 +471,44 @@ internal static class LineBoxes
     }
 
     /// <summary>
-    /// The runs that put no glyph on any line (an empty span, a span whose only space collapses at a line edge), each with
-    /// the line it lies on: the line of the last run before it that has glyphs, or the first line. "Empty inline elements
-    /// generate empty inline boxes, but these boxes still have margins, padding, borders and a line height, and thus
-    /// influence the line box height calculation just like elements with content" (CSS 2.1 §10.8), as Chromium counts
-    /// them (case <c>fr-empty-span</c>). After a forced break it lies on the line after the break, where its element
-    /// starts (THE RULE FOR AN ELEMENT'S START AFTER A FORCED BREAK): the line height of an element that starts right after
-    /// a <c>&lt;br&gt;</c> counts on that line only, as in Chromium (case <c>ib-start-after-break</c>: in <c>a&lt;br&gt;&lt;span
-    /// style="line-height: 30pt"&gt;b&lt;/span&gt;</c> the first line keeps its own height). An end edge glued to the break
-    /// keeps that place.
+    /// The runs that put no glyph on any line, each with the line it lies on (THE RULE FOR AN ELEMENT'S START AT A BREAK).
+    /// The HTML front-end writes a run without glyphs where an inline element opens, in the element's style, as the model has
+    /// no inline box: "Empty inline elements generate empty inline boxes, but these boxes still have margins, padding, borders
+    /// and a line height, and thus influence the line box height calculation just like elements with content" (CSS 2.1
+    /// §10.8). Such a start lies on the line of the element's first content, as Chromium breaks a line after an element's end
+    /// but never after its start (Blink <c>LineBreaker::HandleOpenTag</c>, measured on Chromium 159): in <c>aaaa &lt;span
+    /// style="line-height: 30pt"&gt;bbb&lt;/span&gt;</c> wrapped before "bbb" the first line keeps its own height (case
+    /// <c>ib-start-at-break</c>). Its content is the item after it when that item is a run in its style or in a group it does not
+    /// lie in, the start of another element (a run without glyphs or a start edge, taken as one nested in it) or an atomic
+    /// inline, whatever its style (the image that starts an underlined element has none of its decoration); a collapsible
+    /// space that ends the line before puts the start on that line (<c>aaaa&lt;span style="line-height: 30pt"&gt;
+    /// bbb&lt;/span&gt;</c> raises both lines). An element without content (the front-ends give it a group of its own, so
+    /// what follows does not lie in it) lies with what stands before it in its parent, and where it stands first in its
+    /// parent, where its parent starts; after a forced break on the line after the break; after a paragraph's last forced break, where
+    /// no line follows, on none (<c>a&lt;br&gt;&lt;span style="line-height: 30pt"&gt;&lt;/span&gt;</c> is one line of its own
+    /// height). A run whose glyphs all collapse at a line edge (a span of one space) lies with what stands before it. Edges of
+    /// inline boxes are placed by the line breaker (<c>BreakableSegments</c>, THE RULE FOR AN INLINE BOX'S EDGES IN A LINE)
+    /// and count here only as an element's start.
     /// </summary>
     /// <param name="lines">The paragraph's lines.</param>
     /// <param name="runs">The paragraph's runs.</param>
     /// <returns>Per line, the runs without glyphs that lie on it.</returns>
     public static IReadOnlyList<IReadOnlyList<ShapedRun>> EmptyRunsByLine(IReadOnlyList<TextLine> lines, IReadOnlyList<Item> runs)
     {
-        // One pass over the segments and one over the runs: linear in the paragraph.
+        // One pass over the segments and one over the runs (each chain of starts looked ahead once): linear in the paragraph.
+        var firstLineOf = new int?[runs.Count];
         var lastLineOf = new int?[runs.Count];
+        var startsWithSpace = new bool[runs.Count];
         for (var line = 0; line < lines.Count; line++)
         {
             foreach (var segment in lines[line].Segments)
             {
+                if (firstLineOf[segment.Run] is null)
+                {
+                    firstLineOf[segment.Run] = line;
+                    startsWithSpace[segment.Run] = segment.Glyphs is [{ Text: " " }, ..];
+                }
+
                 lastLineOf[segment.Run] = line;
             }
         }
@@ -500,27 +517,118 @@ internal static class LineBoxes
         var (current, afterBreak) = (0, false);
         for (var run = 0; run < runs.Count && lines.Count > 0; run++)
         {
-            if (lastLineOf[run] is { } line)
+            if (runs[run] is Edge)
             {
-                if (afterBreak && runs[run] is Edge && line == current)
-                {
-                    continue;
-                }
-
-                // A run on several lines: an empty run after it lies on its last line, or on the next after a forced break.
-                current = line;
-                afterBreak = runs[run] is ShapedRun { Glyphs: [.., { IsLineBreak: true }] } && line + 1 < lines.Count;
                 continue;
             }
 
-            // An atomic inline always has its glyph on a line.
-            if (runs[run] is ShapedRun empty)
+            if (lastLineOf[run] is { } line)
             {
-                byLine[afterBreak ? current + 1 : current].Add(empty);
+                // A run on several lines: what stands after it stands on its last line, or on the next after a forced break.
+                current = line;
+                afterBreak = runs[run] is ShapedRun { Glyphs: [.., { IsLineBreak: true }] };
+                continue;
             }
+
+            if (runs[run] is not ShapedRun empty)
+            {
+                continue;
+            }
+
+            if (empty.Glyphs.Count > 0)
+            {
+                Place(empty, null);
+                continue;
+            }
+
+            if (Ended(run, out var after))
+            {
+                // An element without content, with what stands before it; so are the elements without content inside it.
+                for (; run < after; run++)
+                {
+                    Place((ShapedRun)runs[run], null);
+                }
+
+                run--;
+                continue;
+            }
+
+            // A chain of starts shares the line of the content after its last start; an element without content inside the
+            // chain lies there too, with the start before it (its parent's, or that of an element without content before it).
+            var (last, next) = (run, run + 1);
+            while (next < runs.Count && runs[next] is ShapedRun { Glyphs.Count: 0 } && Inside(runs[last], runs[next]))
+            {
+                if (Ended(next, out after))
+                {
+                    next = after;
+                }
+                else
+                {
+                    last = next++;
+                }
+            }
+
+            var content = next < runs.Count ? ContentLine(runs[last], next) : null;
+            for (; run < next; run++)
+            {
+                Place((ShapedRun)runs[run], content);
+            }
+
+            run--;
         }
 
         return byLine;
+
+        void Place(ShapedRun empty, int? content)
+        {
+            var line = content ?? (afterBreak ? current + 1 : current);
+            if (line < lines.Count)
+            {
+                byLine[line].Add(empty);
+            }
+        }
+
+        // The line of the content that the start before the item opens, or null when that element has none. The item lies
+        // in the start's groups: a start whose element ends before it is one without content (Ended).
+        int? ContentLine(Item start, int item)
+        {
+            var opens = runs[item] switch
+            {
+                Edge edge => edge.Side == InlineBoxEdge.Start,
+                ShapedRun text => text.Groups.Count > start.Groups.Count || text.Run.Style == ((ShapedRun)start).Run.Style,
+                AtomicInline => true,
+                _ => false,
+            };
+            if (!opens)
+            {
+                return null;
+            }
+
+            if (afterBreak)
+            {
+                return current + 1;
+            }
+
+            var spaceEnds = runs[item] is ShapedRun { Glyphs: [{ Text: " " }, ..] } && !startsWithSpace[item];
+            return firstLineOf[item] is { } first && !(spaceEnds && first > current) ? first : current;
+        }
+
+        // Whether the start is that of an element without content that ends before the item after it, with the index of
+        // that item: its run lies in a group (the front-end gives such an element one of its own) that holds runs without
+        // glyphs only.
+        bool Ended(int start, out int after)
+        {
+            after = start + 1;
+            while (after < runs.Count && runs[after] is ShapedRun { Glyphs.Count: 0 } && Inside(runs[start], runs[after]))
+            {
+                after++;
+            }
+
+            return runs[start].Groups.Count > 0 && (after == runs.Count || !Inside(runs[start], runs[after]));
+        }
+
+        static bool Inside(Item start, Item item) =>
+            item.Groups.Count >= start.Groups.Count && Enumerable.Range(0, start.Groups.Count).All(index => item.Groups[index].Node == start.Groups[index].Node);
     }
 }
 
