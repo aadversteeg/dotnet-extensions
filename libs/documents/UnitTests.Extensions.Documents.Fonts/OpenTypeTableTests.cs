@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.Fonts;
 using Ave.Extensions.Documents.Fonts.OpenType;
@@ -144,5 +145,56 @@ public class OpenTypeTableTests
             [new Lookup(0, new LookupFlags(0), []), new Lookup(1, new LookupFlags(0), [])]);
 
         table.LookupsFor("cyrl", new HashSet<string> { "liga" }).Should().ContainSingle().Which.Index.Should().Be(0);
+    }
+
+    /// <summary>A table with two scripts and three features: latn liga (lookups 0, 2), latn kern (1), cyrl liga (3).</summary>
+    private static LayoutTable TwoScripts() => new(
+        [new ScriptTable("latn", new LanguageSystem(null, [0, 1])), new ScriptTable("cyrl", new LanguageSystem(null, [2]))],
+        [new FeatureTable("liga", [2, 0]), new FeatureTable("kern", [1]), new FeatureTable("liga", [3])],
+        [.. Enumerable.Range(0, 4).Select(index => new Lookup(index, new LookupFlags(0), []))]);
+
+    [Fact]
+    public void Equal_feature_sets_get_the_same_kept_lookups()
+    {
+        var table = TwoScripts();
+
+        var first = table.LookupsFor("latn", new HashSet<string> { "liga", "kern" });
+        var second = table.LookupsFor("latn", new[] { "kern", "liga", "ccmp" }.ToFrozenSet());
+
+        first.Select(lookup => lookup.Index).Should().Equal(0, 1, 2);
+        (first == second).Should().BeTrue("a set with the same of the table's tags in it, another instance and order, gets the kept array");
+    }
+
+    [Fact]
+    public void Different_feature_sets_and_scripts_do_not_mix()
+    {
+        var table = TwoScripts();
+
+        table.LookupsFor("latn", new HashSet<string> { "liga" }).Select(lookup => lookup.Index).Should().Equal(0, 2);
+        table.LookupsFor("latn", new HashSet<string> { "kern" }).Select(lookup => lookup.Index).Should().Equal(1);
+        table.LookupsFor("latn", new HashSet<string> { "liga", "kern" }).Select(lookup => lookup.Index).Should().Equal(0, 1, 2);
+        table.LookupsFor("latn", new HashSet<string>()).Should().BeEmpty();
+        table.LookupsFor("cyrl", new HashSet<string> { "liga" }).Select(lookup => lookup.Index).Should().Equal(3);
+        table.LookupsFor("cyrl", new HashSet<string> { "kern" }).Should().BeEmpty("cyrl has no kern");
+        table.LookupsFor("latn", new HashSet<string> { "liga" }).Select(lookup => lookup.Index).Should().Equal(0, 2);
+    }
+
+    [Fact]
+    public void A_table_keeps_a_bounded_number_of_selections_and_answers_the_rest_all_the_same()
+    {
+        // Script tags the table does not list all fall back to latn: one selection each.
+        var table = TwoScripts();
+        var liga = new HashSet<string> { "liga" };
+        for (var script = 0; script < LayoutTable.MaxKeptSelections; script++)
+        {
+            table.LookupsFor($"s{script:D3}", liga);
+        }
+
+        var once = table.LookupsFor("past", liga);
+        var again = table.LookupsFor("past", liga);
+
+        again.Select(lookup => lookup.Index).Should().Equal(0, 2);
+        (once == again).Should().BeFalse($"no more than {LayoutTable.MaxKeptSelections} selections are kept");
+        (table.LookupsFor("s000", liga) == table.LookupsFor("s000", liga)).Should().BeTrue("the selections kept before stay");
     }
 }

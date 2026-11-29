@@ -1,7 +1,7 @@
 a2-row-end-nested-under-header-end open 2 pages, Chromium 3 (print.txt)
 29 differences:
 - 2 pages, Chromium 3 (print.txt)
-- page 2 reads 'x0 x1 x2 x3 x4 x5 x6 x7 x8 after', Chromium 'H x0 x1 x2 x3 x4 x5 x6 x7 x8 after'; the engine's page 2: digest bc59c6888857f449 (print.txt)
+- page 2 reads 'x0 x1 x2 x3 x4 x5 x6 x7 x8 after', Chromium 'H x0 x1 x2 x3 x4 x5 x6 x7 x8 after'; the engine's page 2: digest 1dbe7abc3674a472 (print.txt)
 - page 2 painted area: the pixel at (12.75, 12.75): the engine paints it and Chromium does not; the engine paints 2336 px #000000, Chromium 2740 px; 768 px differ so, from (12.75, 12.75) to (287.25, 177) (print.txt)
 - page 2 painted area: the pixel at (13.5, 27.75): Chromium paints it and the engine does not; the engine paints 2336 px #000000, Chromium 2740 px; 1172 px differ so, from (12, 27.75) to (288, 192) (print.txt)
 - rectangles on page 3, the engine has 2 pages (lines.txt)

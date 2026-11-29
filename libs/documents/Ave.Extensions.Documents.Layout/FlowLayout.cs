@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.ErrorPaths;
@@ -17,6 +19,10 @@ namespace Ave.Extensions.Documents.Layout;
 /// </summary>
 public static class FlowLayout
 {
+    /// <summary>The children, as boxes, of each flow box that continues from an earlier page: checked and copied once for
+    /// the box, not again on every page it continues on. An entry lives as long as its box.</summary>
+    private static readonly ConditionalWeakTable<Box, Box[]> ChildBoxes = [];
+
     /// <summary>The Flow algorithm; see <see cref="LayoutAlgorithm"/> for the contract.</summary>
     /// <remarks>
     /// <para>Children are placed in order. The vertical distance between two children is ONE collapsed margin:
@@ -68,12 +74,11 @@ public static class FlowLayout
     /// <returns>The fragment and continuation, NoRoom, or an error.</returns>
     public static Result<LayoutResult, Error> Layout(LayoutEnvironment environment, Box box, ConstraintSpace space, BreakToken? incoming)
     {
-        if (box.Children.Any(child => child is not Box))
+        if (BoxesOf(box, continues: incoming is not null) is not { } children)
         {
             return Result<LayoutResult, Error>.Failure(LayoutErrors.InvalidContent(box, "flow layout needs box children; text belongs in an inline box."));
         }
 
-        var children = box.Children.Cast<Box>().ToImmutableArray();
         if (incoming is not null && InvalidToken(incoming, children.Length) is { } reason)
         {
             return Result<LayoutResult, Error>.Failure(LayoutErrors.InvalidBreakToken(box, incoming, reason));
@@ -88,6 +93,24 @@ public static class FlowLayout
                 FlowEarlyBreak flow => flow,
                 _ => throw new ArgumentException($"Flow received a {breakAt.GetType().Name} it did not report.", nameof(space)),
             }));
+    }
+
+    /// <summary>The children of <paramref name="box"/> as boxes, or null when one of them is not a box; kept in
+    /// <see cref="ChildBoxes"/> when the box <paramref name="continues"/> from an earlier page.</summary>
+    private static ImmutableArray<Box>? BoxesOf(Box box, bool continues)
+    {
+        if (ChildBoxes.TryGetValue(box, out var kept))
+        {
+            return ImmutableCollectionsMarshal.AsImmutableArray(kept);
+        }
+
+        if (box.Children.Any(child => child is not Box))
+        {
+            return null;
+        }
+
+        Box[] boxes = continues ? ChildBoxes.GetValue(box, static flow => [.. flow.Children.Cast<Box>()]) : [.. box.Children.Cast<Box>()];
+        return ImmutableCollectionsMarshal.AsImmutableArray(boxes);
     }
 
     /// <summary>Why a flow box of <paramref name="childCount"/> children cannot resume from <paramref name="token"/>, or null

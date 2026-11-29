@@ -1,0 +1,8 @@
+tpo-separated.boxes.txt 2
+tpo-separated.clips.txt 1
+tpo-separated.glyphs.txt 1
+tpo-separated.images.txt 1
+tpo-separated.lines.txt 1
+tpo-separated.order.txt 5
+tpo-separated.print.txt 12
+tpo-separated.words.txt 1
