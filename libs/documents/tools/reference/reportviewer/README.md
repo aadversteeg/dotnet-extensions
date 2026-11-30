@@ -114,9 +114,9 @@ Points with three decimals, origin top left of the page, pages from 1:
   glyph that gives no character stops the read-back with a message. A no-break space is drawn with the space glyph and
   reads back as a space. This holds for `words.txt` and `lines.txt`;
 - `<case>.lines.txt`: every text the PDF draws, as `page x baseline fontname size text`: the origin of its first glyph,
-  the font name (without the subset tag, spaces as `_`) and the size as the PDF sets them. ReportViewer draws one text
-  per line, except that it splits a line where a run of digits starts or ends (`Row1 Hxg` is `Row`, `1`, ` Hxg`) and
-  at a lone carriage return;
+  the font name (without the subset tag, spaces as `_`) and the size as the PDF sets them. ReportViewer draws a line as
+  one text in most cases, but not always: `t4-box` draws `Row1 Hxg` as three texts (`Row`, `1`, ` Hxg`) where
+  `t3-lines` draws `Line1 Hxg` as one, and `t2-breaks` splits a line at a lone carriage return;
 - `<case>.shapes.txt`: `fill page x0 y0 x1 y1 #rrggbb` per filled path, `stroke page x0 y0 x1 y1 #rrggbb width` per
   stroked path (its bounding rectangle), in drawing order;
 - `<case>.clips.txt`: `clip page level x0 y0 x1 y1` per clip path, in drawing order (level 0 is the outermost, the
@@ -166,12 +166,12 @@ away from zero.
 - Alignment: a left-aligned line starts at the content left to the nearest mil; a right-aligned one at the content left
   to the nearest mil, plus the content width to the nearest mil, minus the line width; a centred one at the content left
   to the nearest mil plus half the free width (content width less line width) to the nearest mil (`t1-width-*`: 210 of
-  210 starts; `t2-wrap-*`: 75 of 75 right-aligned starts, also of the first line of a wrapped paragraph at 8 pt;
+  210 starts; `t2-wrap-*`: 75 of 75 right-aligned starts, also of the first line of a wrapped paragraph at 8 and 9 pt;
   `t2-breaks`: with a trailing space).
 - Drawing: the PDF draws each line as one text without kerning, with the advance widths in thousandths of an em cut to
   whole numbers, so a kerned line is drawn wider than it was measured, and a right-aligned kerned line runs past the
-  content box and is cut by its clip (`t1-width-14`: `AVAVAV` is placed 53.032 wide, drawn 56.864 wide, ends 3.83 pt
-  past the clip).
+  content box and is cut by its clip (`t1-width-14`: `AVAVAV` is measured 53.064 wide, so it starts 53.032 before the
+  clip edge, is drawn 56.864 wide and ends 3.83 pt past the clip).
 - Wrapping: a line keeps its last word when the content width, to the nearest mil, is at least the line's measured
   width. 33 of 51 sweeps switch exactly there, inside one 0.02 pt step: all at 6, 7.5, 10, 12 and 14 pt, 13 of 15 at
   9 pt, 5 of 15 at 8 pt, none at 7 and 8.5 pt. In the other 18 the line keeps its last word in a narrower box, 0.06 to
@@ -204,9 +204,11 @@ away from zero.
   no width; a tab prints as one space (`t2-breaks`). The cases write every carriage return and line feed in a value as
   a character reference, and `.gitattributes` keeps the folder in LF, so that no checkout changes a value.
 - Line height: baseline to baseline is usWinAscent × size / unitsPerEm to the nearest mil plus usWinDescent × size /
-  unitsPerEm to the nearest mil, each part on its own; the first
-  baseline is at the content top plus usWinAscent × size / unitsPerEm to the nearest mil, the sum again to the nearest
-  mil (`t3-lines`: 90 of 90 baselines; 8, 9, 10, 12, 14 pt give 11.304, 12.744, 14.184, 16.992, 19.8 pt). The `hhea`
+  unitsPerEm to the nearest mil, each part on its own; the first baseline is at the content top plus usWinAscent ×
+  size / unitsPerEm to the nearest mil, the sum again to the nearest mil (`t3-lines`: 90 of 90 baselines; 8, 9, 10,
+  12, 14 pt give 11.304, 12.744, 14.184, 16.992, 19.8 pt). At those sizes the sum of the two parts to the nearest mil
+  gives the same; `t2-wrap-7.5` tells them apart: its two-line boxes have their baselines 10.584 pt apart (116 + 31
+  mils), where the sum would give 10.656 (148 mils). The `hhea`
   and `OS/2` typo values (1974, −426, gap 0) play no part.
 - Growth: a growing box is as high as its lines times the line height plus the top and bottom padding as given
   (`t3-lines`: 10 pt with padding 2 gives 18.184, 32.368, 46.552 pt).
@@ -218,8 +220,8 @@ away from zero.
 - No `CanGrow`: a line is drawn when its top lies inside the content box, and is then cut at the content box; the lines
   after it are not drawn (`t4-box`: content heights 8, 14, 18 and 26 pt draw 1, 1, 2 and 2 lines of 14.184 pt).
 - Faces: bold and italic use the Bold and Italic files; bold italic, which has no file, is the Bold font slanted by a
-  text matrix with skew 0.3333 and is measured about a quarter em wider than bold (`t5-faces`: 98.392 against 95.944
-  at 10 pt, 0.245 em; 137.776 against 134.320 at 14 pt, 0.247 em).
+  text matrix with skew 0.3333 and is measured about a quarter em wider than bold (`t5-faces`, measured widths by the
+  alignment rule: 98.424 against 95.976 at 10 pt, 0.245 em; 137.808 against 134.352 at 14 pt, 0.247 em).
 - Mixed sizes: each line of a paragraph is as high as the largest line height of the runs on it, and its baseline is
   the largest ascent of those runs below its top (`t5-faces`: 8 pt with 14 pt gives one line 19.8 high; wrapped, the
   first line of only 8 pt text is 11.304 high and the next 19.8).
@@ -227,5 +229,6 @@ away from zero.
   texts are drawn by glyph number with a second, Type0 Identity-H font of the same file, whose ToUnicode map lacks the
   ligature glyphs and some others: texts with a ligature, with a no-break space, with a character outside WinAnsi and
   with accented letters (`t2-glyph-path`: `fit office flow`, `alpha beta` with a no-break space, `∞`, `Ééèêë àçñ öüß`;
-  also `t2-breaks`, `data-null-decimal`, `t1-width-*`); which texts take that path has no simple rule yet. No `TJ`, `Tc`, `Tw`, `Tz` or `Ts` operator appears; font sizes
-  are written 0.001 below the size asked (`9.999`).
+  also `t2-breaks`, `data-null-decimal`, `t1-width-*`); which texts take that path has no simple rule yet.
+  No `TJ`, `Tc`, `Tw`, `Tz` or `Ts` operator appears. Font sizes below 8 pt are written as asked, from 8 pt on 0.001
+  below the size asked (`t2-size-*`: 6.0 to 7.9 as asked, 8.0 to 14.0 written as 7.999 to 13.999; 10 pt as `9.999`).
