@@ -187,6 +187,8 @@ internal static class TableSegments
     /// piece measures its own cut cells to their end and asks about their rests in turn, so its pieces cost more than the
     /// whole rest, where no table inside is cut. So is a rest where the pieces give no answer (no page area is known, a
     /// piece fails or does not move on).
+    /// The pieces start a page and the whole rest does not; the two give the same answer only while layout refuses a forced
+    /// break inside a table cell, as a forced break in the rest would end a piece where the whole rest goes on.
     /// </summary>
     /// <param name="table">The table.</param>
     /// <param name="segment">The segment the cut is in.</param>
@@ -201,6 +203,8 @@ internal static class TableSegments
             var box = CellLayoutBox(table, segment, new ActiveCell(next.Cell, info.Row, next.Token, false));
             var space = new ConstraintSpace(table.CellWidth(info), page, IsAtPageStart: true, IsNewFormattingContext: true) { FragmentainerBlockSize = page };
             var token = next.Token;
+            // No count bounds the loop: each piece moves the break position forward, and a piece that returns its own
+            // start is caught below.
             while (table.Environment.Layout(box, space, token) is { IsSuccess: true, Value: LayoutResult.Placed placed })
             {
                 RestPieces++;

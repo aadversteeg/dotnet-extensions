@@ -408,7 +408,9 @@ internal static class TableBreaks
             return Result<bool, Error>.Success(false);
         }
 
-        // The first rest that draws answers; the rests of the cells after it are not laid out.
+        // The first rest that draws answers; the rests of the cells after it are not laid out. An error such a rest, or a
+        // failing piece of one, would give still comes: at unlimited height it comes from the content, which the cell's
+        // measure laid out already, and at a page's height the next page gives it when it lays the rest out for real.
         foreach (var cell in cut.Where(cell => !cell.Next.IsComplete))
         {
             var draws = TableSegments.RestDraws(table, segment, cell.Next);
