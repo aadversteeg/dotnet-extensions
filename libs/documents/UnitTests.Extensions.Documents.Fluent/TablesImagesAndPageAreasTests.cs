@@ -91,6 +91,23 @@ public class TablesImagesAndPageAreasTests
         cells.Should().AllSatisfy(cell => (cell.Role, cell.Style.VerticalAlign).Should().Be((SemanticRole.Generic, VerticalAlign.Middle)));
     }
 
+    /// <summary>A cell and a row of blocks take the baseline alignment as they take the others, and the model check accepts
+    /// it on their cells.</summary>
+    [Fact]
+    public void A_cell_and_a_row_of_blocks_aligned_on_the_baseline_give_cells_aligned_on_the_baseline()
+    {
+        var table = Table(Columns(Fill(1), Fill(1)), [TableRow([Cell("a").VerticalAlign(VerticalAlign.Baseline), Cell("b")])]);
+        var row = Row([Paragraph("left"), Paragraph("right")]).VerticalAlign(VerticalAlign.Baseline);
+
+        var model = Model(Doc(table, row));
+
+        var tableCells = ((Box)((Box)First(model).Children[0]).Children[0]).Children.Cast<Box>().Select(cell => cell.Style.VerticalAlign);
+        tableCells.Should().Equal(VerticalAlign.Baseline, VerticalAlign.Top);
+        var rowCells = ((Box)((Box)((Box)model.Root.Children[1]).Children[0]).Children[0]).Children.Cast<Box>().Select(cell => cell.Style.VerticalAlign);
+        rowCells.Should().Equal(VerticalAlign.Baseline, VerticalAlign.Baseline);
+        ModelCheck.Check(model).IsSuccess.Should().BeTrue();
+    }
+
     [Fact]
     public void An_image_becomes_a_figure_box_with_the_decoded_image()
     {

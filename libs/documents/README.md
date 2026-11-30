@@ -418,11 +418,19 @@ Tests that need Docker (veraPDF, qpdf and the other reference tools in pinned im
 says so; `dotnet test --filter Category!=Reference` leaves them out. On Linux and macOS the containers run as the
 current user.
 
-The JPEG conformance tests (`JpegConformanceTests`) download the ITU-T T.83 data, which may not be redistributed, and
-carry the trait `Category=Network`, the repository's trait for tests that reach a host outside. They fetch it only when
-they run (not when tests are listed or filtered out), check its SHA-256, and keep the zip in the temporary folder for the
-next run, checked again each time. When it cannot be fetched they fail on CI (`GITHUB_ACTIONS` or `CI` is `true`) and
-are skipped with the reason elsewhere; `dotnet test --filter Category!=Network` leaves them out.
+The JPEG conformance tests (`JpegConformanceTests`) download the ITU-T T.83 data, which carries a copyright notice and
+no licence to redistribute it, and carry the trait `Category=Network`, the repository's trait for tests that reach a
+host outside. They fetch it only when they run (not when tests are listed or filtered out), in up to three attempts,
+and check it against the SHA-256 pinned in `T83Archive.cs`. They keep the zip for the next run, checked again each
+time: in the folder `AVE_EXTENSIONS_TEST_DATA` names, or the temporary folder. The CI workflow keeps that folder
+between runs (a GitHub Actions cache keyed on `T83Archive.cs`), so CI downloads the data once for each operating system
+and architecture, and asks the site again only when `T83Archive.cs` changes, when the kept copy has been dropped, or on a
+pull request's first run while `main` has not kept it yet. When it cannot be fetched they fail on CI (`GITHUB_ACTIONS` or
+`CI` is `true`) with a message that says it was the download, and are skipped with the reason elsewhere; a downloaded
+file that is not the pinned archive fails them everywhere, and a kept file that does not match is fetched again. When
+the site is down, re-run the failed job later: the data does not
+change, and once one run has kept it, the site is no longer needed. `dotnet test --filter Category!=Network` leaves
+them out.
 
 `pwsh -NoProfile -File tools/verify-samples.ps1` publishes the samples, proves the publish folder contains only IL-only
 managed assemblies, runs them, and checks the PDFs with the independent tools listed above, all in Docker; the PNG

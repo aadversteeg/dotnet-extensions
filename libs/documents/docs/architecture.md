@@ -485,6 +485,17 @@ per slot and takes minutes (measured on a Linux development machine, .NET 10, Re
 2^22 slots, 4 096 × 1 024, about 210 s and 61 GB; the peak stays under 200 MB). Making that time grow with the table
 is work on the table layout, not a lower limit.
 
+A table cell cut over many pages costs its pages times its content: on every page the table measures the rest of each
+cut cell to its end at unlimited height to size the row, and every table inside the cell does the same for its own cut
+cells. Whether that rest still draws something (`TableBreaks`, CutShows) is asked one page area of it at a time and
+answered at the first that draws (`Tracks/TableSegments.cs`, `RestDraws`), for a cell that holds no table; a cell that
+holds one lays its rest out whole, as its pieces would cost more. An ordinary document that puts all its content in one
+layout table (one cell around the whole text, as many documents made for e-mail do) is this case. Measured on a Linux
+development machine (.NET 10, Release, two cores; 3 000 short paragraphs over 94 A4 pages, the middle of three runs):
+the paragraphs alone take 0.70 s and 0.19 GB allocated; in one table 3.2 s and 3.6 GB; in two nested tables 6.0 s and
+10.2 GB; in four 12.7 s and 24.5 GB. A header row costs more: in one table with a header row repeated on every page
+(97 pages) 4.4 s and 6.9 GB. A measure of a continuing cell bounded by the page is not built.
+
 In style resolution a limit that is reached ends the work where it is reached: the style resolution fails with the limit's
 error, in both modes of `HtmlStyleOptions.Unsupported`, and returns no partly styled tree. Selector matching
 (`Css/Selectors/SelectorMatcher.cs`) computes, per step of a selector and element, whether the steps up to it match
@@ -739,7 +750,7 @@ start tag, with the property and the value) only where it would change the print
 | `color` | alpha 1; any on an element without text of its own | other alphas where text is drawn |
 | `white-space` and its longhands `white-space-collapse`, `text-wrap-mode` | `collapse`, `preserve`, `preserve-breaks`, `break-spaces`, `wrap`, `nowrap`, as the text style of the element's text (`TextStyle.WhiteSpaceCollapse`, `TextStyle.TextWrapMode`; the text goes to the model as written, line feeds and all) | `preserve-spaces`, `discard` (by the registry); a tab where spaces are preserved (`preserve`, `break-spaces`: tab stops are not built), at its text with its offset; white space between block boxes that its mode preserves |
 | `text-decoration-line`, `text-decoration-color`, `text-decoration-style`, `text-decoration-skip-ink` | every line and combination, applied to the element's text and the text of every element inside it, through block boxes, not into an image: the parent's lines, then the element's own in the order underline, overline, line-through, each in the element's font and its decoration colour (`currentcolor` its `color`; `TextStyle.Decorations`); `solid`; `auto`, `none` from the element the text lies in (`TextStyle.DecorationSkipInk`) | a decoration colour of another alpha than 1; a text with more than 16 lines (at the start tag of the element it lies in); `blink`, `spelling-error`, `grammar-error`, other styles, a thickness, an underline offset or position other than `auto` and `skip-ink: all` (refused by the registry) |
-| `vertical-align` | `baseline`; any on a block box; on an inline element that is not an image `super`, `sub`, a length and a percentage (of its own line height), as the shift of its text's baseline in Chromium's layout unit (`TextStyle.BaselineShift`; `super` the parent's font size in 1/64 px divided by 3, `sub` by 5, each cut to 1/64 px plus 1 px; a length or percentage cut toward zero; cases `va-*`); laid out by THE RULE FOR A SHIFTED RUN ON THE LINE; on a table cell `top`, `middle`, `bottom` and `baseline`, which is drawn as `top`, as Chromium prints it (cases `tv-baseline-sizes`, `tv-baseline-height`: each cell's first line at its own content top, whatever the font sizes and paddings of the row; a browser window aligns the baselines), with a row as tall as its tallest cell where Chromium's is as tall as the aligned baselines ask (Known limits, "Cells aligned on the baseline") | `text-top`, `text-bottom` (by the registry); `top`, `middle`, `bottom` on an inline box; any other value on an image; at the element's start tag: a shifted element inside another inline element (Chromium paints the outer element's text at a whole pixel) and one inside text with a decoration from around it (Chromium draws that line on the outer baseline; case `va-nested`); an image or a `br` inside a shifted element |
+| `vertical-align` | `baseline`; any on a block box; on an inline element that is not an image `super`, `sub`, a length and a percentage (of its own line height), as the shift of its text's baseline in Chromium's layout unit (`TextStyle.BaselineShift`; `super` the parent's font size in 1/64 px divided by 3, `sub` by 5, each cut to 1/64 px plus 1 px; a length or percentage cut toward zero; cases `va-*`); laid out by THE RULE FOR A SHIFTED RUN ON THE LINE; on a table cell `top`, `middle`, `bottom` and `baseline` (`VerticalAlign.Baseline`), as Chromium prints it: each baseline cell's content at its own top, whatever the font sizes and paddings of the row, and the row as tall as the cells would be with their first baselines on one line (cases `tv-baseline-*`; a browser window aligns the baselines) | `text-top`, `text-bottom` (by the registry); `top`, `middle`, `bottom` on an inline box; any other value on an image; at the element's start tag: a shifted element inside another inline element (Chromium paints the outer element's text at a whole pixel) and one inside text with a decoration from around it (Chromium draws that line on the outer baseline; case `va-nested`); an image or a `br` inside a shifted element |
 | `box-decoration-break` | `slice`; `clone` on a box without border, padding or background (on an inline box, without horizontal margins either) | `clone` where it would draw |
 | an inline box (an inline element with a background, border, padding or horizontal margin) | a group with a box (THE RULE FOR AN INLINE BOX IN HTML), on one line or sliced over lines and pages, also an empty one (alone in a paragraph too), nested ones, `mark` (its yellow background), `code` and `kbd` with a font family that resolves, links with a box of their own, inside a box or around one, images inside a box | a box broken at a soft hyphen, and one on a line that starts a later page and reaches above its page area (`Documents.Input.Unsupported.InlineBox`, at layout, at the element); an image inside both a box and a link (`Documents.Html.Unsupported.InlineBox`, at the image) and an empty link with a box of its own (`Documents.Html.Unsupported.Link`, at the link); an empty box alone in a paragraph with a vertical padding or border and no left or right edge; rounded corners (by the registry) |
 | `font-variant-numeric`, `font-feature-settings` | `normal`, `lining-nums`, `oldstyle-nums`, `proportional-nums`, `tabular-nums`, `ordinal`; the tags `lnum`, `onum`, `pnum`, `tnum`, `ordn` on or off, over the variant (`TextStyle.FontFeatures`, applied by the shaper as the font's lookups say; cases `fn-*`) | `diagonal-fractions`, `stacked-fractions` (Lato's `frac` is a contextual substitution the shaper does not apply), `slashed-zero` (no font of the cases has one), other tags and values (by the registry) |
@@ -935,7 +946,16 @@ of its content box, its padding and border (with collapsed borders its halves of
 `box-sizing: border-box` with separated borders of its border box (cases `tg-row`, `tg-cell`). A table's height is of its
 border box: the extra goes to the body rows without a height of their own or of a cell, in proportion to their heights;
 header rows and rows with a height keep theirs; a height less than the rows' has no effect (cases `tg-table`,
-`tg-table-small`). A cell's content keeps its alignment in the taller row. A cell over several rows that is taller than
+`tg-table-small`). A cell's content keeps its alignment in the taller row. A row with cells aligned on the baseline
+(`VerticalAlign.Baseline`) is at least as tall as those cells would be with their first baselines on one line: the largest
+distance from such a cell's top to its first baseline plus the largest distance from a first baseline to the bottom of such
+a cell that ends in the row (THE RULE FOR A ROW OF CELLS ALIGNED ON THE BASELINE, `Layout/Tracks/TableSegments.cs`). In
+the rows of a table's body the content stays at the top, as Chromium prints it; in header and footer rows Chromium lines
+the first baselines up and the engine does not yet (Known limits, "Cells aligned on the baseline in header and footer
+rows"). A cell's first baseline is that of its first line, or of the
+first row of a table that comes first (the largest first baseline of its cells aligned on the baseline, else the bottom of
+its first cell's content); an empty cell takes no part, a cell over several rows gives its first row only the part above
+its first baseline, and a row a page break cuts keeps that height over the break (cases `tv-baseline-*`). A cell over several rows that is taller than
 them, by its content or by its own height, gives what it asks beyond them to its rows (THE RULE FOR A SPANNING CELL TALLER
 THAN ITS ROWS, `Layout/Tracks/TableSegments.cs`): in equal parts to the rows after its first in which another spanning
 cell starts; else to its rows with content and without a height of their own or of a cell of that row alone, in
@@ -1207,6 +1227,9 @@ Each is documented next to its code as well.
   why is not known (the paint order of a table, in *HTML front-end: box generation*). `font-sizes`: its lines are wider
   than the page area, so Chromium shrinks the print (the next item), and its boxes on one line cannot be paired.
   `tools/reference/chromium/open-cases.txt` lists every open case with its reason.
+- **A word break in a font without a space glyph (PDF):** a line that ends in a font without a space glyph, for
+  instance a symbol font, gets no space in the text of the PDF at its end, so a reader joins its last word to the first
+  word of the next line (`WordBreakSpaceTests`).
 - **A check made by hand (PDF/UA):** an image that shows words (a logo with a name) gets only its alternative text;
   there is no ActualText option, so a person checks that the alternative text says those words
   (`docs/pdf-profiles-and-accessibility.md`, condition 13-008).
@@ -1251,18 +1274,6 @@ Each is documented next to its code as well.
 - **A ligature across the border of an inline element:** the engine's text keeps every character the glyph
   shows, Chromium's print maps it to the first run's characters only (`f<span>i</span>x` reads "fx"; the rule for shaping
   across runs above; case `sr-same-font`, listed; `HtmlListedDifferenceTests`).
-- **Cells aligned on the baseline (HTML):** `vertical-align: baseline` (and `valign="baseline"` on a cell or a row) is
-  drawn as `top`, and the row is as tall as its tallest cell. Chromium 159 also prints each cell's first line at the
-  cell's own top, but makes the row as tall as the cells would be with their first baselines on one line: the largest
-  part above a first baseline (font size, line height, top padding and border, a first paragraph's margin, an image)
-  plus the largest part below one; an empty cell takes no part. So where one baseline cell's first baseline lies lower
-  and another reaches deeper below its own, the engine's row is shorter, and a cell aligned at the bottom or the middle
-  stands higher: 3 pt in a row of a 10.5 pt cell of two lines beside a 14 pt cell, 16.5 pt beside an image (cases
-  `tv-baseline-rows`, `tv-baseline-first`, `tv-baseline-attributes`, listed; `HtmlListedDifferenceTests`). Rows whose
-  baseline cells do not differ so print the same (`tv-baseline-sizes`, `tv-baseline-height`). The shorter row can also
-  move a page break: the engine keeps a row on a page that Chromium moves to the next (three such rows on the first page
-  of a table where Chromium keeps two). The document model has no baseline alignment for a cell, so the layout cannot
-  size the row so.
 - **A spanning cell taller than its rows over a page break:** where a page end cuts the rows of a cell over several rows
   that is taller than them, the engine still gives what the cell asks beyond its rows to the last of them; Chromium 159
   shares it there too, in proportion, as on one page. A cell of 14 lines over 6 rows, five of one line and the third of
@@ -1271,6 +1282,17 @@ Each is documented next to its code as well.
   (case `tg-span-break`, open). A table cut twice so takes 3 pages where Chromium prints 2. A tall spanning cell in a repeated
   header or footer gets Chromium's row heights, but the table takes 2 pages where Chromium prints 3, as before. Not
   built yet.
+- **Cells aligned on the baseline in header and footer rows (HTML):** in a `thead` or `tfoot` row Chromium 159 lines
+  the cells' first baselines up: a 9 pt cell beside a 20 pt cell moves its line down to the 20 pt line (both at 34.5 pt).
+  The engine keeps each cell's content at its top there (the 9 pt line's baseline at 24 pt), as Chromium does in the
+  rows of a table's body, also in one whose first cell is a `th`. The rows are as tall in both, so nothing else moves; both border models (case
+  `tv-baseline-header`, open). Not built yet.
+- **A separated cell's border of one colour with sides of different widths (HTML):** Chromium fills such a border as one
+  shape on whole pixels, the engine as four rectangles at the laid-out edges, so a side whose edge is not on a whole pixel
+  lies up to a pixel apart (a cell with 6 pt on top and 0.75 pt on the other sides: the right side at 37.184 to 37.934 pt,
+  Chromium 37.5 to 38.25; the bottom at 40.734 to 41.484, Chromium 40.5 to 41.25). Printed at 96 dpi the two paint the same
+  pixels but one, and the comparison, which pairs the shape only with rectangles that sample to it, counts the whole border
+  as differing (case `ts-border-widths`, open). Also in rows aligned at the top. Not built yet.
 - **Forced breaks in tables (HTML):** a forced page break (`break-before` or `break-after: page`, or `page-break-*:
   always`) on a body row, a row group or a cell, or on the first block of a cell (also one inside a block) or after its
   last, ends the page before that row, or after it, as Chromium 159 prints it (cases `tb-row-*`, `tb-group*`, `tb-cell*`);
@@ -2022,7 +2044,11 @@ Only
   does its row (`fr-f9-cell-*`, see "early breaks" above).
 - **PDF:** classic cross-reference table, no object streams; flat page tree; name and number trees as one node; one
   text per glyph in a ToUnicode map (the text the glyph shows most often), every other text the glyph shows written as
-  replacement text (`/ActualText`) where it is drawn.
+  replacement text (`/ActualText`) where it is drawn; after a glyph run that ends at a word break
+  (`GlyphRun.EndsAtWordBreak`, from THE RULE FOR A WORD BREAK AT A LINE'S END, `TextLine.EndsAtWordBreak`: the line
+  ends at a removed or hanging space or a forced break, and a later line of the paragraph holds drawn text) the font's
+  space glyph, in the run's last TJ, unless the run's text ends with white space (ISO 32000-1 §14.8.2.5,
+  `Render.Pdf/WordBreakSpace.cs`), in every profile, tagged or not. The raster back-end draws nothing for it.
 - **Tagging and PDF/UA:** a header cell's `/Scope` is Column, Row or Both, from its role; the code front-end makes header
   cells only in header rows (Column), the HTML front-end by THE RULE FOR A HEADER CELL'S SCOPE IN HTML (Row or Column,
   never Both); no Headers/IDs for nested headers (HTML's `headers` attribute is not read); a block and a row of blocks are Div, so a row of blocks nests three Divs per column; the language of a

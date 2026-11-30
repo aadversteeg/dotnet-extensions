@@ -1,0 +1,5 @@
+ts-border-widths open page 1 painted area: the pixel at (18, 18): the engine paints it and Chromium does not; the engine paints 399 px #0000ff, Chromium 112 px; 287 px differ so, from (18, 18) to (38.25, 41.25) (print.txt)
+3 differences:
+- page 1 painted area: the pixel at (18, 18): the engine paints it and Chromium does not; the engine paints 399 px #0000ff, Chromium 112 px; 287 px differ so, from (18, 18) to (38.25, 41.25) (print.txt)
+- page 1 has 0 painted paths, Chromium 1; the engine's paths: digest e3b0c44298fc1c14 (print.txt)
+- page 1 painted area: the pixel at (18, 18): the engine paints it and Chromium does not; the engine paints 867 px, Chromium 580 px; 287 px differ so, from (18, 18) to (38.25, 41.25) (lines.txt)

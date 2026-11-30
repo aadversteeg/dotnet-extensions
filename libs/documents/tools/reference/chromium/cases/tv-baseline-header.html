@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- Cells aligned on the baseline, 9pt beside 20pt, in a row of each row group: a, collapsed, a thead row, a tbody row, a tbody row whose first cell is a th, a tfoot row; b, the same separated. -->
+<style>@page { size: 300pt 600pt; margin: 12pt; } body { font-size: 10.5pt; } .s { border-collapse: separate; border-spacing: 3pt; border: 1.5pt solid #ff0000; padding: 1.5pt; } td, th { border-color: #0000ff; } .b { vertical-align: baseline; } .n { font-size: 9pt; } .w { font-size: 20pt; }</style></head><body>
+<table id="a"><thead><tr id="a-r1"><td class="b n">aa</td><td class="b w">ab</td></tr></thead>
+<tbody><tr id="a-r2"><td class="b n">ba</td><td class="b w">bb</td></tr>
+<tr id="a-r3"><th class="b n">ca</th><td class="b w">cb</td></tr></tbody>
+<tfoot><tr id="a-r4"><td class="b n">da</td><td class="b w">db</td></tr></tfoot></table>
+<p>next</p>
+<table id="b" class="s"><thead><tr id="b-r1"><td class="b n">ea</td><td class="b w">eb</td></tr></thead>
+<tbody><tr id="b-r2"><td class="b n">fa</td><td class="b w">fb</td></tr>
+<tr id="b-r3"><th class="b n">ga</th><td class="b w">gb</td></tr></tbody>
+<tfoot><tr id="b-r4"><td class="b n">ha</td><td class="b w">hb</td></tr></tfoot></table>
+<p>after</p>
+</body></html>

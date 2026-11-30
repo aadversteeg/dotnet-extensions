@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css">
-<!-- Cells aligned on the baseline with different first lines, beside cells aligned at the bottom, middle and top: a, two lines of 10.5pt and one of 14pt; b, 9pt, 12pt and 18pt; c, a line height of 30pt beside three lines; d, a top padding of 12pt beside two lines; e, 14pt beside three lines, with top, middle and bottom cells; f, an empty cell of 18pt; g, a bottom padding of 10pt; h, separated, a top border of 6pt. -->
+<!-- Cells aligned on the baseline with different first lines, beside cells aligned at the bottom, middle and top: a, two lines of 10.5pt and one of 14pt; b, 9pt, 12pt and 18pt; c, a line height of 30pt beside three lines; d, a top padding of 12pt beside two lines; e, 14pt beside three lines, with top, middle and bottom cells; f, an empty cell of 18pt; g, a bottom padding of 10pt; h, separated, a border of 6pt. -->
 <style>@page { size: 300pt 600pt; margin: 12pt; } body { font-size: 10.5pt; } .s { border-collapse: separate; border-spacing: 3pt; border: 1.5pt solid #ff0000; padding: 1.5pt; } td, th { border-color: #0000ff; } .b { vertical-align: baseline; } .m { vertical-align: middle; } .e { vertical-align: bottom; }</style></head><body>
 <table id="a"><tr id="a-r"><td class="b">aa<br>ab</td><td class="b" style="font-size: 14pt">ba</td><td class="e">ca</td></tr></table>
 <p>next 1</p>
@@ -15,6 +15,6 @@
 <p>next 6</p>
 <table id="g"><tr id="g-r"><td class="b" style="font-size: 14pt; padding-bottom: 10pt">aa</td><td class="b" style="font-size: 9pt">ba</td><td class="e">ca</td></tr></table>
 <p>next 7</p>
-<table id="h" class="s"><tr id="h-r"><td class="b" style="border-top: 6pt solid #0000ff">aa</td><td class="b" style="font-size: 14pt">ba</td><td class="e">ca</td></tr></table>
+<table id="h" class="s"><tr id="h-r"><td class="b" style="border: 6pt solid #0000ff">aa</td><td class="b" style="font-size: 14pt">ba</td><td class="e">ca</td></tr></table>
 <p>after</p>
 </body></html>

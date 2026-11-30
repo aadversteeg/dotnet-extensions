@@ -5,7 +5,6 @@ using System.Linq;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.ErrorPaths;
-using Ave.Extensions.ErrorPaths.Functional;
 using Ave.Extensions.Functional;
 using static Ave.Extensions.Documents.Layout.TablePage;
 
@@ -409,9 +408,19 @@ internal static class TableBreaks
             return Result<bool, Error>.Success(false);
         }
 
-        return cut.Where(cell => !cell.Next.IsComplete)
-            .TraverseAll(cell => TableSegments.Rest(table, segment, cell.Next))
-            .OnSuccessMap(rests => rests.Any(rest => DrawnContent.ChildrenDrawBelow(rest.Children, double.NegativeInfinity)));
+        // The first rest that draws answers; the rests of the cells after it are not laid out. An error such a rest, or a
+        // failing piece of one, would give still comes: at unlimited height it comes from the content, which the cell's
+        // measure laid out already, and at a page's height the next page gives it when it lays the rest out for real.
+        foreach (var cell in cut.Where(cell => !cell.Next.IsComplete))
+        {
+            var draws = TableSegments.RestDraws(table, segment, cell.Next);
+            if (draws.IsFailure || draws.Value)
+            {
+                return draws;
+            }
+        }
+
+        return Result<bool, Error>.Success(false);
     }
 
     /// <summary>The appeal of a class-A break before a body row: lower where the rows (or, at a group boundary, the

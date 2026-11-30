@@ -117,8 +117,8 @@ internal static class TableProperties
         }
         : null;
 
-    /// <summary>The alignment of a cell's content (CSS 2.1 §17.5.3): top, middle and bottom, and baseline, which is drawn as
-    /// top (<c>HtmlBoxGenerator</c>, VerticalAlignOf); no effect on the other parts.</summary>
+    /// <summary>The alignment of a cell's content (CSS 2.1 §17.5.3): top, middle, bottom and baseline
+    /// (<c>HtmlBoxGenerator</c>, VerticalAlignOf); no effect on the other parts.</summary>
     public static string? VerticalAlign(CssValue value, ElementFacts facts) =>
         Part(facts) != TablePart.Cell || value is CssKeyword { Name: "top" or "middle" or "bottom" or "baseline" } ? null : "only the top, middle, bottom and baseline alignment of a cell's content is drawn";
 

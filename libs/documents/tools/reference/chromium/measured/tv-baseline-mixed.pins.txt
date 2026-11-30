@@ -1,0 +1,7 @@
+tv-baseline-mixed.boxes.txt 36
+tv-baseline-mixed.clips.txt 42
+tv-baseline-mixed.glyphs.txt 42
+tv-baseline-mixed.lines.txt 63
+tv-baseline-mixed.order.txt 109
+tv-baseline-mixed.print.txt 122
+tv-baseline-mixed.words.txt 42

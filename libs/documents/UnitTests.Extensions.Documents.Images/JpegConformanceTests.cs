@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
 using System.Security.Cryptography;
+using System.Threading;
 using Ave.Extensions.Documents.Images.Jpeg;
 
 namespace UnitTests.Extensions.Documents.Images;
@@ -13,8 +14,9 @@ namespace UnitTests.Extensions.Documents.Images;
 /// G1 progressive spectral selection, K1 full progressive (spectral selection and successive approximation), all with
 /// restart intervals and four components of mixed sampling factors. The data is free to download but carries no licence
 /// grant, so it is not in the repository: the class fixture (<see cref="T83Data"/>) downloads it when a test of this class
-/// runs — never when tests are only listed or filtered out — and checks it against its SHA-256. When it cannot be
-/// downloaded, the tests fail on CI and are skipped with the reason elsewhere. Trait <c>Category=Network</c>: no Docker is
+/// runs — never when tests are only listed or filtered out — and checks it against its pinned SHA-256
+/// (<see cref="T83Archive"/>). When it cannot be downloaded, the tests fail on CI and are skipped with the reason
+/// elsewhere; an archive that is not the pinned one fails them everywhere. Trait <c>Category=Network</c>: no Docker is
 /// needed, so every CI leg runs them; leave them out with <c>Category!=Network</c>.
 /// </summary>
 /// <remarks>
@@ -32,8 +34,18 @@ namespace UnitTests.Extensions.Documents.Images;
 [Trait("Category", "Network")]
 public sealed class JpegConformanceTests(JpegConformanceTests.T83Data data) : IClassFixture<JpegConformanceTests.T83Data>
 {
-    private const string Url = "https://www.itu.int/wftp3/Public/t/testsignal/SpeImage/T83/v1994_11/T83_data_files.zip";
-    private const string Sha256 = "9f5ed0a74a3087c6c93f4cbb0bd5128c2a87b128e4f59f5b6649e32941da7069";
+    private const string Url = T83Archive.Url;
+    private const string Sha256 = T83Archive.Sha256;
+
+    /// <summary>The folder the archive is kept in between runs when set (the CI workflow caches it); the temporary
+    /// folder otherwise.</summary>
+    private const string FolderVariable = "AVE_EXTENSIONS_TEST_DATA";
+
+    /// <summary>The wait before each download attempt: three attempts, the later ones after a longer pause.</summary>
+    private static readonly TimeSpan[] Waits = [TimeSpan.Zero, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(30)];
+
+    /// <summary>The time one attempt may take: the archive is 3.9 MB, so this allows a site that sends about 45 KB/s.</summary>
+    private static readonly TimeSpan AttemptTimeout = TimeSpan.FromSeconds(90);
 
     /// <summary>The user agent the download presents: the project, honestly.</summary>
     private const string UserAgent = "Ave.Extensions.Documents-tests/1.0 (+https://github.com/aadversteeg/dotnet-extensions)";
@@ -46,7 +58,7 @@ public sealed class JpegConformanceTests(JpegConformanceTests.T83Data data) : IC
     [InlineData("T83_process10/K1.JPG")]
     public void A_conformance_stream_decodes_to_the_reference_coefficients(string stream)
     {
-        var folder = data.Folder ?? (data.OnContinuousIntegration
+        var folder = data.Folder ?? (data.OnContinuousIntegration || data.NotThePinnedArchive
             ? throw new InvalidOperationException(data.Problem)
             : throw new SkipTestException(data.Problem!));
         var result = JpegDecoder.Components(File.ReadAllBytes(Path.Combine(folder, stream)));
@@ -126,10 +138,12 @@ public sealed class JpegConformanceTests(JpegConformanceTests.T83Data data) : IC
     }
 
     /// <summary>
-    /// The T.83 data for the tests of the class: the zip is kept in the temporary folder under its SHA-256 and checked
-    /// against it on every use (a file that does not match is fetched again), then unpacked into a folder of its own,
-    /// deleted afterwards. Made only when a test of the class runs. A failure is kept as <see cref="Problem"/>, not
-    /// thrown, so each test can decide: fail on CI, skip elsewhere.
+    /// The T.83 data for the tests of the class: the zip is kept in the folder named by <c>AVE_EXTENSIONS_TEST_DATA</c>, or
+    /// the temporary folder, under its SHA-256 and checked against it on every use (a file that does not match is fetched
+    /// again), then unpacked into a folder of its own, deleted afterwards. Made only when a test of the class runs. A
+    /// download is tried three times before it gives up. A failure is kept as <see cref="Problem"/>, not thrown, so each
+    /// test can decide: a download that failed fails on CI and skips elsewhere, an archive that is not the pinned one
+    /// fails everywhere.
     /// </summary>
     public sealed class T83Data : IDisposable
     {
@@ -143,9 +157,15 @@ public sealed class JpegConformanceTests(JpegConformanceTests.T83Data data) : IC
                 ZipFile.ExtractToDirectory(new MemoryStream(zip), folder);
                 Folder = folder;
             }
+            catch (NotPinnedException exception)
+            {
+                NotThePinnedArchive = true;
+                Problem = $"The T.83 data from {Url} is not the archive the tests were written against: {exception.Message}.";
+            }
             catch (Exception exception) when (exception is HttpRequestException or System.Threading.Tasks.TaskCanceledException or IOException or InvalidDataException)
             {
-                Problem = $"The T.83 data could not be fetched from {Url}: {exception.Message}";
+                Problem = $"The T.83 data could not be downloaded from {Url} after {Waits.Length} attempts ({exception.Message}). "
+                    + "This is the download, not the decoder: the site was slow or did not answer, and a re-run of the job usually mends it.";
             }
         }
 
@@ -158,6 +178,9 @@ public sealed class JpegConformanceTests(JpegConformanceTests.T83Data data) : IC
         /// <summary>True on a CI runner, where missing data fails the tests.</summary>
         public bool OnContinuousIntegration { get; }
 
+        /// <summary>True when the archive was there but its SHA-256 is not the pinned one, which fails the tests everywhere.</summary>
+        public bool NotThePinnedArchive { get; }
+
         public void Dispose()
         {
             if (Folder is not null)
@@ -168,25 +191,24 @@ public sealed class JpegConformanceTests(JpegConformanceTests.T83Data data) : IC
 
         private static byte[] Zip()
         {
-            var cache = Path.Combine(Path.GetTempPath(), $"ave-extensions-documents-t83-{Sha256[..12]}.zip");
+            var kept = Environment.GetEnvironmentVariable(FolderVariable);
+            var cache = Path.Combine(string.IsNullOrEmpty(kept) ? Path.GetTempPath() : Directory.CreateDirectory(kept).FullName, $"ave-extensions-documents-t83-{Sha256[..12]}.zip");
             if (File.Exists(cache))
             {
-                var kept = File.ReadAllBytes(cache);
-                if (Convert.ToHexStringLower(SHA256.HashData(kept)) == Sha256)
+                var bytes = File.ReadAllBytes(cache);
+                if (Convert.ToHexStringLower(SHA256.HashData(bytes)) == Sha256)
                 {
-                    return kept;
+                    return bytes;
                 }
 
                 File.Delete(cache);
             }
 
-            using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
-            var zip = client.GetByteArrayAsync(Url).GetAwaiter().GetResult();
+            var zip = Download();
             var digest = Convert.ToHexStringLower(SHA256.HashData(zip));
             if (digest != Sha256)
             {
-                throw new InvalidDataException($"the file has SHA-256 {digest}, not {Sha256}");
+                throw new NotPinnedException($"the file has SHA-256 {digest}, the pinned SHA-256 is {Sha256}");
             }
 
             var partial = cache + ".partial-" + Environment.ProcessId;
@@ -194,5 +216,26 @@ public sealed class JpegConformanceTests(JpegConformanceTests.T83Data data) : IC
             File.Move(partial, cache, overwrite: true);
             return zip;
         }
+
+        /// <summary>The archive's bytes, in at most three attempts (see <see cref="Waits"/>); the last failure is thrown.
+        /// A file that arrives whole is not fetched again, whatever its SHA-256: a second copy would be the same.</summary>
+        private static byte[] Download()
+        {
+            for (var attempt = 0; ; attempt++)
+            {
+                Thread.Sleep(Waits[attempt]);
+                try
+                {
+                    using var client = new HttpClient { Timeout = AttemptTimeout };
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
+                    return client.GetByteArrayAsync(Url).GetAwaiter().GetResult();
+                }
+                catch (Exception exception) when (attempt < Waits.Length - 1 && exception is HttpRequestException or System.Threading.Tasks.TaskCanceledException or IOException)
+                {
+                }
+            }
+        }
+
+        private sealed class NotPinnedException(string message) : Exception(message);
     }
 }

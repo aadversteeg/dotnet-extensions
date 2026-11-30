@@ -354,7 +354,7 @@ internal static class TablePage
             }
 
             if (token.RowIsSplit && table.Environment.Profile.CutRowAlignment != CutRowAlignment.TopOnEveryPage
-                && token.Cells.Any(cell => grid.Cells[cell.Cell].Box.Style.VerticalAlign != VerticalAlign.Top))
+                && token.Cells.Any(cell => grid.Cells[cell.Cell].Box.Style.VerticalAlign is VerticalAlign.Middle or VerticalAlign.Bottom))
             {
                 return false;
             }

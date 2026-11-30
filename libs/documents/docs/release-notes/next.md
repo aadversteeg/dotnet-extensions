@@ -96,6 +96,13 @@ These change the output or the result of code that is not changed itself.
   without characters that have no width; files with such links differ in `/Contents` and so in `/ID`.
 - A link to an anchor (`LinkTo`) whose own text has no character with width draws nothing and has no link area, and
   the anchor's name is never written into the file.
+- The text of a PDF holds a space where a line ends at a word break: after a space removed or hanging at the line's
+  end, or at a forced break, when a later line of the paragraph holds drawn text, the font's space glyph follows the
+  line's last glyph (ISO 32000-1 §14.8.2.5). Before, a reader of the structure text joined the last word of a line to
+  the first of the next ("doorlopenzonder"). This holds in every PDF profile, so PDFs without tags change too. The
+  bytes of every PDF with such a line end change; nothing drawn moves, and the PNG output is the same. Where a document
+  drew no space before, its font subset gains the space glyph, with its width and its ToUnicode entry. A plain text
+  extractor may give a space at the end of each wrapped line.
 
 ### Errors and messages
 
@@ -129,9 +136,17 @@ These change the output or the result of code that is not changed itself.
 - The images of one document decode to at most 2^27 pixels together; when failed decodes have produced 2^27 pixels, no
   later image of the document is decoded. The PDF output embeds a JPEG as it is, so a document can render to PDF and be
   refused as PNG.
+- A table cell cut over many pages costs its pages times its content, more in nested tables: a document that puts all
+  its content in one layout table takes about 4.5 times the time of the same content without it (3 000 short paragraphs
+  over 94 pages: 3.2 s against 0.7 s; 6.0 s in two nested tables, 12.7 s in four; 4.4 s in one table with a header
+  row). See "Bounded work" in `docs/architecture.md`.
 
 ## New in this release
 
+- `Typesetting.TextLine.EndsAtWordBreak` and `PageModel.GlyphRun.EndsAtWordBreak` (`init`): the line, and the last run
+  of drawn text on it, end at a word break before later drawn text of the paragraph; the line breaker sets it, for
+  documents built in code and from HTML alike. Record equality of `TextLine` and `GlyphRun` includes the new member, so
+  two values that differ only there are not equal. `PageModelText` ends the line of such a run with `word-break`.
 - The HTML front-end. `HtmlRendering.ToPdf`, `ToPng`, `ToPngPages`, `ToImages` and `ToPages` take an HTML document
   and its style sheets, lay it out as Chromium 159 prints it and give a PDF, PNG files, pixels or the pages, with every
   parse error and refusal as a diagnostic that carries its line and column. What it draws, refuses and ignores is in
@@ -151,6 +166,16 @@ These change the output or the result of code that is not changed itself.
   profile's policies as document modifiers (`MonolithicOverflow`, `EmptyRowParts`, `SplitLineHalves` and others; their
   defaults keep the pages of the code front-end). A page break before the first element of a list item moves the item
   with its label to the next page, and a list in a table cell whose row a page end cuts prints, cut as in HTML.
+- A cell aligned on the baseline: `VerticalAlign.Baseline`, a new value of the enumeration after `Bottom` (the numbers of
+  the other values are unchanged), for `CellElement.VerticalAlign(…)` and `RowElement.VerticalAlign(…)`. The row is as
+  tall as its baseline cells would be with their first baselines on one line. In the rows of a table's body the content
+  stays at the top, as Chromium prints it; in header and footer rows Chromium lines the first baselines up and the engine
+  does not yet. The document model refuses the value on a box that is no table cell
+  (`Documents.Input.Invalid.Table`). In HTML, `vertical-align: baseline` and `valign="baseline"` on a cell, a row or
+  a row group now give this alignment, where they were drawn as `top`: a row whose baseline cells differ in font size,
+  line height, top padding or border, or in what comes first, is taller than before (3 pt in a row of a 10.5 pt cell
+  of two lines beside a 14 pt cell), so an HTML document that aligns cells on the baseline prints differently, and the
+  taller rows can move a page break. A switch over `VerticalAlign` sees one more value.
 - The raster back-end. `ToPng`, `ToPngPages` and `ToImages` draw the pages of either front-end as PNG files or as
   8-bit RGBA pixels, deterministically.
 - A limit on the pixels of all pages drawn at once: `ToImages` (and `PageRasterizer.Render` on a page document) returns
