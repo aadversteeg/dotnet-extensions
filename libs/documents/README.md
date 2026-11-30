@@ -134,7 +134,10 @@ if (pages.IsSuccess)
 }
 ```
 
-`ToImages` gives the pixels instead (8-bit RGBA, sRGB). The output is deterministic: the same pages and options give
+`ToImages` gives the pixels instead (8-bit RGBA, sRGB), every page's image at once, so it refuses pages whose pixels
+together pass `RasterOptions.MaxTotalPixels` (see *Limits a caller may need to set* below). To hold one page's pixels
+at a time, `PageRasterizer.RenderPageByPage(pages.Value, new RasterOptions(96))` hands out the pages as a sequence
+that draws each one when it is asked for; `ToPngPages` draws through it. The output is deterministic: the same pages and options give
 the same pixels, checked on x64 Linux, x64 Windows and arm64 Linux for .NET 10. The PNG bytes are compressed by the
 runtime's deflate, like PDF streams; see *Deterministic output* below. As a sanity check, the pages are compared with
 MuPDF and poppler renders of the engine's own PDF (`tools/reference/raster/README.md`).
@@ -445,14 +448,20 @@ updating them, run the tests with `UPDATE_GENERATED=1`.
 
 ## Limits a caller may need to set
 
-The engine bounds its work and memory on any input; `docs/architecture.md` lists every limit. One of them is a
-setting: a document may have at most 10 000 pages, so that a few bytes of input that ask for a page each cannot make
+The engine bounds its work and memory on any input; `docs/architecture.md` lists every limit. Two of them are
+settings. A document may have at most 10 000 pages, so that a few bytes of input that ask for a page each cannot make
 a render run for minutes. A longer document is refused with `Documents.Layout.TooManyPages`, whose message names the
 setting of the call that was used. To render one, raise the limit: `HtmlRenderOptions.MaxPages` for the HTML entries,
 `DocumentRenderOptions.MaxPages` for the calls on a document
 (`document.ToPdf(fonts, options, new DocumentRenderOptions { MaxPages = 20_000 })`, and the same on `ToPages`, `ToPng`,
 `ToPngPages` and `ToImages`), or `LayoutEnvironment.MaxPages` for `DocumentLayout.Run`. A value
 below 1 is refused with `Documents.Layout.InvalidOptions`.
+
+The pages that `ToImages` (or `PageRasterizer.Render` on a page document) returns together may have at most
+`RasterOptions.MaxTotalPixels` pixels, 2^28 by default (302 A4 pages at 96 pixels per inch are refused, 301 are not);
+more are refused with `Documents.Raster.TooManyPixels` before any page is drawn. Raise it
+(`new RasterOptions(96) { MaxTotalPixels = 1L << 30 }`), or draw one page at a time with `ToPngPages` or
+`PageRasterizer.RenderPageByPage`, which do not apply it: what a caller keeps of their pages is the caller's to bound.
 
 The images of one document decode to at most 2^27 pixels together: each is charged from its header before it is
 decoded, and given back when its data does not decode. What the decodes that fail produced is counted apart and kept,
