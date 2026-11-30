@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <Body>
+    <ReportItems>
+      <Textbox Name="P2Left">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Mid Text</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>0pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="P2Right">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Mid Text</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>130pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="P2Center">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Mid Text</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>260pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="P2General">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Mid Text</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>390pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="P0Left">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Mid Text</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style><TextAlign>Left</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>30pt</Top>
+        <Left>0pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>0pt</PaddingLeft><PaddingRight>0pt</PaddingRight><PaddingTop>0pt</PaddingTop><PaddingBottom>0pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="P0Right">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Mid Text</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>30pt</Top>
+        <Left>130pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>0pt</PaddingLeft><PaddingRight>0pt</PaddingRight><PaddingTop>0pt</PaddingTop><PaddingBottom>0pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="P0Center">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Mid Text</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>30pt</Top>
+        <Left>260pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>0pt</PaddingLeft><PaddingRight>0pt</PaddingRight><PaddingTop>0pt</PaddingTop><PaddingBottom>0pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="P0General">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Mid Text</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>30pt</Top>
+        <Left>390pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>0pt</PaddingLeft><PaddingRight>0pt</PaddingRight><PaddingTop>0pt</PaddingTop><PaddingBottom>0pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="GeneralNumber">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=1234.5</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>60pt</Top>
+        <Left>0pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="GeneralString">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>1234.5</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>60pt</Top>
+        <Left>130pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="GeneralInteger">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=42</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>60pt</Top>
+        <Left>260pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="GeneralNegative">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=-7</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>60pt</Top>
+        <Left>390pt</Left>
+        <Height>20pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="Cut12">
+        <CanGrow>false</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Row1 Hxg" &amp; vbCrLf &amp; "Row2 Hxg" &amp; vbCrLf &amp; "Row3 Hxg" &amp; vbCrLf &amp; "Row4 Hxg"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>90pt</Top>
+        <Left>0pt</Left>
+        <Height>12pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="Cut18">
+        <CanGrow>false</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Row1 Hxg" &amp; vbCrLf &amp; "Row2 Hxg" &amp; vbCrLf &amp; "Row3 Hxg" &amp; vbCrLf &amp; "Row4 Hxg"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>90pt</Top>
+        <Left>130pt</Left>
+        <Height>18pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="Cut22">
+        <CanGrow>false</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Row1 Hxg" &amp; vbCrLf &amp; "Row2 Hxg" &amp; vbCrLf &amp; "Row3 Hxg" &amp; vbCrLf &amp; "Row4 Hxg"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>90pt</Top>
+        <Left>260pt</Left>
+        <Height>22pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="Cut30">
+        <CanGrow>false</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="Row1 Hxg" &amp; vbCrLf &amp; "Row2 Hxg" &amp; vbCrLf &amp; "Row3 Hxg" &amp; vbCrLf &amp; "Row4 Hxg"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>90pt</Top>
+        <Left>390pt</Left>
+        <Height>30pt</Height>
+        <Width>120pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="CutWrap">
+        <CanGrow>false</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Words that wrap over several lines in a narrow box without growth</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>170pt</Top>
+        <Left>0pt</Left>
+        <Height>30pt</Height>
+        <Width>80pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="CutWide">
+        <CanGrow>false</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Unbreakablewordsowide</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>170pt</Top>
+        <Left>130pt</Left>
+        <Height>20pt</Height>
+        <Width>60pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="CutWideRight">
+        <CanGrow>false</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Unbreakablewordsowide</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
+        <Top>170pt</Top>
+        <Left>260pt</Left>
+        <Height>20pt</Height>
+        <Width>60pt</Width>
+        <Style><BackgroundColor>#E0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+    </ReportItems>
+    <Height>230pt</Height>
+  </Body>
+  <Width>520pt</Width>
+  <Page>
+    <PageHeight>800pt</PageHeight>
+    <PageWidth>560pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+</Report>

@@ -1,0 +1,38 @@
+{
+  "report": "data-null-decimal.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Values": {
+      "fields": {
+        "Total": "Decimal",
+        "Zero": "Decimal",
+        "Missing": "Decimal",
+        "Name": "String",
+        "Count": "Int32",
+        "Ratio": "Double",
+        "When": "DateTime"
+      },
+      "rows": [
+        {
+          "Total": "10.50",
+          "Zero": "0",
+          "Missing": null,
+          "Name": null,
+          "Count": null,
+          "Ratio": 0.0,
+          "When": null
+        },
+        {
+          "Total": "2.25",
+          "Zero": "0",
+          "Missing": "1.5",
+          "Name": "x",
+          "Count": 3,
+          "Ratio": 1.5,
+          "When": "2026-01-31T00:00:00"
+        }
+      ]
+    }
+  }
+}

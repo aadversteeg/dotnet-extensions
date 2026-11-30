@@ -1,0 +1,25 @@
+1 22.016 33.176 Lato 9.999 Hollow Type AV 0123
+1 192.008 309.656 Lato 13.999 Large 
+1 229.232 309.656 Lato 7.999 Small
+1 22.016 309.656 Lato 7.999 Small 
+1 42.680 309.656 Lato 13.999 Large
+1 210.224 271.640 Lato,Bold 13.999 Hollow Type AV 0123
+1 22.016 271.640 Lato,Bold 13.999 Hollow Type AV 0123
+1 222.392 233.624 Lato,Italic 13.999 Hollow Type AV 0123
+1 22.016 233.624 Lato,Italic 13.999 Hollow Type AV 0123
+1 213.680 195.608 Lato,Bold 13.999 Hollow Type AV 0123
+1 22.016 195.608 Lato,Bold 13.999 Hollow Type AV 0123
+1 214.904 157.592 Lato 13.999 Hollow Type AV 0123
+1 22.016 157.592 Lato 13.999 Hollow Type AV 0123
+1 249.608 123.176 Lato,Bold 9.999 Hollow Type AV 0123
+1 22.016 123.176 Lato,Bold 9.999 Hollow Type AV 0123
+1 258.248 93.152 Lato,Italic 9.999 Hollow Type AV 0123
+1 22.016 93.152 Lato,Italic 9.999 Hollow Type AV 0123
+1 252.056 63.128 Lato,Bold 9.999 Hollow Type AV 0123
+1 22.016 63.128 Lato,Bold 9.999 Hollow Type AV 0123
+1 252.920 33.176 Lato 9.999 Hollow Type AV 0123
+1 362.000 307.424 Lato 9.999 Ten 
+1 380.072 307.424 Lato 11.999 Twelve
+1 22.016 361.712 Lato 7.999 Small words 
+1 22.016 379.712 Lato 13.999 Large 
+1 22.016 399.512 Lato 13.999 words

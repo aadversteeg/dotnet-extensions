@@ -1,0 +1,5 @@
+font ABCDEE+Lato TrueType WinAnsiEncoding embedded subset 258468 Lato
+font ABCDEE+Lato,Bold TrueType WinAnsiEncoding embedded subset 254828 Lato
+font ABCDEE+Lato,Italic TrueType WinAnsiEncoding embedded subset 252660 Lato
+font ABCDEE+Lato,Bold TrueType WinAnsiEncoding embedded subset 254828 Lato
+operators TJ=0 Tc=0 Tw=0 Tz=0 Ts=0

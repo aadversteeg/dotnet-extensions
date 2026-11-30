@@ -1,0 +1,274 @@
+1 126.056 35.410 Lato 11.999 The quick brown fox jumps
+1 22.016 5934.440 Lato 11.999 Totals and Values at Year end
+1 22.016 5976.486 Lato 11.999 Totals and Values at Year end
+1 22.016 6018.463 Lato 11.999 Totals and Values at Year end
+1 22.016 6060.438 Lato 11.999 Totals and Values at Year end
+1 22.016 6102.486 Lato 11.999 Totals and Values at Year end
+1 22.016 6144.463 Lato 11.999 Totals and Values at Year end
+1 22.016 6186.438 Lato 11.999 Totals and Values at Year end
+1 22.016 6228.487 Lato 11.999 Seven wide words cover 
+1 22.016 6245.479 Lato 11.999 it
+1 22.016 6286.447 Lato 11.999 Seven wide words cover 
+1 22.016 6303.439 Lato 11.999 it
+1 22.016 6344.407 Lato 11.999 Seven wide words cover 
+1 22.016 6361.399 Lato 11.999 it
+1 22.016 6402.438 Lato 11.999 Seven wide words cover 
+1 22.016 6419.431 Lato 11.999 it
+1 22.016 6460.398 Lato 11.999 Seven wide words cover 
+1 22.016 6477.391 Lato 11.999 it
+1 22.016 6518.358 Lato 11.999 Seven wide words cover 
+1 22.016 6535.351 Lato 11.999 it
+1 22.016 6576.391 Lato 11.999 Seven wide words cover 
+1 22.016 6593.383 Lato 11.999 it
+1 22.016 6634.351 Lato 11.999 Seven wide words cover 
+1 22.016 6651.343 Lato 11.999 it
+1 22.016 6692.310 Lato 11.999 Seven wide words cover 
+1 22.016 6709.302 Lato 11.999 it
+1 22.016 6750.343 Lato 11.999 Seven wide words cover 
+1 22.016 6767.335 Lato 11.999 it
+1 22.016 6808.302 Lato 11.999 Seven wide words cover 
+1 22.016 6825.294 Lato 11.999 it
+1 22.016 6866.263 Lato 11.999 Seven wide words cover 
+1 22.016 6883.255 Lato 11.999 it
+1 22.016 5892.460 Lato 11.999 Totals and Values at Year end
+1 22.016 6924.294 Lato 11.999 Seven wide words cover 
+1 22.016 6941.286 Lato 11.999 it
+1 22.016 5850.490 Lato 11.999 Totals and Values at Year end
+1 22.016 5766.460 Lato 11.999 Totals and Values at Year end
+1 22.016 4968.490 Lato 11.999 Totals and Values at Year end
+1 22.016 5010.460 Lato 11.999 Totals and Values at Year end
+1 22.016 5052.440 Lato 11.999 Totals and Values at Year end
+1 22.016 5094.490 Lato 11.999 Totals and Values at Year end
+1 22.016 5136.460 Lato 11.999 Totals and Values at Year end
+1 22.016 5178.440 Lato 11.999 Totals and Values at Year end
+1 22.016 5220.490 Lato 11.999 Totals and Values at Year end
+1 22.016 5262.460 Lato 11.999 Totals and Values at Year end
+1 22.016 5304.440 Lato 11.999 Totals and Values at Year end
+1 22.016 5346.490 Lato 11.999 Totals and Values at Year end
+1 22.016 5388.460 Lato 11.999 Totals and Values at Year end
+1 22.016 5430.440 Lato 11.999 Totals and Values at Year end
+1 22.016 5472.490 Lato 11.999 Totals and Values at Year end
+1 22.016 5514.460 Lato 11.999 Totals and Values at Year end
+1 22.016 5556.440 Lato 11.999 Totals and Values at Year end
+1 22.016 5598.490 Lato 11.999 Totals and Values at Year end
+1 22.016 5640.460 Lato 11.999 Totals and Values at Year end
+1 22.016 5682.440 Lato 11.999 Totals and Values at Year end
+1 22.016 5724.490 Lato 11.999 Totals and Values at Year end
+1 22.016 5808.440 Lato 11.999 Totals and Values at Year end
+1 22.016 6982.255 Lato 11.999 Seven wide words cover 
+1 22.016 6999.247 Lato 11.999 it
+1 22.016 7040.214 Lato 11.999 Seven wide words cover 
+1 22.016 7057.206 Lato 11.999 it
+1 22.016 7098.247 Lato 11.999 Seven wide words cover 
+1 22.016 7115.239 Lato 11.999 it
+1 22.016 8371.999 Lato 11.999 Seven wide words cover it
+1 22.016 8413.975 Lato 11.999 Seven wide words cover it
+1 22.016 8456.023 Lato 11.999 Seven wide words cover it
+1 22.016 8498.000 Lato 11.999 Seven wide words cover it
+1 22.016 8539.975 Lato 11.999 Seven wide words cover it
+1 22.016 8582.023 Lato 11.999 Seven wide words cover it
+1 22.016 8624.000 Lato 11.999 Seven wide words cover it
+1 22.016 8665.975 Lato 11.999 Seven wide words cover it
+1 22.016 8708.023 Lato 11.999 Seven wide words cover it
+1 22.016 8750.000 Lato 11.999 Seven wide words cover it
+1 22.016 8791.975 Lato 11.999 Seven wide words cover it
+1 22.016 8834.023 Lato 11.999 Seven wide words cover it
+1 22.016 8876.000 Lato 11.999 Seven wide words cover it
+1 22.016 8917.975 Lato 11.999 Seven wide words cover it
+1 22.016 8960.023 Lato 11.999 Seven wide words cover it
+1 22.016 9001.999 Lato 11.999 Seven wide words cover it
+1 22.016 9043.975 Lato 11.999 Seven wide words cover it
+1 22.016 9086.023 Lato 11.999 Seven wide words cover it
+1 22.016 9128.000 Lato 11.999 Seven wide words cover it
+1 22.016 8330.023 Lato 11.999 Seven wide words cover it
+1 22.016 8287.975 Lato 11.999 Seven wide words cover it
+1 22.016 8245.999 Lato 11.999 Seven wide words cover it
+1 22.016 8204.023 Lato 11.999 Seven wide words cover it
+1 22.016 7156.206 Lato 11.999 Seven wide words cover 
+1 22.016 7173.198 Lato 11.999 it
+1 22.016 7214.167 Lato 11.999 Seven wide words cover 
+1 22.016 7231.159 Lato 11.999 it
+1 22.016 7272.198 Lato 11.999 Seven wide words cover 
+1 22.016 7289.190 Lato 11.999 it
+1 22.016 7330.159 Lato 11.999 Seven wide words cover 
+1 22.016 7347.151 Lato 11.999 it
+1 22.016 7388.118 Lato 11.999 Seven wide words cover 
+1 22.016 7405.110 Lato 11.999 it
+1 22.016 7446.151 Lato 11.999 Seven wide words cover 
+1 22.016 7463.144 Lato 11.999 it
+1 22.016 7504.110 Lato 11.999 Seven wide words cover 
+1 22.016 7521.103 Lato 11.999 it
+1 22.016 7562.070 Lato 11.999 Seven wide words cover 
+1 22.016 7579.062 Lato 11.999 it
+1 22.016 7620.103 Lato 11.999 Seven wide words cover 
+1 22.016 7637.095 Lato 11.999 it
+1 22.016 4926.440 Lato 11.999 Totals and Values at Year end
+1 22.016 7678.062 Lato 11.999 Seven wide words cover 
+1 22.016 7695.055 Lato 11.999 it
+1 22.016 7794.055 Lato 11.999 Seven wide words cover 
+1 22.016 7811.047 Lato 11.999 it
+1 22.016 7852.015 Lato 11.999 Seven wide words cover 
+1 22.016 7869.007 Lato 11.999 it
+1 22.016 7909.975 Lato 11.999 Seven wide words cover it
+1 22.016 7952.023 Lato 11.999 Seven wide words cover it
+1 22.016 7993.999 Lato 11.999 Seven wide words cover it
+1 22.016 8035.975 Lato 11.999 Seven wide words cover it
+1 22.016 8078.023 Lato 11.999 Seven wide words cover it
+1 22.016 8119.999 Lato 11.999 Seven wide words cover it
+1 22.016 8161.975 Lato 11.999 Seven wide words cover it
+1 22.016 7736.022 Lato 11.999 Seven wide words cover 
+1 22.016 7753.015 Lato 11.999 it
+1 22.016 4868.480 Lato 11.999 Totals and Values at Year 
+1 22.016 4885.470 Lato 11.999 end
+1 22.016 4810.520 Lato 11.999 Totals and Values at Year 
+1 22.016 4827.510 Lato 11.999 end
+1 22.016 4752.490 Lato 11.999 Totals and Values at Year 
+1 22.016 4769.480 Lato 11.999 end
+1 22.016 1437.030 Lato 11.999 The quick brown fox 
+1 22.016 1454.020 Lato 11.999 jumps
+1 22.016 1495.060 Lato 11.999 The quick brown fox 
+1 22.016 1512.050 Lato 11.999 jumps
+1 22.016 1553.020 Lato 11.999 The quick brown fox 
+1 22.016 1570.010 Lato 11.999 jumps
+1 22.016 1610.980 Lato 11.999 The quick brown fox 
+1 22.016 1627.970 Lato 11.999 jumps
+1 22.016 1669.010 Lato 11.999 The quick brown fox 
+1 22.016 1686.010 Lato 11.999 jumps
+1 22.016 1726.970 Lato 11.999 The quick brown fox 
+1 22.016 1743.970 Lato 11.999 jumps
+1 22.016 1784.930 Lato 11.999 The quick brown fox 
+1 22.016 1801.930 Lato 11.999 jumps
+1 22.016 1842.970 Lato 11.999 The quick brown fox jumps
+1 22.016 1884.940 Lato 11.999 The quick brown fox jumps
+1 22.016 1926.920 Lato 11.999 The quick brown fox jumps
+1 22.016 1968.970 Lato 11.999 The quick brown fox jumps
+1 22.016 2010.940 Lato 11.999 The quick brown fox jumps
+1 22.016 2052.920 Lato 11.999 The quick brown fox jumps
+1 22.016 2094.970 Lato 11.999 The quick brown fox jumps
+1 22.016 2136.940 Lato 11.999 The quick brown fox jumps
+1 22.016 2178.920 Lato 11.999 The quick brown fox jumps
+1 22.016 2220.970 Lato 11.999 The quick brown fox jumps
+1 22.016 2262.940 Lato 11.999 The quick brown fox jumps
+1 22.016 2304.920 Lato 11.999 The quick brown fox jumps
+1 22.016 1379.070 Lato 11.999 The quick brown fox 
+1 22.016 1396.060 Lato 11.999 jumps
+1 22.016 1321.110 Lato 11.999 The quick brown fox 
+1 22.016 1338.100 Lato 11.999 jumps
+1 22.016 1263.080 Lato 11.999 The quick brown fox 
+1 22.016 1280.070 Lato 11.999 jumps
+1 22.016 1205.120 Lato 11.999 The quick brown fox 
+1 22.016 1222.110 Lato 11.999 jumps
+1 116.768 77.380 Lato 11.999 Totals and Values at Year end
+1 131.024 119.360 Lato 11.999 Seven wide words cover it
+1 22.016 161.410 Lato 11.999 The quick brown fox 
+1 22.016 178.400 Lato 11.999 jumps
+1 22.016 219.370 Lato 11.999 The quick brown fox 
+1 22.016 236.360 Lato 11.999 jumps
+1 22.016 277.330 Lato 11.999 The quick brown fox 
+1 22.016 294.320 Lato 11.999 jumps
+1 22.016 335.360 Lato 11.999 The quick brown fox 
+1 22.016 352.350 Lato 11.999 jumps
+1 22.016 393.320 Lato 11.999 The quick brown fox 
+1 22.016 410.310 Lato 11.999 jumps
+1 22.016 451.280 Lato 11.999 The quick brown fox 
+1 22.016 468.270 Lato 11.999 jumps
+1 22.016 509.310 Lato 11.999 The quick brown fox 
+1 22.016 526.300 Lato 11.999 jumps
+1 22.016 2346.970 Lato 11.999 The quick brown fox jumps
+1 22.016 567.270 Lato 11.999 The quick brown fox 
+1 22.016 584.260 Lato 11.999 jumps
+1 22.016 683.260 Lato 11.999 The quick brown fox 
+1 22.016 700.250 Lato 11.999 jumps
+1 22.016 741.220 Lato 11.999 The quick brown fox 
+1 22.016 758.210 Lato 11.999 jumps
+1 22.016 799.180 Lato 11.999 The quick brown fox 
+1 22.016 816.170 Lato 11.999 jumps
+1 22.016 857.210 Lato 11.999 The quick brown fox 
+1 22.016 874.210 Lato 11.999 jumps
+1 22.016 915.170 Lato 11.999 The quick brown fox 
+1 22.016 932.170 Lato 11.999 jumps
+1 22.016 973.210 Lato 11.999 The quick brown fox 
+1 22.016 990.200 Lato 11.999 jumps
+1 22.016 1031.170 Lato 11.999 The quick brown fox 
+1 22.016 1048.160 Lato 11.999 jumps
+1 22.016 1089.130 Lato 11.999 The quick brown fox 
+1 22.016 1106.120 Lato 11.999 jumps
+1 22.016 1147.160 Lato 11.999 The quick brown fox 
+1 22.016 1164.150 Lato 11.999 jumps
+1 22.016 625.230 Lato 11.999 The quick brown fox 
+1 22.016 642.220 Lato 11.999 jumps
+1 22.016 9169.975 Lato 11.999 Seven wide words cover it
+1 22.016 2388.940 Lato 11.999 The quick brown fox jumps
+1 22.016 2472.970 Lato 11.999 The quick brown fox jumps
+1 22.016 3650.810 Lato 11.999 Totals and Values at Year 
+1 22.016 3667.810 Lato 11.999 end
+1 22.016 3708.770 Lato 11.999 Totals and Values at Year 
+1 22.016 3725.770 Lato 11.999 end
+1 22.016 3766.810 Lato 11.999 Totals and Values at Year 
+1 22.016 3783.800 Lato 11.999 end
+1 22.016 3824.770 Lato 11.999 Totals and Values at Year 
+1 22.016 3841.760 Lato 11.999 end
+1 22.016 3882.730 Lato 11.999 Totals and Values at Year 
+1 22.016 3899.720 Lato 11.999 end
+1 22.016 3940.760 Lato 11.999 Totals and Values at Year 
+1 22.016 3957.750 Lato 11.999 end
+1 22.016 3998.720 Lato 11.999 Totals and Values at Year 
+1 22.016 4015.710 Lato 11.999 end
+1 22.016 4056.680 Lato 11.999 Totals and Values at Year 
+1 22.016 4073.670 Lato 11.999 end
+1 22.016 4114.710 Lato 11.999 Totals and Values at Year 
+1 22.016 4131.700 Lato 11.999 end
+1 22.016 4172.670 Lato 11.999 Totals and Values at Year 
+1 22.016 4189.660 Lato 11.999 end
+1 22.016 4230.630 Lato 11.999 Totals and Values at Year 
+1 22.016 4247.620 Lato 11.999 end
+1 22.016 4288.660 Lato 11.999 Totals and Values at Year 
+1 22.016 4305.650 Lato 11.999 end
+1 22.016 4346.620 Lato 11.999 Totals and Values at Year 
+1 22.016 4363.610 Lato 11.999 end
+1 22.016 4404.580 Lato 11.999 Totals and Values at Year 
+1 22.016 4421.570 Lato 11.999 end
+1 22.016 4462.610 Lato 11.999 Totals and Values at Year 
+1 22.016 4479.610 Lato 11.999 end
+1 22.016 4520.570 Lato 11.999 Totals and Values at Year 
+1 22.016 4537.570 Lato 11.999 end
+1 22.016 4578.530 Lato 11.999 Totals and Values at Year 
+1 22.016 4595.530 Lato 11.999 end
+1 22.016 4636.570 Lato 11.999 Totals and Values at Year 
+1 22.016 4653.560 Lato 11.999 end
+1 22.016 4694.530 Lato 11.999 Totals and Values at Year 
+1 22.016 4711.520 Lato 11.999 end
+1 22.016 3592.850 Lato 11.999 Totals and Values at Year 
+1 22.016 3609.850 Lato 11.999 end
+1 22.016 3534.820 Lato 11.999 Totals and Values at Year 
+1 22.016 3551.810 Lato 11.999 end
+1 22.016 3476.860 Lato 11.999 Totals and Values at Year 
+1 22.016 3493.850 Lato 11.999 end
+1 22.016 3418.900 Lato 11.999 Totals and Values at Year 
+1 22.016 3435.890 Lato 11.999 end
+1 22.016 2514.940 Lato 11.999 The quick brown fox jumps
+1 22.016 2556.920 Lato 11.999 The quick brown fox jumps
+1 22.016 2598.970 Lato 11.999 The quick brown fox jumps
+1 22.016 2640.940 Lato 11.999 The quick brown fox jumps
+1 22.016 2682.920 Lato 11.999 The quick brown fox jumps
+1 22.016 2724.970 Lato 11.999 The quick brown fox jumps
+1 22.016 2766.940 Lato 11.999 The quick brown fox jumps
+1 22.016 2808.920 Lato 11.999 The quick brown fox jumps
+1 22.016 2850.970 Lato 11.999 The quick brown fox jumps
+1 22.016 2430.920 Lato 11.999 The quick brown fox jumps
+1 22.016 2892.940 Lato 11.999 The quick brown fox jumps
+1 22.016 2976.970 Lato 11.999 The quick brown fox jumps
+1 22.016 3018.940 Lato 11.999 The quick brown fox jumps
+1 22.016 3060.920 Lato 11.999 The quick brown fox jumps
+1 22.016 3102.970 Lato 11.999 The quick brown fox jumps
+1 22.016 3144.940 Lato 11.999 The quick brown fox jumps
+1 22.016 3186.920 Lato 11.999 Totals and Values at Year 
+1 22.016 3203.910 Lato 11.999 end
+1 22.016 3244.950 Lato 11.999 Totals and Values at Year 
+1 22.016 3261.940 Lato 11.999 end
+1 22.016 3302.910 Lato 11.999 Totals and Values at Year 
+1 22.016 3319.900 Lato 11.999 end
+1 22.016 3360.870 Lato 11.999 Totals and Values at Year 
+1 22.016 3377.860 Lato 11.999 end
+1 22.016 2934.920 Lato 11.999 The quick brown fox jumps
+1 22.016 9212.023 Lato 11.999 Seven wide words cover it
