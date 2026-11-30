@@ -1,0 +1,3 @@
+<Project>
+  <!-- The rig is not part of the repository build: this file stops the search for the root Directory.Build.targets. -->
+</Project>

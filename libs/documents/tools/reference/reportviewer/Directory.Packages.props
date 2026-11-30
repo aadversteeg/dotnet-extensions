@@ -1,0 +1,6 @@
+<Project>
+  <!-- The rig pins its own package versions in its project file, outside the repository's central package versions. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

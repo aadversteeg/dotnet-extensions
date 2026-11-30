@@ -1,0 +1,697 @@
+1 22.016 31.520 Lato 8.499 The quick brown fox 
+1 22.016 43.540 Lato 8.499 jumps
+1 22.016 7460.622 Lato 8.799 The quick brown fox jumps
+1 22.016 7441.399 Lato 8.799 The quick brown fox jumps
+1 22.016 7422.175 Lato 8.799 The quick brown fox jumps
+1 22.016 7403.023 Lato 8.799 The quick brown fox jumps
+1 22.016 7383.800 Lato 8.799 The quick brown fox jumps
+1 22.016 7364.575 Lato 8.799 The quick brown fox jumps
+1 22.016 7333.687 Lato 8.799 The quick brown fox 
+1 22.016 7346.144 Lato 8.799 jumps
+1 22.016 7302.800 Lato 8.799 The quick brown fox 
+1 22.016 7315.256 Lato 8.799 jumps
+1 22.016 7271.839 Lato 8.799 The quick brown fox 
+1 22.016 7284.295 Lato 8.799 jumps
+1 22.016 7479.775 Lato 8.799 The quick brown fox jumps
+1 22.016 7240.950 Lato 8.799 The quick brown fox 
+1 22.016 7253.406 Lato 8.799 jumps
+1 22.016 7179.103 Lato 8.799 The quick brown fox 
+1 22.016 7191.559 Lato 8.799 jumps
+1 22.016 7148.216 Lato 8.799 The quick brown fox 
+1 22.016 7160.672 Lato 8.799 jumps
+1 22.016 7117.327 Lato 8.799 The quick brown fox 
+1 22.016 7129.783 Lato 8.799 jumps
+1 22.016 7086.367 Lato 8.799 The quick brown fox 
+1 22.016 7098.823 Lato 8.799 jumps
+1 22.016 7055.479 Lato 8.799 The quick brown fox 
+1 22.016 7067.936 Lato 8.799 jumps
+1 22.016 7024.591 Lato 8.799 The quick brown fox 
+1 22.016 7037.047 Lato 8.799 jumps
+1 22.016 6993.631 Lato 8.799 The quick brown fox 
+1 22.016 7006.087 Lato 8.799 jumps
+1 22.016 6962.743 Lato 8.799 The quick brown fox 
+1 22.016 6975.199 Lato 8.799 jumps
+1 22.016 6931.855 Lato 8.799 The quick brown fox 
+1 22.016 6944.312 Lato 8.799 jumps
+1 22.016 7210.063 Lato 8.799 The quick brown fox 
+1 22.016 7222.520 Lato 8.799 jumps
+1 22.016 6900.896 Lato 8.799 The quick brown fox 
+1 22.016 6913.352 Lato 8.799 jumps
+1 22.016 7498.999 Lato 8.799 The quick brown fox jumps
+1 22.016 7537.375 Lato 8.799 The quick brown fox jumps
+1 22.016 8108.767 Lato 8.799 Seven wide words cover 
+1 22.016 8121.223 Lato 8.799 it
+1 22.016 8077.880 Lato 8.799 Seven wide words cover 
+1 22.016 8090.336 Lato 8.799 it
+1 22.016 8046.991 Lato 8.799 Seven wide words cover 
+1 22.016 8059.447 Lato 8.799 it
+1 22.016 8016.031 Lato 8.799 Seven wide words cover 
+1 22.016 8028.487 Lato 8.799 it
+1 22.016 7985.144 Lato 8.799 Seven wide words cover 
+1 22.016 7997.600 Lato 8.799 it
+1 22.016 7954.255 Lato 8.799 Seven wide words cover 
+1 22.016 7966.711 Lato 8.799 it
+1 22.016 7923.295 Lato 8.799 Seven wide words cover 
+1 22.016 7935.751 Lato 8.799 it
+1 22.016 7892.407 Lato 8.799 Seven wide words cover 
+1 22.016 7904.863 Lato 8.799 it
+1 22.016 7861.519 Lato 8.799 Seven wide words cover 
+1 22.016 7873.975 Lato 8.799 it
+1 22.016 7518.224 Lato 8.799 The quick brown fox jumps
+1 22.016 7830.559 Lato 8.799 Seven wide words cover 
+1 22.016 7843.015 Lato 8.799 it
+1 22.016 7768.783 Lato 8.799 Seven wide words cover 
+1 22.016 7781.239 Lato 8.799 it
+1 22.016 7737.823 Lato 8.799 Seven wide words cover 
+1 22.016 7750.279 Lato 8.799 it
+1 22.016 7706.935 Lato 8.799 Seven wide words cover 
+1 22.016 7719.391 Lato 8.799 it
+1 22.016 7676.047 Lato 8.799 Seven wide words cover 
+1 22.016 7688.503 Lato 8.799 it
+1 22.016 7645.087 Lato 8.799 Seven wide words cover 
+1 22.016 7657.543 Lato 8.799 it
+1 22.016 7614.198 Lato 8.799 Seven wide words cover 
+1 22.016 7626.654 Lato 8.799 it
+1 22.016 7594.976 Lato 8.799 The quick brown fox jumps
+1 22.016 7575.823 Lato 8.799 The quick brown fox jumps
+1 22.016 7556.599 Lato 8.799 The quick brown fox jumps
+1 22.016 7799.672 Lato 8.799 Seven wide words cover 
+1 22.016 7812.128 Lato 8.799 it
+1 22.016 6870.007 Lato 8.799 The quick brown fox 
+1 22.016 6882.463 Lato 8.799 jumps
+1 22.016 6839.119 Lato 8.799 The quick brown fox 
+1 22.016 6851.575 Lato 8.799 jumps
+1 22.016 6808.159 Lato 8.799 The quick brown fox 
+1 22.016 6820.615 Lato 8.799 jumps
+1 22.016 6055.830 Lato 8.699 Seven wide words cover 
+1 22.016 6068.140 Lato 8.699 it
+1 22.016 6025.230 Lato 8.699 Seven wide words cover 
+1 22.016 6037.540 Lato 8.699 it
+1 22.016 5994.630 Lato 8.699 Seven wide words cover 
+1 22.016 6006.940 Lato 8.699 it
+1 22.016 5963.960 Lato 8.699 Seven wide words cover 
+1 22.016 5976.270 Lato 8.699 it
+1 22.016 5933.360 Lato 8.699 Seven wide words cover 
+1 22.016 5945.670 Lato 8.699 it
+1 22.016 5902.760 Lato 8.699 Seven wide words cover 
+1 22.016 5915.070 Lato 8.699 it
+1 22.016 5872.090 Lato 8.699 Seven wide words cover 
+1 22.016 5884.400 Lato 8.699 it
+1 22.016 5841.490 Lato 8.699 Seven wide words cover 
+1 22.016 5853.800 Lato 8.699 it
+1 22.016 5810.890 Lato 8.699 Seven wide words cover 
+1 22.016 5823.200 Lato 8.699 it
+1 22.016 6086.500 Lato 8.699 Seven wide words cover 
+1 22.016 6098.820 Lato 8.699 it
+1 22.016 5780.210 Lato 8.699 Seven wide words cover 
+1 22.016 5792.530 Lato 8.699 it
+1 22.016 5719.010 Lato 8.699 Seven wide words cover 
+1 22.016 5731.330 Lato 8.699 it
+1 22.016 5688.340 Lato 8.699 Seven wide words cover 
+1 22.016 5700.660 Lato 8.699 it
+1 22.016 5657.740 Lato 8.699 Seven wide words cover 
+1 22.016 5670.060 Lato 8.699 it
+1 22.016 5627.140 Lato 8.699 Seven wide words cover 
+1 22.016 5639.460 Lato 8.699 it
+1 22.016 5596.470 Lato 8.699 Seven wide words cover 
+1 22.016 5608.780 Lato 8.699 it
+1 22.016 5565.870 Lato 8.699 Seven wide words cover 
+1 22.016 5578.180 Lato 8.699 it
+1 22.016 5535.270 Lato 8.699 Seven wide words cover 
+1 22.016 5547.580 Lato 8.699 it
+1 22.016 5504.600 Lato 8.699 Seven wide words cover 
+1 22.016 5516.910 Lato 8.699 it
+1 22.016 5474.000 Lato 8.699 Seven wide words cover 
+1 22.016 5486.310 Lato 8.699 it
+1 22.016 5749.610 Lato 8.699 Seven wide words cover 
+1 22.016 5761.930 Lato 8.699 it
+1 22.016 6117.100 Lato 8.699 Seven wide words cover 
+1 22.016 6129.420 Lato 8.699 it
+1 22.016 6147.700 Lato 8.699 Seven wide words cover 
+1 22.016 6160.020 Lato 8.699 it
+1 22.016 6178.370 Lato 8.699 Seven wide words cover 
+1 22.016 6190.690 Lato 8.699 it
+1 22.016 6777.271 Lato 8.799 The quick brown fox 
+1 22.016 6789.727 Lato 8.799 jumps
+1 22.016 6746.383 Lato 8.799 The quick brown fox 
+1 22.016 6758.839 Lato 8.799 jumps
+1 22.016 6715.423 Lato 8.799 The quick brown fox 
+1 22.016 6727.879 Lato 8.799 jumps
+1 22.016 6684.534 Lato 8.799 The quick brown fox 
+1 22.016 6696.990 Lato 8.799 jumps
+1 22.016 6653.647 Lato 8.799 The quick brown fox 
+1 22.016 6666.104 Lato 8.799 jumps
+1 22.016 6622.687 Lato 8.799 The quick brown fox 
+1 22.016 6635.143 Lato 8.799 jumps
+1 22.016 6591.799 Lato 8.799 The quick brown fox 
+1 22.016 6604.255 Lato 8.799 jumps
+1 22.016 6560.911 Lato 8.799 The quick brown fox 
+1 22.016 6573.367 Lato 8.799 jumps
+1 22.016 6541.759 Lato 8.699 Seven wide words cover it
+1 22.016 6522.679 Lato 8.699 Seven wide words cover it
+1 22.016 6503.671 Lato 8.699 Seven wide words cover it
+1 22.016 6484.591 Lato 8.699 Seven wide words cover it
+1 22.016 6453.991 Lato 8.699 Seven wide words cover 
+1 22.016 6466.304 Lato 8.699 it
+1 22.016 6423.318 Lato 8.699 Seven wide words cover 
+1 22.016 6435.631 Lato 8.699 it
+1 22.016 6392.719 Lato 8.699 Seven wide words cover 
+1 22.016 6405.031 Lato 8.699 it
+1 22.016 6362.119 Lato 8.699 Seven wide words cover 
+1 22.016 6374.432 Lato 8.699 it
+1 22.016 6331.446 Lato 8.699 Seven wide words cover 
+1 22.016 6343.759 Lato 8.699 it
+1 22.016 6300.850 Lato 8.699 Seven wide words cover 
+1 22.016 6313.159 Lato 8.699 it
+1 22.016 6270.250 Lato 8.699 Seven wide words cover 
+1 22.016 6282.560 Lato 8.699 it
+1 22.016 6239.580 Lato 8.699 Seven wide words cover 
+1 22.016 6251.890 Lato 8.699 it
+1 22.016 6208.970 Lato 8.699 Seven wide words cover 
+1 22.016 6221.290 Lato 8.699 it
+1 22.016 8139.728 Lato 8.799 Seven wide words cover 
+1 22.016 8152.184 Lato 8.799 it
+1 22.016 8170.616 Lato 8.799 Seven wide words cover 
+1 22.016 8183.072 Lato 8.799 it
+1 22.016 8201.503 Lato 8.799 Seven wide words cover 
+1 22.016 8213.959 Lato 8.799 it
+1 22.016 8232.463 Lato 8.799 Seven wide words cover 
+1 22.016 8244.919 Lato 8.799 it
+1 22.016 10215.416 Lato 8.899 Seven wide words cover 
+1 22.016 10228.016 Lato 8.899 it
+1 22.016 10184.240 Lato 8.899 Seven wide words cover 
+1 22.016 10196.840 Lato 8.899 it
+1 22.016 10152.992 Lato 8.899 Seven wide words cover 
+1 22.016 10165.592 Lato 8.899 it
+1 22.016 10121.816 Lato 8.899 Seven wide words cover 
+1 22.016 10134.416 Lato 8.899 it
+1 22.016 10090.641 Lato 8.899 Seven wide words cover 
+1 22.016 10103.240 Lato 8.899 it
+1 22.016 10059.391 Lato 8.899 Seven wide words cover 
+1 22.016 10071.991 Lato 8.899 it
+1 22.016 10028.215 Lato 8.899 Seven wide words cover 
+1 22.016 10040.814 Lato 8.899 it
+1 22.016 9997.040 Lato 8.899 Seven wide words cover 
+1 22.016 10009.641 Lato 8.899 it
+1 22.016 9965.792 Lato 8.899 Seven wide words cover 
+1 22.016 9978.393 Lato 8.899 it
+1 22.016 10246.592 Lato 8.899 Seven wide words cover 
+1 22.016 10259.191 Lato 8.899 it
+1 22.016 9934.616 Lato 8.899 Seven wide words cover 
+1 22.016 9947.216 Lato 8.899 it
+1 22.016 9872.191 Lato 8.899 Seven wide words cover 
+1 22.016 9884.792 Lato 8.899 it
+1 22.016 9852.824 Lato 8.899 The quick brown fox jumps
+1 22.016 9833.527 Lato 8.899 The quick brown fox jumps
+1 22.016 9814.160 Lato 8.899 The quick brown fox jumps
+1 22.016 9794.792 Lato 8.899 The quick brown fox jumps
+1 22.016 9763.615 Lato 8.899 The quick brown fox 
+1 22.016 9776.215 Lato 8.899 jumps
+1 22.016 9732.439 Lato 8.899 The quick brown fox 
+1 22.016 9745.039 Lato 8.899 jumps
+1 22.016 9701.191 Lato 8.899 The quick brown fox 
+1 22.016 9713.792 Lato 8.899 jumps
+1 22.016 9670.016 Lato 8.899 The quick brown fox 
+1 22.016 9682.615 Lato 8.899 jumps
+1 22.016 9903.439 Lato 8.899 Seven wide words cover 
+1 22.016 9916.039 Lato 8.899 it
+1 22.016 10277.838 Lato 8.899 Seven wide words cover 
+1 22.016 10290.438 Lato 8.899 it
+1 22.016 10309.016 Lato 8.899 Seven wide words cover 
+1 22.016 10321.615 Lato 8.899 it
+1 22.016 10340.191 Lato 8.899 Seven wide words cover 
+1 22.016 10352.792 Lato 8.899 it
+1 22.016 10959.896 Lato 8.899 Seven wide words cover it
+1 22.016 10940.527 Lato 8.899 Seven wide words cover it
+1 22.016 10921.161 Lato 8.899 Seven wide words cover it
+1 22.016 10901.792 Lato 8.899 Seven wide words cover it
+1 22.016 10870.616 Lato 8.899 Seven wide words cover 
+1 22.016 10883.216 Lato 8.899 it
+1 22.016 10839.439 Lato 8.899 Seven wide words cover 
+1 22.016 10852.039 Lato 8.899 it
+1 22.016 10808.193 Lato 8.899 Seven wide words cover 
+1 22.016 10820.793 Lato 8.899 it
+1 22.016 10777.016 Lato 8.899 Seven wide words cover 
+1 22.016 10789.616 Lato 8.899 it
+1 22.016 10745.839 Lato 8.899 Seven wide words cover 
+1 22.016 10758.439 Lato 8.899 it
+1 22.016 10714.591 Lato 8.899 Seven wide words cover 
+1 22.016 10727.191 Lato 8.899 it
+1 22.016 10683.417 Lato 8.899 Seven wide words cover 
+1 22.016 10696.018 Lato 8.899 it
+1 22.016 10652.240 Lato 8.899 Seven wide words cover 
+1 22.016 10664.840 Lato 8.899 it
+1 22.016 10620.992 Lato 8.899 Seven wide words cover 
+1 22.016 10633.592 Lato 8.899 it
+1 22.016 10589.816 Lato 8.899 Seven wide words cover 
+1 22.016 10602.416 Lato 8.899 it
+1 22.016 10558.641 Lato 8.899 Seven wide words cover 
+1 22.016 10571.240 Lato 8.899 it
+1 22.016 10527.391 Lato 8.899 Seven wide words cover 
+1 22.016 10539.991 Lato 8.899 it
+1 22.016 10496.215 Lato 8.899 Seven wide words cover 
+1 22.016 10508.814 Lato 8.899 it
+1 22.016 10465.040 Lato 8.899 Seven wide words cover 
+1 22.016 10477.641 Lato 8.899 it
+1 22.016 10433.792 Lato 8.899 Seven wide words cover 
+1 22.016 10446.393 Lato 8.899 it
+1 22.016 10402.615 Lato 8.899 Seven wide words cover 
+1 22.016 10415.215 Lato 8.899 it
+1 22.016 10371.439 Lato 8.899 Seven wide words cover 
+1 22.016 10384.040 Lato 8.899 it
+1 22.016 9638.839 Lato 8.899 The quick brown fox 
+1 22.016 9651.439 Lato 8.899 jumps
+1 22.016 5443.400 Lato 8.699 Seven wide words cover 
+1 22.016 5455.710 Lato 8.699 it
+1 22.016 9607.591 Lato 8.899 The quick brown fox 
+1 22.016 9620.191 Lato 8.899 jumps
+1 22.016 9545.167 Lato 8.899 The quick brown fox 
+1 22.016 9557.768 Lato 8.899 jumps
+1 22.016 8734.016 Lato 8.899 The quick brown fox 
+1 22.016 8746.616 Lato 8.899 jumps
+1 22.016 8702.768 Lato 8.899 The quick brown fox 
+1 22.016 8715.367 Lato 8.899 jumps
+1 22.016 8683.471 Lato 8.799 Seven wide words cover it
+1 22.016 8664.247 Lato 8.799 Seven wide words cover it
+1 22.016 8645.023 Lato 8.799 Seven wide words cover it
+1 22.016 8625.871 Lato 8.799 Seven wide words cover it
+1 22.016 8606.646 Lato 8.799 Seven wide words cover it
+1 22.016 8587.423 Lato 8.799 Seven wide words cover it
+1 22.016 8568.271 Lato 8.799 Seven wide words cover it
+1 22.016 8765.191 Lato 8.899 The quick brown fox 
+1 22.016 8777.791 Lato 8.899 jumps
+1 22.016 8549.047 Lato 8.799 Seven wide words cover it
+1 22.016 8510.672 Lato 8.799 Seven wide words cover it
+1 22.016 8479.711 Lato 8.799 Seven wide words cover 
+1 22.016 8492.167 Lato 8.799 it
+1 22.016 8448.823 Lato 8.799 Seven wide words cover 
+1 22.016 8461.279 Lato 8.799 it
+1 22.016 8417.936 Lato 8.799 Seven wide words cover 
+1 22.016 8430.393 Lato 8.799 it
+1 22.016 8386.977 Lato 8.799 Seven wide words cover 
+1 22.016 8399.432 Lato 8.799 it
+1 22.016 8356.087 Lato 8.799 Seven wide words cover 
+1 22.016 8368.543 Lato 8.799 it
+1 22.016 8325.199 Lato 8.799 Seven wide words cover 
+1 22.016 8337.654 Lato 8.799 it
+1 22.016 8294.238 Lato 8.799 Seven wide words cover 
+1 22.016 8306.695 Lato 8.799 it
+1 22.016 8263.352 Lato 8.799 Seven wide words cover 
+1 22.016 8275.807 Lato 8.799 it
+1 22.016 8529.823 Lato 8.799 Seven wide words cover it
+1 22.016 8796.368 Lato 8.899 The quick brown fox 
+1 22.016 8808.968 Lato 8.899 jumps
+1 22.016 8827.615 Lato 8.899 The quick brown fox 
+1 22.016 8840.215 Lato 8.899 jumps
+1 22.016 8858.792 Lato 8.899 The quick brown fox 
+1 22.016 8871.393 Lato 8.899 jumps
+1 22.016 9513.992 Lato 8.899 The quick brown fox 
+1 22.016 9526.592 Lato 8.899 jumps
+1 22.016 9482.816 Lato 8.899 The quick brown fox 
+1 22.016 9495.416 Lato 8.899 jumps
+1 22.016 9451.566 Lato 8.899 The quick brown fox 
+1 22.016 9464.167 Lato 8.899 jumps
+1 22.016 9420.391 Lato 8.899 The quick brown fox 
+1 22.016 9432.991 Lato 8.899 jumps
+1 22.016 9389.215 Lato 8.899 The quick brown fox 
+1 22.016 9401.814 Lato 8.899 jumps
+1 22.016 9357.967 Lato 8.899 The quick brown fox 
+1 22.016 9370.566 Lato 8.899 jumps
+1 22.016 9326.791 Lato 8.899 The quick brown fox 
+1 22.016 9339.391 Lato 8.899 jumps
+1 22.016 9295.616 Lato 8.899 The quick brown fox 
+1 22.016 9308.216 Lato 8.899 jumps
+1 22.016 9264.368 Lato 8.899 The quick brown fox 
+1 22.016 9276.968 Lato 8.899 jumps
+1 22.016 9233.191 Lato 8.899 The quick brown fox 
+1 22.016 9245.792 Lato 8.899 jumps
+1 22.016 9202.016 Lato 8.899 The quick brown fox 
+1 22.016 9214.615 Lato 8.899 jumps
+1 22.016 9170.768 Lato 8.899 The quick brown fox 
+1 22.016 9183.368 Lato 8.899 jumps
+1 22.016 9139.591 Lato 8.899 The quick brown fox 
+1 22.016 9152.191 Lato 8.899 jumps
+1 22.016 9108.416 Lato 8.899 The quick brown fox 
+1 22.016 9121.016 Lato 8.899 jumps
+1 22.016 9077.167 Lato 8.899 The quick brown fox 
+1 22.016 9089.768 Lato 8.899 jumps
+1 22.016 9045.992 Lato 8.899 The quick brown fox 
+1 22.016 9058.592 Lato 8.899 jumps
+1 22.016 9014.816 Lato 8.899 The quick brown fox 
+1 22.016 9027.416 Lato 8.899 jumps
+1 22.016 8983.566 Lato 8.899 The quick brown fox 
+1 22.016 8996.167 Lato 8.899 jumps
+1 22.016 8952.391 Lato 8.899 The quick brown fox 
+1 22.016 8964.991 Lato 8.899 jumps
+1 22.016 8921.215 Lato 8.899 The quick brown fox 
+1 22.016 8933.814 Lato 8.899 jumps
+1 22.016 8889.967 Lato 8.899 The quick brown fox 
+1 22.016 8902.566 Lato 8.899 jumps
+1 22.016 9576.416 Lato 8.899 The quick brown fox 
+1 22.016 9589.016 Lato 8.899 jumps
+1 22.016 5412.730 Lato 8.699 Seven wide words cover 
+1 22.016 5425.040 Lato 8.699 it
+1 22.016 5393.720 Lato 8.699 The quick brown fox jumps
+1 22.016 5374.640 Lato 8.699 The quick brown fox jumps
+1 22.016 1890.200 Lato 8.499 Seven wide words cover it
+1 22.016 1871.410 Lato 8.499 Seven wide words cover it
+1 22.016 1852.690 Lato 8.499 Seven wide words cover it
+1 22.016 1833.890 Lato 8.499 Seven wide words cover it
+1 22.016 1815.170 Lato 8.499 Seven wide words cover it
+1 22.016 1796.380 Lato 8.499 Seven wide words cover it
+1 22.016 1777.660 Lato 8.499 Seven wide words cover it
+1 22.016 1758.940 Lato 8.499 Seven wide words cover it
+1 22.016 1728.850 Lato 8.499 Seven wide words cover 
+1 22.016 1740.870 Lato 8.499 it
+1 22.016 1908.920 Lato 8.499 Seven wide words cover it
+1 22.016 1698.820 Lato 8.499 Seven wide words cover 
+1 22.016 1710.850 Lato 8.499 it
+1 22.016 1638.700 Lato 8.499 Seven wide words cover 
+1 22.016 1650.730 Lato 8.499 it
+1 22.016 1608.680 Lato 8.499 Seven wide words cover 
+1 22.016 1620.700 Lato 8.499 it
+1 22.016 1578.650 Lato 8.499 Seven wide words cover 
+1 22.016 1590.680 Lato 8.499 it
+1 22.016 1548.560 Lato 8.499 Seven wide words cover 
+1 22.016 1560.580 Lato 8.499 it
+1 22.016 1518.530 Lato 8.499 Seven wide words cover 
+1 22.016 1530.560 Lato 8.499 it
+1 22.016 1488.510 Lato 8.499 Seven wide words cover 
+1 22.016 1500.530 Lato 8.499 it
+1 22.016 1458.410 Lato 8.499 Seven wide words cover 
+1 22.016 1470.440 Lato 8.499 it
+1 22.016 1428.390 Lato 8.499 Seven wide words cover 
+1 22.016 1440.420 Lato 8.499 it
+1 22.016 1398.370 Lato 8.499 Seven wide words cover 
+1 22.016 1410.390 Lato 8.499 it
+1 22.016 1668.800 Lato 8.499 Seven wide words cover 
+1 22.016 1680.820 Lato 8.499 it
+1 22.016 1927.640 Lato 8.499 Seven wide words cover it
+1 22.016 1946.430 Lato 8.499 Seven wide words cover it
+1 22.016 1965.150 Lato 8.499 Seven wide words cover it
+1 22.016 2544.390 Lato 8.599 The quick brown fox 
+1 22.016 2556.560 Lato 8.599 jumps
+1 22.016 2514.010 Lato 8.599 The quick brown fox 
+1 22.016 2526.170 Lato 8.599 jumps
+1 22.016 2483.690 Lato 8.599 The quick brown fox 
+1 22.016 2495.860 Lato 8.599 jumps
+1 22.016 2453.380 Lato 8.599 The quick brown fox 
+1 22.016 2465.550 Lato 8.599 jumps
+1 22.016 2423.000 Lato 8.599 The quick brown fox 
+1 22.016 2435.170 Lato 8.599 jumps
+1 22.016 2392.690 Lato 8.599 The quick brown fox 
+1 22.016 2404.850 Lato 8.599 jumps
+1 22.016 2362.370 Lato 8.599 The quick brown fox 
+1 22.016 2374.540 Lato 8.599 jumps
+1 22.016 2331.990 Lato 8.599 The quick brown fox 
+1 22.016 2344.160 Lato 8.599 jumps
+1 22.016 2301.680 Lato 8.599 The quick brown fox 
+1 22.016 2313.850 Lato 8.599 jumps
+1 22.016 2271.370 Lato 8.599 The quick brown fox 
+1 22.016 2283.530 Lato 8.599 jumps
+1 22.016 2240.980 Lato 8.599 The quick brown fox 
+1 22.016 2253.150 Lato 8.599 jumps
+1 22.016 2210.670 Lato 8.599 The quick brown fox 
+1 22.016 2222.840 Lato 8.599 jumps
+1 22.016 2180.360 Lato 8.599 The quick brown fox 
+1 22.016 2192.530 Lato 8.599 jumps
+1 22.016 2149.970 Lato 8.599 The quick brown fox 
+1 22.016 2162.140 Lato 8.599 jumps
+1 22.016 2119.660 Lato 8.599 The quick brown fox 
+1 22.016 2131.830 Lato 8.599 jumps
+1 22.016 2089.350 Lato 8.599 The quick brown fox 
+1 22.016 2101.520 Lato 8.599 jumps
+1 22.016 2058.970 Lato 8.599 The quick brown fox 
+1 22.016 2071.130 Lato 8.599 jumps
+1 22.016 2040.170 Lato 8.499 Seven wide words cover it
+1 22.016 2021.380 Lato 8.499 Seven wide words cover it
+1 22.016 2002.660 Lato 8.499 Seven wide words cover it
+1 22.016 1983.940 Lato 8.499 Seven wide words cover it
+1 22.016 1368.270 Lato 8.499 Seven wide words cover 
+1 22.016 1380.290 Lato 8.499 it
+1 22.016 2574.700 Lato 8.599 The quick brown fox 
+1 22.016 2586.870 Lato 8.599 jumps
+1 22.016 1338.250 Lato 8.499 Seven wide words cover 
+1 22.016 1350.270 Lato 8.499 it
+1 22.016 1278.130 Lato 8.499 Seven wide words cover 
+1 22.016 1290.150 Lato 8.499 it
+1 22.016 632.500 Lato 8.499 The quick brown fox 
+1 22.016 644.530 Lato 8.499 jumps
+1 22.016 602.410 Lato 8.499 The quick brown fox 
+1 22.016 614.430 Lato 8.499 jumps
+1 22.016 572.380 Lato 8.499 The quick brown fox 
+1 22.016 584.410 Lato 8.499 jumps
+1 22.016 542.360 Lato 8.499 The quick brown fox 
+1 22.016 554.380 Lato 8.499 jumps
+1 22.016 512.260 Lato 8.499 The quick brown fox 
+1 22.016 524.290 Lato 8.499 jumps
+1 22.016 482.240 Lato 8.499 The quick brown fox 
+1 22.016 494.260 Lato 8.499 jumps
+1 22.016 452.140 Lato 8.499 The quick brown fox 
+1 22.016 464.170 Lato 8.499 jumps
+1 22.016 422.120 Lato 8.499 The quick brown fox 
+1 22.016 434.140 Lato 8.499 jumps
+1 22.016 392.090 Lato 8.499 The quick brown fox 
+1 22.016 404.120 Lato 8.499 jumps
+1 22.016 662.530 Lato 8.499 The quick brown fox 
+1 22.016 674.550 Lato 8.499 jumps
+1 22.016 362.000 Lato 8.499 The quick brown fox 
+1 22.016 374.020 Lato 8.499 jumps
+1 22.016 301.950 Lato 8.499 The quick brown fox 
+1 22.016 313.970 Lato 8.499 jumps
+1 22.016 271.850 Lato 8.499 The quick brown fox 
+1 22.016 283.880 Lato 8.499 jumps
+1 22.016 241.830 Lato 8.499 The quick brown fox 
+1 22.016 253.850 Lato 8.499 jumps
+1 22.016 211.810 Lato 8.499 The quick brown fox 
+1 22.016 223.830 Lato 8.499 jumps
+1 22.016 181.710 Lato 8.499 The quick brown fox 
+1 22.016 193.730 Lato 8.499 jumps
+1 22.016 151.690 Lato 8.499 The quick brown fox 
+1 22.016 163.710 Lato 8.499 jumps
+1 22.016 121.660 Lato 8.499 The quick brown fox 
+1 22.016 133.690 Lato 8.499 jumps
+1 22.016 91.570 Lato 8.499 The quick brown fox 
+1 22.016 103.590 Lato 8.499 jumps
+1 22.016 61.540 Lato 8.499 The quick brown fox 
+1 22.016 73.570 Lato 8.499 jumps
+1 22.016 331.970 Lato 8.499 The quick brown fox 
+1 22.016 344.000 Lato 8.499 jumps
+1 22.016 692.550 Lato 8.499 The quick brown fox 
+1 22.016 704.570 Lato 8.499 jumps
+1 22.016 722.650 Lato 8.499 The quick brown fox 
+1 22.016 734.670 Lato 8.499 jumps
+1 22.016 752.670 Lato 8.499 The quick brown fox 
+1 22.016 764.690 Lato 8.499 jumps
+1 22.016 1248.100 Lato 8.499 Seven wide words cover 
+1 22.016 1260.130 Lato 8.499 it
+1 22.016 1218.080 Lato 8.499 Seven wide words cover 
+1 22.016 1230.100 Lato 8.499 it
+1 22.016 1187.980 Lato 8.499 Seven wide words cover 
+1 22.016 1200.010 Lato 8.499 it
+1 22.016 1157.960 Lato 8.499 Seven wide words cover 
+1 22.016 1169.980 Lato 8.499 it
+1 22.016 1127.930 Lato 8.499 Seven wide words cover 
+1 22.016 1139.960 Lato 8.499 it
+1 22.016 1097.840 Lato 8.499 Seven wide words cover 
+1 22.016 1109.860 Lato 8.499 it
+1 22.016 1067.810 Lato 8.499 Seven wide words cover 
+1 22.016 1079.840 Lato 8.499 it
+1 22.016 1049.020 Lato 8.499 The quick brown fox jumps
+1 22.016 1030.300 Lato 8.499 The quick brown fox jumps
+1 22.016 1011.580 Lato 8.499 The quick brown fox jumps
+1 22.016 992.790 Lato 8.499 The quick brown fox jumps
+1 22.016 974.070 Lato 8.499 The quick brown fox jumps
+1 22.016 955.280 Lato 8.499 The quick brown fox jumps
+1 22.016 936.560 Lato 8.499 The quick brown fox jumps
+1 22.016 917.840 Lato 8.499 The quick brown fox jumps
+1 22.016 899.050 Lato 8.499 The quick brown fox jumps
+1 22.016 880.330 Lato 8.499 The quick brown fox jumps
+1 22.016 861.530 Lato 8.499 The quick brown fox jumps
+1 22.016 842.810 Lato 8.499 The quick brown fox jumps
+1 22.016 812.790 Lato 8.499 The quick brown fox 
+1 22.016 824.810 Lato 8.499 jumps
+1 22.016 782.690 Lato 8.499 The quick brown fox 
+1 22.016 794.720 Lato 8.499 jumps
+1 22.016 1308.220 Lato 8.499 Seven wide words cover 
+1 22.016 1320.250 Lato 8.499 it
+1 22.016 10979.191 Lato 8.899 Seven wide words cover it
+1 22.016 2605.010 Lato 8.599 The quick brown fox 
+1 22.016 2617.180 Lato 8.599 jumps
+1 22.016 2665.710 Lato 8.599 The quick brown fox 
+1 22.016 2677.880 Lato 8.599 jumps
+1 22.016 4647.870 Lato 8.699 The quick brown fox 
+1 22.016 4660.180 Lato 8.699 jumps
+1 22.016 4617.270 Lato 8.699 The quick brown fox 
+1 22.016 4629.580 Lato 8.699 jumps
+1 22.016 4586.600 Lato 8.699 The quick brown fox 
+1 22.016 4598.910 Lato 8.699 jumps
+1 22.016 4556.000 Lato 8.699 The quick brown fox 
+1 22.016 4568.310 Lato 8.699 jumps
+1 22.016 4525.400 Lato 8.699 The quick brown fox 
+1 22.016 4537.710 Lato 8.699 jumps
+1 22.016 4494.730 Lato 8.699 The quick brown fox 
+1 22.016 4507.040 Lato 8.699 jumps
+1 22.016 4464.130 Lato 8.699 The quick brown fox 
+1 22.016 4476.440 Lato 8.699 jumps
+1 22.016 4433.530 Lato 8.699 The quick brown fox 
+1 22.016 4445.840 Lato 8.699 jumps
+1 22.016 4402.850 Lato 8.699 The quick brown fox 
+1 22.016 4415.170 Lato 8.699 jumps
+1 22.016 4678.470 Lato 8.699 The quick brown fox 
+1 22.016 4690.780 Lato 8.699 jumps
+1 22.016 4372.250 Lato 8.699 The quick brown fox 
+1 22.016 4384.570 Lato 8.699 jumps
+1 22.016 4310.980 Lato 8.699 The quick brown fox 
+1 22.016 4323.290 Lato 8.699 jumps
+1 22.016 4291.970 Lato 8.599 Seven wide words cover it
+1 22.016 4273.040 Lato 8.599 Seven wide words cover it
+1 22.016 4254.170 Lato 8.599 Seven wide words cover it
+1 22.016 4235.240 Lato 8.599 Seven wide words cover it
+1 22.016 4204.930 Lato 8.599 Seven wide words cover 
+1 22.016 4217.090 Lato 8.599 it
+1 22.016 4174.620 Lato 8.599 Seven wide words cover 
+1 22.016 4186.780 Lato 8.599 it
+1 22.016 4144.230 Lato 8.599 Seven wide words cover 
+1 22.016 4156.400 Lato 8.599 it
+1 22.016 4113.920 Lato 8.599 Seven wide words cover 
+1 22.016 4126.090 Lato 8.599 it
+1 22.016 4341.650 Lato 8.699 The quick brown fox 
+1 22.016 4353.970 Lato 8.699 jumps
+1 22.016 4709.140 Lato 8.699 The quick brown fox 
+1 22.016 4721.460 Lato 8.699 jumps
+1 22.016 4739.740 Lato 8.699 The quick brown fox 
+1 22.016 4752.050 Lato 8.699 jumps
+1 22.016 4770.340 Lato 8.699 The quick brown fox 
+1 22.016 4782.660 Lato 8.699 jumps
+1 22.016 5355.630 Lato 8.699 The quick brown fox jumps
+1 22.016 5336.550 Lato 8.699 The quick brown fox jumps
+1 22.016 5317.470 Lato 8.699 The quick brown fox jumps
+1 22.016 5298.460 Lato 8.699 The quick brown fox jumps
+1 22.016 5279.380 Lato 8.699 The quick brown fox jumps
+1 22.016 5260.370 Lato 8.699 The quick brown fox jumps
+1 22.016 5229.700 Lato 8.699 The quick brown fox 
+1 22.016 5242.010 Lato 8.699 jumps
+1 22.016 5199.100 Lato 8.699 The quick brown fox 
+1 22.016 5211.420 Lato 8.699 jumps
+1 22.016 5168.500 Lato 8.699 The quick brown fox 
+1 22.016 5180.820 Lato 8.699 jumps
+1 22.016 5137.830 Lato 8.699 The quick brown fox 
+1 22.016 5150.140 Lato 8.699 jumps
+1 22.016 5107.230 Lato 8.699 The quick brown fox 
+1 22.016 5119.540 Lato 8.699 jumps
+1 22.016 5076.630 Lato 8.699 The quick brown fox 
+1 22.016 5088.940 Lato 8.699 jumps
+1 22.016 5045.960 Lato 8.699 The quick brown fox 
+1 22.016 5058.270 Lato 8.699 jumps
+1 22.016 5015.360 Lato 8.699 The quick brown fox 
+1 22.016 5027.670 Lato 8.699 jumps
+1 22.016 4984.760 Lato 8.699 The quick brown fox 
+1 22.016 4997.070 Lato 8.699 jumps
+1 22.016 4954.090 Lato 8.699 The quick brown fox 
+1 22.016 4966.400 Lato 8.699 jumps
+1 22.016 4923.490 Lato 8.699 The quick brown fox 
+1 22.016 4935.800 Lato 8.699 jumps
+1 22.016 4892.890 Lato 8.699 The quick brown fox 
+1 22.016 4905.200 Lato 8.699 jumps
+1 22.016 4862.210 Lato 8.699 The quick brown fox 
+1 22.016 4874.530 Lato 8.699 jumps
+1 22.016 4831.610 Lato 8.699 The quick brown fox 
+1 22.016 4843.930 Lato 8.699 jumps
+1 22.016 4801.010 Lato 8.699 The quick brown fox 
+1 22.016 4813.330 Lato 8.699 jumps
+1 22.016 4083.610 Lato 8.599 Seven wide words cover 
+1 22.016 4095.780 Lato 8.599 it
+1 22.016 2635.400 Lato 8.599 The quick brown fox 
+1 22.016 2647.570 Lato 8.599 jumps
+1 22.016 4053.220 Lato 8.599 Seven wide words cover 
+1 22.016 4065.390 Lato 8.599 it
+1 22.016 3992.600 Lato 8.599 Seven wide words cover 
+1 22.016 4004.770 Lato 8.599 it
+1 22.016 3203.840 Lato 8.599 Seven wide words cover 
+1 22.016 3216.010 Lato 8.599 it
+1 22.016 3173.460 Lato 8.599 Seven wide words cover 
+1 22.016 3185.620 Lato 8.599 it
+1 22.016 3154.590 Lato 8.599 The quick brown fox jumps
+1 22.016 3135.650 Lato 8.599 The quick brown fox jumps
+1 22.016 3116.790 Lato 8.599 The quick brown fox jumps
+1 22.016 3097.850 Lato 8.599 The quick brown fox jumps
+1 22.016 3078.990 Lato 8.599 The quick brown fox jumps
+1 22.016 3060.050 Lato 8.599 The quick brown fox jumps
+1 22.016 3029.740 Lato 8.599 The quick brown fox 
+1 22.016 3041.910 Lato 8.599 jumps
+1 22.016 3234.150 Lato 8.599 Seven wide words cover 
+1 22.016 3246.320 Lato 8.599 it
+1 22.016 2999.430 Lato 8.599 The quick brown fox 
+1 22.016 3011.600 Lato 8.599 jumps
+1 22.016 2938.730 Lato 8.599 The quick brown fox 
+1 22.016 2950.900 Lato 8.599 jumps
+1 22.016 2908.420 Lato 8.599 The quick brown fox 
+1 22.016 2920.590 Lato 8.599 jumps
+1 22.016 2878.040 Lato 8.599 The quick brown fox 
+1 22.016 2890.210 Lato 8.599 jumps
+1 22.016 2847.730 Lato 8.599 The quick brown fox 
+1 22.016 2859.890 Lato 8.599 jumps
+1 22.016 2817.410 Lato 8.599 The quick brown fox 
+1 22.016 2829.580 Lato 8.599 jumps
+1 22.016 2787.030 Lato 8.599 The quick brown fox 
+1 22.016 2799.200 Lato 8.599 jumps
+1 22.016 2756.720 Lato 8.599 The quick brown fox 
+1 22.016 2768.890 Lato 8.599 jumps
+1 22.016 2726.410 Lato 8.599 The quick brown fox 
+1 22.016 2738.570 Lato 8.599 jumps
+1 22.016 2696.020 Lato 8.599 The quick brown fox 
+1 22.016 2708.190 Lato 8.599 jumps
+1 22.016 2969.050 Lato 8.599 The quick brown fox 
+1 22.016 2981.210 Lato 8.599 jumps
+1 22.016 3264.460 Lato 8.599 Seven wide words cover 
+1 22.016 3276.630 Lato 8.599 it
+1 22.016 3294.850 Lato 8.599 Seven wide words cover 
+1 22.016 3307.010 Lato 8.599 it
+1 22.016 3325.160 Lato 8.599 Seven wide words cover 
+1 22.016 3337.330 Lato 8.599 it
+1 22.016 3962.210 Lato 8.599 Seven wide words cover 
+1 22.016 3974.380 Lato 8.599 it
+1 22.016 3931.900 Lato 8.599 Seven wide words cover 
+1 22.016 3944.070 Lato 8.599 it
+1 22.016 3901.590 Lato 8.599 Seven wide words cover 
+1 22.016 3913.760 Lato 8.599 it
+1 22.016 3871.210 Lato 8.599 Seven wide words cover 
+1 22.016 3883.370 Lato 8.599 it
+1 22.016 3840.890 Lato 8.599 Seven wide words cover 
+1 22.016 3853.060 Lato 8.599 it
+1 22.016 3810.580 Lato 8.599 Seven wide words cover 
+1 22.016 3822.750 Lato 8.599 it
+1 22.016 3780.200 Lato 8.599 Seven wide words cover 
+1 22.016 3792.370 Lato 8.599 it
+1 22.016 3749.890 Lato 8.599 Seven wide words cover 
+1 22.016 3762.050 Lato 8.599 it
+1 22.016 3719.580 Lato 8.599 Seven wide words cover 
+1 22.016 3731.740 Lato 8.599 it
+1 22.016 3689.190 Lato 8.599 Seven wide words cover 
+1 22.016 3701.360 Lato 8.599 it
+1 22.016 3658.880 Lato 8.599 Seven wide words cover 
+1 22.016 3671.050 Lato 8.599 it
+1 22.016 3628.570 Lato 8.599 Seven wide words cover 
+1 22.016 3640.730 Lato 8.599 it
+1 22.016 3598.180 Lato 8.599 Seven wide words cover 
+1 22.016 3610.350 Lato 8.599 it
+1 22.016 3567.870 Lato 8.599 Seven wide words cover 
+1 22.016 3580.040 Lato 8.599 it
+1 22.016 3537.490 Lato 8.599 Seven wide words cover 
+1 22.016 3549.650 Lato 8.599 it
+1 22.016 3507.170 Lato 8.599 Seven wide words cover 
+1 22.016 3519.340 Lato 8.599 it
+1 22.016 3476.860 Lato 8.599 Seven wide words cover 
+1 22.016 3489.030 Lato 8.599 it
+1 22.016 3446.480 Lato 8.599 Seven wide words cover 
+1 22.016 3458.650 Lato 8.599 it
+1 22.016 3416.170 Lato 8.599 Seven wide words cover 
+1 22.016 3428.330 Lato 8.599 it
+1 22.016 3385.850 Lato 8.599 Seven wide words cover 
+1 22.016 3398.020 Lato 8.599 it
+1 22.016 3355.470 Lato 8.599 Seven wide words cover 
+1 22.016 3367.640 Lato 8.599 it
+1 22.016 4022.910 Lato 8.599 Seven wide words cover 
+1 22.016 4035.080 Lato 8.599 it
+1 22.016 10998.561 Lato 8.899 Seven wide words cover it
