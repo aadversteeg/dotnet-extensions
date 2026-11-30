@@ -103,11 +103,13 @@ def textbox(name, left, top, width, height, value, size=None, align=None, paddin
 """)
 
 
-def report(items, width, height, data_sets=""):
-    # The page is twice the body plus 300 pt: the body grows with the items that grow, and stays on one page.
+def report(items, width, height, data_sets="", page_height=None):
+    # By default the page is twice the body plus 300 pt: the body grows with the items that grow, and stays on one page.
+    if page_height is None:
+        page_height = 2 * height + 2 * MARGIN + 300
     return (HEADER + "  <Body>\n    <ReportItems>\n" + "".join(items) + "    </ReportItems>\n"
             + f"    <Height>{pt(height)}</Height>\n  </Body>\n  <Width>{pt(width)}</Width>\n"
-            + f"  <Page>\n    <PageHeight>{pt(2 * height + 2 * MARGIN + 300)}</PageHeight>\n"
+            + f"  <Page>\n    <PageHeight>{pt(page_height)}</PageHeight>\n"
             + f"    <PageWidth>{pt(width + 2 * MARGIN)}</PageWidth>\n"
             + "".join(f"    <{side}Margin>{pt(MARGIN)}</{side}Margin>\n" for side in ("Left", "Right", "Top", "Bottom"))
             + "  </Page>\n" + data_sets + "</Report>\n")
@@ -139,29 +141,45 @@ def width_case(size):
 WRAP_SENTENCES = ["The quick brown fox jumps", "Totals and Values at Year end", "Seven wide words cover it"]
 
 
-def wrap_case(size, step=0.02, low=-0.6, high=0.6):
+def wrap_case(size, sentences=None, step=0.02, low=-0.6, high=0.6, wrapped_right=False, tall=False):
     """T2: each sentence right-aligned in a wide box (its measured width), then in boxes of growing width around its
-    kerned advance width plus padding."""
+    kerned advance width plus padding. With `wrapped_right`, also each sentence right-aligned in a box 1 pt wider than
+    its words but the last, so that the first line of the wrapped paragraph shows where it starts."""
+    sentences = sentences or WRAP_SENTENCES
     items = []
     row = size * 3 + 6
     top = 0
-    for index, text in enumerate(WRAP_SENTENCES):
+    for index, text in enumerate(sentences):
         items.append(textbox(f"W{index}Right", 0, top, 250, size * 1.5 + 4, text, size, "Right"))
         top += row
-    for index, text in enumerate(WRAP_SENTENCES):
-        base = REGULAR.width(text, size, True) + 4
-        count = int((high - low) / step + 0.5) + 1
-        for k in range(count):
-            width = base + low + k * step
-            items.append(textbox(f"W{index}x{k}", 0, top, width, size * 1.5 + 4, text, size))
+    if wrapped_right:
+        for index, text in enumerate(sentences):
+            first = text[:text.rindex(" ")]
+            width = REGULAR.width(first, size, True) + 4 + 1
+            items.append(textbox(f"W{index}WrappedRight", 0, top, width, size * 1.5 + 4, text, size, "Right"))
             top += row
-    return report(items, 260, top)
+    count = int((high - low) / step + 0.5) + 1
+    for index, text in enumerate(sentences):
+        base = REGULAR.width(text, size, True) + 4
+        for k in range(count):
+            items.append(textbox(f"W{index}x{k}", 0, top, base + low + k * step, size * 1.5 + 4, text, size))
+            top += row
+    # `tall`: the page is the body plus room for every box to grow by one line.
+    page_height = top + 2 * MARGIN + len(items) * size * 1.6 + 100 if tall else None
+    return report(items, 260, top, page_height=page_height)
 
 
-def breaks_case():
-    """T2 break kinds at 10 pt: each value in a box chosen so that a break is needed at a known place."""
+# Sentences for the wrapping at small sizes: different word counts, with many, few or no kerning pairs, with digits.
+# None has an f (Lato's ligatures) or a t before an i.
+WRAP_MORE_SENTENCES = ["a b c d e g h k", "minimum unknown", "one two three our seven nine ten", "Award Vote Yearly Tower",
+                       "AVAVAV WAVE AVAVAV", "1234 5678 9012 3456", "Order 2026 08 15 sum 99", "nnnn mmmm uuuu",
+                       "Wave To Ty Yo Va", "the end", "iiii llll iiii llll", "WWWW MMMM"]
+
+
+def break_rows():
+    """The rows of t2-breaks: name, value, box width, TextAlign."""
     w = lambda text: REGULAR.width(text, 10) + 4
-    rows = [
+    return [
         ("Hyphen", "alpha-beta gamma", w("alpha-beta") - 3, None),
         ("Slash", "alpha/beta gamma", w("alpha/beta") - 3, None),
         ("Long", "Extraordinarywordlength word", 50, None),
@@ -185,9 +203,13 @@ def breaks_case():
         ("NoBreakSpace", "alpha beta gamma", w("alpha beta") - 3, None),
         ("Tab", "one\ttwo", 200, None),
     ]
+
+
+def breaks_case():
+    """T2 break kinds at 10 pt: each value in a box chosen so that a break is needed at a known place."""
     items = []
     top = 0
-    for name, value, width, align in rows:
+    for name, value, width, align in break_rows():
         items.append(textbox(name, 0, top, width, 18, value, None, align, background="#E0E0E0"))
         top += 60
     return report(items, 260, top)
@@ -302,6 +324,13 @@ def main():
     for size in SIZES:
         write(folder, f"t1-width-{size}", width_case(size))
         write(folder, f"t2-wrap-{size}", wrap_case(size))
+    for size in (6, 7, 7.5, 8.5):
+        write(folder, f"t2-wrap-{size}", wrap_case(size, low=-1.2, high=0.2, tall=True))
+    for size in (8, 9):
+        for part in range(3):
+            write(folder, f"t2-wrap-sentences-{size}-{part + 1}",
+                  wrap_case(size, WRAP_MORE_SENTENCES[part * 4:part * 4 + 4], low=-0.6, high=0.1, wrapped_right=True,
+                            tall=True))
     write(folder, "t2-breaks", breaks_case())
     write(folder, "t3-lines", lines_case())
     write(folder, "t4-box", box_case())

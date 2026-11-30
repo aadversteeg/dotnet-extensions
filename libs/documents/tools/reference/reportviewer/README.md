@@ -54,16 +54,16 @@ The case file (`<case>.json`, UTF-8, beside the definitions it names):
 
 ```json
 {
-  "report": "invoice.rdlc",
+  "report": "letter.rdlc",
   "culture": "en-US",
-  "parameters": { "Title": "Invoice", "Copy": null },
+  "parameters": { "Title": "Letter", "Copy": null },
   "dataSets": {
-    "Invoice": {
-      "fields": { "Number": "String", "Date": "DateTime", "Total": "Decimal", "Paid": "Boolean" },
-      "rows": [ { "Number": "A-1", "Date": "2026-01-31T00:00:00", "Total": "1250.50", "Paid": true } ]
+    "Letter": {
+      "fields": { "Number": "String", "Date": "DateTime", "Amount": "Decimal", "Sent": "Boolean" },
+      "rows": [ { "Number": "L-1", "Date": "2026-01-31T00:00:00", "Amount": "1250.50", "Sent": true } ]
     }
   },
-  "subreports": { "Lines": { "report": "invoice-lines.rdlc", "dataSets": { } } }
+  "subreports": { "Lines": { "report": "letter-lines.rdlc", "dataSets": { } } }
 }
 ```
 
@@ -90,6 +90,16 @@ GDI substitutes another font: the PDF then names the font `Lato` while the embed
 those of the substitute. So the program checks that Lato is installed (it stops otherwise) and also adds the three files
 to its own process, which works in any session. `readback.py` fails when the family name inside an embedded font
 program differs from the font's name in the PDF.
+
+## Check the rules
+
+```
+python verify.py
+```
+
+recomputes the rules below from `measured/` and the Lato files (fontTools) and prints one count line per rule and each
+known exception by name. It exits with 1 when a measured value breaks its rule, or when a known exception follows the
+rule after all.
 
 ## What the measured files hold
 
@@ -120,7 +130,8 @@ is one page of Lato textboxes; the body starts at the page margin, 20 pt from th
 |---|---|
 | `schema-2008-prints` | a schema 2008/01 definition loads and prints |
 | `t1-width-<size>` (8, 9, 10, 12, 14) | where a left, right and centre aligned single line starts (14 strings, kerning pairs, digits, euro sign, accents) |
-| `t2-wrap-<size>` | per sentence its right-aligned start, then boxes in steps of 0.02 pt around its width plus padding |
+| `t2-wrap-<size>` (6, 7, 7.5, 8, 8.5, 9, 10, 12, 14) | three sentences: per sentence its right-aligned start, then boxes in steps of 0.02 pt around its width plus padding |
+| `t2-wrap-sentences-<size>-<n>` (8, 9; 1 to 3) | the same for twelve more sentences (word counts 2 to 8, with many, few or no kerning pairs, with digits), and per sentence its first line when the last word wraps, right-aligned |
 | `t2-breaks` | where a line may break and what happens to spaces and line breaks (one value per box, 10 pt) |
 | `t3-lines` | per size one, two and three lines: growing boxes with padding 2 and 0 and a tall box (the background is the box) |
 | `t4-box` | padding 2 and 0 with each `TextAlign`, `General` alignment of numbers and strings, boxes without `CanGrow` |
@@ -134,17 +145,27 @@ away from zero.
 
 - Places: the origin of every text (its left start and its baseline) lies on the mil grid measured from the body's top
   left corner; boxes and clips are not on that grid (`t4-box`: content left at 22, 152, 282 and 412 pt starts the text
-  at 22.016, 151.976, 282.008 and 411.968).
+  at 22.016, 151.976, 282.008 and 411.968). On a page thousands of points high the PDF keeps fewer digits: it writes
+  each place as a single-precision number of about seven significant digits.
 - Width: a line is measured as the sum of the font's advance widths plus the pair adjustments of its GPOS `kern`
-  feature, to the nearest mil; a right-aligned line starts at the content right minus that width, a centred one at the
-  content left plus half the free width, both to the nearest mil (`t1-width-*`: 210 of 210 starts).
+  feature, to the nearest mil (`t1-width-*`).
+- Alignment: a left-aligned line starts at the content left to the nearest mil; a right-aligned one at the content left
+  to the nearest mil, plus the content width to the nearest mil, minus the line width; a centred one at the content left
+  to the nearest mil plus half the free width (content width less line width) to the nearest mil (`t1-width-*`: 210 of
+  210 starts; `t2-wrap-*`: 75 of 75 right-aligned starts, also of the first line of a wrapped paragraph at 8 pt;
+  `t2-breaks`: with a trailing space).
 - Drawing: the PDF draws each line as one text without kerning, with the advance widths in thousandths of an em cut to
   whole numbers, so a kerned line is drawn wider than it was measured, and a right-aligned kerned line runs past the
   content box and is cut by its clip (`t1-width-14`: `AVAVAV` is placed 53.032 wide, drawn 56.864 wide, ends 3.83 pt
   past the clip).
-- Wrapping: at 9 to 14 pt a line keeps its last word exactly when the content width, to the nearest mil, is at least
-  the line's measured width (`t2-wrap-9` to `t2-wrap-14`: 12 of 12 sweeps switch inside one 0.02 pt step there).
-  At 8 pt no simple rule fits: the line still fits in a content width 0.09 to 0.25 pt narrower (`t2-wrap-8`).
+- Wrapping: a line keeps its last word when the content width, to the nearest mil, is at least the line's measured
+  width. 33 of 51 sweeps switch exactly there, inside one 0.02 pt step: all at 6, 7.5, 10, 12 and 14 pt, 13 of 15 at
+  9 pt, 5 of 15 at 8 pt, none at 7 and 8.5 pt. In the other 18 the line keeps its last word in a narrower box, 0.06 to
+  0.49 pt narrower (one 8 pt line of digits in every box of its sweep, 0.56 pt and more): all three sentences at 7, 8 and 8.5 pt, at 8 pt
+  also sentences without any kerning pair, and two at 9 pt. No simple rule fits these yet: not a size limit, not the
+  word count, not kerning (dropped or scaled), not advance widths fitted per glyph or per word to a grid of 96, 120,
+  150, 200, 300, 600, 1000 or 1200 per inch, not the hinted widths of GDI or GDI+ (the font has no `hdmx` table).
+  The alignment of the same lines follows the measured width (see Alignment). `verify.py` names each of the 18.
 - Break places: a line breaks after a space and after a hyphen, not after a slash, a comma or a no-break space; a word
   wider than the box is cut between characters, filling each line, and a word that does not fit after other words
   first moves to a new line (`t2-breaks`).

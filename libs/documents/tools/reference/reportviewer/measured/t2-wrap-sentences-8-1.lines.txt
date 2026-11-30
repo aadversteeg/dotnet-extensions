@@ -1,0 +1,251 @@
+1 220.016 30.945 Lato 7.999 a b c d e g h k
+1 22.016 3556.209 Lato 7.999 one two three our seven nine 
+1 22.016 3567.513 Lato 7.999 ten
+1 22.016 3596.817 Lato 7.999 one two three our seven nine 
+1 22.016 3608.121 Lato 7.999 ten
+1 22.016 3637.425 Lato 7.999 one two three our seven nine 
+1 22.016 3648.729 Lato 7.999 ten
+1 22.016 3678.033 Lato 7.999 one two three our seven nine 
+1 22.016 3689.337 Lato 7.999 ten
+1 22.016 3718.641 Lato 7.999 one two three our seven nine 
+1 22.016 3729.945 Lato 7.999 ten
+1 22.016 3759.249 Lato 7.999 one two three our seven nine 
+1 22.016 3770.553 Lato 7.999 ten
+1 22.016 3799.857 Lato 7.999 one two three our seven nine 
+1 22.016 3811.161 Lato 7.999 ten
+1 22.016 3840.465 Lato 7.999 one two three our seven nine 
+1 22.016 3851.769 Lato 7.999 ten
+1 22.016 3881.073 Lato 7.999 one two three our seven nine 
+1 22.016 3892.377 Lato 7.999 ten
+1 22.016 3921.681 Lato 7.999 one two three our seven nine 
+1 22.016 3932.985 Lato 7.999 ten
+1 22.016 3962.289 Lato 7.999 one two three our seven nine 
+1 22.016 3973.593 Lato 7.999 ten
+1 22.016 4002.897 Lato 7.999 one two three our seven nine 
+1 22.016 4014.201 Lato 7.999 ten
+1 22.016 4043.505 Lato 7.999 one two three our seven nine 
+1 22.016 4054.809 Lato 7.999 ten
+1 22.016 4084.113 Lato 7.999 one two three our seven nine ten
+1 22.016 4114.137 Lato 7.999 one two three our seven nine ten
+1 22.016 3515.601 Lato 7.999 one two three our seven nine 
+1 22.016 3526.905 Lato 7.999 ten
+1 22.016 4144.089 Lato 7.999 one two three our seven nine ten
+1 22.016 3474.993 Lato 7.999 one two three our seven nine 
+1 22.016 3486.297 Lato 7.999 ten
+1 22.016 3393.777 Lato 7.999 one two three our seven nine 
+1 22.016 3405.081 Lato 7.999 ten
+1 22.016 2805.897 Lato 7.999 minimum unknown
+1 22.016 2835.849 Lato 7.999 minimum unknown
+1 22.016 2865.873 Lato 7.999 one two three our seven nine 
+1 22.016 2877.177 Lato 7.999 ten
+1 22.016 2906.481 Lato 7.999 one two three our seven nine 
+1 22.016 2917.785 Lato 7.999 ten
+1 22.016 2947.089 Lato 7.999 one two three our seven nine 
+1 22.016 2958.393 Lato 7.999 ten
+1 22.016 2987.697 Lato 7.999 one two three our seven nine 
+1 22.016 2999.001 Lato 7.999 ten
+1 22.016 3028.305 Lato 7.999 one two three our seven nine 
+1 22.016 3039.609 Lato 7.999 ten
+1 22.016 3068.913 Lato 7.999 one two three our seven nine 
+1 22.016 3080.217 Lato 7.999 ten
+1 22.016 3109.521 Lato 7.999 one two three our seven nine 
+1 22.016 3120.825 Lato 7.999 ten
+1 22.016 3150.129 Lato 7.999 one two three our seven nine 
+1 22.016 3161.433 Lato 7.999 ten
+1 22.016 3190.737 Lato 7.999 one two three our seven nine 
+1 22.016 3202.041 Lato 7.999 ten
+1 22.016 3231.345 Lato 7.999 one two three our seven nine 
+1 22.016 3242.649 Lato 7.999 ten
+1 22.016 3271.953 Lato 7.999 one two three our seven nine 
+1 22.016 3283.257 Lato 7.999 ten
+1 22.016 3312.561 Lato 7.999 one two three our seven nine 
+1 22.016 3323.865 Lato 7.999 ten
+1 22.016 3353.169 Lato 7.999 one two three our seven nine 
+1 22.016 3364.473 Lato 7.999 ten
+1 22.016 3434.385 Lato 7.999 one two three our seven nine 
+1 22.016 3445.689 Lato 7.999 ten
+1 22.016 2775.873 Lato 7.999 minimum unknown
+1 22.016 4174.113 Lato 7.999 one two three our seven nine ten
+1 22.016 4234.089 Lato 7.999 one two three our seven nine ten
+1 22.016 5035.665 Lato 7.999 Award Vote Yearly 
+1 22.016 5046.969 Lato 7.999 Tower
+1 22.016 5076.273 Lato 7.999 Award Vote Yearly 
+1 22.016 5087.577 Lato 7.999 Tower
+1 22.016 5116.881 Lato 7.999 Award Vote Yearly 
+1 22.016 5128.185 Lato 7.999 Tower
+1 22.016 5157.489 Lato 7.999 Award Vote Yearly 
+1 22.016 5168.793 Lato 7.999 Tower
+1 22.016 5198.097 Lato 7.999 Award Vote Yearly 
+1 22.016 5209.401 Lato 7.999 Tower
+1 22.016 5238.705 Lato 7.999 Award Vote Yearly 
+1 22.016 5250.009 Lato 7.999 Tower
+1 22.016 5279.313 Lato 7.999 Award Vote Yearly 
+1 22.016 5290.617 Lato 7.999 Tower
+1 22.016 5319.921 Lato 7.999 Award Vote Yearly 
+1 22.016 5331.225 Lato 7.999 Tower
+1 22.016 5360.529 Lato 7.999 Award Vote Yearly 
+1 22.016 5371.833 Lato 7.999 Tower
+1 22.016 5401.137 Lato 7.999 Award Vote Yearly Tower
+1 22.016 5431.161 Lato 7.999 Award Vote Yearly Tower
+1 22.016 5461.185 Lato 7.999 Award Vote Yearly Tower
+1 22.016 5491.137 Lato 7.999 Award Vote Yearly Tower
+1 22.016 5521.161 Lato 7.999 Award Vote Yearly Tower
+1 22.016 5551.185 Lato 7.999 Award Vote Yearly Tower
+1 22.016 4995.057 Lato 7.999 Award Vote Yearly 
+1 22.016 5006.361 Lato 7.999 Tower
+1 22.016 4204.137 Lato 7.999 one two three our seven nine ten
+1 22.016 4954.449 Lato 7.999 Award Vote Yearly 
+1 22.016 4965.753 Lato 7.999 Tower
+1 22.016 4873.233 Lato 7.999 Award Vote Yearly 
+1 22.016 4884.537 Lato 7.999 Tower
+1 22.016 4264.113 Lato 7.999 Award Vote Yearly 
+1 22.016 4275.417 Lato 7.999 Tower
+1 22.016 4304.721 Lato 7.999 Award Vote Yearly 
+1 22.016 4316.025 Lato 7.999 Tower
+1 22.016 4345.329 Lato 7.999 Award Vote Yearly 
+1 22.016 4356.633 Lato 7.999 Tower
+1 22.016 4385.937 Lato 7.999 Award Vote Yearly 
+1 22.016 4397.241 Lato 7.999 Tower
+1 22.016 4426.545 Lato 7.999 Award Vote Yearly 
+1 22.016 4437.849 Lato 7.999 Tower
+1 22.016 4467.153 Lato 7.999 Award Vote Yearly 
+1 22.016 4478.457 Lato 7.999 Tower
+1 22.016 4507.761 Lato 7.999 Award Vote Yearly 
+1 22.016 4519.065 Lato 7.999 Tower
+1 22.016 4548.369 Lato 7.999 Award Vote Yearly 
+1 22.016 4559.673 Lato 7.999 Tower
+1 22.016 4588.977 Lato 7.999 Award Vote Yearly 
+1 22.016 4600.281 Lato 7.999 Tower
+1 22.016 4629.585 Lato 7.999 Award Vote Yearly 
+1 22.016 4640.889 Lato 7.999 Tower
+1 22.016 4670.194 Lato 7.999 Award Vote Yearly 
+1 22.016 4681.498 Lato 7.999 Tower
+1 22.016 4710.801 Lato 7.999 Award Vote Yearly 
+1 22.016 4722.105 Lato 7.999 Tower
+1 22.016 4751.409 Lato 7.999 Award Vote Yearly 
+1 22.016 4762.713 Lato 7.999 Tower
+1 22.016 4792.017 Lato 7.999 Award Vote Yearly 
+1 22.016 4803.321 Lato 7.999 Tower
+1 22.016 4832.625 Lato 7.999 Award Vote Yearly 
+1 22.016 4843.929 Lato 7.999 Tower
+1 22.016 4913.841 Lato 7.999 Award Vote Yearly 
+1 22.016 4925.145 Lato 7.999 Tower
+1 22.016 2745.849 Lato 7.999 minimum unknown
+1 22.016 2715.897 Lato 7.999 minimum unknown
+1 22.016 2685.873 Lato 7.999 minimum unknown
+1 22.016 800.697 Lato 7.999 a b c d e g h 
+1 22.016 812.000 Lato 7.999 k
+1 22.016 841.305 Lato 7.999 a b c d e g h 
+1 22.016 852.608 Lato 7.999 k
+1 22.016 881.913 Lato 7.999 a b c d e g h 
+1 22.016 893.216 Lato 7.999 k
+1 22.016 922.521 Lato 7.999 a b c d e g h k
+1 22.016 952.473 Lato 7.999 a b c d e g h k
+1 22.016 982.497 Lato 7.999 a b c d e g h k
+1 22.016 1012.521 Lato 7.999 a b c d e g h k
+1 22.016 1042.473 Lato 7.999 a b c d e g h k
+1 22.016 1072.497 Lato 7.999 a b c d e g h k
+1 22.016 1102.521 Lato 7.999 a b c d e g h k
+1 22.016 1132.473 Lato 7.999 a b c d e g h k
+1 22.016 1162.497 Lato 7.999 a b c d e g h k
+1 22.016 1192.521 Lato 7.999 a b c d e g h k
+1 22.016 1222.473 Lato 7.999 a b c d e g h k
+1 22.016 1252.497 Lato 7.999 a b c d e g h k
+1 22.016 760.089 Lato 7.999 a b c d e g h 
+1 22.016 771.393 Lato 7.999 k
+1 22.016 1282.521 Lato 7.999 a b c d e g h k
+1 22.016 719.409 Lato 7.999 a b c d e g h 
+1 22.016 730.712 Lato 7.999 k
+1 22.016 638.193 Lato 7.999 a b c d e g h 
+1 22.016 649.497 Lato 7.999 k
+1 200.792 60.896 Lato 7.999 minimum unknown
+1 151.688 90.921 Lato 7.999 one two three our seven nine ten
+1 181.136 120.945 Lato 7.999 Award Vote Yearly Tower
+1 21.008 150.897 Lato 7.999 a b c d e g h 
+1 60.896 162.201 Lato 7.999 k
+1 20.936 191.505 Lato 7.999 minimum 
+1 22.808 202.809 Lato 7.999 unknown
+1 21.008 232.113 Lato 7.999 one two three our seven nine 
+1 114.248 243.416 Lato 7.999 ten
+1 21.152 272.721 Lato 7.999 Award Vote Yearly 
+1 65.144 284.024 Lato 7.999 Tower
+1 22.016 313.329 Lato 7.999 a b c d e g h 
+1 22.016 324.632 Lato 7.999 k
+1 22.016 353.936 Lato 7.999 a b c d e g h 
+1 22.016 365.240 Lato 7.999 k
+1 22.016 394.545 Lato 7.999 a b c d e g h 
+1 22.016 405.849 Lato 7.999 k
+1 22.016 435.153 Lato 7.999 a b c d e g h 
+1 22.016 446.456 Lato 7.999 k
+1 22.016 475.761 Lato 7.999 a b c d e g h 
+1 22.016 487.064 Lato 7.999 k
+1 22.016 516.369 Lato 7.999 a b c d e g h 
+1 22.016 527.672 Lato 7.999 k
+1 22.016 556.976 Lato 7.999 a b c d e g h 
+1 22.016 568.280 Lato 7.999 k
+1 22.016 597.585 Lato 7.999 a b c d e g h 
+1 22.016 608.889 Lato 7.999 k
+1 22.016 678.801 Lato 7.999 a b c d e g h 
+1 22.016 690.104 Lato 7.999 k
+1 22.016 1312.473 Lato 7.999 a b c d e g h k
+1 22.016 1342.497 Lato 7.999 a b c d e g h k
+1 22.016 1372.521 Lato 7.999 a b c d e g h k
+1 22.016 2161.641 Lato 7.999 minimum 
+1 22.016 2172.945 Lato 7.999 unknown
+1 22.016 2202.249 Lato 7.999 minimum 
+1 22.016 2213.553 Lato 7.999 unknown
+1 22.016 2242.857 Lato 7.999 minimum 
+1 22.016 2254.161 Lato 7.999 unknown
+1 22.016 2283.465 Lato 7.999 minimum 
+1 22.016 2294.768 Lato 7.999 unknown
+1 22.016 2324.073 Lato 7.999 minimum 
+1 22.016 2335.377 Lato 7.999 unknown
+1 22.016 2364.681 Lato 7.999 minimum 
+1 22.016 2375.985 Lato 7.999 unknown
+1 22.016 2405.289 Lato 7.999 minimum 
+1 22.016 2416.593 Lato 7.999 unknown
+1 22.016 2445.897 Lato 7.999 minimum unknown
+1 22.016 2475.849 Lato 7.999 minimum unknown
+1 22.016 2505.873 Lato 7.999 minimum unknown
+1 22.016 2535.897 Lato 7.999 minimum unknown
+1 22.016 2565.849 Lato 7.999 minimum unknown
+1 22.016 2595.873 Lato 7.999 minimum unknown
+1 22.016 2625.897 Lato 7.999 minimum unknown
+1 22.016 2655.849 Lato 7.999 minimum unknown
+1 22.016 2121.033 Lato 7.999 minimum 
+1 22.016 2132.337 Lato 7.999 unknown
+1 22.016 2080.425 Lato 7.999 minimum 
+1 22.016 2091.728 Lato 7.999 unknown
+1 22.016 2039.817 Lato 7.999 minimum 
+1 22.016 2051.121 Lato 7.999 unknown
+1 22.016 1999.209 Lato 7.999 minimum 
+1 22.016 2010.513 Lato 7.999 unknown
+1 22.016 1402.473 Lato 7.999 a b c d e g h k
+1 22.016 1432.497 Lato 7.999 a b c d e g h k
+1 22.016 1462.521 Lato 7.999 a b c d e g h k
+1 22.016 1492.473 Lato 7.999 a b c d e g h k
+1 22.016 1522.497 Lato 7.999 a b c d e g h k
+1 22.016 1552.521 Lato 7.999 minimum 
+1 22.016 1563.825 Lato 7.999 unknown
+1 22.016 1593.129 Lato 7.999 minimum 
+1 22.016 1604.433 Lato 7.999 unknown
+1 22.016 5581.137 Lato 7.999 Award Vote Yearly Tower
+1 22.016 1633.737 Lato 7.999 minimum 
+1 22.016 1645.040 Lato 7.999 unknown
+1 22.016 1714.953 Lato 7.999 minimum 
+1 22.016 1726.257 Lato 7.999 unknown
+1 22.016 1755.561 Lato 7.999 minimum 
+1 22.016 1766.865 Lato 7.999 unknown
+1 22.016 1796.169 Lato 7.999 minimum 
+1 22.016 1807.473 Lato 7.999 unknown
+1 22.016 1836.777 Lato 7.999 minimum 
+1 22.016 1848.080 Lato 7.999 unknown
+1 22.016 1877.385 Lato 7.999 minimum 
+1 22.016 1888.688 Lato 7.999 unknown
+1 22.016 1917.993 Lato 7.999 minimum 
+1 22.016 1929.297 Lato 7.999 unknown
+1 22.016 1958.601 Lato 7.999 minimum 
+1 22.016 1969.905 Lato 7.999 unknown
+1 22.016 1674.345 Lato 7.999 minimum 
+1 22.016 1685.648 Lato 7.999 unknown
+1 22.016 5611.161 Lato 7.999 Award Vote Yearly Tower
