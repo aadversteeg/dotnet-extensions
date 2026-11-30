@@ -64,8 +64,8 @@ The workflow starts when a tag `*/*` is pushed. It has three jobs.
    - checks that the tagged commit is on `main`;
    - resolves the tag to its package (`eng/release-tags.proj`, target `ResolveRelease`): project, version,
      target frameworks, the minimum versions of our own packages it depends on, and its test projects;
-   - builds the package in release mode, runs its test projects in release mode (head mode for the two projects
-     above), leaving out the tests with the trait `Category=Network`;
+   - builds the package in release mode, runs its test projects in release mode (head mode for the projects above
+     that set `TestInHeadMode`), leaving out the tests with the trait `Category=Network`;
    - for `Ave.Extensions.FileSystem.AzureFileStorage` only: runs its integration tests against a real Azure
      storage account on the release-mode build (see "The Azure integration tests in a release" below);
    - packs it from a clean tree in release mode with the version from the tag;
@@ -308,9 +308,14 @@ Why one pull request is enough. Only release mode (`UseRepoProjectReferences=fal
 package restores every documents package it uses at its minimum version, and its nuspec carries that version
 (`eng/PackageCheck` checks that it is exactly the minimum). The pull request checks build and test in head mode,
 where the references are project references and the minimums are not read, so they stay green. A release build of a
-tag restores only the packages of the levels below it, at `0.1.0-preview.3`. On `main`, the CI job "Release mode
-(main only)" is red for the documents packages from the merge until level 6 is done; each level turns part of it
-green.
+tag restores only the packages of the levels below it, at `0.1.0-preview.3`.
+
+On `main`, the CI job "Release mode (main only)" is red for the documents packages from the merge until level 5 is
+on nuget.org. Not level 6: that job builds the libraries and runs the release-mode tests, and none of them restores
+`Ave.Extensions.Documents` itself from nuget.org (the samples and their tests reference it as a project), so it needs
+the packages up to level 5 only. The job runs only on a push to `main`; publishing a level does not run it again. To
+see it green, wait until every package of level 5 is on nuget.org, open the last CI run of `main` in GitHub Actions
+and choose "Re-run failed jobs".
 
 ### The levels
 
@@ -331,94 +336,164 @@ package depends on, and the ones its release-mode tests use.
 | 4 | `documents-typesetting` | `Ave.Extensions.Documents.Typesetting` | Core, Fonts; its tests use TestSupport (Images, PageModel) |
 | 4 | `documents-document-model` | `Ave.Extensions.Documents.DocumentModel` | Core, Images; its tests use TestSupport (Fonts, PageModel) |
 | 4 | `documents-render-raster` | `Ave.Extensions.Documents.Render.Raster` | Core, Fonts, Images, Graphics, PageModel (its tests run in head mode) |
-| 5 | `documents-layout` | `Ave.Extensions.Documents.Layout` | Core, Fonts, PageModel, Typesetting, DocumentModel |
+| 5 | `documents-layout` | `Ave.Extensions.Documents.Layout` | Core, Fonts, PageModel, Typesetting, DocumentModel; its tests use TestSupport (Images) |
 | 5 | `documents-render-pdf` | `Ave.Extensions.Documents.Render.Pdf` | Core, Fonts, Images, PageModel, Pdf; its tests also use Typesetting |
 | 5 | `documents-fluent` | `Ave.Extensions.Documents.Fluent` | Core, Fonts, Images, DocumentModel (its tests run in head mode) |
 | 5 | `documents-html` | `Ave.Extensions.Documents.Html` | Core, Fonts, Html.Parsing, Css, DocumentModel (its tests run in head mode) |
-| 6 | `documents` | `Ave.Extensions.Documents` | Layout, Render.Pdf, Render.Raster, Fluent, Html |
+| 6 | `documents` | `Ave.Extensions.Documents` | Layout, Render.Pdf, Render.Raster, Fluent, Html; its tests use TestSupport (Fonts, Images, PageModel) |
 
 ### The commands per level
 
-`<commit on main>` is the merge commit of the pull request on `main`. Every tag goes on that same commit.
+Run every block in the same shell. First set the commit and the check, once:
+
+```shell
+git fetch origin
+commit=$(git rev-parse origin/main)
+git log -1 --format='%H %s' "$commit"
+check() {
+  for id in "$@"; do
+    lower=$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')
+    if curl -s "https://api.nuget.org/v3-flatcontainer/$lower/index.json" | grep -q '"0.1.0-preview.3"'; then
+      echo "$id: there"
+    else
+      echo "$id: NOT YET"
+    fi
+  done
+}
+```
+
+The line that `git log` prints must be the merge commit of the pull request that raised the minimums to
+`0.1.0-preview.3` (the same hash as on that pull request). If another pull request was merged after it, set the
+commit by hand: `commit=<hash of that merge commit>`. Every tag goes on this one commit. In a new shell, run the block
+again, but with `commit=<the hash you checked>` instead of the `git rev-parse` line.
+
+`check` takes package ids and prints one line per id: `there` when nuget.org gives `0.1.0-preview.3` to a restore,
+`NOT YET` otherwise. Push a level only when every package of the level before says `there`. Indexing can take a few
+minutes after the publish job is done (between 6 and 26 minutes in the first releases from this repository).
+
+Each pushed tag starts its own release run. When its build job is done, approve its publish job (environment
+`nuget`). The GitHub release of the tag follows its publish by itself.
 
 Level 1:
 
 ```shell
-git fetch origin
-git tag documents-core/0.1.0-preview.3 <commit on main>
+git tag documents-core/0.1.0-preview.3 "$commit"
 git push origin documents-core/0.1.0-preview.3
+```
+
+Before level 2:
+
+```shell
+check Ave.Extensions.Documents.Core
 ```
 
 Level 2:
 
 ```shell
-git tag documents-fonts/0.1.0-preview.3 <commit on main>
-git tag documents-images/0.1.0-preview.3 <commit on main>
-git tag documents-graphics/0.1.0-preview.3 <commit on main>
-git tag documents-html-parsing/0.1.0-preview.3 <commit on main>
-git tag documents-css/0.1.0-preview.3 <commit on main>
+git tag documents-fonts/0.1.0-preview.3 "$commit"
+git tag documents-images/0.1.0-preview.3 "$commit"
+git tag documents-graphics/0.1.0-preview.3 "$commit"
+git tag documents-html-parsing/0.1.0-preview.3 "$commit"
+git tag documents-css/0.1.0-preview.3 "$commit"
 git push origin documents-fonts/0.1.0-preview.3 documents-images/0.1.0-preview.3 documents-graphics/0.1.0-preview.3 \
   documents-html-parsing/0.1.0-preview.3 documents-css/0.1.0-preview.3
+```
+
+Before level 3:
+
+```shell
+check Ave.Extensions.Documents.Fonts Ave.Extensions.Documents.Images Ave.Extensions.Documents.Graphics \
+  Ave.Extensions.Documents.Html.Parsing Ave.Extensions.Documents.Css
 ```
 
 Level 3:
 
 ```shell
-git tag documents-page-model/0.1.0-preview.3 <commit on main>
+git tag documents-page-model/0.1.0-preview.3 "$commit"
 git push origin documents-page-model/0.1.0-preview.3
+```
+
+Before level 4:
+
+```shell
+check Ave.Extensions.Documents.PageModel
 ```
 
 Level 4:
 
 ```shell
-git tag documents-pdf/0.1.0-preview.3 <commit on main>
-git tag documents-typesetting/0.1.0-preview.3 <commit on main>
-git tag documents-document-model/0.1.0-preview.3 <commit on main>
-git tag documents-render-raster/0.1.0-preview.3 <commit on main>
+git tag documents-pdf/0.1.0-preview.3 "$commit"
+git tag documents-typesetting/0.1.0-preview.3 "$commit"
+git tag documents-document-model/0.1.0-preview.3 "$commit"
+git tag documents-render-raster/0.1.0-preview.3 "$commit"
 git push origin documents-pdf/0.1.0-preview.3 documents-typesetting/0.1.0-preview.3 \
   documents-document-model/0.1.0-preview.3 documents-render-raster/0.1.0-preview.3
+```
+
+Before level 5:
+
+```shell
+check Ave.Extensions.Documents.Pdf Ave.Extensions.Documents.Typesetting Ave.Extensions.Documents.DocumentModel \
+  Ave.Extensions.Documents.Render.Raster
 ```
 
 Level 5:
 
 ```shell
-git tag documents-layout/0.1.0-preview.3 <commit on main>
-git tag documents-render-pdf/0.1.0-preview.3 <commit on main>
-git tag documents-fluent/0.1.0-preview.3 <commit on main>
-git tag documents-html/0.1.0-preview.3 <commit on main>
+git tag documents-layout/0.1.0-preview.3 "$commit"
+git tag documents-render-pdf/0.1.0-preview.3 "$commit"
+git tag documents-fluent/0.1.0-preview.3 "$commit"
+git tag documents-html/0.1.0-preview.3 "$commit"
 git push origin documents-layout/0.1.0-preview.3 documents-render-pdf/0.1.0-preview.3 \
   documents-fluent/0.1.0-preview.3 documents-html/0.1.0-preview.3
+```
+
+Before level 6:
+
+```shell
+check Ave.Extensions.Documents.Layout Ave.Extensions.Documents.Render.Pdf Ave.Extensions.Documents.Fluent \
+  Ave.Extensions.Documents.Html
 ```
 
 Level 6:
 
 ```shell
-git tag documents/0.1.0-preview.3 <commit on main>
+git tag documents/0.1.0-preview.3 "$commit"
 git push origin documents/0.1.0-preview.3
 ```
 
-### Between the levels
-
-Each pushed tag starts its own release run. When its build job is done, approve its publish job (environment
-`nuget`). The GitHub release of the tag follows its publish by itself.
-
-Push the next level only when every package of this level is on nuget.org. This command shows the versions nuget.org
-gives to a restore (the package id in lower case); the package is there when the list has `0.1.0-preview.3`:
-
-```shell
-curl -s https://api.nuget.org/v3-flatcontainer/ave.extensions.documents.core/index.json
-```
-
-Indexing can take a few minutes after the publish job is done (between 6 and 26 minutes in the first releases from
-this repository). A tag pushed too early fails its build job at the restore (`NU1101` or `NU1102`), and nothing is published.
+At the end, `check Ave.Extensions.Documents` says `there` when the wave is done.
 
 ### When a build job fails
 
-Nothing of that tag was released. Fix the problem on `main` in a pull request, delete the tag
-(`git push origin :refs/tags/<tag>` and `git tag -d <tag>`) and tag the fixed commit again; the tags of the levels
-above go on the fixed commit as well. Delete a tag only for a version that was not published, and only a repository
-admin can delete a release tag (see "Release one package"). When the approval is refused or the publish job fails,
-see "What the release workflow does".
+Nothing of that tag was released. Find the first error in the log of the build job; it is one of three cases.
+
+1. The restore failed with `NU1101` or `NU1102` for an `Ave.Extensions.Documents` package: the tag was pushed before
+   the packages of the level below were on nuget.org. Nothing is wrong with the commit or the tag; do not delete the
+   tag. Wait until `check` says `there` for every package of the level below, open that release run in GitHub
+   Actions and choose "Re-run failed jobs". The run builds the same tag on the same commit again.
+2. The package's own build, tests or package check failed, and `check` says `NOT YET` for this package. Fix the
+   problem on `main` in a pull request; the fix must not change a package that is already on nuget.org (that is
+   case 3). A repository admin deletes the tag (see "Rulesets for `main` and the release tags"):
+
+   ```shell
+   git push origin :refs/tags/<tag>
+   git tag -d <tag>
+   ```
+
+   Then set `commit=<hash of the merge commit of the fix>` and tag this package again, and every later tag too, on
+   the new commit. The tags already published stay where they are. The new commit is right for the later tags: a
+   release build takes the packages of the levels below from nuget.org at the minimums in
+   `Directory.Packages.props`, which the fix does not change, so they are the same on both commits; only the code
+   of the tagged package and its head-mode tests come from the commit, and on the old commit they would be the code
+   without the fix.
+3. A package that is already on nuget.org at `0.1.0-preview.3` turns out wrong. That version can never be used
+   again, so leave its tag, fix it on `main` and release it with a new version (`0.1.0-preview.4`).
+   The packages that depend on it get the fix only through a raised minimum in `Directory.Packages.props` (a pull
+   request once the new version is on nuget.org): stop the wave until then and tag the rest on that merge commit. A
+   package that depends on it and is already released needs a new version of its own as well.
+
+When the approval is refused or the publish job fails, see "What the release workflow does".
 
 ## One-time setup
 
