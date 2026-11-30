@@ -97,9 +97,21 @@ program differs from the font's name in the PDF.
 python verify.py
 ```
 
-recomputes the rules below from `measured/` and the Lato files (fontTools) and prints one count line per rule and each
-known exception by name. It exits with 1 when a measured value breaks its rule, or when a known exception follows the
-rule after all.
+recomputes rules of "What the reference does" from `measured/` and the Lato files (fontTools: advance widths, GPOS
+kerning, usWinAscent and usWinDescent), prints one count line per check and each known exception by name, and exits
+with 1 when a measured value breaks its rule, a listed exception follows the rule after all, or a value is missing.
+
+It checks: Places (the mil grid); Width and Alignment (left, right and centre starts in `t1-width-*`, right-aligned
+starts in `t2-wrap-*`, the trailing space of `t2-breaks`); Wrapping, Wrapping over the size and Repeated glyphs (the
+rule, or the listed first width of each exception); the break place between groups of digits; Line height (`t3-lines`
+and the 7.5 pt line height of `t2-wrap-7.5`); Growth; Padding (starts with padding 2 and 0 for each alignment in
+`t4-box`, the default alignment of a string included); No `CanGrow` (the number of lines drawn); Faces (left and right
+starts of regular, bold and italic); the font size the PDF writes; `#Error` and `∞` of `data-null-decimal` from both
+feeds.
+
+It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
+Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
+(version, fonts, operators, the glyph-number font) and the other values of `data-null-decimal`.
 
 ## What the measured files hold
 

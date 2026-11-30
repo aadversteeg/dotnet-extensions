@@ -12,6 +12,8 @@ import math
 import os
 import sys
 
+from fontTools.ttLib import TTFont
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 MEASURED = os.path.join(HERE, "measured")
 
@@ -19,6 +21,7 @@ _spec = importlib.util.spec_from_file_location("make_cases", os.path.join(HERE, 
 cases = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cases)
 FONT = cases.REGULAR
+METRICS = TTFont(os.path.join(cases.FONTS, "Lato-Regular.ttf"))["OS/2"]
 ORIGIN = cases.MARGIN
 MIL = 0.072
 EPSILON = 0.0015
@@ -260,12 +263,13 @@ def check_wrap():
             # Alignment of the whole sentence and of the first line of the wrapped paragraph.
             clip, found = right
             align_total += 1
-            align_good += same(found[0][0], right_start(clip[0], clip[2] - clip[0], w))
+            align_good += bool(found) and same(found[0][0], right_start(clip[0], clip[2] - clip[0], w))
             if wrapped_right:
                 clip, found = wrapped_right
-                first = min(found, key=lambda item: item[1])
                 align_total += 1
-                align_good += same(first[0], right_start(clip[0], clip[2] - clip[0], width(first[2], size)))
+                if found:
+                    first = min(found, key=lambda item: item[1])
+                    align_good += same(first[0], right_start(clip[0], clip[2] - clip[0], width(first[2], size)))
             # Wrapping: one line exactly when the inner width to the nearest mil is at least the measured width.
             follows = all((lines_ == 1) == (mil(inner) >= w - EPSILON / 10) for inner, lines_ in steps)
             key = (case, sentence)
@@ -301,7 +305,11 @@ def check_trailing_spaces():
             continue
         text = dict((row[0], row[1]) for row in cases.break_rows())[name]
         w = width(text, 10)
-        x = inside(clip, measured)[0][0]
+        found = inside(clip, measured)
+        if not found:
+            total += 1
+            continue
+        x = found[0][0]
         inner = clip[2] - clip[0]
         expected = right_start(clip[0], inner, w) if "Right" in name else centre_start(clip[0], inner, w)
         total += 1
@@ -312,7 +320,7 @@ def check_trailing_spaces():
 def check_lines():
     measured = lines("t3-lines")
     units = FONT.units
-    ascent, descent = 2233, 599
+    ascent, descent = METRICS.usWinAscent, METRICS.usWinDescent
     good = total = 0
     heights = heights_total = 0
     for box in rectangles("t3-lines", "shapes"):
@@ -419,7 +427,103 @@ def check_digit_breaks():
     report("T2: a space between groups of digits is a break place", good, total)
 
 
+def written_size(size):
+    """The font size the PDF writes: as asked below 8 pt, 0.001 below it from 8 pt on."""
+    return size if size < 8 else size - 0.001
+
+
+def check_written_sizes():
+    good = total = 0
+    groups = [(f"t1-width-{size}", [size]) for size in cases.SIZES]
+    groups += [(f"t2-wrap-{size}", [size]) for size in (6, 7, 7.5, 8, 8.5, 9, 10, 12, 14)]
+    groups += [(f"t2-size-{first / 10}", [tenths / 10 for tenths in range(first, min(first + 5, 141))])
+               for first in range(60, 141, 5)]
+    groups += [(case, [10]) for case in ("schema-2008-prints", "t2-breaks", "t2-glyph-path", "t4-box", "data-null-decimal")]
+    groups += [("t3-lines", list(cases.SIZES)), ("t5-faces", [8, 10, 12, 14])]
+    for case, sizes in groups:
+        with open(os.path.join(MEASURED, case + ".lines.txt"), encoding="utf-8") as file:
+            written = {float(line.split(" ")[4]) for line in file}
+        total += 1
+        good += sorted(written) == sorted({float(f"{written_size(size):.3f}") for size in sizes})
+    report("Font size written (as asked below 8 pt, 0.001 below from 8 pt on)", good, total)
+
+
+def check_pitch_parts():
+    """t2-wrap-7.5 tells the line height with each part to the nearest mil from the sum to the nearest mil."""
+    measured = lines("t2-wrap-7.5")
+    pitch = mil(METRICS.usWinAscent * 7.5 / FONT.units) + mil(METRICS.usWinDescent * 7.5 / FONT.units)
+    good = total = 0
+    for clip in rectangles("t2-wrap-7.5", "clips"):
+        found = sorted({key_of(b): b for _, b, _ in inside(clip, measured)}.values())
+        if len(found) == 2:
+            total += 1
+            good += abs(found[1] - found[0] - pitch) < 0.002
+    report(f"T3: line height at 7.5 pt, each part on its own ({pitch:.3f} pt, not the sum to the nearest mil)", good, total)
+
+
+def check_faces():
+    """Starts of regular, bold and italic lines at 10 and 14 pt by their own font files (bold italic is not checked)."""
+    fonts = {"Regular": FONT, "Bold": cases.Font("Lato-Bold.ttf"), "Italic": cases.Font("Lato-Italic.ttf")}
+    text = "Hollow Type AV 0123"
+    rows = sorted({key_of(b): b for _, b, t in lines("t5-faces") if t == text}.values())
+    good = total = 0
+    for row, baseline in enumerate(rows):
+        face, size = ("Regular", "Bold", "Italic", "BoldItalic")[row % 4], 10 if row < 4 else 14
+        if face == "BoldItalic":
+            continue
+        starts = sorted(x for x, b, t in lines("t5-faces") if t == text and key_of(b) == key_of(baseline))
+        w = mil(fonts[face].width(text, size, True))
+        total += 2
+        if len(starts) == 2:
+            good += same(starts[0], placed(ORIGIN + 2)) + same(starts[1], right_start(ORIGIN + 172, 156, w))
+    report("T5: starts of regular, bold and italic lines (left, right) by their own font files", good, total)
+
+
+def check_padding():
+    """t4-box: `Mid Text` with padding 2 and 0, aligned left, right, centre and by default (a string: left)."""
+    measured = [item for item in lines("t4-box") if item[2] == "Mid Text"]
+    w = width("Mid Text", 10)
+    good = total = 0
+    for row, padding in enumerate((2, 0)):
+        for column, align in enumerate(("Left", "Right", "Center", None)):
+            left, inner = ORIGIN + column * 130 + padding, 120 - 2 * padding
+            expected = {"Right": right_start(left, inner, w), "Center": centre_start(left, inner, w)}.get(align, placed(left))
+            found = [x for x, b, _ in measured if ORIGIN + row * 30 <= b <= ORIGIN + row * 30 + 20 and left - 2 <= x < left + inner]
+            total += 1
+            good += len(found) == 1 and same(found[0], expected)
+    report("T4: starts with padding 2 and 0 for each alignment", good, total)
+
+
+def check_no_growth():
+    """t4-box: a box without CanGrow draws each line whose top lies inside its content box."""
+    pitch = mil(METRICS.usWinAscent * 10 / FONT.units) + mil(METRICS.usWinDescent * 10 / FONT.units)
+    measured = lines("t4-box")
+    good = total = 0
+    # (left, top, width, height, lines of the value): four lines of `Row`, then wrapped text and a cut long word.
+    boxes = [(column * 130, 90, 120, height, 4) for column, height in enumerate((12, 18, 22, 30))]
+    boxes += [(0, 170, 80, 30, 3), (130, 170, 60, 20, 2), (260, 170, 60, 20, 2)]
+    for left, top, box_width, height, count in boxes:
+        left, top = ORIGIN + left, ORIGIN + top
+        drawn = {key_of(b) for x, b, t in measured if left <= x < left + box_width and top <= b < top + 70}
+        total += 1
+        good += len(drawn) == sum(1 for n in range(count) if n * pitch < height - 4)
+    report("T4: lines drawn in a box without CanGrow (each whose top lies inside the content box)", good, total)
+
+
+def check_error_values():
+    """data-null-decimal: a decimal divided by a decimal zero prints #Error, by a double zero ∞, from both feeds."""
+    good = total = 0
+    for case in ("data-null-decimal", "data-null-decimal.objects"):
+        # The boxes grow and push each other down, so the values are taken in the order of the boxes.
+        texts = [t.strip() for _, _, t in sorted(lines(case), key=lambda item: item[1])]
+        for index, expected in ((8, "#Error"), (9, "∞")):
+            total += 1
+            good += len(texts) > index and texts[index] == expected
+    report("Data: #Error for a division by a decimal zero, ∞ for a double zero", good, total)
+
+
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     if FONT.units != 2000:
         print("unexpected Lato file", file=sys.stderr)
         return 1
@@ -431,6 +535,12 @@ def main():
     check_glyph_sweeps()
     check_digit_breaks()
     check_lines()
+    check_pitch_parts()
+    check_written_sizes()
+    check_faces()
+    check_padding()
+    check_no_growth()
+    check_error_values()
     if failures:
         print("FAILED: " + "; ".join(failures))
         return 1
