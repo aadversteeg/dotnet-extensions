@@ -210,6 +210,17 @@ def narrowing_case(values, size):
     return report(items, 300, top, page_height=top + 2 * MARGIN + len(items) * size * 1.6 * 4 + 100)
 
 
+GLYPH_PATH_VALUES = [("Ligatures", "fit office flow"), ("NoBreakSpace", "alpha beta"),
+                     ("OutsideWinAnsi", "one ∞ two"), ("Accents", "Ééèêë àçñ öüß")]
+
+
+def glyph_path_case():
+    """Texts that the PDF draws by glyph number (a second, Type0 font): ligatures, a no-break space, a character outside
+    WinAnsi, accented letters; 10 pt, one value per box."""
+    items = [textbox(name, 0, index * 30, 250, 19, value) for index, (name, value) in enumerate(GLYPH_PATH_VALUES)]
+    return report(items, 260, len(items) * 30)
+
+
 def break_rows():
     """The rows of t2-breaks: name, value, box width, TextAlign."""
     w = lambda text: REGULAR.width(text, 10) + 4
@@ -373,6 +384,7 @@ def main():
                                                                    [8], -0.8, 0.1))
     write(folder, "t2-digits-8", narrowing_case(DIGIT_VALUES, 8))
     write(folder, "t2-breaks", breaks_case())
+    write(folder, "t2-glyph-path", glyph_path_case())
     write(folder, "t3-lines", lines_case())
     write(folder, "t4-box", box_case())
     write(folder, "t5-faces", faces_case())

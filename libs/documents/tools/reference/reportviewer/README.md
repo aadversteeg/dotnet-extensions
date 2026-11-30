@@ -108,6 +108,11 @@ Points with three decimals, origin top left of the page, pages from 1:
 - `<case>.pages.txt`: `pdf <version>`, `pages <count>`, then `page <n> <width> <height>`;
 - `<case>.words.txt`: every word as `page xMin yMin xMax yMax text` (PyMuPDF's words; PyMuPDF leaves out a character
   that its text clip hides, as the last `.` of a right-aligned line that runs past the box);
+- a glyph that the PDF draws without a character for it, or as a ligature, reads back as its characters, found
+  through the font: the family's font file that the embedded subset was made from (same full name and number of
+  glyphs), by its cmap, its ligatures (a ligature gives its letters) and single substitutions, or the glyph's name; a
+  glyph that gives no character stops the read-back with a message. A no-break space is drawn with the space glyph and
+  reads back as a space. This holds for `words.txt` and `lines.txt`;
 - `<case>.lines.txt`: every text the PDF draws, as `page x baseline fontname size text`: the origin of its first glyph,
   the font name (without the subset tag, spaces as `_`) and the size as the PDF sets them. ReportViewer draws one text
   per line, except that it splits a line where a run of digits starts or ends (`Row1 Hxg` is `Row`, `1`, ` Hxg`) and
@@ -136,6 +141,7 @@ is one page of Lato textboxes; the body starts at the page margin, 20 pt from th
 | `t2-glyphs-8-<n>` (1 to 5) | wrapping of `g×N g×N` at 8 pt for the glyphs n, W, i, o, 0 and N = 2, 4, 8, 16 |
 | `t2-digits-8` | groups of digits (and two letter pairs) in boxes 1 pt narrower each time, down to 6 pt |
 | `t2-breaks` | where a line may break and what happens to spaces and line breaks (one value per box, 10 pt) |
+| `t2-glyph-path` | texts that the PDF draws by glyph number: ligatures, a no-break space, a character outside WinAnsi, accented letters |
 | `t3-lines` | per size one, two and three lines: growing boxes with padding 2 and 0 and a tall box (the background is the box) |
 | `t4-box` | padding 2 and 0 with each `TextAlign`, `General` alignment of numbers and strings, boxes without `CanGrow` |
 | `t5-faces` | regular, bold, italic and bold italic at 10 and 14 pt; text runs of two sizes in one paragraph |
@@ -219,7 +225,7 @@ away from zero.
   first line of only 8 pt text is 11.304 high and the next 19.8).
 - The PDF: version 1.3; each face of Lato is embedded as a subset-tagged TrueType font with WinAnsi encoding; some
   texts are drawn by glyph number with a second, Type0 Identity-H font of the same file, whose ToUnicode map lacks the
-  ligature glyphs and some others: texts with a ligature (`t2-breaks`: `fit fifth office`), with a no-break space
-  (`t2-breaks`), with a character outside WinAnsi (`data-null-decimal`: `∞`) and the accented string of `t1-width-*`;
-  which texts take that path has no simple rule yet. No `TJ`, `Tc`, `Tw`, `Tz` or `Ts` operator appears; font sizes
+  ligature glyphs and some others: texts with a ligature, with a no-break space, with a character outside WinAnsi and
+  with accented letters (`t2-glyph-path`: `fit office flow`, `alpha beta` with a no-break space, `∞`, `Ééèêë àçñ öüß`;
+  also `t2-breaks`, `data-null-decimal`, `t1-width-*`); which texts take that path has no simple rule yet. No `TJ`, `Tc`, `Tw`, `Tz` or `Ts` operator appears; font sizes
   are written 0.001 below the size asked (`9.999`).
