@@ -176,6 +176,39 @@ WRAP_MORE_SENTENCES = ["a b c d e g h k", "minimum unknown", "one two three our 
                        "Wave To Ty Yo Va", "the end", "iiii llll iiii llll", "WWWW MMMM"]
 
 
+SIZE_SENTENCES = ["The quick brown fox jumps", "Seven wide words cover it"]
+GLYPH_VALUES = [f"{glyph * count} {glyph * count}" for glyph in "nWio0" for count in (2, 4, 8, 16)]
+DIGIT_VALUES = ["1234 5678 9012 3456", "1234 5678", "12 34", "ab cd"]
+
+
+def sweep_case(values, sizes, low, high, step=0.02):
+    """Boxes of growing width, per size and value, from `low` to `high` points around the kerned advance width plus
+    padding. The boxes follow each other closely: a box that grows pushes the boxes below it down."""
+    items = []
+    top = 0
+    count = int((high - low) / step + 0.5) + 1
+    for size in sizes:
+        for index, text in enumerate(values):
+            base = REGULAR.width(text, size, True) + 4
+            for k in range(count):
+                items.append(textbox(f"S{len(items)}", 0, top, base + low + k * step, size * 1.5 + 4, text, size))
+                top += size * 1.5 + 6
+    return report(items, 300, top, page_height=top + 2 * MARGIN + len(items) * 14 * 1.6 + 100)
+
+
+def narrowing_case(values, size):
+    """Each value in boxes 1 pt narrower each time, from its kerned width plus padding plus 1 pt down to 6 pt."""
+    items = []
+    top = 0
+    for text in values:
+        width = REGULAR.width(text, size, True) + 5
+        while width >= 6:
+            items.append(textbox(f"N{len(items)}", 0, top, width, size * 1.5 + 4, text, size))
+            top += size * 1.5 + 6
+            width -= 1
+    return report(items, 300, top, page_height=top + 2 * MARGIN + len(items) * size * 1.6 * 4 + 100)
+
+
 def break_rows():
     """The rows of t2-breaks: name, value, box width, TextAlign."""
     w = lambda text: REGULAR.width(text, 10) + 4
@@ -331,6 +364,13 @@ def main():
             write(folder, f"t2-wrap-sentences-{size}-{part + 1}",
                   wrap_case(size, WRAP_MORE_SENTENCES[part * 4:part * 4 + 4], low=-0.6, high=0.1, wrapped_right=True,
                             tall=True))
+    for first in range(60, 141, 5):
+        sizes = [tenths / 10 for tenths in range(first, min(first + 5, 141))]
+        write(folder, f"t2-size-{first / 10}", sweep_case(SIZE_SENTENCES, sizes, -0.7, 0.06))
+    for glyph_index, glyph in enumerate("nWio0"):
+        write(folder, f"t2-glyphs-8-{glyph_index + 1}", sweep_case(GLYPH_VALUES[glyph_index * 4:glyph_index * 4 + 4],
+                                                                   [8], -0.8, 0.1))
+    write(folder, "t2-digits-8", narrowing_case(DIGIT_VALUES, 8))
     write(folder, "t2-breaks", breaks_case())
     write(folder, "t3-lines", lines_case())
     write(folder, "t4-box", box_case())

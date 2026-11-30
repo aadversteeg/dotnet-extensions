@@ -1,0 +1,332 @@
+1 22.016 30.944 Lato 7.999 oo 
+1 22.016 42.248 Lato 7.999 oo
+1 22.016 3187.137 Lato 7.999 oooooooo 
+1 22.016 3198.440 Lato 7.999 oooooooo
+1 22.016 3215.792 Lato 7.999 oooooooo 
+1 22.016 3227.096 Lato 7.999 oooooooo
+1 22.016 3244.377 Lato 7.999 oooooooo 
+1 22.016 3255.681 Lato 7.999 oooooooo
+1 22.016 3272.961 Lato 7.999 oooooooo 
+1 22.016 3284.265 Lato 7.999 oooooooo
+1 22.016 3301.617 Lato 7.999 oooooooo 
+1 22.016 3312.920 Lato 7.999 oooooooo
+1 22.016 3330.201 Lato 7.999 oooooooo 
+1 22.016 3341.505 Lato 7.999 oooooooo
+1 22.016 3358.785 Lato 7.999 oooooooo 
+1 22.016 3370.088 Lato 7.999 oooooooo
+1 22.016 3387.441 Lato 7.999 oooooooo 
+1 22.016 3398.745 Lato 7.999 oooooooo
+1 22.016 3416.024 Lato 7.999 oooooooo 
+1 22.016 3427.328 Lato 7.999 oooooooo
+1 22.016 3444.609 Lato 7.999 oooooooo 
+1 22.016 3455.913 Lato 7.999 oooooooo
+1 22.016 3473.265 Lato 7.999 oooooooo 
+1 22.016 3484.568 Lato 7.999 oooooooo
+1 22.016 3501.848 Lato 7.999 oooooooo 
+1 22.016 3513.152 Lato 7.999 oooooooo
+1 22.016 3530.433 Lato 7.999 oooooooo oooooooo
+1 22.016 3548.433 Lato 7.999 oooooooo oooooooo
+1 22.016 3566.433 Lato 7.999 oooooooo oooooooo
+1 22.016 3584.433 Lato 7.999 oooooooo oooooooo
+1 22.016 3602.432 Lato 7.999 oooooooo oooooooo
+1 22.016 3620.433 Lato 7.999 oooooooo oooooooo
+1 22.016 3638.433 Lato 7.999 oooooooo oooooooo
+1 22.016 3158.553 Lato 7.999 oooooooo 
+1 22.016 3169.856 Lato 7.999 oooooooo
+1 22.016 3656.433 Lato 7.999 oooooooo oooooooo
+1 22.016 3129.896 Lato 7.999 oooooooo 
+1 22.016 3141.200 Lato 7.999 oooooooo
+1 22.016 3072.728 Lato 7.999 oooooooo 
+1 22.016 3084.032 Lato 7.999 oooooooo
+1 22.016 2529.129 Lato 7.999 oooooooo 
+1 22.016 2540.433 Lato 7.999 oooooooo
+1 22.016 2557.784 Lato 7.999 oooooooo 
+1 22.016 2569.088 Lato 7.999 oooooooo
+1 22.016 2586.369 Lato 7.999 oooooooo 
+1 22.016 2597.672 Lato 7.999 oooooooo
+1 22.016 2614.953 Lato 7.999 oooooooo 
+1 22.016 2626.256 Lato 7.999 oooooooo
+1 22.016 2643.608 Lato 7.999 oooooooo 
+1 22.016 2654.912 Lato 7.999 oooooooo
+1 22.016 2672.192 Lato 7.999 oooooooo 
+1 22.016 2683.496 Lato 7.999 oooooooo
+1 22.016 2700.776 Lato 7.999 oooooooo 
+1 22.016 2712.080 Lato 7.999 oooooooo
+1 22.016 2729.433 Lato 7.999 oooooooo 
+1 22.016 2740.736 Lato 7.999 oooooooo
+1 22.016 2758.017 Lato 7.999 oooooooo 
+1 22.016 2769.320 Lato 7.999 oooooooo
+1 22.016 2786.601 Lato 7.999 oooooooo 
+1 22.016 2797.904 Lato 7.999 oooooooo
+1 22.016 2815.257 Lato 7.999 oooooooo 
+1 22.016 2826.560 Lato 7.999 oooooooo
+1 22.016 2843.841 Lato 7.999 oooooooo 
+1 22.016 2855.144 Lato 7.999 oooooooo
+1 22.016 2872.425 Lato 7.999 oooooooo 
+1 22.016 2883.728 Lato 7.999 oooooooo
+1 22.016 2901.080 Lato 7.999 oooooooo 
+1 22.016 2912.384 Lato 7.999 oooooooo
+1 22.016 2929.665 Lato 7.999 oooooooo 
+1 22.016 2940.969 Lato 7.999 oooooooo
+1 22.016 2958.249 Lato 7.999 oooooooo 
+1 22.016 2969.553 Lato 7.999 oooooooo
+1 22.016 2986.904 Lato 7.999 oooooooo 
+1 22.016 2998.208 Lato 7.999 oooooooo
+1 22.016 3015.489 Lato 7.999 oooooooo 
+1 22.016 3026.792 Lato 7.999 oooooooo
+1 22.016 3044.073 Lato 7.999 oooooooo 
+1 22.016 3055.376 Lato 7.999 oooooooo
+1 22.016 3101.312 Lato 7.999 oooooooo 
+1 22.016 3112.616 Lato 7.999 oooooooo
+1 22.016 2500.545 Lato 7.999 oooooooo 
+1 22.016 2511.849 Lato 7.999 oooooooo
+1 22.016 3674.433 Lato 7.999 oooooooo oooooooo
+1 22.016 3721.089 Lato 7.999 oooooooooooooooo 
+1 22.016 3732.393 Lato 7.999 oooooooooooooooo
+1 22.016 4407.680 Lato 7.999 oooooooooooooooo 
+1 22.016 4418.984 Lato 7.999 oooooooooooooooo
+1 22.016 4436.264 Lato 7.999 oooooooooooooooo 
+1 22.016 4447.568 Lato 7.999 oooooooooooooooo
+1 22.016 4464.848 Lato 7.999 oooooooooooooooo 
+1 22.016 4476.152 Lato 7.999 oooooooooooooooo
+1 22.016 4493.505 Lato 7.999 oooooooooooooooo 
+1 22.016 4504.809 Lato 7.999 oooooooooooooooo
+1 22.016 4522.089 Lato 7.999 oooooooooooooooo 
+1 22.016 4533.393 Lato 7.999 oooooooooooooooo
+1 22.016 4550.673 Lato 7.999 oooooooooooooooo 
+1 22.016 4561.976 Lato 7.999 oooooooooooooooo
+1 22.016 4579.329 Lato 7.999 oooooooooooooooo 
+1 22.016 4590.633 Lato 7.999 oooooooooooooooo
+1 22.016 4607.913 Lato 7.999 oooooooooooooooo 
+1 22.016 4619.217 Lato 7.999 oooooooooooooooo
+1 22.016 4636.497 Lato 7.999 oooooooooooooooo 
+1 22.016 4647.801 Lato 7.999 oooooooooooooooo
+1 22.016 4665.153 Lato 7.999 oooooooooooooooo 
+1 22.016 4676.456 Lato 7.999 oooooooooooooooo
+1 22.016 4693.736 Lato 7.999 oooooooooooooooo 
+1 22.016 4705.040 Lato 7.999 oooooooooooooooo
+1 22.016 4722.320 Lato 7.999 oooooooooooooooo 
+1 22.016 4733.624 Lato 7.999 oooooooooooooooo
+1 22.016 4750.976 Lato 7.999 oooooooooooooooo oooooooooooooooo
+1 22.016 4768.976 Lato 7.999 oooooooooooooooo oooooooooooooooo
+1 22.016 4786.976 Lato 7.999 oooooooooooooooo oooooooooooooooo
+1 22.016 4804.976 Lato 7.999 oooooooooooooooo oooooooooooooooo
+1 22.016 4822.976 Lato 7.999 oooooooooooooooo oooooooooooooooo
+1 22.016 4840.977 Lato 7.999 oooooooooooooooo oooooooooooooooo
+1 22.016 4858.976 Lato 7.999 oooooooooooooooo oooooooooooooooo
+1 22.016 4379.025 Lato 7.999 oooooooooooooooo 
+1 22.016 4390.329 Lato 7.999 oooooooooooooooo
+1 22.016 3692.432 Lato 7.999 oooooooooooooooo 
+1 22.016 3703.736 Lato 7.999 oooooooooooooooo
+1 22.016 4350.441 Lato 7.999 oooooooooooooooo 
+1 22.016 4361.745 Lato 7.999 oooooooooooooooo
+1 22.016 4293.200 Lato 7.999 oooooooooooooooo 
+1 22.016 4304.504 Lato 7.999 oooooooooooooooo
+1 22.016 3749.672 Lato 7.999 oooooooooooooooo 
+1 22.016 3760.976 Lato 7.999 oooooooooooooooo
+1 22.016 3778.256 Lato 7.999 oooooooooooooooo 
+1 22.016 3789.560 Lato 7.999 oooooooooooooooo
+1 22.016 3806.913 Lato 7.999 oooooooooooooooo 
+1 22.016 3818.217 Lato 7.999 oooooooooooooooo
+1 22.016 3835.497 Lato 7.999 oooooooooooooooo 
+1 22.016 3846.800 Lato 7.999 oooooooooooooooo
+1 22.016 3864.080 Lato 7.999 oooooooooooooooo 
+1 22.016 3875.384 Lato 7.999 oooooooooooooooo
+1 22.016 3892.736 Lato 7.999 oooooooooooooooo 
+1 22.016 3904.040 Lato 7.999 oooooooooooooooo
+1 22.016 3921.320 Lato 7.999 oooooooooooooooo 
+1 22.016 3932.624 Lato 7.999 oooooooooooooooo
+1 22.016 3949.904 Lato 7.999 oooooooooooooooo 
+1 22.016 3961.208 Lato 7.999 oooooooooooooooo
+1 22.016 3978.560 Lato 7.999 oooooooooooooooo 
+1 22.016 3989.864 Lato 7.999 oooooooooooooooo
+1 22.016 4007.144 Lato 7.999 oooooooooooooooo 
+1 22.016 4018.448 Lato 7.999 oooooooooooooooo
+1 22.016 4035.728 Lato 7.999 oooooooooooooooo 
+1 22.016 4047.032 Lato 7.999 oooooooooooooooo
+1 22.016 4064.384 Lato 7.999 oooooooooooooooo 
+1 22.016 4075.688 Lato 7.999 oooooooooooooooo
+1 22.016 4092.969 Lato 7.999 oooooooooooooooo 
+1 22.016 4104.273 Lato 7.999 oooooooooooooooo
+1 22.016 4121.553 Lato 7.999 oooooooooooooooo 
+1 22.016 4132.857 Lato 7.999 oooooooooooooooo
+1 22.016 4150.208 Lato 7.999 oooooooooooooooo 
+1 22.016 4161.512 Lato 7.999 oooooooooooooooo
+1 22.016 4178.793 Lato 7.999 oooooooooooooooo 
+1 22.016 4190.097 Lato 7.999 oooooooooooooooo
+1 22.016 4207.377 Lato 7.999 oooooooooooooooo 
+1 22.016 4218.681 Lato 7.999 oooooooooooooooo
+1 22.016 4236.032 Lato 7.999 oooooooooooooooo 
+1 22.016 4247.336 Lato 7.999 oooooooooooooooo
+1 22.016 4264.616 Lato 7.999 oooooooooooooooo 
+1 22.016 4275.920 Lato 7.999 oooooooooooooooo
+1 22.016 4321.857 Lato 7.999 oooooooooooooooo 
+1 22.016 4333.161 Lato 7.999 oooooooooooooooo
+1 22.016 2471.960 Lato 7.999 oooooooo 
+1 22.016 2483.264 Lato 7.999 oooooooo
+1 22.016 2453.960 Lato 7.999 oooo oooo
+1 22.016 2435.960 Lato 7.999 oooo oooo
+1 22.016 717.536 Lato 7.999 oo 
+1 22.016 728.840 Lato 7.999 oo
+1 22.016 746.120 Lato 7.999 oo 
+1 22.016 757.424 Lato 7.999 oo
+1 22.016 774.776 Lato 7.999 oo 
+1 22.016 786.080 Lato 7.999 oo
+1 22.016 803.360 Lato 7.999 oo 
+1 22.016 814.664 Lato 7.999 oo
+1 22.016 831.944 Lato 7.999 oo 
+1 22.016 843.248 Lato 7.999 oo
+1 22.016 860.601 Lato 7.999 oo 
+1 22.016 871.904 Lato 7.999 oo
+1 22.016 889.184 Lato 7.999 oo 
+1 22.016 900.488 Lato 7.999 oo
+1 22.016 917.768 Lato 7.999 oo 
+1 22.016 929.072 Lato 7.999 oo
+1 22.016 946.424 Lato 7.999 oo 
+1 22.016 957.728 Lato 7.999 oo
+1 22.016 975.008 Lato 7.999 oo 
+1 22.016 986.312 Lato 7.999 oo
+1 22.016 1003.592 Lato 7.999 oo 
+1 22.016 1014.896 Lato 7.999 oo
+1 22.016 1032.248 Lato 7.999 oo 
+1 22.016 1043.552 Lato 7.999 oo
+1 22.016 1060.832 Lato 7.999 oo 
+1 22.016 1072.136 Lato 7.999 oo
+1 22.016 1089.416 Lato 7.999 oo oo
+1 22.016 1107.416 Lato 7.999 oo oo
+1 22.016 1125.416 Lato 7.999 oo oo
+1 22.016 1143.416 Lato 7.999 oo oo
+1 22.016 1161.416 Lato 7.999 oo oo
+1 22.016 1179.416 Lato 7.999 oo oo
+1 22.016 688.952 Lato 7.999 oo 
+1 22.016 700.256 Lato 7.999 oo
+1 22.016 1197.416 Lato 7.999 oo oo
+1 22.016 660.296 Lato 7.999 oo 
+1 22.016 671.600 Lato 7.999 oo
+1 22.016 603.128 Lato 7.999 oo 
+1 22.016 614.432 Lato 7.999 oo
+1 22.016 59.528 Lato 7.999 oo 
+1 22.016 70.832 Lato 7.999 oo
+1 22.016 88.112 Lato 7.999 oo 
+1 22.016 99.416 Lato 7.999 oo
+1 22.016 116.768 Lato 7.999 oo 
+1 22.016 128.072 Lato 7.999 oo
+1 22.016 145.352 Lato 7.999 oo 
+1 22.016 156.656 Lato 7.999 oo
+1 22.016 173.936 Lato 7.999 oo 
+1 22.016 185.240 Lato 7.999 oo
+1 22.016 202.592 Lato 7.999 oo 
+1 22.016 213.896 Lato 7.999 oo
+1 22.016 231.176 Lato 7.999 oo 
+1 22.016 242.480 Lato 7.999 oo
+1 22.016 259.760 Lato 7.999 oo 
+1 22.016 271.064 Lato 7.999 oo
+1 22.016 288.416 Lato 7.999 oo 
+1 22.016 299.720 Lato 7.999 oo
+1 22.016 317.000 Lato 7.999 oo 
+1 22.016 328.304 Lato 7.999 oo
+1 22.016 345.584 Lato 7.999 oo 
+1 22.016 356.888 Lato 7.999 oo
+1 22.016 374.240 Lato 7.999 oo 
+1 22.016 385.544 Lato 7.999 oo
+1 22.016 402.824 Lato 7.999 oo 
+1 22.016 414.128 Lato 7.999 oo
+1 22.016 431.408 Lato 7.999 oo 
+1 22.016 442.712 Lato 7.999 oo
+1 22.016 460.064 Lato 7.999 oo 
+1 22.016 471.368 Lato 7.999 oo
+1 22.016 488.648 Lato 7.999 oo 
+1 22.016 499.952 Lato 7.999 oo
+1 22.016 517.304 Lato 7.999 oo 
+1 22.016 528.608 Lato 7.999 oo
+1 22.016 545.888 Lato 7.999 oo 
+1 22.016 557.192 Lato 7.999 oo
+1 22.016 574.472 Lato 7.999 oo 
+1 22.016 585.776 Lato 7.999 oo
+1 22.016 631.712 Lato 7.999 oo 
+1 22.016 643.016 Lato 7.999 oo
+1 22.016 1215.416 Lato 7.999 oo oo
+1 22.016 1233.416 Lato 7.999 oo oo
+1 22.016 1251.416 Lato 7.999 oooo 
+1 22.016 1262.720 Lato 7.999 oooo
+1 22.016 1966.664 Lato 7.999 oooo 
+1 22.016 1977.968 Lato 7.999 oooo
+1 22.016 1995.248 Lato 7.999 oooo 
+1 22.016 2006.552 Lato 7.999 oooo
+1 22.016 2023.832 Lato 7.999 oooo 
+1 22.016 2035.136 Lato 7.999 oooo
+1 22.016 2052.488 Lato 7.999 oooo 
+1 22.016 2063.792 Lato 7.999 oooo
+1 22.016 2081.072 Lato 7.999 oooo 
+1 22.016 2092.376 Lato 7.999 oooo
+1 22.016 2109.657 Lato 7.999 oooo 
+1 22.016 2120.960 Lato 7.999 oooo
+1 22.016 2138.312 Lato 7.999 oooo 
+1 22.016 2149.616 Lato 7.999 oooo
+1 22.016 2166.896 Lato 7.999 oooo 
+1 22.016 2178.200 Lato 7.999 oooo
+1 22.016 2195.480 Lato 7.999 oooo 
+1 22.016 2206.784 Lato 7.999 oooo
+1 22.016 2224.137 Lato 7.999 oooo 
+1 22.016 2235.440 Lato 7.999 oooo
+1 22.016 2252.721 Lato 7.999 oooo 
+1 22.016 2264.024 Lato 7.999 oooo
+1 22.016 2281.305 Lato 7.999 oooo 
+1 22.016 2292.608 Lato 7.999 oooo
+1 22.016 2309.961 Lato 7.999 oooo oooo
+1 22.016 2327.960 Lato 7.999 oooo oooo
+1 22.016 2345.960 Lato 7.999 oooo oooo
+1 22.016 2363.960 Lato 7.999 oooo oooo
+1 22.016 2381.960 Lato 7.999 oooo oooo
+1 22.016 2399.960 Lato 7.999 oooo oooo
+1 22.016 2417.960 Lato 7.999 oooo oooo
+1 22.016 1938.009 Lato 7.999 oooo 
+1 22.016 1949.312 Lato 7.999 oooo
+1 22.016 1909.424 Lato 7.999 oooo 
+1 22.016 1920.728 Lato 7.999 oooo
+1 22.016 1880.840 Lato 7.999 oooo 
+1 22.016 1892.144 Lato 7.999 oooo
+1 22.016 1852.184 Lato 7.999 oooo 
+1 22.016 1863.488 Lato 7.999 oooo
+1 22.016 1280.072 Lato 7.999 oooo 
+1 22.016 1291.376 Lato 7.999 oooo
+1 22.016 1308.656 Lato 7.999 oooo 
+1 22.016 1319.960 Lato 7.999 oooo
+1 22.016 1337.240 Lato 7.999 oooo 
+1 22.016 1348.544 Lato 7.999 oooo
+1 22.016 1365.896 Lato 7.999 oooo 
+1 22.016 1377.200 Lato 7.999 oooo
+1 22.016 1394.480 Lato 7.999 oooo 
+1 22.016 1405.784 Lato 7.999 oooo
+1 22.016 1423.064 Lato 7.999 oooo 
+1 22.016 1434.368 Lato 7.999 oooo
+1 22.016 1451.721 Lato 7.999 oooo 
+1 22.016 1463.024 Lato 7.999 oooo
+1 22.016 1480.305 Lato 7.999 oooo 
+1 22.016 1491.608 Lato 7.999 oooo
+1 22.016 1508.888 Lato 7.999 oooo 
+1 22.016 1520.192 Lato 7.999 oooo
+1 22.016 4876.976 Lato 7.999 oooooooooooooooo oooooooooooooooo
+1 22.016 1537.544 Lato 7.999 oooo 
+1 22.016 1548.848 Lato 7.999 oooo
+1 22.016 1594.712 Lato 7.999 oooo 
+1 22.016 1606.016 Lato 7.999 oooo
+1 22.016 1623.369 Lato 7.999 oooo 
+1 22.016 1634.672 Lato 7.999 oooo
+1 22.016 1651.953 Lato 7.999 oooo 
+1 22.016 1663.256 Lato 7.999 oooo
+1 22.016 1680.537 Lato 7.999 oooo 
+1 22.016 1691.840 Lato 7.999 oooo
+1 22.016 1709.192 Lato 7.999 oooo 
+1 22.016 1720.496 Lato 7.999 oooo
+1 22.016 1737.776 Lato 7.999 oooo 
+1 22.016 1749.080 Lato 7.999 oooo
+1 22.016 1766.360 Lato 7.999 oooo 
+1 22.016 1777.664 Lato 7.999 oooo
+1 22.016 1795.017 Lato 7.999 oooo 
+1 22.016 1806.320 Lato 7.999 oooo
+1 22.016 1823.601 Lato 7.999 oooo 
+1 22.016 1834.904 Lato 7.999 oooo
+1 22.016 1566.128 Lato 7.999 oooo 
+1 22.016 1577.432 Lato 7.999 oooo
+1 22.016 4894.976 Lato 7.999 oooooooooooooooo oooooooooooooooo

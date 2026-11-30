@@ -132,6 +132,9 @@ is one page of Lato textboxes; the body starts at the page margin, 20 pt from th
 | `t1-width-<size>` (8, 9, 10, 12, 14) | where a left, right and centre aligned single line starts (14 strings, kerning pairs, digits, euro sign, accents) |
 | `t2-wrap-<size>` (6, 7, 7.5, 8, 8.5, 9, 10, 12, 14) | three sentences: per sentence its right-aligned start, then boxes in steps of 0.02 pt around its width plus padding |
 | `t2-wrap-sentences-<size>-<n>` (8, 9; 1 to 3) | the same for twelve more sentences (word counts 2 to 8, with many, few or no kerning pairs, with digits), and per sentence its first line when the last word wraps, right-aligned |
+| `t2-size-<size>` (6.0, 6.5, … 14.0) | wrapping over the size: two sentences at five sizes each, by 0.1 pt, in boxes by 0.02 pt from 0.7 pt below to 0.06 pt above the width plus padding |
+| `t2-glyphs-8-<n>` (1 to 5) | wrapping of `g×N g×N` at 8 pt for the glyphs n, W, i, o, 0 and N = 2, 4, 8, 16 |
+| `t2-digits-8` | groups of digits (and two letter pairs) in boxes 1 pt narrower each time, down to 6 pt |
 | `t2-breaks` | where a line may break and what happens to spaces and line breaks (one value per box, 10 pt) |
 | `t3-lines` | per size one, two and three lines: growing boxes with padding 2 and 0 and a tall box (the background is the box) |
 | `t4-box` | padding 2 and 0 with each `TextAlign`, `General` alignment of numbers and strings, boxes without `CanGrow` |
@@ -149,6 +152,11 @@ away from zero.
   each place as a single-precision number of about seven significant digits.
 - Width: a line is measured as the sum of the font's advance widths plus the pair adjustments of its GPOS `kern`
   feature, to the nearest mil (`t1-width-*`).
+- Kerning by font: a font with a `kern` table is measured without any kerning, even when it also has GPOS kerning; a
+  font without a `kern` table (as Lato) is measured with its GPOS `kern` pairs; whether the PDF writes the font as a
+  standard font without embedding or embeds a subset does not decide. This was measured at 10 pt with nine fonts of
+  the machine, which are not kept in this folder. With one of them, whose last glyph reaches past its advance width,
+  the line was measured to the end of that glyph's outline, within one mil.
 - Alignment: a left-aligned line starts at the content left to the nearest mil; a right-aligned one at the content left
   to the nearest mil, plus the content width to the nearest mil, minus the line width; a centred one at the content left
   to the nearest mil plus half the free width (content width less line width) to the nearest mil (`t1-width-*`: 210 of
@@ -166,6 +174,19 @@ away from zero.
   word count, not kerning (dropped or scaled), not advance widths fitted per glyph or per word to a grid of 96, 120,
   150, 200, 300, 600, 1000 or 1200 per inch, not the hinted widths of GDI or GDI+ (the font has no `hdmx` table).
   The alignment of the same lines follows the measured width (see Alignment). `verify.py` names each of the 18.
+- Wrapping over the size (`t2-size-*`, two sentences without digits, 6 to 14 pt by 0.1 pt): the rule holds in 99 of
+  162 sweeps. In the others the line keeps its last word in a box narrower by a whole number of mils in all but three:
+  1 mil in 30, 2 in 18, 3 in 11, 4 in 1, 5 in 2, 6 in 1 (up to 0.43 pt). The difference has no period in the size and
+  does not grow with it; it is zero at some sizes for both sentences (6.0, 6.4, 6.5, 6.8, 6.9, 7.2 to 7.5, 9.0, 9.5,
+  9.6, 10.0, 10.1, 11.0, 14.0, …) and not at others, and the two sentences differ at the same size. No rule is known;
+  `verify.py` holds each of the 63 to its measured width.
+- Repeated glyphs at 8 pt (`t2-glyphs-8-*`): `n`, `i` and `o` repeated 2 to 16 times keep the rule, `W` keeps it up to
+  4; digits do not: `00 00`, `0000 0000` and `00000000 00000000` keep their last group in a box 0.128, 0.284 and
+  0.576 pt narrower, about 0.034 pt per digit, and 32 digits keep it in every box of the sweep. So at 8 pt the fit
+  test measures a digit narrower than its advance width, glyph by glyph, while the alignment does not.
+- A space between two groups of digits is a break place like any other (`t2-digits-8`: `1234 5678 9012 3456` breaks
+  before `3456` at an inner width of 79.38 pt, then into two groups per line, then one; a group wider than the box is
+  cut between digits).
 - Break places: a line breaks after a space and after a hyphen, not after a slash, a comma or a no-break space; a word
   wider than the box is cut between characters, filling each line, and a word that does not fit after other words
   first moves to a new line (`t2-breaks`).
