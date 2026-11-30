@@ -423,10 +423,12 @@ no licence to redistribute it, and carry the trait `Category=Network`, the repos
 host outside. They fetch it only when they run (not when tests are listed or filtered out), in up to three attempts,
 and check it against the SHA-256 pinned in `T83Archive.cs`. They keep the zip for the next run, checked again each
 time: in the folder `AVE_EXTENSIONS_TEST_DATA` names, or the temporary folder. The CI workflow keeps that folder
-between runs (a GitHub Actions cache keyed on `T83Archive.cs`), so CI downloads the data once and the site is only
-asked again when the URL or the hash changes. When it cannot be fetched they fail on CI (`GITHUB_ACTIONS` or `CI` is
-`true`) with a message that says it was the download, and are skipped with the reason elsewhere; a file that is not
-the pinned archive fails them everywhere. When the site is down, re-run the failed job later: the data does not
+between runs (a GitHub Actions cache keyed on `T83Archive.cs`), so CI downloads the data once for each operating system
+and architecture, and asks the site again only when `T83Archive.cs` changes, when the kept copy has been dropped, or on a
+pull request's first run while `main` has not kept it yet. When it cannot be fetched they fail on CI (`GITHUB_ACTIONS` or
+`CI` is `true`) with a message that says it was the download, and are skipped with the reason elsewhere; a downloaded
+file that is not the pinned archive fails them everywhere, and a kept file that does not match is fetched again. When
+the site is down, re-run the failed job later: the data does not
 change, and once one run has kept it, the site is no longer needed. `dotnet test --filter Category!=Network` leaves
 them out.
 

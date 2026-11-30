@@ -138,8 +138,8 @@ These change the output or the result of code that is not changed itself.
   refused as PNG.
 - A table cell cut over many pages costs its pages times its content, more in nested tables: a document that puts all
   its content in one layout table takes about 4.5 times the time of the same content without it (3 000 short paragraphs
-  over 94 pages: 3.2 s against 0.7 s; 6.0 s in two nested tables, 12.7 s in four). See "Bounded work" in
-  `docs/architecture.md`.
+  over 94 pages: 3.2 s against 0.7 s; 6.0 s in two nested tables, 12.7 s in four; 4.4 s in one table with a header
+  row). See "Bounded work" in `docs/architecture.md`.
 
 ## New in this release
 

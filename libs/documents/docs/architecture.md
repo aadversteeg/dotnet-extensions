@@ -490,7 +490,8 @@ holds one lays its rest out whole, as its pieces would cost more. An ordinary do
 layout table (one cell around the whole text, as many documents made for e-mail do) is this case. Measured on a Linux
 development machine (.NET 10, Release, two cores; 3 000 short paragraphs over 94 A4 pages, the middle of three runs):
 the paragraphs alone take 0.70 s and 0.19 GB allocated; in one table 3.2 s and 3.6 GB; in two nested tables 6.0 s and
-10.2 GB; in four 12.7 s and 24.5 GB. A measure of a continuing cell bounded by the page is not built.
+10.2 GB; in four 12.7 s and 24.5 GB. A header row costs more: in one table with a header row repeated on every page
+(97 pages) 4.4 s and 6.9 GB. A measure of a continuing cell bounded by the page is not built.
 
 In style resolution a limit that is reached ends the work where it is reached: the style resolution fails with the limit's
 error, in both modes of `HtmlStyleOptions.Unsupported`, and returns no partly styled tree. Selector matching
