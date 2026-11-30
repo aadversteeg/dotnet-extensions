@@ -99,6 +99,20 @@ public class ParagraphStoreTests
     }
 
     [Fact]
+    public void A_paragraph_with_a_page_counter_inside_a_span_is_shaped_on_every_page()
+    {
+        var span = new InlineGroup(new NodeId(4), SemanticRole.Span, Text(), [new CounterRun(new NodeId(5), PageCounter.PageNumber, Text(), At(0))], At(0));
+        var paragraph = new Box(new NodeId(1), SemanticRole.Paragraph, LayoutAlgorithmId.Inline, BoxStyle.Initial,
+            [new TextRun(new NodeId(2), Words(200) + " ", Text(), At(0)), span], At(0));
+        var shaped = InlineLayout.ParagraphsShaped;
+        var pagination = Paginator.Paginated(Fresh, Document(paragraph)).Value;
+
+        pagination.Pages.Count.Should().BeGreaterThan(5);
+        (InlineLayout.ParagraphsShaped - shaped).Should().BeGreaterThanOrEqualTo(pagination.Pages.Count, "each page shapes the paragraph again");
+        pagination.Paragraphs.Peak.Should().Be(0, "a page counter in a span makes the paragraph depend on the page");
+    }
+
+    [Fact]
     public void A_paragraph_with_a_page_counter_inside_an_inline_block_is_shaped_on_every_page()
     {
         // The counter is in a paragraph inside an inline-block at the end: the outer paragraph's lines hold the block's
