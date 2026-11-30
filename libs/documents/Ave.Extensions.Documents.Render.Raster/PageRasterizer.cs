@@ -1,9 +1,12 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.Graphics;
+using Ave.Extensions.Documents.Images;
 using Ave.Extensions.Documents.PageModel;
 using Ave.Extensions.ErrorPaths;
 using Ave.Extensions.Functional;
@@ -38,11 +41,13 @@ public static class PageRasterizer
 
     /// <summary>Draws every page of a document, after checking the whole document by the contract and the pixels of all
     /// pages together (<see cref="RasterOptions.MaxTotalPixels"/>: the images are returned together, so they are all held
-    /// at once). Each distinct image is decoded once for all pages.</summary>
+    /// at once). Each distinct image is decoded once for all pages. <see cref="RenderPageByPage(PageDocument, RasterOptions)"/>
+    /// draws the same pages one at a time.</summary>
     /// <param name="document">The page document.</param>
     /// <param name="options">The resolution, background and the most pixels of all pages together.</param>
-    /// <returns>One image per page, in order, or the first error: <c>Documents.Raster.TooManyPixels</c> before any page
-    /// is drawn when the pages together have more pixels than <see cref="RasterOptions.MaxTotalPixels"/>, or an error of
+    /// <returns>One image per page, in order, or the first error. Before any page is drawn: <c>Documents.Raster.TooLarge</c>
+    /// for the first page that alone has more pixels than one page may have, then <c>Documents.Raster.TooManyPixels</c>
+    /// when the pages together have more pixels than <see cref="RasterOptions.MaxTotalPixels"/>; or an error of
     /// <see cref="Render(Page, RasterOptions)"/>.</returns>
     public static Result<ImmutableArray<RgbaImage>, Error> Render(PageDocument document, RasterOptions options) =>
         Checked(options, code => PageModelRules.Check(document, code))
@@ -50,10 +55,8 @@ public static class PageRasterizer
             .OnSuccessBind(checkedDocument =>
             {
                 var images = ImmutableArray.CreateBuilder<RgbaImage>(checkedDocument.Pages.Count);
-                var decoded = new PagePainter.Images();
-                foreach (var page in checkedDocument.Pages)
+                foreach (var drawn in new PagesOneByOne(checkedDocument, options, NewBudget))
                 {
-                    var drawn = Draw(page, options, decoded);
                     if (drawn.IsFailure)
                     {
                         return Result<ImmutableArray<RgbaImage>, Error>.Failure(drawn.Error);
@@ -66,11 +69,45 @@ public static class PageRasterizer
             });
 
     /// <summary>
+    /// Draws the pages of a document one at a time, each when the caller asks for it: a sequence that draws page n when
+    /// it is moved to its n-th element. The options and the whole document (by the contract) are checked once, before
+    /// the sequence is handed out. One pass over the sequence (one enumerator) is one run: the images it decodes are
+    /// kept for all pages of that run, decoded and charged once each, and its decoded-image budget and its failed-decode
+    /// budget count the whole document, as for <see cref="Render(PageDocument, RasterOptions)"/>; another pass is another
+    /// run and decodes them again.
+    /// </summary>
+    /// <remarks>
+    /// The run holds the decoded images and one page's pixels: drawing a page lets go of the page handed out before it,
+    /// so what the caller keeps is the caller's. <see cref="RasterOptions.MaxTotalPixels"/> is not applied (a value below
+    /// 1 is still refused), since no two pages are held at once; a page above the size of one page is refused when it is
+    /// reached. To stop early, stop moving and dispose the enumerator (a <c>foreach</c> does that when it is left): the
+    /// run then lets go of its decoded images and of the last page it handed out, and draws nothing more.
+    /// </remarks>
+    /// <param name="document">The page document.</param>
+    /// <param name="options">The resolution and background.</param>
+    /// <returns>The pages to draw, or an error before any page is drawn: the options (<c>Documents.Raster.InvalidOptions</c>)
+    /// or the contract (<c>Documents.Raster.InvalidPageModel</c>). Each element is one page's pixels or that page's error
+    /// (an error of <see cref="Render(Page, RasterOptions)"/>, or of the run's budget of decoded images); an error is the
+    /// last element: the run ends there, and the pages before it were handed out.</returns>
+    public static Result<IEnumerable<Result<RgbaImage, Error>>, Error> RenderPageByPage(PageDocument document, RasterOptions options) =>
+        RenderPageByPage(document, options, NewBudget);
+
+    /// <summary><see cref="RenderPageByPage(PageDocument, RasterOptions)"/> with the budget each run starts from (a smaller
+    /// one, or one a test reads, in tests).</summary>
+    internal static Result<IEnumerable<Result<RgbaImage, Error>>, Error> RenderPageByPage(PageDocument document, RasterOptions options, Func<ImagePixelBudget> budget) =>
+        Checked(options, _ => CheckedOnce(document).Outcome)
+            .OnSuccessMap(checkedDocument => (IEnumerable<Result<RgbaImage, Error>>)new PagesOneByOne(checkedDocument, options, budget));
+
+    private static ImagePixelBudget NewBudget() => new();
+
+    /// <summary>
     /// Draws one page of a document, after checking the whole document by the contract (so a page drawn alone is refused
     /// for the same reasons as the document it belongs to). The check is made once for each document instance and its
     /// outcome kept while the instance lives, so drawing the pages of a document one call each costs one check in all.
-    /// Each call decodes the images of its page anew. <see cref="RasterOptions.MaxTotalPixels"/> is not read: the call
-    /// holds one page.
+    /// Each call decodes the images of its page anew and charges them to a budget of its own; to draw all pages,
+    /// <see cref="RenderPageByPage(PageDocument, RasterOptions)"/> decodes each image once and counts the budget for the
+    /// whole document. <see cref="RasterOptions.MaxTotalPixels"/> is validated (a value below 1 is refused) and not
+    /// applied: the call holds one page.
     /// </summary>
     /// <param name="document">The page document.</param>
     /// <param name="pageNumber">The page, counting from 1.</param>
@@ -124,32 +161,32 @@ public static class PageRasterizer
             : CheckedDocuments.GetValue(document, candidate => new CheckedDocument(PageModelRules.Check(candidate, RasterErrorCodes.InvalidPageModel)));
 
     /// <summary>The pixels of all pages of a document together at the options' resolution, refused above
-    /// <see cref="RasterOptions.MaxTotalPixels"/>. A page side is at most <see cref="long.MaxValue"/>; the products and
-    /// the sum are checked, and one that does not fit 64 bits is above every limit.</summary>
+    /// <see cref="RasterOptions.MaxTotalPixels"/>. A page that alone has more pixels than one page may have is refused
+    /// first, as drawing it would refuse it (<c>TooLarge</c>), so the limit of all pages speaks only where each page could
+    /// be drawn. Each page then has at most <see cref="Canvas.MaxPixels"/> pixels and there are at most
+    /// <see cref="int.MaxValue"/> pages, so the sum fits 64 bits.</summary>
     internal static Result<PageDocument, Error> FitsAtOnce(PageDocument document, RasterOptions options)
     {
         var total = 0L;
-        var overflow = false;
         foreach (var page in document.Pages)
         {
             var (width, height) = PixelSize(page.Size, options.Resolution);
-            if ((height != 0 && width > long.MaxValue / height) || total > long.MaxValue - (width * height))
+            if (!FitsOnePage(width, height))
             {
-                overflow = true;
-                break;
+                return Result<PageDocument, Error>.Failure(TooLarge(width, height, options));
             }
 
             total += width * height;
         }
 
-        if (!overflow && total <= options.MaxTotalPixels)
+        if (total <= options.MaxTotalPixels)
         {
             return Result<PageDocument, Error>.Success(document);
         }
 
-        var pixels = overflow ? $"more than {long.MaxValue.ToString(CultureInfo.InvariantCulture)}" : total.ToString(CultureInfo.InvariantCulture);
+        var pixels = total.ToString(CultureInfo.InvariantCulture);
         return Result<PageDocument, Error>.Failure(
-            new Error(RasterErrorCodes.TooManyPixels, $"The {document.Pages.Count} pages have {pixels} pixels together at {options.Resolution.ToString(CultureInfo.InvariantCulture)} pixels per inch; drawn at once they may have at most {options.MaxTotalPixels.ToString(CultureInfo.InvariantCulture)}. Raise the limit with {MaxTotalPixelsOption} (default {RasterOptions.DefaultMaxTotalPixels.ToString(CultureInfo.InvariantCulture)}), or use ToPngPages, which holds one page at a time.")
+            new Error(RasterErrorCodes.TooManyPixels, $"The {document.Pages.Count} pages have {pixels} pixels together at {options.Resolution.ToString(CultureInfo.InvariantCulture)} pixels per inch; drawn at once they may have at most {options.MaxTotalPixels.ToString(CultureInfo.InvariantCulture)}. Raise the limit with {MaxTotalPixelsOption} (default {RasterOptions.DefaultMaxTotalPixels.ToString(CultureInfo.InvariantCulture)}), or draw one page at a time with ToPngPages or PageRasterizer.RenderPageByPage.")
                 .With(ErrorMetadataKeys.Property, MaxTotalPixelsOption)
                 .With(ErrorMetadataKeys.Value, pixels));
     }
@@ -176,15 +213,68 @@ public static class PageRasterizer
     private static Result<RgbaImage, Error> Draw(Page page, RasterOptions options, PagePainter.Images images)
     {
         var (width, height) = PixelSize(page.Size, options.Resolution);
-        // Each side is checked on its own first, so the product cannot overflow (a side converts to at most long.MaxValue).
-        if (width > Canvas.MaxPixels || height > Canvas.MaxPixels || width * height > Canvas.MaxPixels)
+        if (!FitsOnePage(width, height))
         {
-            return Result<RgbaImage, Error>.Failure(
-                new Error(RasterErrorCodes.TooLarge, $"The page is {width} x {height} pixels at {options.Resolution.ToString(CultureInfo.InvariantCulture)} pixels per inch; the raster back-end draws at most {Canvas.MaxPixels} pixels.")
-                    .With(ErrorMetadataKeys.Value, $"{width}x{height}"));
+            return Result<RgbaImage, Error>.Failure(TooLarge(width, height, options));
         }
 
         return Canvas.Create((int)width, (int)height, options.Background)
             .OnSuccessBind(canvas => PagePainter.Paint(page, canvas, options.Resolution / 72, images).OnSuccessMap(_ => canvas.ToImage()));
+    }
+
+    // Each side is checked on its own first, so the product cannot overflow (a side converts to at most long.MaxValue).
+    private static bool FitsOnePage(long width, long height) =>
+        width <= Canvas.MaxPixels && height <= Canvas.MaxPixels && width * height <= Canvas.MaxPixels;
+
+    private static Error TooLarge(long width, long height, RasterOptions options) =>
+        new Error(RasterErrorCodes.TooLarge, $"The page is {width} x {height} pixels at {options.Resolution.ToString(CultureInfo.InvariantCulture)} pixels per inch; the raster back-end draws at most {Canvas.MaxPixels} pixels.")
+            .With(ErrorMetadataKeys.Value, $"{width}x{height}");
+
+    /// <summary>The pages of a checked document, drawn one per move of an enumerator; each enumerator is one run with
+    /// the decoded images of its own.</summary>
+    private sealed class PagesOneByOne(PageDocument document, RasterOptions options, Func<ImagePixelBudget> budget) : IEnumerable<Result<RgbaImage, Error>>
+    {
+        public IEnumerator<Result<RgbaImage, Error>> GetEnumerator() => new Run(document, options, new PagePainter.Images(budget()));
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        /// <summary>One run: the next page is drawn only after the page handed out before it is let go, and the run ends
+        /// after the last page, after an error, or when it is disposed, letting go of its decoded images.</summary>
+        private sealed class Run(PageDocument document, RasterOptions options, PagePainter.Images images) : IEnumerator<Result<RgbaImage, Error>>
+        {
+            private PagePainter.Images? _images = images;
+            private int _next;
+
+            public Result<RgbaImage, Error> Current { get; private set; }
+
+            object IEnumerator.Current => Current;
+
+            public bool MoveNext()
+            {
+                Current = default;
+                if (_images is null || _next >= document.Pages.Count)
+                {
+                    _images = null;
+                    return false;
+                }
+
+                Current = Draw(document.Pages[_next++], options, _images);
+                if (Current.IsFailure)
+                {
+                    // The error is the last element.
+                    _next = document.Pages.Count;
+                }
+
+                return true;
+            }
+
+            public void Reset() => throw new NotSupportedException("A run cannot start again; ask the sequence for another.");
+
+            public void Dispose()
+            {
+                _images = null;
+                Current = default;
+            }
+        }
     }
 }

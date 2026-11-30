@@ -6,6 +6,8 @@ using Ave.Extensions.Documents.Images;
 using Ave.Extensions.Documents.PageModel;
 using Ave.Extensions.Documents.Render.Raster;
 using Ave.Extensions.Documents.TestSupport;
+using Ave.Extensions.ErrorPaths;
+using Ave.Extensions.Functional;
 
 namespace UnitTests.Extensions.Documents.Render.Raster;
 
@@ -623,7 +625,7 @@ public class PageRasterizerTests
         atLimit.Value.Should().HaveCount(3);
         below.Error.Code.Should().Be(RasterErrorCodes.TooManyPixels);
         below.Error.Message.Should().Contain("300 pixels together").And.Contain("at most 299")
-            .And.Contain("Raise the limit with RasterOptions.MaxTotalPixels (default 268435456), or use ToPngPages, which holds one page at a time");
+            .And.Contain("Raise the limit with RasterOptions.MaxTotalPixels (default 268435456), or draw one page at a time with ToPngPages or PageRasterizer.RenderPageByPage.");
         below.Error.Metadata![ErrorMetadataKeys.Property].Should().Be("RasterOptions.MaxTotalPixels");
         below.Error.Metadata[ErrorMetadataKeys.Value].Should().Be("300");
     }
@@ -650,22 +652,120 @@ public class PageRasterizerTests
     }
 
     [Fact]
-    public void Pixels_that_do_not_fit_64_bits_are_above_every_limit()
+    public void A_page_too_large_alone_is_refused_as_too_large_by_the_call_that_draws_all_pages_not_by_their_total()
     {
-        // A side converts to at most long.MaxValue pixels. One page whose sides both do: the product overflows. Two pages
-        // of long.MaxValue x 1 pixels: the sum overflows.
-        var square = new PageDocument(Metadata, [PageOf(3.4e38, 3.4e38)]);
-        var strips = Blank(2, 3.4e38, PageModelRules.MinPageSide);
-        var options = new RasterOptions(1) { MaxTotalPixels = long.MaxValue };
-
-        PageRasterizer.PixelSize(strips.Pages[0].Size, 1).Should().Be((long.MaxValue, 1L));
-        foreach (var document in new[] { square, strips })
+        // 20 000 x 20 000 pixels at 72 pixels per inch, above both the canvas and the default total; a side converts to
+        // at most long.MaxValue pixels, so a page of 3.4e38 pt has sides of long.MaxValue and a product past 64 bits.
+        foreach (var (width, height) in new[] { (20_000d, 20_000d), (3.4e38, 3.4e38), (3.4e38, PageModelRules.MinPageSide) })
         {
-            var result = PageRasterizer.Render(document, options);
+            var document = new PageDocument(Metadata, [PageOf(10, 10), PageOf(width, height)]);
+            var alone = PageRasterizer.Render(document.Pages[1], new RasterOptions(72));
 
-            result.Error.Code.Should().Be(RasterErrorCodes.TooManyPixels);
-            result.Error.Metadata![ErrorMetadataKeys.Value].Should().Be("more than 9223372036854775807");
+            var result = PageRasterizer.Render(document, new RasterOptions(72) { MaxTotalPixels = 1 });
+
+            result.Error.Code.Should().Be(RasterErrorCodes.TooLarge);
+            result.Error.Message.Should().Be(alone.Error.Message);
+            result.Error.Metadata![ErrorMetadataKeys.Value].Should().Be(alone.Error.Metadata![ErrorMetadataKeys.Value]);
         }
+    }
+
+    [Fact]
+    public void A_document_over_the_total_is_refused_before_its_first_page_is_drawn()
+    {
+        // The first page holds a JPEG that fails when it is drawn: refused by the total, that page's error never comes.
+        var jpeg = TestImages.Load("jpeg-unscanned-undefined-table.jpg");
+        var document = new PageDocument(Metadata, [PageOf(10, 10, new DrawImage(new Rect(new Point(0, 0), new Size(10, 10)), jpeg)), PageOf(10, 10), PageOf(10, 10)]);
+
+        PageRasterizer.Render(document, new RasterOptions(72) { MaxTotalPixels = 300 }).Error.Code.Should().Be(ImageErrorCodes.Invalid, "within the total, the first page is drawn and fails");
+        PageRasterizer.Render(document, new RasterOptions(72) { MaxTotalPixels = 299 }).Error.Code.Should().Be(RasterErrorCodes.TooManyPixels);
+    }
+
+    /// <summary>A run of <see cref="PageRasterizer.RenderPageByPage(PageDocument, RasterOptions)"/> with budgets of the
+    /// given pixels, each one kept in <paramref name="budgets"/> when a run starts from it.</summary>
+    private static IEnumerable<Result<RgbaImage, Error>> PageByPage(PageDocument document, List<ImagePixelBudget> budgets, long pixels = ImageLimits.MaxDocumentPixels) =>
+        PageRasterizer.RenderPageByPage(document, new RasterOptions(72), () =>
+        {
+            var budget = new ImagePixelBudget(pixels);
+            budgets.Add(budget);
+            return budget;
+        }).Value;
+
+    private static PageDocument WithImages(params ImageData?[] images) =>
+        new(Metadata, [.. images.Select(image => image is null ? PageOf(10, 10) : PageOf(10, 10, new DrawImage(new Rect(new Point(0, 0), new Size(10, 10)), image)))]);
+
+    [Fact]
+    public void Page_by_page_draws_each_page_when_asked_for_in_order_the_same_pixels_as_all_at_once()
+    {
+        var jpeg = TestImages.Load("baseline-rgb.jpg");
+        var document = new PageDocument(Metadata, [PageOf(10, 10), PageOf(20, 10, new DrawImage(new Rect(new Point(0, 0), new Size(20, 10)), jpeg)), PageOf(30, 10)]);
+        var budgets = new List<ImagePixelBudget>();
+        var pages = PageByPage(document, budgets);
+
+        budgets.Should().BeEmpty("nothing is drawn before the first page is asked for");
+        pages.Take(1).Single().Value.Width.Should().Be(10);
+        budgets.Should().ContainSingle().Which.Used.Should().Be(0, "the image of page 2 is not decoded while page 1 is drawn");
+
+        pages.Select(page => page.Value.Width).Should().Equal(10, 20, 30);
+        var allAtOnce = PageRasterizer.Render(document, new RasterOptions(72)).Value;
+        pages.Select(page => page.Value.Pixels.ToArray()).Should().BeEquivalentTo(allAtOnce.Select(image => image.Pixels.ToArray()), options => options.WithStrictOrdering());
+    }
+
+    [Fact]
+    public void Page_by_page_decodes_an_image_on_every_page_once_per_run()
+    {
+        var jpeg = TestImages.Load("baseline-rgb.jpg");
+        var budgets = new List<ImagePixelBudget>();
+        var pages = PageByPage(WithImages(jpeg, jpeg, jpeg), budgets);
+
+        pages.Should().OnlyContain(page => page.IsSuccess);
+        pages.Count().Should().Be(3);
+
+        budgets.Should().HaveCount(2, "each pass is a run of its own");
+        budgets.Should().OnlyContain(budget => budget.Used == (long)jpeg.PixelWidth * jpeg.PixelHeight, "the image is decoded and charged once for the three pages");
+    }
+
+    [Fact]
+    public void Page_by_page_counts_the_decoded_images_of_the_whole_document_and_ends_at_the_page_over_the_budget()
+    {
+        // Two distinct images, a budget for one: page 1 is handed out, page 2 is the error and the last element.
+        var png = TestImages.Load("rgb8.png");
+        var jpeg = TestImages.Load("jpeg-rgb.jpg");
+        var budgets = new List<ImagePixelBudget>();
+
+        var pages = PageByPage(WithImages(png, jpeg, null), budgets, (long)png.PixelWidth * png.PixelHeight).ToList();
+
+        pages.Should().HaveCount(2);
+        pages[0].IsSuccess.Should().BeTrue();
+        pages[1].Error.Code.Should().Be(ImageErrorCodes.TooLarge);
+        budgets.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Page_by_page_checks_the_options_and_the_document_before_the_first_page_and_does_not_apply_the_total()
+    {
+        var broken = new PageDocument(Metadata, [PageOf(10, 10), PageOf(10, 10, Run(TestFonts.Regular, 10, new Point(double.NaN, 5), "A"))]);
+
+        PageRasterizer.RenderPageByPage(Blank(3), new RasterOptions(0)).Error.Code.Should().Be(RasterErrorCodes.InvalidOptions);
+        PageRasterizer.RenderPageByPage(Blank(3), new RasterOptions(72) { MaxTotalPixels = 0 }).Error.Code.Should().Be(RasterErrorCodes.InvalidOptions);
+        PageRasterizer.RenderPageByPage(broken, new RasterOptions(72)).Error.Code.Should().Be(RasterErrorCodes.InvalidPageModel, "page 2 breaks the contract; page 1 is never handed out");
+        PageRasterizer.RenderPageByPage(Blank(3), new RasterOptions(72) { MaxTotalPixels = 1 }).Value.Should().HaveCount(3).And.OnlyContain(page => page.IsSuccess);
+
+        var tooLarge = PageRasterizer.RenderPageByPage(new PageDocument(Metadata, [PageOf(10, 10), PageOf(20_000, 20_000), PageOf(10, 10)]), new RasterOptions(72)).Value.ToList();
+        tooLarge.Should().HaveCount(2);
+        tooLarge[1].Error.Code.Should().Be(RasterErrorCodes.TooLarge, "the size of one page is checked when the page is reached");
+    }
+
+    [Fact]
+    public void Page_by_page_left_early_draws_nothing_more_and_lets_go_of_its_run()
+    {
+        var budgets = new List<ImagePixelBudget>();
+        using var run = PageByPage(WithImages(null, TestImages.Load("baseline-rgb.jpg"), null), budgets).GetEnumerator();
+
+        run.MoveNext().Should().BeTrue();
+        run.Dispose();
+
+        run.MoveNext().Should().BeFalse();
+        budgets.Single().Used.Should().Be(0, "page 2 and its image were never drawn");
     }
 
     [Fact]

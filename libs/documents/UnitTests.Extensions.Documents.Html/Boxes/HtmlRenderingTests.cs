@@ -37,6 +37,18 @@ public class HtmlRenderingTests
         HtmlRendering.ToImages(Html, Options, new RasterOptions(72)).Value.Output.Single().Width.Should().Be(300);
     }
 
+    [Fact]
+    public void ToImages_of_an_HTML_document_is_refused_above_the_pixels_of_all_pages_where_ToPngPages_draws()
+    {
+        // One page of 300 x 174 pt at 72 pixels per inch: 52 200 pixels.
+        var below = HtmlRendering.ToImages(Html, Options, new RasterOptions(72) { MaxTotalPixels = 52_199 });
+
+        HtmlRendering.ToImages(Html, Options, new RasterOptions(72) { MaxTotalPixels = 52_200 }).Value.Output.Should().ContainSingle();
+        below.Error.Code.Should().Be(RasterErrorCodes.TooManyPixels);
+        below.Error.Metadata![ErrorMetadataKeys.Value].Should().Be("52200");
+        HtmlRendering.ToPngPages(Html, Options, new RasterOptions(72) { MaxTotalPixels = 1 }).Value.Output.Should().ContainSingle();
+    }
+
     [Theory]
     // No option: A4 with no margins (210 x 297 mm print as 594.96 x 841.92 pt), portrait.
     [InlineData("", false, 594.96, 841.92, 0)]

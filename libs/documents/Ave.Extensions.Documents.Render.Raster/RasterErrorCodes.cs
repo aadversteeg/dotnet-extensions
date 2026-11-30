@@ -29,8 +29,9 @@ public static class RasterErrorCodes
     public static readonly ErrorCode TooLarge = _ / "TooLarge";
 
     /// <summary>A document whose pages together would have more pixels at the resolution asked for than a call that
-    /// draws them all at once holds (<c>RasterOptions.MaxTotalPixels</c>, default 2^28), refused before any page is
-    /// drawn. Metadata: Property (the option), Value (the pixels of the pages together).</summary>
+    /// draws them all at once holds (<c>RasterOptions.MaxTotalPixels</c>, default 2^28), while each page alone could be
+    /// drawn (a page that could not is <see cref="TooLarge"/>), refused before any page is drawn. Metadata: Property (the
+    /// option), Value (the pixels of the pages together).</summary>
     public static readonly ErrorCode TooManyPixels = _ / "TooManyPixels";
 
     /// <summary>An image whose rectangle reaches so far from the page's origin, at the resolution asked for, that its

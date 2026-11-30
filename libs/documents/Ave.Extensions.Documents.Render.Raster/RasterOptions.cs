@@ -26,9 +26,11 @@ public sealed record RasterOptions(double Resolution = 96)
     /// (<see cref="PageRasterizer.Render(PageModel.PageDocument, RasterOptions)"/>, which returns every page's image, so
     /// all of them are held at the same time; default <see cref="DefaultMaxTotalPixels"/>). The sum of width × height
     /// of the pages at <see cref="Resolution"/> is taken before anything is drawn, and a larger one is refused with
-    /// <c>Documents.Raster.TooManyPixels</c>. Raise it to draw more at once, or draw one page at a time
-    /// (<see cref="PageRasterizer.Render(PageModel.PageDocument, int, RasterOptions)"/>). A call that draws one page does
-    /// not read it. A value below 1 is refused (<c>Documents.Raster.InvalidOptions</c>).
+    /// <c>Documents.Raster.TooManyPixels</c> (a page that alone is too large is refused as such, with
+    /// <c>Documents.Raster.TooLarge</c>). Raise it to draw more at once, or draw one page at a time
+    /// (<see cref="PageRasterizer.RenderPageByPage(PageModel.PageDocument, RasterOptions)"/>). Every call validates it,
+    /// and refuses a value below 1 (<c>Documents.Raster.InvalidOptions</c>); the calls that draw one page, or one page at a
+    /// time, do not apply it.
     /// </summary>
     public long MaxTotalPixels { get; init; } = DefaultMaxTotalPixels;
 }
