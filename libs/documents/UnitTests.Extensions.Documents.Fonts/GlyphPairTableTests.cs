@@ -26,6 +26,39 @@ public class GlyphPairTableTests
             .UInt16(2).UInt16(2).UInt16(-50).UInt16(2).UInt16(-90)                       // set 1
             .ToArray();
 
+    /// <summary>
+    /// As <see cref="PairsWithRepeatedSecondGlyphs"/>, with first glyphs 1 and 5 and two pair-set offsets that both point
+    /// at the one pair set (second glyph 2: −30, then 3: −10).
+    /// </summary>
+    private static byte[] OnePairSetForTwoFirstGlyphs() =>
+        new BigEndianBuilder()
+            .UInt16(1).UInt16(14).UInt16(0x0004).UInt16(0)                               // format 1, coverage at 14, value formats
+            .UInt16(2).UInt16(22).UInt16(22)                                             // two pair sets, both at 22
+            .UInt16(1).UInt16(2).UInt16(1).UInt16(5)                                     // coverage format 1: glyphs 1, 5
+            .UInt16(2).UInt16(2).UInt16(-30).UInt16(3).UInt16(-10)                       // the shared set
+            .ToArray();
+
+    /// <summary>
+    /// First glyph 1 only, and two pair sets: set 0 (second glyph 2: −30) and set 1 (second glyph 2: −50), which no
+    /// covered glyph reaches.
+    /// </summary>
+    private static byte[] MorePairSetsThanCoveredGlyphs() =>
+        new BigEndianBuilder()
+            .UInt16(1).UInt16(14).UInt16(0x0004).UInt16(0)                               // format 1, coverage at 14, value formats
+            .UInt16(2).UInt16(20).UInt16(26)                                             // two pair sets, at 20 and 26
+            .UInt16(1).UInt16(1).UInt16(1)                                               // coverage format 1: glyph 1
+            .UInt16(1).UInt16(2).UInt16(-30)                                             // set 0
+            .UInt16(1).UInt16(2).UInt16(-50)                                             // set 1
+            .ToArray();
+
+    /// <summary>First glyph 1 covered, and no pair set at all.</summary>
+    private static byte[] NoPairSets() =>
+        new BigEndianBuilder()
+            .UInt16(1).UInt16(10).UInt16(0x0004).UInt16(0)                               // format 1, coverage at 10, value formats
+            .UInt16(0)                                                                   // no pair sets
+            .UInt16(1).UInt16(1).UInt16(1)                                               // coverage format 1: glyph 1
+            .ToArray();
+
     private static PairAdjustmentByGlyph Parse(byte[] subtable)
     {
         var table = LayoutTableParser.Parse(
@@ -55,6 +88,44 @@ public class GlyphPairTableTests
         pairs.Find(new GlyphId(5), new GlyphId(3)).Should().BeNull("set 1 has no second glyph 3, set 0 has");
         pairs.Find(new GlyphId(7), new GlyphId(2)).Should().BeNull("glyph 7 is covered past the last pair set");
         pairs.Find(new GlyphId(2), new GlyphId(2)).Should().BeNull("glyph 2 is not covered");
+    }
+
+    [Fact]
+    public void A_pair_set_shared_by_two_first_glyphs_serves_both()
+    {
+        // Two pair-set offsets may point at the same bytes; each first glyph then has those pairs under its own index.
+        var pairs = Parse(OnePairSetForTwoFirstGlyphs());
+
+        pairs.Find(new GlyphId(1), new GlyphId(2))!.Value.First.XAdvance.Should().Be(-30);
+        pairs.Find(new GlyphId(1), new GlyphId(3))!.Value.First.XAdvance.Should().Be(-10);
+        pairs.Find(new GlyphId(5), new GlyphId(2))!.Value.First.XAdvance.Should().Be(-30);
+        pairs.Find(new GlyphId(5), new GlyphId(3))!.Value.First.XAdvance.Should().Be(-10);
+    }
+
+    [Fact]
+    public void A_pair_set_past_the_covered_glyphs_is_read_by_no_first_glyph()
+    {
+        var pairs = Parse(MorePairSetsThanCoveredGlyphs());
+
+        pairs.Find(new GlyphId(1), new GlyphId(2))!.Value.First.XAdvance.Should().Be(-30);
+        for (ushort first = 0; first < 12; first++)
+        {
+            if (first != 1)
+            {
+                pairs.Find(new GlyphId(first), new GlyphId(2)).Should().BeNull($"glyph {first} is not covered, and set 1 belongs to no glyph");
+            }
+        }
+    }
+
+    [Fact]
+    public void A_subtable_without_pair_sets_has_no_pairs()
+    {
+        var pairs = Parse(NoPairSets());
+
+        for (ushort second = 0; second < 12; second++)
+        {
+            pairs.Find(new GlyphId(1), new GlyphId(second)).Should().BeNull("glyph 1 is covered, but there is no pair set");
+        }
     }
 
     [Fact]
