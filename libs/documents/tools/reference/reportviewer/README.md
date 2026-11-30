@@ -126,7 +126,8 @@ Points with three decimals, origin top left of the page, pages from 1:
   through the font: the family's font file that the embedded subset was made from (same full name and number of
   glyphs), by its cmap, its ligatures (a ligature gives its letters) and single substitutions, or the glyph's name; a
   glyph that gives no character stops the read-back with a message. A no-break space is drawn with the space glyph and
-  reads back as a space. This holds for `words.txt` and `lines.txt`;
+  reads back as a space or as a no-break space, as the character map of that print gives it (`t2-glyph-path`: a space;
+  `t2-breaks`: a no-break space). This holds for `words.txt` and `lines.txt`;
 - `<case>.lines.txt`: every text the PDF draws, as `page x baseline fontname size text`: the origin of its first glyph,
   the font name (without the subset tag, spaces as `_`) and the size as the PDF sets them. ReportViewer draws a line as
   one text in most cases, but not always: `t4-box` draws `Row1 Hxg` as three texts (`Row`, `1`, ` Hxg`) where
@@ -173,11 +174,12 @@ away from zero.
   each place as a single-precision number of about seven significant digits.
 - Width: a line is measured as the sum of the font's advance widths plus the pair adjustments of its GPOS `kern`
   feature, to the nearest mil (`t1-width-*`).
-- Kerning by font: a font with a `kern` table is measured without any kerning, even when it also has GPOS kerning; a
-  font without a `kern` table (as Lato) is measured with its GPOS `kern` pairs; whether the PDF writes the font as a
-  standard font without embedding or embeds a subset does not decide. This was measured at 10 pt with nine fonts of
-  the machine, which are not kept in this folder. With one of them, whose last glyph reaches past its advance width,
-  the line was measured to the end of that glyph's outline, within one mil.
+- Kerning by font (not shown by any case of this folder and not repeatable from it: measured once at 10 pt with nine
+  fonts of the machine, which are not kept here): a font with a `kern` table is measured without any kerning, even
+  when it also has GPOS kerning; a font without a `kern` table (as Lato) is measured with its GPOS `kern` pairs;
+  whether the PDF writes the font as a standard font without embedding or embeds a subset does not decide. With one of
+  them, whose last glyph reaches past its advance width, the line was measured to the end of that glyph's outline,
+  within one mil.
 - Alignment: a left-aligned line starts at the content left to the nearest mil; a right-aligned one at the content left
   to the nearest mil, plus the content width to the nearest mil, minus the line width; a centred one at the content left
   to the nearest mil plus half the free width (content width less line width) to the nearest mil (`t1-width-*`: 210 of
@@ -196,15 +198,18 @@ away from zero.
   150, 200, 300, 600, 1000 or 1200 per inch, not the hinted widths of GDI or GDI+ (the font has no `hdmx` table).
   The alignment of the same lines follows the measured width (see Alignment). `verify.py` names each of the 18.
 - Wrapping over the size (`t2-size-*`, two sentences without digits, 6 to 14 pt by 0.1 pt): the rule holds in 99 of
-  162 sweeps. In the others the line keeps its last word in a box narrower by a whole number of mils in all but three:
+  162 sweeps. In the other 63 the line keeps its last word in a box narrower by a whole number of mils:
   1 mil in 30, 2 in 18, 3 in 11, 4 in 1, 5 in 2, 6 in 1 (up to 0.43 pt). The difference has no period in the size and
   does not grow with it; it is zero at some sizes for both sentences (6.0, 6.4, 6.5, 6.8, 6.9, 7.2 to 7.5, 9.0, 9.5,
   9.6, 10.0, 10.1, 11.0, 14.0, …) and not at others, and the two sentences differ at the same size. No rule is known;
   `verify.py` holds each of the 63 to its measured width.
-- Repeated glyphs at 8 pt (`t2-glyphs-8-*`): `n`, `i` and `o` repeated 2 to 16 times keep the rule, `W` keeps it up to
-  4; digits do not: `00 00`, `0000 0000` and `00000000 00000000` keep their last group in a box 0.128, 0.284 and
-  0.576 pt narrower, about 0.034 pt per digit, and 32 digits keep it in every box of the sweep. So at 8 pt the fit
-  test measures a digit narrower than its advance width, glyph by glyph, while the alignment does not.
+- Repeated glyphs at 8 pt (`t2-glyphs-8-*`): `n`, `i` and `o` repeated 2 to 16 times keep the rule, `W` keeps it at 2
+  and 4. Two groups of sixteen `W` keep the last group in a box 0.068 pt narrower. Two groups of eight `W` go the
+  other way, the only sweep that does: they take two lines in a box 134.316 pt wide, which is half a mil below their
+  width of 134.352 and so equals it to the nearest mil, and one line from 134.336. Digits do not keep the rule: `00 00`,
+  `0000 0000` and `00000000 00000000` keep their last group in a box 0.128, 0.284 and 0.576 pt narrower, about
+  0.034 pt per digit, and 32 digits keep it in every box of the sweep. So at 8 pt the fit test measures a digit
+  narrower than its advance width, glyph by glyph, while the alignment does not.
 - A space between two groups of digits is a break place like any other (`t2-digits-8`: `1234 5678 9012 3456` breaks
   before `3456` at an inner width of 79.38 pt, then into two groups per line, then one; a group wider than the box is
   cut between digits).
