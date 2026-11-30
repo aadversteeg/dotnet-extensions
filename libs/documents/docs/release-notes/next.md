@@ -32,7 +32,8 @@ position, each named below.
 - `Layout.LayoutResult.Place(fragment, continuation, appeal)` has a fourth, optional parameter, `bestBreak` (the early
   break a layout algorithm offers; null as before).
 - The default of the `Appeal` parameter of `Layout.LayoutResult.Placed` is `Perfect` as before, but the number behind
-  it changed with the enumeration: a caller compiled against the old default passes `ViolatesAvoid`.
+  it changed with the enumeration: a caller compiled against the old default passes `ViolatesAvoid`. The same holds for
+  the `appeal` parameter of `Layout.LayoutResult.Place`.
 
 No type was removed or moved, and no error code was removed.
 
@@ -140,28 +141,21 @@ These change the output or the result of code that is not changed itself.
   its content in one layout table takes about 4.5 times the time of the same content without it (3 000 short paragraphs
   over 94 pages: 3.2 s against 0.7 s; 6.0 s in two nested tables, 12.7 s in four; 4.4 s in one table with a header
   row). See "Bounded work" in `docs/architecture.md`.
-- `ToImages`, which is new in this release (below), refuses a document whose pages have more than 2^28 pixels together
-  at the resolution asked for (`Documents.Raster.TooManyPixels`, set with `RasterOptions.MaxTotalPixels`) instead of
-  trying to allocate them: a 302-page A4 document at 96 pixels per inch, or 31 pages at 300. `ToPngPages` draws it.
 
 ## New in this release
 
-- `Typesetting.TextLine.EndsAtWordBreak` and `PageModel.GlyphRun.EndsAtWordBreak` (`init`): the line, and the last run
-  of drawn text on it, end at a word break before later drawn text of the paragraph; the line breaker sets it, for
-  documents built in code and from HTML alike. Record equality of `TextLine` and `GlyphRun` includes the new member, so
-  two values that differ only there are not equal. `PageModelText` ends the line of such a run with `word-break`.
-- The HTML front-end. `HtmlRendering.ToPdf`, `ToPng`, `ToPngPages`, `ToImages` and `ToPages` take an HTML document
-  and its style sheets, lay it out as Chromium 159 prints it and give a PDF, PNG files, pixels or the pages, with every
+- The HTML front-end. `HtmlRendering.ToPdf`, `ToPng`, `ToPngPages`, `ToImages` and `ToPages` take an HTML document and
+  its style sheets, lay it out as Chromium 159 prints it and give a PDF, PNG files, pixels or the pages, with every
   parse error and refusal as a diagnostic that carries its line and column. What it draws, refuses and ignores is in
   `docs/html-css-profile.md`. Each step is public on its own: `HtmlParser`, `CssParser`, `HtmlStyleResolver` and
   `HtmlBoxGenerator`. A forced page break on a table row, a row group or a cell, or on the first block of a list item,
   is taken where Chromium takes it, or refused with a message and its place (line and column) where Chromium breaks in
   a way this version does not draw. A list in a table cell whose row a page end cuts is cut as Chromium cuts it, each
-  bullet with the first line of its item. An inline element lies on the line of its first content, so where its first word wraps the
-  line before it does not take its line height or font size; an element without content lies with what stands before
-  it, also where it holds only white space that collapses away, comments or empty elements, and after the last `<br>`
-  of a block on no line. In the model, such an element is a span group around its content; it opens no structure
-  element and no link area in the tagged PDF.
+  bullet with the first line of its item. An inline element lies on the line of its first content, so where its first
+  word wraps the line before it does not take its line height or font size; an element without content lies with what
+  stands before it, also where it holds only white space that collapses away, comments or empty elements, and after
+  the last `<br>` of a block on no line. In the model, such an element is a span group around its content; it opens no
+  structure element and no link area in the tagged PDF.
 - In the code front-end: lists (`BulletedList`, `NumberedList`, `ListItem`), links to a URI and inside the document
   (`Link`, `LinkTo`, `.Anchor(…)`), images inside a line (`InlineImage`), a language per paragraph and span
   (`.Language(…)`), line heights, white-space modes, underline, overline and line-through, a table that fills its
@@ -169,37 +163,44 @@ These change the output or the result of code that is not changed itself.
   profile's policies as document modifiers (`MonolithicOverflow`, `EmptyRowParts`, `SplitLineHalves` and others; their
   defaults keep the pages of the code front-end). A page break before the first element of a list item moves the item
   with its label to the next page, and a list in a table cell whose row a page end cuts prints, cut as in HTML.
-- A cell aligned on the baseline: `VerticalAlign.Baseline`, a new value of the enumeration after `Bottom` (the numbers of
-  the other values are unchanged), for `CellElement.VerticalAlign(…)` and `RowElement.VerticalAlign(…)`. The row is as
-  tall as its baseline cells would be with their first baselines on one line. In the rows of a table's body the content
-  stays at the top, as Chromium prints it; in header and footer rows Chromium lines the first baselines up and the engine
-  does not yet. The document model refuses the value on a box that is no table cell
-  (`Documents.Input.Invalid.Table`). In HTML, `vertical-align: baseline` and `valign="baseline"` on a cell, a row or
-  a row group now give this alignment, where they were drawn as `top`: a row whose baseline cells differ in font size,
-  line height, top padding or border, or in what comes first, is taller than before (3 pt in a row of a 10.5 pt cell
-  of two lines beside a 14 pt cell), so an HTML document that aligns cells on the baseline prints differently, and the
-  taller rows can move a page break. A switch over `VerticalAlign` sees one more value.
+- A cell aligned on the baseline: `VerticalAlign.Baseline`, a new value of the enumeration after `Bottom` (the numbers
+  of the other values are unchanged), for `CellElement.VerticalAlign(…)` and `RowElement.VerticalAlign(…)`. The row is
+  as tall as its baseline cells would be with their first baselines on one line. In the rows of a table's body the
+  content stays at the top, as Chromium prints it; in header and footer rows Chromium lines the first baselines up and
+  the engine does not yet. The document model refuses the value on a box that is no table cell
+  (`Documents.Input.Invalid.Table`). In HTML, `vertical-align: baseline` and `valign="baseline"` on a cell, a row or a
+  row group give this alignment: a row whose baseline cells differ in font size, line height, top padding or border,
+  or in what comes first, is taller than the same row aligned at the top (3 pt in a row of a 10.5 pt cell of two lines
+  beside a 14 pt cell), and the taller rows can move a page break. A switch over `VerticalAlign` sees one more value.
+- `Typesetting.TextLine.EndsAtWordBreak` and `PageModel.GlyphRun.EndsAtWordBreak` (`init`): the line, and the last run
+  of drawn text on it, end at a word break before later drawn text of the paragraph; the line breaker sets it, for
+  documents built in code and from HTML alike. Record equality of `TextLine` and `GlyphRun` includes the new member, so
+  two values that differ only there are not equal. `PageModelText` ends the line of such a run with `word-break`.
+- Lay out once, render twice: `DocumentRendering.ToPages` lays a document built in code out into its pages, and
+  `ToPdf(pages, options)` and the raster calls take those pages; `ToPdf`, `ToPng`, `ToPngPages`, `ToImages` and
+  `ToPages` on a document also take `DocumentRenderOptions`.
 - The raster back-end. `ToPng`, `ToPngPages` and `ToImages` draw the pages of either front-end as PNG files or as
   8-bit RGBA pixels, deterministically.
 - A limit on the pixels of all pages drawn at once: `ToImages` (and `PageRasterizer.Render` on a page document) returns
   every page's image together, so the pages together may have at most `RasterOptions.MaxTotalPixels` pixels, default
-  `RasterOptions.DefaultMaxTotalPixels` = 2^28 (1 GiB of pixels: 301 A4 pages at 96 pixels per inch, 30 at 300). The sum is
-  taken before any page is drawn, after each page is checked on its own: a page too large to draw alone is refused with
-  `Documents.Raster.TooLarge`, as before; pages that together exceed the limit with `Documents.Raster.TooManyPixels`,
-  and the message says to raise the option or to draw one page at a time with `ToPngPages` or
-  `PageRasterizer.RenderPageByPage`. A value below 1 is refused with `Documents.Raster.InvalidOptions` by every call,
+  `RasterOptions.DefaultMaxTotalPixels` = 2^28 (1 GiB at 4 bytes a pixel). A 302-page A4 document at 96 pixels per inch
+  is refused, or 31 pages at 300, instead of trying to allocate them. The sum is taken before any page is drawn, after
+  each page is checked on its own: a page too large to draw alone is refused with `Documents.Raster.TooLarge`; pages
+  that together exceed the limit with `Documents.Raster.TooManyPixels`, and the message says to raise the option or to
+  draw one page at a time with `ToPngPages` or `PageRasterizer.RenderPageByPage`. A value below 1 is refused with `Documents.Raster.InvalidOptions` by every call,
   also by those that do not apply it.
 - `PageRasterizer.RenderPageByPage(document, options)` draws the pages of a page document one at a time: it checks the
-  options and the document once, then hands out a sequence that draws each page when it is asked for, in order. One
-  pass over it is one run: each distinct image is decoded once for the run, and the decoded-image budget counts the whole
-  document. The run holds one page's pixels; leaving the pass early (disposing the enumerator, as `foreach` does) draws
-  nothing more and lets go of the decoded images. An error of a page is the last element.
+  options and the document once, then hands out a sequence that draws each page when it is asked for, in order, so
+  reaching page n draws the pages before it too (for one page, `PageRasterizer.Render(document, pageNumber, options)`).
+  One pass over it is one run: each distinct image is decoded once for the run, and the decoded-image budget counts the
+  whole document, per pass. The run holds one page's pixels; what the caller keeps of the pages is the caller's, and no
+  limit bounds it. Leaving the pass early (disposing the enumerator, as `foreach` does) draws nothing more and lets go
+  of the decoded images. An error of a page is the last element.
 - `ToPngPages` draws, encodes and lets go of one page at a time through `PageRasterizer.RenderPageByPage`, so it holds
-  one page's pixels, the decoded images and the PNG files instead of every page's pixels and every PNG file; the files
-  are the same bytes. It is not bound by `RasterOptions.MaxTotalPixels`. A document over the decoded-image budget is
+  one page's pixels at a time, with the decoded images and the PNG files made so far. It is not bound by `RasterOptions.MaxTotalPixels`. A document over the decoded-image budget is
   refused by `ToPngPages` as by `ToImages`.
 - Drawing the pages of a document one call each (`ToPng`, `PageRasterizer.Render(document, pageNumber, options)`)
-  checks the document once per instance instead of once per call. Each such call decodes the images of its page anew;
+  checks the document once per instance, not once per call. Each such call decodes the images of its page anew;
   to draw all pages, use `ToPngPages` or `PageRasterizer.RenderPageByPage`.
 - A page limit: at most 10 000 pages by default, set with `DocumentRenderOptions.MaxPages` (the calls on a document
   built in code), `HtmlRenderOptions.MaxPages` (the HTML entries) or `LayoutEnvironment.MaxPages`
@@ -208,7 +209,64 @@ These change the output or the result of code that is not changed itself.
   of a scheme the caller allows (`HtmlStyleOptions.AllowedResourceSchemes`, by default `http` and `https`), and a
   `<base>` element counts only when the caller allows it (`HtmlStyleOptions.AllowBaseElement`; it is refused
   otherwise).
-- Error codes: 188 public error-code fields, 107 more than in `0.1.0-preview.2` (the branch nodes counted). New
+- Error codes: 189 public error-code fields, 108 more than in `0.1.0-preview.2` (the branch nodes counted). New
   classes for the new packages: `CssErrorCodes` (25), `HtmlErrorCodes` (6), `HtmlStyleErrorCodes` (27),
-  `GraphicsErrorCodes` (5), `RasterErrorCodes` (6). Added to the classes that were there: `DocumentErrorCodes` 23,
+  `GraphicsErrorCodes` (5), `RasterErrorCodes` (7). Added to the classes that were there: `DocumentErrorCodes` 23,
   `LayoutErrorCodes` 12, `ImageErrorCodes` 2, `FontErrorCodes` 1.
+
+### The other new public members, by package
+
+The items above name what a caller uses. Below, every other public type and member that is new against
+`0.1.0-preview.2`, grouped by package and by what they are for; the XML documentation of each says the rest.
+
+- Five new packages, every public type in them new: `Html.Parsing` (`HtmlParser`, the document tree and its parse
+  errors), `Css` (`CssParser`, the cascade and computed style), `Html` (`HtmlStyleResolver`, `HtmlBoxGenerator` and
+  their options), `Graphics` (paths and `PathBuilder`, `Affine`, `Canvas`, `CoverageMask`, `FillRule`, `PixelBox`,
+  `RgbaImage`, `GraphicsErrorCodes`) and `Render.Raster` (`PageRasterizer`, `RasterOptions`, `RasterErrorCodes`).
+- `Ave.Extensions.Documents`: `HtmlRendering`, `HtmlRenderOptions`, `HtmlRendered<T>`, `DocumentRenderOptions`, and the
+  calls of `DocumentRendering` named above.
+- `Core`: link targets (`LinkTarget`, `LinkUris`), `ListNumbering`, the text enumerations (`TextDecorationLine`,
+  `TextDecorationSkipInk`, `TextWrapMode`, `WhiteSpaceCollapse`), `TableHeaderScope`, the table bounds of `TableSlots`
+  (`MaxColumns`, `MaxSlots`, `MaxDocumentSlots`, `SlotsOf`, `DocumentSlots`, `ProblemKind.TooLarge`), the semantic
+  roles of captions, links, lists and spans (`SemanticRole.Caption`, `Link`, `List`, `ListItem`, `ListLabel`,
+  `ListBody`, `Span`, `TableHeaderCellFor`), the input checks (`RightToLeftCharacters`, `UnassignedCharacters`,
+  `InfraAscii`, `EncodingLabels`, `MetadataTexts`, `OptionalFontFeatures`), `DiagnosticLimits`, `TextPosition` and
+  `SourceLocation.Column`, `DocumentMetadata.Description`, `ErrorSourceExtensions.WithSource`, new metadata keys and
+  language tags, and the error codes counted above.
+- `DocumentModel`: the layout profile and its policies (`LayoutProfile`, `StyledDocument.Profile`,
+  `MonolithicOverflow`, `EmptyRowParts`, `SplitLineHalves`, `CellsBesideSlices`, `CutRowAlignment`,
+  `RepeatedHeaderRows`, `SliceRestEnd`, `TableEndOverflow`, `FontMetricRounding`, `FontSizeRounding`,
+  `LengthRounding`, `InlineBoxSnapping`, `MarkerSnapping`, `LineBreakRules`); box styles (new members of `BoxStyle`;
+  `BorderStyle`, `BorderRadius`, `CornerRadius`, `BorderSpacing`, `BoxSizing`, `BoxWidth`, `SizeValue`, `AutoMargins`,
+  `CaptionSide`, `TableBorderModel`, `TableDisplay.Caption`, `TrackSize.Percent` and `TrackSize.Preferred`); text
+  styles (new members of `TextStyle`; `LineHeight`, `TextDecoration`, `InkGapBand`, `InlineBoxStyle`, `InlineGroup`);
+  lists and page-margin boxes (`MarkerShape`, `MarkerSymbol`, `MarginBoxPlace`, `LayoutAlgorithmId.ListItem` and
+  `MarginBoxes`); links (`LinkTargets`, `LinkDescription`); the page clip (`BodyClip`, `PageStyle.BodyClipInset`,
+  `PageArea.StartInMargin`); the model check (`ModelCheck`, `ModelLimits`); `Box.Language`, `ImageNode.Name`,
+  `TextRun.Generated` and `VerticalAlign.Baseline`.
+- `Fluent`: the calls of the code front-end named above, with their types (`ListElement`, `ListItemElement`,
+  `ListBullet`, `LineHeightValue`, `TextDecorationFormat`, `InputLimits`, `Elements.MaxAnchorLength`) and the new
+  modifiers of `Document`, `ParagraphElement`, `Span`, `TableElement`, `TextFormat`, `TextModifiers` and
+  `BoxModifiers` (orphans and widows).
+- `Fonts`: glyph outlines (`TrueTypeFont.Shape`, `GlyphShape`, `GlyphContour`, `ContourSegments`, `OutlinePoint`,
+  `OutlineSegment`), line metrics (`FontMetrics.Line`, `LineMetrics`, `LineMetricsSource`) and
+  `FontErrorCodes.GlyphOutOfRange`.
+- `Images`: `ImageDecoder.Decode` and `DecodeSamples`, `ImageEncoder`, `ImagePixelBudget`, new constants of
+  `ImageLimits` (`MaxDocumentPixels`, `MaxFailedDocumentPixels`), and `ImageErrorCodes.InvalidPixels` and `TooMuchWork`.
+- `Layout`: early breaks and break tokens (`EarlyBreak`, `FlowEarlyBreak`, `InlineEarlyBreak`, `TracksEarlyBreak`,
+  `ImageBreakToken`, new members of `FlowBreakToken`, `InlineBreakToken`, `TracksBreakToken` and `ConstraintSpace`,
+  `LayoutResult.Placed.BestBreak` and `KeepsItsBreak`); list items and page-margin boxes (`ListItemLayout`,
+  `MarginBoxesLayout`, `MarkerFragment`); slices and line groups (`SliceFragment`, `LineGroupPart`,
+  `LineFragment.Baseline` and `Groups`, `BoxFragment.ContinuesBefore` and `ContinuesAfter`); `PageFragment.BodyClip`;
+  `LayoutEnvironment.MaxPages` and `Profile`; and the new `LayoutErrorCodes`.
+- `PageModel`: filled paths and clips (`FillPath`, `PathContour`, `PathSegment`, `PathLine`, `PathCubic`,
+  `PathFillRule`, `ClipStart`, `ClipEnd`), links (`LinkArea`, `Anchor`), `PageModelRules`, `StructureStart.Language`,
+  `GlyphRun.EndsAtWordBreak` and `ArtifactKind.SliceContinuation`.
+- `Pdf`: the path operators of `ContentOperators` (`MoveTo`, `LineTo`, `CurveTo`, `ClosePath`, `FillEvenOdd`, `Clip`,
+  `EndPath`).
+- `Typesetting`: line breaking and shaping (`LineBreaking.ChromiumLineBreaking`, `LineBreaking.LineBreakTailoring`,
+  `LineShaper`, `LineShapingBudget`, `LineEndShaping`, `ShapingFeatures`, `ShapingSize`,
+  `GreedyLineBreaker.BreakLines` and `MaxEarlierBreaksTried`, and `Shaper.Shape`, `ShapeLinePiece`,
+  `MissingCharacters` and `NeedsNoGlyph`); white space (`RunWhiteSpace` and the new members of
+  `WhiteSpaceCollapsing`); inline boxes (`InlineBoxEdge` and the new members of `ShapedGlyph`); `LineSegment.Step` and
+  `RoundedUp`; `TextLine.EndsAtWordBreak`.
