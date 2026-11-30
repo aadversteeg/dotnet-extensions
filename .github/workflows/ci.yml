@@ -278,9 +278,38 @@ jobs:
       - name: Build
         run: dotnet build "$SOLUTION" -c Release
 
+      - name: Restore the T.83 test data
+        # The JPEG conformance tests download the ITU-T T.83 data (about 4 MB, not in the repository). The download is
+        # kept between runs, so a slow or unreachable site does not fail the job; the tests check the kept file
+        # against its pinned SHA-256 like a fresh one. The key is the file that holds the URL and the SHA-256, so a
+        # change of either misses the cache and downloads again.
+        id: t83
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/test-data
+          key: t83-data-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('libs/documents/UnitTests.Extensions.Documents.Images/T83Archive.cs') }}
+
       - name: Test
+        env:
+          AVE_EXTENSIONS_TEST_DATA: ${{ runner.temp }}/test-data
         run: |
           dotnet test "$SOLUTION" -c Release --no-build --logger trx --results-directory "$RUNNER_TEMP/test-results"
+
+      - name: List the T.83 test data
+        # Shows whether the archive is there after the tests; the next step keeps it when it was not restored.
+        id: t83-kept
+        if: always()
+        run: |
+          ls -l "$RUNNER_TEMP/test-data" 2>/dev/null || echo "No T.83 test data"
+          if ls "$RUNNER_TEMP"/test-data/*.zip > /dev/null 2>&1; then echo "kept=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Keep the T.83 test data
+        # The tests write the archive only after its SHA-256 matched, so what is kept is the pinned archive.
+        if: always() && steps.t83.outputs.cache-hit != 'true' && steps.t83-kept.outputs.kept == 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/test-data
+          key: ${{ steps.t83.outputs.cache-primary-key }}
 
       - name: Keep the test results
         if: always()
@@ -313,9 +342,38 @@ jobs:
       - name: Build
         run: dotnet build "$SOLUTION" -c Release
 
+      - name: Restore the T.83 test data
+        # The JPEG conformance tests download the ITU-T T.83 data (about 4 MB, not in the repository). The download is
+        # kept between runs, so a slow or unreachable site does not fail the job; the tests check the kept file
+        # against its pinned SHA-256 like a fresh one. The key is the file that holds the URL and the SHA-256, so a
+        # change of either misses the cache and downloads again.
+        id: t83
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/test-data
+          key: t83-data-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('libs/documents/UnitTests.Extensions.Documents.Images/T83Archive.cs') }}
+
       - name: Test
+        env:
+          AVE_EXTENSIONS_TEST_DATA: ${{ runner.temp }}/test-data
         run: |
           dotnet test "$SOLUTION" -c Release --no-build --filter "Category!=Reference" --logger trx --results-directory "$RUNNER_TEMP/test-results"
+
+      - name: List the T.83 test data
+        # Shows whether the archive is there after the tests; the next step keeps it when it was not restored.
+        id: t83-kept
+        if: always()
+        run: |
+          ls -l "$RUNNER_TEMP/test-data" 2>/dev/null || echo "No T.83 test data"
+          if ls "$RUNNER_TEMP"/test-data/*.zip > /dev/null 2>&1; then echo "kept=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Keep the T.83 test data
+        # The tests write the archive only after its SHA-256 matched, so what is kept is the pinned archive.
+        if: always() && steps.t83.outputs.cache-hit != 'true' && steps.t83-kept.outputs.kept == 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/test-data
+          key: ${{ steps.t83.outputs.cache-primary-key }}
 
       - name: Keep the test results
         if: always()
