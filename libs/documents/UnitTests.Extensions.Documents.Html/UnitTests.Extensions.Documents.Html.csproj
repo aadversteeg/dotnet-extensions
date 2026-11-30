@@ -7,6 +7,10 @@
     <Ns20AssetUnderTest>false</Ns20AssetUnderTest>
     <!-- Output must not depend on the machine's culture (numbers in the text serialisations) -->
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Release runs these tests in head mode: they use Ave.Extensions.Documents,
+         which depends on Ave.Extensions.Documents.Html; in release mode its restore needs the
+         published package under test, which does not exist before its release. See docs/RELEASING.md. -->
+    <TestInHeadMode>true</TestInHeadMode>
   </PropertyGroup>
 
   <ItemGroup>
