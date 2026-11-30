@@ -6,6 +6,7 @@ using Ave.Extensions.Documents.Fluent;
 using Ave.Extensions.Documents.Render.Pdf;
 using Ave.Extensions.Documents.TestSupport;
 using Ave.Extensions.Documents.Fonts;
+using Ave.Extensions.Documents.Images;
 using Ave.Extensions.Documents.Layout;
 using Ave.Extensions.Documents.PageModel;
 using Ave.Extensions.Documents.Render.Raster;
@@ -240,6 +241,27 @@ public class RenderingTests
         }
 
         yield return ("ToImages", ErrorOf(limit is not null ? document.ToImages(TestFonts.Set, raster, limit) : document.ToImages(TestFonts.Set, raster)));
+    }
+
+    [Fact]
+    public void ToPngPages_draws_one_page_at_a_time_so_the_limit_of_ToImages_does_not_refuse_it_and_its_files_are_the_images_encoded()
+    {
+        var document = Pages(3);
+        var all = new RasterOptions(9);
+        var tiny = all with { MaxTotalPixels = 1 };
+        var images = document.ToImages(TestFonts.Set, all).Value;
+        var pixelsOfOnePage = (long)images[0].Width * images[0].Height;
+        var tight = all with { MaxTotalPixels = pixelsOfOnePage };
+
+        var files = document.ToPngPages(TestFonts.Set, tight);
+
+        document.ToImages(TestFonts.Set, tight).Error.Code.Should().Be(RasterErrorCodes.TooManyPixels, "three pages are three times the limit");
+        files.Value.Should().HaveCount(3);
+        for (var index = 0; index < 3; index++)
+        {
+            files.Value[index].Should().Equal(ImageEncoder.EncodePng(images[index].Width, images[index].Height, images[index].Pixels.AsSpan()).Value);
+            files.Value[index].Should().Equal(document.ToPng(TestFonts.Set, index + 1, tiny).Value);
+        }
     }
 
     [Fact]

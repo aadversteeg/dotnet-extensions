@@ -142,10 +142,14 @@ public static class DocumentRendering
     /// <param name="options">The resolution and background.</param>
     /// <returns>The PNG file, or the error. A font whose licence forbids embedding is drawn, where
     /// <see cref="ToPdf(PageDocument, PdfRenderOptions)"/> refuses it.</returns>
+    /// <remarks>Each call decodes the images of its page anew. To draw every page, <see cref="ToPngPages(PageDocument, RasterOptions)"/>
+    /// or <see cref="PageRasterizer.RenderPageByPage(PageDocument, RasterOptions)"/> decode each image once.
+    /// <see cref="RasterOptions.MaxTotalPixels"/> is validated (a value below 1 is refused) and not applied.</remarks>
     public static Result<ImmutableArray<byte>, Error> ToPng(this PageDocument pages, int pageNumber, RasterOptions options) =>
         PageRasterizer.Render(pages, pageNumber, options).OnSuccessBind(Png);
 
-    /// <summary>Draws every page of a document as a PNG file: <see cref="ToPages(Document, FontSet)"/>, then the raster back-end.</summary>
+    /// <summary>Draws every page of a document as a PNG file: <see cref="ToPages(Document, FontSet)"/>, then the raster back-end,
+    /// one page at a time (<see cref="ToPngPages(PageDocument, RasterOptions)"/>).</summary>
     /// <param name="document">The document.</param>
     /// <param name="fonts">The fonts the document may use.</param>
     /// <param name="options">The resolution and background.</param>
@@ -166,17 +170,22 @@ public static class DocumentRendering
     public static Result<ImmutableArray<ImmutableArray<byte>>, Error> ToPngPages(this Document document, FontSet fonts, RasterOptions options, DocumentRenderOptions renderOptions) =>
         Laid(document, fonts, renderOptions).OnSuccessBind(laid => laid.Pages.ToPngPages(options).MapError(error => RenderErrors.ImagePlace(error, laid.Model)));
 
-    /// <summary>Draws every page of laid-out pages as a PNG file.</summary>
+    /// <summary>Draws every page of laid-out pages as a PNG file, one page at a time
+    /// (<see cref="PageRasterizer.RenderPageByPage(PageDocument, RasterOptions)"/>): each page is drawn, encoded and its
+    /// pixels let go before the next is drawn, so the call holds one page's pixels, the decoded images and the PNG files.
+    /// Each distinct image is decoded once for all pages, and the decoded-image budget counts the whole document, as for
+    /// <see cref="ToImages(PageDocument, RasterOptions)"/>. It is not bound by <see cref="RasterOptions.MaxTotalPixels"/>,
+    /// which bounds the pixels held at once by <see cref="ToImages(PageDocument, RasterOptions)"/>.</summary>
     /// <param name="pages">The pages.</param>
     /// <param name="options">The resolution and background.</param>
-    /// <returns>One PNG file per page, in order, or the error.</returns>
+    /// <returns>One PNG file per page, in order, or the first error.</returns>
     public static Result<ImmutableArray<ImmutableArray<byte>>, Error> ToPngPages(this PageDocument pages, RasterOptions options) =>
-        pages.ToImages(options).OnSuccessBind(images =>
+        PageRasterizer.RenderPageByPage(pages, options).OnSuccessBind(drawn =>
         {
-            var files = ImmutableArray.CreateBuilder<ImmutableArray<byte>>(images.Length);
-            foreach (var image in images)
+            var files = ImmutableArray.CreateBuilder<ImmutableArray<byte>>(pages.Pages.Count);
+            foreach (var page in drawn)
             {
-                var file = Png(image);
+                var file = page.OnSuccessBind(Png);
                 if (file.IsFailure)
                 {
                     return Result<ImmutableArray<ImmutableArray<byte>>, Error>.Failure(file.Error);
@@ -188,7 +197,8 @@ public static class DocumentRendering
             return Result<ImmutableArray<ImmutableArray<byte>>, Error>.Success(files.MoveToImmutable());
         });
 
-    /// <summary>Draws every page of a document as pixels: <see cref="ToPages(Document, FontSet)"/>, then the raster back-end.</summary>
+    /// <summary>Draws every page of a document as pixels: <see cref="ToPages(Document, FontSet)"/>, then the raster back-end,
+    /// all pages at once within <see cref="RasterOptions.MaxTotalPixels"/> (<see cref="ToImages(PageDocument, RasterOptions)"/>).</summary>
     /// <param name="document">The document.</param>
     /// <param name="fonts">The fonts the document may use.</param>
     /// <param name="options">The resolution and background.</param>
@@ -208,10 +218,14 @@ public static class DocumentRendering
     public static Result<ImmutableArray<RgbaImage>, Error> ToImages(this Document document, FontSet fonts, RasterOptions options, DocumentRenderOptions renderOptions) =>
         Laid(document, fonts, renderOptions).OnSuccessBind(laid => laid.Pages.ToImages(options).MapError(error => RenderErrors.ImagePlace(error, laid.Model)));
 
-    /// <summary>Draws every page of laid-out pages as pixels (<see cref="PageRasterizer"/>).</summary>
+    /// <summary>Draws every page of laid-out pages as pixels (<see cref="PageRasterizer"/>). All images are held at once,
+    /// so the pages together may have at most <see cref="RasterOptions.MaxTotalPixels"/> pixels (default
+    /// <see cref="RasterOptions.DefaultMaxTotalPixels"/>, 1 GiB of pixels); <see cref="ToPngPages(PageDocument, RasterOptions)"/>
+    /// holds one page at a time.</summary>
     /// <param name="pages">The pages.</param>
-    /// <param name="options">The resolution and background.</param>
-    /// <returns>One image per page (8-bit RGBA, sRGB), in order, or the error.</returns>
+    /// <param name="options">The resolution, background and the most pixels of all pages together.</param>
+    /// <returns>One image per page (8-bit RGBA, sRGB), in order, or the error: <c>Documents.Raster.TooManyPixels</c>
+    /// before any page is drawn when the pages have more pixels together than the limit.</returns>
     public static Result<ImmutableArray<RgbaImage>, Error> ToImages(this PageDocument pages, RasterOptions options) =>
         PageRasterizer.Render(pages, options);
 

@@ -140,6 +140,9 @@ These change the output or the result of code that is not changed itself.
   its content in one layout table takes about 4.5 times the time of the same content without it (3 000 short paragraphs
   over 94 pages: 3.2 s against 0.7 s; 6.0 s in two nested tables, 12.7 s in four; 4.4 s in one table with a header
   row). See "Bounded work" in `docs/architecture.md`.
+- `ToImages`, which is new in this release (below), refuses a document whose pages have more than 2^28 pixels together
+  at the resolution asked for (`Documents.Raster.TooManyPixels`, set with `RasterOptions.MaxTotalPixels`) instead of
+  trying to allocate them: a 302-page A4 document at 96 pixels per inch, or 31 pages at 300. `ToPngPages` draws it.
 
 ## New in this release
 
@@ -178,6 +181,26 @@ These change the output or the result of code that is not changed itself.
   taller rows can move a page break. A switch over `VerticalAlign` sees one more value.
 - The raster back-end. `ToPng`, `ToPngPages` and `ToImages` draw the pages of either front-end as PNG files or as
   8-bit RGBA pixels, deterministically.
+- A limit on the pixels of all pages drawn at once: `ToImages` (and `PageRasterizer.Render` on a page document) returns
+  every page's image together, so the pages together may have at most `RasterOptions.MaxTotalPixels` pixels, default
+  `RasterOptions.DefaultMaxTotalPixels` = 2^28 (1 GiB of pixels: 301 A4 pages at 96 pixels per inch, 30 at 300). The sum is
+  taken before any page is drawn, after each page is checked on its own: a page too large to draw alone is refused with
+  `Documents.Raster.TooLarge`, as before; pages that together exceed the limit with `Documents.Raster.TooManyPixels`,
+  and the message says to raise the option or to draw one page at a time with `ToPngPages` or
+  `PageRasterizer.RenderPageByPage`. A value below 1 is refused with `Documents.Raster.InvalidOptions` by every call,
+  also by those that do not apply it.
+- `PageRasterizer.RenderPageByPage(document, options)` draws the pages of a page document one at a time: it checks the
+  options and the document once, then hands out a sequence that draws each page when it is asked for, in order. One
+  pass over it is one run: each distinct image is decoded once for the run, and the decoded-image budget counts the whole
+  document. The run holds one page's pixels; leaving the pass early (disposing the enumerator, as `foreach` does) draws
+  nothing more and lets go of the decoded images. An error of a page is the last element.
+- `ToPngPages` draws, encodes and lets go of one page at a time through `PageRasterizer.RenderPageByPage`, so it holds
+  one page's pixels, the decoded images and the PNG files instead of every page's pixels and every PNG file; the files
+  are the same bytes. It is not bound by `RasterOptions.MaxTotalPixels`. A document over the decoded-image budget is
+  refused by `ToPngPages` as by `ToImages`.
+- Drawing the pages of a document one call each (`ToPng`, `PageRasterizer.Render(document, pageNumber, options)`)
+  checks the document once per instance instead of once per call. Each such call decodes the images of its page anew;
+  to draw all pages, use `ToPngPages` or `PageRasterizer.RenderPageByPage`.
 - A page limit: at most 10 000 pages by default, set with `DocumentRenderOptions.MaxPages` (the calls on a document
   built in code), `HtmlRenderOptions.MaxPages` (the HTML entries) or `LayoutEnvironment.MaxPages`
   (`DocumentLayout.Run`).
