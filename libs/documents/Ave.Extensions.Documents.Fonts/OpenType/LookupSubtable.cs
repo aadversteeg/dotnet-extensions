@@ -75,10 +75,10 @@ public sealed record PairAdjustmentByGlyph : LookupSubtable
 {
     /// <summary>Creates the subtable.</summary>
     /// <param name="firstGlyphs">The covered first glyphs.</param>
-    /// <param name="sets">For each coverage index, the second glyphs of its pairs with their two value records.</param>
+    /// <param name="pairs">The two value records of each pair, keyed by <see cref="Key"/>.</param>
     /// <param name="secondHasValues">See <see cref="SecondHasValues"/>.</param>
-    internal PairAdjustmentByGlyph(Coverage firstGlyphs, ValueList<FrozenDictionary<ushort, PairValues>> sets, bool secondHasValues) =>
-        (FirstGlyphs, Sets, SecondHasValues) = (firstGlyphs, sets, secondHasValues);
+    internal PairAdjustmentByGlyph(Coverage firstGlyphs, FrozenDictionary<int, PairValues> pairs, bool secondHasValues) =>
+        (FirstGlyphs, Pairs, SecondHasValues) = (firstGlyphs, pairs, secondHasValues);
 
     /// <summary>The covered first glyphs.</summary>
     public Coverage FirstGlyphs { get; }
@@ -88,15 +88,22 @@ public sealed record PairAdjustmentByGlyph : LookupSubtable
     /// which a lookup should be performed.").</summary>
     public bool SecondHasValues { get; }
 
-    /// <summary>For each coverage index, the second glyphs of its pairs with their two value records.</summary>
-    internal ValueList<FrozenDictionary<ushort, PairValues>> Sets { get; }
+    /// <summary>The two value records of each pair, keyed by <see cref="Key"/>.</summary>
+    internal FrozenDictionary<int, PairValues> Pairs { get; }
 
     /// <summary>The adjustments of a pair, or null when the subtable has none for it.</summary>
     /// <param name="first">The first glyph.</param>
     /// <param name="second">The second glyph.</param>
     /// <returns>The two value records, or null.</returns>
     public PairValues? Find(GlyphId first, GlyphId second) =>
-        FirstGlyphs.IndexOf(first) is { } index && index < Sets.Count && Sets[index].TryGetValue(second.Value, out var values) ? values : null;
+        FirstGlyphs.IndexOf(first) is { } index && index <= ushort.MaxValue && Pairs.TryGetValue(Key(index, second.Value), out var values) ? values : null;
+
+    /// <summary>The key of a pair: the coverage index of its first glyph, which is the index of its pair set, in the high
+    /// 16 bits, and its second glyph in the low 16 bits. A pair set index is below 65535, as the set count is 16 bits.</summary>
+    /// <param name="setIndex">The coverage index of the first glyph.</param>
+    /// <param name="second">The second glyph.</param>
+    /// <returns>The key.</returns>
+    internal static int Key(int setIndex, ushort second) => (setIndex << 16) | second;
 }
 
 /// <summary>GPOS lookup type 2, pair adjustment, format 2: adjustments for pairs of glyph CLASSES.</summary>

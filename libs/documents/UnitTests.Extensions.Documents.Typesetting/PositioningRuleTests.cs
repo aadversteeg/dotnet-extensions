@@ -19,7 +19,7 @@ public class PositioningRuleTests
         // glyph without changing the pen movement. Pair (1, 2) gives the first glyph yPlacement 120 and xAdvance −30.
         var pairs = new PairAdjustmentByGlyph(
             Coverage.Of([new Coverage.Range(1, 1, 0)]).Value,
-            [new Dictionary<ushort, PairValues> { [2] = new PairValues(new ValueRecord(15, 120, -30, 0), default) }.ToFrozenDictionary()],
+            new Dictionary<int, PairValues> { [PairAdjustmentByGlyph.Key(0, 2)] = new PairValues(new ValueRecord(15, 120, -30, 0), default) }.ToFrozenDictionary(),
             secondHasValues: false);
         ImmutableArray<GlyphItem> glyphs =
         [
@@ -42,7 +42,7 @@ public class PositioningRuleTests
         // iterator), so "A", ZWJ, "V" is kerned as "AV": the pair's second glyph is the next one that is not skipped.
         var pairs = new PairAdjustmentByGlyph(
             Coverage.Of([new Coverage.Range(1, 1, 0)]).Value,
-            [new Dictionary<ushort, PairValues> { [2] = new PairValues(new ValueRecord(0, 0, -30, 0), default) }.ToFrozenDictionary()],
+            new Dictionary<int, PairValues> { [PairAdjustmentByGlyph.Key(0, 2)] = new PairValues(new ValueRecord(0, 0, -30, 0), default) }.ToFrozenDictionary(),
             secondHasValues: false);
         ImmutableArray<GlyphItem> glyphs =
         [
