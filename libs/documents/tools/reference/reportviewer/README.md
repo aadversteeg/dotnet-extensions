@@ -87,8 +87,10 @@ it measures with GDI+, which knows only installed fonts, and it writes the PDF w
 its own process only (`AddFontResourceEx` with `FR_PRIVATE`) is not seen at all: the print uses Microsoft Sans Serif.
 A font installed for the user but not yet loaded into the session (installed after the last sign-in) is measured, but
 GDI substitutes another font: the PDF then names the font `Lato` while the embedded font program and the widths are
-those of the substitute. So the program checks that Lato is installed (it stops otherwise) and also adds the three files
-to its own process, which works in any session. `readback.py` fails when the family name inside an embedded font
+those of the substitute. So the program checks that Lato is installed and that every installed Lato file
+(for the user or the machine) equals one of the family's files by content and each of them is installed (it stops
+otherwise), and also adds the three files to its own process, which works in any session. `install-fonts.ps1
+-Uninstall` removes only files equal to the family's files. `readback.py` fails when the family name inside an embedded font
 program differs from the font's name in the PDF.
 
 ## Check the rules
@@ -132,11 +134,12 @@ Points with three decimals, origin top left of the page, pages from 1:
 - `<case>.shapes.txt`: `fill page x0 y0 x1 y1 #rrggbb` per filled path, `stroke page x0 y0 x1 y1 #rrggbb width` per
   stroked path (its bounding rectangle), in drawing order;
 - `<case>.clips.txt`: `clip page level x0 y0 x1 y1` per clip path, in drawing order (level 0 is the outermost, the
-  body area inside the page margins);
+  body area inside the page margins): the bounding rectangle of the item's own clip path, not as the clip around it
+  cuts it;
 - `<case>.images.txt`, only for a print with an image: `image page x0 y0 x1 y1 width height` (pixels);
 - `<case>.fonts.txt`: `font <name> <type> <encoding> embedded|not-embedded subset|whole <bytes> <family>` per font
   (`<family>`: the family name inside the embedded font program), then `operators` with the count of the text spacing
-  operators `TJ Tc Tw Tz Ts` in the page contents.
+  operators `TJ Tc Tw Tz Ts` in the page contents, outside string literals and comments.
 
 ## The cases
 

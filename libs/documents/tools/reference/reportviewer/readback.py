@@ -178,7 +178,16 @@ def shapes(document, shape_out, clip_out):
         for drawing in page.get_drawings(extended=True):
             kind = drawing["type"]
             if kind == "clip":
-                r = drawing["scissor"]
+                # The item's own clip path (its bounding rectangle), not as cut by the clip around it.
+                r = pymupdf.Rect()
+                for item in drawing["items"]:
+                    for part in item[1:]:
+                        if isinstance(part, pymupdf.Rect):
+                            r |= part
+                        elif isinstance(part, pymupdf.Point):
+                            r |= part
+                if r.is_empty:
+                    r = drawing["scissor"]
                 clip_out.append(f"clip {index} {drawing['level']} {number(r.x0)} {number(r.y0)} {number(r.x1)} {number(r.y1)}")
                 continue
             if kind == "group":
@@ -196,6 +205,38 @@ def images(document, out):
         for info in page.get_image_info():
             x0, y0, x1, y1 = info["bbox"]
             out.append(f"image {index} {number(x0)} {number(y0)} {number(x1)} {number(y1)} {info['width']} {info['height']}")
+
+
+def outside_strings(content):
+    """The content stream without its string literals ((...), with nesting and escapes, and <hex>) and comments, so that
+    a drawn word is not taken for an operator."""
+    kept = []
+    i = 0
+    while i < len(content):
+        char = content[i]
+        if char == "(":
+            depth = 1
+            i += 1
+            while i < len(content) and depth:
+                if content[i] == "\\":
+                    i += 1
+                elif content[i] == "(":
+                    depth += 1
+                elif content[i] == ")":
+                    depth -= 1
+                i += 1
+            kept.append(" ")
+        elif char == "<" and content[i + 1:i + 2] != "<" and (i == 0 or content[i - 1] != "<"):
+            end = content.find(">", i)
+            i = len(content) if end < 0 else end + 1
+            kept.append(" ")
+        elif char == "%":
+            end = content.find("\n", i)
+            i = len(content) if end < 0 else end
+        else:
+            kept.append(char)
+            i += 1
+    return "".join(kept)
 
 
 def fonts(document, out, problems):
@@ -226,7 +267,7 @@ def fonts(document, out, problems):
             out.append(f"font {base} {kind} {encoding or 'none'} {embedded} {subset} {size} {program.replace(' ', '_')}")
     counts = dict.fromkeys(("TJ", "Tc", "Tw", "Tz", "Ts"), 0)
     for page in document:
-        content = page.read_contents().decode("latin-1")
+        content = outside_strings(page.read_contents().decode("latin-1"))
         for operator in counts:
             counts[operator] += len(re.findall(r"(?<![A-Za-z])" + operator + r"(?![A-Za-z*])", content))
     out.append("operators " + " ".join(f"{operator}={count}" for operator, count in counts.items()))

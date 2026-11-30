@@ -9,10 +9,12 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
 using Microsoft.Reporting.WinForms;
+using Microsoft.Win32;
 
 namespace ReportViewerReference
 {
@@ -24,6 +26,7 @@ namespace ReportViewerReference
     internal static class Program
     {
         private const uint FrPrivate = 0x10;
+        private const string Usage = "usage: ReportViewerReference.exe [--feed table|objects] [--suffix text] [case ...]";
 
         [DllImport("gdi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern int AddFontResourceEx(string name, uint flags, IntPtr reserved);
@@ -35,6 +38,12 @@ namespace ReportViewerReference
             var names = new List<string>();
             for (var i = 0; i < args.Length; i++)
             {
+                if ((args[i] == "--feed" || args[i] == "--suffix") && i + 1 == args.Length)
+                {
+                    Console.Error.WriteLine(Usage);
+                    return 2;
+                }
+
                 if (args[i] == "--feed")
                 {
                     feed = args[++i];
@@ -51,7 +60,7 @@ namespace ReportViewerReference
 
             if (feed != "table" && feed != "objects")
             {
-                Console.Error.WriteLine("--feed is table or objects");
+                Console.Error.WriteLine(Usage);
                 return 2;
             }
 
@@ -73,6 +82,13 @@ namespace ReportViewerReference
             }
 
             var fonts = Path.GetFullPath(Path.Combine(root, "..", "..", "..", "assets", "fonts", "lato"));
+            var different = InstalledFontsDifferFrom(fonts);
+            if (different != null)
+            {
+                Console.Error.WriteLine(different + ": run install-fonts.ps1 -Uninstall, then install-fonts.ps1");
+                return 2;
+            }
+
             foreach (var font in Directory.GetFiles(fonts, "*.ttf").OrderBy(f => f, StringComparer.Ordinal))
             {
                 if (AddFontResourceEx(font, FrPrivate, IntPtr.Zero) == 0)
@@ -109,6 +125,51 @@ namespace ReportViewerReference
 
             Console.WriteLine((names.Count - failed) + " printed, " + failed + " failed");
             return failed == 0 ? 0 : 1;
+        }
+
+        /// <summary>
+        /// Compares every Lato font installed for the user or the machine with the family's files by content: null when
+        /// each installed Lato file equals one of them and each of them is installed, otherwise what differs.
+        /// </summary>
+        private static string InstalledFontsDifferFrom(string folder)
+        {
+            var own = Directory.GetFiles(folder, "*.ttf").ToDictionary(file => Hash(file), file => Path.GetFileName(file));
+            var found = new HashSet<string>();
+            const string key = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts";
+            var windowsFonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+            foreach (var hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
+            {
+                using (var fonts = hive.OpenSubKey(key))
+                {
+                    foreach (var name in fonts?.GetValueNames() ?? new string[0])
+                    {
+                        if (!name.StartsWith("Lato ", StringComparison.OrdinalIgnoreCase) || !(fonts.GetValue(name) is string file))
+                        {
+                            continue;
+                        }
+
+                        var path = Path.IsPathRooted(file) ? file : Path.Combine(windowsFonts, file);
+                        if (!File.Exists(path) || !own.TryGetValue(Hash(path), out var match))
+                        {
+                            return "the installed font " + name + " (" + path + ") is not one of the family's Lato files";
+                        }
+
+                        found.Add(match);
+                    }
+                }
+            }
+
+            var missing = own.Values.Where(name => !found.Contains(name)).OrderBy(name => name, StringComparer.Ordinal).ToList();
+            return missing.Count == 0 ? null : "not installed: " + string.Join(", ", missing);
+        }
+
+        private static string Hash(string file)
+        {
+            using (var sha = SHA256.Create())
+            using (var stream = File.OpenRead(file))
+            {
+                return BitConverter.ToString(sha.ComputeHash(stream));
+            }
         }
 
         private static string FindRoot()

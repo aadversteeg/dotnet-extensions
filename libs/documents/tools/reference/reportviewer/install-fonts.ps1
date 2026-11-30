@@ -22,8 +22,14 @@ if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
 foreach ($file in $fonts.Keys | Sort-Object) {
     $path = Join-Path $target $file
     if ($Uninstall) {
-        Remove-ItemProperty -Path $key -Name $fonts[$file] -ErrorAction SilentlyContinue
-        if (Test-Path $path) { Remove-Item $path }
+        # Removes only a file equal to the family's file, and only the value that points at it.
+        $own = (Get-FileHash (Join-Path $source $file) -Algorithm SHA256).Hash
+        if (-not (Test-Path $path)) { Write-Output "not installed: $file"; continue }
+        if ((Get-FileHash $path -Algorithm SHA256).Hash -ne $own) { Write-Output "kept, differs from the family's file: $path"; continue }
+        if ((Get-ItemProperty -Path $key -Name $fonts[$file] -ErrorAction SilentlyContinue).($fonts[$file]) -eq $path) {
+            Remove-ItemProperty -Path $key -Name $fonts[$file]
+        }
+        Remove-Item $path
         Write-Output "removed $file"
     }
     else {
