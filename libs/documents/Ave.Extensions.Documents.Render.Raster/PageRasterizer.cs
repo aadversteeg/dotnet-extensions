@@ -70,17 +70,20 @@ public static class PageRasterizer
 
     /// <summary>
     /// Draws the pages of a document one at a time, each when the caller asks for it: a sequence that draws page n when
-    /// it is moved to its n-th element. The options and the whole document (by the contract) are checked once, before
+    /// it is moved to its n-th element, so reaching page n draws the pages before it too (<c>Skip(50).First()</c> draws
+    /// 51 pages; for one page, <see cref="Render(PageDocument, int, RasterOptions)"/> draws that page alone). The options
+    /// and the whole document (by the contract) are checked once, before
     /// the sequence is handed out. One pass over the sequence (one enumerator) is one run: the images it decodes are
     /// kept for all pages of that run, decoded and charged once each, and its decoded-image budget and its failed-decode
     /// budget count the whole document, as for <see cref="Render(PageDocument, RasterOptions)"/>; another pass is another
     /// run and decodes them again.
     /// </summary>
     /// <remarks>
-    /// The run holds the decoded images and one page's pixels: drawing a page lets go of the page handed out before it,
-    /// so what the caller keeps is the caller's. <see cref="RasterOptions.MaxTotalPixels"/> is not applied (a value below
-    /// 1 is still refused), since no two pages are held at once; a page above the size of one page is refused when it is
-    /// reached. To stop early, stop moving and dispose the enumerator (a <c>foreach</c> does that when it is left): the
+    /// The run holds the decoded images and one page's pixels: drawing a page lets go of the page handed out before it.
+    /// <see cref="RasterOptions.MaxTotalPixels"/> is not applied (a value below 1 is still refused), since the run itself
+    /// never holds two pages at once. What the caller keeps is the caller's, and no limit bounds it: a caller who keeps
+    /// every image (a <c>ToList()</c>, say) holds all pages at once, as many pixels as <see cref="Render(PageDocument, RasterOptions)"/>
+    /// would have refused. A page above the size of one page is refused when it is reached. To stop early, stop moving and dispose the enumerator (a <c>foreach</c> does that when it is left): the
     /// run then lets go of its decoded images and of the last page it handed out, and draws nothing more.
     /// </remarks>
     /// <param name="document">The page document.</param>

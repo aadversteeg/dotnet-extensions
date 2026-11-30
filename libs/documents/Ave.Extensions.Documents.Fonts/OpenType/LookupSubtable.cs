@@ -99,7 +99,10 @@ public sealed record PairAdjustmentByGlyph : LookupSubtable
         FirstGlyphs.IndexOf(first) is { } index && index <= ushort.MaxValue && Pairs.TryGetValue(Key(index, second.Value), out var values) ? values : null;
 
     /// <summary>The key of a pair: the coverage index of its first glyph, which is the index of its pair set, in the high
-    /// 16 bits, and its second glyph in the low 16 bits. A pair set index is below 65535, as the set count is 16 bits.</summary>
+    /// 16 bits, and its second glyph in the low 16 bits. A pair set index is at most 65534, as the set count is 16 bits.
+    /// <see cref="Find"/> lets a coverage index up to 65535 through: an index of 65535 has no pair set, so no key holds it
+    /// and the answer is null. A larger index is refused there, because shifted by 16 bits it would wrap onto the key of
+    /// a lower index.</summary>
     /// <param name="setIndex">The coverage index of the first glyph.</param>
     /// <param name="second">The second glyph.</param>
     /// <returns>The key.</returns>
