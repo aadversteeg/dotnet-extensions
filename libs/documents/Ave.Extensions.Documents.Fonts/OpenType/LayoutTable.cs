@@ -25,8 +25,8 @@ public sealed record LayoutTable(ValueList<ScriptTable> Scripts, ValueList<Featu
     /// <summary>The default script tag, used when the font has no entry for the text's script.</summary>
     public const string DefaultScript = "DFLT";
 
-    /// <summary>The most selections of lookups kept per table (see <see cref="LookupsFor"/>); further ones are computed on
-    /// each call.</summary>
+    /// <summary>About the most selections of lookups kept per table (see <see cref="LookupsFor"/>); further ones are
+    /// computed on each call.</summary>
     internal const int MaxKeptSelections = 256;
 
     /// <summary>The selections of lookups made for each table, kept as long as the table lives.</summary>
@@ -46,9 +46,11 @@ public sealed record LayoutTable(ValueList<ScriptTable> Scripts, ValueList<Featu
     /// <param name="features">The feature tags to apply, for example <c>liga</c>.</param>
     /// <returns>The lookups; empty when the font has none of the scripts tried.</returns>
     /// <remarks>The answer for a script and a set of features is kept with the table and given again for the same script
-    /// and a set with the same of the table's feature tags in it, at most <see cref="MaxKeptSelections"/> of them per table.
-    /// A table is shared by every render of its font, at the same time too; the kept answers are immutable and the store
-    /// that holds them is safe for concurrent use.</remarks>
+    /// and a set with the same of the table's feature tags in it, about <see cref="MaxKeptSelections"/> of them per table:
+    /// an answer is kept while fewer than that many are, and the count is checked before the answer is added, so threads
+    /// that add at the same moment may each keep one more (at most <see cref="MaxKeptSelections"/> − 1 plus the number of
+    /// those threads). A table is shared by every render of its font, at the same time too; the kept answers are immutable
+    /// and the store that holds them is safe for concurrent use.</remarks>
     public ImmutableArray<Lookup> LookupsFor(string script, IReadOnlySet<string> features) =>
         Kept.GetValue(this, static table => new Selections(table)).LookupsFor(script, features);
 

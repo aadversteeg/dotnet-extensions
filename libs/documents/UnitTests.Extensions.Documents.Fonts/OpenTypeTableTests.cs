@@ -196,5 +196,9 @@ public class OpenTypeTableTests
         again.Select(lookup => lookup.Index).Should().Equal(0, 2);
         (once == again).Should().BeFalse($"no more than {LayoutTable.MaxKeptSelections} selections are kept");
         (table.LookupsFor("s000", liga) == table.LookupsFor("s000", liga)).Should().BeTrue("the selections kept before stay");
+
+        // Past the bound a selection is still made for its own script and features, not taken from the kept ones (all latn).
+        table.LookupsFor("cyrl", liga).Select(lookup => lookup.Index).Should().Equal(3);
+        table.LookupsFor("latn", new HashSet<string> { "kern" }).Select(lookup => lookup.Index).Should().Equal(1);
     }
 }

@@ -1,5 +1,6 @@
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
+using Ave.Extensions.Documents.Fonts;
 using Ave.Extensions.Documents.Layout;
 using Ave.Extensions.Documents.TestSupport;
 using static UnitTests.Extensions.Documents.Layout.Models;
@@ -95,6 +96,58 @@ public class ParagraphStoreTests
 
         (InlineLayout.ParagraphsShaped - shaped).Should().Be(pagination.Pages.Count, "each page shows its own number");
         pagination.Paragraphs.Peak.Should().Be(0);
+    }
+
+    [Fact]
+    public void A_paragraph_with_a_page_counter_inside_a_span_is_shaped_on_every_page()
+    {
+        var span = new InlineGroup(new NodeId(4), SemanticRole.Span, Text(), [new CounterRun(new NodeId(5), PageCounter.PageNumber, Text(), At(0))], At(0));
+        var paragraph = new Box(new NodeId(1), SemanticRole.Paragraph, LayoutAlgorithmId.Inline, BoxStyle.Initial,
+            [new TextRun(new NodeId(2), Words(200) + " ", Text(), At(0)), span], At(0));
+        var shaped = InlineLayout.ParagraphsShaped;
+        var pagination = Paginator.Paginated(Fresh, Document(paragraph)).Value;
+
+        pagination.Pages.Count.Should().BeGreaterThan(5);
+        (InlineLayout.ParagraphsShaped - shaped).Should().BeGreaterThanOrEqualTo(pagination.Pages.Count, "each page shapes the paragraph again");
+        pagination.Paragraphs.Peak.Should().Be(0, "a page counter in a span makes the paragraph depend on the page");
+    }
+
+    [Fact]
+    public void A_paragraph_with_a_page_counter_inside_an_inline_block_is_shaped_on_every_page()
+    {
+        // The counter is in a paragraph inside an inline-block at the end: the outer paragraph's lines hold the block's
+        // layout, which shows the page's number, so the outer paragraph is not kept either.
+        var counter = new Box(new NodeId(4), SemanticRole.Paragraph, LayoutAlgorithmId.Inline, BoxStyle.Initial,
+            [new CounterRun(new NodeId(5), PageCounter.PageNumber, Text(), At(0))], At(0));
+        var paragraph = new Box(new NodeId(1), SemanticRole.Paragraph, LayoutAlgorithmId.Inline, BoxStyle.Initial,
+            [new TextRun(new NodeId(2), Words(200) + " ", Text(), At(0)), Flow(3, [counter])], At(0));
+        var shaped = InlineLayout.ParagraphsShaped;
+        var pagination = Paginator.Paginated(Fresh, Document(paragraph)).Value;
+
+        pagination.Pages.Count.Should().BeGreaterThan(5);
+        (InlineLayout.ParagraphsShaped - shaped).Should().BeGreaterThanOrEqualTo(pagination.Pages.Count, "each page shapes the paragraph again");
+        pagination.Paragraphs.Peak.Should().Be(0, "a page counter in an inline-block makes the paragraph depend on the page");
+    }
+
+    [Fact]
+    public void A_paragraph_continued_under_another_font_set_is_shaped_again()
+    {
+        // A store goes with every environment made from its environment by "with", so a kept paragraph can be asked for
+        // under another font set. No layout inside one pagination changes the fonts today; the fonts in the key keep the
+        // kept runs from being used if one does. They are compared by reference: another set is shaped again, even one of
+        // the same fonts.
+        var box = Paragraph(1, Words(60));
+        var environment = Keeping();
+        var first = Placed(environment, box, new ConstraintSpace(180, 40, IsAtPageStart: true), null);
+        environment.Paragraphs.Count.Should().Be(1);
+        var other = environment with { Fonts = new FontSet([TestFonts.Regular, TestFonts.Bold]) };
+
+        var next = new ConstraintSpace(180, 1000, IsAtPageStart: true);
+        var shaped = InlineLayout.ParagraphsShaped;
+        var continued = Placed(other, box, next, first.Continuation);
+
+        InlineLayout.ParagraphsShaped.Should().Be(shaped + 1, "the kept runs were shaped in another font set");
+        continued.Should().Be(Placed(Fresh, box, next, first.Continuation));
     }
 
     [Fact]
