@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.ErrorPaths;
@@ -177,15 +178,105 @@ internal static class TableSegments
     }
 
     /// <summary>
+    /// Whether the rest of a cut cell draws anything (<see cref="DrawnContent"/>): what is left of it after the cut, as
+    /// the next page lays it out (<see cref="TableBreaks"/>, CutShows, asks). The rest is laid out one page area at a time
+    /// from the cut, and the answer is taken at the first piece that draws something, or where the rest ends. So a cell
+    /// whose rest runs over many pages costs about one page of its content here, not all of it on every page it is cut on.
+    /// The pieces hold the content of the rest in its order, so some piece draws where the rest laid out at unlimited
+    /// height draws. A cell that holds a table is laid out at unlimited height at once (<see cref="Rest"/>): a table in a
+    /// piece measures its own cut cells to their end and asks about their rests in turn, so its pieces cost more than the
+    /// whole rest, where no table inside is cut. So is a rest where the pieces give no answer (no page area is known, a
+    /// piece fails or does not move on).
+    /// </summary>
+    /// <param name="table">The table.</param>
+    /// <param name="segment">The segment the cut is in.</param>
+    /// <param name="next">Where the cell continues; not complete.</param>
+    /// <returns>Whether the rest draws something, or an error from laying it out.</returns>
+    internal static Result<bool, Error> RestDraws(TableGeometry table, Segment segment, CellBreak next)
+    {
+        var page = table.CellFragmentainerBlockSize;
+        var info = table.Grid.Cells[next.Cell];
+        if (page > Fitting.TolerancePoints && !double.IsInfinity(page) && !HoldsTable(info.Box))
+        {
+            var box = CellLayoutBox(table, segment, new ActiveCell(next.Cell, info.Row, next.Token, false));
+            var space = new ConstraintSpace(table.CellWidth(info), page, IsAtPageStart: true, IsNewFormattingContext: true) { FragmentainerBlockSize = page };
+            var token = next.Token;
+            while (table.Environment.Layout(box, space, token) is { IsSuccess: true, Value: LayoutResult.Placed placed })
+            {
+                RestPieces++;
+                if (DrawnContent.ChildrenDrawBelow(placed.Fragment.Children, double.NegativeInfinity))
+                {
+                    return Result<bool, Error>.Success(true);
+                }
+
+                if (placed.Continuation is null)
+                {
+                    return Result<bool, Error>.Success(false);
+                }
+
+                if (Equals(placed.Continuation, token))
+                {
+                    break;
+                }
+
+                token = placed.Continuation;
+            }
+        }
+
+        return Rest(table, segment, next).OnSuccessMap(rest => DrawnContent.ChildrenDrawBelow(rest.Children, double.NegativeInfinity));
+    }
+
+    /// <summary>Whether a box holds a table (a tracks box) anywhere inside it, also in an inline-block; worked out once per
+    /// box.</summary>
+    private static bool HoldsTable(Box cell) =>
+        TablesInside.GetValue(cell, static box =>
+        {
+            var pending = new Stack<Node>(box.Children);
+            while (pending.Count > 0)
+            {
+                var node = pending.Pop();
+                if (node is Box { Layout: var layout } && layout == LayoutAlgorithmId.Tracks)
+                {
+                    return new StrongBox<bool>(true);
+                }
+
+                var found = node switch
+                {
+                    Box inner => inner.Children,
+                    InlineGroup group => group.Children,
+                    _ => [],
+                };
+                foreach (var child in found)
+                {
+                    pending.Push(child);
+                }
+            }
+
+            return new StrongBox<bool>(false);
+        }).Value;
+
+    /// <summary>The answers of <see cref="HoldsTable"/>, kept as long as their box lives.</summary>
+    private static readonly ConditionalWeakTable<Box, StrongBox<bool>> TablesInside = [];
+
+    /// <summary>The pieces of a cut cell's rest that <see cref="RestDraws"/> laid out on this thread.</summary>
+    [ThreadStatic]
+    internal static long RestPieces;
+
+    /// <summary>The rests of cut cells laid out at unlimited height (<see cref="Rest"/>) on this thread.</summary>
+    [ThreadStatic]
+    internal static long WholeRests;
+
+    /// <summary>
     /// The rest of a cut cell as the next page would lay it out, with unlimited height: what is left of it after the
-    /// cut (<see cref="TableBreaks"/>, CutShows, asks whether it draws anything).
+    /// cut. <see cref="RestDraws"/> lays it out so where its pieces give no answer.
     /// </summary>
     /// <param name="table">The table.</param>
     /// <param name="segment">The segment the cut is in.</param>
     /// <param name="next">Where the cell continues; not complete.</param>
     /// <returns>The rest's fragment, or an error.</returns>
-    internal static Result<BoxFragment, Error> Rest(TableGeometry table, Segment segment, CellBreak next)
+    private static Result<BoxFragment, Error> Rest(TableGeometry table, Segment segment, CellBreak next)
     {
+        WholeRests++;
         var info = table.Grid.Cells[next.Cell];
         var box = CellLayoutBox(table, segment, new ActiveCell(next.Cell, info.Row, next.Token, false));
         return table.Environment.Layout(box, Unlimited(table, table.CellWidth(info)), next.Token)
