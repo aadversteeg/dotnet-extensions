@@ -7,15 +7,20 @@ Against `0.1.0-preview.2`, tagged on 17 November 2026 (the tags `documents-*/0.1
 ## Breaking changes
 
 A program or library built against `0.1.0-preview.2` must be compiled again against this release: eight public
-members changed their signature, and code compiled against the old signature fails at run time with
-`MissingMethodException` (or, for the enumeration, passes another value). All of them compile again from source
-without a change, except the deconstructions, the parameterless constructor and a call that passes `callerFile` by
-position, each named below.
+members changed, and code compiled against the old signature fails at run time with `MissingMethodException` (or, for
+the enumeration, passes another value). One change gives no error at all: the constructor of
+`Layout.LayoutResult.Placed` kept its signature, so an old binary that leaves out its `Appeal` runs and passes the
+number that now means `BreakAppeal.ViolatesAvoid`; build it again against this release, nothing in its source changes.
+All of them compile again from source without a change, except the deconstructions and the parameterless constructor,
+named below; a call that passes `callerFile` by position compiles but can mean something else now (below).
 
 - `Fluent.Elements.Document(body, page, title, author, language, callerFile, callerLine)` has a new optional
   parameter `description` after `language`. Source that passes arguments by name or only the first five compiles as
-  it is; source that passes `callerFile` by position names it (`callerFile: …`). This is the call every document built
-  in code starts with, so any library built against `0.1.0-preview.2` that builds a document must be compiled again.
+  it is. A call that passes `callerFile` by position without `callerLine` compiles too, and is silently wrong: the
+  string now lands in `description`, and the compiler fills in `callerFile`. Write it by name instead
+  (`callerFile: …, callerLine: …`). The other calls of `Elements` that take `callerFile` kept their parameters. This is
+  the call every document built in code starts with, so any library built against `0.1.0-preview.2` that builds a
+  document must be compiled again.
 - `DocumentModel.BorderSide(Width, Color)` has a third parameter, `Style` (default `BorderStyle.Solid`, as before).
   `new BorderSide(width, color)` compiles as it is; a deconstruction `var (width, color) = side` becomes
   `var (width, color, _) = side`.
@@ -26,14 +31,17 @@ position, each named below.
 - `Core.SemanticRole.TableHeaderCellRole` has no parameterless constructor: it takes the header's scope,
   `new SemanticRole.TableHeaderCellRole(TableHeaderScope.Column)` for what the old one meant. `SemanticRole.TableHeaderCell`
   is that role, and `SemanticRole.TableHeaderCellFor(scope)` gives one for any scope.
-- `Layout.BreakAppeal` has two more values, `LastResort` before `ViolatesAvoid` and `ViolatesOrphansWidows` between
-  `ViolatesAvoid` and `Perfect`, so the numbers behind the old values moved: `ViolatesAvoid` was 0 and is 1, `Perfect`
-  was 1 and is 3. Code that stores or compares the numbers uses the names instead.
+- `Layout.BreakAppeal` has two more values, `LastResort` (0) before `ViolatesAvoid` and `ViolatesOrphansWidows` (2)
+  between `ViolatesAvoid` and `Perfect`, so the numbers behind the old values moved: `ViolatesAvoid` was 0 and is 1,
+  `Perfect` was 1 and is 3. Code that stores or compares the numbers uses the names instead.
 - `Layout.LayoutResult.Place(fragment, continuation, appeal)` has a fourth, optional parameter, `bestBreak` (the early
-  break a layout algorithm offers; null as before).
-- The default of the `Appeal` parameter of `Layout.LayoutResult.Placed` is `Perfect` as before, but the number behind
-  it changed with the enumeration: a caller compiled against the old default passes `ViolatesAvoid`. The same holds for
-  the `appeal` parameter of `Layout.LayoutResult.Place`.
+  break a layout algorithm offers; null as before). The `Place` with three parameters is gone, so a program built
+  against `0.1.0-preview.2` fails at that call with `MissingMethodException`. Compiled again, the call compiles as it
+  is, and one without `appeal` gets `BreakAppeal.Perfect`, as before.
+- The constructor of `Layout.LayoutResult.Placed(Fragment, Continuation, Appeal)` kept its signature, and the default
+  of `Appeal` is `BreakAppeal.Perfect` as before, but the number behind it moved from 1 to 3. A program built against
+  `0.1.0-preview.2` that leaves out `Appeal` runs without an error and passes 1, which now means
+  `BreakAppeal.ViolatesAvoid`. Build it again against this release; nothing in its source changes.
 
 No type was removed or moved, and no error code was removed.
 
@@ -187,8 +195,8 @@ These change the output or the result of code that is not changed itself.
   is refused, or 31 pages at 300, instead of trying to allocate them. The sum is taken before any page is drawn, after
   each page is checked on its own: a page too large to draw alone is refused with `Documents.Raster.TooLarge`; pages
   that together exceed the limit with `Documents.Raster.TooManyPixels`, and the message says to raise the option or to
-  draw one page at a time with `ToPngPages` or `PageRasterizer.RenderPageByPage`. A value below 1 is refused with `Documents.Raster.InvalidOptions` by every call,
-  also by those that do not apply it.
+  draw one page at a time with `ToPngPages` or `PageRasterizer.RenderPageByPage`. A value below 1 is refused with
+  `Documents.Raster.InvalidOptions` by every call, also by those that do not apply it.
 - `PageRasterizer.RenderPageByPage(document, options)` draws the pages of a page document one at a time: it checks the
   options and the document once, then hands out a sequence that draws each page when it is asked for, in order, so
   reaching page n draws the pages before it too (for one page, `PageRasterizer.Render(document, pageNumber, options)`).
@@ -197,22 +205,23 @@ These change the output or the result of code that is not changed itself.
   limit bounds it. Leaving the pass early (disposing the enumerator, as `foreach` does) draws nothing more and lets go
   of the decoded images. An error of a page is the last element.
 - `ToPngPages` draws, encodes and lets go of one page at a time through `PageRasterizer.RenderPageByPage`, so it holds
-  one page's pixels at a time, with the decoded images and the PNG files made so far. It is not bound by `RasterOptions.MaxTotalPixels`. A document over the decoded-image budget is
-  refused by `ToPngPages` as by `ToImages`.
+  one page's pixels at a time, with the decoded images and the PNG files made so far. It is not bound by
+  `RasterOptions.MaxTotalPixels`. A document over the decoded-image budget is refused by `ToPngPages` as by `ToImages`.
 - Drawing the pages of a document one call each (`ToPng`, `PageRasterizer.Render(document, pageNumber, options)`)
   checks the document once per instance, not once per call. Each such call decodes the images of its page anew;
   to draw all pages, use `ToPngPages` or `PageRasterizer.RenderPageByPage`.
-- A page limit: at most 10 000 pages by default, set with `DocumentRenderOptions.MaxPages` (the calls on a document
-  built in code), `HtmlRenderOptions.MaxPages` (the HTML entries) or `LayoutEnvironment.MaxPages`
-  (`DocumentLayout.Run`).
+- A page limit: at most 10 000 pages by default (`LayoutEnvironment.DefaultMaxPages`), set with
+  `DocumentRenderOptions.MaxPages` (the calls on a document built in code), `HtmlRenderOptions.MaxPages` (the HTML
+  entries) or `LayoutEnvironment.MaxPages` (`DocumentLayout.Run`).
 - The resource options of the HTML front-end: the caller's resolver (`HtmlStyleOptions.Resources`) is handed only URLs
   of a scheme the caller allows (`HtmlStyleOptions.AllowedResourceSchemes`, by default `http` and `https`), and a
   `<base>` element counts only when the caller allows it (`HtmlStyleOptions.AllowBaseElement`; it is refused
   otherwise).
-- Error codes: 189 public error-code fields, 108 more than in `0.1.0-preview.2` (the branch nodes counted). New
-  classes for the new packages: `CssErrorCodes` (25), `HtmlErrorCodes` (6), `HtmlStyleErrorCodes` (27),
-  `GraphicsErrorCodes` (5), `RasterErrorCodes` (7). Added to the classes that were there: `DocumentErrorCodes` 23,
-  `LayoutErrorCodes` 12, `ImageErrorCodes` 2, `FontErrorCodes` 1.
+- Error codes: 189 public error-code fields, 108 more than in `0.1.0-preview.2`, counting the fields that stand for a
+  group of codes, such as `DocumentErrorCodes.Input._` (`Documents.Input`). New classes for the new packages:
+  `CssErrorCodes` (25), `HtmlErrorCodes` (6), `HtmlStyleErrorCodes` (27), `GraphicsErrorCodes` (5), `RasterErrorCodes`
+  (7). Added to the classes that were there: `DocumentErrorCodes` 23, `LayoutErrorCodes` 12, `ImageErrorCodes` 2,
+  `FontErrorCodes` 1.
 
 ### The other new public members, by package
 
