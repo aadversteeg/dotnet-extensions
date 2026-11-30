@@ -174,7 +174,8 @@ away from zero.
 - Line breaks: a line feed, a carriage return with line feed (`vbCrLf`, `vbLf`, or literal in the value) start a new
   line; two make an empty line; one at the end adds an empty last line; a lone carriage return (`vbCr`) breaks nothing
   and takes no width; a tab prints as one space (`t2-breaks`).
-- Line height: baseline to baseline is (usWinAscent + usWinDescent) × size / unitsPerEm to the nearest mil; the first
+- Line height: baseline to baseline is usWinAscent × size / unitsPerEm to the nearest mil plus usWinDescent × size /
+  unitsPerEm to the nearest mil, each part on its own; the first
   baseline is at the content top plus usWinAscent × size / unitsPerEm to the nearest mil, the sum again to the nearest
   mil (`t3-lines`: 90 of 90 baselines; 8, 9, 10, 12, 14 pt give 11.304, 12.744, 14.184, 16.992, 19.8 pt). The `hhea`
   and `OS/2` typo values (1974, −426, gap 0) play no part.

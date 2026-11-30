@@ -244,14 +244,14 @@ def check_lines():
         size = cases.SIZES[int((box[1] - ORIGIN) // 270)]
         count = 1 + int(((box[1] - ORIGIN) % 270) // 90)
         padding = 0 if column == 2 else 2
-        pitch = mil((ascent + descent) * size / units)
+        pitch = mil(ascent * size / units) + mil(descent * size / units)
         expected = [placed(box[1] + padding + mil(ascent * size / units) + i * pitch) for i in range(count)]
         total += count
         good += sum(same(a, b) for a, b in zip(found, expected)) if len(found) == count else 0
         if column != 1:
             heights_total += 1
             heights += same(box[3] - box[1], count * pitch + 2 * padding)
-    report("T3: baselines (first at top + padding + usWinAscent, then usWinAscent + usWinDescent apart)", good, total)
+    report("T3: baselines (first at top + padding + usWinAscent, then usWinAscent + usWinDescent apart, each to the nearest mil)", good, total)
     report("T3: heights of growing boxes (lines x line height + padding)", heights, heights_total)
 
 
