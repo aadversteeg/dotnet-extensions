@@ -205,27 +205,29 @@ internal static class LayoutTableParser
     /// <summary>Pair adjustment format 1: <c>coverageOffset, valueFormat1, valueFormat2, pairSetCount,
     /// pairSetOffsets[]</c>; a pair set: <c>pairValueCount, pairValueRecords[]</c> of (secondGlyph, valueRecord1,
     /// valueRecord2). The pair sets are indexed by coverage index; in each, the first record for a second glyph
-    /// counts.</summary>
+    /// counts. The pairs of all sets go into one table, keyed by <see cref="PairAdjustmentByGlyph.Key"/>: a table per
+    /// set took most of the time of reading a font.</summary>
     private static PairAdjustmentByGlyph PairByGlyphAt(TableReader reader, int offset)
     {
         var (format1, format2) = (reader.UInt16(offset + 4), reader.UInt16(offset + 6));
         var recordLength = 2 + ValueRecordLength(format1) + ValueRecordLength(format2);
-        var sets = Enumerable.Range(0, reader.Count(offset + 8, offset + 10, 2)).Select(index =>
+        var coverage = Coverage.Read(reader, offset + reader.UInt16(offset + 2));
+        var pairs = new Dictionary<int, PairValues>();
+        var setCount = reader.Count(offset + 8, offset + 10, 2);
+        for (var index = 0; index < setCount; index++)
         {
             var set = offset + reader.UInt16(offset + 10 + index * 2);
-            var pairs = new Dictionary<ushort, PairValues>();
             var pairCount = reader.Count(set, set + 2, recordLength);
             for (var pair = 0; pair < pairCount; pair++)
             {
                 var record = set + 2 + pair * recordLength;
-                pairs.TryAdd(reader.UInt16(record), new PairValues(
+                pairs.TryAdd(PairAdjustmentByGlyph.Key(index, reader.UInt16(record)), new PairValues(
                     ValueRecordAt(reader, record + 2, format1),
                     ValueRecordAt(reader, record + 2 + ValueRecordLength(format1), format2)));
             }
+        }
 
-            return pairs.ToFrozenDictionary();
-        });
-        return new PairAdjustmentByGlyph(Coverage.Read(reader, offset + reader.UInt16(offset + 2)), [.. sets], format2 != 0);
+        return new PairAdjustmentByGlyph(coverage, pairs.ToFrozenDictionary(), format2 != 0);
     }
 
     /// <summary>Pair adjustment format 2: <c>coverageOffset, valueFormat1, valueFormat2, classDef1Offset,
