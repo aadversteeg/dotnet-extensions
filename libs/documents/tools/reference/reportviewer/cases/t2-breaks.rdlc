@@ -105,8 +105,7 @@
       <Textbox Name="LiteralBreak">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>upper
-lower</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>upper&#10;lower</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>600pt</Top>
         <Left>0pt</Left>
         <Height>18pt</Height>
@@ -116,8 +115,7 @@ lower</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><S
       <Textbox Name="LiteralCrLf">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>upper&#13;
-lower</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>upper&#13;&#10;lower</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>660pt</Top>
         <Left>0pt</Left>
         <Height>18pt</Height>

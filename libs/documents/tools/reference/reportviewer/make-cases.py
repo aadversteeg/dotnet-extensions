@@ -70,6 +70,7 @@ class Font:
 REGULAR = Font("Lato-Regular.ttf")
 
 
+# A carriage return or line feed in a value is written as a character reference, so that no checkout can change it.
 def textbox(name, left, top, width, height, value, size=None, align=None, padding=2, can_grow=True,
             background=None, weight=None, italic=False, runs=None, vertical=None):
     """One textbox. `runs` (a list of (value, size)) makes one paragraph of several text runs."""
@@ -81,7 +82,7 @@ def textbox(name, left, top, width, height, value, size=None, align=None, paddin
             style.append(f"<FontWeight>{weight}</FontWeight>")
         if italic:
             style.append("<FontStyle>Italic</FontStyle>")
-        return (f"<TextRun><Value>{escape(text, {chr(13): '&#13;'})}</Value><Style>{''.join(style)}</Style></TextRun>")
+        return (f"<TextRun><Value>{escape(text, {chr(13): '&#13;', chr(10): '&#10;'})}</Value><Style>{''.join(style)}</Style></TextRun>")
 
     text_runs = "".join(run(text, run_size) for text, run_size in (runs or [(value, size)]))
     paragraph_style = f"<Style><TextAlign>{align}</TextAlign></Style>" if align else "<Style />"

@@ -192,9 +192,11 @@ away from zero.
   first moves to a new line (`t2-breaks`).
 - Spaces: spaces stay where they are: two spaces stay two, the spaces at a break stay at the end of the line, leading
   spaces indent, and a trailing space counts in the width that a right or centre alignment places (`t2-breaks`).
-- Line breaks: a line feed, a carriage return with line feed (`vbCrLf`, `vbLf`, or literal in the value) start a new
-  line; two make an empty line; one at the end adds an empty last line; a lone carriage return (`vbCr`) breaks nothing
-  and takes no width; a tab prints as one space (`t2-breaks`).
+- Line breaks: a line feed and a carriage return with line feed start a new line, both from an expression (`vbLf`,
+  `vbCrLf`) and in the value itself (`LiteralBreak` holds `&#10;`, `LiteralCrLf` holds `&#13;&#10;`); two `vbCrLf`
+  make an empty line; one at the end adds an empty last line; a lone carriage return (`vbCr`) breaks nothing and takes
+  no width; a tab prints as one space (`t2-breaks`). The cases write every carriage return and line feed in a value as
+  a character reference, and `.gitattributes` keeps the folder in LF, so that no checkout changes a value.
 - Line height: baseline to baseline is usWinAscent × size / unitsPerEm to the nearest mil plus usWinDescent × size /
   unitsPerEm to the nearest mil, each part on its own; the first
   baseline is at the content top plus usWinAscent × size / unitsPerEm to the nearest mil, the sum again to the nearest
