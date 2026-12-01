@@ -106,7 +106,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-sum-kinds-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-sum-overflow | open | text 1.048 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
         data-table-groups | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'ByKind' of Sum names a tablix or a group
-        data-table-groups-subset | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
+        data-table-groups-subset | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
         data-table-scopes | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'Scoped' of Sum names a tablix or a group
         data-table-scopes-subset | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-visibility | open | text 1.064 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
@@ -177,9 +177,9 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-free-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-free-cross-a4 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-free-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-grow-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-grow-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-grow-push | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
+        page-grow-cross | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-grow-cross-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-grow-push | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
         page-grow-second | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-hf-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
         page-hf-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
@@ -202,10 +202,10 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-keep-limit-hf-over | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
         page-keep-limit-over | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-line-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-list-blocks | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-list-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-list-tall-keep-block | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-list-tall-keep-member | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
+        page-list-blocks | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-list-tall | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-list-tall-keep-block | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-list-tall-keep-member | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
         page-moved-beside | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-no-grow-cut | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-rect-below | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
@@ -220,14 +220,14 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-rules | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-side-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-side-cut | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-table-footer-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-table-footer-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-table-footer-start | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-table-footer-start-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-table-group-between | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-table-group-inside | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-table-group-split | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-table-grow | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
+        page-table-footer-cross | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-table-footer-cross-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-table-footer-start | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-table-footer-start-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-table-group-between | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-table-group-inside | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-table-group-split | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-table-grow | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
         page-table-header-both | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-table-header-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-table-header-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
@@ -239,13 +239,13 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-table-keep-details | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-table-keep-details-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-table-keep-fits | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-table-keep-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-table-rows | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-tall-text | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-tall-text-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-tall-text-long | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-tall-text-low | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
-        page-tall-text-low-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: content that grows past the page area
+        page-table-keep-tall | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-table-rows | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-tall-text | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-tall-text-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-tall-text-long | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-tall-text-low | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-tall-text-low-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
         page-zindex | open | text 1.322 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
         page-zindex-negative | refused | Documents.Rdl.Invalid.Value | the reference refuses it (The string '-1' is not a valid UInt32 value); so does the reader
         schema-2008-prints | open | text 1.314 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal

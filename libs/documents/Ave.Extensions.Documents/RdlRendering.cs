@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Immutable;
-using System.Globalization;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.Documents.Fonts;
@@ -44,8 +43,9 @@ public sealed record RdlRendered<T>(T Output, ValueList<Error> Diagnostics);
 /// The RDL front-end's pipeline in one call, beside <see cref="HtmlRendering"/>: a report read by
 /// <see cref="RdlReport.Parse(string, string?)"/> and the caller's data → boxes (<see cref="RdlBoxGenerator"/>) → pages
 /// (<see cref="DocumentLayout"/>) → PDF or PNG. Reports of one page without a page header or footer and without
-/// subreports; content that grows past the page area is refused with <c>Documents.Rdl.Unsupported.Layout</c>. Every entry
-/// returns the diagnostics beside its output (<see cref="RdlRendered{T}"/>).
+/// subreports (<see cref="RdlBoxGenerator"/> refuses the others); the body is one box that does not break, so content
+/// that grows past the page area when it is laid out is refused by the layout (<c>Documents.Layout.DoesNotFit</c>, at
+/// the page area's box). Every entry returns the diagnostics beside its output (<see cref="RdlRendered{T}"/>).
 /// </summary>
 public static class RdlRendering
 {
@@ -66,28 +66,8 @@ public static class RdlRendering
         ArgumentNullException.ThrowIfNull(options);
         return RdlBoxGenerator.Generate(report, data, new RdlBoxOptions { Fonts = options.Fonts })
             .OnSuccessBind(boxes => DocumentLayout.Run(boxes.Document, LayoutEnvironment.Create(boxes.Fonts) with { MaxPages = options.MaxPages })
-                .MapError(error => SecondPage(RenderErrors.PageLimit(error, $"{nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.MaxPages)}"), boxes.Document))
-                .OnSuccessBind(pages => pages.Pages.Count > 1
-                    ? Result<PageDocument, Error>.Failure(SecondPageError(boxes.Document, $"it is laid out on {pages.Pages.Count.ToString(CultureInfo.InvariantCulture)} pages", null))
-                    : Result<PageDocument, Error>.Success(pages))
+                .MapError(error => RenderErrors.PageLimit(error, $"{nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.MaxPages)}"))
                 .OnSuccessMap(pages => (new RdlRendered<PageDocument>(pages, boxes.Diagnostics), boxes.Document)));
-    }
-
-    /// <summary>The body of a report is one box that does not break: when it grows past the page area, the layout cannot
-    /// place it on any page (<c>Documents.Layout.DoesNotFit</c>), which for a report means that its content needs a second
-    /// page, refused until page breaks are laid out. Every other error as it is.</summary>
-    private static Error SecondPage(Error error, StyledDocument document) =>
-        error.Code == LayoutErrorCodes.DoesNotFit ? SecondPageError(document, "it grows past the page area", error) : error;
-
-    private static Error SecondPageError(StyledDocument document, string why, Error? inner)
-    {
-        var source = document.Root.Source;
-        var metadata = new System.Collections.Generic.Dictionary<string, object>(StringComparer.Ordinal)
-        {
-            [ErrorMetadataKeys.Value] = "Body",
-        };
-        var error = new Error(RdlErrorCodes.Unsupported.Layout, $"The report's content needs a second page ({why}); page breaks are not laid out yet.", metadata, inner);
-        return error.WithSource(source);
     }
 
     /// <summary>Renders a report to PDF: <see cref="ToPages"/>, then the PDF back-end.</summary>

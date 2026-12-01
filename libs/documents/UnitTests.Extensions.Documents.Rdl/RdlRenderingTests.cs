@@ -167,8 +167,9 @@ public class RdlRenderingTests
         parts.Should().OnlyContain(part => Metadata(part, ErrorMetadataKeys.SourceLine).Length > 0);
     }
 
-    /// <summary>Content that needs a second page is refused: a body higher than the page area or an item below it at once,
-    /// growth past it when it is laid out; content that ends on the page area's bottom prints.</summary>
+    /// <summary>Content that needs a second page is refused: a body higher than the page area or an item below it by the
+    /// box generation, growth past it by the layout (the body does not break); content that ends on the page area's
+    /// bottom prints.</summary>
     [Fact]
     public void Content_that_needs_a_second_page_is_refused()
     {
@@ -180,9 +181,7 @@ public class RdlRenderingTests
 
         var lines = string.Join("&#10;", Enumerable.Range(1, 15).Select(line => $"line {line}"));
         var grown = RdlRendering.ToPages(Report(Textbox("Grows", lines, top: 100)), Rows(), Options);
-        grown.Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
-        grown.Error.Message.Should().Contain("second page");
-        grown.Error.Inner!.Value.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
+        grown.Error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
     }
 
     [Fact]

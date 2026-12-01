@@ -41,7 +41,8 @@ public sealed record RdlBoxes(StyledDocument Document, FontSet Fonts, ValueList<
 /// not have fails it (<c>Documents.Fonts.NotFound</c>, at the text run). Refused for now
 /// (<see cref="RdlErrorCodes.Unsupported.Layout"/>): a page header or footer, a subreport, a body wider than the page
 /// less its margins, a body or an item that reaches below the page area (content that needs a second page; content that
-/// grows past it is refused by the layout). All problems come back together, as parts of one error.</para>
+/// only grows past it is refused when it is laid out, by the layout: the body is one box that does not break,
+/// <c>Documents.Layout.DoesNotFit</c>). All problems come back together, as parts of one error.</para>
 /// </remarks>
 public static class RdlBoxGenerator
 {
