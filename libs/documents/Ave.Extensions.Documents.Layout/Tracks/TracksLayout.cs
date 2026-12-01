@@ -37,7 +37,18 @@ public static class TracksLayout
     /// <param name="space">The space on the current page.</param>
     /// <param name="incoming">A <see cref="TracksBreakToken"/>, or null to start.</param>
     /// <returns>The fragment and continuation, NoRoom, or an error.</returns>
-    public static Result<LayoutResult, Error> Layout(LayoutEnvironment environment, Box box, ConstraintSpace space, BreakToken? incoming)
+    /// <remarks>A table with cells whose border is centred (<see cref="BorderPlacement.CentredCutByContainer"/>) is laid out
+    /// with those cells' borders taken off, which take no room, and gets them back as lines after all its cells, each cut by
+    /// the table's box (<see cref="CentredBorders"/>); its painter then draws the cells in tree order, each cell's background
+    /// and content together, then those lines (the reference's "Drawing order": <c>table-borders</c>).</remarks>
+    public static Result<LayoutResult, Error> Layout(LayoutEnvironment environment, Box box, ConstraintSpace space, BreakToken? incoming) =>
+        !CentredBorders.HasCentredCells(box)
+            ? LayoutTable(environment, box, space, incoming)
+            : LayoutTable(environment, CentredBorders.WithoutCellBorders(box), space, incoming).OnSuccessMap(result => result is LayoutResult.Placed placed
+                ? placed with { Fragment = CentredBorders.WithCellBorders(placed.Fragment, box) }
+                : result);
+
+    private static Result<LayoutResult, Error> LayoutTable(LayoutEnvironment environment, Box box, ConstraintSpace space, BreakToken? incoming)
     {
         if (incoming is not (null or TracksBreakToken))
         {
@@ -133,6 +144,9 @@ public static class TracksLayout
     /// <param name="box">The tracks box.</param>
     /// <returns>The widths, or an error.</returns>
     public static Result<IntrinsicWidths, Error> Measure(LayoutEnvironment environment, Box box) =>
+        MeasureTable(environment, CentredBorders.HasCentredCells(box) ? CentredBorders.WithoutCellBorders(box) : box);
+
+    private static Result<IntrinsicWidths, Error> MeasureTable(LayoutEnvironment environment, Box box) =>
         TableGrid.Build(box).OnSuccessBind(grid => CaptionWidth(environment, box).OnSuccessBind(caption =>
         {
             var lines = VerticalLineWidths(box, grid);
