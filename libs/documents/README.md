@@ -15,7 +15,7 @@ draws them as PNG files or pixels. The packages target `net10.0` only.
 
 | Package | What it is |
 | --- | --- |
-| `Ave.Extensions.Documents` | The whole engine in one call: `document.ToPdf(fonts, options)` for a document built in code, `HtmlRendering.ToPdf(html, options, pdf)` for HTML, or preview images with `ToPng`. Applications reference this one. |
+| `Ave.Extensions.Documents` | The whole engine in one call: `document.ToPdf(fonts, options)` for a document built in code, `HtmlRendering.ToPdf(html, options, pdf)` for HTML, `RdlRendering.ToPdf(report, data, options, pdf)` for a report definition, or preview images with `ToPng`. Applications reference this one. |
 | `Ave.Extensions.Documents.Fluent` | The code front-end: a document as an immutable value, built from plain function calls. |
 | `Ave.Extensions.Documents.DocumentModel` | The engine-neutral document model: a styled box tree with CSS semantics. |
 | `Ave.Extensions.Documents.Layout` | Layout: block flow, inline text, tables, images, pagination with page templates, painting. |
@@ -30,7 +30,7 @@ draws them as PNG files or pixels. The packages target `net10.0` only.
 | `Ave.Extensions.Documents.Html` | The HTML front-end: an HTML document and its style sheets to the computed style of every element, and those styles to the document model that layout lays out (box generation). |
 | `Ave.Extensions.Documents.Css` | CSS: style sheets, selectors, the cascade with layers, nesting and custom properties, and the property registry. |
 | `Ave.Extensions.Documents.Html.Parsing` | The HTML Standard's parsing algorithm: an immutable tree with source positions and every parse error as a diagnostic. |
-| `Ave.Extensions.Documents.Rdl` | The RDL front-end in progress: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column, and the types of the data a report is evaluated against; no rendering yet. |
+| `Ave.Extensions.Documents.Rdl` | The RDL front-end in progress: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column, the types of the data a report is evaluated against, and the box generation (`RdlBoxGenerator`) of reports of one page. |
 | `Ave.Extensions.Documents.Core` | Shared vocabulary: lengths, geometry, colour, source locations, roles, metadata, error codes. |
 
 Every package depends only on the packages below it (see [Layers](#layers)). The only packages outside the engine are
@@ -366,8 +366,9 @@ also uses DocumentModel and Fonts (to choose the faces of `@font-face` rules). I
 
 `Css` and `Html.Parsing` depend on Core only, and neither knows the other; `Html` joins them.
 
-A third front-end is in progress: `Ave.Extensions.Documents.Rdl` reads report definitions (see
-[Report definitions (RDL)](#report-definitions-rdl)). It depends on Core only and does not render yet.
+A third front-end is in progress: `Ave.Extensions.Documents.Rdl` reads report definitions and turns a report and its
+data into the document model (see [Report definitions (RDL)](#report-definitions-rdl)). It depends on Core, Fonts,
+Images and DocumentModel; its items are laid out by the placed algorithm of `Layout`.
 
 Where the contracts are:
 
@@ -385,7 +386,8 @@ Where the contracts are:
 - RDL: `Ave.Extensions.Documents.Rdl/RdlReport.cs`, `Reading/RdlReader.Elements.cs` (one method per element of the
   subset), `Expressions/RdlExpressionParser.cs`, `RdlErrorCodes.cs`; the evaluation in `Evaluation/RdlEvaluator.cs`
   (scopes, tables, visibility), `RdlOperators.cs` (Visual Basic's operators), `RdlText.cs` and `RdlLanguage.cs` (what
-  a value prints).
+  a value prints); the translation to boxes in `RdlBoxGenerator.cs` and `Boxes/RdlBoxTranslation.cs`, the entry points
+  in `Ave.Extensions.Documents/RdlRendering.cs`.
 - Error codes: each library defines the codes it raises in its own `*ErrorCodes.cs` (`Core/DocumentErrorCodes.cs` holds
   the root and the input codes every front-end shares). `UnitTests.Extensions.Documents.Architecture/ErrorCodeTests.cs`
   checks that no library raises another library's codes.
@@ -461,8 +463,9 @@ updating them, run the tests with `UPDATE_GENERATED=1`.
 `RdlReport.Parse(text)` or `RdlReport.Parse(bytes)`. It takes a fixed subset of RDL. Everything outside the subset is
 refused, never ignored: the reader reports every problem of a file together, in file order, each with its line and
 column, as one error (or an aggregate of them, at most 10 000 and one `Documents.TooManyDiagnostics` for the rest).
-The package reads and checks, and holds the types of the data a report is evaluated against; the evaluation itself
-stays inside the package until the rendering that uses it comes in a later version.
+The package reads and checks, holds the types of the data a report is evaluated against, and translates a report and its
+data to boxes (`RdlBoxGenerator`); `RdlRendering` in `Ave.Extensions.Documents` renders it (see
+[Rendering a report](#rendering-a-report)).
 
 What it reads, with effect:
 
@@ -547,6 +550,55 @@ past its type's range, as `=2147483647 + 1`, is `.Expression`, and so is an expr
 cannot print without it), `Documents.Rdl.Unsupported.Element`, `.Value`, `.Expression`, `.Function` for correct RDL
 outside the subset, and `Documents.Rdl.Data.DataSet`, `.Field`, `.Row`, `.Parameter` for data that does not fit the
 report.
+
+### Rendering a report
+
+`RdlRendering` runs the whole RDL path in one call, as `HtmlRendering` does for HTML: the report is evaluated against
+the data, translated to boxes (`RdlBoxGenerator`), laid out and drawn. Every entry gives its output with the
+diagnostics beside it.
+
+```csharp
+using Ave.Extensions.Documents;            // RdlRendering, RdlRenderOptions
+using Ave.Extensions.Documents.Fonts;      // FontParser, FontSet
+using Ave.Extensions.Documents.Rdl;        // RdlReport, RdlData, RdlDataSet, RdlParameter
+using Ave.Extensions.Documents.Render.Pdf; // PdfRenderOptions
+using Ave.Extensions.Functional;           // OnSuccessBind
+
+var fonts = new FontSet([.. new[] { "Lato-Regular.ttf", "Lato-Bold.ttf" }.Select(file => FontParser.Parse(File.ReadAllBytes(file)).Value)]);
+var data = new RdlData
+{
+    DataSets = [new RdlDataSet("Lines", ["Kind", "Hours"], [["Design", 6], ["Build", 12]])],
+    Parameters = [new RdlParameter("Customer", "Example Ltd")],
+};
+var pdf = RdlReport.Parse(File.ReadAllText("hours.rdlc"), "hours.rdlc")
+    .OnSuccessBind(report => RdlRendering.ToPdf(report, data, new RdlRenderOptions { Fonts = fonts }, new PdfRenderOptions(DateTimeOffset.UtcNow)));
+```
+
+Each report item becomes a box at its designed place, laid out by the placed algorithm: an item that grows pushes the
+items under it down, by the reference's rules ("How the reference places things" in `tools/reference/reportviewer`).
+A textbox is a box with one paragraph of its runs (family, size, weight, style, colour, language), its padding, fill
+and border; without `TextAlign` a number or a date is right-aligned and a string left-aligned; a line feed and a
+carriage return with line feed start a new line, a lone carriage return is nothing, a tab is one space, and spaces stay
+as written. A rectangle is a placed box of its own items (`ConsumeContainerWhitespace` decides whether growth first
+fills the free space under its lowest child); a table is a grid of its columns with one row per printed row, each cell
+the box of its textbox; a list's cell holds its rectangle; an image is an embedded PNG in its box less its padding, at
+the largest size with its proportions (`FitProportional`; `Fit`, which stretches the picture, is drawn the same way for
+now). `Hidden` as the constant `true` keeps the item's box without drawing it; `Hidden` by an expression that gives
+true takes the item's height away. A `Solid` border is centred on the box's edge and cut where it lies on its
+container's edge. The body's fill and border lie on the whole page area.
+
+Every family a text run names, and Arial where it names none, must be in the fonts of the options in the run's weight
+and style: a missing one is `Documents.Font.NotFound` at the run, never replaced by another font (there are no system
+fonts). A value expression that fails, where ReportViewer prints `#Error`, fails the render: `Documents.Rdl.Data.Expression`,
+every failing text run as its own part, with the box's name, its place in the file and the reason. A field the data
+lacks and a background colour that is no colour are diagnostics (`Documents.Rdl.Data.Field`,
+`Documents.Rdl.Invalid.Value`). Reports of one page only, for now: a page header or footer, a subreport, a body wider
+than the page less its margins, and a body or an item that reaches below the page area are refused together with
+`Documents.Rdl.Unsupported.Layout` at their place; content that only grows past the page area is refused when it is
+laid out, by the layout (`Documents.Layout.DoesNotFit`: the body is one box that does not break). How far the engine's
+pages are from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`:
+the boxes of the layout cases of one page are equal; the places of text lines follow other rules than the reference's
+(line height, the grid of the text origins, wrapping), so no case is equal yet.
 
 ## Limits a caller may need to set
 

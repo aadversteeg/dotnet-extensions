@@ -38,7 +38,9 @@ public static class RdlErrorCodes
 
         /// <summary>A value that cannot be read: a size without a unit or with a unit RDL does not know, a negative size, a
         /// font size outside 1 pt to 200 pt, a number that is not one, a word that is not one of the element's words in
-        /// RDL, a colour that is no colour, image data that is not base64 or not PNG. Metadata: Value (the value), Property (the element), SourceFile, SourceLine, SourceColumn.</summary>
+        /// RDL, a colour that is no colour, image data that is not base64 or not PNG. Metadata: Value (the value), Property (the element), SourceFile, SourceLine, SourceColumn.
+        /// As a diagnostic of the box generation (the report still prints, the item without a fill): a background colour
+        /// expression that gives a text that is no colour; Value is then the item's name.</summary>
         public static readonly ErrorCode Value = _ / "Value";
 
         /// <summary>A name that points nowhere: a dataset, a field of the dataset in scope, a parameter, an embedded image,
@@ -104,7 +106,8 @@ public static class RdlErrorCodes
         /// does not give, or that the caller gives twice.</summary>
         public static readonly ErrorCode DataSet = _ / "DataSet";
 
-        /// <summary>A dataset whose column names name the same column twice.</summary>
+        /// <summary>A dataset whose column names name the same column twice; as a diagnostic of the box generation (the
+        /// report still prints, the value is null), a field the report declares that the data lacks.</summary>
         public static readonly ErrorCode Field = _ / "Field";
 
         /// <summary>A row whose number of values differs from the number of its dataset's columns.</summary>

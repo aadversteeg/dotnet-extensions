@@ -36,7 +36,7 @@ test-only package in a product assembly".
 | `Ave.Extensions.Documents.Html` | HTML front-end, first part: the user-agent style sheet, presentational hints, the document's style sheets through a caller's resolver, the cascade to a styled tree with the computed value of every registered property (no layout yet) |
 | `Ave.Extensions.Documents.Css` | CSS: Syntax 3 parser, Selectors 4, media and supports conditions, the cascade (origins, layers, nesting, `var()`) and the one property registry with its computed values; knows nothing about HTML |
 | `Ave.Extensions.Documents.Html.Parsing` | the HTML Standard's parser (§13.2, scripting off): tokenizer, tree construction, an immutable tree with line and column on every node, parse errors as diagnostics |
-| `Ave.Extensions.Documents.Rdl` | RDL front-end, first part: the reader of report definitions (schema 2008/01, `.rdlc`): a fixed subset read into an immutable model with line and column on every node, every expression parsed, every name checked, everything else refused at its place; the data types of the evaluation and, inside the package, the evaluator (definition and data to every text box with its text, tables expanded; no layout yet) |
+| `Ave.Extensions.Documents.Rdl` | RDL front-end, first part: the reader of report definitions (schema 2008/01, `.rdlc`): a fixed subset read into an immutable model with line and column on every node, every expression parsed, every name checked, everything else refused at its place; the data types of the evaluation and, inside the package, the evaluator (definition and data to every text box with its text, tables expanded); the box generation (`RdlBoxGenerator`: an evaluated report to the document model, its items laid out by the `placed` algorithm), reports of one page |
 | `Ave.Extensions.Documents.Core` | shared vocabulary: lengths, geometry, colour, `ValueList<T>`, source locations, roles, metadata, attachments, the error-code tree |
 
 The pipeline is four pure functions in a row (`Ave.Extensions.Documents/DocumentRendering.cs`). The composition lives in its
@@ -1291,6 +1291,50 @@ different cases touch no file in common.
 The whole documents (`tools/reference/chromium/documents`: the timesheet on one page, a normal month and a long
 month, and the invoice) are compared by the same code, against their own files in `documents/measured/`, with a status
 file `documents/measured/<document>.status.txt` each, pinned by the same test and written by the same variable.
+
+## RDL front-end: box generation
+
+```
+RdlReport + RdlData ──RdlBoxGenerator.Generate──▶ RdlBoxes (StyledDocument + FontSet) ──DocumentLayout.Run──▶ PageDocument
+RdlReport + RdlData ──RdlRendering.ToPages / ToPdf / ToPng (composition package)──▶ the same, in one call
+```
+
+`Generate` evaluates the report against the data (the internal evaluator: tables expanded to the rows they print, every
+text run to its text, every item's hiding and background), then translates it (`Rdl/Boxes/RdlBoxTranslation.cs`). Every
+`RdlRendering` entry returns its output beside the diagnostics of the box generation (`RdlRendered<T>`); it composes as
+`HtmlRendering` does, with the same page limit (`RdlRenderOptions.MaxPages`, the layout's errors renamed by
+`RenderErrors.PageLimit`).
+
+The translation, from the outside in:
+
+| Part | Boxes | Rule |
+| --- | --- | --- |
+| the page | `PageStyle` from `PageWidth`, `PageHeight` and the margins (absent: US Letter, no margins) | RDL defaults |
+| the body | a flow root holding the page area, a placed box without a placement; in it one placed child as large as the page area with the body's fill and its centred border (cut on all four sides by the page area), holding the body: a placed child from the top left of the page area, the report's `Width` wide and the body's `Height` high, growing by `ConsumeContainerWhitespace`, and beside it a box of no width as high as the page area, which keeps the fill on the whole page area when an item hidden by an expression moves the body's lowest bottom up | the reference's "How the reference places things": the body's fill and border on the printable area, drawn first and last; the body's own edges cut the items' borders on the left, top and right |
+| a textbox | a flow box with its placement (`Grows` from `CanGrow`, `Order` from `ZIndex`, the hiding: constant `true` → `KeepsBox`, an expression that gives true → `NoHeight`), its padding, fill and centred border, holding one paragraph (an inline box) of its runs | text style per property from the run's style, else the paragraph's, else the textbox's, else Arial 10 pt, normal, black; `TextAlign` absent: a number or date right, else left (`t4-box`); a line feed and CR LF break, a lone CR is nothing, a tab is a space, spaces stay (`WhiteSpaceCollapse.BreakSpaces`); a run's own language on a span group |
+| a rectangle | a placed box with its placement, fill and centred border; `PlacedGrowth` from `ConsumeContainerWhitespace` | THE RULE FOR A PLACED CONTAINER |
+| a table | a tracks box with its placement (its width the sum of its columns, its designed height the sum of its designed rows), fixed columns, one row group with one row per printed row (`TableHeight` the designed row height), each cell the box of its textbox with a centred border (`Span` from `ColSpan`); a list's cell holds a placed box without a placement that holds the rectangle as a placed child at the cell's designed size | the reference's "Tables (one page)" |
+| an image | an image box with its placement, padding, fill and border, its image node as wide and high as the box less its padding: `FitProportional` exactly, `Fit` drawn the same way (the image algorithm keeps the proportions) | the reference's "Images" |
+
+Refused, every problem together: a value expression that fails (`Documents.Rdl.Data.Expression`, one part per failing
+text run, where ReportViewer prints `#Error`); a family or face the fonts do not have (`Documents.Font.NotFound`, at
+the first run that needs it, Arial where a run names none; nothing is substituted); and until pages, headers, footers
+and subreports are laid out (`Documents.Rdl.Unsupported.Layout`): a page header or footer, a subreport, a body wider
+than the page area, a body or an item that reaches below it. The body is one placed box, which does not break: content
+that grows past the page area is refused by the layout (`Documents.Layout.DoesNotFit`). The evaluator's other warnings
+are diagnostics: a field the data lacks (`Documents.Rdl.Data.Field`), a background colour that is no colour
+(`Documents.Rdl.Invalid.Value`).
+
+**The case test** (`UnitTests.Extensions.Documents.Rdl/RenderingCaseTests.cs`, `ReferencePrint.cs`) renders every case
+of `tools/reference/reportviewer/cases` with the family's Lato and compares the page model with the measured files:
+the number and size of the pages; every fill and every stroke as the rectangle it covers (a stroked line widened by
+half its width across it, a stroked rectangle as a ring of its width, which the engine draws as four fills); every
+text line by its text, start and baseline (the engine's texts drawn one after another in one paragraph joined, the
+print's texts on one baseline joined while they continue the engine's line); the engine's clips, which must be among
+the print's; every image by place and size; the drawing order where `order.txt` exists. The tolerance is 0.01 pt
+everywhere: the measured files have three decimals and the one-page cases need no other number. Every case is in one
+state of one table in the test (`equal`, `listed` with its number, `open` with the kind of its largest difference:
+`text` when the boxes are equal, `boxes` else, `refused` with its codes); a case in another state fails the test.
 
 ## Known limits (all stages)
 

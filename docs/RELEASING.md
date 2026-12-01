@@ -275,17 +275,31 @@ The minimum is not raised before the new Core is on nuget.org: release mode woul
 exist. Until the wave is done, the CI job "Release mode (main only)" is red for the three new packages on `main`: in
 release mode they restore Core `0.1.0-preview.2` from nuget.org and do not compile.
 
-## The RDL reader of the documents family
+## The RDL front-end of the documents family
 
-The RDL reader adds one package:
+The RDL front-end adds one package:
 
 | Tag name | Package | Needs |
 |---|---|---|
-| `documents-rdl` | `Ave.Extensions.Documents.Rdl` | Core |
+| `documents-rdl` | `Ave.Extensions.Documents.Rdl` | Core, Fonts, Images, DocumentModel |
 
-It is not released yet. It needs a Core with `TextPosition`, `ErrorMetadataKeys.Refusals` and
-`DiagnosticLimits.Aggregate`, which `documents-core/0.1.0-preview.3` has, so it can be released on its own, in any wave
-after that Core.
+It is not released yet; `Directory.Packages.props` names it with a placeholder minimum (`0.1.0-preview.2`, a version
+it never had): set it to its first version when it is released. Its box generation needs a DocumentModel with
+`Placement` (the placed algorithm's model), which `documents-document-model/0.1.0-preview.3` does not have, and a Core
+with `TextPosition`, `ErrorMetadataKeys.Refusals` and `DiagnosticLimits.Aggregate`. So its first release is one wave:
+
+1. a new release of `documents-document-model` (and of `documents-layout`, which lays the placed boxes out), once
+   their minimum versions of the lower packages are on nuget.org;
+2. once they are on nuget.org, a pull request that raises their minimum versions in `Directory.Packages.props`, then
+   `documents-rdl`;
+3. once it is on nuget.org, a pull request that sets the minimum version of `Ave.Extensions.Documents.Rdl`, then
+   `documents` (the composition package, which holds `RdlRendering` and so depends on it).
+
+Its test project `UnitTests.Extensions.Documents.Rdl` runs in head mode (`TestInHeadMode`): its rendering tests use
+`Ave.Extensions.Documents`, which depends on the package under test.
+
+Until the wave is done, the CI job "Release mode (main only)" is red for `documents` and `documents-rdl` on `main`: in
+release mode they restore the placeholder minimum of the RDL package, or a DocumentModel without `Placement`.
 
 ## Both parts of M2 in one release wave
 
