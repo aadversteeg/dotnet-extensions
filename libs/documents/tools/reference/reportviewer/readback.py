@@ -14,8 +14,9 @@ Writes, per print, into <folder> (points, three decimals, origin top left of the
   stroked path (its bounding rectangle), in drawing order;
 - <case>.clips.txt: `clip page level x0 y0 x1 y1` per clip path, in drawing order (level 0 = outermost);
 - <case>.images.txt: `image page x0 y0 x1 y1 width height` per image (place in points, size in pixels);
-- <case>.order.txt, only for a print with a stroked path: `page shape <n>` or `page text <n>` (line n of shapes.txt
-  or lines.txt) per fill, stroke and text, in the order the page contents draw them;
+- <case>.order.txt, only for a print with a stroked path or an image: `page shape <n>`, `page text <n>` or
+  `page image <n>` (line n of shapes.txt, lines.txt or images.txt) per fill, stroke, text and image, in the order the
+  page contents draw them;
 - <case>.fonts.txt: `font <base name> <type> <encoding> embedded|not-embedded subset|whole <bytes>` per font, then
   `operators` with the count of each text spacing operator (TJ Tc Tw Tz Ts) over all content streams.
 """
@@ -277,26 +278,40 @@ def shapes(document, shape_out, clip_out):
 
 
 def order(document, out):
-    """The drawing order of fills, strokes and texts: `page shape <n>` (line n of shapes.txt) or `page text <n>` (line
-    n of lines.txt), as the page contents draw them. Written only for a print with a stroked path."""
-    shape_number = text_number = 0
+    """The drawing order of fills, strokes, texts and images: `page shape <n>` (line n of shapes.txt), `page text <n>`
+    (line n of lines.txt) or `page image <n>` (line n of images.txt), as the page contents draw them (PyMuPDF's box log
+    of the page, whose fills, strokes, texts and images are counted against the other files). Written only for a print
+    with a stroked path or an image."""
+    shape_number = text_number = image_number = strokes = 0
     entries = []
     for index, page in enumerate(document, 1):
-        drawn = []
+        queues = {"fill-path": [], "stroke-path": [], "fill-text": [], "fill-image": []}
         for drawing in page.get_drawings(extended=True):
             if drawing["type"] in ("clip", "group"):
                 continue
-            for part in ("f", "s"):
+            for part, kind in (("f", "fill-path"), ("s", "stroke-path")):
                 if part in drawing["type"]:
                     shape_number += 1
-                    drawn.append((drawing["seqno"], 0, f"{index} shape {shape_number}", part == "s"))
+                    queues[kind].append(f"{index} shape {shape_number}")
         for span in page.get_texttrace():
             if span["chars"]:
                 text_number += 1
-                drawn.append((span["seqno"], 1, f"{index} text {text_number}", False))
-        entries += sorted(drawn)
-    if any(stroke for *_, stroke in entries):
-        out += [entry for _, _, entry, _ in entries]
+                queues["fill-text"].append(f"{index} text {text_number}")
+        for _ in page.get_image_info():
+            image_number += 1
+            queues["fill-image"].append(f"{index} image {image_number}")
+        strokes += len(queues["stroke-path"])
+        logged = [kind for kind, _ in page.get_bboxlog()]
+        for kind in logged:
+            if kind not in queues:
+                raise ValueError(f"page {index}: unexpected drawing kind {kind} in the box log")
+        counts = {kind: logged.count(kind) for kind in queues}
+        if any(counts[kind] != len(queue) for kind, queue in queues.items()):
+            raise ValueError(f"page {index}: the box log counts {counts}, the other files differ")
+        for kind in logged:
+            entries.append(queues[kind].pop(0))
+    if strokes or image_number:
+        out += entries
 
 
 def images(document, out):
