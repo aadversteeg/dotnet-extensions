@@ -153,13 +153,15 @@ Points with three decimals, origin top left of the page, pages from 1:
   one text in most cases, but not always: `t4-box` draws `Row1 Hxg` as three texts (`Row`, `1`, ` Hxg`) where
   `t3-lines` draws `Line1 Hxg` as one, and `t2-breaks` splits a line at a lone carriage return;
 - `<case>.texts.txt`: the text of each textbox that prints text, as `page left top text`, in the order page, top,
-  left. A text the PDF draws belongs to the clip path that holds its origin (the origin of its first glyph): the
-  smallest such clip, where an origin up to half a mil (0.036 pt) outside a clip counts as inside, because origins lie
-  on the mil grid and clips do not. The outermost clip (the body area) counts only when no other clip holds the text.
-  A line that a box without `CanGrow` cuts is drawn with its origin below the box (`t4-box`): when no clip but the
-  outermost holds its origin, the text belongs to the smallest clip that holds the top of its glyphs (the origin
-  raised by the ascent the PDF gives the font). `left top` is the top left corner of that clip, which is the content
-  box of the textbox (the box less its padding). Texts on one baseline are joined from left to right; the lines of one box are
+  left. A text the PDF draws belongs to the smallest textbox clip (any clip but the outermost, which is the body
+  area) that holds its origin, the origin of its first glyph; an origin up to 0.037 pt outside a clip counts as inside
+  (half a mil, 0.036 pt, because origins lie on the mil grid and clips do not, plus 0.001 for the three decimals of the
+  PDF). Two kinds of text have their origin outside their own clip: a line that a box without `CanGrow` cuts is drawn
+  with its origin below the box (`t4-box`), and a right-aligned line wider than its box starts left of it
+  (`t2-wrap-sentences-*`, the wrapped first lines). A text whose origin no textbox clip holds belongs to the textbox
+  clip nearest to its origin among those that start above its baseline and span the middle of the text horizontally
+  (then the smallest); only when there is none, to the outermost clip (no committed text). `left top` is the top left
+  corner of that clip, which is the content box of the textbox (the box less its padding). Texts on one baseline are joined from left to right; the lines of one box are
   joined by `\n` written as the two characters backslash and n, and a backslash is written `\\`. A box that prints
   nothing has no record. An empty line draws nothing, so it does not show (`"a" & vbCrLf & vbCrLf & "b"` reads
   `a\nb`); spaces that are drawn are kept, leading and trailing ones included. This file has no layout: it is what
