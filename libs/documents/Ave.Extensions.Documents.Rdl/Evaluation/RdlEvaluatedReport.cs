@@ -80,4 +80,9 @@ internal sealed record RdlEvaluatedTablix(RdlTablix Tablix, RdlHiding Hiding, Co
 internal sealed record RdlEvaluatedReport(RdlReport Definition, ValueList<RdlEvaluatedItem> Body, ValueList<RdlEvaluatedItem> PageHeader, ValueList<RdlEvaluatedItem> PageFooter);
 
 /// <summary>What an evaluation gives: the report or the error, and the warnings in either case.</summary>
-internal sealed record RdlEvaluation(Result<RdlEvaluatedReport, Error> Result, ValueList<RdlWarning> Warnings);
+internal sealed record RdlEvaluation(Result<RdlEvaluatedReport, Error> Result, ValueList<RdlWarning> Warnings)
+{
+    /// <summary>The units of work the evaluation did (nodes of the constant check, rows an aggregate read, group keys
+    /// filed): what the tests of bounded work compare between inputs of different sizes.</summary>
+    public long Steps { get; init; }
+}

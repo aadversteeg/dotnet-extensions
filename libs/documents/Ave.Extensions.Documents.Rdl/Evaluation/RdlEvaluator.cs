@@ -26,6 +26,11 @@ internal sealed class RdlEvaluator
     private readonly Dictionary<string, Source> _sources = new(StringComparer.Ordinal);
     private readonly Dictionary<string, RdlValue> _parameters = new(StringComparer.Ordinal);
 
+    // An aggregate with a dataset scope gives the same value wherever it stands: computed once per call.
+    private readonly Dictionary<RdlCall, (RdlValue Value, RdlFailure? Failure)> _scoped = new(ReferenceEqualityComparer.Instance);
+
+    private long Steps { get; set; }
+
     private RdlEvaluator(RdlReport report)
     {
         _report = report;
@@ -65,17 +70,17 @@ internal sealed class RdlEvaluator
         evaluator.CheckData(data, problems);
         if (problems.Count > 0)
         {
-            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(DiagnosticLimits.Aggregate(problems)), [.. evaluator._warnings]);
+            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(DiagnosticLimits.Aggregate(problems)), [.. evaluator._warnings]) { Steps = evaluator.Steps };
         }
 
         try
         {
             var evaluated = evaluator.Run();
-            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Success(evaluated), [.. evaluator._warnings]);
+            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Success(evaluated), [.. evaluator._warnings]) { Steps = evaluator.Steps };
         }
         catch (Fatal fatal)
         {
-            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(fatal.Error), [.. evaluator._warnings]);
+            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(fatal.Error), [.. evaluator._warnings]) { Steps = evaluator.Steps };
         }
     }
 
@@ -101,13 +106,13 @@ internal sealed class RdlEvaluator
     /// <summary>The value and type (Int32 or Int64) of a constant whole-number expression; null for any other.</summary>
     private (long Value, bool Long)? Constant(RdlExpression expression, List<Error> problems)
     {
+        Steps++;
         switch (expression)
         {
             case RdlIntegerLiteral literal:
                 return (literal.Value, literal.Value is < int.MinValue or > int.MaxValue);
             case RdlNot not:
-                Constant(not.Operand, problems);
-                return Constant(not.Operand, []) is { } operand ? (~operand.Value, operand.Long) : null;
+                return Constant(not.Operand, problems) is { } operand ? (~operand.Value, operand.Long) : null;
             case RdlBinary binary:
             {
                 var left = Constant(binary.Left, problems);
@@ -508,12 +513,11 @@ internal sealed class RdlEvaluator
     }
 
     /// <summary>The groups of a table's rows, in the order their keys first appear; keys compare as
-    /// <see cref="SameKey"/>.</summary>
+    /// <see cref="SameKey"/>, and every key is found by hash (<see cref="KeyOf"/>), so the work grows with the rows.</summary>
     private List<IReadOnlyList<RdlValue[]>> Groups(List<RdlValue[]> rows, Source source, RdlGroup group)
     {
-        // String keys, the common case, are found by hash; other keys (numbers across types, nulls) one by one.
         var strings = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        var keys = new List<RdlValue>();
+        var others = new Dictionary<(RdlValueKind Kind, object? Value), int>();
         var groups = new List<List<RdlValue[]>>();
         foreach (var row in rows)
         {
@@ -527,38 +531,60 @@ internal sealed class RdlEvaluator
                 throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The group expression of '{InputQuote.Of(group.Name)}' fails: {failure.Message}", group.GroupExpression!.Text.Trim(), group.GroupExpression.Position));
             }
 
-            var index = key.Kind == RdlValueKind.String ? strings.GetValueOrDefault(key.String, -1) : keys.FindIndex(existing => SameKey(existing, key));
-            if (index < 0)
+            Steps++;
+            int index;
+            if (key.Kind == RdlValueKind.String)
             {
-                if (key.Kind == RdlValueKind.String)
+                if (!strings.TryGetValue(key.String, out index))
                 {
-                    strings[key.String] = groups.Count;
+                    index = strings[key.String] = groups.Count;
+                    groups.Add([]);
                 }
-                else
-                {
-                    keys.Add(key);
-                }
+            }
+            else if (!others.TryGetValue(KeyOf(key), out index))
+            {
+                index = others[KeyOf(key)] = groups.Count;
+                groups.Add([]);
+            }
 
-                groups.Add([row]);
-            }
-            else
-            {
-                groups[index].Add(row);
-            }
+            groups[index].Add(row);
         }
 
         return [.. groups];
     }
 
-    /// <summary>Group keys: nulls together, strings without regard to case, numbers by value across types.</summary>
+    /// <summary>Group keys (README of the reference, "Aggregates, scopes, groups, filters" and "Types at their edges"):
+    /// nulls together, strings ignoring case letter by letter (each letter as its upper case: é and É together, ß and SS
+    /// apart), numbers by value across types (Decimal 1 and 1.0 together).</summary>
     private static bool SameKey(RdlValue a, RdlValue b) =>
-        (a.Kind, b.Kind) switch
+        a.Kind == RdlValueKind.String && b.Kind == RdlValueKind.String
+            ? string.Equals(a.String, b.String, StringComparison.OrdinalIgnoreCase)
+            : KeyOf(a).Equals(KeyOf(b));
+
+    /// <summary>The hash key of a group key that is no string, equal exactly when <see cref="SameKey"/> holds: whole
+    /// numbers and decimals by their decimal value (whose hash ignores the scale), a double by the decimal it equals when
+    /// there is one, else by itself.</summary>
+    private static (RdlValueKind Kind, object? Value) KeyOf(RdlValue key) =>
+        key.Kind switch
         {
-            (RdlValueKind.Null, _) or (_, RdlValueKind.Null) => a.IsNull && b.IsNull,
-            (RdlValueKind.String, RdlValueKind.String) => string.Equals(a.String, b.String, StringComparison.OrdinalIgnoreCase),
-            _ when a.IsNumber && b.IsNumber => RdlOperators.Equal(a, b, RdlLanguage.EnUs).Boolean,
-            _ => a.Equals(b),
+            RdlValueKind.Null => (RdlValueKind.Null, null),
+            RdlValueKind.Int32 or RdlValueKind.Int64 or RdlValueKind.Decimal => (RdlValueKind.Decimal, RdlOperators.ToDecimal(key)),
+            RdlValueKind.Double => DecimalOf(key.Double) is { } exact ? (RdlValueKind.Decimal, exact) : (RdlValueKind.Double, key.Double),
+            RdlValueKind.Boolean => (RdlValueKind.Boolean, key.Boolean),
+            RdlValueKind.DateTime => (RdlValueKind.DateTime, key.DateTime),
+            _ => (RdlValueKind.String, key.String.ToUpperInvariant()),
         };
+
+    private static decimal? DecimalOf(double value)
+    {
+        if (!double.IsFinite(value) || Math.Abs(value) >= 7.9e28)
+        {
+            return null;
+        }
+
+        var exact = (decimal)value;
+        return (double)exact == value ? exact : null;
+    }
 
     /// <summary>Rows kept by <c>Equal</c> filters: strings without regard to case, numbers by value across types, a null
     /// equal only to a null; values of types that do not compare end the evaluation.</summary>
@@ -613,7 +639,7 @@ internal sealed class RdlEvaluator
     private static bool FilterEqual(RdlValue a, RdlValue b) =>
         Comparable(a, b) && (a.IsNull || b.IsNull
             ? a.IsNull && b.IsNull
-            : a.Kind == RdlValueKind.String ? string.Equals(a.String, b.String, StringComparison.OrdinalIgnoreCase) : SameKey(a, b));
+            : SameKey(a, b));
 
     // ---- Expressions ---------------------------------------------------------------------------------------------
 
@@ -651,41 +677,115 @@ internal sealed class RdlEvaluator
     }
 
     /// <summary><c>First</c>, <c>Sum</c>, <c>CountRows</c> over the rows of the place (no scope) or of the named dataset
-    /// after its filters. <c>Sum</c> leaves nulls out and gives null for no values; strings, Booleans or dates are not
-    /// numeric data, and a Decimal does not mix with another type.</summary>
+    /// after its filters. One with a dataset scope gives the same value (or failure) wherever it stands, so it is
+    /// computed once.</summary>
     private RdlValue Aggregate(RdlCall call, Context context)
     {
-        var scope = call.Scope is { } name && _sources.TryGetValue(name, out var named) ? new Context(named, named.Rows) : context;
+        if (call.Scope is not { } name || !_sources.TryGetValue(name, out var named))
+        {
+            return Aggregate(call, context.Source, context.Rows);
+        }
+
+        if (!_scoped.TryGetValue(call, out var known))
+        {
+            try
+            {
+                known = (Aggregate(call, named, named.Rows), null);
+            }
+            catch (RdlFailure failure)
+            {
+                known = (RdlValue.Null, failure);
+            }
+
+            _scoped[call] = known;
+        }
+
+        return known.Failure is { } failed ? throw failed : known.Value;
+    }
+
+    private RdlValue Aggregate(RdlCall call, Source? source, IReadOnlyList<RdlValue[]> rows)
+    {
         switch (call.Function)
         {
             case RdlFunction.CountRows:
-                return scope.Rows.Count;
+                return rows.Count;
             case RdlFunction.First:
-                return scope.Rows.Count == 0 ? RdlValue.Null : Evaluate(call.Argument!, new Context(scope.Source, [scope.Rows[0]]));
+                Steps++;
+                return rows.Count == 0 ? RdlValue.Null : Evaluate(call.Argument!, new Context(source, [rows[0]]));
             default:
             {
                 var values = new List<RdlValue>();
-                foreach (var row in scope.Rows)
+                foreach (var row in rows)
                 {
-                    var value = Evaluate(call.Argument!, new Context(scope.Source, [row]));
+                    Steps++;
+                    var value = Evaluate(call.Argument!, new Context(source, [row]));
                     if (!value.IsNull)
                     {
                         values.Add(value);
                     }
                 }
 
-                if (values.Any(value => !value.IsNumber))
-                {
-                    throw new RdlFailure(RdlWarningKind.Aggregate, "Sum is a numeric aggregate and the data is not numeric.");
-                }
-
-                if (values.Any(value => value.Kind == RdlValueKind.Decimal) && values.Any(value => value.Kind != RdlValueKind.Decimal))
-                {
-                    throw new RdlFailure(RdlWarningKind.Aggregate, "Sum aggregates data of varying data types.");
-                }
-
-                return values.Count == 0 ? RdlValue.Null : values.Aggregate((total, value) => RdlOperators.Binary(RdlBinaryOperator.Add, total, value, _language));
+                return Sum(values);
             }
         }
+    }
+
+    /// <summary><c>Sum</c> of the values that are not null (README of the reference, "Aggregates, scopes, groups,
+    /// filters" and "Types at their edges"): null for none; strings, Booleans and dates are not numeric data; a Decimal
+    /// does not mix with another type; Int32 and Int64 keep their type in range and are a Double past it; Decimals keep
+    /// their scale and fail past their range; Doubles are a Double.</summary>
+    private static RdlValue Sum(List<RdlValue> values)
+    {
+        if (values.Count == 0)
+        {
+            return RdlValue.Null;
+        }
+
+        if (values.Any(value => !value.IsNumber))
+        {
+            throw new RdlFailure(RdlWarningKind.Aggregate, "Sum is a numeric aggregate and the data is not numeric.");
+        }
+
+        var decimals = values.Count(value => value.Kind == RdlValueKind.Decimal);
+        if (decimals > 0 && decimals < values.Count)
+        {
+            throw new RdlFailure(RdlWarningKind.Aggregate, "Sum aggregates data of varying data types.");
+        }
+
+        if (decimals > 0)
+        {
+            var total = 0m;
+            try
+            {
+                foreach (var value in values)
+                {
+                    total += value.Decimal;
+                }
+            }
+            catch (OverflowException)
+            {
+                throw new RdlFailure(RdlWarningKind.Expression, "Value was either too large or too small for a Decimal.");
+            }
+
+            return total;
+        }
+
+        if (values.Any(value => value.Kind == RdlValueKind.Double))
+        {
+            // Not measured: Doubles mixed with whole numbers (the products of a Double field and an Int32 field, where a
+            // null Double gives an Int32 0) add as Doubles.
+            return values.Sum(RdlOperators.ToDouble);
+        }
+
+        Int128 whole = 0;
+        foreach (var value in values)
+        {
+            whole += RdlOperators.ToInt64(value);
+        }
+
+        // Not measured: Int32 values mixed with Int64 values (from expressions) sum as Int64.
+        return values.All(value => value.Kind == RdlValueKind.Int32)
+            ? whole >= int.MinValue && whole <= int.MaxValue ? (RdlValue)(int)whole : (RdlValue)(double)whole
+            : whole >= long.MinValue && whole <= long.MaxValue ? (RdlValue)(long)whole : (RdlValue)(double)whole;
     }
 }

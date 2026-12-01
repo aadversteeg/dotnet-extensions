@@ -181,7 +181,9 @@ public class EvaluationTests
         RdlValueKind Kind(params RdlValue[] values) =>
             ((RdlEvaluatedTextbox)Evaluated(text, new RdlData { DataSets = [new RdlDataSet("D", ["A"], [.. values.Select(value => (ValueList<RdlValue>)[value])])] }).Body[0]).Runs[0].Value.Kind;
         Kind(1, 2).Should().Be(RdlValueKind.Int32);
-        Kind(int.MaxValue, 1).Should().Be(RdlValueKind.Int64);
+        Kind(int.MaxValue, 1).Should().Be(RdlValueKind.Double);
+        Kind(long.MaxValue, 1L).Should().Be(RdlValueKind.Double);
+        Kind(long.MaxValue - 1, 1L).Should().Be(RdlValueKind.Int64);
         Kind(1.5m, 2m).Should().Be(RdlValueKind.Decimal);
         Kind(1.5, 2).Should().Be(RdlValueKind.Double);
         Kind(RdlValue.Null, RdlValue.Null).Should().Be(RdlValueKind.Null);
