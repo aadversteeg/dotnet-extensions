@@ -91,6 +91,9 @@ public class EvaluationTests
     [InlineData("={Zero} / {Zero}", "NaN")]
     [InlineData("={I32} / {Nul}", "∞")]
     [InlineData("={Str} / {Two}", "6")]
+    [InlineData("={Str} / 7", "1.71428571428571")]
+    [InlineData("=\"5 $\" + 1", "6")]
+    [InlineData("=\"€5\" + 1", "#Error")]
     // & : default prints in the report's language, a null as the empty string
     [InlineData("={I32} & {Dec}", "77.5")]
     [InlineData("={Nul} & {Nul}", "")]
@@ -182,7 +185,7 @@ public class EvaluationTests
         var text = Report(Textbox("=Sum(Fields!A.Value)"), DataSets(DataSet("D", "A")));
         RdlValueKind Kind(params RdlValue[] values) =>
             ((RdlEvaluatedTextbox)Evaluated(text, new RdlData { DataSets = [new RdlDataSet("D", ["A"], [.. values.Select(value => (ValueList<RdlValue>)[value])])] }).Body[0]).Runs[0].Value.Kind;
-        Kind(1, 2).Should().Be(RdlValueKind.Int32);
+        Kind(1, 2).Should().Be(RdlValueKind.Double);
         Kind(int.MaxValue, 1).Should().Be(RdlValueKind.Double);
         Kind(long.MaxValue, 1L).Should().Be(RdlValueKind.Double);
         Kind(long.MaxValue - 1, 1L).Should().Be(RdlValueKind.Int64);
@@ -234,6 +237,11 @@ public class EvaluationTests
     [InlineData("{Date}", "MM-dd-yyyy", "03-15-2026", "03-15-2026")]
     [InlineData("{Date}", "dd/MM/yyyy", "15/03/2026", "15-03-2026")]
     [InlineData("{I32}", "dd/MM/yyyy", "dd/MM/yyyy", "dd/MM/yyyy")]
+    [InlineData("{Neg}", "MM-dd-yyyy", "-MM-dd-yyyy", "-MM-dd-yyyy")]
+    [InlineData("0 - {I32}", "yyyy-MM-dd", "-yyyy-MM-dd", "-yyyy-MM-dd")]
+    [InlineData("{Zero}", "MMMM yyyy", "MMMM yyyy", "MMMM yyyy")]
+    [InlineData("{Date}", "f2", "02", "02")]
+    [InlineData("{Date}", "n4", "n4", "n4")]
     [InlineData("{Dbl}", "MMMM yyyy", "MMMM yyyy", "MMMM yyyy")]
     [InlineData("{Bool}", "yyyy-MM-dd", "True", "True")]
     [InlineData("{Txt}", "dd/MM/yyyy", "abc", "abc")]

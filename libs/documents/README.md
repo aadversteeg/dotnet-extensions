@@ -529,14 +529,14 @@ error.
 
 Where the reference is odd, the engine fails safely instead, and prints another text than ReportViewer in three
 places: a date minus a date (ReportViewer prints the time span `00:00:00`, the engine `#Error`); a `Sum` of Decimals
-past the Decimal range (ReportViewer prints `#Error` in the first box that uses it and the sum before the overflow in
-the later ones, the engine `#Error` in every box that uses it); an `Equal` filter on letters outside ASCII
+past the Decimal range (ReportViewer prints `#Error` in the box highest on the page that uses it and the sum of the
+rows before the overflow in the others, the engine `#Error` in every box that uses it); an `Equal` filter on letters outside ASCII
 (ReportViewer ignores case by the language's rules, so `ß` keeps `SS` and `İ` keeps `i`; the engine ignores case
 letter by letter, as for group keys). The case tests list each of these with both texts. Some choices have no
 reference case yet and are marked "not measured" in the code and the tests (`UnmeasuredChoiceTests`): a date compared
 with a string that holds a time, a null compared with a Boolean or a date, a date joined with `+`, a Decimal quotient
-past the Decimal range, a tab or the euro sign in a string read as a number, `f2` on a date, a `Long` constant past its
-range, `Sum` of Int32 and Int64 values together, a null or system colour as background, the parameter checks beyond
+past the Decimal range, a tab or a space after a leading currency sign in a string read as a number, a `Long` constant
+past its range, `Sum` of Int32 and Int64 values together and of Int64 values inside their range, a null or system colour as background, the parameter checks beyond
 those named above, a Decimal field against an Integer parameter in a filter, a column's `Hidden`, group keys of
 different number types, and what an item hidden or a text run beside a failing one does.
 

@@ -404,7 +404,7 @@ public class EvaluationRuleTests
         var evaluation = EvaluationTests.Evaluate(text, With(Six));
         var subreport = (RdlEvaluatedSubreport)evaluation.Result.Value.Body[0];
         subreport.Subreport.ReportName.Should().Be("Lines");
-        subreport.Parameters.Should().Equal(new RdlEvaluatedParameter("Total", 21), new RdlEvaluatedParameter("Bad", RdlValue.Null), new RdlEvaluatedParameter("Plain", "text"));
+        subreport.Parameters.Should().Equal(new RdlEvaluatedParameter("Total", 21.0), new RdlEvaluatedParameter("Bad", RdlValue.Null), new RdlEvaluatedParameter("Plain", "text"));
         evaluation.Warnings.Should().ContainSingle().Which.ItemName.Should().Be("S");
     }
 

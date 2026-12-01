@@ -34,16 +34,12 @@ public class UnmeasuredChoiceTests
         Print(value).Should().Be(expected);
 
     [Fact]
-    public void Not_measured_tab_around_a_numeric_string_and_the_euro_sign() =>
+    public void Not_measured_a_tab_around_a_numeric_string() =>
         RdlText.TryNumber("\t12", RdlLanguage.EnUs, out _).Should().BeFalse("a tab is not taken");
 
     [Fact]
-    public void Not_measured_the_euro_sign_reads_in_dutch() =>
-        Print("=\"€5\" + 1", after: "<Language>nl-NL</Language>").Should().Be("6");
-
-    [Fact]
-    public void Not_measured_f2_on_a_date_is_the_tenths_and_a_two() =>
-        Print("=First(Fields!Date.Value)", "<Format>f2</Format>").Should().Be("02");
+    public void Not_measured_spaces_after_a_leading_currency_sign() =>
+        Print("=\"€ 5\" + 1", after: "<Language>nl-NL</Language>").Should().Be("6");
 
     [Fact]
     public void Not_measured_a_long_constant_past_its_range_is_refused()
@@ -54,8 +50,14 @@ public class UnmeasuredChoiceTests
     }
 
     [Fact]
-    public void Not_measured_sum_of_int32_and_int64_values_is_an_int64() =>
-        Print("=Sum(Fields!I32.Value) + Sum(Fields!I64.Value) * 0 & \"|\" & Sum(Fields!I32.Value * Fields!I64.Value)").Should().Be("7|49");
+    public void Not_measured_sum_of_int32_and_int64_values_together_is_a_double_and_of_int64_values_in_range_an_int64()
+    {
+        var text = Report(Textbox("=Sum(Fields!M.Value)"), DataSets(DataSet("M", "M")));
+        RdlValueKind Kind(params RdlValue[] values) =>
+            ((RdlEvaluatedTextbox)EvaluationTests.Evaluated(text, new RdlData { DataSets = [new RdlDataSet("M", ["M"], [.. values.Select(value => (Ave.Extensions.Documents.Core.ValueList<RdlValue>)[value])])] }).Body[0]).Runs[0].Value.Kind;
+        Kind(7, 7L).Should().Be(RdlValueKind.Double);
+        Kind(7L, 7L).Should().Be(RdlValueKind.Int64);
+    }
 
     [Theory]
     [InlineData("=\"Transparent\"", true)]

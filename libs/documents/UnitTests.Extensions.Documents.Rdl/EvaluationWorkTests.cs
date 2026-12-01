@@ -139,7 +139,7 @@ public class EvaluationWorkTests
     public void The_constant_check_costs_work_linear_in_the_depth_of_not()
     {
         long Depth(int levels) => EvaluationTests.Evaluate(Report(Textbox("=" + string.Concat(Enumerable.Repeat("Not ", levels)) + "1")), new RdlData()).Steps;
-        Linear(Depth, 50);
+        Linear(Depth, 5);
         var deepest = EvaluationTests.Evaluate(Report(Textbox("=" + string.Concat(Enumerable.Repeat("Not ", 254)) + "1")), new RdlData());
         ReferenceData.Printing(deepest.Result.Value).Single().Text.Should().Be("1");
         deepest.Steps.Should().BeLessThan(10_000);

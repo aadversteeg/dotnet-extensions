@@ -32,11 +32,13 @@ public class EvaluationCaseTests
     };
 
     /// <summary>A known difference: where the reference is odd, the engine fails safely and prints another text. The
-    /// item is a text box, or a tablix whose printing boxes are compared as one text joined by <c> | </c>.</summary>
+    /// item is a text box, a tablix whose printing boxes are compared as one text joined by <c> ¦ </c>, or <c>*</c>: the
+    /// whole case, every printing box joined so.</summary>
     internal sealed record Difference(string Case, string Item, string Reference, string Engine, string Why);
 
     private const string DateMinusDate = "a date minus a date is a time span in the reference; the engine has no time span and fails the expression";
     private const string DecimalSum = "a Decimal Sum past its range: the reference fails the first box that uses it and gives the sum before the overflow to the later ones; the engine fails every box that uses it";
+    private const string ReadingOrder = "the reference reads this case in the order of the page, which is not the order of the definition, and fails the box placed highest; the engine has no places yet and fails every box that uses the sum";
     private const string FilterFolding = "an Equal filter ignores case by the language's rules in the reference (ß = SS, İ = i); the engine folds letter by letter, as group keys";
 
     internal static readonly Difference[] KnownDifferences =
@@ -53,11 +55,22 @@ public class EvaluationCaseTests
             new Difference(name, "R2Value", "79228162514264337593543950335", "#Error", DecimalSum),
             new Difference(name, "R3Value", "79228162514264337593543950335", "#Error", DecimalSum),
         }),
-        .. new[] { "data-case-folding", "data-case-folding-report-nl-nl" }.SelectMany(name => new[]
+        .. new[] { "data-decimal-sum-rows", "data-decimal-sum-rows-report-nl-nl" }.SelectMany(name => new[]
         {
-            new Difference(name, "BySharp", "table filter Key = ß | detail Key | ß | detail Key | SS | detail Key | ss | footer CountRows() | 3", "table filter Key = ß | detail Key | ß | footer CountRows() | 1", FilterFolding),
-            new Difference(name, "ByDotI", "table filter Key = İ | detail Key | i | detail Key | I | detail Key | İ | footer CountRows() | 3", "table filter Key = İ | detail Key | İ | footer CountRows() | 1", FilterFolding),
-            new Difference(name, "ByLowI", "table filter Key = i | detail Key | i | detail Key | I | detail Key | İ | footer CountRows() | 3", "table filter Key = i | detail Key | i | detail Key | I | footer CountRows() | 2", FilterFolding),
+            new Difference(name, "R1Value", "5|", "#Error", DecimalSum),
+            new Difference(name, "R2Value", name.EndsWith("nl-nl", StringComparison.Ordinal) ? "0,7142857142857142857142857143" : "0.7142857142857142857142857143", "#Error", DecimalSum),
+        }),
+        new Difference(
+            "data-decimal-sum-place",
+            "*",
+            "defined second, placed first: Sum(Dec, DecSteps) & | ¦ #Error ¦ defined third, placed second: Sum(Dec, DecSteps) / 7 ¦ 0.7142857142857142857142857143 ¦ defined first, placed third: Sum(Dec, DecSteps) ¦ 5",
+            "defined first, placed third: Sum(Dec, DecSteps) ¦ #Error ¦ defined second, placed first: Sum(Dec, DecSteps) & | ¦ #Error ¦ defined third, placed second: Sum(Dec, DecSteps) / 7 ¦ #Error",
+            ReadingOrder),
+        .. new[] { "data-case-folding", "data-case-folding-nl-nl", "data-case-folding-tr-tr", "data-case-folding-report-nl-nl", "data-case-folding-report-nl-nl-nl-nl", "data-case-folding-report-nl-nl-tr-tr" }.SelectMany(name => new[]
+        {
+            new Difference(name, "BySharp", "table filter Key = ß ¦ detail Key ¦ ß ¦ detail Key ¦ SS ¦ detail Key ¦ ss ¦ footer CountRows() ¦ 3", "table filter Key = ß ¦ detail Key ¦ ß ¦ footer CountRows() ¦ 1", FilterFolding),
+            new Difference(name, "ByDotI", "table filter Key = İ ¦ detail Key ¦ i ¦ detail Key ¦ I ¦ detail Key ¦ İ ¦ footer CountRows() ¦ 3", "table filter Key = İ ¦ detail Key ¦ İ ¦ footer CountRows() ¦ 1", FilterFolding),
+            new Difference(name, "ByLowI", "table filter Key = i ¦ detail Key ¦ i ¦ detail Key ¦ I ¦ detail Key ¦ İ ¦ footer CountRows() ¦ 3", "table filter Key = i ¦ detail Key ¦ i ¦ detail Key ¦ I ¦ footer CountRows() ¦ 2", FilterFolding),
         }),
     ];
 
@@ -80,8 +93,8 @@ public class EvaluationCaseTests
             var printed = boxes.Select(box => ReferenceData.AsMeasured(box.Text)).Where(text => text.Length > 0).ToList();
             if (listed.TryGetValue(item, out var difference))
             {
-                string.Join(" | ", printed).Should().Be(difference.Engine, "the engine's text of the known difference {0} {1}", name, item);
-                texts.AddRange(difference.Reference.Split(" | "));
+                string.Join(" ¦ ", printed).Should().Be(difference.Engine, "the engine's text of the known difference {0} {1}", name, item);
+                texts.AddRange(difference.Reference.Split(" ¦ "));
                 used.Add(item);
             }
             else
@@ -112,7 +125,15 @@ public class EvaluationCaseTests
             }
         }
 
-        Walk(report.PageHeader.Concat(report.Body).Concat(report.PageFooter));
+        if (listed.ContainsKey("*"))
+        {
+            Add("*", ReferenceData.Printing(report));
+        }
+        else
+        {
+            Walk(report.PageHeader.Concat(report.Body).Concat(report.PageFooter));
+        }
+
         used.Should().BeEquivalentTo(listed.Keys, "every known difference of {0} is met", name);
         return texts;
     }
@@ -171,6 +192,11 @@ public class EvaluationCaseTests
             : [];
         var report = evaluation!.Result.Value;
         var listed = KnownDifferences.Where(difference => difference.Case == name).Select(difference => difference.Item).ToHashSet();
+        if (listed.Contains("*"))
+        {
+            return; // the whole case is a known difference, pinned by its texts
+        }
+
         expected.ExceptWith(listed);
         var failing = ReferenceData.Printing(report).Where(box => box.Runs.Any(run => run.Failed)).Select(box => box.Textbox.Frame.Name).Where(box => !listed.Contains(box)).ToHashSet();
         failing.Should().BeEquivalentTo(expected);
