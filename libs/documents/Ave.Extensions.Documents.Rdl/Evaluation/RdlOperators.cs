@@ -220,7 +220,7 @@ internal static class RdlOperators
 
     private static RdlValue Read(string text, RdlLanguage language) => RdlText.TryNumber(text, language, out var number) ? (RdlValue)number : throw RdlFailure.Format();
 
-    private static int Compare(RdlValue a, RdlValue b) =>
+    public static int Compare(RdlValue a, RdlValue b) =>
         a.Kind == RdlValueKind.Double || b.Kind == RdlValueKind.Double
             ? ToDouble(a).CompareTo(ToDouble(b))
             : ToDecimal(a).CompareTo(ToDecimal(b));

@@ -38,12 +38,13 @@ internal static class RdlText
             return numeric ? NumericFormatOnDate(value.DateTime, trimmed) : DatePattern(value.DateTime, trimmed, language);
         }
 
-        // A date pattern on a number: none of its letters and signs means anything in a number's pattern.
-        return numeric ? Fixed(value, trimmed[1] - '0', grouped: trimmed[0] == 'n', language) : trimmed;
+        // A date pattern on a number: none of its letters and signs means anything in a number's pattern, which then
+        // holds no digit: it prints as written, with a minus for a negative number.
+        return numeric ? Fixed(value, trimmed[1] - '0', grouped: trimmed[0] == 'n', language) : (RdlOperators.Compare(value, 0) < 0 ? "-" : string.Empty) + trimmed;
     }
 
     /// <summary><c>n2</c>, <c>n3</c>, <c>n4</c> on a date print as written (<c>n</c> and digits mean nothing in a date's
-    /// pattern); <c>f2</c> is the tenths of the second and a 2 (not measured: only <c>n2</c> on a date is).</summary>
+    /// pattern); <c>f2</c> is the tenths of the second and a 2.</summary>
     private static string NumericFormatOnDate(DateTime value, string format) =>
         format[0] == 'f' ? (char)('0' + (value.Millisecond / 100)) + format[1..] : format;
 
@@ -281,10 +282,10 @@ internal static class RdlText
     /// <summary>Reads a string as a number in the report's language, as Visual Basic does when a string meets a number
     /// (README of the reference, "Types at their edges"): spaces around, a leading <c>+</c> or <c>-</c>, digits with group
     /// separators, one decimal separator, an exponent; the <c>&amp;H</c> hexadecimal form; the language's currency sign
-    /// before the digits (en-US <c>$</c>, nl-NL <c>€</c>); brackets or a trailing minus for a negative number. False when
-    /// it is none (the empty string included). Not measured: a tab around the digits (not taken), <c>&amp;h</c> in lower
-    /// case (taken), the euro sign of nl-NL and a currency sign after a sign or after the digits (only en-US <c>$5</c> and
-    /// nl-NL refusing <c>$5</c> are measured).</summary>
+    /// before or after the digits (en-US <c>$</c>, nl-NL <c>€</c>: <c>$5</c>, <c>€5</c>, <c>5 €</c>); brackets or a
+    /// trailing minus for a negative number. False when it is none (the empty string included). The number is always a
+    /// Double. Not measured: a tab around the digits (not taken), <c>&amp;h</c> in lower case (taken), spaces after a
+    /// leading currency sign (taken), a currency sign together with a sign or brackets.</summary>
     public static bool TryNumber(string text, RdlLanguage language, out double value)
     {
         value = 0;
@@ -321,6 +322,14 @@ internal static class RdlText
         if (i < span.Length && span[i] == language.CurrencySign)
         {
             i++;
+            while (i < span.Length && span[i] == ' ')
+            {
+                i++;
+            }
+        }
+        else if (span.Length > 1 && span[^1] == language.CurrencySign)
+        {
+            span = span[..^1].TrimEnd(' ');
         }
 
         var digits = 0;

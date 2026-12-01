@@ -761,8 +761,8 @@ internal sealed class RdlEvaluator
 
     /// <summary><c>Sum</c> of the values that are not null (README of the reference, "Aggregates, scopes, groups,
     /// filters" and "Types at their edges"): null for none; strings, Booleans and dates are not numeric data; a Decimal
-    /// does not mix with another type; Int32 and Int64 keep their type in range and are a Double past it; Decimals keep
-    /// their scale and fail past their range; Doubles are a Double.</summary>
+    /// does not mix with another type; Int32 values sum to a Double, Int64 values to an Int64 in range (not measured)
+    /// and a Double past it; Decimals keep their scale and fail past their range; Doubles are a Double.</summary>
     private static RdlValue Sum(List<RdlValue> values)
     {
         if (values.Count == 0)
@@ -799,10 +799,11 @@ internal sealed class RdlEvaluator
             return total;
         }
 
-        if (values.Any(value => value.Kind == RdlValueKind.Double))
+        if (values.Any(value => value.Kind is RdlValueKind.Double or RdlValueKind.Int32))
         {
-            // Doubles mixed with whole numbers (the products of an Int32 and a Double field, a null Double giving an
-            // Int32 0) add as Doubles: measured, "Sum(Qty * Weight)".
+            // Int32 values, and Doubles mixed with whole numbers (the products of an Int32 and a Double field, a null
+            // Double giving an Int32 0), add as Doubles: measured, "Sum(Qty * Weight)" and data-sum-kinds. Not measured:
+            // Int32 values mixed with Int64 values (from expressions), here a Double too.
             return values.Sum(RdlOperators.ToDouble);
         }
 
@@ -812,9 +813,6 @@ internal sealed class RdlEvaluator
             whole += RdlOperators.ToInt64(value);
         }
 
-        // Not measured: Int32 values mixed with Int64 values (from expressions) sum as Int64.
-        return values.All(value => value.Kind == RdlValueKind.Int32)
-            ? whole >= int.MinValue && whole <= int.MaxValue ? (RdlValue)(int)whole : (RdlValue)(double)whole
-            : whole >= long.MinValue && whole <= long.MaxValue ? (RdlValue)(long)whole : (RdlValue)(double)whole;
+        return whole >= long.MinValue && whole <= long.MaxValue ? (RdlValue)(long)whole : (RdlValue)(double)whole;
     }
 }
