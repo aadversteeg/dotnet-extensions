@@ -89,7 +89,8 @@ def section_xml(scene, tag, section):
 
 def report(scene, items, height, page=SMALL, body_width=BODY_WIDTH, header=None, footer=None, consume=True,
            data=False, parameters="", images=None, body_background=True, body_border=None):
-    """A report on pages of `page` (width, height) with margins of 20 pt; the body `body_width` wide and `height` high."""
+    """A report on pages of `page` (width, height) with margins of 20 pt; the body `body_width` wide, `height`
+    high."""
     colour = scene.design.colour() if body_background is True else body_background
     scene.design.add("Body", "body", colour, 0, 0, body_width, height, body_border=body_border, page=page,
                      consume=consume)
@@ -317,17 +318,19 @@ def table_footer_cross(keep_with):
     return build
 
 
-def table_group(s):
-    """A group on Kind with a group header and footer row; a table header and footer."""
-    table = tablix(s, "T", 0, 10, (100, 100),
-                   [(20, [Cell("H1"), Cell("H2")]),
-                    (20, [Cell("=First(Fields!Kind.Value)"), Cell("=CountRows()")]),
-                    (20, [Cell("=Fields!Name.Value"), Cell("d")]),
-                    (20, [Cell("gf1"), Cell("gf2")]),
-                    (20, [Cell("F1"), Cell("F2")])],
-                   [static(), group_member("ByKind", "=Fields!Kind.Value", [static(), details("T"), static()]),
-                    static()])
-    return [table, s.text("U", 0, 120, 200)], 150, {"data": True}
+def table_group(top):
+    """One group on Kind with a group header and a group footer row (static rows, 20 high), one group per row; a
+    table header and footer. At 0 the first page end falls between the two rows of one group, at 20 between two
+    groups, at 10 inside the header row of a group."""
+    def build(s):
+        table = tablix(s, "T", 0, top, (100, 100),
+                       [(20, [Cell("H1"), Cell("H2")]),
+                        (20, [Cell("=First(Fields!Kind.Value)"), Cell("=CountRows()")]),
+                        (20, [Cell("gf1"), Cell("gf2")]),
+                        (20, [Cell("F1"), Cell("F2")])],
+                       [static(), group_member("ByKind", "=Fields!Kind.Value", [static(), static()]), static()])
+        return [table, s.text("U", 0, top + 90, 200)], top + 120, {"data": True}
+    return build
 
 
 BLOCK_CHILD = dict(left=5, top=5, width=100, height=20, colour="#F0F0F0")
@@ -426,7 +429,8 @@ DEFINITIONS = {
     "page-tall-text-low": tall_text(False, 100), "page-tall-text-low-keep": tall_text(True, 100),
     "page-side-cross": side_cross, "page-side-cut": side_cut, "page-grow-push": grow_push,
     "page-grow-second": grow_second,
-    "page-grow-cross": grow_cross(False), "page-grow-cross-keep": grow_cross(True), "page-tall-text-long": long_text, "page-body-space": body_space, "page-body-space-items": body_space_items,
+    "page-grow-cross": grow_cross(False), "page-grow-cross-keep": grow_cross(True), "page-tall-text-long": long_text,
+    "page-body-space": body_space, "page-body-space-items": body_space_items,
     "page-body-wide-little": body_wide(280), "page-body-wide-full": body_wide(560),
     "page-free-cross-a4": a4(free_cross(False)), "page-free-below-a4": a4(free_below),
     "page-rect-cross": rect_cross(False), "page-rect-cross-keep": rect_cross(True),
@@ -438,7 +442,9 @@ DEFINITIONS = {
     "page-table-keep-fits": table_keep(100), "page-table-keep-tall": table_keep(30),
     "page-table-keep-details": table_keep_details(100),
     "page-table-keep-details-cross": table_keep_details(110),
-    "page-table-footer-cross": table_footer_cross(None), "page-table-footer-cross-keep": table_footer_cross("Before"), "page-table-group": table_group,
+    "page-table-footer-cross": table_footer_cross(None), "page-table-footer-cross-keep": table_footer_cross("Before"),
+    "page-table-group-inside": table_group(0), "page-table-group-between": table_group(20),
+    "page-table-group-split": table_group(10),
     "page-list-blocks": table_list(50), "page-list-tall": table_list(120),
     "page-list-tall-keep-block": table_list(120, keep_block=True),
     "page-list-tall-keep-member": table_list(120, keep_member=True),
@@ -459,8 +465,11 @@ CASE_DATA = {
     "page-table-header-end": rows(4), "page-table-header-end-keep": rows(4),
     "page-table-footer-start": rows(7), "page-table-footer-start-keep": rows(7),
     "page-table-keep-fits": rows(2), "page-table-keep-tall": rows(12), "page-table-keep-details": rows(6),
-    "page-table-keep-details-cross": rows(6), "page-table-footer-cross": rows(6), "page-table-footer-cross-keep": rows(6),
-    "page-table-group": rows(12, kinds=["a"] * 3 + ["b"] * 4 + ["c"] * 2 + ["d"] * 3),
+    "page-table-keep-details-cross": rows(6), "page-table-footer-cross": rows(6),
+    "page-table-footer-cross-keep": rows(6),
+    "page-table-group-inside": rows(8, kinds=list("abcdefgh")),
+    "page-table-group-between": rows(8, kinds=list("abcdefgh")),
+    "page-table-group-split": rows(8, kinds=list("abcdefgh")),
     "page-list-blocks": rows(7), "page-list-tall": rows(3), "page-list-tall-keep-block": rows(3),
     "page-list-tall-keep-member": rows(3),
 }

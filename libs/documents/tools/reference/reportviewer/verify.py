@@ -665,10 +665,6 @@ def table_rows(case, table, data=None):
             for key in keys:
                 group = [row for row in data if row[field] == key]
                 for offset, child in enumerate(plan["children"]):
-                    if child["kind"] == "detail":
-                        for row in group:
-                            add(design_row + offset, row, [row])
-                        continue
                     hidden = child["hidden"]
                     if not (hidden == "true" or (hidden and layout.hidden_value(hidden, data, group[0]))):
                         add(design_row + offset, group[0], group)

@@ -1,5 +1,5 @@
 {
-  "report": "page-table-group.rdlc",
+  "report": "page-table-group-between.rdlc",
   "culture": "en-US",
   "parameters": {},
   "dataSets": {
@@ -20,67 +20,43 @@
         {
           "Name": "r2",
           "Text": "t2",
-          "Kind": "a",
+          "Kind": "b",
           "Colour": null
         },
         {
           "Name": "r3",
           "Text": "t3",
-          "Kind": "a",
+          "Kind": "c",
           "Colour": null
         },
         {
           "Name": "r4",
           "Text": "t4",
-          "Kind": "b",
+          "Kind": "d",
           "Colour": null
         },
         {
           "Name": "r5",
           "Text": "t5",
-          "Kind": "b",
+          "Kind": "e",
           "Colour": null
         },
         {
           "Name": "r6",
           "Text": "t6",
-          "Kind": "b",
+          "Kind": "f",
           "Colour": null
         },
         {
           "Name": "r7",
           "Text": "t7",
-          "Kind": "b",
+          "Kind": "g",
           "Colour": null
         },
         {
           "Name": "r8",
           "Text": "t8",
-          "Kind": "c",
-          "Colour": null
-        },
-        {
-          "Name": "r9",
-          "Text": "t9",
-          "Kind": "c",
-          "Colour": null
-        },
-        {
-          "Name": "r10",
-          "Text": "t10",
-          "Kind": "d",
-          "Colour": null
-        },
-        {
-          "Name": "r11",
-          "Text": "t11",
-          "Kind": "d",
-          "Colour": null
-        },
-        {
-          "Name": "r12",
-          "Text": "t12",
-          "Kind": "d",
+          "Kind": "h",
           "Colour": null
         }
       ]
