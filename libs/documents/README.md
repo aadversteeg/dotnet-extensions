@@ -313,8 +313,9 @@ assemblies by `UnitTests.Extensions.Documents.Architecture`.
  Ave.Extensions.Documents.DocumentModel  document model: styled box tree with CSS semantics, computed values only
         │  lay out (pure algorithms + break tokens), paint
         ▼
- Ave.Extensions.Documents.Layout         Flow, Inline, Tracks and Image algorithms; pagination driver with page
-                                         templates and the page-count fixpoint; painter          ← uses Typesetting
+ Ave.Extensions.Documents.Layout         Flow, Inline, Tracks, Image, MarginBoxes, ListItem and Placed algorithms;
+                                         pagination driver with page templates and the page-count fixpoint;
+                                         painter                                                 ← uses Typesetting
         │
         ▼
  Ave.Extensions.Documents.PageModel      page model: per page a display list (glyph runs, rectangles, paths, images,
