@@ -1,56 +1,72 @@
 1 22.016 30.944 Lato 7.999 S "True" = F true
-1 22.016 270.920 Lato 7.999 F false = S "0"
-1 261.992 270.920 Lato 7.999 True
-1 22.016 286.904 Lato 7.999 S "-1" = F true
-1 261.992 286.904 Lato 7.999 True
-1 22.016 302.960 Lato 7.999 F true = S "-1"
-1 261.992 302.960 Lato 7.999 True
-1 22.016 318.944 Lato 7.999 S "-1" = F false
-1 261.992 318.944 Lato 7.999 False
-1 22.016 334.928 Lato 7.999 F false = S "-1"
-1 261.992 334.928 Lato 7.999 False
-1 22.016 350.912 Lato 7.999 S "abc" = F true
-1 261.992 254.936 Lato 7.999 True
-1 261.992 350.912 Lato 7.999 #Error
-1 261.992 366.896 Lato 7.999 #Error
-1 22.016 382.952 Lato 7.999 S "abc" = F false
-1 261.992 382.952 Lato 7.999 #Error
-1 22.016 398.936 Lato 7.999 F false = S "abc"
-1 261.992 398.936 Lato 7.999 #Error
-1 22.016 414.920 Lato 7.999 S "" = F true
-1 261.992 414.920 Lato 7.999 #Error
-1 22.016 430.904 Lato 7.999 F true = S ""
 1 261.992 430.904 Lato 7.999 #Error
+1 22.016 430.904 Lato 7.999 F true = S ""
+1 261.992 414.920 Lato 7.999 #Error
+1 22.016 414.920 Lato 7.999 S "" = F true
+1 261.992 398.936 Lato 7.999 #Error
+1 22.016 398.936 Lato 7.999 F false = S "abc"
 1 22.016 446.960 Lato 7.999 S "" = F false
-1 261.992 446.960 Lato 7.999 #Error
+1 261.992 382.952 Lato 7.999 #Error
+1 261.992 366.896 Lato 7.999 #Error
 1 22.016 366.896 Lato 7.999 F true = S "abc"
-1 22.016 254.936 Lato 7.999 S "0" = F false
-1 261.992 238.952 Lato 7.999 False
-1 22.016 238.952 Lato 7.999 F true = S "0"
-1 261.992 30.944 Lato 7.999 True
-1 22.016 46.928 Lato 7.999 F true = S "True"
-1 261.992 46.928 Lato 7.999 True
-1 22.016 62.912 Lato 7.999 S "True" = F false
-1 261.992 62.912 Lato 7.999 False
-1 22.016 78.896 Lato 7.999 F false = S "True"
-1 261.992 78.896 Lato 7.999 False
-1 22.016 94.952 Lato 7.999 S "true" = F true
-1 261.992 94.952 Lato 7.999 True
-1 22.016 110.936 Lato 7.999 F true = S "true"
-1 261.992 110.936 Lato 7.999 True
-1 22.016 126.920 Lato 7.999 S "true" = F false
-1 261.992 126.920 Lato 7.999 False
+1 261.992 350.912 Lato 7.999 #Error
+1 22.016 350.912 Lato 7.999 S "abc" = F true
+1 261.992 334.928 Lato 7.999 False
+1 22.016 334.928 Lato 7.999 F false = S "-1"
+1 22.016 382.952 Lato 7.999 S "abc" = F false
+1 261.992 318.944 Lato 7.999 False
+1 261.992 446.960 Lato 7.999 #Error
+1 261.992 462.944 Lato 7.999 #Error
+1 261.992 574.904 Lato 7.999 True
+1 22.016 574.904 Lato 7.999 S "0.0" = F false
+1 261.992 558.920 Lato 7.999 False
+1 22.016 558.920 Lato 7.999 F true = S "0.0"
+1 261.992 542.936 Lato 7.999 False
+1 22.016 542.936 Lato 7.999 S "0.0" = F true
+1 22.016 462.944 Lato 7.999 F false = S ""
+1 261.992 526.952 Lato 7.999 False
+1 261.992 510.896 Lato 7.999 False
+1 22.016 510.896 Lato 7.999 S "2" = F false
+1 261.992 494.912 Lato 7.999 True
+1 22.016 494.912 Lato 7.999 F true = S "2"
+1 261.992 478.928 Lato 7.999 True
+1 22.016 478.928 Lato 7.999 S "2" = F true
+1 22.016 526.952 Lato 7.999 F false = S "2"
+1 22.016 318.944 Lato 7.999 S "-1" = F false
+1 261.992 302.960 Lato 7.999 True
+1 22.016 302.960 Lato 7.999 F true = S "-1"
 1 22.016 142.904 Lato 7.999 F false = S "true"
+1 261.992 126.920 Lato 7.999 False
+1 22.016 126.920 Lato 7.999 S "true" = F false
+1 261.992 110.936 Lato 7.999 True
+1 22.016 110.936 Lato 7.999 F true = S "true"
+1 261.992 94.952 Lato 7.999 True
 1 261.992 142.904 Lato 7.999 False
+1 22.016 94.952 Lato 7.999 S "true" = F true
+1 22.016 78.896 Lato 7.999 F false = S "True"
+1 261.992 62.912 Lato 7.999 False
+1 22.016 62.912 Lato 7.999 S "True" = F false
+1 261.992 46.928 Lato 7.999 True
+1 22.016 46.928 Lato 7.999 F true = S "True"
+1 261.992 30.944 Lato 7.999 True
+1 261.992 78.896 Lato 7.999 False
 1 22.016 158.960 Lato 7.999 S "1" = F true
 1 261.992 158.960 Lato 7.999 True
 1 22.016 174.944 Lato 7.999 F true = S "1"
-1 261.992 174.944 Lato 7.999 True
-1 22.016 190.928 Lato 7.999 S "1" = F false
-1 261.992 190.928 Lato 7.999 False
-1 22.016 206.912 Lato 7.999 F false = S "1"
-1 261.992 206.912 Lato 7.999 False
-1 22.016 222.896 Lato 7.999 S "0" = F true
+1 261.992 286.904 Lato 7.999 True
+1 22.016 286.904 Lato 7.999 S "-1" = F true
+1 261.992 270.920 Lato 7.999 True
+1 22.016 270.920 Lato 7.999 F false = S "0"
+1 261.992 254.936 Lato 7.999 True
+1 22.016 254.936 Lato 7.999 S "0" = F false
+1 261.992 238.952 Lato 7.999 False
+1 22.016 238.952 Lato 7.999 F true = S "0"
 1 261.992 222.896 Lato 7.999 False
-1 22.016 462.944 Lato 7.999 F false = S ""
-1 261.992 462.944 Lato 7.999 #Error
+1 22.016 222.896 Lato 7.999 S "0" = F true
+1 261.992 206.912 Lato 7.999 False
+1 22.016 206.912 Lato 7.999 F false = S "1"
+1 261.992 190.928 Lato 7.999 False
+1 22.016 190.928 Lato 7.999 S "1" = F false
+1 261.992 174.944 Lato 7.999 True
+1 22.016 590.960 Lato 7.999 F false = S "0.0"
+1 261.992 590.960 Lato 7.999 True

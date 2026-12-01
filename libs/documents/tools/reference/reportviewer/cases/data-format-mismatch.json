@@ -27,6 +27,14 @@
         "DblZero": "Double",
         "DblMinusOne": "Double",
         "IntValue": "Int32",
+        "IntTwelve": "Int32",
+        "IntMinus12": "Int32",
+        "DecMinusValue": "Decimal",
+        "DecMinus00004": "Decimal",
+        "DecMinus000004": "Decimal",
+        "DblMinus00004": "Double",
+        "DblMinus000004": "Double",
+        "DateFraction": "DateTime",
         "Yes": "Boolean",
         "No": "Boolean",
         "DateMidnight": "DateTime",
@@ -73,7 +81,17 @@
         "S23": "String",
         "S24": "String",
         "S25": "String",
-        "S26": "String"
+        "S26": "String",
+        "S27": "String",
+        "S28": "String",
+        "S29": "String",
+        "S30": "String",
+        "S31": "String",
+        "S32": "String",
+        "S33": "String",
+        "S34": "String",
+        "S35": "String",
+        "S36": "String"
       },
       "rows": [
         {
@@ -99,6 +117,14 @@
           "DblZero": 0.0,
           "DblMinusOne": -1.0,
           "IntValue": 1234,
+          "IntTwelve": 12,
+          "IntMinus12": -12,
+          "DecMinusValue": "-1234.5",
+          "DecMinus00004": "-0.0004",
+          "DecMinus000004": "-0.00004",
+          "DblMinus00004": -0.0004,
+          "DblMinus000004": -4e-05,
+          "DateFraction": "2026-03-15T14:30:05.7",
           "Yes": true,
           "No": false,
           "DateMidnight": "2026-03-15T00:00:00",
@@ -145,7 +171,17 @@
           "S23": "123456789012345678901234567890",
           "S24": "2026-03-15",
           "S25": "3/15/2026",
-          "S26": "15-3-2026"
+          "S26": "15-3-2026",
+          "S27": "€5",
+          "S28": "5 €",
+          "S29": "3.5",
+          "S30": "-2.5",
+          "S31": "4.5",
+          "S32": "2",
+          "S33": "0.0",
+          "S34": "1234567890123456789012345678",
+          "S35": "12345678901234567890123456789",
+          "S36": "12345678901234567890.5"
         }
       ]
     }
