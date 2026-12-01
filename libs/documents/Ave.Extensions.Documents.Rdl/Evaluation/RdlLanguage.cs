@@ -16,6 +16,7 @@ internal sealed class RdlLanguage
         '.',
         ',',
         '/',
+        '$',
         ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
         twelveHour: true);
 
@@ -25,14 +26,16 @@ internal sealed class RdlLanguage
         ',',
         '.',
         '-',
+        '€',
         ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
         twelveHour: false);
 
     private readonly string[] _months;
     private readonly bool _twelveHour;
 
-    private RdlLanguage(string name, char decimalSeparator, char groupSeparator, char dateSeparator, string[] months, bool twelveHour)
+    private RdlLanguage(string name, char decimalSeparator, char groupSeparator, char dateSeparator, char currencySign, string[] months, bool twelveHour)
     {
+        CurrencySign = currencySign;
         Name = name;
         DecimalSeparator = decimalSeparator;
         GroupSeparator = groupSeparator;
@@ -49,6 +52,9 @@ internal sealed class RdlLanguage
 
     /// <summary>What <c>/</c> prints in a date pattern.</summary>
     public char DateSeparator { get; }
+
+    /// <summary>The currency sign a string read as a number may start with.</summary>
+    public char CurrencySign { get; }
 
     /// <summary>The language a <c>Language</c> value names (the reader takes only en-US and nl-NL); en-US when null.</summary>
     public static RdlLanguage Of(string? name) =>

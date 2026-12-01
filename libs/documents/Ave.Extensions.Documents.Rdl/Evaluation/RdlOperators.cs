@@ -186,6 +186,12 @@ internal static class RdlOperators
             return left.Boolean == right.Boolean;
         }
 
+        if ((left.Kind, right.Kind) is (RdlValueKind.Boolean, RdlValueKind.String) or (RdlValueKind.String, RdlValueKind.Boolean))
+        {
+            var boolean = left.Kind == RdlValueKind.Boolean ? left.Boolean : right.Boolean;
+            return Boolean(left.Kind == RdlValueKind.String ? left.String : right.String, language) == boolean;
+        }
+
         if (left.Kind == RdlValueKind.DateTime || right.Kind == RdlValueKind.DateTime)
         {
             var date = left.Kind == RdlValueKind.DateTime ? left : right;
@@ -202,6 +208,11 @@ internal static class RdlOperators
         var b = right.Kind == RdlValueKind.Boolean ? (RdlValue)(right.Boolean ? -1 : 0) : right.Kind == RdlValueKind.String ? Read(right.String, language) : right;
         return Compare(a, b) == 0;
     }
+
+    /// <summary>A string read as a Boolean (README of the reference, "Types at their edges"): <c>True</c> or <c>False</c>
+    /// in any casing, else a number, true unless zero. Not measured: spaces around <c>True</c>.</summary>
+    private static bool Boolean(string text, RdlLanguage language) =>
+        text.Equals("True", StringComparison.OrdinalIgnoreCase) || (!text.Equals("False", StringComparison.OrdinalIgnoreCase) && (RdlText.TryNumber(text, language, out var number) ? number != 0 : throw RdlFailure.Format()));
 
     private static RdlValue Read(string text, RdlLanguage language) => RdlText.TryNumber(text, language, out var number) ? (RdlValue)number : throw RdlFailure.Format();
 

@@ -15,7 +15,10 @@ internal static class RdlText
     private static readonly NumberFormatInfo Invariant = NumberFormatInfo.InvariantInfo;
 
     /// <summary>The text a value prints in a text run: its <c>Format</c> when it has one, else its default print, both
-    /// in the run's language. A null prints nothing; a format leaves a string as it is.</summary>
+    /// in the run's language. A null prints nothing; a string prints as it is, a Boolean as <c>True</c>/<c>False</c>
+    /// whatever the format. A format that does not fit the type works as the type's own pattern (README of the reference,
+    /// "Types at their edges"): a date with <c>n2</c> prints <c>n2</c>, a number with <c>yyyy-MM-dd</c> prints
+    /// <c>yyyy-MM-dd</c>.</summary>
     public static string Print(RdlValue value, string? format, RdlLanguage language)
     {
         if (value.IsNull)
@@ -24,23 +27,25 @@ internal static class RdlText
         }
 
         var trimmed = format?.Trim();
-        if (string.IsNullOrEmpty(trimmed))
+        if (string.IsNullOrEmpty(trimmed) || value.Kind is RdlValueKind.String or RdlValueKind.Boolean)
         {
             return Default(value, language);
         }
 
-        switch (trimmed.ToLowerInvariant())
+        var numeric = trimmed is "n2" or "n3" or "n4" or "f2";
+        if (value.Kind == RdlValueKind.DateTime)
         {
-            case "n2":
-            case "n3":
-            case "n4":
-                return value.IsNumber ? Fixed(value, trimmed[1] - '0', grouped: true, language) : Default(value, language);
-            case "f2":
-                return value.IsNumber ? Fixed(value, 2, grouped: false, language) : Default(value, language);
-            default:
-                return value.Kind == RdlValueKind.DateTime ? DatePattern(value.DateTime, trimmed, language) : Default(value, language);
+            return numeric ? NumericFormatOnDate(value.DateTime, trimmed) : DatePattern(value.DateTime, trimmed, language);
         }
+
+        // A date pattern on a number: none of its letters and signs means anything in a number's pattern.
+        return numeric ? Fixed(value, trimmed[1] - '0', grouped: trimmed[0] == 'n', language) : trimmed;
     }
+
+    /// <summary><c>n2</c>, <c>n3</c>, <c>n4</c> on a date print as written (<c>n</c> and digits mean nothing in a date's
+    /// pattern); <c>f2</c> is the tenths of the second and a 2 (not measured: only <c>n2</c> on a date is).</summary>
+    private static string NumericFormatOnDate(DateTime value, string format) =>
+        format[0] == 'f' ? (char)('0' + (value.Millisecond / 100)) + format[1..] : format;
 
     /// <summary>The default print: a string as it is, <c>True</c>/<c>False</c>, a whole number without separators, a
     /// decimal with its own scale, a double with 15 significant digits, a date as short date and long time.</summary>
@@ -273,18 +278,49 @@ internal static class RdlText
         return text.ToString();
     }
 
-    /// <summary>Reads a string as a number in the report's language, as Visual Basic does when a string meets a number:
-    /// spaces around, a sign, digits with group separators, one decimal separator, an exponent. False when it is none
-    /// (the empty string included).</summary>
+    /// <summary>Reads a string as a number in the report's language, as Visual Basic does when a string meets a number
+    /// (README of the reference, "Types at their edges"): spaces around, a leading <c>+</c> or <c>-</c>, digits with group
+    /// separators, one decimal separator, an exponent; the <c>&amp;H</c> hexadecimal form; the language's currency sign
+    /// before the digits (en-US <c>$</c>, nl-NL <c>€</c>); brackets or a trailing minus for a negative number. False when
+    /// it is none (the empty string included). Not measured: a tab around the digits (not taken), <c>&amp;h</c> in lower
+    /// case (taken), the euro sign of nl-NL and a currency sign after a sign or after the digits (only en-US <c>$5</c> and
+    /// nl-NL refusing <c>$5</c> are measured).</summary>
     public static bool TryNumber(string text, RdlLanguage language, out double value)
     {
         value = 0;
         var span = text.AsSpan().Trim(' ');
-        var builder = new StringBuilder(span.Length);
+        if (span.Length > 2 && span[0] == '&' && span[1] is 'H' or 'h')
+        {
+            return TryHex(span[2..], out value);
+        }
+
+        var negative = false;
+        if (span.Length > 2 && span[0] == '(' && span[^1] == ')')
+        {
+            negative = true;
+            span = span[1..^1];
+        }
+        else if (span.Length > 1 && span[^1] == '-')
+        {
+            negative = true;
+            span = span[..^1];
+        }
+
+        var builder = new StringBuilder(span.Length + 1);
+        if (negative)
+        {
+            builder.Append('-');
+        }
+
         var i = 0;
-        if (i < span.Length && span[i] is '+' or '-')
+        if (!negative && i < span.Length && span[i] is '+' or '-')
         {
             builder.Append(span[i++]);
+        }
+
+        if (i < span.Length && span[i] == language.CurrencySign)
+        {
+            i++;
         }
 
         var digits = 0;
@@ -338,5 +374,19 @@ internal static class RdlText
         }
 
         return i == span.Length && double.TryParse(builder.ToString(), NumberStyles.Float, Invariant, out value);
+    }
+
+    /// <summary>The digits of the <c>&amp;H</c> form: at most 16 hexadecimal digits, read as a 64-bit whole number (not
+    /// measured past <c>&amp;H10</c>).</summary>
+    private static bool TryHex(ReadOnlySpan<char> digits, out double value)
+    {
+        value = 0;
+        if (digits.Length is 0 or > 16 || !long.TryParse(digits, NumberStyles.AllowHexSpecifier, Invariant, out var number))
+        {
+            return false;
+        }
+
+        value = number;
+        return true;
     }
 }
