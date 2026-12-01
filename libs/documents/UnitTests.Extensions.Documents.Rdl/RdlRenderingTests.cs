@@ -298,4 +298,91 @@ public class RdlRenderingTests
 
         images.Should().Contain(box => box.Style.Padding.Left.Points > 0);
     }
+
+    /// <summary>A run's colour, weight, style and language reach its text: the language on a span group where it differs
+    /// from the paragraph's, which takes the textbox's.</summary>
+    [Fact]
+    public void A_run_s_colour_weight_style_and_language_reach_its_text()
+    {
+        var fonts = new FontSet([TestFonts.Regular, TestFonts.Bold, TestFonts.Italic]);
+        var report = Report(
+            Textbox("Red", "r", run: "<FontFamily>Lato</FontFamily><FontWeight>Bold</FontWeight><Color>Red</Color>")
+            + Textbox("Slanted", "s", top: 30, run: "<FontFamily>Lato</FontFamily><FontStyle>Italic</FontStyle><Language>nl-NL</Language>", style: "<Language>en-US</Language>"));
+        var document = RdlBoxGenerator.Generate(report, Rows(), new RdlBoxOptions { Fonts = fonts }).Value.Document;
+        var paragraphs = Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).ToList();
+        var red = paragraphs[0].Children.OfType<TextRun>().Single().Style;
+        red.Color.Should().Be(new Color(0xff, 0, 0));
+        red.FontWeight.Should().Be(FontWeight.Bold);
+        red.FontStyle.Should().Be(FontStyle.Normal);
+        paragraphs[1].Language.Should().Be("en-US");
+        var group = paragraphs[1].Children.OfType<InlineGroup>().Single();
+        group.Language.Should().Be("nl-NL");
+        group.Role.Should().Be(SemanticRole.Span);
+        var slanted = group.Children.OfType<TextRun>().Single().Style;
+        (slanted.FontStyle, slanted.FontWeight, slanted.Color).Should().Be((FontStyle.Italic, FontWeight.Regular, Color.Black));
+    }
+
+    private static string Table(int rows) =>
+        "<Tablix Name=\"Long\"><TablixBody><TablixColumns><TablixColumn><Width>120pt</Width></TablixColumn></TablixColumns><TablixRows>"
+        + $"<TablixRow><Height>20pt</Height><TablixCells><TablixCell><CellContents>{Textbox("Cell", "=Fields!Name.Value").Replace("<Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width>", string.Empty, StringComparison.Ordinal)}</CellContents></TablixCell></TablixCells></TablixRow>"
+        + "</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy>"
+        + "<TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy>"
+        + "<DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>20pt</Height><Width>120pt</Width><Style /></Tablix>";
+
+    private static RdlData Many(int rows) => Rows([.. Enumerable.Range(0, rows).Select(row => "r" + row.ToString(System.Globalization.CultureInfo.InvariantCulture))]);
+
+    /// <summary>A table whose printed rows at their designed heights end below the page area is refused at once, before
+    /// its rows are translated or laid out: 7 rows of 20 pt from 10 pt end at 150 in a page area of 160 and print, 8 do
+    /// not; 1000 and 4000 rows are refused with no row translated.</summary>
+    [Fact]
+    public void A_table_whose_rows_pass_the_page_area_is_refused_before_its_rows_are_translated()
+    {
+        var options = new RdlBoxOptions { Fonts = Options.Fonts };
+        RdlBoxTranslation.RowsTranslated = 0;
+        RdlBoxGenerator.Generate(Report(Table(1)), Many(7), options).IsSuccess.Should().BeTrue();
+        RdlBoxTranslation.RowsTranslated.Should().Be(7);
+        var refused = RdlBoxGenerator.Generate(Report(Table(1)), Many(8), options).Error;
+        refused.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+        Metadata(refused, ErrorMetadataKeys.Value).Should().Be("Long");
+        refused.Message.Should().Contain("8 rows");
+        foreach (var rows in new[] { 1_000, 4_000 })
+        {
+            RdlBoxTranslation.RowsTranslated = 0;
+            RdlBoxGenerator.Generate(Report(Table(1)), Many(rows), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+            RdlBoxTranslation.RowsTranslated.Should().Be(0, "a refused table of {0} rows translates none", rows);
+        }
+    }
+
+    /// <summary>A page larger than the document model allows is refused at the page size in the definition.</summary>
+    [Fact]
+    public void A_page_larger_than_the_model_allows_is_refused_at_its_size()
+    {
+        var report = RdlReport.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(ReferenceCaseTests.CasesFolder, "t2-size-6.0.rdlc")), "t2-size-6.0.rdlc").Value;
+        var error = RdlBoxGenerator.Generate(report, new RdlData(), new RdlBoxOptions { Fonts = new FontSet([TestFonts.Regular, TestFonts.Bold, TestFonts.Italic]) }).Error;
+        error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.PageSize);
+        Metadata(error, ErrorMetadataKeys.Value).Should().Be("PageHeight");
+        Metadata(error, ErrorMetadataKeys.SourceFile).Should().Be("t2-size-6.0.rdlc");
+        Metadata(error, ErrorMetadataKeys.SourceLine).Should().NotBeEmpty();
+    }
+
+    /// <summary>A background colour expression that fails is an error in words of its own, not the #Error of a text run
+    /// (not measured: what ReportViewer does with it).</summary>
+    [Fact]
+    public void A_failing_background_expression_is_an_error_in_its_own_words()
+    {
+        var report = Report(Textbox("Box", "a", style: "<BackgroundColor>=First(Fields!Name.Value) * 2</BackgroundColor>"));
+        var error = RdlBoxGenerator.Generate(report, Rows("abc"), new RdlBoxOptions { Fonts = Options.Fonts }).Error;
+        error.Code.Should().Be(RdlErrorCodes.Data.Expression);
+        error.Message.Should().NotContain("#Error").And.Contain("Box");
+    }
+
+    /// <summary>Content that grows past the page area keeps the layout's code, with a message in a report's words.</summary>
+    [Fact]
+    public void Content_that_grows_past_the_page_area_says_that_the_report_needs_a_second_page()
+    {
+        var lines = string.Join("&#10;", Enumerable.Range(1, 15).Select(line => $"line {line}"));
+        var error = RdlRendering.ToPages(Report(Textbox("Grows", lines, top: 100)), Rows(), Options).Error;
+        error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
+        error.Message.Should().StartWith("The report needs a second page, which this version does not print yet");
+    }
 }
