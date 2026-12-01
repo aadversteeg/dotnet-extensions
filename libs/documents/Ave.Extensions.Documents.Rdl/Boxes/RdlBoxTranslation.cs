@@ -161,11 +161,19 @@ internal sealed class RdlBoxTranslation
                 Border = BorderOf(bodyStyle),
                 BorderPlacement = BorderPlacement.CentredCutByContainer,
             },
-            [bodyBox], At(body.Position));
+            [bodyBox, Floor(pageStyle.AreaHeight, body.Position)], At(body.Position));
         var area = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [frame], At(body.Position));
         var root = new Box(Next(), SemanticRole.Document, LayoutAlgorithmId.Flow, BoxStyle.Initial, [area], At(_report.Position)) { Language = language };
         return new StyledDocument(new DocumentMetadata(null, null) { Language = language }, pageStyle, root);
     }
+
+    /// <summary>A box of no width as high as the page area beside the body, which keeps the body's fill and border on
+    /// the whole printable area: the body's own height plays no part there (the reference's "Growing and pushing": the
+    /// body's background fills the printable area), so an item hidden by an expression, which moves the body's lowest
+    /// bottom up, does not shrink it. Its designed top is the body's, so neither is above the other.</summary>
+    private Box Floor(Length height, TextPosition position) =>
+        new(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow,
+            BoxStyle.Initial with { Placement = new Placement(Length.Zero, Length.Zero, Length.Zero, height) { Order = int.MinValue } }, [], At(position));
 
     /// <summary>Places are compared to a thousandth of a point: the precision the definition's sizes are read to.</summary>
     private const double Tolerance = 0.001;
@@ -282,7 +290,7 @@ internal sealed class RdlBoxTranslation
 
             var node = new TextRun(Next(), text, style, At(run.Definition.Position));
             runs.Add(LanguageOf(run.Definition.Style) is { } own && own != language
-                ? new InlineGroup(Next(), null, style, [node], At(run.Definition.Position)) { Language = own }
+                ? new InlineGroup(Next(), SemanticRole.Span, style, [node], At(run.Definition.Position)) { Language = own }
                 : node);
         }
 
