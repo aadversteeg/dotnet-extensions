@@ -522,6 +522,370 @@ def check_error_values():
     report("Data: #Error for a division by a decimal zero, ∞ for a double zero", good, total)
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Layout (make-layout-cases.py): "How the reference places things".
+
+_layout_spec = importlib.util.spec_from_file_location("make_layout_cases", os.path.join(HERE, "make-layout-cases.py"))
+layout = importlib.util.module_from_spec(_layout_spec)
+_layout_spec.loader.exec_module(layout)
+PLACE = 0.002  # the read-back writes three decimals; two places of one box may differ by one in the last digit
+PRINTABLE = (ORIGIN, ORIGIN, 595.276 - ORIGIN, 841.89 - ORIGIN)
+
+
+def shape_records(case):
+    """(kind, x0, y0, x1, y1, colour, width) per line of shapes.txt, in drawing order."""
+    result = []
+    with open(os.path.join(MEASURED, case + ".shapes.txt"), encoding="utf-8") as file:
+        for line in file:
+            parts = line.split()
+            result.append((parts[0], *map(float, parts[2:6]), parts[6], float(parts[7]) if len(parts) > 7 else None))
+    return result
+
+
+def fills_of(case, colour):
+    return [record[1:5] for record in shape_records(case) if record[0] == "fill" and record[5] == colour.lower()]
+
+
+def near(a, b, tolerance=PLACE):
+    return all(abs(x - y) <= tolerance for x, y in zip(a, b))
+
+
+def is_constant_hidden(item):
+    return item.get("hidden") == "true"
+
+
+def hidden_by_expression(case, item):
+    """Whether the Hidden expression of the item gives true in the case: `=("a" = "a")` always, `=(CountRows() = 0)`
+    when the case gives the table no rows."""
+    expression = item.get("hidden")
+    if expression is None or expression == "true":
+        return False
+    if expression == layout.HIDE:
+        return True
+    if expression == "=(CountRows() = 0)":
+        return not layout.cases()[case][1]["Rows"]["rows"]
+    raise ValueError(f"no value known for the Hidden expression {expression}")
+
+
+def is_hidden(case, item):
+    return is_constant_hidden(item) or hidden_by_expression(case, item)
+
+
+def designed_height(item):
+    """A table's designed height is the sum of its rows; its Height plays no part."""
+    return sum(item["rows"]) if item["kind"] == "tablix" else item["height"]
+
+
+class Placement:
+    """The places the rules give the items of one case, from their designs (README, "How the reference places
+    things"): an item moves down by as much as the lowest bottom of the items above it moved, where an item is above
+    it when its designed bottom is not below the item's designed top, wherever it lies across the page."""
+
+    def __init__(self, case, definition):
+        self.case, self.items = case, layout.DESIGNS[definition]
+        self.consume = not definition.endswith("-consume-false")
+        self.boxes = {}  # name -> (left, top, width, height); None when the height is not known
+        self.place([item for item in self.items if item["parent"] is None and item["kind"] != "body"], 0)
+
+    def height(self, item, top):
+        if hidden_by_expression(self.case, item):
+            return 0
+        if item["kind"] == "text":
+            if item["can_grow"] and item["lines"] > 0 and not is_constant_hidden(item):
+                return max(item["height"], layout.grown(item["lines"]))
+            return item["height"]
+        if item["kind"] == "tablix":
+            if is_constant_hidden(item):
+                return designed_height(item)
+            found = fills_of(self.case, item["colour"]) if item["colour"] else []
+            return found[0][3] - found[0][1] if len(found) == 1 else None
+        if item["kind"] == "rectangle":
+            children = [child for child in self.items if child["parent"] == item["name"]]
+            if not children:
+                return item["height"]
+            shift = top - item["top"]
+            self.place(children, shift)
+            if any(self.boxes[child["name"]] is None for child in children):
+                return None
+            new_lowest = max(self.boxes[c["name"]][1] + self.boxes[c["name"]][3] for c in children)
+            lowest = max(c["top"] + designed_height(c) for c in children)
+            moved = new_lowest - shift - lowest
+            bottom = item["top"] + item["height"] + shift
+            if self.consume:
+                return max(bottom + min(0, moved), new_lowest) - top
+            return bottom + moved - top
+        return item["height"]
+
+    def place(self, items, shift):
+        for item in sorted(items, key=lambda entry: entry["top"]):
+            above = [other for other in items if other is not item and other["name"] in self.boxes
+                     and other["top"] + designed_height(other) <= item["top"] + EPSILON]
+            if any(self.boxes[other["name"]] is None for other in above):
+                self.boxes[item["name"]] = None
+                continue
+            moved = 0
+            if above:
+                moved = (max(self.boxes[o["name"]][1] + self.boxes[o["name"]][3] for o in above) - shift
+                         - max(o["top"] + designed_height(o) for o in above))
+            top = item["top"] + shift + moved
+            height = self.height(item, top)
+            self.boxes[item["name"]] = None if height is None else (item["left"], top, item["width"], height)
+
+
+def check_placement():
+    """Every item with a colour of its own in every layout case: its fill where the rules place it (a table: its top,
+    its left and the sum of its columns as its width), no fill when it or its rectangle is hidden; the body's fill is
+    the printable area."""
+    good = total = 0
+    unknown = []
+    notes = []
+    for case, (definition, _) in sorted(layout.cases().items()):
+        placement = Placement(case, definition)
+        names = {item["name"]: item for item in placement.items}
+        for item in placement.items:
+            colour = item["colour"]
+            if not colour or not colour.startswith("#"):
+                continue
+            found = fills_of(case, colour)
+            if item["kind"] == "body":
+                total += 1
+                good += len(found) == 1 and near(found[0], PRINTABLE)
+                continue
+            box = placement.boxes.get(item["name"])
+            hidden = is_hidden(case, item) or (item["parent"] is not None and is_hidden(case, names[item["parent"]]))
+            if hidden:
+                ok = not found
+            elif box is None:
+                unknown.append(f"{case} {item['name']}")
+                continue
+            elif item["kind"] == "tablix":
+                ok = len(found) == 1 and near(found[0][:3], (box[0], box[1], box[0] + sum(item["columns"])))
+            else:
+                ok = len(found) == 1 and near(found[0], (box[0], box[1], box[0] + box[2], box[1] + box[3]))
+            total += 1
+            good += ok
+            if not ok:
+                notes.append(f"{case} {item['name']}: expected {box}, measured {found}")
+    report("Layout: places of items, rectangles and tables (growth, pushing, hidden items, containers)", good, total,
+           notes)
+    if unknown:
+        print(f"  not checked (under a table without a fill of its own): {', '.join(unknown)}")
+
+
+def check_table_rows():
+    """Tables with cell colours: the cells of a row share its top and bottom, the rows follow each other from the
+    table's top, every cell starts and ends on a column edge (a spanning cell over its columns), and a row is as high
+    as one of its designed heights or as a box of one to five lines."""
+    good = total = 0
+    notes = []
+    for case, (definition, _) in sorted(layout.cases().items()):
+        for table in layout.DESIGNS[definition]:
+            if table["kind"] != "tablix" or is_hidden(case, table):
+                continue
+            colours = {colour.lower() for row in table["cells"] for colour, *_ in row if colour and colour.startswith("#")}
+            # Rows of rectangles grow by the rectangle rule (checked with the list), rows without a fill do not show.
+            holds_rectangle = any(rectangle for row in table["cells"] for *_, rectangle in row)
+            every_row_filled = all(any(c and c.startswith("#") for c, *_ in row) for row in table["cells"])
+            cells = sorted((r[2], r[1], r[3], r[4]) for r in shape_records(case) if r[0] == "fill" and r[5] in colours)
+            if not cells:
+                continue
+            # A table without a fill of its own has no known height; its place is then its designed place.
+            box = Placement(case, definition).boxes.get(table["name"]) or (table["left"], table["top"])
+            edges = [box[0] + sum(table["columns"][:n]) for n in range(len(table["columns"]) + 1)]
+            heights = set(table["rows"]) | {layout.grown(n) for n in range(1, 6)}
+            rows = []
+            for top, left, right, bottom in cells:
+                if rows and abs(rows[-1][0] - top) <= PLACE:
+                    rows[-1][1].append((left, right, bottom))
+                else:
+                    rows.append((top, [(left, right, bottom)]))
+            total += 1
+            ok = abs(rows[0][0] - box[1]) <= PLACE or not every_row_filled
+            for index, (top, row) in enumerate(rows):
+                bottom = row[0][2]
+                ok &= all(abs(b - bottom) <= PLACE for _, _, b in row)
+                ok &= all(any(abs(l - e) <= PLACE for e in edges) and any(abs(r - e) <= PLACE for e in edges)
+                          for l, r, _ in row)
+                ok &= holds_rectangle or any(abs(bottom - top - h) <= PLACE for h in heights)
+                if index + 1 < len(rows):
+                    ok &= abs(rows[index + 1][0] - bottom) <= PLACE
+            good += ok
+            if not ok:
+                notes.append(f"{case} {table['name']}")
+    report("Layout: table rows and cells", good, total, notes)
+
+
+NAMED_COLOURS = {"LightGrey": "#d3d3d3", "Green": "#008000", "Black": "#000000"}
+
+
+def border_lines(left, top, right, bottom):
+    """The four lines of a 1 pt border around a box that touches the body's left or top edge: a side on the edge is
+    cut to 0.5 pt, drawn 0.25 pt inside; the lines reach 0.125 pt past the corners, and an end at a cut side stops on
+    the cut line."""
+    cut_left, cut_top = abs(left - ORIGIN) < EPSILON, abs(top - ORIGIN) < EPSILON
+    x0 = left + 0.25 if cut_left else left - 0.125
+    y0 = top + 0.25 if cut_top else top - 0.125
+    edge_top = top + 0.25 if cut_top else top
+    edge_left = left + 0.25 if cut_left else left
+    return [(x0, edge_top, right + 0.125, edge_top, 0.5 if cut_top else 1),
+            (edge_left, y0, edge_left, bottom + 0.125, 0.5 if cut_left else 1),
+            (x0, bottom, right + 0.125, bottom, 1), (right, y0, right, bottom + 0.125, 1)]
+
+
+def check_borders():
+    """border-solid and image-sizing: a Border is one rectangle 1 pt wide on the box's edge, or four lines when the box
+    touches the body's edge; a BottomBorder one line along the bottom edge; the colour of its name."""
+    good = total = 0
+    notes = []
+    for case in ("border-solid", "image-sizing"):
+        placement = Placement(case, case)
+        strokes = [r for r in shape_records(case) if r[0] == "stroke"]
+        for item in placement.items:
+            box = placement.boxes.get(item["name"])
+            for kind in ("border", "bottom_border"):
+                border = item.get(kind)
+                if not border or box is None:
+                    continue
+                colour = NAMED_COLOURS[border[1] or "Black"]
+                left, top, right, bottom = box[0], box[1], box[0] + box[2], box[1] + box[3]
+                if kind == "bottom_border":
+                    expected = [(left, bottom, right, bottom, 1)]
+                elif abs(left - ORIGIN) < EPSILON or abs(top - ORIGIN) < EPSILON:
+                    expected = border_lines(left, top, right, bottom)
+                else:
+                    expected = [(left, top, right, bottom, 1)]
+                for line in expected:
+                    total += 1
+                    ok = any(near(s[1:5], line[:4]) and s[5] == colour and abs(s[6] - line[4]) < EPSILON
+                             for s in strokes)
+                    good += ok
+                    if not ok:
+                        notes.append(f"{case} {item['name']} {kind}: no stroke {line} {colour}")
+    report("Layout: borders (one rectangle on the edge, four lines at the body's edge, a bottom line, colours)", good,
+           total, notes)
+
+
+PICTURES = {"Wide": (40, 20), "Tall": (20, 40)}
+
+
+def check_images():
+    """image-sizing: FitProportional scales the picture to fit the box less its padding and puts it at the top left;
+    Fit fills the box less its padding (0 unless given); an image moves like any item."""
+    placement = Placement("image-sizing", "image-sizing")
+    with open(os.path.join(MEASURED, "image-sizing.images.txt"), encoding="utf-8") as file:
+        measured = [tuple(map(float, line.split()[2:6])) for line in file]
+    good = total = 0
+    notes = []
+    for item in placement.items:
+        if item["kind"] != "image":
+            continue
+        left, top, width, height = placement.boxes[item["name"]]
+        pad = item["padding"]
+        left, top, width, height = left + pad, top + pad, width - 2 * pad, height - 2 * pad
+        if item["sizing"] == "Fit":
+            expected = (left, top, left + width, top + height)
+        else:
+            w, h = PICTURES[item["picture"]]
+            scale = min(width / w, height / h)
+            expected = (left, top, left + w * scale, top + h * scale)
+        total += 1
+        ok = any(near(found, expected) for found in measured)
+        good += ok
+        if not ok:
+            notes.append(f"{item['name']}: expected {expected}")
+    total += 1
+    good += len(measured) == sum(1 for item in placement.items if item["kind"] == "image")
+    report("Layout: image size and place (FitProportional, Fit, padding, pushed)", good, total, notes)
+
+
+def order_records(case):
+    with open(os.path.join(MEASURED, case + ".order.txt"), encoding="utf-8") as file:
+        return [(kind, int(number)) for _, kind, number in (line.split() for line in file)]
+
+
+def check_order():
+    """overlap-order: items are drawn by ZIndex (absent: 0), then by their top, then by their left; the order of the
+    definition plays no part. border-solid: a box draws its
+    fill, its text, its border; a rectangle its fill, its children, its border. table-borders: each cell's fill and
+    text, then the cells' borders, then the table's border."""
+    good = total = 0
+    design = layout.DESIGNS["overlap-order"]
+    ranked = sorted((item.get("zindex") or 0, item["top"], item["left"], item["colour"].lower())
+                    for item in design if item["kind"] == "text")
+    expected = [colour for *_, colour in ranked]
+    drawn = [r[5] for r in shape_records("overlap-order") if r[0] == "fill" and r[5] in expected]
+    total += 1
+    good += drawn == expected
+
+    shapes = shape_records("border-solid")
+    order = order_records("border-solid")
+    texts = [text for _, _, text in lines("border-solid")]
+
+    def where(predicate):
+        return [position for position, entry in enumerate(order) if predicate(*entry)]
+
+    def shape(kind, colour=None, box=None):
+        return where(lambda k, n: k == "shape" and shapes[n - 1][0] == kind
+                     and (colour is None or shapes[n - 1][5] == colour)
+                     and (box is None or near(shapes[n - 1][1:5], box)))
+
+    def text(value):
+        return where(lambda k, n: k == "text" and texts[n - 1] == value)
+
+    sequences = [[shape("fill", "#e0e0a0"), text("Filled"), shape("stroke", box=(150, 150, 250, 170))],
+                 [shape("fill", "#e0a0e0"), shape("fill", "#a0e0e0"), text("Child"),
+                  shape("stroke", "#008000", (290, 160, 390, 180)), shape("stroke", box=(280, 150, 420, 200))]]
+    for sequence in sequences:
+        total += 1
+        good += all(len(entry) == 1 for entry in sequence) and [e[0] for e in sequence] == sorted(e[0] for e in sequence)
+
+    shapes = shape_records("table-borders")
+    order = order_records("table-borders")
+    strokes = [p for p, (k, n) in enumerate(order) if k == "shape" and shapes[n - 1][0] == "stroke"]
+    cells = [p for p, (k, n) in enumerate(order) if k == "text" or (shapes[n - 1][0] == "fill" and p > 0)]
+    total += 1
+    good += (max(cells) < min(strokes) and shapes[order[strokes[-1]][1] - 1][5] == "#008000"
+             and all(shapes[order[p][1] - 1][5] == "#000000" for p in strokes[:-1]))
+    report("Layout: drawing order (ZIndex, fill-text-border, containers, tables)", good, total)
+
+
+def check_fills():
+    """fill-colours: a background by name, by #RRGGBB and from a field (a name, a #RRGGBB); a text that is no colour
+    draws no fill and warns; rectangles 1 pt and 0.5 pt high are drawn as fills that high."""
+    fills = [r for r in shape_records("fill-colours") if r[0] == "fill"]
+    expected = [("#008000", 30), ("#20a060", 30), ("#ff0000", 30), ("#2060e0", 30), ("#000000", 1),
+                ("#000000", 0.5)]
+    good = sum(1 for colour, height in expected
+               if any(f[5] == colour and abs(f[4] - f[2] - height) <= PLACE for f in fills))
+    with open(os.path.join(MEASURED, "fill-colours.warnings.txt"), encoding="utf-8") as file:
+        good += "rsInvalidColor" in file.read()
+    # Named, Hex, FromField (Red), the cells of Red and #2060E0, the two rules: seven fills, none for "no colour".
+    good += len(fills) == 7 and sum(f[5] == "#ff0000" for f in fills) == 2
+    report("Layout: backgrounds by name, #RRGGBB, field; no colour; thin rules", good, len(expected) + 2)
+
+def check_list():
+    """table-list: each repeated block is the cell's rectangle; inside it T1 grows with its rows' Text and pushes T3,
+    and the block is as high as designed or as its lowest child, whichever is lower down (ConsumeContainerWhitespace
+    true); the blocks follow each other."""
+    table = next(item for item in layout.DESIGNS["table-list"] if item["kind"] == "tablix")
+    block_colour = table["cells"][0][0][0].lower()
+    blocks = [r[1:5] for r in shape_records("table-list") if r[0] == "fill" and r[5] == block_colour]
+    data = layout.CASE_DATA["table-list"][1]
+    good = total = 0
+    top = table["top"]
+    for block, row in zip(blocks, data):
+        lines_in_text = len(row["Text"].splitlines())
+        growth = max(0, layout.grown(lines_in_text) - 20)
+        # T3 lies 5 under T1 (T1 5..25, T3 30..50); the block is 60 high.
+        height = max(table["rows"][0], 30 + 20 + growth)
+        total += 1
+        good += near(block, (table["left"], top, table["left"] + sum(table["columns"]), top + height))
+        top += height
+    total += 1
+    good += len(blocks) == len(data)
+    report("Layout: list blocks (a rectangle per row, growth inside, whitespace consumed)", good, total)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if FONT.units != 2000:
@@ -541,6 +905,13 @@ def main():
     check_padding()
     check_no_growth()
     check_error_values()
+    check_placement()
+    check_table_rows()
+    check_list()
+    check_borders()
+    check_images()
+    check_order()
+    check_fills()
     if failures:
         print("FAILED: " + "; ".join(failures))
         return 1
