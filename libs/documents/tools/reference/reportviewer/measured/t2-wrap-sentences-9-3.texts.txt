@@ -1,0 +1,152 @@
+1 22.000 22.000 Wave To Ty Yo Va
+1 22.000 55.000 the end
+1 22.000 88.000 iiii llll iiii llll
+1 22.000 121.000 WWWW MMMM
+1 22.000 154.000 Wave To Ty Yo \nVa
+1 22.000 198.988 the \nen\nd
+1 22.000 256.721 iiii llll iiii \nllll
+1 22.000 301.709 WWWW \nMMMM
+1 22.000 346.697 Wave To Ty Yo \nVa
+1 22.000 391.686 Wave To Ty Yo \nVa
+1 22.000 436.674 Wave To Ty Yo \nVa
+1 22.000 481.662 Wave To Ty Yo \nVa
+1 22.000 526.650 Wave To Ty Yo \nVa
+1 22.000 571.639 Wave To Ty Yo \nVa
+1 22.000 616.627 Wave To Ty Yo \nVa
+1 22.000 661.615 Wave To Ty Yo \nVa
+1 22.000 706.604 Wave To Ty Yo \nVa
+1 22.000 751.592 Wave To Ty Yo \nVa
+1 22.000 796.580 Wave To Ty Yo \nVa
+1 22.000 841.568 Wave To Ty Yo \nVa
+1 22.000 886.557 Wave To Ty Yo \nVa
+1 22.000 931.545 Wave To Ty Yo \nVa
+1 22.000 976.533 Wave To Ty Yo \nVa
+1 22.000 1021.521 Wave To Ty Yo \nVa
+1 22.000 1066.510 Wave To Ty Yo \nVa
+1 22.000 1111.498 Wave To Ty Yo \nVa
+1 22.000 1156.486 Wave To Ty Yo \nVa
+1 22.000 1201.475 Wave To Ty Yo \nVa
+1 22.000 1246.463 Wave To Ty Yo \nVa
+1 22.000 1291.451 Wave To Ty Yo \nVa
+1 22.000 1336.439 Wave To Ty Yo \nVa
+1 22.000 1381.428 Wave To Ty Yo \nVa
+1 22.000 1426.416 Wave To Ty Yo \nVa
+1 22.000 1471.404 Wave To Ty Yo \nVa
+1 22.000 1516.392 Wave To Ty Yo Va
+1 22.000 1549.392 Wave To Ty Yo Va
+1 22.000 1582.392 Wave To Ty Yo Va
+1 22.000 1615.392 Wave To Ty Yo Va
+1 22.000 1648.392 Wave To Ty Yo Va
+1 22.000 1681.392 Wave To Ty Yo Va
+1 22.000 1714.392 Wave To Ty Yo Va
+1 22.000 1747.392 Wave To Ty Yo Va
+1 22.000 1780.392 Wave To Ty Yo Va
+1 22.000 1813.392 Wave To Ty Yo Va
+1 22.000 1846.393 the \nend
+1 22.000 1891.381 the \nend
+1 22.000 1936.369 the \nend
+1 22.000 1981.357 the \nend
+1 22.000 2026.346 the \nend
+1 22.000 2071.334 the \nend
+1 22.000 2116.323 the \nend
+1 22.000 2161.311 the \nend
+1 22.000 2206.299 the \nend
+1 22.000 2251.288 the \nend
+1 22.000 2296.276 the \nend
+1 22.000 2341.264 the \nend
+1 22.000 2386.252 the \nend
+1 22.000 2431.241 the \nend
+1 22.000 2476.229 the \nend
+1 22.000 2521.217 the \nend
+1 22.000 2566.206 the \nend
+1 22.000 2611.194 the \nend
+1 22.000 2656.182 the \nend
+1 22.000 2701.170 the \nend
+1 22.000 2746.159 the \nend
+1 22.000 2791.147 the \nend
+1 22.000 2836.135 the \nend
+1 22.000 2881.124 the \nend
+1 22.000 2926.112 the \nend
+1 22.000 2971.100 the \nend
+1 22.000 3016.088 the \nend
+1 22.000 3061.077 the \nend
+1 22.000 3106.065 the end
+1 22.000 3139.065 the end
+1 22.000 3172.065 the end
+1 22.000 3205.065 the end
+1 22.000 3238.064 the end
+1 22.000 3271.065 the end
+1 22.000 3304.064 the end
+1 22.000 3337.065 the end
+1 22.000 3370.065 iiii llll iiii \nllll
+1 22.000 3415.053 iiii llll iiii \nllll
+1 22.000 3460.041 iiii llll iiii \nllll
+1 22.000 3505.030 iiii llll iiii \nllll
+1 22.000 3550.018 iiii llll iiii \nllll
+1 22.000 3595.006 iiii llll iiii \nllll
+1 22.000 3639.994 iiii llll iiii \nllll
+1 22.000 3684.983 iiii llll iiii \nllll
+1 22.000 3729.971 iiii llll iiii \nllll
+1 22.000 3774.959 iiii llll iiii \nllll
+1 22.000 3819.948 iiii llll iiii \nllll
+1 22.000 3864.936 iiii llll iiii \nllll
+1 22.000 3909.924 iiii llll iiii \nllll
+1 22.000 3954.913 iiii llll iiii \nllll
+1 22.000 3999.901 iiii llll iiii \nllll
+1 22.000 4044.889 iiii llll iiii \nllll
+1 22.000 4089.878 iiii llll iiii \nllll
+1 22.000 4134.866 iiii llll iiii \nllll
+1 22.000 4179.854 iiii llll iiii \nllll
+1 22.000 4224.842 iiii llll iiii \nllll
+1 22.000 4269.831 iiii llll iiii \nllll
+1 22.000 4314.819 iiii llll iiii \nllll
+1 22.000 4359.807 iiii llll iiii \nllll
+1 22.000 4404.795 iiii llll iiii \nllll
+1 22.000 4449.784 iiii llll iiii \nllll
+1 22.000 4494.771 iiii llll iiii \nllll
+1 22.000 4539.760 iiii llll iiii \nllll
+1 22.000 4584.749 iiii llll iiii \nllll
+1 22.000 4629.737 iiii llll iiii \nllll
+1 22.000 4674.725 iiii llll iiii llll
+1 22.000 4707.725 iiii llll iiii llll
+1 22.000 4740.725 iiii llll iiii llll
+1 22.000 4773.725 iiii llll iiii llll
+1 22.000 4806.725 iiii llll iiii llll
+1 22.000 4839.725 iiii llll iiii llll
+1 22.000 4872.725 iiii llll iiii llll
+1 22.000 4905.725 WWWW \nMMMM
+1 22.000 4950.713 WWWW \nMMMM
+1 22.000 4995.702 WWWW \nMMMM
+1 22.000 5040.689 WWWW \nMMMM
+1 22.000 5085.679 WWWW \nMMMM
+1 22.000 5130.666 WWWW \nMMMM
+1 22.000 5175.655 WWWW \nMMMM
+1 22.000 5220.643 WWWW \nMMMM
+1 22.000 5265.631 WWWW \nMMMM
+1 22.000 5310.620 WWWW \nMMMM
+1 22.000 5355.608 WWWW \nMMMM
+1 22.000 5400.597 WWWW \nMMMM
+1 22.000 5445.585 WWWW \nMMMM
+1 22.000 5490.573 WWWW \nMMMM
+1 22.000 5535.561 WWWW \nMMMM
+1 22.000 5580.549 WWWW \nMMMM
+1 22.000 5625.538 WWWW \nMMMM
+1 22.000 5670.526 WWWW \nMMMM
+1 22.000 5715.515 WWWW \nMMMM
+1 22.000 5760.503 WWWW \nMMMM
+1 22.000 5805.491 WWWW \nMMMM
+1 22.000 5850.479 WWWW \nMMMM
+1 22.000 5895.467 WWWW \nMMMM
+1 22.000 5940.456 WWWW \nMMMM
+1 22.000 5985.444 WWWW MMMM
+1 22.000 6018.444 WWWW MMMM
+1 22.000 6051.444 WWWW MMMM
+1 22.000 6084.444 WWWW MMMM
+1 22.000 6117.444 WWWW MMMM
+1 22.000 6150.444 WWWW MMMM
+1 22.000 6183.444 WWWW MMMM
+1 22.000 6216.444 WWWW MMMM
+1 22.000 6249.444 WWWW MMMM
+1 22.000 6282.444 WWWW MMMM
+1 22.000 6315.444 WWWW MMMM
+1 22.000 6348.444 WWWW MMMM

@@ -1,0 +1,22 @@
+1 22.000 22.000 alpha-\nbeta \ngamma
+1 22.000 110.552 alpha/bet\na gamma
+1 22.000 184.920 Extraordin\narywordle\nngth word
+1 22.000 273.473 ab \nExtraordin\narywordle\nngth
+1 22.000 376.209 one  two
+1 22.000 436.393 aaaa  \nbbbb
+1 22.000 510.762 right 
+1 22.000 570.946 right
+1 22.000 631.130 middle 
+1 22.000 691.315   lead
+1 22.000 751.499 upper\nlower
+1 22.000 825.867 upper\nlower
+1 22.000 900.236 upper\nlower
+1 22.000 974.604 upper\nlower
+1 22.000 1048.972 upperlower
+1 22.000 1109.156 upper\nlower
+1 22.000 1197.709 upper
+1 22.000 1272.077 abc \ndef\ngh
+1 22.000 1360.629 abc \ndef\ngh
+1 22.000 1449.181 alpha,bet\na,gamma
+1 22.000 1523.550 alpha bet\na gamma
+1 22.000 1597.918 one two

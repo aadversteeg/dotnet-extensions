@@ -138,11 +138,24 @@ Points with three decimals, origin top left of the page, pages from 1:
   the font name (without the subset tag, spaces as `_`) and the size as the PDF sets them. ReportViewer draws a line as
   one text in most cases, but not always: `t4-box` draws `Row1 Hxg` as three texts (`Row`, `1`, ` Hxg`) where
   `t3-lines` draws `Line1 Hxg` as one, and `t2-breaks` splits a line at a lone carriage return;
+- `<case>.texts.txt`: the text of each textbox that prints text, as `page left top text`, in the order page, top,
+  left. A text the PDF draws belongs to the clip path that holds its origin (the origin of its first glyph): the
+  smallest such clip, where an origin up to half a mil (0.036 pt) outside a clip counts as inside, because origins lie
+  on the mil grid and clips do not. The outermost clip (the body area) counts only when no other clip holds the text.
+  A line that a box without `CanGrow` cuts is drawn with its origin below the box (`t4-box`): when no clip but the
+  outermost holds its origin, the text belongs to the smallest clip that holds the top of its glyphs (the origin
+  raised by the ascent the PDF gives the font). `left top` is the top left corner of that clip, which is the content
+  box of the textbox (the box less its padding). Texts on one baseline are joined from left to right; the lines of one box are
+  joined by `\n` written as the two characters backslash and n, and a backslash is written `\\`. A box that prints
+  nothing has no record. An empty line draws nothing, so it does not show (`"a" & vbCrLf & vbCrLf & "b"` reads
+  `a\nb`); spaces that are drawn are kept, leading and trailing ones included. This file has no layout: it is what
+  tests without layout read;
+- `<case>.error.txt`, only for a case with `"fails": true`: the messages of the refusal (see "The program");
 - `<case>.shapes.txt`: `fill page x0 y0 x1 y1 #rrggbb` per filled path, `stroke page x0 y0 x1 y1 #rrggbb width` per
   stroked path (its bounding rectangle), in drawing order;
 - `<case>.clips.txt`: `clip page level x0 y0 x1 y1` per clip path, in drawing order (level 0 is the outermost, the
-  body area inside the page margins): the bounding rectangle of the item's own clip path, not as the clip around it
-  cuts it;
+  body area inside the page margins): the bounding rectangle of the item's own clip path (from its first point on),
+  not as the clip around it cuts it;
 - `<case>.images.txt`, only for a print with an image: `image page x0 y0 x1 y1 width height` (pixels);
 - `<case>.fonts.txt`: `font <name> <type> <encoding> embedded|not-embedded subset|whole <bytes> <family>` per font
   (`<family>`: the family name inside the embedded font program), then `operators` with the count of the text spacing

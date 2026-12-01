@@ -1,0 +1,186 @@
+1 22.000 22.000 The quick brown fox jumps
+1 22.000 70.000 Totals and Values at Year end
+1 22.000 118.000 Seven wide words cover it
+1 22.000 166.000 The quick brown fox \njumps
+1 22.000 232.600 The quick brown fox \njumps
+1 22.000 299.201 The quick brown fox \njumps
+1 22.000 365.801 The quick brown fox \njumps
+1 22.000 432.400 The quick brown fox \njumps
+1 22.000 499.000 The quick brown fox \njumps
+1 22.000 565.600 The quick brown fox \njumps
+1 22.000 632.201 The quick brown fox \njumps
+1 22.000 698.801 The quick brown fox \njumps
+1 22.000 765.400 The quick brown fox \njumps
+1 22.000 832.000 The quick brown fox \njumps
+1 22.000 898.600 The quick brown fox \njumps
+1 22.000 965.201 The quick brown fox \njumps
+1 22.000 1031.801 The quick brown fox \njumps
+1 22.000 1098.400 The quick brown fox \njumps
+1 22.000 1165.000 The quick brown fox \njumps
+1 22.000 1231.600 The quick brown fox \njumps
+1 22.000 1298.201 The quick brown fox \njumps
+1 22.000 1364.801 The quick brown fox \njumps
+1 22.000 1431.400 The quick brown fox \njumps
+1 22.000 1498.000 The quick brown fox \njumps
+1 22.000 1564.600 The quick brown fox \njumps
+1 22.000 1631.201 The quick brown fox \njumps
+1 22.000 1697.801 The quick brown fox \njumps
+1 22.000 1764.400 The quick brown fox \njumps
+1 22.000 1831.011 The quick brown fox \njumps
+1 22.000 1897.610 The quick brown fox \njumps
+1 22.000 1964.210 The quick brown fox \njumps
+1 22.000 2030.811 The quick brown fox \njumps
+1 22.000 2097.410 The quick brown fox \njumps
+1 22.000 2164.010 The quick brown fox jumps
+1 22.000 2212.010 The quick brown fox jumps
+1 22.000 2260.010 The quick brown fox jumps
+1 22.000 2308.010 The quick brown fox jumps
+1 22.000 2356.010 The quick brown fox jumps
+1 22.000 2404.010 The quick brown fox jumps
+1 22.000 2452.010 The quick brown fox jumps
+1 22.000 2500.010 The quick brown fox jumps
+1 22.000 2548.010 The quick brown fox jumps
+1 22.000 2596.010 The quick brown fox jumps
+1 22.000 2644.010 The quick brown fox jumps
+1 22.000 2692.010 The quick brown fox jumps
+1 22.000 2740.010 The quick brown fox jumps
+1 22.000 2788.010 The quick brown fox jumps
+1 22.000 2836.010 The quick brown fox jumps
+1 22.000 2884.010 The quick brown fox jumps
+1 22.000 2932.010 The quick brown fox jumps
+1 22.000 2980.010 The quick brown fox jumps
+1 22.000 3028.010 The quick brown fox jumps
+1 22.000 3076.010 The quick brown fox jumps
+1 22.000 3124.010 The quick brown fox jumps
+1 22.000 3172.010 The quick brown fox jumps
+1 22.000 3220.010 The quick brown fox jumps
+1 22.000 3268.010 The quick brown fox jumps
+1 22.000 3316.010 The quick brown fox jumps
+1 22.000 3364.010 The quick brown fox jumps
+1 22.000 3412.010 The quick brown fox jumps
+1 22.000 3460.010 The quick brown fox jumps
+1 22.000 3508.010 The quick brown fox jumps
+1 22.000 3556.010 The quick brown fox jumps
+1 22.000 3604.010 The quick brown fox jumps
+1 22.000 3652.011 Totals and Values at Year \nend
+1 22.000 3718.610 Totals and Values at Year \nend
+1 22.000 3785.210 Totals and Values at Year \nend
+1 22.000 3851.811 Totals and Values at Year \nend
+1 22.000 3918.410 Totals and Values at Year \nend
+1 22.000 3985.011 Totals and Values at Year \nend
+1 22.000 4051.610 Totals and Values at Year \nend
+1 22.000 4118.210 Totals and Values at Year \nend
+1 22.000 4184.811 Totals and Values at Year \nend
+1 22.000 4251.410 Totals and Values at Year \nend
+1 22.000 4318.011 Totals and Values at Year \nend
+1 22.000 4384.610 Totals and Values at Year \nend
+1 22.000 4451.210 Totals and Values at Year \nend
+1 22.000 4517.811 Totals and Values at Year \nend
+1 22.000 4584.410 Totals and Values at Year \nend
+1 22.000 4651.011 Totals and Values at Year \nend
+1 22.000 4717.610 Totals and Values at Year \nend
+1 22.000 4784.210 Totals and Values at Year \nend
+1 22.000 4850.811 Totals and Values at Year \nend
+1 22.000 4917.410 Totals and Values at Year \nend
+1 22.000 4984.011 Totals and Values at Year \nend
+1 22.000 5050.610 Totals and Values at Year \nend
+1 22.000 5117.210 Totals and Values at Year \nend
+1 22.000 5183.811 Totals and Values at Year \nend
+1 22.000 5250.410 Totals and Values at Year \nend
+1 22.000 5317.011 Totals and Values at Year \nend
+1 22.000 5383.620 Totals and Values at Year \nend
+1 22.000 5450.221 Totals and Values at Year \nend
+1 22.000 5516.820 Totals and Values at Year \nend
+1 22.000 5583.420 Totals and Values at Year \nend
+1 22.000 5650.020 Totals and Values at Year end
+1 22.000 5698.020 Totals and Values at Year end
+1 22.000 5746.020 Totals and Values at Year end
+1 22.000 5794.020 Totals and Values at Year end
+1 22.000 5842.020 Totals and Values at Year end
+1 22.000 5890.020 Totals and Values at Year end
+1 22.000 5938.020 Totals and Values at Year end
+1 22.000 5986.020 Totals and Values at Year end
+1 22.000 6034.020 Totals and Values at Year end
+1 22.000 6082.020 Totals and Values at Year end
+1 22.000 6130.020 Totals and Values at Year end
+1 22.000 6178.020 Totals and Values at Year end
+1 22.000 6226.020 Totals and Values at Year end
+1 22.000 6274.020 Totals and Values at Year end
+1 22.000 6322.020 Totals and Values at Year end
+1 22.000 6370.020 Totals and Values at Year end
+1 22.000 6418.020 Totals and Values at Year end
+1 22.000 6466.020 Totals and Values at Year end
+1 22.000 6514.020 Totals and Values at Year end
+1 22.000 6562.020 Totals and Values at Year end
+1 22.000 6610.020 Totals and Values at Year end
+1 22.000 6658.020 Totals and Values at Year end
+1 22.000 6706.020 Totals and Values at Year end
+1 22.000 6754.020 Totals and Values at Year end
+1 22.000 6802.020 Totals and Values at Year end
+1 22.000 6850.020 Totals and Values at Year end
+1 22.000 6898.020 Totals and Values at Year end
+1 22.000 6946.020 Totals and Values at Year end
+1 22.000 6994.020 Totals and Values at Year end
+1 22.000 7042.020 Totals and Values at Year end
+1 22.000 7090.020 Totals and Values at Year end
+1 22.000 7138.021 Seven wide words cover \nit
+1 22.000 7204.620 Seven wide words cover \nit
+1 22.000 7271.221 Seven wide words cover \nit
+1 22.000 7337.820 Seven wide words cover \nit
+1 22.000 7404.420 Seven wide words cover \nit
+1 22.000 7471.021 Seven wide words cover \nit
+1 22.000 7537.620 Seven wide words cover \nit
+1 22.000 7604.221 Seven wide words cover \nit
+1 22.000 7670.820 Seven wide words cover \nit
+1 22.000 7737.420 Seven wide words cover \nit
+1 22.000 7804.021 Seven wide words cover \nit
+1 22.000 7870.620 Seven wide words cover \nit
+1 22.000 7937.221 Seven wide words cover \nit
+1 22.000 8003.820 Seven wide words cover \nit
+1 22.000 8070.420 Seven wide words cover \nit
+1 22.000 8137.021 Seven wide words cover \nit
+1 22.000 8203.621 Seven wide words cover \nit
+1 22.000 8270.222 Seven wide words cover \nit
+1 22.000 8336.822 Seven wide words cover \nit
+1 22.000 8403.422 Seven wide words cover \nit
+1 22.000 8470.022 Seven wide words cover \nit
+1 22.000 8536.623 Seven wide words cover \nit
+1 22.000 8603.224 Seven wide words cover \nit
+1 22.000 8669.823 Seven wide words cover \nit
+1 22.000 8736.424 Seven wide words cover \nit
+1 22.000 8803.024 Seven wide words cover \nit
+1 22.000 8869.625 Seven wide words cover \nit
+1 22.000 8936.225 Seven wide words cover \nit
+1 22.000 9002.825 Seven wide words cover \nit
+1 22.000 9069.424 Seven wide words cover it
+1 22.000 9117.424 Seven wide words cover it
+1 22.000 9165.424 Seven wide words cover it
+1 22.000 9213.424 Seven wide words cover it
+1 22.000 9261.424 Seven wide words cover it
+1 22.000 9309.424 Seven wide words cover it
+1 22.000 9357.425 Seven wide words cover it
+1 22.000 9405.425 Seven wide words cover it
+1 22.000 9453.425 Seven wide words cover it
+1 22.000 9501.425 Seven wide words cover it
+1 22.000 9549.425 Seven wide words cover it
+1 22.000 9597.425 Seven wide words cover it
+1 22.000 9645.425 Seven wide words cover it
+1 22.000 9693.425 Seven wide words cover it
+1 22.000 9741.425 Seven wide words cover it
+1 22.000 9789.424 Seven wide words cover it
+1 22.000 9837.424 Seven wide words cover it
+1 22.000 9885.424 Seven wide words cover it
+1 22.000 9933.424 Seven wide words cover it
+1 22.000 9981.425 Seven wide words cover it
+1 22.000 10029.425 Seven wide words cover it
+1 22.000 10077.425 Seven wide words cover it
+1 22.000 10125.425 Seven wide words cover it
+1 22.000 10173.425 Seven wide words cover it
+1 22.000 10221.425 Seven wide words cover it
+1 22.000 10269.425 Seven wide words cover it
+1 22.000 10317.425 Seven wide words cover it
+1 22.000 10365.425 Seven wide words cover it
+1 22.000 10413.425 Seven wide words cover it
+1 22.000 10461.425 Seven wide words cover it
+1 22.000 10509.424 Seven wide words cover it
+1 22.000 10557.424 Seven wide words cover it
