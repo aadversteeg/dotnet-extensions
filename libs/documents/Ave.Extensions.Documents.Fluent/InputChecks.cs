@@ -135,7 +135,7 @@ internal static class InputChecks
 
         if (!Enum.IsDefined(profile.FontMetricRounding))
         {
-            yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The font metric rounding policy must be Exact or WholePixels.",
+            yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The font metric rounding policy must be Exact, WholePixels or WindowsThousandthInches.",
                 ((int)profile.FontMetricRounding).ToString(System.Globalization.CultureInfo.InvariantCulture), "font-metric-rounding", source);
         }
 
@@ -147,8 +147,14 @@ internal static class InputChecks
 
         if (!Enum.IsDefined(profile.LengthRounding))
         {
-            yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The length rounding policy must be Exact or SixtyFourthPixels.",
+            yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The length rounding policy must be Exact, SixtyFourthPixels or ThousandthInches.",
                 ((int)profile.LengthRounding).ToString(System.Globalization.CultureInfo.InvariantCulture), "length-rounding", source);
+        }
+
+        if (!Enum.IsDefined(profile.TextAdvances))
+        {
+            yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The text advances policy must be Shaped or MeasuredKernedDrawnPlain.",
+                ((int)profile.TextAdvances).ToString(System.Globalization.CultureInfo.InvariantCulture), "text-advances", source);
         }
 
         if (!Enum.IsDefined(profile.SplitLineHalves))

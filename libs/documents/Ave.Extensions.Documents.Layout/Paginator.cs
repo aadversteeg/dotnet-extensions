@@ -290,7 +290,7 @@ public static class Paginator
     /// <summary>A fragment moved to its place on the page, its inline boxes and bullets on whole pixels of the page
     /// and gaps around the ink cut there, as the policies say.</summary>
     private static Result<PlacedFragment, Error> OnPage(PlacedFragment fragment, Point by, InlineBoxPixels.Policies policies) =>
-        policies.None ? Result<PlacedFragment, Error>.Success(Moved(fragment, by)) : InlineBoxPixels.Snap(Moved(fragment, by), policies);
+        policies.None ? Result<PlacedFragment, Error>.Success(Moved(fragment, by)) : InlineBoxPixels.Snap(Moved(fragment, by), policies, by);
 
     /// <summary>The pages of a document, and how many times the paginator laid its body out to settle them.</summary>
     /// <param name="Pages">One fragment per page.</param>

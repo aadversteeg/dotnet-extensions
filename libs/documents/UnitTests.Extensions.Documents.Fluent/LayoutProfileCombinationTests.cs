@@ -73,7 +73,7 @@ public class LayoutProfileCombinationTests
             }
         }
 
-        firstSlices.Should().HaveCount(4).And.AllBeEquivalentTo(firstSlices[0]);
+        firstSlices.Should().HaveCount(Enum.GetValues<EmptyRowParts>().Length * Enum.GetValues<FontMetricRounding>().Length).And.AllBeEquivalentTo(firstSlices[0]);
     }
 
     /// <summary>The text of every glyph run outside artifacts, word by word.</summary>

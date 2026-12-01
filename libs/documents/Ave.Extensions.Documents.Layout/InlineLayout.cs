@@ -225,16 +225,39 @@ public static class InlineLayout
     /// shaped: both its edges are safe places to break, so the breaker never asks for it again; if it did, it gets the same
     /// glyph.</remarks>
     private static Result<ValueList<TextLine>, Error> BreakLines(IReadOnlyList<LineBoxes.Item> runs, double width, BoxStyle paragraph, LayoutProfile profile) =>
-        OnlyEdges(runs) is { } edges ? Result<ValueList<TextLine>, Error>.Success(edges) : GreedyLineBreaker.BreakLines([.. runs.Select(LineBoxes.GlyphsOf)], WhiteSpaceOf(runs, paragraph), width, (run, text, showsHyphen, budget) => runs[run] switch
+        OnlyEdges(runs) is { } edges ? Result<ValueList<TextLine>, Error>.Success(edges) : GreedyLineBreaker.BreakLines([.. runs.Select(LineBoxes.GlyphsOf)], WhiteSpaceOf(runs, paragraph), RoomOf(width, profile.LengthRounding), (run, text, showsHyphen, budget) => runs[run] switch
             {
                 LineBoxes.ShapedRun shaped => Shaper.ShapeLinePiece(text, shaped.Font, ShapingSizeOf(profile.FontSizeRounding, shaped.Run.Style.FontSize.Points), showsHyphen, budget, FeaturesOf(shaped.Run.Style))
-                    .OnSuccessMap(glyphs => (ValueList<ShapedGlyph>)[.. Spaced(glyphs, shaped.Run.Style)])
+                    .OnSuccessMap(glyphs => (ValueList<ShapedGlyph>)[.. Spaced(MeasuredAdvances(glyphs, shaped.Font, shaped.Run.Style.FontSize.Points, profile.TextAdvances), shaped.Run.Style)])
                     .MapError(error => error.WithSource(shaped.Run.Source)),
                 var atomic => Result<ValueList<ShapedGlyph>, Error>.Success(LineBoxes.GlyphsOf(atomic)),
             },
             LineEndAtSpace(runs, paragraph.TextAlign),
             profile.LengthRounding == LengthRounding.SixtyFourthPixels ? SixtyFourthPixel : 0,
             profile.LineBreakRules == LineBreakRules.Chromium ? LineBreakTailoring.Chromium : LineBreakTailoring.None);
+
+    /// <summary>
+    /// The width the line breaker fits a line to. THE RULE FOR A LINE THAT KEEPS ITS LAST WORD ON THE GRID
+    /// (<see cref="LengthRounding.ThousandthInches"/>, ReportViewer's plain rule): a line keeps its last word while the
+    /// content width to the nearest thousandth of an inch is at least the line's width to the nearest thousandth, so while
+    /// the line is less than half a thousandth wider than that content width on the grid (a line exactly half a thousandth
+    /// wider is a thousandth wider to the nearest, a half going away from zero). Cases <c>t2-wrap-*</c> and
+    /// <c>t2-wrap-sentences-*</c>, 33 of 51 sweeps; the others are listed differences. Every other value: the width as it is.
+    /// </summary>
+    private static double RoomOf(double width, LengthRounding lengths) =>
+        lengths == LengthRounding.ThousandthInches ? ThousandthInches.Nearest(width) + (ThousandthInches.Points / 2) - (2 * Fitting.TolerancePoints) : width;
+
+    /// <summary>
+    /// The glyphs a run is measured with (<see cref="TextAdvances"/>): as shaped, and under
+    /// <see cref="TextAdvances.MeasuredKernedDrawnPlain"/> for a font with a <c>kern</c> table each glyph at its own advance
+    /// width, without any kerning (THE RULE FOR KERNING BY FONT, measured once outside the reference folder's cases: a font
+    /// with a <c>kern</c> table is measured without kerning, also where it has GPOS kerning; one without, as Lato, with
+    /// its GPOS <c>kern</c> pairs, which the shaper applies).
+    /// </summary>
+    private static IReadOnlyList<ShapedGlyph> MeasuredAdvances(IReadOnlyList<ShapedGlyph> glyphs, TrueTypeFont font, double fontSize, TextAdvances advances) =>
+        advances == TextAdvances.MeasuredKernedDrawnPlain && font.Layout.Kerning.Subtables.Count > 0
+            ? [.. glyphs.Select(glyph => glyph.IsLineBreak || glyph.IsInvisible ? glyph : glyph with { Advance = font.Metrics.ToPoints(font.AdvanceWidth(glyph.Glyph), fontSize) })]
+            : glyphs;
 
     /// <summary>
     /// The lines of a paragraph whose only content is the edges of inline boxes and white space that collapses away (an
@@ -461,7 +484,7 @@ public static class InlineLayout
             {
                 ImmutableArray<(GroupMember? Member, LineBoxes.Item? Edge)> stretch = [.. members];
                 stretches.Add(ShapingGroups([.. stretch.Where(entry => entry.Member is not null).Select(entry => entry.Member!)])
-                    .TraverseAll(group => group[0].Font.IsFailure ? Result<IEnumerable<LineBoxes.ShapedRun>, Error>.Failure(group[0].Font.Error) : ShapeGroup(group, environment.Profile.FontSizeRounding))
+                    .TraverseAll(group => group[0].Font.IsFailure ? Result<IEnumerable<LineBoxes.ShapedRun>, Error>.Failure(group[0].Font.Error) : ShapeGroup(group, environment.Profile.FontSizeRounding, environment.Profile.TextAdvances))
                     .OnSuccessMap(shaped => InPlace(stretch, [.. shaped.SelectMany(group => group)])));
                 members.Clear();
             }
@@ -686,8 +709,9 @@ public static class InlineLayout
     /// </summary>
     /// <param name="group">The runs of one group; every run has a font.</param>
     /// <param name="sizes">The sizes the text is shaped at (<see cref="ShapingSizeOf"/>).</param>
+    /// <param name="advances">The advances the text is measured with (<see cref="MeasuredAdvances"/>).</param>
     /// <returns>Every run of the group with its glyphs, or the errors.</returns>
-    private static Result<IEnumerable<LineBoxes.ShapedRun>, Error> ShapeGroup(IReadOnlyList<GroupMember> group, FontSizeRounding sizes)
+    private static Result<IEnumerable<LineBoxes.ShapedRun>, Error> ShapeGroup(IReadOnlyList<GroupMember> group, FontSizeRounding sizes, TextAdvances advances = TextAdvances.Shaped)
     {
         // The text is shaped in the font of the first run with text; a run without text keeps its own font, which its empty
         // inline box counts for the line's height with (LineBoxes.Build). A group of runs without text shapes nothing.
@@ -699,7 +723,7 @@ public static class InlineLayout
         var (font, size) = (shaping.Font.Value, shaping.Run.Style.FontSize.Points);
         Result<IEnumerable<LineBoxes.ShapedRun>, Error> Alone(GroupMember member) =>
             Shaper.Shape(member.Text, member.Font.Value, ShapingSizeOf(sizes, member.Run.Style.FontSize.Points), FeaturesOf(member.Run.Style))
-                .OnSuccessMap(glyphs => (IEnumerable<LineBoxes.ShapedRun>)[new LineBoxes.ShapedRun(member.Run, member.Font.Value, [.. Spaced(glyphs, member.Run.Style)]) { Groups = member.Groups }])
+                .OnSuccessMap(glyphs => (IEnumerable<LineBoxes.ShapedRun>)[new LineBoxes.ShapedRun(member.Run, member.Font.Value, [.. Spaced(MeasuredAdvances(glyphs, member.Font.Value, member.Run.Style.FontSize.Points, advances), member.Run.Style)]) { Groups = member.Groups }])
                 .MapError(error => error.WithSource(member.Run.Source));
         if (group.Count == 1)
         {
@@ -728,7 +752,7 @@ public static class InlineLayout
                 next++;
             }
 
-            runs.Add(new LineBoxes.ShapedRun(member.Run, member.Font.Value, [.. Spaced(glyphs.Skip(start).Take(next - start).ToList(), member.Run.Style)]) { Groups = member.Groups });
+            runs.Add(new LineBoxes.ShapedRun(member.Run, member.Font.Value, [.. Spaced(MeasuredAdvances(glyphs.Skip(start).Take(next - start).ToList(), font, size, advances), member.Run.Style)]) { Groups = member.Groups });
         }
 
         return Result<IEnumerable<LineBoxes.ShapedRun>, Error>.Success(runs);
@@ -767,7 +791,7 @@ public static class InlineLayout
                 return SlicedBox.Placed(placed.ToImmutable(), bottom, new InlineBreakToken(index), target.Appeal);
             }
 
-            var built = LineBoxes.Build(lines[index], runs, contentWidth, style.TextAlign, isLastLine: index == lines.Count - 1, strut, rounding, outlines, empty[index]);
+            var built = LineBoxes.Build(lines[index], runs, contentWidth, style.TextAlign, isLastLine: index == lines.Count - 1, strut, rounding, outlines, empty[index], profile.LengthRounding, profile.TextAdvances);
             if (built.IsFailure)
             {
                 return Result<Maybe<SlicedBox.Content>, Error>.Failure(built.Error);
