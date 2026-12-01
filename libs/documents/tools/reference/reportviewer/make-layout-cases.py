@@ -29,6 +29,7 @@ pt, HEADER, MARGIN = _text_cases.pt, _text_cases.HEADER, _text_cases.MARGIN
 PAGE_WIDTH = 595.276  # A4: 210 mm
 PAGE_HEIGHT = 841.89  # A4: 297 mm
 BODY_WIDTH = 480
+PRINTABLE_WIDTH = round(PAGE_WIDTH - 2 * MARGIN, 3)  # 555.276
 PITCH = 14.184
 PADDING = 2
 
@@ -260,11 +261,11 @@ def group_member(name, expression, inner):
 
 
 def report(items, height, body_background=True, body_border=None, design=None, consume=True, data=False,
-           parameters="", images=None):
+           parameters="", images=None, body_width=BODY_WIDTH):
     """One A4 page; the body `BODY_WIDTH` wide and `height` high, with a background colour of its own."""
     colour = design.colour() if body_background is True else body_background
     if design is not None:
-        design.add("Body", "body", colour, 0, 0, BODY_WIDTH, height, body_border=body_border)
+        design.add("Body", "body", colour, 0, 0, body_width, height, body_border=body_border)
     consume_xml = f"  <ConsumeContainerWhitespace>{'true' if consume else 'false'}</ConsumeContainerWhitespace>\n" \
         if consume is not None else ""
     image_xml = ""
@@ -274,7 +275,7 @@ def report(items, height, body_background=True, body_border=None, design=None, c
             f"</EmbeddedImage>\n" for name, data_ in images.items()) + "  </EmbeddedImages>\n")
     return (HEADER + consume_xml + "  <Body>\n    <ReportItems>\n" + "".join(items) + "    </ReportItems>\n"
             + f"    <Height>{pt(height)}</Height>\n    {style_xml(colour, body_border)}\n  </Body>\n"
-            + f"  <Width>{pt(BODY_WIDTH)}</Width>\n"
+            + f"  <Width>{pt(body_width)}</Width>\n"
             + f"  <Page>\n    <PageHeight>297mm</PageHeight>\n    <PageWidth>210mm</PageWidth>\n"
             + "".join(f"    <{side}Margin>{pt(MARGIN)}</{side}Margin>\n" for side in ("Left", "Right", "Top", "Bottom"))
             + "  </Page>\n" + parameters + (data_xml(ROW_FIELDS) if data else "") + image_xml + "</Report>\n")
@@ -752,6 +753,30 @@ def hidden_value(expression, rows, row=None):
     raise ValueError(f"no value known for the Hidden expression {expression}")
 
 
+def rect_edges(framed):
+    """A rectangle (240 x 140, at 100, 40, well inside the body), with a border of its own when `framed`, holding boxes
+    with Border Solid Black (no background) on its left, top, right and bottom edges, in its top left and bottom right
+    corners, and one in the middle."""
+    def build(s):
+        def inner(at):
+            boxes = [("OnLeft", 0, 60), ("OnTop", 90, 0), ("OnRight", 180, 60), ("OnBottom", 90, 120),
+                     ("CornerTopLeft", 0, 0), ("CornerBottomRight", 180, 120), ("Middle", 90, 60)]
+            return "".join(s.text(name, left, top, 60, 20, value="e", background=False, border=SOLID_BLACK,
+                                  offset=at)
+                           for name, left, top in boxes)
+        return [s.rectangle("R", 100, 40, 240, 140, inner, background=False,
+                            border=SOLID_BLACK if framed else None)], 260, {"body_background": False}
+    return build
+
+
+def body_right_edge(width):
+    """A box with Border Solid Black whose right side lies on the body's right edge; the body `width` wide."""
+    def build(s):
+        return [s.text("OnBodyRight", width - 100, 40, 100, 20, background=False, border=SOLID_BLACK)], 100, {
+            "body_background": False, "body_width": width}
+    return build
+
+
 DEFINITIONS = {
     # Growth and pushing in the body.
     "layout-push-gap-0": push(0), "layout-push-gap-3": push(3), "layout-push-gap-37": push(37),
@@ -781,7 +806,9 @@ DEFINITIONS = {
     "table-borders": table_borders, "table-borders-plain": table_borders_plain,
     "table-geometry-small": table_geometry_small, "table-list": table_list, "table-in-rectangle": table_in_rectangle,
     # Borders, fills, images, overlap.
-    "border-solid": borders, "fill-colours": fills, "border-body": body_style, "image-sizing": images_case,
+    "border-solid": borders, "border-rect-edges": rect_edges(True), "border-rect-edges-plain": rect_edges(False),
+    "border-body-right": body_right_edge(BODY_WIDTH), "border-body-right-full": body_right_edge(PRINTABLE_WIDTH),
+    "fill-colours": fills, "border-body": body_style, "image-sizing": images_case,
     "overlap-order": overlap_order, "overlap-kinds": overlap_kinds, "overlap-push": overlap_push,
 }
 
