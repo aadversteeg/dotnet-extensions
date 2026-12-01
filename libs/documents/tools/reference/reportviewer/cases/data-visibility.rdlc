@@ -157,7 +157,7 @@
       </Tablix>
       <Tablix Name="GroupTable">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>300pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="GroupTabler0c0">

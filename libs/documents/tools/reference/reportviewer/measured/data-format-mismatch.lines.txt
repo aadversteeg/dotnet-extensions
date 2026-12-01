@@ -1,0 +1,50 @@
+1 22.016 30.944 Lato 7.999 n2 DateTime 2026-03-15 14:30:05
+1 539.984 238.952 Lato 7.999 MMMM yyyy
+1 22.016 254.936 Lato 7.999 MMMM yyyy Int32 -12
+1 536.960 254.936 Lato 7.999 -MMMM yyyy
+1 22.016 270.920 Lato 7.999 MMMM yyyy Decimal 1234.5
+1 539.984 270.920 Lato 7.999 MMMM yyyy
+1 22.016 286.904 Lato 7.999 MMMM yyyy Decimal -1234.5
+1 536.960 286.904 Lato 7.999 -MMMM yyyy
+1 22.016 302.960 Lato 7.999 MM-dd-yyyy Int32 12
+1 541.784 302.960 Lato 7.999 MM-dd-yyyy
+1 22.016 318.944 Lato 7.999 MM-dd-yyyy Int32 -12
+1 538.760 318.944 Lato 7.999 -MM-dd-yyyy
+1 22.016 334.928 Lato 7.999 MM-dd-yyyy Decimal 1234.5
+1 541.784 334.928 Lato 7.999 MM-dd-yyyy
+1 22.016 350.912 Lato 7.999 MM-dd-yyyy Decimal -1234.5
+1 538.760 350.912 Lato 7.999 -MM-dd-yyyy
+1 22.016 366.896 Lato 7.999 dd/MM/yyyy Int32 12
+1 540.488 366.896 Lato 7.999 dd/MM/yyyy
+1 22.016 382.952 Lato 7.999 dd/MM/yyyy Int32 -12
+1 537.464 382.952 Lato 7.999 -dd/MM/yyyy
+1 22.016 398.936 Lato 7.999 dd/MM/yyyy Decimal 1234.5
+1 540.488 398.936 Lato 7.999 dd/MM/yyyy
+1 22.016 238.952 Lato 7.999 MMMM yyyy Int32 12
+1 538.760 222.896 Lato 7.999 -yyyy-MM-dd
+1 22.016 222.896 Lato 7.999 yyyy-MM-dd Decimal -1234.5
+1 541.784 206.912 Lato 7.999 yyyy-MM-dd
+1 578.936 30.944 Lato 7.999 n2
+1 22.016 46.928 Lato 7.999 n2 Boolean true
+1 261.992 46.928 Lato 7.999 True
+1 22.016 62.912 Lato 7.999 yyyy-MM-dd Int32 1234
+1 541.784 62.912 Lato 7.999 yyyy-MM-dd
+1 22.016 78.896 Lato 7.999 yyyy-MM-dd Decimal 1234.5
+1 541.784 78.896 Lato 7.999 yyyy-MM-dd
+1 22.016 94.952 Lato 7.999 yyyy-MM-dd Double 1234.5
+1 541.784 94.952 Lato 7.999 yyyy-MM-dd
+1 22.016 110.936 Lato 7.999 MMMM yyyy Boolean true
+1 22.016 414.920 Lato 7.999 dd/MM/yyyy Decimal -1234.5
+1 261.992 110.936 Lato 7.999 True
+1 578.720 126.920 Lato 7.999 72
+1 22.016 142.904 Lato 7.999 n2 DateTime 2026-03-15 14:30:05.7
+1 578.936 142.904 Lato 7.999 n2
+1 22.016 158.960 Lato 7.999 f2 DateTime 2026-03-15 14:30:05
+1 578.720 158.960 Lato 7.999 02
+1 22.016 174.944 Lato 7.999 yyyy-MM-dd Int32 12
+1 541.784 174.944 Lato 7.999 yyyy-MM-dd
+1 22.016 190.928 Lato 7.999 yyyy-MM-dd Int32 -12
+1 538.760 190.928 Lato 7.999 -yyyy-MM-dd
+1 22.016 206.912 Lato 7.999 yyyy-MM-dd Decimal 1234.5
+1 22.016 126.920 Lato 7.999 f2 DateTime 2026-03-15 14:30:05.7
+1 537.464 414.920 Lato 7.999 -dd/MM/yyyy

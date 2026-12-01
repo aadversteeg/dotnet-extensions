@@ -1,0 +1,40 @@
+{
+  "report": "data-filter-constant-decimal.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Fives": {
+      "fields": {
+        "IntF": "Int32",
+        "LongF": "Int64",
+        "DecF": "Decimal",
+        "StrF": "String",
+        "Word": "String"
+      },
+      "rows": [
+        {
+          "IntF": 5,
+          "LongF": 5,
+          "DecF": "5",
+          "StrF": "5",
+          "Word": "ABC"
+        },
+        {
+          "IntF": 6,
+          "LongF": 6,
+          "DecF": "5.00",
+          "StrF": "6",
+          "Word": "abc"
+        },
+        {
+          "IntF": 5,
+          "LongF": 7,
+          "DecF": "6",
+          "StrF": "05",
+          "Word": "x"
+        }
+      ]
+    }
+  },
+  "fails": "Cannot compare data of types System.Decimal and System.String"
+}

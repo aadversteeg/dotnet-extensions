@@ -4,12 +4,12 @@
 1 22.000 54.000 box hidden No
 1 262.000 54.000 printed
 1 22.000 86.000 table over Lines hidden CountRows() = 0
-1 22.000 134.000 group row hidden when Sum(Qty) = First(Qty, Lines) * \n4: First(Kind)
-1 217.000 134.000 b
-1 307.000 134.000 Sum(Qty)
+1 22.000 134.000 group row hidden when Sum(Qty) = First(Qty, Lines) * 4: First(Kind)
+1 322.000 134.000 b
+1 412.000 134.000 Sum(Qty)
 1 502.000 134.000 9
-1 22.000 160.609 group row hidden when Sum(Qty) = First(Qty, Lines) * \n4: First(Kind)
-1 307.000 160.609 Sum(Qty)
-1 502.000 160.609 4
-1 22.000 187.217 footer hidden Sum(Qty) = First(Qty, Lines)
-1 217.000 187.217 21
+1 22.000 150.000 group row hidden when Sum(Qty) = First(Qty, Lines) * 4: First(Kind)
+1 412.000 150.000 Sum(Qty)
+1 502.000 150.000 4
+1 22.000 166.000 footer hidden Sum(Qty) = First(Qty, Lines)
+1 322.000 166.000 21
