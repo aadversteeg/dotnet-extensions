@@ -454,7 +454,7 @@ def header_rows(keeps, top=110):
     def build(s):
         members = [static(keeps[0]), static(keeps[1]), details("T"), static()]
         table = tablix(s, "T", 0, top, (80, 100),
-                       [(20, [Cell("H1"), Cell("H2")]), (20, [Cell("G1"), Cell("G2")]),
+                       [(20, [Cell("H1"), Cell("H2")]), (20, [Cell("K1"), Cell("K2")]),
                         (20, [Cell("=Fields!Name.Value"), Cell("d")]), (20, [Cell("F1"), Cell("F2")])], members)
         return [s.text("A", 0, 0), table, s.text("U", 0, top + 90)], top + 120, {"data": True}
     return build
