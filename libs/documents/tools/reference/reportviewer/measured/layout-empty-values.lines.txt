@@ -1,0 +1,4 @@
+1 22.016 46.136 Lato 9.999 UnderEmpty8
+1 251.984 46.136 Lato 9.999 UnderNull8
+1 132.032 58.160 Lato 9.999 UnderEmpty20
+1 362.000 58.160 Lato 9.999 UnderNull20

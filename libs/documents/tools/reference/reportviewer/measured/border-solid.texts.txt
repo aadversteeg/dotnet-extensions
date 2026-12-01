@@ -1,0 +1,9 @@
+1 22.000 22.000 TextLightGrey
+1 152.000 22.000 TextGreen
+1 282.000 22.000 TextBlack
+1 22.000 112.000 Bottom
+1 152.000 112.000 Left
+1 252.000 112.000 Right
+1 22.000 152.000 Grown 1\nGrown 2\nGrown 3
+1 152.000 152.000 Filled
+1 292.000 162.000 Child
