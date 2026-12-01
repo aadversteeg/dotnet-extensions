@@ -128,7 +128,8 @@ namespace ReportViewerReference
         }
 
         /// <summary>
-        /// Compares every Lato font installed for the user or the machine with the family's files by content: null when
+        /// Compares every Lato font installed for the user or the machine (every font value whose name or file name holds
+        /// "Lato") with the family's files by content: null when
         /// each installed Lato file equals one of them and each of them is installed, otherwise what differs.
         /// </summary>
         private static string InstalledFontsDifferFrom(string folder)
@@ -143,7 +144,11 @@ namespace ReportViewerReference
                 {
                     foreach (var name in fonts?.GetValueNames() ?? new string[0])
                     {
-                        if (!name.StartsWith("Lato ", StringComparison.OrdinalIgnoreCase) || !(fonts.GetValue(name) is string file))
+                        // A value belongs to the family when its name or its file name holds "Lato" (any casing), so a
+                        // file installed under another value name, or a name without a space after "Lato", is compared too.
+                        if (!(fonts.GetValue(name) is string file)
+                            || (name.IndexOf("Lato", StringComparison.OrdinalIgnoreCase) < 0
+                                && Path.GetFileName(file).IndexOf("Lato", StringComparison.OrdinalIgnoreCase) < 0))
                         {
                             continue;
                         }

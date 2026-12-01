@@ -87,9 +87,10 @@ it measures with GDI+, which knows only installed fonts, and it writes the PDF w
 its own process only (`AddFontResourceEx` with `FR_PRIVATE`) is not seen at all: the print uses Microsoft Sans Serif.
 A font installed for the user but not yet loaded into the session (installed after the last sign-in) is measured, but
 GDI substitutes another font: the PDF then names the font `Lato` while the embedded font program and the widths are
-those of the substitute. So the program checks that Lato is installed and that every installed Lato file
-(for the user or the machine) equals one of the family's files by content and each of them is installed (it stops
-otherwise), and also adds the three files to its own process, which works in any session. `install-fonts.ps1
+those of the substitute. So the program checks that Lato is installed and that every installed Lato file (for the
+user or the machine: every font registry value whose name or file name holds `Lato`, in any casing) equals one of the
+family's files by content and each of them is installed (it stops otherwise), and also adds the three files to its
+own process, which works in any session. `install-fonts.ps1
 -Uninstall` removes only files equal to the family's files. `readback.py` fails when the family name inside an embedded font
 program differs from the font's name in the PDF.
 
