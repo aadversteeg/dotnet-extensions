@@ -24,7 +24,10 @@ namespace Ave.Extensions.Documents.Layout;
 /// its top padding and border, the lowest new bottom of its children (0 without children), its bottom padding and border.
 /// It is as wide as the width it is given.</para>
 /// <para>The children are drawn by <see cref="Placement.Order"/>, then by their designed top, then by their designed left,
-/// never in the order of the model (the reference's "Drawing order": <c>overlap-order</c>, <c>overlap-kinds</c>); each
+/// never in the order of the model (the reference's "Drawing order": <c>overlap-order</c>, <c>overlap-kinds</c>). Not
+/// measured, the engine's choice: the designed top and left decide, not the places after pushing; an order of 0 is drawn
+/// as an item without a <c>ZIndex</c>, and a negative order before it (the reference tried neither 0 nor negative values,
+/// and refuses a negative <c>ZIndex</c> in the definition; the model takes any order). Each
 /// child's centred border (<see cref="BorderPlacement.CentredCutByContainer"/>, <see cref="CentredBorders"/>) right after
 /// the child, so a box draws its fill, its content, then its border, and a placed child its fill, its children, then its
 /// border (<c>border-solid</c>).</para>
@@ -131,16 +134,18 @@ internal static class PlacedLayout
     /// bottom is not below the other's designed top, wherever it lies across; an item's top is its designed top plus the
     /// lowest new bottom of the items above it less their lowest designed bottom; with none above it stays. So moves add up
     /// along a chain, an item that does not grow and ends lower takes the growth up, and an item can move up. The items are
-    /// taken by their designed tops (then by their order in the model), so of two items of no height at one top only the
-    /// first is above the second.
+    /// taken by their designed tops, then by their designed heights, so an item of no height is above every item that starts
+    /// at its top, whatever their order in the model; of two items of no height at one top, which the sentence makes each
+    /// above the other, the first in the model is above the second (not measured: the engine's choice).
     /// <list type="bullet">
     /// <item>A shown child is as high as its <see cref="Placement.Height"/>, or as its content where it is higher and the
     /// child <see cref="Placement.Grows"/>; a placed child takes the height of THE RULE FOR A PLACED CONTAINER, and a table
     /// (a child laid out by <see cref="LayoutAlgorithmId.Tracks"/>) the height of the rows it prints, lower than its
     /// designed height too (the reference's "Tables": its <c>Height</c> plays no part; <c>table-repeat-0</c>: the item under
     /// a table without data rows moves up by the detail row's 20 pt). Content higher
-    /// than a child that does not grow is laid out as it comes and drawn below the child's box, unclipped, over what lies
-    /// there; nothing moves for it (the cut of such text is not built).</item>
+    /// than a child that does not grow is laid out as it comes; nothing moves for it (<c>layout-push-no-grow</c>). LIMIT: it is
+    /// drawn below the child's box, unclipped, over what lies there and past the page area if it reaches that far (the cut
+    /// of such text is not built).</item>
     /// <item><see cref="PlacedHiding.KeepsBox"/>: nothing is laid out or drawn; the child keeps its designed height at the top
     /// the rule gives it.</item>
     /// <item><see cref="PlacedHiding.NoHeight"/>: nothing is laid out or drawn; its new bottom is the top the rule gives it,
@@ -152,7 +157,10 @@ internal static class PlacedLayout
         var items = new Item[children.Count];
         var waiting = new PriorityQueue<int, (double Bottom, int Order)>();
         var (any, lowestNew, lowestDesigned) = (false, double.NegativeInfinity, double.NegativeInfinity);
-        var order = Enumerable.Range(0, children.Count).OrderBy(i => children[i].Style.Placement!.Top.Points).ThenBy(i => i).ToArray();
+        // By designed top, then height, so an item of no height comes before the items that start where it ends, which it
+        // is above; then by the model's order (not measured: two items of no height at one top, the engine's choice).
+        var order = Enumerable.Range(0, children.Count)
+            .OrderBy(i => children[i].Style.Placement!.Top.Points).ThenBy(i => children[i].Style.Placement!.Height.Points).ThenBy(i => i).ToArray();
         for (var rank = 0; rank < order.Length; rank++)
         {
             var index = order[rank];
