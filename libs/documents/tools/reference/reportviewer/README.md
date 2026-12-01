@@ -231,6 +231,7 @@ nulls). Only field and parameter references, `First`, `Sum`, `CountRows`, `CStr`
 | `data-operators-<culture>` (en-us, nl-nl), `data-operators-report-nl-nl` | `&`, `+`, `-`, `*`, `/`, `=`, `Not`, division by zero, precedence, brackets, casing and other lexical forms, failing expressions; the last with report language nl-NL |
 | `data-table-scopes` | aggregates in table header, detail and footer rows; named scopes in the body and in the table; nulls; no rows |
 | `data-table-groups` | one group per table with static rows only, on a string key (null key, keys that differ in case) and on a decimal key (1 and 1.0): order, aggregates, named scopes, a plain field in a group row |
+| `data-table-scopes-subset`, `data-table-groups-subset` | the same definitions and data with only dataset names as scopes: the boxes whose aggregate names a table or a group as its scope, and their labels, stay but hold no text; everything else prints as in the originals |
 | `data-filter-dataset`, `data-filter-table` | `Equal` filters on a dataset and on tables: Integer against Int32 and Int64, String, null; which aggregates they change |
 | `data-visibility`, `data-hidden-null` | `Hidden` by expression on textboxes, tables, static footer rows and a group row |
 | `data-parameters` | String and Integer parameters: given, default, blank, null |
