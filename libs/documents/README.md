@@ -30,7 +30,7 @@ draws them as PNG files or pixels. The packages target `net10.0` only.
 | `Ave.Extensions.Documents.Html` | The HTML front-end: an HTML document and its style sheets to the computed style of every element, and those styles to the document model that layout lays out (box generation). |
 | `Ave.Extensions.Documents.Css` | CSS: style sheets, selectors, the cascade with layers, nesting and custom properties, and the property registry. |
 | `Ave.Extensions.Documents.Html.Parsing` | The HTML Standard's parsing algorithm: an immutable tree with source positions and every parse error as a diagnostic. |
-| `Ave.Extensions.Documents.Rdl` | The RDL front-end in progress: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column; no rendering yet. |
+| `Ave.Extensions.Documents.Rdl` | The RDL front-end in progress: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column, and the types of the data a report is evaluated against; no rendering yet. |
 | `Ave.Extensions.Documents.Core` | Shared vocabulary: lengths, geometry, colour, source locations, roles, metadata, error codes. |
 
 Every package depends only on the packages below it (see [Layers](#layers)). The only packages outside the engine are
@@ -382,7 +382,9 @@ Where the contracts are:
   `Ave.Extensions.Documents.Css/Properties/PropertyRegistry.cs` (every property, its initial value, inheritance and
   what is supported), `Ave.Extensions.Documents.Html/HtmlStyleResolver.cs`.
 - RDL: `Ave.Extensions.Documents.Rdl/RdlReport.cs`, `Reading/RdlReader.Elements.cs` (one method per element of the
-  subset), `Expressions/RdlExpressionParser.cs`, `RdlErrorCodes.cs`.
+  subset), `Expressions/RdlExpressionParser.cs`, `RdlErrorCodes.cs`; the evaluation in `Evaluation/RdlEvaluator.cs`
+  (scopes, tables, visibility), `RdlOperators.cs` (Visual Basic's operators), `RdlText.cs` and `RdlLanguage.cs` (what
+  a value prints).
 - Error codes: each library defines the codes it raises in its own `*ErrorCodes.cs` (`Core/DocumentErrorCodes.cs` holds
   the root and the input codes every front-end shares). `UnitTests.Extensions.Documents.Architecture/ErrorCodeTests.cs`
   checks that no library raises another library's codes.
@@ -458,7 +460,8 @@ updating them, run the tests with `UPDATE_GENERATED=1`.
 `RdlReport.Parse(text)` or `RdlReport.Parse(bytes)`. It takes a fixed subset of RDL. Everything outside the subset is
 refused, never ignored: the reader reports every problem of a file together, in file order, each with its line and
 column, as one error (or an aggregate of them, at most 10 000 and one `Documents.TooManyDiagnostics` for the rest).
-The package reads and checks; evaluating the expressions and rendering the report come in later versions.
+The package reads and checks, and holds the types of the data a report is evaluated against; the evaluation itself
+stays inside the package until the rendering that uses it comes in a later version.
 
 What it reads, with effect:
 
@@ -508,9 +511,27 @@ aggregate's scope names (a named scope wins wherever it is written), else the da
 else the report's only dataset; with several datasets and none of these, a field or an aggregate without scope is
 refused, since outside a tablix it must stand in an aggregate that names its dataset.
 
+The data of a report is an `RdlData`: its datasets (`RdlDataSet`: the column names and the rows, each value an
+`RdlValue` of type String, Boolean, Int32, Int64, Decimal, Double, DateTime or null) and the parameters the caller gives
+(`RdlParameter`: a name and a text or null). The evaluation follows what Microsoft's ReportViewer prints from the same
+definition and data, measured in `tools/reference/reportviewer` ("What the reference prints"): Visual Basic's
+late-bound operators (a whole number that leaves its range widens, `/` divides as Double unless a Decimal takes part,
+a null counts as 0 or the empty string), the aggregates over their scopes, groups in the order their keys first appear,
+filters, `Hidden`, and the formats of the subset in en-US and nl-NL. Values print by the report's languages with the
+engine's own tables, never by the caller's or the machine's culture. Before anything is evaluated the data is checked
+against the definition, every problem together: a dataset the report uses that the data lacks, a dataset that names a
+column twice, a row with another number of values than columns, a parameter the report does not declare, a declared
+one without default that the data lacks, an `Integer` parameter that is no whole number. A column the report does not
+declare is ignored; a field the report declares and the data lacks is null, with a warning. A value expression that
+fails prints `#Error` with a warning; a `Hidden`, filter or group expression that fails ends the evaluation with an
+error.
+
 The codes: `Documents.Rdl.Invalid.Xml`, `.Schema`, `.Value`, `.Reference`, `.Expression` for a file that is not a
-correct report definition (other schema versions, 2005, 2010 and 2016, are `.Schema`), and
-`Documents.Rdl.Unsupported.Element`, `.Value`, `.Expression`, `.Function` for correct RDL outside the subset.
+correct report definition (other schema versions, 2005, 2010 and 2016, are `.Schema`; a constant whole-number operation
+past its type's range, as `=2147483647 + 1`, is `.Expression`, and so is an expression that fails where the report
+cannot print without it), `Documents.Rdl.Unsupported.Element`, `.Value`, `.Expression`, `.Function` for correct RDL
+outside the subset, and `Documents.Rdl.Data.DataSet`, `.Field`, `.Row`, `.Parameter` for data that does not fit the
+report.
 
 ## Limits a caller may need to set
 

@@ -117,7 +117,7 @@ internal static class RdlText
         return text.Append(digits, 0, exponent + 1).Append(language.DecimalSeparator).Append(digits, exponent + 1, digits.Length - exponent - 1).ToString();
     }
 
-    /// <summary>The 15 significant digits of a finite double, rounded from its exact binary value, and the exponent of
+    /// <summary>The 15 significant digits of a finite double, the 15th to the nearest from its exact binary value, and the exponent of
     /// the first (value = d.ddd… × 10^exponent).</summary>
     private static (bool Negative, string Digits, int Exponent) Significant(double value)
     {

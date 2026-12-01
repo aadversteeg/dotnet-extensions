@@ -245,13 +245,13 @@ internal static class RdlOperators
                     RdlValueKind.Decimal => (double)Math.Round(value.Decimal, MidpointRounding.ToEven),
                     _ => value.Double,
                 };
-                var rounded = Math.Round(number, MidpointRounding.ToEven);
-                if (double.IsNaN(rounded) || rounded < long.MinValue || rounded >= 9223372036854775808d)
+                var whole = Math.Round(number, MidpointRounding.ToEven);
+                if (double.IsNaN(whole) || whole < long.MinValue || whole >= 9223372036854775808d)
                 {
                     throw new RdlFailure(RdlWarningKind.Expression, "Arithmetic operation resulted in an overflow.");
                 }
 
-                return ~(long)rounded;
+                return ~(long)whole;
             }
         }
     }
