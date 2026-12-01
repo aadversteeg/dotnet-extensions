@@ -40,10 +40,10 @@ public class PlacedLayoutTests
 
         /// <summary>A textbox: a box with a placement holding a block as high as its lines; it grows unless told not to.</summary>
         public Box Text(double left, double top, double width = 100, double height = 20, int lines = 1, bool grows = true,
-            PlacedHiding hiding = PlacedHiding.Shown, int order = 0, bool filled = true, Border border = default)
+            PlacedHiding hiding = PlacedHiding.Shown, int order = 0, bool filled = true, Border border = default, double? content = null)
         {
-            var content = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial with { SpecifiedHeight = Grown(lines).Pt() }, [], Models.At(0));
-            return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, Style(left, top, width, height, grows, hiding, order, filled, border), [content], Models.At(0));
+            var block = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial with { SpecifiedHeight = (content ?? Grown(lines)).Pt() }, [], Models.At(0));
+            return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, Style(left, top, width, height, grows, hiding, order, filled, border), [block], Models.At(0));
         }
 
         /// <summary>A rectangle: a placed box with a placement.</summary>
@@ -725,11 +725,109 @@ public class PlacedLayoutTests
         glyphs[1].Should().BeLessThan(lines.Min());
     }
 
+    /// <summary>An item of no height at the designed top of another is above it, whatever their order in the model: X
+    /// (no growth, 20 high) and Z (no height, growing to 30) at top 0, Y under X at 20; X moves to 30 and Y to 50 with Z
+    /// before or after X in the model.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_item_of_no_height_is_above_the_items_at_its_top_in_any_model_order(bool zFirst)
+    {
+        var s = new Scene();
+        var x = s.Text(0, 0, grows: false);
+        var z = s.Text(200, 0, 100, 0, content: 30);
+        var y = s.Text(0, 20, 100, 10, lines: 0);
+        var page = zFirst ? Painted(z, x, y) : Painted(x, z, y);
+        ShouldBeAt(page, z, 20, 50);
+        ShouldBeAt(page, x, 50, 70);
+        ShouldBeAt(page, y, 70);
+    }
+
+    /// <summary>Two items of no height at one top: by the sentence each is above the other; the first in the model is above
+    /// the second (the engine's choice), so the second moves with the first's growth and not the other way round.</summary>
+    [Fact]
+    public void Of_two_items_of_no_height_at_one_top_the_first_in_the_model_is_above()
+    {
+        var s = new Scene();
+        var (first, second) = (s.Text(0, 0, 100, 0, content: 30), s.Text(200, 0, 100, 0, content: 10));
+        var page = Painted(first, second);
+        ShouldBeAt(page, first, 20, 50);
+        ShouldBeAt(page, second, 50, 60);
+    }
+
+    /// <summary>A placed container whose children's lowest bottom moves up by more than its height is 0 high, not less: R,
+    /// 10 high, holds a 50 pt child of no height, so its bottom would move up by 50 to −40; it ends at its top, and U under
+    /// it moves up by its 10 only.</summary>
+    [Fact]
+    public void A_container_is_never_less_than_zero_high()
+    {
+        var s = new Scene();
+        var r = s.Rect(0, 0, 100, 10, PlacedGrowth.GrowsWithChildren, [s.Text(0, 0, 100, 50, hiding: PlacedHiding.NoHeight)]);
+        var u = s.Text(0, 20);
+        ShouldBeAt(Painted(r, u), u, 30);
+    }
+
+    /// <summary>A side lies on the container's edge within 0.0015 pt, the reference check's tolerance: a box 0.0005 pt off
+    /// the container's left edge is cut there (a line 0.5 pt wide), one 0.01 pt off is not (1 pt).</summary>
+    [Theory]
+    [InlineData(0.0005, 0.5)]
+    [InlineData(0.01, 1)]
+    public void A_side_within_the_tolerance_lies_on_the_edge(double off, double width)
+    {
+        var container = new Rect(new Point(100, 100), new Size(300, 200));
+        var lines = CentredBorders.Lines(Border.All(SolidBlack), new Rect(new Point(100 + off, 150), new Size(60, 20)), container).ToList();
+        lines.Should().HaveCount(4);
+        var left = lines.Where(line => line.Fragment.Size.Height > line.Fragment.Size.Width).MinBy(line => line.Offset.X)!;
+        left.Fragment.Size.Width.Should().BeApproximately(width, 1e-9);
+    }
+
+    /// <summary>One cell object used twice in a row, and two cells of one id with borders of their own colours: each cell
+    /// draws its own border, and nothing throws.</summary>
+    [Fact]
+    public void Cells_are_paired_with_their_borders_by_place_not_by_id()
+    {
+        var s = new Scene();
+        var twice = s.Cell(border: Border.All(SolidBlack));
+        var page = Painted(s.Table(10, 10, [80, 100], [s.Row(20, twice, twice)]));
+        page.Items.OfType<FillRectangle>().Count(fill => fill.Color == Color.Black).Should().Be(8);
+
+        var green = s.Cell(border: Border.All(new BorderSide(1.Pt(), Green)));
+        var grey = green with { Style = green.Style with { Border = Border.All(new BorderSide(1.Pt(), LightGrey)) } };
+        var colours = Painted(s.Table(10, 10, [80, 100], [s.Row(20, green, grey)])).Items.OfType<FillRectangle>().Select(fill => fill.Color).ToList();
+        colours.Count(colour => colour == Green).Should().Be(4);
+        colours.Count(colour => colour == LightGrey).Should().Be(4);
+    }
+
+    /// <summary>A table with centred cells that breaks over pages is prepared once: the cells and cell fragments visited grow
+    /// with the rows, so four times the rows cost about four times the work (never sixteen).</summary>
+    [Fact]
+    public void A_table_with_centred_cells_over_pages_costs_work_in_proportion_to_its_rows()
+    {
+        long WorkFor(int rows)
+        {
+            var s = new Scene();
+            var table = new Box(s.Next(), SemanticRole.Table, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { Columns = [80.Pt(), 100.Pt()] },
+                [new Box(s.Next(), SemanticRole.TableBody, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.RowGroup },
+                    [.. Enumerable.Range(0, rows).Select(_ => (Node)s.Row(20, s.Cell(border: Border.All(SolidBlack)), s.Cell(border: Border.All(SolidBlack))))], Models.At(0))],
+                Models.At(0));
+            var document = TableModels.Page(276, 216, table);
+            var before = CentredBorders.Work;
+            var pages = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), document);
+            pages.IsSuccess.Should().BeTrue();
+            pages.Value.Count.Should().BeGreaterThan(rows / 20);
+            PagePainter.Paint(document.Metadata, pages.Value);
+            return CentredBorders.Work - before;
+        }
+
+        var (small, large) = (WorkFor(100), WorkFor(400));
+        ((double)large / small).Should().BeLessThan(6, "work {0} for 100 rows and {1} for 400", small, large);
+    }
+
     // The rule against an independent statement of it.
 
     /// <summary>
     /// THE RULE FOR PUSHING against the README's sentence written the slow way, on 300 random designs of up to 14 items
-    /// (tops, heights, growth, both kinds of hiding): each item's top is its designed top plus the lowest new bottom of all
+    /// (tops, heights, a fifth of them of no height, growth, both kinds of hiding): each item's top is its designed top plus the lowest new bottom of all
     /// items whose designed bottom is not below its designed top less their lowest designed bottom, found by recursion over
     /// every other item; the algorithm takes the items by their tops with a heap.
     /// </summary>
@@ -742,7 +840,7 @@ public class PlacedLayoutTests
             var s = new Scene();
             var count = random.Next(1, 15);
             var specs = Enumerable.Range(0, count).Select(_ => (
-                Left: (double)random.Next(0, 300), Top: random.Next(0, 60) * 2.5, Height: random.Next(1, 20) * 2.5,
+                Left: (double)random.Next(0, 300), Top: random.Next(0, 60) * 2.5, Height: random.Next(5) == 0 ? 0 : random.Next(1, 20) * 2.5,
                 Lines: random.Next(0, 6), Grows: random.Next(3) > 0, Hiding: (PlacedHiding)(random.Next(6) switch { 0 => 1, 1 => 2, _ => 0 }))).ToArray();
             var items = specs.Select(spec => s.Text(spec.Left, spec.Top, 50, spec.Height, spec.Lines, spec.Grows, spec.Hiding)).ToArray();
 
@@ -760,7 +858,10 @@ public class PlacedLayoutTests
                     return known;
                 }
 
-                var above = Enumerable.Range(0, count).Where(j => j != i && specs[j].Top + specs[j].Height <= specs[i].Top).ToList();
+                // Of two items of no height at one top, each above the other by the sentence, the first in the model is
+                // above the second (the engine's choice).
+                var above = Enumerable.Range(0, count).Where(j => j != i && specs[j].Top + specs[j].Height <= specs[i].Top
+                    && !(specs[i].Height == 0 && specs[j].Height == 0 && specs[i].Top == specs[j].Top && j > i)).ToList();
                 var top = above.Count == 0 ? specs[i].Top
                     : specs[i].Top + above.Max(j => TopOf(j) + Height(j)) - above.Max(j => specs[j].Top + specs[j].Height);
                 tops[i] = top;

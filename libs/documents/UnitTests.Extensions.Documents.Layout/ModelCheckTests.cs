@@ -463,4 +463,16 @@ public class ModelCheckTests
             .Code.Should().Be(DocumentErrorCodes.Input.Unsupported.BorderStyle);
         DocumentLayout.Run(Placed(PlacedItem(2, Place(0, 0), centred)), TestFonts.Set).IsSuccess.Should().BeTrue();
     }
+
+    /// <summary>A row of a table that carries a placement, as a child of a placed box, is refused at the row with a message
+    /// that says so (Input.Invalid.NotApplicable), where layout found no columns.</summary>
+    [Fact]
+    public void A_table_row_with_a_placement_is_refused()
+    {
+        var row = new Box(new NodeId(2), SemanticRole.TableRow, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.Row, Placement = Place(0, 0) }, [], At(0));
+        var error = Refused(Placed(row));
+        error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.NotApplicable);
+        error.Metadata![ErrorMetadataKeys.Node].Should().Be("#2");
+        error.Message.Should().Contain("place the table");
+    }
 }
