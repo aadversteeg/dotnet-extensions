@@ -272,7 +272,8 @@ internal sealed partial class RdlReader
     private RdlProperty<T>? Property<T>(RdlXmlElement element, Func<string, RdlXmlElement, (bool Ok, T Value)> constant, bool emptyIsAbsent = false)
     {
         var text = Leaf(element);
-        if (text.StartsWith('='))
+        var start = RdlExpressionParser.ExpressionStart(text);
+        if (start >= 0)
         {
             var (expression, problem) = RdlExpressionParser.Parse(text, element.PositionOf);
             if (problem is not null)
@@ -282,7 +283,7 @@ internal sealed partial class RdlReader
             }
 
             _expressions.Add((expression!, _scope));
-            return new RdlProperty<T>(default!, expression, text, element.PositionOf(0));
+            return new RdlProperty<T>(default!, expression, text, element.PositionOf(start));
         }
 
         if (emptyIsAbsent && text.AsSpan().Trim().Length == 0)
@@ -296,11 +297,13 @@ internal sealed partial class RdlReader
 
     private static (bool, string) Text(string text, RdlXmlElement element) => (true, text);
 
+    private static bool IsExpression(string text) => RdlExpressionParser.ExpressionStart(text) >= 0;
+
     /// <summary>A constant that RDL does not allow as an expression.</summary>
     private string Constant(RdlXmlElement element)
     {
         var text = Leaf(element);
-        if (text.StartsWith('='))
+        if (IsExpression(text))
         {
             Problem(RdlErrorCodes.Invalid.Value, $"'{element.Name}' cannot be an expression in RDL.", text, element.TextPosition, element.Name);
         }
@@ -316,7 +319,7 @@ internal sealed partial class RdlReader
         }
 
         var text = Constant(element);
-        return text.StartsWith('=') ? null : SizeOf(text, element).Value;
+        return IsExpression(text) ? null : SizeOf(text, element).Value;
     }
 
     private (bool Ok, RdlSize Value) SizeOf(string text, RdlXmlElement element)
@@ -376,7 +379,7 @@ internal sealed partial class RdlReader
         }
 
         var text = Constant(element);
-        if (text.StartsWith('='))
+        if (IsExpression(text))
         {
             return null;
         }
@@ -410,7 +413,7 @@ internal sealed partial class RdlReader
         }
 
         var text = Constant(element);
-        if (text.StartsWith('='))
+        if (IsExpression(text))
         {
             return null;
         }
@@ -469,7 +472,7 @@ internal sealed partial class RdlReader
         }
 
         var text = Constant(element);
-        if (text.StartsWith('='))
+        if (IsExpression(text))
         {
             return null;
         }

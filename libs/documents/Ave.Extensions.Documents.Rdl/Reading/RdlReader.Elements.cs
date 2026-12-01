@@ -717,7 +717,7 @@ internal sealed partial class RdlReader
     private string? MimeType(RdlXmlElement element)
     {
         var text = Constant(element);
-        if (text.StartsWith('='))
+        if (IsExpression(text))
         {
             return null;
         }

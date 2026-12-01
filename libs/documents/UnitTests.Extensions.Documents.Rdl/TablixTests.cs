@@ -44,6 +44,23 @@ public class TablixTests
         tablix.Rows[1].Cells[0].Contents.Should().BeOfType<RdlTextbox>();
     }
 
+    [Theory]
+    [InlineData("None")]
+    [InlineData("Before")]
+    [InlineData("After")]
+    public void Keep_with_group_words(string word)
+    {
+        var text = Report(Tablix(Row(Cell()) + Row(Cell("y", "D")), Detail + $"<TablixMember><KeepWithGroup>{word}</KeepWithGroup></TablixMember>"), Data);
+        ((RdlTablix)Read(text).Body.ReportItems[0]).RowMembers[1].KeepWithGroup.Should().Be(Enum.Parse<RdlKeepWithGroup>(word));
+    }
+
+    [Fact]
+    public void A_keep_with_group_word_RDL_does_not_have()
+    {
+        var text = Report(Tablix(Row(Cell()), "<TablixMember><KeepWithGroup>Both</KeepWithGroup></TablixMember>"), Data);
+        Problem(text).ShouldBe(RdlErrorCodes.Invalid.Value, At(text, "Both"), "Both");
+    }
+
     [Fact]
     public void A_group_with_one_expression_and_static_rows_inside()
     {

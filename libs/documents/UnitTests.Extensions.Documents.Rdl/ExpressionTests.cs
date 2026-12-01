@@ -234,12 +234,50 @@ public class ExpressionTests
         run.Value.Text.Should().Be("=Sum(Fields!Amount.Value, \"Lines\") + 1");
     }
 
-    [Fact]
-    public void A_value_that_does_not_start_with_equals_is_a_constant()
+    [Theory]
+    [InlineData("x =1")]
+    [InlineData("  spaces kept  ")]
+    [InlineData("\t=1")]
+    [InlineData("1 = 1")]
+    public void A_value_whose_first_character_that_is_not_a_space_is_not_equals_is_a_constant(string value)
     {
-        var run = ((RdlTextbox)Read(Report(Textbox(" =IIf(1)"))).Body.ReportItems[0]).Paragraph.TextRuns[0];
+        var run = ((RdlTextbox)Read(Report(Textbox(value))).Body.ReportItems[0]).Paragraph.TextRuns[0];
         run.Value.IsExpression.Should().BeFalse();
-        run.Value.Value.Should().Be(" =IIf(1)");
+        run.Value.Value.Should().Be(value);
+    }
+
+    [Theory]
+    [InlineData(" =1 + 2")]
+    [InlineData("= 1 + 2")]
+    [InlineData("   =1+2")]
+    public void A_value_whose_first_character_that_is_not_a_space_is_equals_is_an_expression(string value)
+    {
+        var text = Report(Textbox(value));
+        var run = ((RdlTextbox)Read(text).Body.ReportItems[0]).Paragraph.TextRuns[0];
+        Shape(run.Value.Expression!).Should().Be("(1 + 2)");
+        run.Value.Position.Should().Be(At(text, value.TrimStart()));
+        run.Value.Text.Should().Be(value);
+    }
+
+    [Theory]
+    [InlineData("=Fields !Amount.Value", 7)]
+    [InlineData("=Fields! Amount.Value", 8)]
+    [InlineData("=Fields!Amount .Value", 14)]
+    [InlineData("=Fields!Amount. Value", 15)]
+    [InlineData("=Parameters\t!Title.Value", 11)]
+    [InlineData("=Parameters!Title.\nValue", 18)]
+    public void White_space_around_the_bang_or_the_dot_is_invalid(string expression, int index)
+    {
+        var problem = Refused(expression.Replace("\\t", "\t", StringComparison.Ordinal).Replace("\\n", "\n", StringComparison.Ordinal));
+        problem.Code.Should().Be(RdlErrorCodes.Invalid.Expression, problem.Message);
+        problem.Index.Should().Be(index);
+    }
+
+    [Fact]
+    public void White_space_around_the_bang_stands_at_its_place_in_the_file()
+    {
+        var text = Report(Textbox("=First(Fields!Amount .Value)"), Data);
+        Problem(text).ShouldBe(RdlErrorCodes.Invalid.Expression, At(text, " .Value"), " ");
     }
 
     [Fact]

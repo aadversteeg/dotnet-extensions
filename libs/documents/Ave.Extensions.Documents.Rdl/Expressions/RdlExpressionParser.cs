@@ -63,7 +63,22 @@ internal sealed class RdlExpressionParser
         _positionOf = positionOf;
     }
 
-    /// <summary>Parses an expression: the text of a value that starts with <c>=</c>, the <c>=</c> included.</summary>
+    /// <summary>Where the <c>=</c> of an expression stands: a value whose first character that is not a space is
+    /// <c>=</c> is an expression (<c>= 1 + 2</c> and <c> =1 + 2</c> both are); -1 for a constant.</summary>
+    /// <param name="text">The value's text.</param>
+    /// <returns>The index of the <c>=</c>, or -1.</returns>
+    public static int ExpressionStart(string text)
+    {
+        var index = 0;
+        while (index < text.Length && text[index] == ' ')
+        {
+            index++;
+        }
+
+        return index < text.Length && text[index] == '=' ? index : -1;
+    }
+
+    /// <summary>Parses an expression: the text of a value whose first character that is not a space is <c>=</c>.</summary>
     /// <param name="text">The value's text.</param>
     /// <param name="positionOf">The place in the file of an index in <paramref name="text"/>.</param>
     /// <returns>The expression, or its first problem.</returns>
@@ -72,7 +87,7 @@ internal sealed class RdlExpressionParser
         var parser = new RdlExpressionParser(text, positionOf);
         try
         {
-            parser.Tokenize(text.StartsWith('=') ? 1 : 0);
+            parser.Tokenize(ExpressionStart(text) + 1);
             var expression = parser.ParseExpression(PrecedenceNone);
             var rest = parser.Peek;
             if (rest.Kind != Kind.End)
@@ -489,7 +504,7 @@ internal sealed class RdlExpressionParser
 
     private RdlExpression ParseCollection(Token collection, TextPosition position)
     {
-        Take();
+        var bang = Take();
         var member = Peek;
         if (member.Kind != Kind.Name)
         {
@@ -509,8 +524,20 @@ internal sealed class RdlExpressionParser
             throw Problem(RdlErrorCodes.Unsupported.Function, $"'{InputQuote.Of(path)}' without '.Value' is outside the expression subset.", path, collection.Start);
         }
 
-        Take();
+        var dot = Take();
         var property = Take();
+        if (isFields || Is(collection, "Parameters"))
+        {
+            // White space around '!' or '.' makes the whole rendering fail in Visual Basic's reading of RDL.
+            foreach (var (before, after) in new[] { (collection, bang), (bang, member), (member, dot), (dot, property) })
+            {
+                if (after.Start > before.Start + before.Length)
+                {
+                    throw Problem(RdlErrorCodes.Invalid.Expression, $"'{InputQuote.Of(path)}' has white space around '!' or '.'.", _text[(before.Start + before.Length)..after.Start], before.Start + before.Length);
+                }
+            }
+        }
+
         if (!Is(property, "Value"))
         {
             var full = $"{path}.{property.Text}";

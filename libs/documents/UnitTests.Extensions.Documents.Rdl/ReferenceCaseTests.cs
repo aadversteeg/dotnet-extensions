@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json;
 using Ave.Extensions.Documents.Rdl;
 
 namespace UnitTests.Extensions.Documents.Rdl;
@@ -28,7 +29,21 @@ public class ReferenceCaseTests
         ["t2-breaks.rdlc"] = [("Function", "vbLf"), ("Function", "vbCr")],
     };
 
-    public static TheoryData<string> Cases => [.. Directory.GetFiles(CasesFolder, "*.rdlc").Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal)];
+    /// <summary>Every case, but those whose JSON file beside it says <c>"fails": true</c>: a definition or data that the
+    /// reference itself refuses.</summary>
+    public static TheoryData<string> Cases => [.. Directory.GetFiles(CasesFolder, "*.rdlc").Where(path => !Fails(path)).Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal)];
+
+    private static bool Fails(string path)
+    {
+        var json = Path.ChangeExtension(path, ".json");
+        if (!File.Exists(json))
+        {
+            return false;
+        }
+
+        using var document = JsonDocument.Parse(File.ReadAllText(json));
+        return document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("fails", out var fails) && fails.ValueKind == JsonValueKind.True;
+    }
 
     [Fact]
     public void The_cases_are_found() =>

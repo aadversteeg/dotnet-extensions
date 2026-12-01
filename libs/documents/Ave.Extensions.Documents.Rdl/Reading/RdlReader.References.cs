@@ -9,8 +9,9 @@ namespace Ave.Extensions.Documents.Rdl.Reading;
 /// <summary>
 /// The reference check, once the whole file is read: every dataset name, field, parameter, aggregate scope and embedded
 /// image an item names must be declared. The dataset whose fields a field reference names: the dataset an enclosing aggregate's scope
-/// leads to, else that of the tablix that holds the expression (or of the dataset whose filter it is), else the report's
-/// only dataset. With more than one dataset and none of these, the field is not checked.
+/// leads to (a named scope wins wherever it is written), else that of the tablix that holds the expression (or of the
+/// dataset whose filter it is), else the report's only dataset. With more than one dataset and none of these, the field
+/// is refused: outside a data region a field must stand in an aggregate that names its scope.
 /// </summary>
 internal sealed partial class RdlReader
 {
@@ -41,8 +42,10 @@ internal sealed partial class RdlReader
         }
     }
 
-    /// <summary>Where a field reference is checked: a dataset, nowhere (the report has none), or not checked.</summary>
-    private readonly record struct FieldSource(RdlDataSet? DataSet, bool Checked);
+    /// <summary>Where a field reference is checked: a dataset, nowhere (the report has none), not checked (the dataset
+    /// is named wrongly, which is reported on its own), or nowhere without a scope (<paramref name="NeedsScope"/>: the
+    /// report has more than one dataset).</summary>
+    private readonly record struct FieldSource(RdlDataSet? DataSet, bool Checked, bool NeedsScope = false);
 
     private static FieldSource Found(string name, Dictionary<string, RdlDataSet> dataSets) =>
         dataSets.TryGetValue(name, out var dataSet) ? new FieldSource(dataSet, true) : new FieldSource(null, false);
@@ -52,7 +55,7 @@ internal sealed partial class RdlReader
         {
             0 => new FieldSource(null, true),
             1 => new FieldSource(dataSets.Values.Single(), true),
-            _ => new FieldSource(null, false),
+            _ => new FieldSource(null, true, NeedsScope: true),
         };
 
     /// <summary>A tablix's dataset: the one it names (unchecked when that name is wrong, which is reported on its own),
@@ -65,7 +68,11 @@ internal sealed partial class RdlReader
         switch (expression)
         {
             case RdlFieldReference field when source.Checked:
-                if (source.DataSet is null)
+                if (source.NeedsScope)
+                {
+                    Problem(RdlErrorCodes.Invalid.Reference, $"The field '{InputQuote.Of(field.Name)}' stands outside a tablix in a report of more than one dataset; there it must stand in an aggregate that names a dataset, tablix or group as its scope.", field.Name, field.Position);
+                }
+                else if (source.DataSet is null)
                 {
                     Problem(RdlErrorCodes.Invalid.Reference, $"The field '{InputQuote.Of(field.Name)}' points nowhere: the report declares no dataset.", field.Name, field.Position);
                 }

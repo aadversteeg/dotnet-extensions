@@ -482,16 +482,20 @@ definition's (the designer's `rd:` namespace) anywhere in the file; the whole `D
 dataset; `AutoRefresh`, `Author`, `Description`, `DataElementName`, `DataElementOutput`, `DataElementStyle`,
 `InteractiveHeight`, `InteractiveWidth`, `Prompt`, `ColumnSpacing`, and `Columns` with the value 1.
 
-Expressions (values that start with `=`) are parsed with Visual Basic's meaning: string and whole-number constants,
+Expressions (values whose first character that is not a space is `=`; any other value is a constant, kept as written
+with its spaces) are parsed with Visual Basic's meaning: string and whole-number constants,
 `True`, `False`, `Nothing`, `vbNewLine`, `vbCrLf`; `Fields!Name.Value` and `Parameters!Name.Value`; `First` and
 `Sum` (with an optional scope), `CountRows`, `CStr`; `Not`, `*`, `/`, `+`, `-`, `&`, `=` and brackets. Another function
 or collection is `Documents.Rdl.Unsupported.Function`, another operator or literal
 `Documents.Rdl.Unsupported.Expression`, each at its place in the file, also inside an expression of several lines.
+White space around the `!` or the `.` of `Fields!Name.Value` and `Parameters!Name.Value` is
+`Documents.Rdl.Invalid.Expression`.
 
 After reading, every name is checked: a dataset name, a field of the dataset in scope, a parameter, an aggregate's
 scope (a dataset, tablix or group) and an embedded image's name must be declared (`Documents.Rdl.Invalid.Reference`).
-A field is checked against the dataset an aggregate's scope names, else the dataset of the tablix that holds it, else
-the report's only dataset; with several datasets and none of these, it is not checked.
+A field is checked against the dataset an aggregate's scope names (a named scope wins wherever it is written), else
+the dataset of the tablix that holds it, else the report's only dataset; with several datasets and none of these, the
+field is refused, since outside a tablix it must stand in an aggregate that names its scope.
 
 The codes: `Documents.Rdl.Invalid.Xml`, `.Schema`, `.Value`, `.Reference`, `.Expression` for a file that is not a
 correct report definition (other schema versions, 2005, 2010 and 2016, are `.Schema`), and

@@ -61,9 +61,22 @@ public class ReferenceTests
         Problem(text).ShouldBe(RdlErrorCodes.Invalid.Reference, At(text, "Fields!Total"), "Total");
     }
 
+    [Theory]
+    [InlineData("=Fields!Amount.Value", "Fields!Amount")]
+    [InlineData("=First(Fields!Amount.Value)", "Fields!Amount")]
+    [InlineData("=CStr(Sum(Fields!Total.Value)) &amp; Fields!Amount.Value", "Fields!Total")]
+    public void With_several_datasets_a_field_outside_a_tablix_needs_an_aggregate_with_a_scope(string value, string marker)
+    {
+        var text = Report(Textbox(value), Two);
+        var problems = Problems(text);
+        problems[0].ShouldBe(RdlErrorCodes.Invalid.Reference, At(text, marker));
+        problems.Should().OnlyContain(problem => problem.Code == RdlErrorCodes.Invalid.Reference);
+        problems[0].Message.Should().Contain("aggregate");
+    }
+
     [Fact]
-    public void With_several_datasets_and_no_scope_a_field_is_not_checked() =>
-        Problems(Report(Textbox("=First(Fields!Anything.Value)"), Two)).Should().BeEmpty();
+    public void With_several_datasets_an_aggregate_with_a_scope_is_fine() =>
+        Problems(Report(Textbox("=First(Fields!Amount.Value, \"Lines\") &amp; Sum(Fields!Total.Value, \"Totals\")"), Two)).Should().BeEmpty();
 
     [Fact]
     public void A_field_in_a_report_without_datasets_points_nowhere()
