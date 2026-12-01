@@ -1,0 +1,89 @@
+{
+  "report": "page-table-grow.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "t1",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "t2",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r3",
+          "Text": "t3",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r4",
+          "Text": "t4",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r5",
+          "Text": "t5",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r6",
+          "Text": "one\r\ntwo\r\nthree",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r7",
+          "Text": "t7",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r8",
+          "Text": "t8",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r9",
+          "Text": "line 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6\r\nline 7\r\nline 8\r\nline 9\r\nline 10\r\nline 11\r\nline 12\r\nline 13\r\nline 14\r\nline 15",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r10",
+          "Text": "t10",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r11",
+          "Text": "t11",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r12",
+          "Text": "t12",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  }
+}

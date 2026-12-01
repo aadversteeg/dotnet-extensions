@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Textbox Name="A"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>A</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="B"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>B</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>120pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+    </ReportItems>
+    <Height>140pt</Height>
+    <Style><BackgroundColor>#E0E020</BackgroundColor></Style>
+  </Body>
+  <Width>240pt</Width>
+  <Page>
+    <PageHeader><Height>30pt</Height><PrintOnFirstPage>true</PrintOnFirstPage><PrintOnLastPage>true</PrintOnLastPage><ReportItems><Textbox Name="Grows"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>="Grows 1" &amp; vbCrLf &amp; "Grows 2" &amp; vbCrLf &amp; "Grows 3"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>80pt</Width><Style><BackgroundColor>#E0A0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="Passes"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Passes</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>10pt</Top><Left>90pt</Left><Height>30pt</Height><Width>60pt</Width><Style><BackgroundColor>#E0A0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Rectangle Name="Frame"><ReportItems><Image Name="Picture"><Source>Embedded</Source><Value>Wide</Value><Sizing>Fit</Sizing><Top>3pt</Top><Left>5pt</Left><Height>20pt</Height><Width>40pt</Width><Style /></Image>
+</ReportItems><Top>2pt</Top><Left>160pt</Left><Height>26pt</Height><Width>60pt</Width><Style><BackgroundColor>#E0A060</BackgroundColor></Style></Rectangle>
+</ReportItems><Style><Border><Color>Green</Color><Style>Solid</Style></Border><BackgroundColor>#C0C0C0</BackgroundColor></Style></PageHeader>
+    <PageFooter><Height>25pt</Height><PrintOnFirstPage>true</PrintOnFirstPage><PrintOnLastPage>true</PrintOnLastPage><ReportItems><Textbox Name="FootPasses"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>FootPasses</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>5pt</Top><Left>10pt</Left><Height>30pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0A020</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</ReportItems><Style><BackgroundColor>#909090</BackgroundColor></Style></PageFooter>
+    <PageHeight>200pt</PageHeight>
+    <PageWidth>300pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+  <EmbeddedImages>
+    <EmbeddedImage Name="Wide"><MIMEType>image/png</MIMEType><ImageData>iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOjsAAAALklEQVR42u3NMQ0AAAzDsEEp9EErlHHI3kj+PU2wLDfGxsbGOH68bYMZGxsbYwfIEegul7DlkAAAAABJRU5ErkJggg==</ImageData></EmbeddedImage>
+    <EmbeddedImage Name="Tall"><MIMEType>image/png</MIMEType><ImageData>iVBORw0KGgoAAAANSUhEUgAAABQAAAAoCAYAAAD+MdrbAAAANUlEQVR42u3MMQEAMAzDsEEx1EEZtDDpKOSvD706gWnwOsfQ0NDQcG0ImUbCbRgaGhoarg0/7aSiAx67hkkAAAAASUVORK5CYII=</ImageData></EmbeddedImage>
+  </EmbeddedImages>
+</Report>

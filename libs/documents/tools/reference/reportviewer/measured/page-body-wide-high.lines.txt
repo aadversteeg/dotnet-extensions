@@ -1,0 +1,4 @@
+1 22.016 33.176 Lato 9.999 TopLeft
+2 42.032 33.176 Lato 9.999 TopRight
+3 22.016 73.136 Lato 9.999 BottomLeft
+4 42.032 73.136 Lato 9.999 BottomRight

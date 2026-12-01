@@ -138,12 +138,20 @@ each cell's fill and text; the blocks of the list; every stroke of `border-solid
 `border-body-right-full`, `border-rect-edges`, `border-rect-edges-plain`, `image-sizing`, `table-borders` and
 `table-borders-plain`, and no other stroke there; the images of `image-sizing`; the drawing order
 of `overlap-order`, `overlap-kinds`, `border-solid` and `table-borders`; the thin rules and the colour that is no
-colour of `fill-colours`.
+colour of `fill-colours`; and of "How the reference breaks pages", each predicted from the design and the data: the
+number of pages and every fill on every page of the page cases (the body area, the page header and footer where they
+print, every item, table cell, list block and table as far as each page shows it), every line drawn and no other
+(page, baseline, box and text of textboxes, table cells, list blocks, header and footer), the outermost clips of
+every page in their order, and every image on every page; on the mil grid, the header and the footer have grids of
+their own.
 
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
 Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
 (version, fonts, operators, the glyph-number font), the other values of `data-null-decimal`, and nothing of "What
-the reference prints" (the other `data-*` cases, `texts.txt`, `warnings.txt`, `error.txt`).
+the reference prints" (the other `data-*` cases, `texts.txt`, `warnings.txt`, `error.txt`); of the page cases not
+the strokes, the drawing order, the clips of single items, `page-zindex`, the shapes drawn beyond the cut of the
+body area (what a page draws of a box past its edges: see "An item that crosses a page end"), and the messages of
+the two page cases the reference refuses (their `error.txt`).
 
 ## What the measured files hold
 
@@ -196,8 +204,8 @@ Points with three decimals, origin top left of the page, pages from 1:
 ## The cases
 
 `make-cases.py` writes the text cases and `data-null-decimal`, `make-data-cases.py` the other `data-*` cases,
-`make-layout-cases.py` the layout cases (`layout-*`, `table-*`, `border-*`, `fill-*`, `image-*`, `overlap-*`); none
-writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
+`make-layout-cases.py` the layout cases (`layout-*`, `table-*`, `border-*`, `fill-*`, `image-*`, `overlap-*`),
+`make-page-cases.py` the page cases (`page-*`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
 A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
@@ -299,7 +307,27 @@ some rows and a Decimal or Double in others. Only field and parameter references
 | `image-sizing` | two embedded PNG pictures (40 × 20 px without alpha, 20 × 40 px with alpha) with `FitProportional` and `Fit`, padding and a border, in a rectangle, under a growing box |
 | `overlap-order`, `overlap-push` | overlapping boxes with and without `ZIndex`, in and against the definition order; an overlapping box and pushing |
 | `overlap-kinds` | an overlapping textbox, rectangle with a child, table and image, without `ZIndex` and with it |
-| `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
+| `page-free-below`, `page-free-below-a4` | items that do not grow, wholly below the first, second and third page end; the same on A4 |
+| `page-free-cross`, `-keep`, `-a4` | an item crossing the page end, an item 10 under it and one far below; with `KeepTogether`; on A4 |
+| `page-tall-text`, `-keep`, `-low`, `-low-keep`, `page-tall-text-long` | a growing textbox of 20 lines (higher than a page) with a border, at 20 and at 100, with and without `KeepTogether`; one of 40 lines |
+| `page-side-cross`, `page-side-cut` | items beside an item that crosses the page end, and beside a textbox cut between its lines |
+| `page-grow-push`, `page-grow-second`, `page-grow-cross`, `-keep` | growth on page 1 pushing items to and past the page end; growth on page 2; a growing box crossing the page end, with `KeepTogether` |
+| `page-no-grow-cut` | a textbox without `CanGrow` whose lines pass the page end |
+| `page-body-space`, `page-body-space-items`, and their `-consume-false` | a body 400 high with a border, its items ending on page 1 and on page 2 |
+| `page-body-wide-little`, `-full` | a body 280 and 560 wide on a printable width of 260 |
+| `page-rect-cross`, `-keep`, `-consume-false`, `page-rect-tall`, `-keep`, `page-rect-below` | a rectangle with a border and three children crossing the page end; with `KeepTogether`; higher than a page; wholly below the page end |
+| `page-rules` | rectangles 1 pt high from 158.5, 159, 159.5 and 160 |
+| `page-table-rows`, `page-table-grow` | a header row, twelve detail rows and a footer row with cell borders and a table border; rows of three and fifteen lines |
+| `page-table-header-end`, `-keep` | the header row ends 10 above the page end; `KeepWithGroup` `After` |
+| `page-table-footer-start`, `-keep`, `page-table-footer-cross`, `-keep` | the detail rows end at the page end, or the footer row crosses it; `KeepWithGroup` `Before` |
+| `page-table-keep-fits`, `-tall`, `page-table-keep-details`, `-cross` | `KeepTogether` on a table that fits a page and on one that does not; on the detail member, with a page end between rows and inside one |
+| `page-table-group-inside`, `-between`, `-split` | one group per row with a group header and footer row; the page end between the rows of a group, between groups, inside a group's first row |
+| `page-list-blocks`, `page-list-tall`, `-keep-block`, `-keep-member` | lists of blocks 50 and 120 high; `KeepTogether` on the block's rectangle and on the detail member |
+| `page-hf-1`, `page-hf-3`, `page-hf-flow` | a page header (30, with a parameter) and footer (25), both with a fill and a border, on one and three pages; items every 30 pt over three pages |
+| `page-hf-none-<n>` (1, 2, 3), `page-hf-first-only-1`, `page-hf-last-only-1` | `PrintOnFirstPage` and `PrintOnLastPage` false on one, two and three pages; true for one of them on one page |
+| `page-hf-content` | a growing box, a box passing the bottom and a rectangle with an image in the header; a box passing the footer's bottom |
+| `page-zindex` | overlapping boxes with `ZIndex` 0, 1 and without |
+| `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal`, `page-zindex-negative` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
 
@@ -536,6 +564,192 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
   is drawn first (`border-solid`, `order.txt`).
 - A table draws each cell's fill and text, cell by cell, then the borders of all cells, then its own border
   (`table-borders`, `order.txt`).
+
+## How the reference breaks pages
+
+Read from the page cases (`page-*`): their fills per page (`shapes.txt`), their lines (`lines.txt`) and their pages
+(`pages.txt`). Most print on a page of 300 × 200 pt with margins of 20 pt, so the printable area is 260 × 160 pt; the
+`-a4` cases print the same design 641.89 pt lower on A4, where the page end falls at the same place of the design.
+"The body height on a page" is H: the page height less the top and bottom margins, less the page header's and the page
+footer's `Height` (160 on the small page, 105 with a header of 30 and a footer of 25, 801.89 on A4). `verify.py`
+predicts every fill on every page and every line of the textboxes outside tables from these rules (class `Paging`).
+
+### The page and the body
+
+- Page n shows the part of the body from (n − 1) × H to n × H, at the top left corner of the body area (the top
+  margin, plus the header's height). The places on the body are those of one long page, found with the rules of one
+  page; the page ends add only what this section says. So an item that does not grow lands at its designed top less
+  (n − 1) × H: `page-free-below` B at 170 prints on page 2 at 10 below the body area's top, C at 330 on page 3 at 10,
+  D at 500 on page 4 at 20; `page-free-below-a4` the same with H = 801.89.
+- An item that crosses a page end is not moved: it is drawn on both pages, and the body area cuts it: every page
+  draws its body inside a clip of the body area (`clips.txt`, the first clip of each page)
+  (`page-free-cross`: X from 140 to 180 is drawn on page 1 from 160 to 200 on the page, cut at 180, and on page 2 from 0
+  to 40, cut at 20; Y, 10 under X, prints at 190 − 160 = 30 on page 2 and keeps its gap). The same for a rectangle
+  (`page-rect-cross`), a rule (`page-rules`: a rule 1 pt high from 159.5 shows 0.5 pt on each page; from 159 and 158.5
+  on page 1, from 160 on page 2), a list block and a table row's fills (below). Each page draws the item's box as far
+  as that page knows it, which differs only beyond the cut: a box cut once is drawn at its final height on both pages
+  (`page-tall-text`: 298.024), a box cut twice at its height so far (`page-tall-text-low`: 288.944 on page 1, 292.888
+  on pages 2 and 3), a split table row at its height before the move on the page it starts on (`page-table-rows`: 20
+  on page 1, 28 on page 2). Its border is drawn with the box, so its top side shows on the first page, its bottom side
+  on the last, its other sides on every page, and no line marks the page end (`page-tall-text`).
+- Text lines move. A line of a textbox whose bottom would pass a page end by more than half a mil (0.036) starts at
+  that page end, at the top of the next page (no padding there: its baseline is 11.16 below the body area's top at
+  10 pt), and the lines after it follow it. A textbox with `CanGrow` grows by the distance its lines moved: its
+  height is the larger of its designed height and its lines plus padding, plus that distance (`page-tall-text`: 20
+  lines, 287.68 high, nine on page 1 and
+  the tenth moved by 10.344, so 298.024; `page-side-cut`: designed 288, 287.68 of lines, moved 1.976, so 289.976;
+  `page-grow-cross`: 74.92, moved 1.264, so 76.184; `page-grow-push`: C, one line of 20 pushed to 155.657, moved
+  2.343, so 22.343). That growth moves the items under the box as any growth does (`page-tall-text`: U to 328.024, on
+  page 3 at 8.024; `page-grow-push`: D). A textbox without `CanGrow` keeps its height; its lines still move, and those
+  whose top lies inside its content box are drawn (`page-no-grow-cut`: X 1 on page 1, X 2 and X 3 on page 2 from the
+  top of the body area, cut at the box). Half a mil: `page-line-end` puts twelve one-line boxes 0.01 apart around the
+  page end; the bottoms of the lines (top + 2 + 14.184) lie 0.01 before it to 0.1 after it: those up to 0.03 after it
+  stay on page 1 (baselines 176.96 and 177.032 on the page), those from 0.04 after it move (baseline 31.16 on page 2,
+  the box 14.144 higher). A line's place on the mil grid does not decide it: the box whose line passes by 0.02 has its
+  baseline on the next mil (177.032, so the line ends 0.056 after the page end) and stays.
+- A box cut by two page ends or more is a few hundredths of a point off this rule, with no rule known:
+  `page-tall-text-low` (T at 100, moved 1.264 and 3.976 by the rule) is 292.888 high, not 292.92;
+  `page-tall-text-long` (40 lines, moved 1.976, 3.976 and 3.976 by the rule) shows the box 573.336, 577.344 and
+  581.296 high on its pages, so the second and third moves count 4.008 and 3.952. The lines themselves are where the
+  rule puts them. `verify.py` holds the two boxes to their measured height.
+- `KeepTogether` true on a textbox, a rectangle, a table or the rectangle of a list cell: an item that crosses a page
+  end and, as it would be without page ends, is not higher than H starts at that page end; the items under it move with
+  it (`page-free-cross-keep`: X from 140 to 160, Y from 190 to 210, so Z, 300 to 320, lands at the top of page 3;
+  `page-grow-cross-keep`: the box of five lines; `page-rect-cross-keep`: R from 100 to 160, its children with it, U from
+  230 to 290; `page-table-keep-fits`; `page-list-tall-keep-block`: blocks 2 and 3 to 160 and 320). An item higher than
+  H is cut as without it (`page-tall-text-keep`, `-low-keep`, `page-rect-tall-keep`, `page-table-keep-tall`: the same
+  prints as without `KeepTogether`). The limit is H itself: a rectangle exactly 160 high moves, one 160.5 high does
+  not (`page-keep-limit-h`, `-over`); under a header of 30 and a footer of 25, 105 moves and 105.5 does not
+  (`page-keep-limit-hf-h`, `-hf-over`).
+- An image moves as an item with `KeepTogether` does, without it: an image that crosses a page end and is not higher
+  than H starts at that page end and moves the items under it (`page-image-cross`: 80 × 40 from 140 to 160, B from 190
+  to 210); one higher than H is cut and drawn on both pages (`page-image-tall`: 180 high from 20, on page 1 from 40 and
+  on page 2 from −120 on the page, B stays at 210).
+- What moves or grows at a page end moves the other items by the rule of one page, as growth does: an item beside it
+  (its top above the item's designed bottom) stays, an item under its designed bottom moves, also in another column.
+  `page-side-cross`: Z beside X ends at 140 on page 1, V at 170 prints on page 2 at 10; `page-side-cut`: S1, S2 and S3
+  beside T keep their places, S2 crosses the page end and is cut. A move by `KeepTogether` (`page-keep-beside`: X from
+  140 to 160; B beside it stays at 145, C under it in another column moves from 190 to 210), lines that moved
+  (`page-moved-beside`: X grows by 1.264; B beside it stays at 110, C in another column moves from 190 to 191.264) and
+  a split table row (`page-row-beside`: the row grows by 8; B beside the table stays at 140, C in another column under
+  its designed bottom moves from 200 to 208).
+- The body prints on as many pages as its height needs, found like a rectangle's: the smallest n with n × H at least
+  its new bottom. With `ConsumeContainerWhitespace` true that is its height or the lowest bottom of its items,
+  whichever is lower on the body; with false its height plus how far the lowest bottom of its items moved
+  (`page-body-space`: a body 400 high whose one item ends at 20 prints 3 pages; its `-consume-false` copy prints the
+  same, as nothing grows there; `page-body-grow-end`: a body 300 high whose last item at 100 grows to 147.104 and
+  ends at 247.104 prints 2 pages with true and 3 with false, 300 + 127.104). On every page the body's fill fills the
+  body area and its border is four lines 0.5 pt wide, 0.25 pt inside the body area's edges, the bottom one included
+  (`page-body-space`).
+- A body wider than the printable width W prints on pages across, one after the other: page k across shows the part
+  from (k − 1) × W to k × W at the left margin (`page-body-wide-little`, 280 wide: two pages, Right from 180 to 280
+  on page 1 from 200, cut at 280, and on page 2 from −60 to 40; `page-body-wide-full`, 560 wide: three pages). A
+  line of a box that crosses into the next page across is drawn on both, cut there (Right's text on page 2 from
+  −57.976).
+  A body both wider and higher goes across first: `page-body-wide-high` (400 × 300) prints its top left, top right,
+  bottom left and bottom right parts on pages 1, 2, 3 and 4.
+- The mil grid of the text origins starts on every page at the top left corner of the body area (`page-hf-flow`: I4
+  at 133 on the body prints its baseline at 91.184, 41.184 below the body area's top at 50).
+
+### Rectangles over a page end
+
+- A rectangle's children are placed by the same rules: a child that crosses the page end is cut, or its lines move
+  and it grows, and that growth pushes the children under it (`page-rect-cross`: C2 at 150 moves its line by 8 to
+  160 and grows to 28, C3 moves from 180 to 188). The rectangle then follows the rule of
+  `ConsumeContainerWhitespace` with that growth: true keeps it 120 high (C3 now ends at 208 inside 220), false makes it
+  128 and moves U by 8 (`page-rect-cross-consume-false`). When the growth at the page end passes the free space under
+  the lowest child, true ends the rectangle at that child (`page-rect-grow-end`: C at 70 grows to seven lines and
+  moves its last line by 2.896 to end at 176.184, past R's designed bottom 170; R ends at 176.184 and U moves from 180
+  to 186.184), false moves its bottom by the child's whole move (`-consume-false`: R ends at 256.184, U at 266.184).
+- A rectangle wholly below the page end prints on the next page with its children at their places less H
+  (`page-rect-below`); a rectangle higher than a page is cut, each child on the page its place gives
+  (`page-rect-tall`).
+
+### Tables over a page end
+
+- No row moves to the next page by itself: a row that crosses a page end is split as its cells' lines are, and the row
+  takes the largest growth of its cells (`page-table-rows`: the detail row at 150 holds a line that moves by 8, so it
+  is 28 high and the rows under it move by 8; `page-table-grow`: a row of three lines, 46.552 high at 130, moves its
+  second line by 13.816 and is 60.368 high; a row of fifteen lines, 216.76 high and higher than a page, is split
+  between lines and is 219.288 high). Groups change nothing: a page end between the two rows of one group, between two
+  groups, or inside a group's first row is the same (`page-table-group-inside`, `-between`, `-split`: the row from
+  150 to 170 splits to 150 to 178). The header row does not print again on the next page (no `RepeatOnNewPage`). An
+  item under the table moves by the table's growth.
+- On each page the table draws its own fill and border from the top of the first row it shows there to the bottom of
+  the last one, and each cell's border follows the border rule with that box as the table's box; so at a page end the
+  outer sides fall outside the body area and no line shows (`page-table-rows`: on page 1 the split row's cells end at
+  189.75 with 0.5 pt lines and the table's border at 190, on page 2 they start at 10.25 and 10). Where rows moved to the
+  next page, the table's fill leaves the rest of the page empty (`page-table-keep-details-cross`,
+  `page-list-tall-keep-block`).
+- `KeepWithGroup` `After` on static rows: take the run of static rows with `After` that follow each other and the row
+  after the run. When these, as they would lie without page ends, cross a page end (any of them: the header row itself
+  too), the run starts at that page end and the row follows it, when together they are not higher than H; when they
+  are higher, the run stays and the row after it starts at the page end instead (when it is not higher than H itself).
+  `page-table-header-end-keep`: one header row at 130, the first detail row crosses: the table from 130 to 160 (without
+  `After` the header row stays on page 1 and the first detail row splits, `page-table-header-end`);
+  `page-table-header-second`: two header rows at 110 and 130, only the second with `After`: the first stays on page 1,
+  the second moves to 160 with the detail row; `page-table-header-both`: both with `After`: both move, the table from
+  110 to 160; `page-table-header-cross`: both with `After` from 150, the first crossing the page end itself: the table
+  from 150 to 160, not split; `page-table-header-tall-keep`: a header row at 100 and a detail row of ten lines (145.84,
+  together 165.84): the header row stays at 100, the detail row moves from 120 to 160 whole (without `After` it splits,
+  `page-table-header-tall`). `After` on the first of two header rows and not on the second is refused when the
+  definition is read: "The TablixMember must have the same value set for the KeepWithGroup property as those following
+  or preceding the dynamic TablixMember" (`page-table-header-first`). Not tried: a run whose row after it is higher
+  than H.
+- `KeepWithGroup` `Before` on the footer row changes nothing in these cases: a footer row alone at the top of the next
+  page stays alone (`page-table-footer-start`, `-keep`: the detail rows end at 160), and a footer row that crosses the
+  page end splits (`page-table-footer-cross`, `-keep`).
+- `KeepTogether` on the detail member: when a detail row crosses a page end and it and the detail rows after it are
+  together not higher than H, it starts at that page end (`page-table-keep-details-cross`: rows of 20 from 130, the
+  second row from 150 to 160 and the four after it with it, the first stays on page 1; `page-list-tall-keep-member`:
+  blocks of 120, the second crosses at 160 with the third after it, 240, so it is cut; the third crosses at 320 alone,
+  so it moves from 240 to 320). When no row crosses a page end it does nothing (`page-table-keep-details`).
+- A list's blocks are cut like rectangles (`page-list-blocks`, `page-list-tall`); with `KeepTogether` on the block's
+  rectangle a block that crosses a page end starts at it (`page-list-tall-keep-block`).
+
+### Page header and footer
+
+- The page header lies at the top margin and the page footer ends at the bottom margin, both as wide as the printable
+  area; the body area lies between them, on every page (`page-hf-1`, `page-hf-3`: header 20 to 50, body 50 to 155,
+  footer 155 to 180). On a last page that the body does not fill, the footer still lies at the bottom (`page-hf-1`).
+- Their height is kept on every page, also on a page that does not print them (`page-hf-none-*`: the body area is 50
+  to 155 on every page).
+- Each of them, with its own two settings: on the first page of a report of two or more pages it prints when its
+  `PrintOnFirstPage` is true, on the last page when its `PrintOnLastPage` is true, on every page between always; on a
+  report of one page the header prints when its `PrintOnFirstPage` is true and the footer when its `PrintOnLastPage`
+  is true (the other setting plays no part). `page-hf-split-2`, `-3` (header first only, footer last only): page 1
+  the header, the last page the footer, page 2 of three both; `page-hf-swap-2`, `-3` (header last only, footer first
+  only): page 1 the footer, the last page the header, page 2 of three both; `page-hf-first-only-1`: header, no footer;
+  `page-hf-last-only-1`: footer, no header; `page-hf-none-3`: both on page 2 only. Where it prints, its own clip
+  follows the body's in `clips.txt`: the footer's, then the header's, then one of the printable area.
+- Their height is fixed: an item in them is placed and grows by the rules of one page and is cut at the edge of the
+  header or footer, and the body does not move (`page-hf-content`: a box of three lines with `CanGrow` in a header of 30
+  grows to 46.552 and shows two lines, cut at 50; a box from 10 to 40 is cut at 30 below the header's top; a box in the
+  footer is cut at the footer's bottom). A parameter prints (`=Parameters!Title.Value`), an image in a rectangle
+  prints. The header's and footer's own fill fills them; their border follows the border rule with their own box
+  as the container: four lines 0.5 pt wide, 0.25 pt inside the edges. The mil grid of their text starts at their own
+  top left corner (`page-hf-1`: the footer's baseline at 170.192, 15.192 below its top).
+- Each page draws the body first, then the footer, then the header, each with its items before its own border
+  (`page-hf-1`, `page-hf-3`, `order.txt`).
+
+### Small things of one page
+
+- `ZIndex` 0 is the same as no `ZIndex`: such items are drawn by their top and their left among each other, before
+  items with `ZIndex` 1 (`page-zindex`). A negative `ZIndex` is refused when the definition is read: the schema types
+  it as an unsigned whole number (`page-zindex-negative`).
+- A textbox without `CanGrow` whose lines pass its box at a page end: see "Text lines move" (`page-no-grow-cut`).
+
+### Where this is not what Microsoft's documentation says
+
+- "An item that fits on a page but not on the rest of the page starts on the next page": only with `KeepTogether`,
+  for an image, and for rows held by `KeepWithGroup` `After`. Otherwise a textbox moves its lines and a table row
+  splits; every other item is cut and drawn on both pages.
+- "KeepWithGroup Before keeps the footer row with the group": not seen (`page-table-footer-*`).
+- An item higher than a page is cut at the page end as documented, but a textbox is cut between lines, and the space
+  under the last line on a page is added to its height.
+- Header and footer have a fixed height, their content is cut, and their height is kept on a page that does not print
+  them, as documented; on a report of one page the header follows only `PrintOnFirstPage` and the footer only
+  `PrintOnLastPage`.
 
 ## What the reference prints
 
