@@ -11,7 +11,7 @@ namespace Ave.Extensions.Documents.Layout;
 /// <summary>
 /// What every layout call can see besides its own arguments: the fonts, the table that maps a layout algorithm id
 /// (<see cref="Box.Layout"/>) to its functions, and the page being laid out. Immutable; the paginator gives each page
-/// its own <see cref="Page"/>. <see cref="Create"/> gives the table of the six algorithms the engine ships.
+/// its own <see cref="Page"/>. <see cref="Create"/> gives the table of the seven algorithms the engine ships.
 /// </summary>
 /// <remarks>
 /// <para>The constructor, <see cref="Algorithms"/>, <see cref="RegisteredAlgorithm"/> and the algorithm delegates
@@ -52,7 +52,8 @@ public sealed record LayoutEnvironment(FontSet Fonts, ImmutableDictionary<Layout
     public int MaxPages { get; init; } = DefaultMaxPages;
 
     /// <summary>The environment with the engine's algorithms: <see cref="FlowLayout"/>, <see cref="InlineLayout"/>,
-    /// <see cref="TracksLayout"/>, <see cref="ImageLayout"/>, <see cref="MarginBoxesLayout"/> and <see cref="ListItemLayout"/>; page 1 of 1.</summary>
+    /// <see cref="TracksLayout"/>, <see cref="ImageLayout"/>, <see cref="MarginBoxesLayout"/>, <see cref="ListItemLayout"/> and
+    /// <see cref="PlacedLayout"/>; page 1 of 1.</summary>
     /// <param name="fonts">The fonts text may use.</param>
     /// <returns>The environment.</returns>
     /// <exception cref="ArgumentNullException">The font set is null.</exception>
@@ -75,7 +76,8 @@ public sealed record LayoutEnvironment(FontSet Fonts, ImmutableDictionary<Layout
             .Add(LayoutAlgorithmId.Tracks, new RegisteredAlgorithm(TracksLayout.Layout, TracksLayout.Measure))
             .Add(LayoutAlgorithmId.Image, new RegisteredAlgorithm(ImageLayout.Layout, ImageLayout.Measure))
             .Add(LayoutAlgorithmId.MarginBoxes, new RegisteredAlgorithm(MarginBoxesLayout.Layout, MarginBoxesLayout.Measure))
-            .Add(LayoutAlgorithmId.ListItem, new RegisteredAlgorithm(ListItemLayout.Layout, ListItemLayout.Measure));
+            .Add(LayoutAlgorithmId.ListItem, new RegisteredAlgorithm(ListItemLayout.Layout, ListItemLayout.Measure))
+            .Add(LayoutAlgorithmId.Placed, new RegisteredAlgorithm(PlacedLayout.Layout, PlacedLayout.Measure));
 
     /// <summary>Adds or replaces an algorithm.</summary>
     /// <param name="id">The algorithm id boxes name.</param>
