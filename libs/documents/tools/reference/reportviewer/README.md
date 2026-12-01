@@ -75,12 +75,14 @@ subreports.
 
 A case may also hold `"fails": "<fragment>"`: the reference refuses it (an exception instead of a print). The program
 then counts the case as done only when ReportViewer throws its own processing exception (`LocalProcessingException`)
-and the message of the innermost exception holds the fragment (ordinal comparison). It writes one line per exception,
+and its innermost exception, written `<type name>: <message>`, holds the fragment (ordinal comparison), so a fragment
+may name the type of that exception too (`data-lexical-spaces`: `System.InvalidOperationException: processing`, the
+whole of it, because the reference gives no longer message). It writes one line per exception,
 outermost first, `<type name>: <message>` (the type names come from the exception objects at run time; a message of
 several lines is joined into one), to `out/<case>.error.txt`; `measure.ps1` copies that file to
 `measured/<case>.error.txt` instead of reading a print back. Any other exception (a missing definition, case data that
 cannot be read, a file that cannot be written) fails the case as an error of the program, as does a refusal whose
-innermost message lacks the fragment, or a print. `measure.ps1` removes the measured files of the other kind when a
+innermost exception lacks the fragment, or a print. `measure.ps1` removes the measured files of the other kind when a
 case changes between a print and a refusal.
 
 Every printed case with warnings gets `out/<case>.warnings.txt`, copied to `measured/<case>.warnings.txt`: one line
@@ -218,6 +220,8 @@ nulls). Only field and parameter references, `First`, `Sum`, `CountRows`, `CStr`
 | `data-filter-dataset`, `data-filter-table` | `Equal` filters on a dataset and on tables: Integer against Int32 and Int64, String, null; which aggregates they change |
 | `data-visibility`, `data-hidden-null` | `Hidden` by expression on textboxes, tables, static footer rows and a group row |
 | `data-parameters` | String and Integer parameters: given, default, blank, null |
+| `data-parameter-nil-default` | a parameter whose default is a null, not given |
+| `data-lexical-leading` | a tab, a line feed and a carriage return with line feed before `=1 + 1` |
 | `data-edges`, `data-field-missing` | strings with a line feed, a tab, empty and only spaces; a column more than declared; a column of another type; a declared field the data lacks |
 | `data-body-field`, `data-body-aggregate`, `data-sum-overflow` | a field and aggregates without scope in the body with one dataset; `Sum` past the Int32 maximum, and divided |
 | `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
@@ -367,10 +371,11 @@ on one field whose children are static rows).
   `0.1428571428571428571428571429`, 28 decimals); every `/` without a Decimal divides as Double (7 / 12 with Int32 or
   Double prints `0.583333333333333`, 15 digits; 7 / 2 prints `3.5`).
 - An Int32 result past the Int32 range prints the whole number, without overflow (2147483647 * 2 prints `4294967294`,
-  2147483647 * 2147483647 prints `4611686014132420609`, all 19 digits, so not a Double); divided by an Int32 it prints
-  15 digits (`613566756.285714`), so it is not a Decimal either: an Int64. The same product times a Decimal 1 and
-  divided prints `613566756.28571428571428571429`. `Sum` of two Int32 maximums prints `4294967294` and divided by 7
-  `613566756.285714` (`data-sum-overflow`). An Int64 result past its range prints all digits as a Decimal
+  2147483647 * 2147483647 prints `4611686014132420609`, all 19 digits, so not a Double). (2147483647 * 2) / 7, an Int32
+  divisor, prints 15 digits (`613566756.285714`), so that product is not a Decimal either: an Int64. The same product
+  times a Decimal 1 and then divided by 7 prints `613566756.28571428571428571429`. `Sum` of two Int32 maximums prints
+  `4294967294` and divided by 7 `613566756.285714`: 15 digits rule out a Decimal; whether that `Sum` is an Int64 or a
+  Double, the cases do not tell (`data-sum-overflow`). An Int64 result past its range prints all digits as a Decimal
   (1234567890123 * 1234567890123 prints `1524157875322755800955129`, where a Double would print 15 digits).
 - The constant expression `=2147483647 + 1` is refused when the definition is compiled: "[BC30439] Constant expression
   not representable in type 'Integer'" (`data-constant-overflow`).
@@ -390,8 +395,12 @@ on one field whose children are static rows).
 - Keywords, functions, `Fields` and `Value` take any casing (`vbNEwLine`, `FIRST`, `fields!x.VALUE`); line feeds and
   tabs inside an expression are allowed; `""` in a string constant is one quote; a value whose first character that is
   not a space is `=` is an expression (`= 1 + 2` and ` =1 + 2` print `3`); any other value prints as written, leading
-  and trailing spaces kept. Spaces around `!` and `.` make the whole rendering fail with an internal error whose
-  innermost exception is a `System.InvalidOperationException` with the message "processing" (`data-lexical-spaces`).
+  and trailing spaces kept; a tab, a line feed or a carriage return with line feed before the `=` counts as such a
+  space (`"	=1 + 1"`, `"
+=1 + 1"` and `"
+=1 + 1"` print `2`: `data-lexical-leading`). Spaces around `!` and `.`
+  make the whole rendering fail with an internal error whose innermost exception is a
+  `System.InvalidOperationException` with the message "processing" and nothing more (`data-lexical-spaces`).
 - An expression that fails prints `#Error` in its own box only; the rendering succeeds with one warning per failing
   text run, naming it (`rsRuntimeErrorInExpression` with the message of the failure; `Sum` of a String field:
   `rsAggregateOfNonNumericData`).
@@ -440,7 +449,8 @@ on one field whose children are static rows).
 - An Integer parameter given as "12" is a number: `P + P` prints `24` (a String parameter joins: `givengiven`), and
   `12 / 5` prints `2.4`; a parameter the caller does not give takes its `DefaultValue`; an `AllowBlank` String given
   empty and a `Nullable` parameter given null join as the empty string, and the null prints nothing and equals 0
-  (`data-parameters`).
+  (`data-parameters`). A `Nullable` parameter whose default is a null (`<Value xsi:nil="true" />`) and that the
+  caller does not give is that null: it prints nothing, `& "x"` prints `x` (`data-parameter-nil-default`).
 - A parameter the caller gives but the report does not declare, and a declared one without default that the caller
   does not give, make the rendering fail (`data-parameter-undeclared`, `data-parameter-missing`).
 

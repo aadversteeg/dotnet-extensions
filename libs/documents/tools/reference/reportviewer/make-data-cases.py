@@ -107,8 +107,12 @@ def data_sets_xml(data_sets):
     return text + "  </DataSets>\n"
 
 
+# A default value written as a null (`<Value xsi:nil="true" />`).
+NIL = object()
+
+
 def parameters_xml(parameters):
-    """`parameters`: [(name, data type, nullable, allow blank, default or None)]."""
+    """`parameters`: [(name, data type, nullable, allow blank, default or None or NIL)]."""
     if not parameters:
         return ""
     text = "  <ReportParameters>\n"
@@ -116,7 +120,10 @@ def parameters_xml(parameters):
         text += f"    <ReportParameter Name=\"{name}\">\n      <DataType>{kind}</DataType>\n"
         if nullable:
             text += "      <Nullable>true</Nullable>\n"
-        if default is not None:
+        if default is NIL:
+            text += ("      <DefaultValue><Values><Value xsi:nil=\"true\" "
+                     "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" /></Values></DefaultValue>\n")
+        elif default is not None:
             text += f"      <DefaultValue><Values><Value>{xml_text(default)}</Value></Values></DefaultValue>\n"
         if allow_blank:
             text += "      <AllowBlank>true</AllowBlank>\n"
@@ -538,8 +545,8 @@ def visibility_case():
     """Hidden by expression: textboxes, whole tables, static footer rows and group header rows."""
     rows = [Row(f"box hidden {label}", "printed", hidden=f"={value}") for label, value in (
         ("Not Yes", f"Not {first('Yes')}"), ("Yes", first("Yes")), ("No", first("No")))]
-    group_rows = [["group row Kind, hidden when", "=First(Fields!Kind.Value)",
-                   "Sum(Qty) = First(Qty, Lines) * 4", "=Sum(Fields!Qty.Value)"]]
+    group_rows = [["group row hidden when Sum(Qty) = First(Qty, Lines) * 4: First(Kind)", "=First(Fields!Kind.Value)",
+                   "Sum(Qty)", "=Sum(Fields!Qty.Value)"]]
     footer = [["footer hidden Sum(Qty) = Sum(Qty, Lines)", "=Sum(Fields!Qty.Value)", "", ""],
               ["footer hidden Sum(Qty) = First(Qty, Lines)", "=Sum(Fields!Qty.Value)", "", ""],
               ["footer hidden true", "=Sum(Fields!Qty.Value)", "", ""]]
@@ -601,6 +608,13 @@ def single_cases():
         "data-hidden-null": ([Row("box hidden BoolNull", "printed", hidden=f"={first('BoolNull')}")], values),
         "data-hidden-error": ([Row("box hidden Text * 2 = 1", "printed", hidden=f"={first('Text')} * 2 = 1")], values),
         "data-lexical-spaces": ([Row("spaces around ! and .", '=First(Fields ! IntSeven . Value, "Values")')], values),
+        "data-lexical-leading": ([Row("value: tab, then =1 + 1", "\t=1 + 1"),
+                                  Row("value: line feed, then =1 + 1", "\n=1 + 1"),
+                                  Row("value: carriage return and line feed, then =1 + 1", "\r\n=1 + 1")], values),
+        "data-parameter-nil-default": ([Row("Nil (default null, not given)", "=Parameters!Nil.Value"),
+                                        Row("Nil & x", '=Parameters!Nil.Value & "x"'),
+                                        Row("[ & Nil & ]", '="[" & Parameters!Nil.Value & "]"')],
+                                       (None, [("Nil", "String", True, False, NIL)], None, None)),
         "data-body-field": ([Row("body Qty, one dataset", "=Fields!Qty.Value")], lines_only),
         "data-body-aggregate": ([Row("body Sum(Qty), one dataset", "=Sum(Fields!Qty.Value)"),
                                  Row("body CountRows(), one dataset", "=CountRows()")], lines_only),
@@ -640,7 +654,7 @@ REFUSED = {
     "data-hidden-integer": "returned a data type that is not valid",
     "data-hidden-error": "The Hidden expression for the text box",
     "data-row-hidden-error": "The Hidden expression for the tablix",
-    "data-lexical-spaces": "processing",
+    "data-lexical-spaces": "System.InvalidOperationException: processing",
     "data-body-field-two": "without specifying a dataset aggregate",
     "data-parameter-undeclared": "that is not defined in this report",
     "data-parameter-missing": "have not been specified",

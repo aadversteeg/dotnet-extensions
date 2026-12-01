@@ -1,0 +1,6 @@
+1 22.000 22.000 value: tab, then =1 + 1
+1 262.000 22.000 2
+1 22.000 38.000 value: line feed, then =1 + 1
+1 262.000 38.000 2
+1 22.000 54.000 value: carriage return and line feed, then =1 + 1
+1 262.000 54.000 2
