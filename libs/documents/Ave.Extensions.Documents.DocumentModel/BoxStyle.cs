@@ -243,7 +243,7 @@ public enum BorderPlacement
     /// Centred on the edge of the box, cut by the box of its container: the placed box it is a child of, or for a table
     /// cell its table. It takes no room: the content box is the box less its padding. A side on an edge of the container's
     /// box is drawn half as wide, on the inner half of the line, the other sides on the box's edges, as report definitions
-    /// are printed (the layout's rule, measured). Solid sides only, without rounded corners.
+    /// are printed (the layout's rule, measured). Solid sides only, without a border radius.
     /// </summary>
     CentredCutByContainer,
 }

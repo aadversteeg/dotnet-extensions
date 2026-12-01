@@ -450,7 +450,7 @@ public class ModelCheckTests
     }
 
     /// <summary>A border centred on the edge belongs to a child of a placed box or a table cell: on a box of block flow it is
-    /// refused (Input.Invalid.NotApplicable); with a dashed side or rounded corners it is not built
+    /// refused (Input.Invalid.NotApplicable); with a dashed side or a border radius it is not built
     /// (Input.Unsupported.BorderStyle).</summary>
     [Fact]
     public void A_centred_border_outside_a_placed_box_or_a_cell_or_of_another_style_is_refused()
