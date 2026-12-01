@@ -37,12 +37,15 @@ public sealed record RdlBoxes(StyledDocument Document, FontSet Fonts, ValueList<
 /// </summary>
 /// <remarks>
 /// <para>A value expression that fails on the data, where ReportViewer prints <c>#Error</c>, fails the generation
-/// (<see cref="RdlErrorCodes.Data.Expression"/>), every failing text run as its own part. A family or face the fonts do
-/// not have fails it (<c>Documents.Fonts.NotFound</c>, at the text run). Refused for now
-/// (<see cref="RdlErrorCodes.Unsupported.Layout"/>): a page header or footer, a subreport, a body wider than the page
-/// less its margins, a body or an item that reaches below the page area (content that needs a second page; content that
-/// only grows past it is refused when it is laid out, by the layout: the body is one box that does not break,
-/// <c>Documents.Layout.DoesNotFit</c>). All problems come back together, as parts of one error.</para>
+/// (<see cref="RdlErrorCodes.Data.Expression"/>), every failing text run as its own part; so does a failing background
+/// colour, image name or subreport parameter, in its own words. A family or face the fonts do not have fails it
+/// (<c>Documents.Font.NotFound</c>, at the text run). Refused for now (<see cref="RdlErrorCodes.Unsupported.Layout"/>):
+/// a page header or footer, a subreport, a body wider than the page less its margins, a body or an item that reaches
+/// below the page area, a table whose printed rows at their designed heights end below it (content that needs a second
+/// page; content that only grows past it is refused when it is laid out, by the layout: the body is one box that does
+/// not break, <c>Documents.Layout.DoesNotFit</c>), a body background given by an expression. A page larger than the
+/// document model allows is <c>Documents.Input.Invalid.PageSize</c> at its size in the definition. All problems come
+/// back together, as parts of one error.</para>
 /// </remarks>
 public static class RdlBoxGenerator
 {

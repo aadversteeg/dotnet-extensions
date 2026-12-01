@@ -89,7 +89,8 @@ public static class RdlErrorCodes
         public static readonly ErrorCode Function = _ / "Function";
 
         /// <summary>A report the box generation does not lay out yet (<c>RdlBoxGenerator.Generate</c>): a page header or
-        /// footer, a subreport, a body wider than the page less its margins, content that needs a second page. Metadata:
+        /// footer, a subreport, a body wider than the page less its margins, content that needs a second page (a body, an
+        /// item or a table's printed rows below the page area), a body background given by an expression. Metadata:
         /// Value (what is refused), SourceFile, SourceLine, SourceColumn (the element that needs it).</summary>
         public static readonly ErrorCode Layout = _ / "Layout";
     }
@@ -118,7 +119,8 @@ public static class RdlErrorCodes
         public static readonly ErrorCode Parameter = _ / "Parameter";
 
         /// <summary>A value expression that fails on the data (where the reference prints <c>#Error</c>): every failing
-        /// text run is its own part, with the box's name, the reason, and the place of the expression in the definition.
+        /// text run is its own part, with the box's name, the reason, and the place of the expression in the definition; a
+        /// failing background colour, image name or subreport parameter too (not measured in the reference).
         /// Metadata: Value (the box's name), SourceFile, SourceLine, SourceColumn.</summary>
         public static readonly ErrorCode Expression = _ / "Expression";
     }

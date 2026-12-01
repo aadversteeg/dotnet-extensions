@@ -46,6 +46,12 @@ internal sealed class RdlBoxTranslation
     private readonly Dictionary<(string Family, int Weight, bool Italic), bool> _checked = [];
     private readonly Dictionary<string, Result<ImageData, Error>> _images = new(StringComparer.Ordinal);
     private int _next = 1;
+    private double _areaHeight = double.PositiveInfinity;
+
+    /// <summary>The table rows translated on this thread, for the tests of bounded work: a table whose printed rows do not
+    /// fit the page area is refused before its rows are translated.</summary>
+    [ThreadStatic]
+    internal static long RowsTranslated;
 
     private RdlBoxTranslation(RdlReport report, FontSet fonts)
     {
@@ -63,8 +69,14 @@ internal sealed class RdlBoxTranslation
         {
             switch (warning.Kind)
             {
-                case RdlWarningKind.Expression or RdlWarningKind.Aggregate:
+                case RdlWarningKind.Expression or RdlWarningKind.Aggregate when warning.OfTextRun:
                     translation._problems.Add(translation.Problem(RdlErrorCodes.Data.Expression, $"The value of '{InputQuote.Of(warning.ItemName)}' fails on the data, where ReportViewer prints #Error: {warning.Message}", warning.ItemName, warning.Position));
+                    break;
+                case RdlWarningKind.Expression or RdlWarningKind.Aggregate:
+                    // Not measured: what ReportViewer does with a failing background colour, image name or subreport
+                    // parameter (no reference case). A failing value expression is an error, so it fails here too,
+                    // with the evaluator's own words for what failed, never the #Error of a text run.
+                    translation._problems.Add(translation.Problem(RdlErrorCodes.Data.Expression, $"An expression of '{InputQuote.Of(warning.ItemName)}' fails on the data: {warning.Message}", warning.ItemName, warning.Position));
                     break;
                 case RdlWarningKind.MissingField:
                     diagnostics.Add(translation.Problem(RdlErrorCodes.Data.Field, warning.Message, warning.ItemName, warning.Position));
@@ -105,6 +117,16 @@ internal sealed class RdlBoxTranslation
             page?.LeftMargin?.Length ?? Length.Zero);
         var pageStyle = new PageStyle(width, height, margins);
         var (areaWidth, areaHeight) = (pageStyle.AreaWidth.Points, pageStyle.AreaHeight.Points);
+        _areaHeight = areaHeight;
+        foreach (var (size, name) in new[] { (page?.PageWidth, "PageWidth"), (page?.PageHeight, "PageHeight") })
+        {
+            if (size is { } given && given.Length.Points > ModelLimits.MaxLength.Points)
+            {
+                _problems.Add(Problem(DocumentErrorCodes.Input.Invalid.PageSize,
+                    $"The page's {name} is {Points(given.Length.Points)}, more than the document model allows ({ModelLimits.MaxLength}).", name, given.Position));
+            }
+        }
+
         if (page?.PageHeader is { } header)
         {
             Refuse("PageHeader", "The report has a page header; page headers and footers are not laid out yet.", header.Position);
@@ -151,7 +173,7 @@ internal sealed class RdlBoxTranslation
                 Placement = new Placement(Length.Zero, Length.Zero, _report.Width.Length, body.Height.Length) { Order = int.MinValue },
                 PlacedGrowth = growth,
             },
-            [.. evaluated.Body.Select(Item)], At(body.Position));
+            [.. evaluated.Body.Select(item => Item(item, 0))], At(body.Position));
         var frame = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
             BoxStyle.Initial with
             {
@@ -186,7 +208,10 @@ internal sealed class RdlBoxTranslation
 
     // ---- Items -------------------------------------------------------------------------------------------------------
 
-    private Node Item(RdlEvaluatedItem item)
+    /// <summary>An item.</summary>
+    /// <param name="item">The evaluated item.</param>
+    /// <param name="offset">The designed top of its container below the body's top.</param>
+    private Node Item(RdlEvaluatedItem item, double offset)
     {
         var frame = item.Definition.Frame;
         var placement = new Placement(
@@ -217,11 +242,11 @@ internal sealed class RdlBoxTranslation
                     Paragraph(textbox), At(frame.Position));
             case RdlEvaluatedRectangle rectangle:
                 return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, style with { PlacedGrowth = Growth() },
-                    [.. rectangle.Items.Select(Item)], At(frame.Position));
+                    [.. rectangle.Items.Select(child => Item(child, offset + (frame.Top?.Length.Points ?? 0)))], At(frame.Position));
             case RdlEvaluatedImage image:
                 return Image(image, style with { Padding = PaddingOf(frame.Style) });
             case RdlEvaluatedTablix tablix:
-                return Table(tablix, style with { Placement = placement with { Grows = true, Height = Length.FromPoints(tablix.Tablix.Rows.Sum(row => row.Height.Length.Points)) } });
+                return Table(tablix, offset + (frame.Top?.Length.Points ?? 0), style with { Placement = placement with { Grows = true, Height = Length.FromPoints(tablix.Tablix.Rows.Sum(row => row.Height.Length.Points)) } });
             default:
                 Refuse(frame.Name, $"The subreport '{InputQuote.Of(frame.Name)}' is not laid out yet.", frame.Position);
                 return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Placement = placement }, [], At(frame.Position));
@@ -441,13 +466,33 @@ internal sealed class RdlBoxTranslation
     /// box of its textbox (its fill, padding, text and centred border, cut by the table's box); a cell holding a
     /// rectangle (a list) holds a placed block with that rectangle at its designed size. Its designed height is the sum
     /// of its designed rows; its <c>Width</c> and <c>Height</c> play no part.</summary>
-    private Node Table(RdlEvaluatedTablix tablix, BoxStyle style)
+    /// <param name="tablix">The evaluated table.</param>
+    /// <param name="top">The table's designed top below the body's top (negative infinity inside a list's cell, where no
+    /// table stands).</param>
+    /// <param name="style">Its style and placement.</param>
+    private Node Table(RdlEvaluatedTablix tablix, double top, BoxStyle style)
     {
         var definition = tablix.Tablix;
         var widths = definition.ColumnWidths.Select(width => width.Length.Points).ToArray();
         var rows = new List<Node>();
-        foreach (var row in tablix.Rows.Where(row => row.Hiding == RdlHiding.Shown))
+        var printed = tablix.Rows.Where(row => row.Hiding == RdlHiding.Shown).ToList();
+
+        // Rows only grow and the table only moves down, so a table whose printed rows at their designed heights already
+        // end below the page area needs a second page: refused here, before its rows are translated and laid out.
+        var bottom = top;
+        foreach (var row in printed)
         {
+            bottom += row.Definition.Height.Length.Points;
+            if (bottom > _areaHeight + Tolerance)
+            {
+                Refuse(definition.Frame.Name, $"The table '{InputQuote.Of(definition.Frame.Name)}' prints {printed.Count} rows, which end at least {Points(printed.Sum(each => each.Definition.Height.Length.Points) + top)} below the top of the body, below the page area ({Points(_areaHeight)} high), so it needs a second page; page breaks are not laid out yet.", definition.Frame.Position);
+                return new Box(Next(), SemanticRole.Table, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Placement = style.Placement }, [], At(definition.Frame.Position));
+            }
+        }
+
+        foreach (var row in printed)
+        {
+            RowsTranslated++;
             var cells = new List<Node>();
             var column = 0;
             foreach (var cell in row.Cells)
@@ -482,6 +527,8 @@ internal sealed class RdlBoxTranslation
         var cellStyle = BoxStyle.Initial with { BorderPlacement = BorderPlacement.CentredCutByContainer, Span = new CellSpan(span, 1) };
         switch (cell.Contents)
         {
+            // A cell of a hidden column (the evaluator hides its contents) keeps the column's width and draws nothing. Not
+            // measured: ReportViewer may take the column's width away; no reference case hides a column.
             case null:
             case { Hiding: not RdlHiding.Shown }:
                 return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, cellStyle, [], At(position));
@@ -494,7 +541,7 @@ internal sealed class RdlBoxTranslation
                 var placement = new Placement(Length.Zero, Length.Zero, Length.FromPoints(width), height);
                 var block = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
                     Decorated(BoxStyle.Initial, rectangle) with { Placement = placement, PlacedGrowth = Growth() },
-                    [.. rectangle.Items.Select(Item)], At(rectangle.Definition.Frame.Position));
+                    [.. rectangle.Items.Select(child => Item(child, double.NegativeInfinity))], At(rectangle.Definition.Frame.Position));
                 return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, cellStyle,
                     [new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [block], At(position))], At(position));
             }

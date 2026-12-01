@@ -405,7 +405,7 @@ internal sealed class RdlEvaluator
     {
         if (_warned.Add((item, slot)))
         {
-            _warnings.Add(new RdlWarning(failure.Kind, item, $"{what} fails: {failure.Message}", position));
+            _warnings.Add(new RdlWarning(failure.Kind, item, $"{what} fails: {failure.Message}", position) { OfTextRun = slot.StartsWith("run ", StringComparison.Ordinal) });
         }
     }
 

@@ -41,7 +41,12 @@ internal enum RdlWarningKind
 }
 
 /// <summary>A warning: what, on which item (or dataset), why, and where in the file.</summary>
-internal sealed record RdlWarning(RdlWarningKind Kind, string ItemName, string Message, TextPosition Position);
+internal sealed record RdlWarning(RdlWarningKind Kind, string ItemName, string Message, TextPosition Position)
+{
+    /// <summary>Whether the failing expression is a text run's value (which prints <c>#Error</c>), not a background
+    /// colour, an image name or a subreport parameter.</summary>
+    public bool OfTextRun { get; init; }
+}
 
 /// <summary>An evaluated item: its definition, how it shows and its background (null: no fill). A hidden item keeps its
 /// place in the list, with nothing of its contents evaluated.</summary>
