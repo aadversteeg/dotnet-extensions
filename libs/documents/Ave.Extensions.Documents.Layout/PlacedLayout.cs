@@ -133,7 +133,10 @@ public static class PlacedLayout
     /// first is above the second.
     /// <list type="bullet">
     /// <item>A shown child is as high as its <see cref="Placement.Height"/>, or as its content where it is higher and the
-    /// child <see cref="Placement.Grows"/>; a placed child takes the height of THE RULE FOR A PLACED CONTAINER. Content higher
+    /// child <see cref="Placement.Grows"/>; a placed child takes the height of THE RULE FOR A PLACED CONTAINER, and a table
+    /// (a child laid out by <see cref="LayoutAlgorithmId.Tracks"/>) the height of the rows it prints, lower than its
+    /// designed height too (the reference's "Tables": its <c>Height</c> plays no part; <c>table-repeat-0</c>: the item under
+    /// a table without data rows moves up by the detail row's 20 pt). Content higher
     /// than a child that does not grow is laid out as it comes and drawn below the child's box, unclipped, over what lies
     /// there; nothing moves for it (the cut of such text is not built).</item>
     /// <item><see cref="PlacedHiding.KeepsBox"/>: nothing is laid out or drawn; the child keeps its designed height at the top
@@ -195,7 +198,7 @@ public static class PlacedLayout
             }
 
             var fragment = placed.Fragment;
-            var height = child.Layout == LayoutAlgorithmId.Placed ? fragment.Size.Height
+            var height = child.Layout == LayoutAlgorithmId.Placed || child.Layout == LayoutAlgorithmId.Tracks ? fragment.Size.Height
                 : placement.Grows ? Math.Max(placement.Height.Points, fragment.Size.Height)
                 : placement.Height.Points;
             return Result<BoxFragment, Error>.Success(new BoxFragment(child, new Size(fragment.Size.Width, height), fragment.Children, fragment.Border, fragment.IsRepeated));

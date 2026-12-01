@@ -195,7 +195,8 @@ public sealed record Placement(Length Left, Length Top, Length Width, Length Hei
 
     /// <summary>Whether the child may get higher than <see cref="Height"/> when its content needs it; false unless set. A
     /// child laid out by <see cref="LayoutAlgorithmId.Placed"/> takes the height its own children give it
-    /// (<see cref="BoxStyle.PlacedGrowth"/>) whatever this says.</summary>
+    /// (<see cref="BoxStyle.PlacedGrowth"/>), and one laid out by <see cref="LayoutAlgorithmId.Tracks"/> the height of the
+    /// rows it prints, whatever this says.</summary>
     public bool Grows { get; init; }
 
     /// <summary>Whether and how the child is left out; <see cref="PlacedHiding.Shown"/> unless set.</summary>

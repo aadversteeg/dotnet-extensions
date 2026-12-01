@@ -149,7 +149,9 @@ with its case's numbers in `PlacedLayoutTests`:
   moves add up along a chain and an item that does not grow and ends lower takes the growth up (`layout-push-chain-pure`,
   `layout-push-chain`). The items are taken by their designed tops, the items above kept in a heap by their designed
   bottoms: O(n log n) in the children.
-- A child is as high as its height, or as its content where that is higher and the child grows; never lower. Content
+- A child is as high as its height, or as its content where that is higher and the child grows; never lower. A table
+  (a child laid out by tracks) is as high as the rows it prints, also lower than designed (`table-repeat-0`: the item
+  under it moves up by 20 pt), and a placed child as THE RULE FOR A PLACED CONTAINER gives. Content
   higher than a child that does not grow is laid out as it comes and drawn below the box, unclipped; nothing moves for
   it (`layout-push-no-grow`, `layout-empty-values`; the cut of such text is not built). `PlacedHiding.KeepsBox` draws
   nothing and keeps its designed box without growth (`layout-hidden-textbox`, `-fixed-constant`, `-grow-constant`);
