@@ -209,8 +209,10 @@ one dataset `Rows` (Name, Text, Kind, Colour). `ConsumeContainerWhitespace` is t
 
 A data case is a column of rows in Lato 8 pt: a constant label that says what is measured, then the box that prints
 it, in the order of the definition (top to bottom, left to right), every box wide enough that nothing wraps; tables
-alternate label and value cells. Several cases may print one definition: `<definition>-<culture>` prints it under that
-thread culture. The values come from small datasets of the generator (`Values`: one row with a field per type and
+alternate label and value cells. `data-decimal-sum-place` is the one exception, on purpose: its reading order is not
+its definition order, to show that the place on the page decides. Several cases may print one definition:
+`<definition>-<culture>` prints it under that thread culture; the folding cases use the thread culture tr-TR only to
+show that it changes nothing. The values come from small datasets of the generator (`Values`: one row with a field per type and
 value; `Lines`: six rows of kinds, quantities, prices, weights and codes; `Empty`: no rows; `AllNull`: two rows of
 nulls; `Kinds`: one row of values at the edges of their types, of strings and of letters outside ASCII; small datasets
 per case for `Sum`, groups and filters). Every column of a dataset has one type, so one column cannot hold an Int32 in
