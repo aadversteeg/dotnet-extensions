@@ -28,10 +28,12 @@ namespace Ave.Extensions.Documents.Layout;
 /// child's centred border (<see cref="BorderPlacement.CentredCutByContainer"/>, <see cref="CentredBorders"/>) right after
 /// the child, so a box draws its fill, its content, then its border, and a placed child its fill, its children, then its
 /// border (<c>border-solid</c>).</para>
+/// <para>Internal in this version: boxes name it by its id (<see cref="LayoutAlgorithmId.Placed"/>), and the engine's
+/// table of algorithms holds it (<see cref="LayoutEnvironment.Create"/>).</para>
 /// <para>Bounded work: each child is laid out once; the pushing sorts the children by their designed tops and keeps the
 /// children above the next one in a heap ordered by their designed bottoms, so it is O(n log n) in the children.</para>
 /// </remarks>
-public static class PlacedLayout
+internal static class PlacedLayout
 {
     /// <summary>The Placed algorithm; see <see cref="LayoutAlgorithm"/> for the contract.</summary>
     /// <param name="environment">The fonts, algorithms and current page.</param>
@@ -39,7 +41,7 @@ public static class PlacedLayout
     /// <param name="space">The space on the current page; a placed child gets unlimited height.</param>
     /// <param name="incoming">Null: a placed box never breaks.</param>
     /// <returns>The fragment, NoRoom, or an error.</returns>
-    public static Result<LayoutResult, Error> Layout(LayoutEnvironment environment, Box box, ConstraintSpace space, BreakToken? incoming)
+    internal static Result<LayoutResult, Error> Layout(LayoutEnvironment environment, Box box, ConstraintSpace space, BreakToken? incoming)
     {
         if (incoming is not null)
         {
@@ -86,7 +88,7 @@ public static class PlacedLayout
     /// <param name="environment">Not used.</param>
     /// <param name="box">The placed box.</param>
     /// <returns>The widths, or an error for a child without a placement.</returns>
-    public static Result<IntrinsicWidths, Error> Measure(LayoutEnvironment environment, Box box) =>
+    internal static Result<IntrinsicWidths, Error> Measure(LayoutEnvironment environment, Box box) =>
         Children(box).OnSuccessMap(children =>
         {
             var width = children.Count == 0 ? 0 : children.Max(child => child.Style.Placement!.Left.Points + child.Style.Placement.Width.Points);

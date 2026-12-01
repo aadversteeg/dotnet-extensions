@@ -53,7 +53,7 @@ public sealed record LayoutEnvironment(FontSet Fonts, ImmutableDictionary<Layout
 
     /// <summary>The environment with the engine's algorithms: <see cref="FlowLayout"/>, <see cref="InlineLayout"/>,
     /// <see cref="TracksLayout"/>, <see cref="ImageLayout"/>, <see cref="MarginBoxesLayout"/>, <see cref="ListItemLayout"/> and
-    /// <see cref="PlacedLayout"/>; page 1 of 1.</summary>
+    /// the placed algorithm (<see cref="LayoutAlgorithmId.Placed"/>); page 1 of 1.</summary>
     /// <param name="fonts">The fonts text may use.</param>
     /// <returns>The environment.</returns>
     /// <exception cref="ArgumentNullException">The font set is null.</exception>
