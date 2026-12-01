@@ -25,7 +25,7 @@ public sealed class RdlReport
         bool? consumeContainerWhitespace,
         RdlProperty<string>? language,
         ValueList<RdlEmbeddedImage> embeddedImages,
-        ValueList<RdlDataSet> dataSets,
+        ValueList<RdlDataSetDefinition> dataSets,
         ValueList<RdlReportParameter> parameters)
     {
         SourceName = sourceName;
@@ -56,7 +56,7 @@ public sealed class RdlReport
 
     internal ValueList<RdlEmbeddedImage> EmbeddedImages { get; }
 
-    internal ValueList<RdlDataSet> DataSets { get; }
+    internal ValueList<RdlDataSetDefinition> DataSets { get; }
 
     internal ValueList<RdlReportParameter> Parameters { get; }
 

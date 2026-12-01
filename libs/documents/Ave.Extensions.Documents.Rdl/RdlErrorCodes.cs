@@ -4,11 +4,13 @@ using Ave.Extensions.ErrorPaths;
 namespace Ave.Extensions.Documents.Rdl;
 
 /// <summary>
-/// Errors of the RDL reader, under <c>Documents.Rdl</c>. <see cref="Invalid"/>: the file is not a correct report
-/// definition. <see cref="Unsupported"/>: correct RDL outside the subset the reader reads (README.md, "Report
-/// definitions (RDL)"). A file is read whole: every problem it has comes back together, in file order, as parts of one
-/// error (at most <see cref="DiagnosticLimits.MaxDiagnostics"/>, then one <see cref="DocumentErrorCodes.TooManyDiagnostics"/>).
-/// Every error carries SourceFile (the name the caller gave the file), SourceLine and SourceColumn.
+/// Errors of the RDL front-end, under <c>Documents.Rdl</c>. <see cref="Invalid"/>: the file is not a correct report
+/// definition, or an expression fails where the report cannot print without it (a <c>Hidden</c>, a filter).
+/// <see cref="Unsupported"/>: correct RDL outside the subset the reader reads (README.md, "Report definitions (RDL)").
+/// <see cref="Data"/>: the caller's data does not fit the report. A file is read whole: every problem it has comes back
+/// together, in file order, as parts of one error (at most <see cref="DiagnosticLimits.MaxDiagnostics"/>, then one
+/// <see cref="DocumentErrorCodes.TooManyDiagnostics"/>). Every error of the file carries SourceFile (the name the caller
+/// gave the file), SourceLine and SourceColumn.
 /// </summary>
 public static class RdlErrorCodes
 {
@@ -46,7 +48,10 @@ public static class RdlErrorCodes
         public static readonly ErrorCode Reference = _ / "Reference";
 
         /// <summary>An expression that is no Visual Basic expression: an unclosed string or bracket, an operand missing, a
-        /// character that has no meaning there, text after the end. Metadata: Value (the text at the place), SourceFile,
+        /// character that has no meaning there, text after the end, a constant whole-number operation past its type's
+        /// range (<c>=2147483647 + 1</c>). When the report is evaluated: a <c>Hidden</c> that fails or gives a value that
+        /// is no Boolean, a filter or group expression that fails, a filter that compares values of types that do not
+        /// compare (a string with a number). Metadata: Value (the text at the place), SourceFile,
         /// SourceLine, SourceColumn (the place inside the expression).</summary>
         public static readonly ErrorCode Expression = _ / "Expression";
     }
@@ -80,5 +85,28 @@ public static class RdlErrorCodes
         /// <c>Globals!PageNumber</c>, <c>Fields!Name.IsMissing</c> …). Metadata: Value (the name), SourceFile, SourceLine,
         /// SourceColumn (the place inside the expression).</summary>
         public static readonly ErrorCode Function = _ / "Function";
+    }
+
+    /// <summary>The caller's data does not fit the report: found before anything is evaluated, every problem together
+    /// as parts of one error. Metadata: Value (the dataset's, field's or parameter's name); SourceFile, and SourceLine
+    /// and SourceColumn of the declaration in the report when there is one.</summary>
+    public static class Data
+    {
+        /// <summary><c>Documents.Rdl.Data</c>.</summary>
+        public static readonly ErrorCode _ = RdlErrorCodes._ / "Data";
+
+        /// <summary>A dataset the report uses (by a tablix or an aggregate's scope, or as its only dataset) that the caller
+        /// does not give, or that the caller gives twice.</summary>
+        public static readonly ErrorCode DataSet = _ / "DataSet";
+
+        /// <summary>A dataset whose column names name the same column twice.</summary>
+        public static readonly ErrorCode Field = _ / "Field";
+
+        /// <summary>A row whose number of values differs from the number of its dataset's columns.</summary>
+        public static readonly ErrorCode Row = _ / "Row";
+
+        /// <summary>A parameter the report does not declare, or given twice; a declared parameter without a default that
+        /// the caller does not give; a value that is no whole number of 32 bits for an <c>Integer</c> parameter.</summary>
+        public static readonly ErrorCode Parameter = _ / "Parameter";
     }
 }

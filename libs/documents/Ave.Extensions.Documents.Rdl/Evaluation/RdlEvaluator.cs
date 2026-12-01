@@ -1,0 +1,681 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using Ave.Extensions.Documents.Core;
+using Ave.Extensions.Documents.Rdl.Expressions;
+using Ave.Extensions.Documents.Rdl.Model;
+using Ave.Extensions.Documents.Rdl.Reading;
+using Ave.Extensions.ErrorPaths;
+using Ave.Extensions.Functional;
+
+namespace Ave.Extensions.Documents.Rdl.Evaluation;
+
+/// <summary>
+/// Evaluates a report definition against the caller's data (tools/reference/reportviewer/README.md, "What the reference
+/// prints"): first the definition's constants and the data against the definition, every problem together; then every
+/// item in definition order, tables expanded to their rows. A value expression that fails prints <c>#Error</c> with a
+/// warning and the evaluation goes on; a <c>Hidden</c>, filter or group expression that fails ends it with an error.
+/// </summary>
+internal sealed class RdlEvaluator
+{
+    private readonly RdlReport _report;
+    private readonly RdlLanguage _language;
+    private readonly List<RdlWarning> _warnings = [];
+    private readonly HashSet<(string Item, int Run)> _warned = [];
+    private readonly Dictionary<string, Source> _sources = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, RdlValue> _parameters = new(StringComparer.Ordinal);
+
+    private RdlEvaluator(RdlReport report)
+    {
+        _report = report;
+        _language = RdlLanguage.Of(report.Language?.Value);
+    }
+
+    /// <summary>The rows of one dataset after its filters, each value at the index of its declared field.</summary>
+    private sealed class Source(RdlDataSetDefinition definition, Dictionary<string, int> fields)
+    {
+        public RdlDataSetDefinition Definition { get; } = definition;
+
+        public Dictionary<string, int> Fields { get; } = fields;
+
+        public List<RdlValue[]> Rows { get; set; } = [];
+    }
+
+    /// <summary>Where an expression is evaluated: the dataset its fields come from, the rows its aggregates without scope
+    /// cover, and the row a plain field reads (the first of those rows, or the detail row).</summary>
+    private readonly record struct Context(Source? Source, IReadOnlyList<RdlValue[]> Rows)
+    {
+        public RdlValue[]? Current => Rows.Count > 0 ? Rows[0] : null;
+    }
+
+    /// <summary>An evaluation that cannot go on.</summary>
+    private sealed class Fatal(Error error) : Exception(error.Message)
+    {
+        public Error Error { get; } = error;
+    }
+
+    public static RdlEvaluation Evaluate(RdlReport report, RdlData data)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        ArgumentNullException.ThrowIfNull(data);
+        var evaluator = new RdlEvaluator(report);
+        var problems = new List<Error>();
+        evaluator.CheckConstants(problems);
+        evaluator.CheckData(data, problems);
+        if (problems.Count > 0)
+        {
+            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(DiagnosticLimits.Aggregate(problems)), [.. evaluator._warnings]);
+        }
+
+        try
+        {
+            var evaluated = evaluator.Run();
+            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Success(evaluated), [.. evaluator._warnings]);
+        }
+        catch (Fatal fatal)
+        {
+            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(fatal.Error), [.. evaluator._warnings]);
+        }
+    }
+
+    private Error Problem(ErrorCode code, string message, string value, TextPosition? position)
+    {
+        var error = new Error(code, message).With(ErrorMetadataKeys.Value, InputQuote.Data(value));
+        return position is { } place ? error.WithSource(_report.SourceName, place) : error.With(ErrorMetadataKeys.SourceFile, _report.SourceName);
+    }
+
+    // ---- Before evaluating: the definition's constants, the data ----------------------------------------------------
+
+    /// <summary>A constant whole-number operation past its type's range is refused when the definition is compiled, as
+    /// Visual Basic refuses it (<c>=2147483647 + 1</c>: BC30439, "Constant expression not representable in type
+    /// 'Integer'").</summary>
+    private void CheckConstants(List<Error> problems)
+    {
+        foreach (var (expression, _) in RdlExpressionWalk.All(_report))
+        {
+            Constant(expression, problems);
+        }
+    }
+
+    /// <summary>The value and type (Int32 or Int64) of a constant whole-number expression; null for any other.</summary>
+    private (long Value, bool Long)? Constant(RdlExpression expression, List<Error> problems)
+    {
+        switch (expression)
+        {
+            case RdlIntegerLiteral literal:
+                return (literal.Value, literal.Value is < int.MinValue or > int.MaxValue);
+            case RdlNot not:
+                Constant(not.Operand, problems);
+                return Constant(not.Operand, []) is { } operand ? (~operand.Value, operand.Long) : null;
+            case RdlBinary binary:
+            {
+                var left = Constant(binary.Left, problems);
+                var right = Constant(binary.Right, problems);
+                if (left is not { } a || right is not { } b || binary.Operator is not (RdlBinaryOperator.Add or RdlBinaryOperator.Subtract or RdlBinaryOperator.Multiply))
+                {
+                    return null;
+                }
+
+                Int128 x = a.Value, y = b.Value;
+                var result = binary.Operator switch { RdlBinaryOperator.Add => x + y, RdlBinaryOperator.Subtract => x - y, _ => x * y };
+                var isLong = a.Long || b.Long;
+                if (isLong ? result < long.MinValue || result > long.MaxValue : result < int.MinValue || result > int.MaxValue)
+                {
+                    var type = isLong ? "Long" : "Integer";
+                    problems.Add(Problem(RdlErrorCodes.Invalid.Expression, $"The constant expression is not representable in type '{type}'.", type, binary.OperatorPosition));
+                    return null;
+                }
+
+                return ((long)result, isLong);
+            }
+
+            case RdlCall call:
+                if (call.Argument is not null)
+                {
+                    Constant(call.Argument, problems);
+                }
+
+                return null;
+            default:
+                return null;
+        }
+    }
+
+    private void CheckData(RdlData data, List<Error> problems)
+    {
+        var given = new Dictionary<string, RdlDataSet>(StringComparer.Ordinal);
+        foreach (var dataSet in data.DataSets)
+        {
+            ArgumentNullException.ThrowIfNull(dataSet);
+            if (!given.TryAdd(dataSet.Name, dataSet))
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.DataSet, $"The data gives the dataset '{InputQuote.Of(dataSet.Name)}' twice.", dataSet.Name, null));
+            }
+        }
+
+        var used = RdlExpressionWalk.UsedDataSets(_report);
+        foreach (var definition in _report.DataSets)
+        {
+            if (!given.TryGetValue(definition.Name, out var dataSet))
+            {
+                if (used.Contains(definition.Name))
+                {
+                    problems.Add(Problem(RdlErrorCodes.Data.DataSet, $"The report uses the dataset '{InputQuote.Of(definition.Name)}', which the data does not give.", definition.Name, definition.Position));
+                }
+
+                continue;
+            }
+
+            var columns = new Dictionary<string, int>(StringComparer.Ordinal);
+            var complete = true;
+            for (var i = 0; i < dataSet.Fields.Count; i++)
+            {
+                if (!columns.TryAdd(dataSet.Fields[i], i))
+                {
+                    problems.Add(Problem(RdlErrorCodes.Data.Field, $"The dataset '{InputQuote.Of(dataSet.Name)}' names the column '{InputQuote.Of(dataSet.Fields[i])}' twice.", dataSet.Fields[i], definition.Position));
+                    complete = false;
+                }
+            }
+
+            for (var i = 0; i < dataSet.Rows.Count; i++)
+            {
+                if (dataSet.Rows[i].Count != dataSet.Fields.Count)
+                {
+                    problems.Add(Problem(RdlErrorCodes.Data.Row, $"Row {i + 1} of the dataset '{InputQuote.Of(dataSet.Name)}' has {dataSet.Rows[i].Count} values for {dataSet.Fields.Count} columns.", dataSet.Name, definition.Position));
+                    complete = false;
+                }
+            }
+
+            if (!complete)
+            {
+                continue;
+            }
+
+            var fields = new Dictionary<string, int>(StringComparer.Ordinal);
+            var map = new int[definition.Fields.Count];
+            for (var i = 0; i < definition.Fields.Count; i++)
+            {
+                var field = definition.Fields[i];
+                fields[field.Name] = i;
+                if (columns.TryGetValue(field.DataField, out var column))
+                {
+                    map[i] = column;
+                }
+                else
+                {
+                    map[i] = -1;
+                    _warnings.Add(new RdlWarning(RdlWarningKind.MissingField, definition.Name, $"The dataset '{definition.Name}' declares the field '{field.Name}', which the data lacks; its value is null.", field.Position));
+                }
+            }
+
+            var source = new Source(definition, fields);
+            foreach (var row in dataSet.Rows)
+            {
+                source.Rows.Add([.. map.Select(column => column < 0 ? RdlValue.Null : row[column])]);
+            }
+
+            _sources[definition.Name] = source;
+        }
+
+        var declared = _report.Parameters.ToDictionary(parameter => parameter.Name, StringComparer.Ordinal);
+        var values = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var parameter in data.Parameters)
+        {
+            ArgumentNullException.ThrowIfNull(parameter);
+            if (!declared.ContainsKey(parameter.Name))
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Parameter, $"The data gives the parameter '{InputQuote.Of(parameter.Name)}', which the report does not declare.", parameter.Name, null));
+            }
+            else if (!values.TryAdd(parameter.Name, parameter.Value))
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Parameter, $"The data gives the parameter '{InputQuote.Of(parameter.Name)}' twice.", parameter.Name, declared[parameter.Name].Position));
+            }
+        }
+
+        foreach (var parameter in _report.Parameters)
+        {
+            string? text;
+            if (values.TryGetValue(parameter.Name, out var value))
+            {
+                text = value;
+            }
+            else if (parameter.DefaultValues is { Count: > 0 } defaults)
+            {
+                text = defaults[0]?.Value;
+            }
+            else
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Parameter, $"The parameter '{InputQuote.Of(parameter.Name)}' has no default and the data does not give it.", parameter.Name, parameter.Position));
+                continue;
+            }
+
+            if (text is null)
+            {
+                _parameters[parameter.Name] = RdlValue.Null;
+            }
+            else if (parameter.DataType == RdlDataType.String)
+            {
+                _parameters[parameter.Name] = text;
+            }
+            else if (int.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, NumberFormatInfo.InvariantInfo, out var number))
+            {
+                _parameters[parameter.Name] = number;
+            }
+            else
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Parameter, $"The value '{InputQuote.Of(text)}' of the Integer parameter '{InputQuote.Of(parameter.Name)}' is no whole number of 32 bits.", text, parameter.Position));
+            }
+        }
+    }
+
+    // ---- Evaluating ----------------------------------------------------------------------------------------------
+
+    private RdlEvaluatedReport Run()
+    {
+        foreach (var source in _sources.Values)
+        {
+            source.Rows = Filter(source.Rows, source, source.Definition.Filters, "dataset", source.Definition.Name);
+        }
+
+        var none = new Context(null, []);
+        var body = _report.DataSets.Count == 1 && _sources.TryGetValue(_report.DataSets[0].Name, out var only) ? new Context(only, only.Rows) : none;
+        return new RdlEvaluatedReport(
+            _report,
+            Items(_report.Body.ReportItems, body),
+            _report.Page?.PageHeader is { } header ? Items(header.ReportItems, none) : [],
+            _report.Page?.PageFooter is { } footer ? Items(footer.ReportItems, none) : []);
+    }
+
+    private ValueList<RdlEvaluatedItem> Items(ValueList<RdlReportItem> items, Context context) => [.. items.Select(item => Item(item, context))];
+
+    private RdlEvaluatedItem Item(RdlReportItem item, Context context)
+    {
+        if (item is RdlTablix tablix)
+        {
+            return Tablix(tablix);
+        }
+
+        var hiding = Hiding(item.Frame.Hidden, context, Kind(item), item.Frame.Name);
+        if (hiding != RdlHiding.Shown)
+        {
+            return Hidden(item, hiding);
+        }
+
+        var background = Background(item.Frame, context);
+        return item switch
+        {
+            RdlTextbox textbox => new RdlEvaluatedTextbox(textbox, hiding, background, [.. textbox.Paragraph.TextRuns.Select((run, index) => TextRun(run, index, textbox.Frame.Name, context))]),
+            RdlRectangle rectangle => new RdlEvaluatedRectangle(rectangle, hiding, background, Items(rectangle.ReportItems, context)),
+            RdlImage image => new RdlEvaluatedImage(image, hiding, background, ImageName(image, context)),
+            RdlSubreport subreport => new RdlEvaluatedSubreport(subreport, hiding, background, [.. subreport.Parameters.Select(parameter => new RdlEvaluatedParameter(parameter.Name, Value(parameter.Value, context, subreport.Frame.Name, -1)))]),
+            _ => throw new InvalidOperationException("Unknown report item " + item.GetType().Name),
+        };
+    }
+
+    /// <summary>An item that does not show: kept in its place, nothing of it evaluated.</summary>
+    private static RdlEvaluatedItem Hidden(RdlReportItem item, RdlHiding hiding) =>
+        item switch
+        {
+            RdlTextbox textbox => new RdlEvaluatedTextbox(textbox, hiding, null, []),
+            RdlRectangle rectangle => new RdlEvaluatedRectangle(rectangle, hiding, null, []),
+            RdlImage image => new RdlEvaluatedImage(image, hiding, null, null),
+            RdlSubreport subreport => new RdlEvaluatedSubreport(subreport, hiding, null, []),
+            RdlTablix tablix => new RdlEvaluatedTablix(tablix, hiding, null, [], []),
+            _ => throw new InvalidOperationException("Unknown report item " + item.GetType().Name),
+        };
+
+    private static string Kind(RdlReportItem item) => item switch
+    {
+        RdlTextbox => "text box",
+        RdlRectangle => "rectangle",
+        RdlImage => "image",
+        RdlSubreport => "subreport",
+        _ => "tablix",
+    };
+
+    private RdlEvaluatedRun TextRun(RdlTextRun run, int index, string box, Context context)
+    {
+        if (!run.Value.IsExpression)
+        {
+            return new RdlEvaluatedRun(run, run.Value.Value, run.Value.Value, false);
+        }
+
+        try
+        {
+            var value = Evaluate(run.Value.Expression!, context);
+            var language = RdlLanguage.Of(run.Style?.Language?.Value ?? _report.Language?.Value);
+            return new RdlEvaluatedRun(run, value, RdlText.Print(value, run.Style?.Format?.Value, language), false);
+        }
+        catch (RdlFailure failure)
+        {
+            Warn(failure, box, index, run.Value.Position);
+            return new RdlEvaluatedRun(run, RdlValue.Null, "#Error", true);
+        }
+    }
+
+    /// <summary>A value that may fail without ending the evaluation: null and a warning when it fails.</summary>
+    private RdlValue Value(RdlProperty<string> property, Context context, string item, int run)
+    {
+        if (!property.IsExpression)
+        {
+            return property.Value;
+        }
+
+        try
+        {
+            return Evaluate(property.Expression!, context);
+        }
+        catch (RdlFailure failure)
+        {
+            Warn(failure, item, run, property.Position);
+            return RdlValue.Null;
+        }
+    }
+
+    private string? ImageName(RdlImage image, Context context) =>
+        Value(image.Value, context, image.Frame.Name, -1) is { IsNull: false } value ? RdlText.Convert(value, _language) : null;
+
+    private void Warn(RdlFailure failure, string item, int run, TextPosition position)
+    {
+        if (_warned.Add((item, run)))
+        {
+            var what = run >= 0 ? $"The value of the text run {run + 1} of '{item}'" : $"An expression of '{item}'";
+            _warnings.Add(new RdlWarning(failure.Kind, item, $"{what} fails: {failure.Message}", position));
+        }
+    }
+
+    /// <summary>The background: a constant colour, or an expression's text read as a colour of the subset; a null gives
+    /// no fill, a text that is no colour no fill and a warning.</summary>
+    private Color? Background(RdlItemFrame frame, Context context)
+    {
+        if (frame.Style?.BackgroundColor is not { } property)
+        {
+            return null;
+        }
+
+        if (!property.IsExpression)
+        {
+            return property.Value.Value;
+        }
+
+        var value = Value(new RdlProperty<string>(string.Empty, property.Expression, property.Text, property.Position), context, frame.Name, -1);
+        if (value.IsNull)
+        {
+            return null;
+        }
+
+        var text = RdlText.Convert(value, _language).Trim();
+        if (RdlColors.Named.TryGetValue(text, out var named))
+        {
+            return named;
+        }
+
+        if (RdlColors.Hex(text) is { } hex)
+        {
+            return hex;
+        }
+
+        _warnings.Add(new RdlWarning(RdlWarningKind.InvalidColor, frame.Name, $"The background colour '{text}' of '{frame.Name}' is no colour of the subset; the item has no fill.", property.Position));
+        return null;
+    }
+
+    /// <summary>How an item, row or column shows: a constant, or an expression that must give a Boolean or null; one that
+    /// fails or gives anything else ends the evaluation.</summary>
+    private RdlHiding Hiding(RdlProperty<bool>? hidden, Context context, string kind, string name)
+    {
+        if (hidden is null)
+        {
+            return RdlHiding.Shown;
+        }
+
+        if (!hidden.IsExpression)
+        {
+            return hidden.Value ? RdlHiding.Constant : RdlHiding.Shown;
+        }
+
+        RdlValue value;
+        try
+        {
+            value = Evaluate(hidden.Expression!, context);
+        }
+        catch (RdlFailure failure)
+        {
+            throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The Hidden expression of the {kind} '{InputQuote.Of(name)}' fails: {failure.Message}", hidden.Text.Trim(), hidden.Position));
+        }
+
+        return value.Kind switch
+        {
+            RdlValueKind.Null => RdlHiding.Shown,
+            RdlValueKind.Boolean => value.Boolean ? RdlHiding.Expression : RdlHiding.Shown,
+            _ => throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The Hidden expression of the {kind} '{InputQuote.Of(name)}' gives a value of type {RdlFailure.Name(value.Kind)}; it must give a Boolean.", hidden.Text.Trim(), hidden.Position)),
+        };
+    }
+
+    // ---- Tables --------------------------------------------------------------------------------------------------
+
+    private RdlEvaluatedTablix Tablix(RdlTablix tablix)
+    {
+        var source = tablix.DataSetName is { } name && _sources.TryGetValue(name, out var found) ? found : null;
+        var rows = source is null ? [] : Filter(source.Rows, source, tablix.Filters, "tablix", tablix.Frame.Name);
+        var table = new Context(source, rows);
+        var hiding = Hiding(tablix.Frame.Hidden, table, "tablix", tablix.Frame.Name);
+        if (hiding != RdlHiding.Shown)
+        {
+            return (RdlEvaluatedTablix)Hidden(tablix, hiding);
+        }
+
+        var background = Background(tablix.Frame, table);
+        var columns = tablix.ColumnMembers.Select(member => Hiding(member.Hidden, table, "tablix", tablix.Frame.Name)).ToList();
+        var printed = new List<RdlEvaluatedTablixRow>();
+        var next = 0;
+        foreach (var member in tablix.RowMembers)
+        {
+            if (member.Group is not { } group)
+            {
+                printed.Add(Row(tablix.Rows[next++], Hiding(member.Hidden, table, "tablix", tablix.Frame.Name), columns, table));
+                continue;
+            }
+
+            var first = next;
+            var leaves = member.Members.IsEmpty ? 1 : member.Members.Count;
+            next += leaves;
+            foreach (var instance in group.GroupExpression is null ? rows.Select(row => (IReadOnlyList<RdlValue[]>)[row]) : Groups(rows, source!, group))
+            {
+                var scope = new Context(source, instance);
+                var own = Hiding(member.Hidden, scope, "tablix", tablix.Frame.Name);
+                for (var i = 0; i < leaves; i++)
+                {
+                    var rowHiding = own != RdlHiding.Shown || member.Members.IsEmpty ? own : Hiding(member.Members[i].Hidden, scope, "tablix", tablix.Frame.Name);
+                    printed.Add(Row(tablix.Rows[first + i], rowHiding, columns, scope));
+                }
+            }
+        }
+
+        return new RdlEvaluatedTablix(tablix, hiding, background, [.. columns], [.. printed]);
+    }
+
+    private RdlEvaluatedTablixRow Row(RdlTablixRow row, RdlHiding hiding, List<RdlHiding> columns, Context context)
+    {
+        if (hiding != RdlHiding.Shown)
+        {
+            return new RdlEvaluatedTablixRow(row, hiding, []);
+        }
+
+        return new RdlEvaluatedTablixRow(row, hiding, [.. row.Cells.Select((cell, column) => new RdlEvaluatedCell(
+            cell,
+            cell.Contents is not { } contents ? null : columns[column] != RdlHiding.Shown ? Hidden(contents, columns[column]) : Item(contents, context)))]);
+    }
+
+    /// <summary>The groups of a table's rows, in the order their keys first appear; keys compare as
+    /// <see cref="SameKey"/>.</summary>
+    private List<IReadOnlyList<RdlValue[]>> Groups(List<RdlValue[]> rows, Source source, RdlGroup group)
+    {
+        var keys = new List<RdlValue>();
+        var groups = new List<List<RdlValue[]>>();
+        foreach (var row in rows)
+        {
+            RdlValue key;
+            try
+            {
+                key = Evaluate(group.GroupExpression!.Expression!, new Context(source, [row]));
+            }
+            catch (RdlFailure failure)
+            {
+                throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The group expression of '{InputQuote.Of(group.Name)}' fails: {failure.Message}", group.GroupExpression!.Text.Trim(), group.GroupExpression.Position));
+            }
+
+            var index = keys.FindIndex(existing => SameKey(existing, key));
+            if (index < 0)
+            {
+                keys.Add(key);
+                groups.Add([row]);
+            }
+            else
+            {
+                groups[index].Add(row);
+            }
+        }
+
+        return [.. groups];
+    }
+
+    /// <summary>Group keys: nulls together, strings without regard to case, numbers by value across types.</summary>
+    private static bool SameKey(RdlValue a, RdlValue b) =>
+        (a.Kind, b.Kind) switch
+        {
+            (RdlValueKind.Null, _) or (_, RdlValueKind.Null) => a.IsNull && b.IsNull,
+            (RdlValueKind.String, RdlValueKind.String) => string.Equals(a.String, b.String, StringComparison.OrdinalIgnoreCase),
+            _ when a.IsNumber && b.IsNumber => RdlOperators.Equal(a, b, RdlLanguage.EnUs).Boolean,
+            _ => a.Equals(b),
+        };
+
+    /// <summary>Rows kept by <c>Equal</c> filters: strings without regard to case, numbers by value across types, a null
+    /// equal only to a null; values of types that do not compare end the evaluation.</summary>
+    private List<RdlValue[]> Filter(List<RdlValue[]> rows, Source source, ValueList<RdlFilter> filters, string kind, string name)
+    {
+        if (filters.IsEmpty)
+        {
+            return rows;
+        }
+
+        var kept = new List<RdlValue[]>();
+        foreach (var row in rows)
+        {
+            var context = new Context(source, [row]);
+            var keep = true;
+            foreach (var filter in filters)
+            {
+                RdlValue left, right;
+                try
+                {
+                    left = Evaluate(filter.Expression.Expression ?? new RdlStringLiteral(filter.Expression.Position, filter.Expression.Value), context);
+                    right = filter.Value.IsExpression ? Evaluate(filter.Value.Expression!, context) : filter.Value.Value;
+                }
+                catch (RdlFailure failure)
+                {
+                    throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The filter of the {kind} '{InputQuote.Of(name)}' fails: {failure.Message}", filter.Expression.Text.Trim(), filter.Expression.Position));
+                }
+
+                if (!FilterEqual(left, right))
+                {
+                    if (!Comparable(left, right))
+                    {
+                        throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The filter of the {kind} '{InputQuote.Of(name)}' compares data of types {RdlFailure.Name(left.Kind)} and {RdlFailure.Name(right.Kind)}, which do not compare.", filter.Expression.Text.Trim(), filter.Expression.Position));
+                    }
+
+                    keep = false;
+                    break;
+                }
+            }
+
+            if (keep)
+            {
+                kept.Add(row);
+            }
+        }
+
+        return kept;
+    }
+
+    private static bool Comparable(RdlValue a, RdlValue b) => a.IsNull || b.IsNull || a.Kind == b.Kind || (a.IsNumber && b.IsNumber);
+
+    private static bool FilterEqual(RdlValue a, RdlValue b) =>
+        Comparable(a, b) && (a.IsNull || b.IsNull
+            ? a.IsNull && b.IsNull
+            : a.Kind == RdlValueKind.String ? string.Equals(a.String, b.String, StringComparison.OrdinalIgnoreCase) : SameKey(a, b));
+
+    // ---- Expressions ---------------------------------------------------------------------------------------------
+
+    private RdlValue Evaluate(RdlExpression expression, Context context)
+    {
+        switch (expression)
+        {
+            case RdlStringLiteral text:
+                return text.Value;
+            case RdlIntegerLiteral number:
+                return number.Value is >= int.MinValue and <= int.MaxValue ? (int)number.Value : number.Value;
+            case RdlBooleanLiteral boolean:
+                return boolean.Value;
+            case RdlNothingLiteral:
+                return RdlValue.Null;
+            case RdlFieldReference field:
+                return context.Current is { } row && context.Source is { } source && source.Fields.TryGetValue(field.Name, out var index) ? row[index] : RdlValue.Null;
+            case RdlParameterReference parameter:
+                return _parameters.GetValueOrDefault(parameter.Name);
+            case RdlNot not:
+                return RdlOperators.Not(Evaluate(not.Operand, context), _language);
+            case RdlBinary binary:
+            {
+                var left = Evaluate(binary.Left, context);
+                return RdlOperators.Binary(binary.Operator, left, Evaluate(binary.Right, context), _language);
+            }
+
+            case RdlCall { Function: RdlFunction.CStr } cstr:
+                return RdlText.Convert(Evaluate(cstr.Argument!, context), _language);
+            case RdlCall call:
+                return Aggregate(call, context);
+            default:
+                throw new InvalidOperationException("Unknown expression " + expression.GetType().Name);
+        }
+    }
+
+    /// <summary><c>First</c>, <c>Sum</c>, <c>CountRows</c> over the rows of the place (no scope) or of the named dataset
+    /// after its filters. <c>Sum</c> leaves nulls out and gives null for no values; strings, Booleans or dates are not
+    /// numeric data, and a Decimal does not mix with another type.</summary>
+    private RdlValue Aggregate(RdlCall call, Context context)
+    {
+        var scope = call.Scope is { } name && _sources.TryGetValue(name, out var named) ? new Context(named, named.Rows) : context;
+        switch (call.Function)
+        {
+            case RdlFunction.CountRows:
+                return scope.Rows.Count;
+            case RdlFunction.First:
+                return scope.Rows.Count == 0 ? RdlValue.Null : Evaluate(call.Argument!, new Context(scope.Source, [scope.Rows[0]]));
+            default:
+            {
+                var values = new List<RdlValue>();
+                foreach (var row in scope.Rows)
+                {
+                    var value = Evaluate(call.Argument!, new Context(scope.Source, [row]));
+                    if (!value.IsNull)
+                    {
+                        values.Add(value);
+                    }
+                }
+
+                if (values.Any(value => !value.IsNumber))
+                {
+                    throw new RdlFailure(RdlWarningKind.Aggregate, "Sum is a numeric aggregate and the data is not numeric.");
+                }
+
+                if (values.Any(value => value.Kind == RdlValueKind.Decimal) && values.Any(value => value.Kind != RdlValueKind.Decimal))
+                {
+                    throw new RdlFailure(RdlWarningKind.Aggregate, "Sum aggregates data of varying data types.");
+                }
+
+                return values.Count == 0 ? RdlValue.Null : values.Aggregate((total, value) => RdlOperators.Binary(RdlBinaryOperator.Add, total, value, _language));
+            }
+        }
+    }
+}

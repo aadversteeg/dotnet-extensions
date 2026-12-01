@@ -766,7 +766,7 @@ internal sealed partial class RdlReader
         return WordOf(text, element, MimeTypes, OtherMimeTypes).Ok ? "image/png" : null;
     }
 
-    private RdlDataSet DataSet(RdlXmlElement element)
+    private RdlDataSetDefinition DataSet(RdlXmlElement element)
     {
         var (name, namePosition) = NameOf(element);
         Unique(_declaredDataSets, "dataset", name, namePosition);
@@ -797,7 +797,7 @@ internal sealed partial class RdlReader
         _scope = new Scope(null, name);
         var filters = children.TryGetValue("Filters", out var filtersElement) ? Filters(filtersElement) : [];
         _scope = outer;
-        return new RdlDataSet(name, element.Position, [.. fields], filters);
+        return new RdlDataSetDefinition(name, element.Position, [.. fields], filters);
     }
 
     private RdlReportParameter? ReportParameter(RdlXmlElement element)
