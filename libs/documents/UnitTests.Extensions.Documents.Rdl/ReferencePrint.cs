@@ -42,11 +42,22 @@ internal sealed class ReferencePrint
     /// <summary>A fill or a stroke as the rectangle it covers, with its colour as <c>#rrggbb</c>; <see cref="Line"/> is
     /// its line in <c>shapes.txt</c> (from 1).</summary>
     /// <summary>A stroked rectangle is a ring: <see cref="Ring"/> is its line width (0 for a fill or a line).</summary>
-    public sealed record Shape(Area Area, string Colour, int Line, double Ring = 0);
+    public sealed record Shape(Area Area, string Colour, int Line, double Ring = 0)
+    {
+        /// <summary>A stroke (a border line), not a fill.</summary>
+        public bool Stroke { get; init; }
+    }
 
     /// <summary>A text the PDF draws: its page, start, baseline and text; <see cref="Line"/> is its line in
     /// <c>lines.txt</c> (from 1).</summary>
-    public sealed record Text(int Page, double X, double Baseline, string Value, int Line);
+    public sealed record Text(int Page, double X, double Baseline, string Value, int Line)
+    {
+        /// <summary>The font name the PDF sets (<c>Lato</c>, <c>Lato,Bold</c>, <c>Lato,Italic</c>).</summary>
+        public string Font { get; init; } = string.Empty;
+
+        /// <summary>The size the PDF sets.</summary>
+        public double Size { get; init; }
+    }
 
     public int Pages { get; }
 
@@ -60,7 +71,7 @@ internal sealed class ReferencePrint
 
     public List<Area> Images { get; }
 
-    /// <summary>The drawing order (<c>order.txt</c>), empty when the case has none.</summary>
+    /// <summary>The drawing order (<c>order.txt</c>; without it, the order of the shapes in <c>shapes.txt</c>).</summary>
     public List<(int Page, string Kind, int Line)> Order { get; }
 
     private static double D(string value) => double.Parse(value, NumberStyles.Float, CultureInfo.InvariantCulture);
@@ -110,7 +121,7 @@ internal sealed class ReferencePrint
                 : y0 == y1
                     ? new Area(page, x0, y0 - half, x1, y1 + half)
                     : new Area(page, x0 - half, y0 - half, x1 + half, y1 + half);
-            shapes.Add(new Shape(area, parts[6], number, x0 == x1 || y0 == y1 ? 0 : half * 2));
+            shapes.Add(new Shape(area, parts[6], number, x0 == x1 || y0 == y1 ? 0 : half * 2) { Stroke = true });
         }
 
         var texts = new List<Text>();
@@ -119,20 +130,34 @@ internal sealed class ReferencePrint
         {
             number++;
             var parts = line.Split(' ', 6);
-            texts.Add(new Text(I(parts[0]), D(parts[1]), D(parts[2]), parts.Length > 5 ? parts[5] : string.Empty, number));
+            texts.Add(new Text(I(parts[0]), D(parts[1]), D(parts[2]), parts.Length > 5 ? parts[5] : string.Empty, number) { Font = parts[3], Size = D(parts[4]) });
         }
 
         var clips = Lines(folder, name, "clips").Select(line => line.Split(' ')).Select(parts => new Area(I(parts[1]), D(parts[3]), D(parts[4]), D(parts[5]), D(parts[6]))).ToList();
         var images = Lines(folder, name, "images").Select(line => line.Split(' ')).Select(parts => new Area(I(parts[1]), D(parts[2]), D(parts[3]), D(parts[4]), D(parts[5]))).ToList();
         var order = Lines(folder, name, "order").Select(line => line.Split(' ')).Select(parts => (I(parts[0]), parts[1], I(parts[2]))).ToList();
+
+        // Without order.txt the fills are still in drawing order: shapes.txt lists them in the order the page draws them.
+        if (order.Count == 0)
+        {
+            order = [.. shapes.Select(shape => (shape.Area.Page, "shape", shape.Line))];
+        }
+
         return new ReferencePrint(pages, sizes, shapes, texts, clips, images, order);
     }
 
     /// <summary>A difference: what, and by how much (infinity for something one side has and the other has not).</summary>
-    public sealed record Difference(string What, double By)
+    /// <param name="What">What differs, in words.</param>
+    /// <param name="By">By how much, in points; infinity for something one side has and the other has not.</param>
+    /// <param name="Kind">The kind of thing: <c>pages</c>, <c>fills</c>, <c>lines</c> (border lines), <c>images</c>,
+    /// <c>clips</c>, <c>order</c> (boxes); <c>texts</c>, <c>fonts</c> (text lines).</param>
+    public sealed record Difference(string What, double By, string Kind)
     {
-        /// <summary>Whether it is a difference of text lines only (their start, baseline or text).</summary>
-        public bool OfText => What.StartsWith("text ", StringComparison.Ordinal) || What.StartsWith("engine text ", StringComparison.Ordinal);
+        /// <summary>The kinds of the text lines; every other kind is one of the boxes.</summary>
+        public static readonly string[] TextKinds = ["texts", "fonts"];
+
+        /// <summary>Whether it is a difference of text lines (their text, start, baseline, font or size).</summary>
+        public bool OfText => TextKinds.Contains(Kind);
 
         public override string ToString() => double.IsPositiveInfinity(By) ? What : FormattableString.Invariant($"{What} by {By:0.###}");
     }
@@ -143,7 +168,7 @@ internal sealed class ReferencePrint
         var differences = new List<Difference>();
         if (document.Pages.Count != Pages)
         {
-            differences.Add(new Difference($"pages {document.Pages.Count} against {Pages}", double.PositiveInfinity));
+            differences.Add(new Difference($"pages {document.Pages.Count} against {Pages}", double.PositiveInfinity, "pages"));
         }
 
         for (var page = 0; page < Math.Min(document.Pages.Count, Sizes.Count); page++)
@@ -152,7 +177,7 @@ internal sealed class ReferencePrint
             var by = Math.Max(Math.Abs(size.Width - Sizes[page].Width), Math.Abs(size.Height - Sizes[page].Height));
             if (by > Tolerance)
             {
-                differences.Add(new Difference($"page {page + 1} size", by));
+                differences.Add(new Difference($"page {page + 1} size", by, "pages"));
             }
         }
 
@@ -166,7 +191,7 @@ internal sealed class ReferencePrint
     }
 
     /// <summary>What the engine draws, each item with its page and its place in the page's drawing order.</summary>
-    private sealed record DrawnItems(List<(Area Area, string Colour, int At, double Ring)> Shapes, List<(int Page, double X, double Baseline, string Value, int At)> Glyphs, List<(Area Area, int At)> Images, List<Area> Clips, List<int> Marks);
+    private sealed record DrawnItems(List<(Area Area, string Colour, int At, double Ring)> Shapes, List<(int Page, double X, double Baseline, string Value, int At)> Glyphs, List<(Area Area, int At)> Images, List<Area> Clips, List<int> Marks, Dictionary<int, (string Family, bool Bold, bool Italic, double Size)> Faces);
 
     private static DrawnItems Drawn(PageDocument document)
     {
@@ -175,6 +200,7 @@ internal sealed class ReferencePrint
         var images = new List<(Area, int)>();
         var clips = new List<Area>();
         var marks = new List<int>();
+        var faces = new Dictionary<int, (string Family, bool Bold, bool Italic, double Size)>();
         var at = 0;
         for (var index = 0; index < document.Pages.Count; index++)
         {
@@ -203,6 +229,7 @@ internal sealed class ReferencePrint
                         break;
                     case GlyphRun run when run.Glyphs.Count > 0:
                         glyphs.Add((page, run.Origin.X + run.Glyphs[0].X, run.Origin.Y, string.Concat(run.Glyphs.Select(glyph => glyph.Text)), at));
+                        faces[at] = (run.Font.Names.Family, run.Font.Metrics.WeightClass >= 600, run.Font.Metrics.IsItalic, run.FontSize);
                         break;
                     case DrawImage image:
                         images.Add((Of(page, image.Area), at));
@@ -217,7 +244,7 @@ internal sealed class ReferencePrint
             }
         }
 
-        return new DrawnItems(shapes, glyphs, images, clips, marks);
+        return new DrawnItems(shapes, glyphs, images, clips, marks, faces);
     }
 
     /// <summary>Four fills of one colour drawn one after the other that make a ring (a top and a bottom across the whole
@@ -279,7 +306,7 @@ internal sealed class ReferencePrint
 
             if (best < 0)
             {
-                differences.Add(new Difference($"shape {shape.Line} {shape.Colour} {shape.Area} not drawn", double.PositiveInfinity));
+                differences.Add(new Difference($"shape {shape.Line} {shape.Colour} {shape.Area} not drawn", double.PositiveInfinity, KindOf(shape)));
                 continue;
             }
 
@@ -288,7 +315,7 @@ internal sealed class ReferencePrint
             if (distance > Tolerance)
             {
                 var kind = (shape.Ring == 0) == (drawn.Shapes[best].Ring == 0) ? string.Empty : shape.Ring == 0 ? " as a ring" : " not as a ring";
-                differences.Add(new Difference($"shape {shape.Line} {shape.Colour} {shape.Area} drawn at {drawn.Shapes[best].Area}{kind}", kind.Length > 0 ? double.PositiveInfinity : distance));
+                differences.Add(new Difference($"shape {shape.Line} {shape.Colour} {shape.Area} drawn at {drawn.Shapes[best].Area}{kind}", kind.Length > 0 ? double.PositiveInfinity : distance, KindOf(shape)));
             }
         }
 
@@ -296,12 +323,16 @@ internal sealed class ReferencePrint
         {
             if (!used[i])
             {
-                differences.Add(new Difference($"engine shape {drawn.Shapes[i].Colour} {drawn.Shapes[i].Area} not in the print", double.PositiveInfinity));
+                var extra = drawn.Shapes[i];
+                var thin = extra.Ring > 0 || Math.Min(extra.Area.Right - extra.Area.Left, extra.Area.Bottom - extra.Area.Top) <= 1;
+                differences.Add(new Difference($"engine shape {extra.Colour} {extra.Area} not in the print", double.PositiveInfinity, thin ? "lines" : "fills"));
             }
         }
 
         return at;
     }
+
+    private static string KindOf(Shape shape) => shape.Stroke ? "lines" : "fills";
 
     /// <summary>The texts of one side joined into lines: texts drawn one after the other on one page and baseline (within a
     /// thousandth of a point), with no fill, stroke or image drawn between them, from left to right: a line's text, start
@@ -380,7 +411,7 @@ internal sealed class ReferencePrint
             next = last;
             if (best < 0)
             {
-                differences.Add(new Difference(FormattableString.Invariant($"text '{value}' at {text.X:0.###},{text.Baseline:0.###} not drawn"), double.PositiveInfinity));
+                differences.Add(new Difference(FormattableString.Invariant($"text '{value}' at {text.X:0.###},{text.Baseline:0.###} not drawn"), double.PositiveInfinity, "texts"));
                 continue;
             }
 
@@ -393,14 +424,31 @@ internal sealed class ReferencePrint
             var found = engine[best];
             if (found.Value != value)
             {
-                differences.Add(new Difference(FormattableString.Invariant($"text '{value}' drawn as '{found.Value}'"), double.PositiveInfinity));
+                differences.Add(new Difference(FormattableString.Invariant($"text '{value}' drawn as '{found.Value}'"), double.PositiveInfinity, "texts"));
                 continue;
             }
 
             var by = Math.Max(Math.Abs(found.X - text.X), Math.Abs(found.Baseline - text.Baseline));
             if (by > Tolerance)
             {
-                differences.Add(new Difference(FormattableString.Invariant($"text '{value}' at {text.X:0.###},{text.Baseline:0.###} drawn at {found.X:0.###},{found.Baseline:0.###}"), by));
+                differences.Add(new Difference(FormattableString.Invariant($"text '{value}' at {text.X:0.###},{text.Baseline:0.###} drawn at {found.X:0.###},{found.Baseline:0.###}"), by, "texts"));
+            }
+
+            // The font: the print's name (Lato, Lato,Bold, Lato,Italic: family, then the face) and size, which the print
+            // writes 0.001 below the size asked from 8 pt on (README, "The PDF"), against the face and size of the
+            // engine's first text of the line.
+            var face = drawn.Faces[found.Items[0]];
+            var name = text.Font.Split(',');
+            var (family, bold, italic) = (name[0], name.Length > 1 && name[1].Contains("Bold", StringComparison.Ordinal), name.Length > 1 && name[1].Contains("Italic", StringComparison.Ordinal));
+            if (!string.Equals(face.Family, family, StringComparison.OrdinalIgnoreCase) || face.Bold != bold || face.Italic != italic)
+            {
+                differences.Add(new Difference($"text '{value}' in {text.Font} drawn in {face.Family}{(face.Bold ? " bold" : string.Empty)}{(face.Italic ? " italic" : string.Empty)}", double.PositiveInfinity, "fonts"));
+            }
+
+            var size = text.Size >= 7.999 ? text.Size + 0.001 : text.Size;
+            if (Math.Abs(face.Size - size) > Tolerance)
+            {
+                differences.Add(new Difference(FormattableString.Invariant($"text '{value}' at size {size:0.###} drawn at {face.Size:0.###}"), Math.Abs(face.Size - size), "fonts"));
             }
         }
 
@@ -408,7 +456,7 @@ internal sealed class ReferencePrint
         {
             if (!used[i])
             {
-                differences.Add(new Difference(FormattableString.Invariant($"engine text '{engine[i].Value}' at {engine[i].X:0.###},{engine[i].Baseline:0.###} not in the print"), double.PositiveInfinity));
+                differences.Add(new Difference(FormattableString.Invariant($"engine text '{engine[i].Value}' at {engine[i].X:0.###},{engine[i].Baseline:0.###} not in the print"), double.PositiveInfinity, "texts"));
             }
         }
 
@@ -425,7 +473,7 @@ internal sealed class ReferencePrint
             var best = Enumerable.Range(0, drawn.Images.Count).Where(i => !used[i]).OrderBy(i => image.Distance(drawn.Images[i].Area)).Cast<int?>().FirstOrDefault();
             if (best is not { } index)
             {
-                differences.Add(new Difference($"image {image} not drawn", double.PositiveInfinity));
+                differences.Add(new Difference($"image {image} not drawn", double.PositiveInfinity, "images"));
                 continue;
             }
 
@@ -434,13 +482,13 @@ internal sealed class ReferencePrint
             var by = image.Distance(drawn.Images[index].Area);
             if (by > Tolerance)
             {
-                differences.Add(new Difference($"image {image} drawn at {drawn.Images[index].Area}", by));
+                differences.Add(new Difference($"image {image} drawn at {drawn.Images[index].Area}", by, "images"));
             }
         }
 
         if (used.Any(taken => !taken))
         {
-            differences.Add(new Difference($"{used.Count(taken => !taken)} engine images not in the print", double.PositiveInfinity));
+            differences.Add(new Difference($"{used.Count(taken => !taken)} engine images not in the print", double.PositiveInfinity, "images"));
         }
 
         return at;
@@ -455,7 +503,7 @@ internal sealed class ReferencePrint
             var by = Clips.Select(reference => reference.Distance(clip)).DefaultIfEmpty(double.PositiveInfinity).Min();
             if (by > Tolerance)
             {
-                differences.Add(new Difference($"engine clip {clip} not in the print", by));
+                differences.Add(new Difference($"engine clip {clip} not in the print", by, "clips"));
             }
         }
     }
@@ -482,7 +530,7 @@ internal sealed class ReferencePrint
 
             if (place < last || (place == last && !(kind == "text" && lastText == place)))
             {
-                differences.Add(new Difference($"order: {kind} {line} of page {page} drawn before the item the print draws before it", double.PositiveInfinity));
+                differences.Add(new Difference($"order: {kind} {line} of page {page} drawn before the item the print draws before it", double.PositiveInfinity, "order"));
                 return;
             }
 

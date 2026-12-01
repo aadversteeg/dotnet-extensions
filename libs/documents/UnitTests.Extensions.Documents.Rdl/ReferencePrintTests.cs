@@ -1,4 +1,8 @@
 using System.IO;
+using Ave.Extensions.Documents;
+using Ave.Extensions.Documents.Fonts;
+using Ave.Extensions.Documents.Rdl;
+using Ave.Extensions.Documents.TestSupport;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.PageModel;
 
@@ -65,5 +69,75 @@ public sealed class ReferencePrintTests : IDisposable
         var print = Print("fill 1 10.000 10.000 50.000 30.000 #008000\nfill 1 60.000 10.000 70.000 30.000 #008000\n", "1 shape 2\n1 shape 1\n");
         print.Compare(Pages(Fill(60, 10, 70, 30), Fill(10, 10, 50, 30))).Should().BeEmpty();
         print.Compare(Pages(Fill(10, 10, 50, 30), Fill(60, 10, 70, 30))).Should().ContainSingle().Which.What.Should().StartWith("order");
+    }
+
+    private static PageDocument Rendered(string name)
+    {
+        var (reportFile, data, _) = ReferenceData.Read(name);
+        var report = RdlReport.Parse(File.ReadAllText(Path.Combine(ReferenceCaseTests.CasesFolder, reportFile)), reportFile).Value;
+        return RdlRendering.ToPages(report, data, new RdlRenderOptions { Fonts = new FontSet([TestFonts.Regular, TestFonts.Bold, TestFonts.Italic]) }).Value.Output;
+    }
+
+    private static PageDocument Changed(PageDocument document, Func<List<DrawItem>, List<DrawItem>> change) =>
+        document with { Pages = [document.Pages[0] with { Items = [.. change([.. document.Pages[0].Items])] }, .. document.Pages.Skip(1)] };
+
+    private static int Nth<T>(List<DrawItem> items, int n) => items.Select((item, index) => (item, index)).Where(pair => pair.item is T).Skip(n).First().index;
+
+    /// <summary>Wrong pages made from the engine's own page of an open case: each changes what the case is held to, so the
+    /// case test would fail (a box moved 5 pt where other boxes already differ more; an image without its padding; two
+    /// fills in the other order; a text line in another face and size).</summary>
+    [Theory]
+    [InlineData("layout-push-gap-37", "move a fill by 5 pt")]
+    [InlineData("layout-push-gap-37", "move a fill by 0.5 pt")]
+    [InlineData("image-sizing", "draw an image without its padding")]
+    [InlineData("overlap-order", "swap two fills")]
+    [InlineData("fill-colours", "swap two fills")]
+    [InlineData("fill-colours", "draw a text line bold at 13 pt")]
+    [InlineData("border-body", "draw a text line italic")]
+    public void A_wrong_page_changes_what_an_open_case_is_held_to(string name, string change)
+    {
+        var page = Rendered(name);
+        var wrong = Changed(page, items =>
+        {
+            switch (change)
+            {
+                case "move a fill by 5 pt" or "move a fill by 0.5 pt":
+                {
+                    var at = Nth<FillRectangle>(items, 1);
+                    var fill = (FillRectangle)items[at];
+                    items[at] = fill with { Area = new Rect(new Point(fill.Area.Origin.X, fill.Area.Origin.Y + (change.Contains("0.5", StringComparison.Ordinal) ? 0.5 : 5)), fill.Area.Size) };
+                    break;
+                }
+
+                case "draw an image without its padding":
+                {
+                    var at = items.FindIndex(item => item is DrawImage image && image.Area.Origin.X == 25);
+                    var image = (DrawImage)items[at];
+                    items[at] = image with { Area = new Rect(new Point(20, image.Area.Origin.Y - 5), new Size(image.Area.Size.Width + 10, image.Area.Size.Height + 10)) };
+                    break;
+                }
+
+                case "swap two fills":
+                {
+                    var (a, b) = (Nth<FillRectangle>(items, 1), Nth<FillRectangle>(items, 2));
+                    (items[a], items[b]) = (items[b], items[a]);
+                    break;
+                }
+
+                default:
+                {
+                    var at = Nth<GlyphRun>(items, 0);
+                    var run = (GlyphRun)items[at];
+                    items[at] = change.Contains("bold", StringComparison.Ordinal) ? run with { Font = TestFonts.Bold, FontSize = 13 } : run with { Font = TestFonts.Italic };
+                    break;
+                }
+            }
+
+            return items;
+        });
+        var print = ReferencePrint.Read(ReferenceData.MeasuredFolder, name);
+        var held = RenderingCaseTests.Table()[name].Largest;
+        RenderingCaseTests.Held(print.Compare(page)).Should().Be(held, "the page as the engine draws it is what the table holds");
+        RenderingCaseTests.Held(print.Compare(wrong)).Should().NotBe(held, "a wrong page ({0}) changes what {1} is held to", change, name);
     }
 }
