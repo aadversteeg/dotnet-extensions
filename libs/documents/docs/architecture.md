@@ -228,6 +228,7 @@ policies today:
 | body clip: what a page's body draws past its area (the page area less the header and footer areas) | `None`; `BodyArea` (Chromium: the body is drawn under a clip to its area, the page area's own size from its rounded start, `PageStyle.BodyClipInset`; the header and footer areas are not clipped) | `Layout/Paginator.cs` (the clip), `Layout/PagePainter.cs` (`PaintPage`) | Chromium's print (`tools/reference/chromium`, `visible.py`: one rectangle clip per page; `mf4-line-0`, `b2-split-row`, `pm-tall-over`); ISO 32000-1 §8.5.4 |
 | cells beside slices: where the other cells of a table row go on, on a page that goes on with the slices of a piece in one of its cells | `GoOn` (from the top of the page, beside the slice); `Below` (Chromium: below the slice the page shows, so a page wholly covered by a slice shows nothing of them) | `Tracks/TableSegments.cs` (`BelowSlices`, `Measure`, `Slice`) | Chromium's print (cases `a4-image-beside-lines`, `a4-slice2-beside-lines`, `a4-slice-near-end-beside-lines`); CSS Fragmentation 3 §4.4 leaves sliced monolithic content to the user agent |
 | text advances: the advances text is measured and drawn with | `Shaped`; `MeasuredKernedDrawnPlain` (ReportViewer: a font with a `kern` table measured without kerning, one without with its GPOS `kern` pairs; every glyph drawn without kerning at its advance in whole thousandths of an em) | `Layout/InlineLayout.cs` (`MeasuredAdvances`), `LineBoxes.cs` (`Drawn`) | ReportViewer's print, `tools/reference/reportviewer` README "Width", "Kerning by font", "Drawing" (case `t1-width-14`); the kerning by font was measured once outside the folder's cases |
+| text clip: what a box draws of its lines | `None`; `ContentBox` (ReportViewer: the lines under a clip that is the box's content box; a placed box that does not grow draws only the lines whose top lies inside it) | `Layout/PagePainter.cs` (`WithTextClip`) | ReportViewer's print, `tools/reference/reportviewer` README "Clip", "No `CanGrow`" (cases `t4-box`, `layout-push-no-grow`) |
 
 The whole algorithms and the other rules:
 
@@ -1331,7 +1332,7 @@ the page limit. The evaluator's other warnings
 are diagnostics: a field the data lacks (`Documents.Rdl.Data.Field`), a background colour that is no colour
 (`Documents.Rdl.Invalid.Value`).
 
-**Against ReportViewer.** The RDL front-end sets three profile values for the reference's text rules
+**Against ReportViewer.** The RDL front-end sets four profile values for the reference's text rules
 (`tools/reference/reportviewer/README.md`, "What the reference does"); every other policy keeps its default:
 
 | Rule | Value | Cases | Not covered |
@@ -1340,12 +1341,12 @@ are diagnostics: a field the data lacks (`Documents.Rdl.Data.Field`), a backgrou
 | Places, Alignment, Padding: every line's start and baseline on the grid of a thousandth of an inch from the page area's corner; right: content width to the nearest thousandth less the line's width; centred: half the free width to the nearest thousandth | `LengthRounding.ThousandthInches` | `t4-box`, `t1-width-*` (210 starts), `t2-wrap-*` | The header's and the footer's own grids (no page header or footer is laid out yet) |
 | Width, Wrapping: a line's width is its kerned advances to the nearest thousandth; it keeps its last word while the content width to the nearest thousandth is at least that width; a space at a line's end hangs for that test and counts for the alignment | `LengthRounding.ThousandthInches`, `WhiteSpaceCollapse.Preserve` | 33 of 51 sweeps of `t2-wrap-*`, `t2-wrap-sentences-*`; the wrapped right-aligned first lines | The other 18 sweeps, the digits and the sixteen `W` keep a word in a narrower box by no rule known: listed differences of the case test |
 | Kerning by font: a font with a `kern` table is measured without kerning, one without with its GPOS `kern` pairs | `TextAdvances.MeasuredKernedDrawnPlain` | measured once with nine fonts outside the folder's cases; Lato has no `kern` table | No case of the folder shows a font with a `kern` table |
-| Drawing: every glyph without kerning at its advance in whole thousandths of an em | `TextAdvances.MeasuredKernedDrawnPlain` | `t1-width-14` (`AVAVAV` measured 53.064 pt, drawn wider) | The case test compares the start of each line, not each word (`words.txt`) |
+| Drawing: every glyph without kerning at its advance in whole thousandths of an em | `TextAdvances.MeasuredKernedDrawnPlain` | `t1-width-14` (`AVAVAV` measured 53.064 pt, drawn wider); the case test compares every word of a line whose text is equal (`words.txt`) | The print draws at the size it writes, 0.001 below the size from 8 pt on; the engine at the size asked (the comparison takes the engine's words at the written size) |
+| Clip, No `CanGrow`: the lines of a box drawn under a clip that is its content box; in a box that does not grow only the lines whose top lies inside it | `TextClip.ContentBox` | `layout-push-no-grow`; every textbox's clip in `clips.txt` | A table cell without `CanGrow` still makes its row higher with its lines, where the print keeps the row (no case the reader takes shows it) |
 
 Not expressed by a profile value, so not built: the break places (after a hyphen, not after a slash, a comma or a no-break
 space) and the cut of a word wider than its box between characters, which need break places the line breaker does not
-offer (cases `t2-breaks`, which the reader refuses, and `t2-digits-8`); the clip of a textbox to its content box and the
-lines a box without `CanGrow` draws (README, "Clip" and "No `CanGrow`"; case `layout-push-no-grow` stays open). A box top
+offer (cases `t2-breaks`, which the reader refuses, and `t2-digits-8`). A box top
 below boxes that grow drifts from the print by 0.002 pt per box above that grows (the print pushes by 49.370 where the
 lines give 49.368, no rule known), so a first baseline that lies on half a thousandth goes to the next point of the grid in
 the long sweeps (`t2-wrap-6`, `-9`, `-10`: at most 0.076 pt).
