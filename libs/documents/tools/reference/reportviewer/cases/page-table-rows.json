@@ -1,0 +1,89 @@
+{
+  "report": "page-table-rows.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "t1",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "t2",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r3",
+          "Text": "t3",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r4",
+          "Text": "t4",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r5",
+          "Text": "t5",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r6",
+          "Text": "t6",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r7",
+          "Text": "t7",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r8",
+          "Text": "t8",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r9",
+          "Text": "t9",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r10",
+          "Text": "t10",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r11",
+          "Text": "t11",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r12",
+          "Text": "t12",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  }
+}

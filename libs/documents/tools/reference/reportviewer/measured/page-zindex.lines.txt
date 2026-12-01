@@ -1,0 +1,6 @@
+1 22.016 33.176 Lato 9.999 NoneFirst
+1 151.976 33.176 Lato 9.999 ZeroFirst
+1 61.976 53.192 Lato 9.999 ZeroSecond
+1 192.008 53.192 Lato 9.999 NoneSecond
+1 61.976 133.184 Lato 9.999 ZeroThird
+1 22.016 113.168 Lato 9.999 OneFirst

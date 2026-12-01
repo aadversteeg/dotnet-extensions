@@ -1,0 +1,7 @@
+{
+  "report": "page-zindex-negative.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "fails": "The string '-1' is not a valid UInt32 value"
+}
