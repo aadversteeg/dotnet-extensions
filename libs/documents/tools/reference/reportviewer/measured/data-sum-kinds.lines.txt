@@ -1,0 +1,36 @@
+1 22.016 30.944 Lato 7.999 Sum(Qty, IntWide) of Int32 max, max, 1
+1 22.016 190.928 Lato 7.999 Sum(Dec * Dbl, Products) 1.5*2 + 2.25*0.5 / 7
+1 511.904 190.928 Lato 7.999 0.589285714285714
+1 22.016 206.912 Lato 7.999 Sum(Int * Dec, Products) 3*1.5 + 4*2.25
+1 567.560 206.912 Lato 7.999 13.50
+1 22.016 222.896 Lato 7.999 Sum(Int * Dec, Products) 3*1.5 + 4*2.25 / 7
+1 451.568 222.896 Lato 7.999 1.9285714285714285714285714286
+1 567.560 174.944 Lato 7.999 4.125
+1 22.016 238.952 Lato 7.999 Sum(Text, NumberTexts) of "12", "7"
+1 22.016 254.936 Lato 7.999 Sum(Text, NumberTexts) of "12", "7" / 7
+1 261.992 254.936 Lato 7.999 #Error
+1 22.016 270.920 Lato 7.999 Sum(Text, NumberTexts) of "12", "7" & |
+1 261.992 270.920 Lato 7.999 #Error
+1 22.016 286.904 Lato 7.999 Sum(Flag, Flags) of true, false, true
+1 261.992 286.904 Lato 7.999 #Error
+1 261.992 238.952 Lato 7.999 #Error
+1 22.016 174.944 Lato 7.999 Sum(Dec * Dbl, Products) 1.5*2 + 2.25*0.5
+1 507.224 158.960 Lato 7.999 0.0428571428571429
+1 22.016 158.960 Lato 7.999 Sum(Weight, Doubles) of 0.1, 0.2 / 7
+1 541.640 30.944 Lato 7.999 4294967295
+1 22.016 46.928 Lato 7.999 Sum(Qty, IntWide) of Int32 max, max, 1 / 7
+1 516.512 46.928 Lato 7.999 613566756.428571
+1 22.016 62.912 Lato 7.999 Sum(Qty, IntWide) of Int32 max, max, 1 * 1000000000
+1 521.192 62.912 Lato 7.999 4.294967295E+18
+1 22.016 78.896 Lato 7.999 Sum(Qty, IntWide) of Int32 max, max, 1 * itself
+1 498.008 78.896 Lato 7.999 1.84467440651196E+19
+1 22.016 94.952 Lato 7.999 Sum(Big, LongWide) of Int64 max, 1
+1 498.008 94.952 Lato 7.999 9.22337203685478E+18
+1 22.016 110.936 Lato 7.999 Sum(Big, LongWide) of Int64 max, 1 / 7
+1 498.008 110.936 Lato 7.999 1.31762457669354E+18
+1 22.016 126.920 Lato 7.999 Sum(Big, LongWide) of Int64 max, 1 & |
+1 261.992 126.920 Lato 7.999 9.22337203685478E+18|
+1 22.016 142.904 Lato 7.999 Sum(Weight, Doubles) of 0.1, 0.2
+1 576.848 142.904 Lato 7.999 0.3
+1 22.016 302.960 Lato 7.999 Sum(Flag, Flags) of true, false, true / 7
+1 261.992 302.960 Lato 7.999 #Error

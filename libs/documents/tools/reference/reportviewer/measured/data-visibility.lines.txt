@@ -4,14 +4,12 @@
 1 22.016 62.912 Lato 7.999 box hidden No
 1 261.992 62.912 Lato 7.999 printed
 1 22.016 94.952 Lato 7.999 table over Lines hidden CountRows() = 0
-1 22.016 142.904 Lato 7.999 group row hidden when Sum(Qty) = First(Qty, Lines) * 
-1 22.016 154.208 Lato 7.999 4: First(Kind)
-1 216.992 142.904 Lato 7.999 b
-1 306.992 142.904 Lato 7.999 Sum(Qty)
+1 22.016 142.904 Lato 7.999 group row hidden when Sum(Qty) = First(Qty, Lines) * 4: First(Kind)
+1 321.968 142.904 Lato 7.999 b
+1 411.968 142.904 Lato 7.999 Sum(Qty)
 1 583.328 142.904 Lato 7.999 9
-1 22.016 169.544 Lato 7.999 group row hidden when Sum(Qty) = First(Qty, Lines) * 
-1 22.016 180.848 Lato 7.999 4: First(Kind)
-1 306.992 169.544 Lato 7.999 Sum(Qty)
-1 583.328 169.544 Lato 7.999 4
-1 22.016 196.112 Lato 7.999 footer hidden Sum(Qty) = First(Qty, Lines)
-1 293.672 196.112 Lato 7.999 21
+1 22.016 158.960 Lato 7.999 group row hidden when Sum(Qty) = First(Qty, Lines) * 4: First(Kind)
+1 411.968 158.960 Lato 7.999 Sum(Qty)
+1 583.328 158.960 Lato 7.999 4
+1 22.016 174.944 Lato 7.999 footer hidden Sum(Qty) = First(Qty, Lines)
+1 398.648 174.944 Lato 7.999 21

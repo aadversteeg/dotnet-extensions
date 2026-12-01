@@ -1,0 +1,21 @@
+1 22.000 22.000 rows in data order
+1 262.000 22.000 IntF 5 6 5; LongF 5 6 7; DecF 5 5.00 6; StrF 5 6 05; Word ABC abc x
+1 22.000 54.000 table filter Word = constant abc
+1 22.000 70.000 detail IntF
+1 217.000 70.000 5
+1 307.000 70.000 detail LongF
+1 502.000 70.000 5
+1 22.000 86.000 detail DecF
+1 217.000 86.000 5
+1 307.000 86.000 detail StrF Word
+1 502.000 86.000 5 ABC
+1 22.000 102.000 detail IntF
+1 217.000 102.000 6
+1 307.000 102.000 detail LongF
+1 502.000 102.000 6
+1 22.000 118.000 detail DecF
+1 217.000 118.000 5.00
+1 307.000 118.000 detail StrF Word
+1 502.000 118.000 6 abc
+1 22.000 134.000 footer CountRows()
+1 217.000 134.000 2

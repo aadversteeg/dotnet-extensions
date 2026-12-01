@@ -1,0 +1,12 @@
+1 22.016 30.944 Lato 7.999 n2 DateTime 2026-03-15 14:30:05
+1 578.936 30.944 Lato 7.999 n2
+1 22.016 46.928 Lato 7.999 n2 Boolean true
+1 261.992 46.928 Lato 7.999 True
+1 22.016 62.912 Lato 7.999 yyyy-MM-dd Int32 1234
+1 541.784 62.912 Lato 7.999 yyyy-MM-dd
+1 22.016 78.896 Lato 7.999 yyyy-MM-dd Decimal 1234.5
+1 541.784 78.896 Lato 7.999 yyyy-MM-dd
+1 22.016 94.952 Lato 7.999 yyyy-MM-dd Double 1234.5
+1 541.784 94.952 Lato 7.999 yyyy-MM-dd
+1 22.016 110.936 Lato 7.999 MMMM yyyy Boolean true
+1 261.992 110.936 Lato 7.999 True

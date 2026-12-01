@@ -1,0 +1,6 @@
+Warning rsRuntimeErrorInExpression TextRun R0Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R0Value.Paragraphs[0].TextRuns[0]’ contains an error: Operator '+' is not defined for type 'Date' and type 'Integer'.
+Warning rsRuntimeErrorInExpression TextRun R2Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R2Value.Paragraphs[0].TextRuns[0]’ contains an error: Operator '*' is not defined for type 'Date' and type 'Integer'.
+Warning rsRuntimeErrorInExpression TextRun R3Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R3Value.Paragraphs[0].TextRuns[0]’ contains an error: Operator 'Not' is not defined for type 'Date'.
+Warning rsRuntimeErrorInExpression TextRun R5Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R5Value.Paragraphs[0].TextRuns[0]’ contains an error: Operator '=' is not defined for type 'Date' and type 'Integer'.
+Warning rsRuntimeErrorInExpression TextRun R8Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R8Value.Paragraphs[0].TextRuns[0]’ contains an error: Conversion from string "15-3-2026" to type 'Date' is not valid.
+Warning rsRuntimeErrorInExpression TextRun R9Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R9Value.Paragraphs[0].TextRuns[0]’ contains an error: Conversion from string "abc" to type 'Date' is not valid.

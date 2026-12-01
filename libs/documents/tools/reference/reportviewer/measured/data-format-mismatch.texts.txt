@@ -1,0 +1,12 @@
+1 22.000 22.000 n2 DateTime 2026-03-15 14:30:05
+1 262.000 22.000 n2
+1 22.000 38.000 n2 Boolean true
+1 262.000 38.000 True
+1 22.000 54.000 yyyy-MM-dd Int32 1234
+1 262.000 54.000 yyyy-MM-dd
+1 22.000 70.000 yyyy-MM-dd Decimal 1234.5
+1 262.000 70.000 yyyy-MM-dd
+1 22.000 86.000 yyyy-MM-dd Double 1234.5
+1 262.000 86.000 yyyy-MM-dd
+1 22.000 102.000 MMMM yyyy Boolean true
+1 262.000 102.000 True
