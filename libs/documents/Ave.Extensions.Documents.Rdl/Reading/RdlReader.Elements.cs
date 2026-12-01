@@ -1,0 +1,781 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Ave.Extensions.Documents.Core;
+using Ave.Extensions.Documents.Rdl.Model;
+
+namespace Ave.Extensions.Documents.Rdl.Reading;
+
+/// <summary>The elements of the subset, one method each.</summary>
+internal sealed partial class RdlReader
+{
+    private static readonly (string, RdlBorderStyle)[] BorderStyles = [("None", RdlBorderStyle.None), ("Solid", RdlBorderStyle.Solid), ("Default", RdlBorderStyle.Default)];
+    private static readonly string[] OtherBorderStyles = ["Dotted", "Dashed", "Double", "DashDot", "DashDotDot", "Groove", "Ridge", "Inset", "WindowInset", "Outset"];
+    private static readonly (string, RdlFontStyle)[] FontStyles = [("Normal", RdlFontStyle.Normal), ("Italic", RdlFontStyle.Italic)];
+    private static readonly string[] OtherFontStyles = ["Default"];
+    private static readonly (string, RdlFontWeight)[] FontWeights = [("Normal", RdlFontWeight.Normal), ("Bold", RdlFontWeight.Bold)];
+    private static readonly string[] OtherFontWeights = ["Default", "Thin", "ExtraLight", "Light", "Medium", "SemiBold", "ExtraBold", "Heavy"];
+    private static readonly (string, RdlTextAlign)[] TextAligns = [("Left", RdlTextAlign.Left), ("Right", RdlTextAlign.Right), ("Center", RdlTextAlign.Center), ("General", RdlTextAlign.General)];
+    private static readonly string[] OtherTextAligns = ["Default", "Justify"];
+    private static readonly (string, RdlTextDecoration)[] TextDecorations = [("None", RdlTextDecoration.None)];
+    private static readonly string[] OtherTextDecorations = ["Default", "Underline", "Overline", "LineThrough"];
+    private static readonly (string, RdlSizing)[] Sizings = [("Fit", RdlSizing.Fit), ("FitProportional", RdlSizing.FitProportional)];
+    private static readonly string[] OtherSizings = ["AutoSize", "Clip"];
+    private static readonly (string, bool)[] Sources = [("Embedded", true)];
+    private static readonly string[] OtherSources = ["External", "Database"];
+    private static readonly (string, RdlKeepWithGroup)[] KeepWithGroups = [("None", RdlKeepWithGroup.None), ("Before", RdlKeepWithGroup.Before), ("After", RdlKeepWithGroup.After)];
+    private static readonly (string, RdlDataType)[] DataTypes = [("String", RdlDataType.String), ("Integer", RdlDataType.Integer)];
+    private static readonly string[] OtherDataTypes = ["Boolean", "DateTime", "Float"];
+    private static readonly (string, bool)[] Operators = [("Equal", true)];
+    private static readonly string[] OtherOperators = ["Like", "NotEqual", "GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual", "TopN", "BottomN", "TopPercent", "BottomPercent", "In", "Between"];
+    private static readonly (string, bool)[] MimeTypes = [("image/png", true)];
+    private static readonly string[] OtherMimeTypes = ["image/bmp", "image/jpeg", "image/gif", "image/x-png"];
+
+    private static readonly string[] ItemElements = ["Top", "Left", "Height", "Width", "ZIndex", "Visibility", "Style", "KeepTogether"];
+
+    private RdlReport Report(RdlXmlElement root)
+    {
+        Attributes(root);
+        var children = Children(root, "Body", "Width", "Page", "ConsumeContainerWhitespace", "Language", "EmbeddedImages", "DataSets", "ReportParameters");
+        var body = Required(root, children, "Body") is { } bodyElement ? Body(bodyElement) : null;
+        var width = Size(Required(root, children, "Width"));
+        var page = children.TryGetValue("Page", out var pageElement) ? Page(pageElement) : null;
+        var consume = Boolean(children.GetValueOrDefault("ConsumeContainerWhitespace"));
+        var language = children.TryGetValue("Language", out var languageElement) ? Property<string>(languageElement, Text, emptyIsAbsent: true) : null;
+        var images = children.TryGetValue("EmbeddedImages", out var imagesElement) ? List(imagesElement, "EmbeddedImage").Select(EmbeddedImage).OfType<RdlEmbeddedImage>().ToValueList() : [];
+        var dataSets = children.TryGetValue("DataSets", out var dataSetsElement) ? List(dataSetsElement, "DataSet").Select(DataSet).ToValueList() : [];
+        var parameters = children.TryGetValue("ReportParameters", out var parametersElement) ? List(parametersElement, "ReportParameter").Select(ReportParameter).OfType<RdlReportParameter>().ToValueList() : [];
+        return new RdlReport(_sourceName, root.Position, body, width, page, consume, language, images, dataSets, parameters);
+    }
+
+    private RdlBody? Body(RdlXmlElement element)
+    {
+        Attributes(element);
+        var children = Children(element, "ReportItems", "Height", "Style");
+        var height = Size(Required(element, children, "Height"));
+        var items = children.TryGetValue("ReportItems", out var itemsElement) ? ReportItems(itemsElement) : [];
+        var style = children.TryGetValue("Style", out var styleElement) ? Style(styleElement) : null;
+        return height is null ? null : new RdlBody(element.Position, height, items, style);
+    }
+
+    private RdlPage Page(RdlXmlElement element)
+    {
+        Attributes(element);
+        var children = Children(element, "PageHeight", "PageWidth", "LeftMargin", "RightMargin", "TopMargin", "BottomMargin", "PageHeader", "PageFooter", "Style");
+        return new RdlPage(element.Position)
+        {
+            PageHeight = Size(children.GetValueOrDefault("PageHeight")),
+            PageWidth = Size(children.GetValueOrDefault("PageWidth")),
+            LeftMargin = Size(children.GetValueOrDefault("LeftMargin")),
+            RightMargin = Size(children.GetValueOrDefault("RightMargin")),
+            TopMargin = Size(children.GetValueOrDefault("TopMargin")),
+            BottomMargin = Size(children.GetValueOrDefault("BottomMargin")),
+            PageHeader = children.TryGetValue("PageHeader", out var header) ? PageSection(header) : null,
+            PageFooter = children.TryGetValue("PageFooter", out var footer) ? PageSection(footer) : null,
+            Style = children.TryGetValue("Style", out var style) ? Style(style) : null,
+        };
+    }
+
+    private RdlPageSection? PageSection(RdlXmlElement element)
+    {
+        Attributes(element);
+        var children = Children(element, "Height", "PrintOnFirstPage", "PrintOnLastPage", "ReportItems", "Style");
+        var height = Size(Required(element, children, "Height"));
+        var first = Boolean(children.GetValueOrDefault("PrintOnFirstPage"));
+        var last = Boolean(children.GetValueOrDefault("PrintOnLastPage"));
+        var items = children.TryGetValue("ReportItems", out var itemsElement) ? ReportItems(itemsElement) : [];
+        var style = children.TryGetValue("Style", out var styleElement) ? Style(styleElement) : null;
+        return height is null ? null : new RdlPageSection(element.Position, height, first, last, items, style);
+    }
+
+    // ---- Report items -------------------------------------------------------------------------------------------
+
+    private ValueList<RdlReportItem> ReportItems(RdlXmlElement element)
+    {
+        Attributes(element);
+        CheckNoText(element);
+        var items = new List<RdlReportItem>();
+        foreach (var child in element.Children)
+        {
+            if (Skipped(element, child))
+            {
+                continue;
+            }
+
+            if (ReportItem(element, child, inCell: false) is { } item)
+            {
+                items.Add(item);
+            }
+        }
+
+        return [.. items];
+    }
+
+    private RdlReportItem? ReportItem(RdlXmlElement parent, RdlXmlElement element, bool inCell)
+    {
+        switch (element.TooDeep ? string.Empty : element.Name)
+        {
+            case "Textbox":
+                return Textbox(element);
+            case "Rectangle":
+                return Rectangle(element);
+            case "Subreport":
+                return Subreport(element);
+            case "Image" when !inCell:
+                return Image(element);
+            case "Tablix" when !inCell:
+                return Tablix(element);
+            case "Tablix":
+                Refuse(parent, element, "A tablix directly in a tablix cell is outside the tablix shapes the reader takes.");
+                return null;
+            default:
+                Refuse(parent, element);
+                return null;
+        }
+    }
+
+    private (RdlItemFrame Frame, Dictionary<string, RdlXmlElement> Children) Item(RdlXmlElement element, params ReadOnlySpan<string> own)
+    {
+        var (name, _) = NameOf(element);
+        var children = Children(element, [.. ItemElements, .. own]);
+        var frame = new RdlItemFrame(
+            name,
+            element.Position,
+            Size(children.GetValueOrDefault("Top")),
+            Size(children.GetValueOrDefault("Left")),
+            Size(children.GetValueOrDefault("Height")),
+            Size(children.GetValueOrDefault("Width")),
+            Integer(children.GetValueOrDefault("ZIndex"), 0, int.MaxValue),
+            children.TryGetValue("Visibility", out var visibility) ? Visibility(visibility) : null,
+            children.TryGetValue("Style", out var style) ? Style(style) : null,
+            Boolean(children.GetValueOrDefault("KeepTogether")));
+        return (frame, children);
+    }
+
+    private RdlProperty<bool>? Visibility(RdlXmlElement element)
+    {
+        Attributes(element);
+        var children = Children(element, "Hidden");
+        return children.TryGetValue("Hidden", out var hidden) ? Property<bool>(hidden, BooleanOf) : null;
+    }
+
+    private RdlTextbox? Textbox(RdlXmlElement element)
+    {
+        var (frame, children) = Item(element, "CanGrow", "Paragraphs");
+        var canGrow = Boolean(children.GetValueOrDefault("CanGrow"));
+        if (Required(element, children, "Paragraphs") is not { } paragraphsElement)
+        {
+            return null;
+        }
+
+        Attributes(paragraphsElement);
+        var paragraphs = List(paragraphsElement, "Paragraph");
+        foreach (var extra in paragraphs.Skip(1))
+        {
+            Refuse(paragraphsElement, extra, "A second paragraph in a text box is outside the subset of RDL the reader takes: it takes one.");
+        }
+
+        if (paragraphs.Count == 0)
+        {
+            Problem(RdlErrorCodes.Invalid.Schema, "'Paragraphs' has no 'Paragraph' element; the schema requires one.", "Paragraph", paragraphsElement.Position);
+            return null;
+        }
+
+        var paragraph = Paragraph(paragraphs[0]);
+        return paragraph is null ? null : new RdlTextbox(frame, canGrow, paragraph);
+    }
+
+    private RdlParagraph? Paragraph(RdlXmlElement element)
+    {
+        Attributes(element);
+        var children = Children(element, "TextRuns", "Style");
+        var style = children.TryGetValue("Style", out var styleElement) ? Style(styleElement) : null;
+        if (Required(element, children, "TextRuns") is not { } runsElement)
+        {
+            return null;
+        }
+
+        Attributes(runsElement);
+        var runs = List(runsElement, "TextRun");
+        if (runs.Count == 0)
+        {
+            Problem(RdlErrorCodes.Invalid.Schema, "'TextRuns' has no 'TextRun' element; the schema requires one.", "TextRun", runsElement.Position);
+            return null;
+        }
+
+        var read = runs.Select(TextRun).ToList();
+        return read.Any(run => run is null) ? null : new RdlParagraph(element.Position, style, [.. read.OfType<RdlTextRun>()]);
+    }
+
+    private RdlTextRun? TextRun(RdlXmlElement element)
+    {
+        Attributes(element);
+        var children = Children(element, "Value", "Style");
+        var style = children.TryGetValue("Style", out var styleElement) ? Style(styleElement) : null;
+        var value = Required(element, children, "Value") is { } valueElement ? Property<string>(valueElement, Text) : null;
+        return value is null ? null : new RdlTextRun(element.Position, value, style);
+    }
+
+    private RdlRectangle Rectangle(RdlXmlElement element)
+    {
+        var (frame, children) = Item(element, "ReportItems");
+        var items = children.TryGetValue("ReportItems", out var itemsElement) ? ReportItems(itemsElement) : [];
+        return new RdlRectangle(frame, items);
+    }
+
+    private RdlImage? Image(RdlXmlElement element)
+    {
+        var (frame, children) = Item(element, "Source", "Value", "Sizing");
+        var source = Word(Required(element, children, "Source"), Sources, OtherSources);
+        var sizing = Word(children.GetValueOrDefault("Sizing"), Sizings, OtherSizings);
+        if (source is null || Required(element, children, "Value") is not { } valueElement)
+        {
+            return null;
+        }
+
+        var value = Property<string>(valueElement, Text);
+        if (value is null)
+        {
+            return null;
+        }
+
+        if (!value.IsExpression)
+        {
+            _imageNames.Add((value.Value, value.Position));
+        }
+
+        return new RdlImage(frame, value, sizing);
+    }
+
+    private RdlSubreport? Subreport(RdlXmlElement element)
+    {
+        var (frame, children) = Item(element, "ReportName", "Parameters");
+        var reportName = Required(element, children, "ReportName") is { } nameElement ? Constant(nameElement) : null;
+        var parameters = new List<RdlSubreportParameter>();
+        if (children.TryGetValue("Parameters", out var parametersElement))
+        {
+            Attributes(parametersElement);
+            foreach (var parameterElement in List(parametersElement, "Parameter"))
+            {
+                var (name, position) = NameOf(parameterElement);
+                var parameterChildren = Children(parameterElement, "Value");
+                if (Required(parameterElement, parameterChildren, "Value") is { } valueElement && Property<string>(valueElement, Text) is { } value)
+                {
+                    parameters.Add(new RdlSubreportParameter(name, position, value));
+                }
+            }
+        }
+
+        return reportName is null ? null : new RdlSubreport(frame, reportName, [.. parameters]);
+    }
+
+    // ---- Tablix -------------------------------------------------------------------------------------------------
+
+    private RdlTablix? Tablix(RdlXmlElement element)
+    {
+        var (name, _) = NameOf(element);
+        var children = Children(element, [.. ItemElements, "DataSetName", "Filters", "TablixBody", "TablixColumnHierarchy", "TablixRowHierarchy"]);
+        string? dataSetName = null;
+        var dataSetPosition = element.Position;
+        if (children.TryGetValue("DataSetName", out var dataSetElement))
+        {
+            dataSetName = Constant(dataSetElement).Trim();
+            dataSetPosition = dataSetElement.TextPosition;
+            _dataSetNames.Add((dataSetName, dataSetPosition));
+        }
+
+        _tablixDataSets.TryAdd(name, dataSetName);
+        var outer = _scope;
+        _scope = new Scope(new TablixScope(dataSetName), null);
+        try
+        {
+            var frame = new RdlItemFrame(
+                name,
+                element.Position,
+                Size(children.GetValueOrDefault("Top")),
+                Size(children.GetValueOrDefault("Left")),
+                Size(children.GetValueOrDefault("Height")),
+                Size(children.GetValueOrDefault("Width")),
+                Integer(children.GetValueOrDefault("ZIndex"), 0, int.MaxValue),
+                children.TryGetValue("Visibility", out var visibility) ? Visibility(visibility) : null,
+                children.TryGetValue("Style", out var style) ? Style(style) : null,
+                Boolean(children.GetValueOrDefault("KeepTogether")));
+            var filters = children.TryGetValue("Filters", out var filtersElement) ? Filters(filtersElement) : [];
+            var bodyElement = Required(element, children, "TablixBody");
+            var columnElement = Required(element, children, "TablixColumnHierarchy");
+            var rowElement = Required(element, children, "TablixRowHierarchy");
+            var body = bodyElement is null ? null : TablixBody(bodyElement);
+            var columns = columnElement is null ? null : ColumnHierarchy(columnElement);
+            var rows = rowElement is null ? null : RowHierarchy(rowElement, name);
+            if (body is null || columns is null || rows is null)
+            {
+                return null;
+            }
+
+            var (widths, tablixRows) = body.Value;
+            if (columns.Value.Count != widths.Count)
+            {
+                Problem(RdlErrorCodes.Invalid.Schema, $"The tablix '{InputQuote.Of(name)}' has {widths.Count} columns and {columns.Value.Count} column members; the schema requires one member for each column.", "TablixColumnHierarchy", columnElement!.Position);
+            }
+
+            var leaves = rows.Value.Sum(member => member.Members.IsEmpty ? 1 : member.Members.Count);
+            if (leaves != tablixRows.Count)
+            {
+                Problem(RdlErrorCodes.Invalid.Schema, $"The tablix '{InputQuote.Of(name)}' has {tablixRows.Count} rows and {leaves} row members without children; the schema requires one for each row.", "TablixRowHierarchy", rowElement!.Position);
+            }
+
+            return new RdlTablix(frame, dataSetName, dataSetPosition, filters, widths, tablixRows, columns.Value, rows.Value);
+        }
+        finally
+        {
+            _scope = outer;
+        }
+    }
+
+    private (ValueList<RdlSize> Widths, ValueList<RdlTablixRow> Rows)? TablixBody(RdlXmlElement element)
+    {
+        Attributes(element);
+        var children = Children(element, "TablixColumns", "TablixRows");
+        var columnsElement = Required(element, children, "TablixColumns");
+        var rowsElement = Required(element, children, "TablixRows");
+        if (columnsElement is null || rowsElement is null)
+        {
+            return null;
+        }
+
+        Attributes(columnsElement);
+        var widths = new List<RdlSize>();
+        var complete = true;
+        foreach (var column in List(columnsElement, "TablixColumn"))
+        {
+            Attributes(column);
+            var columnChildren = Children(column, "Width");
+            if (Size(Required(column, columnChildren, "Width")) is { } width)
+            {
+                widths.Add(width);
+            }
+            else
+            {
+                complete = false;
+            }
+        }
+
+        Attributes(rowsElement);
+        var rows = new List<RdlTablixRow>();
+        foreach (var row in List(rowsElement, "TablixRow"))
+        {
+            if (TablixRow(row, widths.Count, complete) is { } read)
+            {
+                rows.Add(read);
+            }
+            else
+            {
+                complete = false;
+            }
+        }
+
+        return complete ? ([.. widths], [.. rows]) : null;
+    }
+
+    private RdlTablixRow? TablixRow(RdlXmlElement element, int columns, bool checkGrid)
+    {
+        Attributes(element);
+        var children = Children(element, "Height", "TablixCells");
+        var height = Size(Required(element, children, "Height"));
+        if (Required(element, children, "TablixCells") is not { } cellsElement)
+        {
+            return null;
+        }
+
+        Attributes(cellsElement);
+        var cells = new List<RdlTablixCell>();
+        var covered = 0;
+        var complete = true;
+        foreach (var cellElement in List(cellsElement, "TablixCell"))
+        {
+            Attributes(cellElement);
+            var cellChildren = Children(cellElement, "CellContents");
+            if (!cellChildren.TryGetValue("CellContents", out var contents))
+            {
+                if (covered == 0 && checkGrid)
+                {
+                    Problem(RdlErrorCodes.Invalid.Schema, "A tablix cell without contents is not covered by the column span of a cell before it.", "TablixCell", cellElement.Position);
+                }
+
+                covered = Math.Max(0, covered - 1);
+                cells.Add(new RdlTablixCell(cellElement.Position, null, 1));
+                continue;
+            }
+
+            if (covered > 0 && checkGrid)
+            {
+                Problem(RdlErrorCodes.Invalid.Schema, "A tablix cell that the column span of a cell before it covers has contents.", "CellContents", contents.Position);
+            }
+
+            var (item, span) = CellContents(contents);
+            complete &= item is not null;
+            covered = Math.Max(covered - 1, span - 1);
+            cells.Add(new RdlTablixCell(cellElement.Position, item, span));
+        }
+
+        if (checkGrid && cells.Count != columns)
+        {
+            Problem(RdlErrorCodes.Invalid.Schema, $"A tablix row has {cells.Count} cells and the tablix {columns} columns; the schema requires one cell for each column.", "TablixCells", cellsElement.Position);
+        }
+        else if (checkGrid && covered > 0)
+        {
+            Problem(RdlErrorCodes.Invalid.Schema, "The column span of a cell reaches past the last column.", "ColSpan", cellsElement.Position);
+        }
+
+        return height is null || !complete ? null : new RdlTablixRow(element.Position, height, [.. cells]);
+    }
+
+    private (RdlReportItem? Item, int Span) CellContents(RdlXmlElement element)
+    {
+        Attributes(element);
+        CheckNoText(element);
+        RdlReportItem? item = null;
+        var span = 1;
+        var items = 0;
+        var spans = 0;
+        foreach (var child in element.Children)
+        {
+            if (Skipped(element, child))
+            {
+                continue;
+            }
+
+            if (!child.TooDeep && child.Name == "ColSpan")
+            {
+                if (++spans > 1)
+                {
+                    Problem(RdlErrorCodes.Invalid.Schema, "'CellContents' has a second 'ColSpan'; the schema allows one.", "ColSpan", child.Position);
+                }
+
+                span = Integer(child, 1, int.MaxValue) ?? 1;
+                continue;
+            }
+
+            if (child.TooDeep || child.Name is not ("Textbox" or "Rectangle" or "Subreport" or "Tablix" or "Image" or "Line" or "Chart" or "GaugePanel" or "Map" or "CustomReportItem"))
+            {
+                Refuse(element, child);
+                continue;
+            }
+
+            if (++items > 1)
+            {
+                Problem(RdlErrorCodes.Invalid.Schema, "'CellContents' has a second report item; the schema allows one.", child.Name, child.Position);
+                continue;
+            }
+
+            item = ReportItem(element, child, inCell: true);
+        }
+
+        if (items == 0)
+        {
+            Problem(RdlErrorCodes.Invalid.Schema, "'CellContents' has no report item; the schema requires one.", "CellContents", element.Position);
+        }
+
+        return (item, span);
+    }
+
+    private ValueList<RdlTablixMember>? ColumnHierarchy(RdlXmlElement element)
+    {
+        Attributes(element);
+        var children = Children(element, "TablixMembers");
+        if (Required(element, children, "TablixMembers") is not { } membersElement)
+        {
+            return null;
+        }
+
+        Attributes(membersElement);
+        var members = new List<RdlTablixMember>();
+        foreach (var memberElement in List(membersElement, "TablixMember"))
+        {
+            Attributes(memberElement);
+            var memberChildren = Children(memberElement, "Group", "KeepWithGroup", "KeepTogether", "Visibility", "TablixMembers");
+            if (memberChildren.TryGetValue("Group", out var group))
+            {
+                Refuse(memberElement, group, "A column group is outside the tablix shapes the reader takes: the column hierarchy has static members only.");
+            }
+
+            if (memberChildren.TryGetValue("TablixMembers", out var nested))
+            {
+                Refuse(memberElement, nested, "Nested column members are outside the tablix shapes the reader takes: the column hierarchy has one level.");
+            }
+
+            members.Add(new RdlTablixMember(
+                memberElement.Position,
+                null,
+                Word(memberChildren.GetValueOrDefault("KeepWithGroup"), KeepWithGroups, []),
+                Boolean(memberChildren.GetValueOrDefault("KeepTogether")),
+                memberChildren.TryGetValue("Visibility", out var visibility) ? Visibility(visibility) : null,
+                []));
+        }
+
+        return [.. members];
+    }
+
+    private ValueList<RdlTablixMember>? RowHierarchy(RdlXmlElement element, string tablix)
+    {
+        Attributes(element);
+        var children = Children(element, "TablixMembers");
+        if (Required(element, children, "TablixMembers") is not { } membersElement)
+        {
+            return null;
+        }
+
+        var groups = 0;
+        return Members(membersElement, 1, tablix, ref groups);
+    }
+
+    private ValueList<RdlTablixMember> Members(RdlXmlElement element, int level, string tablix, ref int groups)
+    {
+        Attributes(element);
+        var members = new List<RdlTablixMember>();
+        foreach (var memberElement in List(element, "TablixMember"))
+        {
+            Attributes(memberElement);
+            var memberChildren = Children(memberElement, "Group", "KeepWithGroup", "KeepTogether", "Visibility", "TablixMembers");
+            RdlGroup? group = null;
+            if (memberChildren.TryGetValue("Group", out var groupElement))
+            {
+                if (level > 1)
+                {
+                    Refuse(memberElement, groupElement, "A group inside a group member is outside the tablix shapes the reader takes: one group, with static members inside it.");
+                }
+                else if (++groups > 1)
+                {
+                    Refuse(memberElement, groupElement, "A second group in a tablix is outside the tablix shapes the reader takes: at most one group.");
+                }
+                else
+                {
+                    group = Group(groupElement, tablix);
+                }
+            }
+
+            ValueList<RdlTablixMember> nested = [];
+            if (memberChildren.TryGetValue("TablixMembers", out var nestedElement))
+            {
+                if (level > 1 || groupElement is null)
+                {
+                    Refuse(memberElement, nestedElement, level > 1
+                        ? "Members nested more than two levels deep are outside the tablix shapes the reader takes."
+                        : "Members nested in a static member are outside the tablix shapes the reader takes: only the group member holds members.");
+                }
+                else
+                {
+                    nested = Members(nestedElement, level + 1, tablix, ref groups);
+                }
+            }
+
+            members.Add(new RdlTablixMember(
+                memberElement.Position,
+                group,
+                Word(memberChildren.GetValueOrDefault("KeepWithGroup"), KeepWithGroups, []),
+                Boolean(memberChildren.GetValueOrDefault("KeepTogether")),
+                memberChildren.TryGetValue("Visibility", out var visibility) ? Visibility(visibility) : null,
+                nested));
+        }
+
+        return [.. members];
+    }
+
+    private RdlGroup Group(RdlXmlElement element, string tablix)
+    {
+        var (name, _) = NameOf(element);
+        _groupDataSets.TryAdd(name, _tablixDataSets.GetValueOrDefault(tablix));
+        var children = Children(element, "GroupExpressions");
+        RdlProperty<string>? expression = null;
+        if (children.TryGetValue("GroupExpressions", out var expressionsElement))
+        {
+            Attributes(expressionsElement);
+            var expressions = List(expressionsElement, "GroupExpression");
+            foreach (var extra in expressions.Skip(1))
+            {
+                Refuse(expressionsElement, extra, "A second group expression is outside the tablix shapes the reader takes: a group has none (detail rows) or one.");
+            }
+
+            if (expressions.Count > 0)
+            {
+                expression = Property<string>(expressions[0], Text);
+            }
+        }
+
+        return new RdlGroup(name, element.Position, expression);
+    }
+
+    private ValueList<RdlFilter> Filters(RdlXmlElement element)
+    {
+        Attributes(element);
+        var filters = new List<RdlFilter>();
+        foreach (var filterElement in List(element, "Filter"))
+        {
+            Attributes(filterElement);
+            var children = Children(filterElement, "FilterExpression", "Operator", "FilterValues");
+            var expression = Required(filterElement, children, "FilterExpression") is { } expressionElement ? Property<string>(expressionElement, Text) : null;
+            var op = Word(Required(filterElement, children, "Operator"), Operators, OtherOperators);
+            RdlProperty<string>? value = null;
+            if (Required(filterElement, children, "FilterValues") is { } valuesElement)
+            {
+                Attributes(valuesElement);
+                var values = List(valuesElement, "FilterValue");
+                foreach (var extra in values.Skip(1))
+                {
+                    Refuse(valuesElement, extra, "A second filter value is outside the subset of RDL the reader takes: Equal with one value.");
+                }
+
+                if (values.Count == 0)
+                {
+                    Problem(RdlErrorCodes.Invalid.Schema, "'FilterValues' has no 'FilterValue' element; the schema requires one.", "FilterValue", valuesElement.Position);
+                }
+                else
+                {
+                    value = Property<string>(values[0], Text);
+                }
+            }
+
+            if (expression is not null && op is not null && value is not null)
+            {
+                filters.Add(new RdlFilter(filterElement.Position, expression, value));
+            }
+        }
+
+        return [.. filters];
+    }
+
+    // ---- Style --------------------------------------------------------------------------------------------------
+
+    private RdlStyle Style(RdlXmlElement element)
+    {
+        Attributes(element);
+        var c = Children(element, "Border", "TopBorder", "BottomBorder", "LeftBorder", "RightBorder", "BackgroundColor", "Color", "FontFamily", "FontSize", "FontStyle", "FontWeight", "Format", "Language", "NumeralLanguage", "NumeralVariant", "PaddingLeft", "PaddingRight", "PaddingTop", "PaddingBottom", "TextAlign", "TextDecoration");
+        return new RdlStyle(element.Position)
+        {
+            Border = c.TryGetValue("Border", out var border) ? Border(border) : null,
+            TopBorder = c.TryGetValue("TopBorder", out var top) ? Border(top) : null,
+            BottomBorder = c.TryGetValue("BottomBorder", out var bottom) ? Border(bottom) : null,
+            LeftBorder = c.TryGetValue("LeftBorder", out var left) ? Border(left) : null,
+            RightBorder = c.TryGetValue("RightBorder", out var right) ? Border(right) : null,
+            BackgroundColor = StyleProperty<RdlColor>(c, "BackgroundColor", ColorOf),
+            Color = StyleProperty<RdlColor>(c, "Color", ColorOf),
+            FontFamily = StyleProperty<string>(c, "FontFamily", Text),
+            FontSize = StyleProperty<RdlSize>(c, "FontSize", SizeOf),
+            FontStyle = StyleProperty(c, "FontStyle", (text, e) => WordOf(text, e, FontStyles, OtherFontStyles)),
+            FontWeight = StyleProperty(c, "FontWeight", (text, e) => WordOf(text, e, FontWeights, OtherFontWeights)),
+            Format = StyleProperty<string>(c, "Format", Text),
+            Language = StyleProperty<string>(c, "Language", Text),
+            NumeralLanguage = StyleProperty<string>(c, "NumeralLanguage", Text),
+            NumeralVariant = StyleProperty(c, "NumeralVariant", (text, e) => IntegerOf(text, e, 1, 7)),
+            PaddingLeft = StyleProperty<RdlSize>(c, "PaddingLeft", SizeOf),
+            PaddingRight = StyleProperty<RdlSize>(c, "PaddingRight", SizeOf),
+            PaddingTop = StyleProperty<RdlSize>(c, "PaddingTop", SizeOf),
+            PaddingBottom = StyleProperty<RdlSize>(c, "PaddingBottom", SizeOf),
+            TextAlign = StyleProperty(c, "TextAlign", (text, e) => WordOf(text, e, TextAligns, OtherTextAligns)),
+            TextDecoration = StyleProperty(c, "TextDecoration", (text, e) => WordOf(text, e, TextDecorations, OtherTextDecorations)),
+        };
+    }
+
+    /// <summary>A style element: an empty one is the same as an absent one.</summary>
+    private RdlProperty<T>? StyleProperty<T>(Dictionary<string, RdlXmlElement> children, string name, Func<string, RdlXmlElement, (bool, T)> constant) =>
+        children.TryGetValue(name, out var element) ? Property(element, constant, emptyIsAbsent: true) : null;
+
+    private RdlBorder Border(RdlXmlElement element)
+    {
+        Attributes(element);
+        var c = Children(element, "Style", "Color", "Width");
+        return new RdlBorder(
+            element.Position,
+            StyleProperty(c, "Style", (text, e) => WordOf(text, e, BorderStyles, OtherBorderStyles)),
+            StyleProperty<RdlColor>(c, "Color", ColorOf),
+            StyleProperty<RdlSize>(c, "Width", SizeOf));
+    }
+
+    // ---- Data and parameters ------------------------------------------------------------------------------------
+
+    private RdlEmbeddedImage? EmbeddedImage(RdlXmlElement element)
+    {
+        var (name, _) = NameOf(element);
+        var children = Children(element, "MIMEType", "ImageData");
+        var mime = Required(element, children, "MIMEType") is { } mimeElement ? MimeType(mimeElement) : null;
+        if (Required(element, children, "ImageData") is not { } dataElement)
+        {
+            return null;
+        }
+
+        var text = Leaf(dataElement);
+        var buffer = new byte[(text.Length * 3 / 4) + 3];
+        if (!Convert.TryFromBase64String(text, buffer, out var written))
+        {
+            Problem(RdlErrorCodes.Invalid.Value, $"The data of the embedded image '{InputQuote.Of(name)}' is not base64.", text.Length > 40 ? text[..40] : text, dataElement.TextPosition, "ImageData");
+            return null;
+        }
+
+        return mime is null ? null : new RdlEmbeddedImage(name, element.Position, mime, buffer.AsMemory(0, written));
+    }
+
+    private string? MimeType(RdlXmlElement element)
+    {
+        var text = Constant(element);
+        if (text.StartsWith('='))
+        {
+            return null;
+        }
+
+        return WordOf(text, element, MimeTypes, OtherMimeTypes).Ok ? "image/png" : null;
+    }
+
+    private RdlDataSet DataSet(RdlXmlElement element)
+    {
+        var (name, _) = NameOf(element);
+        var children = Children(element, "Fields", "Filters");
+        var fields = new List<RdlField>();
+        if (children.TryGetValue("Fields", out var fieldsElement))
+        {
+            Attributes(fieldsElement);
+            foreach (var fieldElement in List(fieldsElement, "Field"))
+            {
+                var (fieldName, fieldPosition) = NameOf(fieldElement);
+                var fieldChildren = Children(fieldElement, "DataField");
+                // A calculated field (Value instead of DataField) is refused as such, not also reported without DataField.
+                if (fieldElement.Children.Any(child => child.Name == "Value") && !fieldChildren.ContainsKey("DataField"))
+                {
+                    continue;
+                }
+
+                if (Required(fieldElement, fieldChildren, "DataField") is { } dataField)
+                {
+                    fields.Add(new RdlField(fieldName, fieldPosition, Constant(dataField)));
+                }
+            }
+        }
+
+        var outer = _scope;
+        _scope = new Scope(null, name);
+        var filters = children.TryGetValue("Filters", out var filtersElement) ? Filters(filtersElement) : [];
+        _scope = outer;
+        return new RdlDataSet(name, element.Position, [.. fields], filters);
+    }
+
+    private RdlReportParameter? ReportParameter(RdlXmlElement element)
+    {
+        var (name, _) = NameOf(element);
+        var children = Children(element, "DataType", "Nullable", "AllowBlank", "DefaultValue");
+        var dataType = Word(Required(element, children, "DataType"), DataTypes, OtherDataTypes);
+        var nullable = Boolean(children.GetValueOrDefault("Nullable"));
+        var allowBlank = Boolean(children.GetValueOrDefault("AllowBlank"));
+        ValueList<RdlProperty<string>>? defaults = null;
+        if (children.TryGetValue("DefaultValue", out var defaultElement))
+        {
+            Attributes(defaultElement);
+            var defaultChildren = Children(defaultElement, "Values");
+            if (Required(defaultElement, defaultChildren, "Values") is { } valuesElement)
+            {
+                Attributes(valuesElement);
+                defaults = List(valuesElement, "Value").Select(value => Property<string>(value, Text)).OfType<RdlProperty<string>>().ToValueList();
+            }
+        }
+
+        return dataType is { } type ? new RdlReportParameter(name, element.Position, type, nullable, allowBlank, defaults) : null;
+    }
+}
