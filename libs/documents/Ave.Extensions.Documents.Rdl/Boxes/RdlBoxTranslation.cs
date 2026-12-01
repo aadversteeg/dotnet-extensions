@@ -525,24 +525,31 @@ internal sealed class RdlBoxTranslation
             [body], At(definition.Frame.Position));
     }
 
-    /// <summary>The least height a printed row can have: its designed height, and for each cell whose textbox grows and
-    /// prints text, at least its top and bottom padding and one line of its paragraph's font (the line's ascent and
-    /// descent at the font size, which every line of the paragraph has, as the layout makes it).</summary>
+    /// <summary>The least height a printed row can have, as the tracks layout makes it: the larger of its designed height
+    /// and each cell's height, which for a textbox's cell is at least its top and bottom padding (its centred border takes
+    /// no room, <c>CentredBorders</c>; an empty cell is exactly that high) and, where it prints text, one line of its
+    /// paragraph's font more (the line's ascent and descent at the font size, which every line has). A cell grows with its
+    /// text whatever the textbox's <c>CanGrow</c>: the translation gives every cell its paragraph.</summary>
     private double LeastHeight(RdlEvaluatedTablixRow row)
     {
         var least = row.Definition.Height.Length.Points;
         foreach (var cell in row.Cells)
         {
-            if (cell.Contents is not RdlEvaluatedTextbox { Hiding: RdlHiding.Shown, Textbox.CanGrow: true } textbox || textbox.Text.Length == 0 || textbox.Runs.IsEmpty)
+            if (cell.Contents is not RdlEvaluatedTextbox { Hiding: RdlHiding.Shown } textbox)
             {
                 continue;
             }
 
-            var style = TextStyleOf(textbox.Runs[0].Definition, textbox.Textbox.Paragraph.Style, textbox.Textbox.Frame.Style);
-            var line = _faces.TryGetValue((style.FontFamily.ToUpperInvariant(), style.FontWeight.Value, style.FontStyle == CoreFontStyle.Italic), out var face)
-                ? face.Metrics.ToPoints(face.Metrics.Line.Ascender - face.Metrics.Line.Descender, style.FontSize.Points)
-                : 0;
             var padding = PaddingOf(textbox.Textbox.Frame.Style);
+            var line = 0.0;
+            if (Text(textbox.Text).Length > 0)
+            {
+                var style = TextStyleOf(textbox.Runs[0].Definition, textbox.Textbox.Paragraph.Style, textbox.Textbox.Frame.Style);
+                line = _faces.TryGetValue((style.FontFamily.ToUpperInvariant(), style.FontWeight.Value, style.FontStyle == CoreFontStyle.Italic), out var face)
+                    ? face.Metrics.ToPoints(face.Metrics.Line.Ascender - face.Metrics.Line.Descender, style.FontSize.Points)
+                    : 0;
+            }
+
             least = Math.Max(least, padding.Top.Points + padding.Bottom.Points + line);
         }
 
