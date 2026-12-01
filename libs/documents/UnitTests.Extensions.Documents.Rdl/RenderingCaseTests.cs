@@ -12,8 +12,9 @@ namespace UnitTests.Extensions.Documents.Rdl;
 /// Every reference case (tools/reference/reportviewer/cases) rendered by <see cref="RdlRendering.ToPages"/> with the
 /// family's Lato files and compared with ReportViewer's print (<see cref="ReferencePrint"/>). Every case is in exactly one
 /// state, written down in <see cref="States"/>: <c>equal</c> (no difference above <see cref="ReferencePrint.Tolerance"/>);
-/// <c>listed</c> (a difference by rule that stays: the largest difference is held to its number); <c>open</c> (not equal,
-/// not yet explained or waiting for a later job, named in the reason); <c>refused</c> (the reference refuses the case, or
+/// <c>listed</c> (a difference by rule that stays); <c>open</c> (not equal, not yet explained or waiting for a later job,
+/// named in the reason), both held to the kind of their largest difference (<c>text</c> when only text lines differ, so
+/// the boxes are equal, else <c>boxes</c>) and its number; <c>refused</c> (the reference refuses the case, or
 /// the engine refuses it by rule: the code is held). A case in another state than the table says fails, in either
 /// direction, so progress has to be written down.
 /// </summary>
@@ -375,14 +376,11 @@ public class RenderingCaseTests(ITestOutputHelper output)
             var other => other,
         };
         state.Should().Be(states, "{0} is {1} in the table: {2}", name, expected.State, expected.Reason);
-        if (expected.State is "listed" or "refused")
+        if (expected.State != "equal")
         {
+            // A listed or open case holds the kind of its largest difference (text when the boxes are equal) and its
+            // number, a refused one its codes: a change in either direction is written down.
             largest.Should().Be(expected.Largest, "{0} is {1} with {2}", name, expected.State, expected.Largest);
-        }
-        else if (expected.State == "open")
-        {
-            // An open case holds the kind of its difference: one whose boxes are equal stays so.
-            largest.Split(' ')[0].Should().Be(expected.Largest.Split(' ')[0], "{0} is open with {1}", name, expected.Largest);
         }
     }
 

@@ -28,12 +28,12 @@ public class RdlRenderingTests
 
     /// <summary>A report on a page of 300 × 200 pt with margins of 20 pt (a page area of 260 × 160), one dataset
     /// <c>Rows</c> with the field <c>Name</c>.</summary>
-    private static RdlReport Report(string items, double height = 100, double width = 200, string page = "", string body = "")
+    private static RdlReport Report(string items, double height = 100, double width = 200, string page = "", string body = "", bool consume = true)
     {
         var text = $"""
             <?xml version="1.0" encoding="utf-8"?>
             <Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
-              <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+              <ConsumeContainerWhitespace>{(consume ? "true" : "false")}</ConsumeContainerWhitespace>
               <DataSources><DataSource Name="Local"><ConnectionProperties><DataProvider>System.Data.DataSet</DataProvider><ConnectString>/* Local Connection */</ConnectString></ConnectionProperties><rd:DataSourceID>00000000-0000-0000-0000-000000000001</rd:DataSourceID></DataSource></DataSources>
               <DataSets><DataSet Name="Rows"><Query><DataSourceName>Local</DataSourceName><CommandText>/* Local Query */</CommandText></Query><Fields><Field Name="Name"><DataField>Name</DataField><rd:TypeName>System.String</rd:TypeName></Field></Fields></DataSet></DataSets>
               <Body>
@@ -240,5 +240,62 @@ public class RdlRenderingTests
         placed[2].Placement!.Grows.Should().BeFalse();
         placed[2].Padding.Should().Be(Edges.All(2.Pt()));
         placed[2].BorderPlacement.Should().Be(BorderPlacement.CentredCutByContainer);
+    }
+
+    /// <summary>A side takes its style, colour and width from its own element first, the rest from <c>Border</c>.</summary>
+    [Fact]
+    public void A_border_side_takes_what_it_says_and_the_rest_from_the_border()
+    {
+        var document = Document(Textbox("A", "a", style: "<Border><Style>Solid</Style><Color>Green</Color></Border><BottomBorder><Color>Red</Color><Width>2pt</Width></BottomBorder><LeftBorder><Style>None</Style></LeftBorder>"));
+        var border = Boxes(document.Root).Single(box => box.Style.Placement is { Width.Points: 100 }).Style.Border;
+        border.Top.Should().Be(new BorderSide(1.Pt(), new Color(0, 0x80, 0)));
+        border.Bottom.Should().Be(new BorderSide(2.Pt(), new Color(0xff, 0, 0)));
+        border.Left.IsVisible.Should().BeFalse();
+    }
+
+    /// <summary>A list's cell holds a placed box without a placement, which holds the rectangle at the cell's designed
+    /// size, growing by <c>ConsumeContainerWhitespace</c>; a cell spans its <c>ColSpan</c>.</summary>
+    [Theory]
+    [InlineData(true, PlacedGrowth.FillsFreeSpace)]
+    [InlineData(false, PlacedGrowth.GrowsWithChildren)]
+    public void A_list_cell_holds_its_rectangle_as_a_placed_child_and_a_cell_spans_its_columns(bool consume, PlacedGrowth growth)
+    {
+        const string list = "<Tablix Name=\"List\"><TablixBody><TablixColumns><TablixColumn><Width>120pt</Width></TablixColumn><TablixColumn><Width>80pt</Width></TablixColumn></TablixColumns><TablixRows>"
+            + "<TablixRow><Height>20pt</Height><TablixCells><TablixCell><CellContents>{0}<ColSpan>2</ColSpan></CellContents></TablixCell><TablixCell /></TablixCells></TablixRow>"
+            + "<TablixRow><Height>60pt</Height><TablixCells><TablixCell><CellContents><Rectangle Name=\"Block\"><ReportItems>{1}</ReportItems><Style /></Rectangle><ColSpan>2</ColSpan></CellContents></TablixCell><TablixCell /></TablixCells></TablixRow>"
+            + "</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>"
+            + "<TablixRowHierarchy><TablixMembers><TablixMember /><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy>"
+            + "<DataSetName>Rows</DataSetName><Top>0pt</Top><Left>0pt</Left><Height>80pt</Height><Width>200pt</Width><Style /></Tablix>";
+        var header = Textbox("Head", "h").Replace("<Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width>", string.Empty, StringComparison.Ordinal);
+        var items = string.Format(System.Globalization.CultureInfo.InvariantCulture, list, header, Textbox("Inner", "=First(Fields!Name.Value)", top: 5, left: 5));
+        var boxes = RdlBoxGenerator.Generate(Report(items, consume: consume), Rows("x"), new RdlBoxOptions { Fonts = Options.Fonts });
+        boxes.IsSuccess.Should().BeTrue(boxes.IsFailure ? boxes.Error.ToString() : string.Empty);
+        var all = Boxes(boxes.Value.Document.Root).ToList();
+        all.Where(box => box.Role == SemanticRole.TableCell).Select(box => box.Style.Span.Columns).Should().Equal(2, 2);
+        var block = all.Single(box => box.Layout == LayoutAlgorithmId.Placed && box.Style.Placement is { Height.Points: 60 });
+        block.Style.Placement!.Width.Points.Should().Be(200);
+        block.Style.PlacedGrowth.Should().Be(growth);
+        all.Single(box => box.Children.Contains(block)).Style.Placement.Should().BeNull();
+    }
+
+    /// <summary>An image is drawn in its box less its padding: the image node is as wide and high as that (the images of
+    /// <c>image-sizing</c>, with and without padding).</summary>
+    [Fact]
+    public void An_image_lies_in_its_box_less_its_padding()
+    {
+        var text = System.IO.File.ReadAllText(System.IO.Path.Combine(ReferenceCaseTests.CasesFolder, "image-sizing.rdlc"));
+        var parsed = RdlReport.Parse(text, "image-sizing.rdlc").Value;
+        var document = RdlBoxGenerator.Generate(parsed, new RdlData(), new RdlBoxOptions { Fonts = Options.Fonts }).Value.Document;
+        var images = Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Image).ToList();
+        images.Should().NotBeEmpty();
+        foreach (var box in images)
+        {
+            var node = box.Children.OfType<ImageNode>().Single();
+            var placement = box.Style.Placement!;
+            node.Width!.Value.Points.Should().Be(placement.Width.Points - box.Style.Padding.Left.Points - box.Style.Padding.Right.Points);
+            node.Height!.Value.Points.Should().Be(placement.Height.Points - box.Style.Padding.Top.Points - box.Style.Padding.Bottom.Points);
+        }
+
+        images.Should().Contain(box => box.Style.Padding.Left.Points > 0);
     }
 }
