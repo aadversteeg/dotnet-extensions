@@ -38,7 +38,9 @@ public static class RdlErrorCodes
 
         /// <summary>A value that cannot be read: a size without a unit or with a unit RDL does not know, a negative size, a
         /// font size outside 1 pt to 200 pt, a number that is not one, a word that is not one of the element's words in
-        /// RDL, a colour that is no colour, image data that is not base64 or not PNG. Metadata: Value (the value), Property (the element), SourceFile, SourceLine, SourceColumn.</summary>
+        /// RDL, a colour that is no colour, image data that is not base64 or not PNG. Metadata: Value (the value), Property (the element), SourceFile, SourceLine, SourceColumn.
+        /// As a diagnostic of the box generation (the report still prints, the item without a fill): a background colour
+        /// expression that gives a text that is no colour; Value is then the item's name.</summary>
         public static readonly ErrorCode Value = _ / "Value";
 
         /// <summary>A name that points nowhere: a dataset, a field of the dataset in scope, a parameter, an embedded image,
@@ -85,10 +87,16 @@ public static class RdlErrorCodes
         /// <c>Globals!PageNumber</c>, <c>Fields!Name.IsMissing</c> …). Metadata: Value (the name), SourceFile, SourceLine,
         /// SourceColumn (the place inside the expression).</summary>
         public static readonly ErrorCode Function = _ / "Function";
+
+        /// <summary>A report the box generation does not lay out yet (<c>RdlBoxGenerator.Generate</c>): a page header or
+        /// footer, a subreport, a body wider than the page less its margins, content that needs a second page (a body, an
+        /// item or a table's printed rows below the page area), a body background given by an expression. Metadata:
+        /// Value (what is refused), SourceFile, SourceLine, SourceColumn (the element that needs it).</summary>
+        public static readonly ErrorCode Layout = _ / "Layout";
     }
 
-    /// <summary>The caller's data does not fit the report: found before anything is evaluated, every problem together
-    /// as parts of one error. Metadata: Value (the dataset's, field's or parameter's name); SourceFile, and SourceLine
+    /// <summary>The caller's data does not fit the report: found before anything is evaluated (but
+    /// <see cref="Expression"/>, found by evaluating), every problem together as parts of one error. Metadata: Value (the dataset's, field's or parameter's name); SourceFile, and SourceLine
     /// and SourceColumn of the declaration in the report when there is one.</summary>
     public static class Data
     {
@@ -99,7 +107,8 @@ public static class RdlErrorCodes
         /// does not give, or that the caller gives twice.</summary>
         public static readonly ErrorCode DataSet = _ / "DataSet";
 
-        /// <summary>A dataset whose column names name the same column twice.</summary>
+        /// <summary>A dataset whose column names name the same column twice; as a diagnostic of the box generation (the
+        /// report still prints, the value is null), a field the report declares that the data lacks.</summary>
         public static readonly ErrorCode Field = _ / "Field";
 
         /// <summary>A row whose number of values differs from the number of its dataset's columns.</summary>
@@ -108,5 +117,11 @@ public static class RdlErrorCodes
         /// <summary>A parameter the report does not declare, or given twice; a declared parameter without a default that
         /// the caller does not give; a value that is no whole number of 32 bits for an <c>Integer</c> parameter.</summary>
         public static readonly ErrorCode Parameter = _ / "Parameter";
+
+        /// <summary>A value expression that fails on the data (where the reference prints <c>#Error</c>): every failing
+        /// text run is its own part, with the box's name, the reason, and the place of the expression in the definition; a
+        /// failing background colour, image name or subreport parameter too (not measured in the reference).
+        /// Metadata: Value (the box's name), SourceFile, SourceLine, SourceColumn.</summary>
+        public static readonly ErrorCode Expression = _ / "Expression";
     }
 }

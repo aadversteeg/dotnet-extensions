@@ -4,11 +4,14 @@
     <!-- net10.0 only: the engine is written for .NET 10 and has no netstandard build (README.md, "Target framework") -->
     <TargetFrameworks>net10.0</TargetFrameworks>
     <PackageTags>rdl;rdlc;report;reader;document</PackageTags>
-    <Description>A reader for report definitions in RDL (schema 2008/01, .rdlc files): a fixed subset read into an immutable model with source positions, its expressions parsed, everything outside the subset refused with its line and column.</Description>
+    <Description>A reader for report definitions in RDL (schema 2008/01, .rdlc files): a fixed subset read into an immutable model with source positions, its expressions parsed, everything outside the subset refused with its line and column; evaluated against the caller's data and translated to the document model the layout takes.</Description>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Ave.Extensions.Documents.Core" />
+    <PackageReference Include="Ave.Extensions.Documents.DocumentModel" />
+    <PackageReference Include="Ave.Extensions.Documents.Fonts" />
+    <PackageReference Include="Ave.Extensions.Documents.Images" />
   </ItemGroup>
 
   <ItemGroup>
