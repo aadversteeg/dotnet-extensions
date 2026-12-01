@@ -511,6 +511,8 @@ internal sealed class RdlEvaluator
     /// <see cref="SameKey"/>.</summary>
     private List<IReadOnlyList<RdlValue[]>> Groups(List<RdlValue[]> rows, Source source, RdlGroup group)
     {
+        // String keys, the common case, are found by hash; other keys (numbers across types, nulls) one by one.
+        var strings = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var keys = new List<RdlValue>();
         var groups = new List<List<RdlValue[]>>();
         foreach (var row in rows)
@@ -525,10 +527,18 @@ internal sealed class RdlEvaluator
                 throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The group expression of '{InputQuote.Of(group.Name)}' fails: {failure.Message}", group.GroupExpression!.Text.Trim(), group.GroupExpression.Position));
             }
 
-            var index = keys.FindIndex(existing => SameKey(existing, key));
+            var index = key.Kind == RdlValueKind.String ? strings.GetValueOrDefault(key.String, -1) : keys.FindIndex(existing => SameKey(existing, key));
             if (index < 0)
             {
-                keys.Add(key);
+                if (key.Kind == RdlValueKind.String)
+                {
+                    strings[key.String] = groups.Count;
+                }
+                else
+                {
+                    keys.Add(key);
+                }
+
                 groups.Add([row]);
             }
             else
