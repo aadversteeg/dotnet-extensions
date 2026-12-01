@@ -1311,17 +1311,22 @@ The translation, from the outside in:
 | --- | --- | --- |
 | the page | `PageStyle` from `PageWidth`, `PageHeight` and the margins (absent: US Letter, no margins) | RDL defaults |
 | the body | a flow root holding the page area, a placed box without a placement; in it one placed child as large as the page area with the body's fill and its centred border (cut on all four sides by the page area), holding the body: a placed child from the top left of the page area, the report's `Width` wide and the body's `Height` high, growing by `ConsumeContainerWhitespace`, and beside it a box of no width as high as the page area, which keeps the fill on the whole page area when an item hidden by an expression moves the body's lowest bottom up | the reference's "How the reference places things": the body's fill and border on the printable area, drawn first and last; the body's own edges cut the items' borders on the left, top and right |
-| a textbox | a flow box with its placement (`Grows` from `CanGrow`, `Order` from `ZIndex`, the hiding: constant `true` → `KeepsBox`, an expression that gives true → `NoHeight`), its padding, fill and centred border, holding one paragraph (an inline box) of its runs | text style per property from the run's style, else the paragraph's, else the textbox's, else Arial 10 pt, normal, black; `TextAlign` absent: a number or date right, else left (`t4-box`); a line feed and CR LF break, a lone CR is nothing, a tab is a space, spaces stay (`WhiteSpaceCollapse.BreakSpaces`); a run's own language on a span group |
+| a textbox | a flow box with its placement (`Grows` from `CanGrow`, `Order` from `ZIndex`, the hiding: constant `true` → `KeepsBox`, an expression that gives true → `NoHeight`), its padding, fill and centred border, holding one paragraph (an inline box) of its runs | text style per property from the run's style, else the paragraph's, else the textbox's, else Arial 10 pt, normal, black; `TextAlign` absent: a number right, else left (`t4-box`), a date right too (not measured: RDL's rule for `General`); a line feed and CR LF break, a lone CR is nothing, a tab is a space, spaces stay (`WhiteSpaceCollapse.BreakSpaces`); a run's own language on a span group |
 | a rectangle | a placed box with its placement, fill and centred border; `PlacedGrowth` from `ConsumeContainerWhitespace` | THE RULE FOR A PLACED CONTAINER |
-| a table | a tracks box with its placement (its width the sum of its columns, its designed height the sum of its designed rows), fixed columns, one row group with one row per printed row (`TableHeight` the designed row height), each cell the box of its textbox with a centred border (`Span` from `ColSpan`); a list's cell holds a placed box without a placement that holds the rectangle as a placed child at the cell's designed size | the reference's "Tables (one page)" |
+| a table | a tracks box with its placement (its width the sum of its columns, its designed height the sum of its designed rows), fixed columns, one row group with one row per printed row (`TableHeight` the designed row height), each cell the box of its textbox with a centred border (`Span` from `ColSpan`); a hidden column keeps its width and its cells are empty (not measured); a table whose printed rows at their designed heights end below the page area is refused before its rows are translated; a list's cell holds a placed box without a placement that holds the rectangle as a placed child at the cell's designed size | the reference's "Tables (one page)" |
 | an image | an image box with its placement, padding, fill and border, its image node as wide and high as the box less its padding: `FitProportional` exactly, `Fit` drawn the same way (the image algorithm keeps the proportions) | the reference's "Images" |
 
 Refused, every problem together: a value expression that fails (`Documents.Rdl.Data.Expression`, one part per failing
-text run, where ReportViewer prints `#Error`); a family or face the fonts do not have (`Documents.Font.NotFound`, at
+text run, where ReportViewer prints `#Error`; a failing background colour, image name or subreport parameter too, in its
+own words: what ReportViewer does there is not measured, and a failing value expression is an error); a family or face the fonts do not have (`Documents.Font.NotFound`, at
 the first run that needs it, Arial where a run names none; nothing is substituted); and until pages, headers, footers
 and subreports are laid out (`Documents.Rdl.Unsupported.Layout`): a page header or footer, a subreport, a body wider
-than the page area, a body or an item that reaches below it. The body is one placed box, which does not break: content
-that grows past the page area is refused by the layout (`Documents.Layout.DoesNotFit`). The evaluator's other warnings
+than the page area, a body or an item that reaches below it, a table whose printed rows do, a body background given by
+an expression; a page larger than the model allows (`Documents.Input.Invalid.PageSize`, at its size in the
+definition). The body is one placed box, which does not break: content that grows past the page area is refused by the
+layout (`Documents.Layout.DoesNotFit`), and `RdlRendering` puts the report's words in front of its message (the report
+needs a second page, which this version does not print yet; `RenderErrors.SecondPage`), as it names its own option for
+the page limit. The evaluator's other warnings
 are diagnostics: a field the data lacks (`Documents.Rdl.Data.Field`), a background colour that is no colour
 (`Documents.Rdl.Invalid.Value`).
 
@@ -1329,12 +1334,17 @@ are diagnostics: a field the data lacks (`Documents.Rdl.Data.Field`), a backgrou
 of `tools/reference/reportviewer/cases` with the family's Lato and compares the page model with the measured files:
 the number and size of the pages; every fill and every stroke as the rectangle it covers (a stroked line widened by
 half its width across it, a stroked rectangle as a ring of its width, which the engine draws as four fills); every
-text line by its text, start and baseline (the engine's texts drawn one after another in one paragraph joined, the
-print's texts on one baseline joined while they continue the engine's line); the engine's clips, which must be among
-the print's; every image by place and size; the drawing order where `order.txt` exists. The tolerance is 0.01 pt
+text line by its text, start, baseline, font (the print's `Lato`, `Lato,Bold`, `Lato,Italic`: family and face) and
+size (the print writes 0.001 below the size from 8 pt on) (the engine's texts drawn one after another in one paragraph
+joined, the print's texts on one baseline joined while they continue the engine's line); the engine's clips, which must
+be among the print's; every image by place and size; the drawing order in every case (`order.txt` where it exists,
+else the order of `shapes.txt`, which lists the shapes as the page draws them). Text colour is in no measured file: unit
+tests hold it. The tolerance is 0.01 pt
 everywhere: the measured files have three decimals and the one-page cases need no other number. Every case is in one
-state of one table in the test (`equal`, `listed` with its number, `open` with the kind of its largest difference:
-`text` when the boxes are equal, `boxes` else, `refused` with its codes); a case in another state fails the test.
+state of one table in the test (`equal`; `listed` and `open`, each held to the largest and the sum of its box
+differences and of its text differences apart and to the number of differences of each kind: pages, fills, border
+lines, images, clips, order, text lines, fonts; `refused` with its codes); a case in another state or with other
+numbers fails the test.
 
 ## Known limits (all stages)
 

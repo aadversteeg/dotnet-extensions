@@ -590,15 +590,22 @@ container's edge. The body's fill and border lie on the whole page area.
 Every family a text run names, and Arial where it names none, must be in the fonts of the options in the run's weight
 and style: a missing one is `Documents.Font.NotFound` at the run, never replaced by another font (there are no system
 fonts). A value expression that fails, where ReportViewer prints `#Error`, fails the render: `Documents.Rdl.Data.Expression`,
-every failing text run as its own part, with the box's name, its place in the file and the reason. A field the data
-lacks and a background colour that is no colour are diagnostics (`Documents.Rdl.Data.Field`,
+every failing text run as its own part, with the box's name, its place in the file and the reason; a failing
+background colour, image name or subreport parameter fails it too, in its own words (not measured: what ReportViewer
+does there). A field the data lacks and a background colour that is no colour are diagnostics (`Documents.Rdl.Data.Field`,
 `Documents.Rdl.Invalid.Value`). Reports of one page only, for now: a page header or footer, a subreport, a body wider
-than the page less its margins, and a body or an item that reaches below the page area are refused together with
-`Documents.Rdl.Unsupported.Layout` at their place; content that only grows past the page area is refused when it is
-laid out, by the layout (`Documents.Layout.DoesNotFit`: the body is one box that does not break). How far the engine's
-pages are from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`:
-the boxes of the layout cases of one page are equal; the places of text lines follow other rules than the reference's
-(line height, the grid of the text origins, wrapping), so no case is equal yet.
+than the page less its margins, a body or an item that reaches below the page area, a table whose printed rows at their
+designed heights already end below it, and a body background given by an expression are refused together with
+`Documents.Rdl.Unsupported.Layout` at their place; a page larger than the document model allows (14 400 pt) is
+`Documents.Input.Invalid.PageSize` at its size in the definition. Content that only grows past the page area is refused
+when it is laid out, by the layout (`Documents.Layout.DoesNotFit`, the body being one box that does not break), with a
+message that says the report needs a second page. Not measured, the engine's choices: without `TextAlign` a date is
+right-aligned as a number is; a hidden column keeps its width and draws its cells empty. How far the engine's pages are
+from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`. No
+case is equal yet: the places of text lines follow other rules than the reference's (line height, the grid of the
+text origins, wrapping). In 108 printing cases only text lines differ; in 35 boxes differ too, nearly all because a
+growing box is as high as its lines by another line height, which moves the boxes under it, and two because a `Fit`
+image is not stretched.
 
 ## Limits a caller may need to set
 
