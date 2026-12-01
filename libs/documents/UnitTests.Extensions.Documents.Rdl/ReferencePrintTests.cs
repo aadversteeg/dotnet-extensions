@@ -1,10 +1,10 @@
 using System.IO;
 using Ave.Extensions.Documents;
+using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.Fonts;
+using Ave.Extensions.Documents.PageModel;
 using Ave.Extensions.Documents.Rdl;
 using Ave.Extensions.Documents.TestSupport;
-using Ave.Extensions.Documents.Core;
-using Ave.Extensions.Documents.PageModel;
 
 namespace UnitTests.Extensions.Documents.Rdl;
 
@@ -94,6 +94,7 @@ public sealed class ReferencePrintTests : IDisposable
     [InlineData("fill-colours", "swap two fills")]
     [InlineData("fill-colours", "draw a text line bold at 13 pt")]
     [InlineData("border-body", "draw a text line italic")]
+    [InlineData("border-body", "draw a text line at 10.5 pt")]
     public void A_wrong_page_changes_what_an_open_case_is_held_to(string name, string change)
     {
         var page = Rendered(name);
@@ -128,7 +129,8 @@ public sealed class ReferencePrintTests : IDisposable
                 {
                     var at = Nth<GlyphRun>(items, 0);
                     var run = (GlyphRun)items[at];
-                    items[at] = change.Contains("bold", StringComparison.Ordinal) ? run with { Font = TestFonts.Bold, FontSize = 13 } : run with { Font = TestFonts.Italic };
+                    items[at] = change.Contains("bold", StringComparison.Ordinal) ? run with { Font = TestFonts.Bold, FontSize = 13 }
+                        : change.Contains("italic", StringComparison.Ordinal) ? run with { Font = TestFonts.Italic } : run with { FontSize = 10.5 };
                     break;
                 }
             }
