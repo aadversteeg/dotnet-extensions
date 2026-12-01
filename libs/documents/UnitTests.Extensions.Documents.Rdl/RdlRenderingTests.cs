@@ -223,7 +223,7 @@ public class RdlRenderingTests
         var document = Document(Textbox("Number", "=42") + Textbox("Text", "42", top: 30) + Textbox("Centred", "=42", top: 60, more: string.Empty).Replace("<Style /></Paragraph>", "<Style><TextAlign>Center</TextAlign></Style></Paragraph>", StringComparison.Ordinal));
         var paragraphs = Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).Select(box => box.Style.TextAlign).ToList();
         paragraphs.Should().Equal(TextAlign.Right, TextAlign.Left, TextAlign.Center);
-        Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).Should().OnlyContain(box => box.Style.Text!.WhiteSpaceCollapse == WhiteSpaceCollapse.BreakSpaces);
+        Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).Should().OnlyContain(box => box.Style.Text!.WhiteSpaceCollapse == WhiteSpaceCollapse.Preserve);
     }
 
     /// <summary>The two kinds of hiding, <c>CanGrow</c>, <c>ZIndex</c> and the padding reach the placement.</summary>

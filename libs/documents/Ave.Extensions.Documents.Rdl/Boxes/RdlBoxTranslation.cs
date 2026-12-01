@@ -187,8 +187,17 @@ internal sealed class RdlBoxTranslation
             [bodyBox, Floor(pageStyle.AreaHeight, body.Position)], At(body.Position));
         var area = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [frame], At(body.Position));
         var root = new Box(Next(), SemanticRole.Document, LayoutAlgorithmId.Flow, BoxStyle.Initial, [area], At(_report.Position)) { Language = language };
-        return new StyledDocument(new DocumentMetadata(null, null) { Language = language }, pageStyle, root);
+        return new StyledDocument(new DocumentMetadata(null, null) { Language = language }, pageStyle, root) { Profile = Profile };
     }
+
+    /// <summary>ReportViewer's text rules, which the RDL front-end follows (README.md of the reference, "What the reference
+    /// does"); every other policy keeps its default.</summary>
+    internal static LayoutProfile Profile { get; } = new()
+    {
+        FontMetricRounding = FontMetricRounding.WindowsThousandthInches,
+        LengthRounding = LengthRounding.ThousandthInches,
+        TextAdvances = TextAdvances.MeasuredKernedDrawnPlain,
+    };
 
     /// <summary>A box of no width as high as the page area beside the body, which keeps the body's fill and border on
     /// the whole printable area: the body's own height plays no part there (the reference's "Growing and pushing": the
@@ -353,7 +362,9 @@ internal sealed class RdlBoxTranslation
     /// <summary>
     /// The text of a run as it is laid out, by the reference's rules (README.md, "What the reference does": Line breaks,
     /// Spaces): a line feed and a carriage return with line feed start a new line, a lone carriage return breaks nothing
-    /// and takes no width, a tab prints as one space; spaces stay as they are (<see cref="WhiteSpaceCollapse.BreakSpaces"/>).
+    /// and takes no width, a tab prints as one space; spaces stay as they are, and those at the end of a line hang: they do
+    /// not count for whether the line fits, and count for its alignment (<see cref="WhiteSpaceCollapse.Preserve"/>,
+    /// <see cref="LengthRounding.ThousandthInches"/>).
     /// </summary>
     internal static string Text(string value)
     {
@@ -397,7 +408,7 @@ internal sealed class RdlBoxTranslation
         Face(family, weight, italic, run.Position);
         return new TextStyle(family, size, weight, color, italic ? CoreFontStyle.Italic : CoreFontStyle.Normal)
         {
-            WhiteSpaceCollapse = WhiteSpaceCollapse.BreakSpaces,
+            WhiteSpaceCollapse = WhiteSpaceCollapse.Preserve,
         };
     }
 
@@ -528,7 +539,8 @@ internal sealed class RdlBoxTranslation
     /// <summary>The least height a printed row can have, as the tracks layout makes it: the larger of its designed height
     /// and each cell's height, which for a textbox's cell is at least its top and bottom padding (its centred border takes
     /// no room, <c>CentredBorders</c>; an empty cell is exactly that high) and, where it prints text, one line of its
-    /// paragraph's font more (the line's ascent and descent at the font size, which every line has). A cell grows with its
+    /// paragraph's font more (a line by the profile's metrics: the Windows ascent and descent, each to the nearest
+    /// thousandth of an inch, <see cref="FontMetricRounding.WindowsThousandthInches"/>). A cell grows with its
     /// text whatever the textbox's <c>CanGrow</c>: the translation gives every cell its paragraph.</summary>
     private double LeastHeight(RdlEvaluatedTablixRow row)
     {
@@ -545,9 +557,11 @@ internal sealed class RdlBoxTranslation
             if (Text(textbox.Text).Length > 0)
             {
                 var style = TextStyleOf(textbox.Runs[0].Definition, textbox.Textbox.Paragraph.Style, textbox.Textbox.Frame.Style);
-                line = _faces.TryGetValue((style.FontFamily.ToUpperInvariant(), style.FontWeight.Value, style.FontStyle == CoreFontStyle.Italic), out var face)
-                    ? face.Metrics.ToPoints(face.Metrics.Line.Ascender - face.Metrics.Line.Descender, style.FontSize.Points)
-                    : 0;
+                if (_faces.TryGetValue((style.FontFamily.ToUpperInvariant(), style.FontWeight.Value, style.FontStyle == CoreFontStyle.Italic), out var face))
+                {
+                    var (ascent, descent) = ThousandthInches.WindowsAscentDescent(face);
+                    line = ThousandthInches.Nearest(face.Metrics.ToPoints(ascent, style.FontSize.Points)) + ThousandthInches.Nearest(face.Metrics.ToPoints(descent, style.FontSize.Points));
+                }
             }
 
             least = Math.Max(least, padding.Top.Points + padding.Bottom.Points + line);

@@ -83,9 +83,9 @@ public sealed class ReferencePrintTests : IDisposable
 
     private static int Nth<T>(List<DrawItem> items, int n) => items.Select((item, index) => (item, index)).Where(pair => pair.item is T).Skip(n).First().index;
 
-    /// <summary>Wrong pages made from the engine's own page of an open case: each changes what the case is held to, so the
-    /// case test would fail (a box moved 5 pt where other boxes already differ more; an image without its padding; two
-    /// fills in the other order; a text line in another face and size).</summary>
+    /// <summary>Wrong pages made from the engine's own page of an open or an equal case: each changes what the case is held
+    /// to, so the case test would fail (a box moved 5 pt or 0.5 pt; an image without its padding; two fills in the other
+    /// order; a text line 0.02 pt sideways, or in another face and size).</summary>
     [Theory]
     [InlineData("layout-push-gap-37", "move a fill by 5 pt")]
     [InlineData("layout-push-gap-37", "move a fill by 0.5 pt")]
@@ -99,7 +99,7 @@ public sealed class ReferencePrintTests : IDisposable
     [InlineData("fill-colours", "draw a text line bold at 13 pt")]
     [InlineData("border-body", "draw a text line italic")]
     [InlineData("border-body", "draw a text line at 10.5 pt")]
-    public void A_wrong_page_changes_what_an_open_case_is_held_to(string name, string change)
+    public void A_wrong_page_changes_what_a_case_is_held_to(string name, string change)
     {
         var page = Rendered(name);
         var wrong = Changed(page, items =>
@@ -161,8 +161,16 @@ public sealed class ReferencePrintTests : IDisposable
             return items;
         });
         var print = ReferencePrint.Read(ReferenceData.MeasuredFolder, name);
-        var held = RenderingCaseTests.Table()[name].Largest;
-        RenderingCaseTests.Held(print.Compare(page)).Should().Be(held, "the page as the engine draws it is what the table holds");
-        RenderingCaseTests.Held(print.Compare(wrong)).Should().NotBe(held, "a wrong page ({0}) changes what {1} is held to", change, name);
+        var expected = RenderingCaseTests.Table()[name];
+        if (expected.State == "equal")
+        {
+            // An equal case is held to having no difference: a wrong page has one.
+            print.Compare(page).Should().BeEmpty("{0} is equal in the table", name);
+            print.Compare(wrong).Should().NotBeEmpty("a wrong page ({0}) makes {1} differ", change, name);
+            return;
+        }
+
+        RenderingCaseTests.Held(print.Compare(page)).Should().Be(expected.Largest, "the page as the engine draws it is what the table holds");
+        RenderingCaseTests.Held(print.Compare(wrong)).Should().NotBe(expected.Largest, "a wrong page ({0}) changes what {1} is held to", change, name);
     }
 }

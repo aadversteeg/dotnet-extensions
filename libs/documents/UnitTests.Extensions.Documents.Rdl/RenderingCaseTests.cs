@@ -23,29 +23,29 @@ public class RenderingCaseTests(ITestOutputHelper output)
 {
     /// <summary>The states, one line per case: <c>case | state | what it is held to (<see cref="Held"/>) or the codes | reason</c>.</summary>
     internal const string States = """
-        border-body | open | boxes 0 text 1.338/1.338 (-0.024 -1.314); texts 1 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        border-body-right | open | boxes 0 text 1.298/1.298 (-0.032 -1.266); texts 1 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        border-body-right-full | open | boxes 0 text 1.27/1.27 (0.004 -1.266); texts 1 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        border-rect-edges | open | boxes 0 text 1.338/9.222 (-0.168 -9.054); texts 7 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        border-rect-edges-plain | open | boxes 0 text 1.338/9.222 (-0.168 -9.054); texts 7 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        border-solid | open | boxes 13.104/26.208 (0 -6.552 0 -19.656) text 5.65/20.918 (-0.016 -20.726); lines 3, texts 11 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        data-body-aggregate | open | boxes 0 text 1.072/4.232 (-0.072 -4.16); texts 4 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-body-field | open | boxes 0 text 1.088/2.152 (-0.056 -2.096); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        border-body | equal | 0
+        border-body-right | equal | 0
+        border-body-right-full | equal | 0
+        border-rect-edges | equal | 0
+        border-rect-edges-plain | equal | 0
+        border-solid | equal | 0
+        data-body-aggregate | equal | 0
+        data-body-field | equal | 0
         data-body-field-two | refused | Documents.Rdl.Invalid.Reference | the reference refuses it (without specifying a dataset aggregate); so does the reader
         data-boolean-arithmetic | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-boolean-arithmetic-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
-        data-case-folding | open | boxes 0 text 305.072/1197.84 (-0.032 -633.376); texts 97 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-case-folding-nl-nl | open | boxes 0 text 305.072/1197.84 (-0.032 -633.376); texts 97 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-case-folding-report-nl-nl | open | boxes 0 text 305.072/1197.84 (-0.032 -633.376); texts 97 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-case-folding-report-nl-nl-nl-nl | open | boxes 0 text 305.072/1197.84 (-0.032 -633.376); texts 97 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-case-folding-report-nl-nl-tr-tr | open | boxes 0 text 305.072/1197.84 (-0.032 -633.376); texts 97 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-case-folding-tr-tr | open | boxes 0 text 305.072/1197.84 (-0.032 -633.376); texts 97 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        data-case-folding | open | boxes 0 text 304.056/1135.8 (-0 -560.232); texts 49 | not a text rule: the groups on case-folded keys print in another order than the reference (evaluator), so the texts of the group rows differ
+        data-case-folding-nl-nl | open | boxes 0 text 304.056/1135.8 (-0 -560.232); texts 49 | not a text rule: the groups on case-folded keys print in another order than the reference (evaluator), so the texts of the group rows differ
+        data-case-folding-report-nl-nl | open | boxes 0 text 304.056/1135.8 (-0 -560.232); texts 49 | not a text rule: the groups on case-folded keys print in another order than the reference (evaluator), so the texts of the group rows differ
+        data-case-folding-report-nl-nl-nl-nl | open | boxes 0 text 304.056/1135.8 (-0 -560.232); texts 49 | not a text rule: the groups on case-folded keys print in another order than the reference (evaluator), so the texts of the group rows differ
+        data-case-folding-report-nl-nl-tr-tr | open | boxes 0 text 304.056/1135.8 (-0 -560.232); texts 49 | not a text rule: the groups on case-folded keys print in another order than the reference (evaluator), so the texts of the group rows differ
+        data-case-folding-tr-tr | open | boxes 0 text 304.056/1135.8 (-0 -560.232); texts 49 | not a text rule: the groups on case-folded keys print in another order than the reference (evaluator), so the texts of the group rows differ
         data-constant-overflow | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (BC30439); so does the reader
         data-dataset-missing | refused | Documents.Rdl.Data.DataSet | the reference refuses it (Cannot create a data reader for dataset); so does the reader
         data-date-operators | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-date-operators-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
-        data-date-prints | open | boxes 0 text 1.08/37.664 (-0.224 -37.152); texts 36 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-date-prints-report-nl-nl | open | boxes 0 text 1.08/37.728 (-0.384 -37.152); texts 36 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        data-date-prints | equal | 0
+        data-date-prints-report-nl-nl | equal | 0
         data-decimal-overflow | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-decimal-overflow-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-decimal-sum-order | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
@@ -53,38 +53,38 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-decimal-sum-place | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-decimal-sum-rows | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-decimal-sum-rows-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
-        data-edges | open | boxes 0 text 4.544/201.552 (0.464 -200.64); pages 1, texts 53 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move; with that growth the reference needs a second page (pages job)
-        data-field-missing | open | boxes 0 text 1.072/3.184 (-0.072 -3.112); texts 3 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        data-edges | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: with lines by the Windows metrics the content grows past the page area, where the reference prints a second page
+        data-field-missing | equal | 0
         data-filter-constant-decimal | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types System.Decimal and System.String); so does the reader
         data-filter-constant-int32 | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types System.Int32 and System.String); so does the reader
         data-filter-constant-int64 | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types System.Int64 and System.String); so does the reader
-        data-filter-constant-string | open | boxes 0 text 1.088/13.608 (0.032 -13.416); texts 13 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-filter-constant-text | open | boxes 0 text 1.096/21.992 (0.16 -21.608); texts 21 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-filter-dataset | open | boxes 0 text 1.096/27.416 (0.04 -26.96); texts 26 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        data-filter-constant-string | equal | 0
+        data-filter-constant-text | equal | 0
+        data-filter-dataset | equal | 0
         data-filter-mismatch | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types); so does the reader
-        data-filter-table | open | boxes 0 text 1.136/66.464 (0.464 -65.28); texts 63 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-format-dates-de-ch | open | boxes 0 text 1.088/148.724 (-1.532 -146.592); texts 142 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-format-dates-en-us | open | boxes 0 text 1.088/148.724 (-1.532 -146.592); texts 142 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-format-dates-nl-nl | open | boxes 0 text 1.088/148.724 (-1.532 -146.592); texts 142 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-format-edges | open | boxes 0 text 1.104/65.048 (-0.616 -63.92); texts 62 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-format-edges-report-nl-nl | open | boxes 0 text 1.104/65.048 (-0.616 -63.92); texts 62 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-format-mismatch | open | boxes 0 text 1.104/52.616 (-0.776 -51.584); texts 50 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-format-mismatch-report-nl-nl | open | boxes 0 text 1.104/52.616 (-0.776 -51.584); texts 50 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-format-numbers-de-ch | open | boxes 0 text 1.104/280.992 (-2.608 -276.48); texts 268 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-format-numbers-en-us | open | boxes 0 text 1.104/280.992 (-2.608 -276.48); texts 268 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-format-numbers-nl-nl | open | boxes 0 text 1.104/280.992 (-2.608 -276.48); texts 268 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        data-filter-table | equal | 0
+        data-format-dates-de-ch | equal | 0
+        data-format-dates-en-us | equal | 0
+        data-format-dates-nl-nl | equal | 0
+        data-format-edges | equal | 0
+        data-format-edges-report-nl-nl | equal | 0
+        data-format-mismatch | equal | 0
+        data-format-mismatch-report-nl-nl | equal | 0
+        data-format-numbers-de-ch | equal | 0
+        data-format-numbers-en-us | equal | 0
+        data-format-numbers-nl-nl | equal | 0
         data-hidden-error | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (The Hidden expression for the text box); so does the reader
         data-hidden-integer | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (returned a data type that is not valid); so does the reader
-        data-hidden-null | open | boxes 0 text 1.064/2.12 (-0.008 -2.096); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-language-report-en-us-de-ch | open | boxes 0 text 1.096/150.768 (-1.152 -148.608); texts 144 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-language-report-en-us-en-us | open | boxes 0 text 1.096/150.768 (-1.152 -148.608); texts 144 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-language-report-en-us-nl-nl | open | boxes 0 text 1.096/150.768 (-1.152 -148.608); texts 144 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-language-report-nl-nl-de-ch | open | boxes 0 text 1.096/150.876 (-1.26 -148.608); texts 144 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-language-report-nl-nl-en-us | open | boxes 0 text 1.096/150.876 (-1.26 -148.608); texts 144 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-language-report-nl-nl-nl-nl | open | boxes 0 text 1.096/150.876 (-1.26 -148.608); texts 144 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-language-report-none-de-ch | open | boxes 0 text 1.096/150.768 (-1.152 -148.608); texts 144 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-language-report-none-en-us | open | boxes 0 text 1.096/150.768 (-1.152 -148.608); texts 144 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        data-language-report-none-nl-nl | open | boxes 0 text 1.096/150.768 (-1.152 -148.608); texts 144 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        data-hidden-null | equal | 0
+        data-language-report-en-us-de-ch | equal | 0
+        data-language-report-en-us-en-us | equal | 0
+        data-language-report-en-us-nl-nl | equal | 0
+        data-language-report-nl-nl-de-ch | equal | 0
+        data-language-report-nl-nl-en-us | equal | 0
+        data-language-report-nl-nl-nl-nl | equal | 0
+        data-language-report-none-de-ch | equal | 0
+        data-language-report-none-en-us | equal | 0
+        data-language-report-none-nl-nl | equal | 0
         data-lexical-leading | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The value of 'Value' has a tab or a line break before its '='
         data-lexical-spaces | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (System.InvalidOperationException: processing); so does the reader
         data-not-kinds | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
@@ -98,73 +98,73 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-operators-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-operators-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-parameter-missing | refused | Documents.Rdl.Data.Parameter | the reference refuses it (have not been specified); so does the reader
-        data-parameter-nil-default | open | boxes 0 text 1.064/5.208 (-0.032 -5.144); texts 5 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        data-parameter-nil-default | equal | 0
         data-parameter-undeclared | refused | Documents.Rdl.Data.Parameter | the reference refuses it (that is not defined in this report); so does the reader
-        data-parameters | open | boxes 0 text 1.08/24.016 (-0.2 -23.72); texts 23 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        data-parameters | equal | 0
         data-row-hidden-error | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (The Hidden expression for the tablix); so does the reader
         data-string-boolean | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-string-boolean-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-sum-kinds | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-sum-kinds-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
-        data-sum-overflow | open | boxes 0 text 1.088/4.232 (-0.072 -4.16); texts 4 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        data-sum-overflow | equal | 0
         data-table-groups | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'ByKind' of Sum names a tablix or a group
         data-table-groups-subset | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
         data-table-scopes | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'Scoped' of Sum names a tablix or a group
         data-table-scopes-subset | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
-        data-visibility | open | boxes 0 text 1.12/15.896 (0.136 -15.536); texts 15 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        fill-colours | open | boxes 0 text 1.338/3.942 (-0.048 -3.894); texts 3 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        image-sizing | open | boxes 60/89.656 (0 -6.552 -70 -13.104) text 5.698/10.542 (0.096 -10.446); fills 1, images 3, texts 3 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move; Fit stretches the picture, the image algorithm keeps its proportions
-        layout-body-end-grow | open | boxes 6.552/6.552 (0 0 0 -6.552) text 5.69/10.518 (-0.048 -10.47); fills 1, texts 3 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-body-end-grow-consume-false | open | boxes 6.552/6.552 (0 0 0 -6.552) text 5.69/10.518 (-0.048 -10.47); fills 1, texts 3 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-body-end-hidden | open | boxes 0 text 1.322/1.322 (-0.016 -1.306); texts 1 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-body-end-plain | open | boxes 0 text 1.322/1.322 (-0.016 -1.306); texts 1 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-body-grow-free | open | boxes 6.552/6.552 (0 0 0 -6.552) text 5.65/11.72 (-0.064 -11.656); fills 1, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-body-grow-free-consume-false | open | boxes 6.552/6.552 (0 0 0 -6.552) text 5.65/11.72 (-0.064 -11.656); fills 1, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-body-last-grow | open | boxes 6.552/6.552 (0 0 0 -6.552) text 5.666/11.768 (-0.064 -11.704); fills 1, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-body-last-hidden | open | boxes 0 text 1.322/2.596 (-0.032 -2.564); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-body-last-hidden-consume-false | open | boxes 0 text 1.322/2.596 (-0.032 -2.564); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-empty-values | open | boxes 0 text 1.322/5.176 (-0.032 -5.112); texts 4 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-fixed-constant | open | boxes 6.552/6.552 (0 0 0 -6.552) text 5.69/11.824 (-0.064 -11.76); fills 1, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-hidden-fixed-expression | open | boxes 13.104/19.656 (0 -6.552 0 -13.104) text 7.842/18.36 (-0.064 -18.296); fills 2, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-hidden-grow-constant | open | boxes 0 text 1.274/1.274 (-0.016 -1.258); texts 1 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-grow-expression | open | boxes 0 text 1.33/1.33 (-0.016 -1.314); texts 1 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-rectangle | open | boxes 0 text 1.322/2.636 (-0.032 -2.604); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-rectangle-expression | open | boxes 0 text 1.322/2.604 (-0.032 -2.572); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-tablix | open | boxes 0 text 1.322/2.636 (-0.032 -2.604); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-tablix-expression | open | boxes 0 text 1.322/2.62 (-0.032 -2.588); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-textbox | open | boxes 0 text 1.322/3.958 (-0.008 -3.902); texts 3 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-textbox-data-false | open | boxes 0 text 1.322/5.232 (-0.024 -5.16); texts 4 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-textbox-expression | open | boxes 0 text 1.322/3.894 (-0.008 -3.838); texts 3 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-textbox-false | open | boxes 0 text 1.322/5.232 (-0.024 -5.16); texts 4 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-hidden-textbox-true | open | boxes 0 text 1.322/3.894 (-0.008 -3.838); texts 3 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-push-above-fixed | open | boxes 6.552/6.552 (0 0 0 -6.552) text 5.69/13.154 (-0.088 -13.066); fills 1, texts 5 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-above-fixed-passed | open | boxes 21.84/32.76 (0 -10.92 0 -21.84) text 5.69/10.518 (-0.048 -10.47); fills 2, texts 9 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-beside | open | boxes 6.552/6.552 (0 0 0 -6.552) text 5.69/11.856 (-0.024 -11.784); fills 1, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-chain | open | boxes 26.21/78.63 (0 -32.763 0 -45.867) text 5.69/11.848 (-0.024 -11.776); fills 4, texts 12 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-chain-pure | open | boxes 26.21/78.63 (0 -32.763 0 -45.867) text 5.69/10.518 (-0.048 -10.47); fills 4, texts 11 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-gap-0 | open | boxes 13.104/19.656 (0 -6.552 0 -13.104) text 7.834/18.352 (-0.064 -18.288); fills 2, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-gap-3 | open | boxes 13.104/19.656 (0 -6.552 0 -13.104) text 7.858/18.376 (-0.064 -18.312); fills 2, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-gap-37 | open | boxes 13.104/19.656 (0 -6.552 0 -13.104) text 7.842/18.36 (-0.064 -18.296); fills 2, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-no-grow | open | boxes 0 text 3.506/6.102 (-0.048 -6.054); texts 4 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-push-other-column | open | boxes 13.104/19.656 (0 -6.552 0 -13.104) text 7.85/18.368 (-0.024 -18.296); fills 2, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-overlap | open | boxes 6.552/6.552 (0 0 0 -6.552) text 5.69/11.84 (-0.04 -11.784); fills 1, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-partial | open | boxes 13.104/19.656 (0 -6.552 0 -13.104) text 7.834/18.352 (-0.04 -18.296); fills 2, texts 4 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-push-two-above | open | boxes 21.84/39.312 (0 -10.92 0 -28.392) text 5.706/21.084 (-0.12 -20.964); fills 3, texts 11 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-rect-beside | open | boxes 21.84/54.6 (0 -21.84 0 -32.76) text 5.69/10.518 (-0.048 -10.47); fills 3, texts 9 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-rect-children-push | open | boxes 13.104/19.656 (0 -6.552 0 -13.104) text 7.858/21.1 (-0.136 -20.964); fills 2, texts 6 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-rect-grow | open | boxes 13.104/19.656 (0 -6.552 0 -13.104) text 7.85/19.754 (-0.112 -19.642); fills 2, texts 5 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-rect-grow-consume-false | open | boxes 13.104/39.312 (0 -13.104 0 -26.208) text 7.85/26.25 (-0.112 -26.138); fills 4, texts 5 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-rect-hidden-child | open | boxes 0 text 1.338/3.958 (-0.064 -3.894); texts 3 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-rect-hidden-child-consume-false | open | boxes 0 text 1.338/3.958 (-0.064 -3.894); texts 3 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-rect-hidden-child-expression | open | boxes 0 text 1.338/3.966 (-0.064 -3.902); texts 3 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-rect-hidden-child-expression-consume-false | open | boxes 0 text 1.338/3.966 (-0.064 -3.902); texts 3 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-rect-hidden-last | open | boxes 0 text 1.338/2.644 (-0.04 -2.604); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-rect-hidden-last-consume-false | open | boxes 0 text 1.338/2.644 (-0.04 -2.604); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        layout-rect-nested | open | boxes 10.92/21.84 (0 0 0 -21.84) text 5.658/10.422 (0.096 -10.326); fills 2, texts 8 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        layout-rect-nested-consume-false | open | boxes 21.84/65.52 (0 -10.92 0 -54.6) text 5.658/10.422 (0.096 -10.326); fills 5, texts 8 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        overlap-kinds | open | boxes 20/40 (0 0 0 -40) text 1.346/7.956 (0.16 -7.796); images 2, texts 6 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move; Fit stretches the picture, the image algorithm keeps its proportions
-        overlap-order | open | boxes 0 text 1.346/15.864 (0.048 -15.656); texts 12 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        overlap-push | open | boxes 13.104/19.656 (0 -6.552 0 -13.104) text 7.85/19.69 (-0.056 -19.618); fills 2, texts 5 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
+        data-visibility | equal | 0
+        fill-colours | equal | 0
+        image-sizing | open | boxes 60/70 (0 0 -70 0) text 0; images 2 | Fit stretches the picture to the box, the image algorithm keeps its proportions
+        layout-body-end-grow | equal | 0
+        layout-body-end-grow-consume-false | equal | 0
+        layout-body-end-hidden | equal | 0
+        layout-body-end-plain | equal | 0
+        layout-body-grow-free | equal | 0
+        layout-body-grow-free-consume-false | equal | 0
+        layout-body-last-grow | equal | 0
+        layout-body-last-hidden | equal | 0
+        layout-body-last-hidden-consume-false | equal | 0
+        layout-empty-values | equal | 0
+        layout-hidden-fixed-constant | equal | 0
+        layout-hidden-fixed-expression | equal | 0
+        layout-hidden-grow-constant | equal | 0
+        layout-hidden-grow-expression | equal | 0
+        layout-hidden-rectangle | equal | 0
+        layout-hidden-rectangle-expression | equal | 0
+        layout-hidden-tablix | equal | 0
+        layout-hidden-tablix-expression | equal | 0
+        layout-hidden-textbox | equal | 0
+        layout-hidden-textbox-data-false | equal | 0
+        layout-hidden-textbox-expression | equal | 0
+        layout-hidden-textbox-false | equal | 0
+        layout-hidden-textbox-true | equal | 0
+        layout-push-above-fixed | equal | 0
+        layout-push-above-fixed-passed | equal | 0
+        layout-push-beside | equal | 0
+        layout-push-chain | equal | 0
+        layout-push-chain-pure | equal | 0
+        layout-push-gap-0 | equal | 0
+        layout-push-gap-3 | equal | 0
+        layout-push-gap-37 | equal | 0
+        layout-push-no-grow | open | boxes 0 text 0; texts 1 | text rules: a box without CanGrow draws only the lines whose top lies inside it (clip job)
+        layout-push-other-column | equal | 0
+        layout-push-overlap | equal | 0
+        layout-push-partial | equal | 0
+        layout-push-two-above | equal | 0
+        layout-rect-beside | equal | 0
+        layout-rect-children-push | equal | 0
+        layout-rect-grow | equal | 0
+        layout-rect-grow-consume-false | equal | 0
+        layout-rect-hidden-child | equal | 0
+        layout-rect-hidden-child-consume-false | equal | 0
+        layout-rect-hidden-child-expression | equal | 0
+        layout-rect-hidden-child-expression-consume-false | equal | 0
+        layout-rect-hidden-last | equal | 0
+        layout-rect-hidden-last-consume-false | equal | 0
+        layout-rect-nested | equal | 0
+        layout-rect-nested-consume-false | equal | 0
+        overlap-kinds | open | boxes 20/40 (0 0 0 -40) text 0; images 2 | Fit stretches the picture to the box, the image algorithm keeps its proportions
+        overlap-order | equal | 0
+        overlap-push | equal | 0
         page-body-grow-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-body-grow-end-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
         page-body-space | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
@@ -248,22 +248,22 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-tall-text-long | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
         page-tall-text-low | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
         page-tall-text-low-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-zindex | open | boxes 0 text 1.346/7.98 (0.032 -7.868); texts 6 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        page-zindex | equal | 0
         page-zindex-negative | refused | Documents.Rdl.Invalid.Value | the reference refuses it (The string '-1' is not a valid UInt32 value); so does the reader
-        schema-2008-prints | open | boxes 0 text 1.338/1.338 (-0.024 -1.314); texts 1 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        t1-width-10 | open | boxes 0 text 1.345/54.581 (-0.286 -53.844); texts 42 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        t1-width-12 | open | boxes 0 text 1.628/65.747 (-0.435 -64.992); texts 42 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        t1-width-14 | open | boxes 0 text 1.895/76.81 (-0.656 -75.924); texts 42 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        t1-width-8 | open | boxes 0 text 1.128/44.358 (-0.786 -43.344); texts 42 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        t1-width-9 | open | boxes 0 text 1.292/51.303 (-0.644 -50.322); texts 42 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
+        schema-2008-prints | equal | 0
+        t1-width-10 | equal | 0
+        t1-width-12 | equal | 0
+        t1-width-14 | equal | 0
+        t1-width-8 | equal | 0
+        t1-width-9 | equal | 0
         t2-breaks | refused | Documents.Rdl.Unsupported.Function | refused by rule, outside the reader's subset: The function or name 'vbLf' is outside the expression subset
-        t2-digits-8 | open | boxes 0 text 2150/73299.176 (-1.824 -72977.698); texts 612 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-glyph-path | open | boxes 0 text 1.322/5.216 (-0.064 -5.152); texts 4 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-glyphs-8-1 | open | boxes 0 text 774.032/22237.78 (-3.904 -20635.206); texts 344 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-glyphs-8-2 | open | boxes 0 text 787.281/27473.325 (-3.776 -26019.957); texts 344 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-glyphs-8-3 | open | boxes 0 text 755.913/32393.821 (-3.824 -31052.961); texts 344 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-glyphs-8-4 | open | boxes 0 text 774.032/22237.78 (-3.904 -20635.206); texts 344 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-glyphs-8-5 | open | boxes 0 text 710.256/9600.182 (-2.368 9089.776); texts 344 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
+        t2-digits-8 | open | boxes 0 text 1703.664/45272.649 (0 -45272.649); texts 558 | a group of digits wider than its box is cut between digits in the reference, where the line breaker has no break place inside a word (no profile value expresses it); digits also keep their last group in narrower boxes (listed rule)
+        t2-glyph-path | equal | 0
+        t2-glyphs-8-1 | open | boxes 0 text 0.073/9.976 (0 -9.976); texts 138 | the reference pushes a box down 0.002 pt more per box above that grows (49.370 where its lines give 49.368), so a box top drifts by up to 0.025 pt and a first baseline that lies on half a thousandth of an inch goes to the next point of the grid; no rule known
+        t2-glyphs-8-2 | listed | boxes 0 text 447.048/3203.807 (0 2367.957); texts 171 | the reference keeps the word in a narrower box; no rule known: two groups of sixteen W (and eight W, which wrap half a thousandth early) (verify.py); the boxes below move with it
+        t2-glyphs-8-3 | open | boxes 0 text 640.081/4500.423 (0 292.687); texts 224 | cause not found: the sweep of 'iiiiiiii iiiiiiii' at 8 pt wraps in other boxes than the print, though the README says i keeps the rule
+        t2-glyphs-8-4 | open | boxes 0 text 0.073/9.976 (0 -9.976); texts 138 | the reference pushes a box down 0.002 pt more per box above that grows (49.370 where its lines give 49.368), so a box top drifts by up to 0.025 pt and a first baseline that lies on half a thousandth of an inch goes to the next point of the grid; no rule known
+        t2-glyphs-8-5 | listed | boxes 0 text 1008.719/24840.419 (0 24723.055); texts 289 | the reference keeps the word in a narrower box; no rule known: the digits 00 00, 0000 0000, 00000000 00000000 and 32 digits (verify.py); the boxes below move with it
         t2-size-10.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-10.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-11.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
@@ -272,7 +272,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         t2-size-12.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-13.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-13.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
-        t2-size-14.0 | open | boxes 0 text 1412.438/26928.138 (-2.304 -26134.922); texts 148 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
+        t2-size-14.0 | open | boxes 0 text 0.073/2.882 (0 -2.882); texts 40 | the reference pushes a box down 0.002 pt more per box above that grows (49.370 where its lines give 49.368), so a box top drifts by up to 0.025 pt and a first baseline that lies on half a thousandth of an inch goes to the next point of the grid; no rule known
         t2-size-6.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-6.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-7.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
@@ -281,39 +281,39 @@ public class RenderingCaseTests(ITestOutputHelper output)
         t2-size-8.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-9.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-9.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
-        t2-wrap-10 | open | boxes 0 text 1437.314/24395.7 (-4.072 -22753.54); texts 276 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
+        t2-wrap-10 | open | boxes 0 text 0.076/10.184 (0 -10.184); texts 144 | the reference pushes a box down 0.002 pt more per box above that grows (49.370 where its lines give 49.368), so a box top drifts by up to 0.025 pt and a first baseline that lies on half a thousandth of an inch goes to the next point of the grid; no rule known
         t2-wrap-12 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-wrap-14 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
-        t2-wrap-6 | open | boxes 0 text 1606.047/54578.413 (-5.736 -52778.419); texts 396 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-7 | open | boxes 0 text 1255.317/15536.235 (-5.012 12134.977); texts 396 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-7.5 | open | boxes 0 text 1917.785/63436.928 (-5.826 -61178.801); texts 397 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-8 | open | boxes 0 text 973.412/19707.157 (-3.688 17739.337); texts 276 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-8.5 | open | boxes 0 text 1860.157/21640.501 (-5.574 -15848.728); texts 396 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-9 | open | boxes 0 text 1275.965/22206.244 (-4.076 -20322.76); texts 276 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-sentences-8-1 | open | boxes 0 text 850.367/10874.114 (-40.22 3231.46); texts 276 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-sentences-8-2 | open | boxes 0 text 811.199/30884.203 (-0.792 30456.827); texts 276 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-sentences-8-3 | open | boxes 0 text 918.825/21957.475 (-44.008 -19305.733); texts 276 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-sentences-9-1 | open | boxes 0 text 938.549/24720.112 (-44.578 -22178.533); texts 276 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-sentences-9-2 | open | boxes 0 text 869.574/23906.367 (-2.382 -21792.985); texts 276 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t2-wrap-sentences-9-3 | open | boxes 0 text 933.174/20145.724 (-48.514 -16884.918); texts 276 | text rules: wrapping, line height and baselines by the Windows metrics, starts on the mil grid
-        t3-lines | open | boxes 9/137.088 (0 0 0 -137.088) text 7.838/262.951 (-0.24 -261.751); fills 30, order 1, texts 90 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
+        t2-wrap-6 | open | boxes 0 text 0.073/12.871 (0 -12.871); texts 178 | the reference pushes a box down 0.002 pt more per box above that grows (49.370 where its lines give 49.368), so a box top drifts by up to 0.025 pt and a first baseline that lies on half a thousandth of an inch goes to the next point of the grid; no rule known
+        t2-wrap-7 | listed | boxes 0 text 1696.32/57080.917 (0 54864.687); texts 315 | the reference keeps the word in a narrower box; no rule known: all three sentences at 7 pt (verify.py); the boxes below move with it
+        t2-wrap-7.5 | open | boxes 0 text 0.074/9.466 (0 -9.466); texts 130 | the reference pushes a box down 0.002 pt more per box above that grows (49.370 where its lines give 49.368), so a box top drifts by up to 0.025 pt and a first baseline that lies on half a thousandth of an inch goes to the next point of the grid; no rule known
+        t2-wrap-8 | listed | boxes 0 text 1050.625/42195.375 (0 41863.639); texts 232 | the reference keeps the word in a narrower box; no rule known: all three sentences at 8 pt (verify.py); the boxes below move with it
+        t2-wrap-8.5 | listed | boxes 0 text 608.039/26623.33 (0 26622.182); texts 295 | the reference keeps the word in a narrower box; no rule known: all three sentences at 8.5 pt (verify.py); the boxes below move with it
+        t2-wrap-9 | open | boxes 0 text 0.074/3.973 (0 -3.973); texts 56 | the reference pushes a box down 0.002 pt more per box above that grows (49.370 where its lines give 49.368), so a box top drifts by up to 0.025 pt and a first baseline that lies on half a thousandth of an inch goes to the next point of the grid; no rule known
+        t2-wrap-sentences-8-1 | listed | boxes 0 text 1052.424/44952.272 (0.072 44802.1); texts 241 | the reference keeps the word in a narrower box; no rule known: 'a b c d e g h k', 'minimum unknown' (verify.py); the boxes below move with it
+        t2-wrap-sentences-8-2 | listed | boxes 0 text 998.279/52288.064 (0.288 52286.028); texts 234 | the reference keeps the word in a narrower box; no rule known: 'AVAVAV WAVE AVAVAV', '1234 5678 9012 3456', 'Order 2026 08 15 sum 99', 'nnnn mmmm uuuu' (verify.py); the boxes below move with it
+        t2-wrap-sentences-8-3 | listed | boxes 0 text 110.519/3787.306 (0.288 -1253.242); texts 263 | the reference keeps the word in a narrower box; no rule known: 'WWWW MMMM' (verify.py); the boxes below move with it
+        t2-wrap-sentences-9-1 | open | boxes 0 text 0.073/5.261 (0.072 -5.189); texts 73 | the reference pushes a box down 0.002 pt more per box above that grows (49.370 where its lines give 49.368), so a box top drifts by up to 0.025 pt and a first baseline that lies on half a thousandth of an inch goes to the next point of the grid; no rule known
+        t2-wrap-sentences-9-2 | open | boxes 0 text 0.36/5.561 (0.36 -5.201); texts 73 | cause not found: the right-aligned first line 'AVAVAV WAVE ' starts 0.36 pt right of the print (a kerning pair at the line's end?); the rest as the drift: the reference pushes a box down 0.002 pt more per box above that grows (49.370 where its lines give 49.368), so a box top drifts by up to 0.025 pt and a first baseline that lies on half a thousandth of an inch goes to the next point of the grid; no rule known
+        t2-wrap-sentences-9-3 | listed | boxes 0 text 799.991/12323.93 (0.36 9658.258); texts 265 | the reference keeps the word in a narrower box; no rule known: 'Wave To Ty Yo Va', 'WWWW MMMM' (verify.py); the boxes below move with it
+        t3-lines | open | boxes 0 text 0; order 1 | drawing order: one fill is drawn before the item the print draws before it
         t4-box | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The literal '1234.5' is outside the expression subset: it takes whole numbers in decimal digits only
         t5-faces | refused | Documents.Font.NotFound | refused by rule: no bold italic face, none is synthesised (the reference slants the bold face)
-        table-borders | open | boxes 0 text 1.338/7.812 (-0.12 -7.692); texts 6 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-borders-plain | open | boxes 0 text 1.338/11.634 (-0.048 -11.538); texts 9 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-geometry | open | boxes 1.474/15.483 (0 -6.269 0 -9.214) text 2.074/31.15 (-0.064 -30.99); fills 17, texts 19 | text rules: a row of one line is 18.184 high by the Windows metrics, above its designed 18
-        table-geometry-small | open | boxes 0 text 1.338/16.914 (-0.048 -16.802); texts 13 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-group | open | boxes 0 text 1.354/22.298 (-0.168 -21.938); texts 17 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-grow | open | boxes 13.104/157.248 (0 -65.52 0 -91.728) text 7.882/99.354 (-0.048 -99.178); fills 14, texts 21 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        table-hidden-rows | open | boxes 0 text 1.354/9.23 (-0.024 -9.078); texts 7 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-hidden-whole-none | open | boxes 0 text 1.322/2.604 (-0.032 -2.572); texts 2 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-hidden-whole-rows | open | boxes 0 text 1.33/10.416 (-0.152 -10.264); texts 8 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-in-rectangle | open | boxes 0 text 1.346/11.826 (-0.24 -11.586); texts 9 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-list | open | boxes 13.104/98.28 (0 -39.312 0 -58.968) text 7.89/55.192 (0.208 -54.952); fills 9, texts 12 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
-        table-repeat-0 | open | boxes 0 text 1.346/6.626 (-0.096 -6.53); texts 5 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-repeat-1 | open | boxes 0 text 1.346/9.214 (-0.136 -9.078); texts 7 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-repeat-4 | open | boxes 0 text 1.346/17.098 (-0.256 -16.842); texts 13 | text rules: baselines by the Windows metrics, starts on the mil grid; the boxes are equal
-        table-spans | open | boxes 13.104/58.968 (0 -19.656 0 -39.312) text 7.85/48.562 (-0.296 -48.218); fills 6, texts 17 | text rules: a growing box is as high as its lines by the Windows metrics, so the boxes it pushes move
+        table-borders | equal | 0
+        table-borders-plain | equal | 0
+        table-geometry | equal | 0
+        table-geometry-small | equal | 0
+        table-group | equal | 0
+        table-grow | equal | 0
+        table-hidden-rows | equal | 0
+        table-hidden-whole-none | equal | 0
+        table-hidden-whole-rows | equal | 0
+        table-in-rectangle | equal | 0
+        table-list | equal | 0
+        table-repeat-0 | equal | 0
+        table-repeat-1 | equal | 0
+        table-repeat-4 | equal | 0
+        table-spans | equal | 0
         """;
 
     internal sealed record Expected(string State, string Largest, string Reason);
