@@ -85,10 +85,15 @@ public static class RdlErrorCodes
         /// <c>Globals!PageNumber</c>, <c>Fields!Name.IsMissing</c> …). Metadata: Value (the name), SourceFile, SourceLine,
         /// SourceColumn (the place inside the expression).</summary>
         public static readonly ErrorCode Function = _ / "Function";
+
+        /// <summary>A report the box generation does not lay out yet (<c>RdlBoxGenerator.Generate</c>): a page header or
+        /// footer, a subreport, a body wider than the page less its margins, content that needs a second page. Metadata:
+        /// Value (what is refused), SourceFile, SourceLine, SourceColumn (the element that needs it).</summary>
+        public static readonly ErrorCode Layout = _ / "Layout";
     }
 
-    /// <summary>The caller's data does not fit the report: found before anything is evaluated, every problem together
-    /// as parts of one error. Metadata: Value (the dataset's, field's or parameter's name); SourceFile, and SourceLine
+    /// <summary>The caller's data does not fit the report: found before anything is evaluated (but
+    /// <see cref="Expression"/>, found by evaluating), every problem together as parts of one error. Metadata: Value (the dataset's, field's or parameter's name); SourceFile, and SourceLine
     /// and SourceColumn of the declaration in the report when there is one.</summary>
     public static class Data
     {
@@ -108,5 +113,10 @@ public static class RdlErrorCodes
         /// <summary>A parameter the report does not declare, or given twice; a declared parameter without a default that
         /// the caller does not give; a value that is no whole number of 32 bits for an <c>Integer</c> parameter.</summary>
         public static readonly ErrorCode Parameter = _ / "Parameter";
+
+        /// <summary>A value expression that fails on the data (where the reference prints <c>#Error</c>): every failing
+        /// text run is its own part, with the box's name, the reason, and the place of the expression in the definition.
+        /// Metadata: Value (the box's name), SourceFile, SourceLine, SourceColumn.</summary>
+        public static readonly ErrorCode Expression = _ / "Expression";
     }
 }
