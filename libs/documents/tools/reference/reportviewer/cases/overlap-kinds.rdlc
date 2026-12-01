@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Textbox Name="Text0"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Text0</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>120pt</Left><Height>60pt</Height><Width>80pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Rectangle Name="Rect0"><ReportItems><Textbox Name="Child0"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Child0</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>5pt</Top><Left>5pt</Left><Height>20pt</Height><Width>60pt</Width><Style><BackgroundColor>#E0E020</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</ReportItems><Top>0pt</Top><Left>80pt</Left><Height>60pt</Height><Width>80pt</Width><Style><BackgroundColor>#E0E060</BackgroundColor></Style></Rectangle>
+<Tablix Name="Table0"><TablixBody><TablixColumns><TablixColumn><Width>80pt</Width></TablixColumn></TablixColumns><TablixRows>
+<TablixRow><Height>20pt</Height><TablixCells><TablixCell><CellContents><Textbox Name="Table0r0c0"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Name.Value</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Style><BackgroundColor>#E0A0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</CellContents></TablixCell></TablixCells></TablixRow>
+</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy><TablixRowHierarchy><TablixMembers><TablixMember><Group Name="Table0Details" /></TablixMember></TablixMembers></TablixRowHierarchy><DataSetName>Rows</DataSetName><Top>0pt</Top><Left>40pt</Left><Height>20pt</Height><Width>80pt</Width><Style><BackgroundColor>#E0A0E0</BackgroundColor></Style></Tablix>
+<Image Name="Image0"><Source>Embedded</Source><Value>Wide</Value><Sizing>Fit</Sizing><Top>0pt</Top><Left>0pt</Left><Height>60pt</Height><Width>80pt</Width><Style /></Image>
+<Textbox Name="Text1"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Text1</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>100pt</Top><Left>120pt</Left><Height>60pt</Height><Width>80pt</Width><ZIndex>1</ZIndex><Style><BackgroundColor>#E0A060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Rectangle Name="Rect1"><ReportItems><Textbox Name="Child1"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Child1</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>5pt</Top><Left>5pt</Left><Height>20pt</Height><Width>60pt</Width><Style><BackgroundColor>#E060E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</ReportItems><Top>100pt</Top><Left>80pt</Left><Height>60pt</Height><Width>80pt</Width><ZIndex>2</ZIndex><Style><BackgroundColor>#E0A020</BackgroundColor></Style></Rectangle>
+<Tablix Name="Table1"><TablixBody><TablixColumns><TablixColumn><Width>80pt</Width></TablixColumn></TablixColumns><TablixRows>
+<TablixRow><Height>20pt</Height><TablixCells><TablixCell><CellContents><Textbox Name="Table1r0c0"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Name.Value</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Style><BackgroundColor>#E06060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</CellContents></TablixCell></TablixCells></TablixRow>
+</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy><TablixRowHierarchy><TablixMembers><TablixMember><Group Name="Table1Details" /></TablixMember></TablixMembers></TablixRowHierarchy><DataSetName>Rows</DataSetName><Top>100pt</Top><Left>40pt</Left><Height>20pt</Height><Width>80pt</Width><ZIndex>3</ZIndex><Style><BackgroundColor>#E060A0</BackgroundColor></Style></Tablix>
+<Image Name="Image1"><Source>Embedded</Source><Value>Wide</Value><Sizing>Fit</Sizing><Top>100pt</Top><Left>0pt</Left><Height>60pt</Height><Width>80pt</Width><ZIndex>4</ZIndex><Style /></Image>
+    </ReportItems>
+    <Height>300pt</Height>
+    <Style><BackgroundColor>#E06020</BackgroundColor></Style>
+  </Body>
+  <Width>480pt</Width>
+  <Page>
+    <PageHeight>297mm</PageHeight>
+    <PageWidth>210mm</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+  <DataSources>
+    <DataSource Name="Local">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local Connection */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>00000000-0000-0000-0000-000000000001</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="Rows">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="Name"><DataField>Name</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Text"><DataField>Text</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Kind"><DataField>Kind</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Colour"><DataField>Colour</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+  <EmbeddedImages>
+    <EmbeddedImage Name="Wide"><MIMEType>image/png</MIMEType><ImageData>iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOjsAAAALklEQVR42u3NMQ0AAAzDsEEp9EErlHHI3kj+PU2wLDfGxsbGOH68bYMZGxsbYwfIEegul7DlkAAAAABJRU5ErkJggg==</ImageData></EmbeddedImage>
+    <EmbeddedImage Name="Tall"><MIMEType>image/png</MIMEType><ImageData>iVBORw0KGgoAAAANSUhEUgAAABQAAAAoCAYAAAD+MdrbAAAANUlEQVR42u3MMQEAMAzDsEEx1EEZtDDpKOSvD706gWnwOsfQ0NDQcG0ImUbCbRgaGhoarg0/7aSiAx67hkkAAAAASUVORK5CYII=</ImageData></EmbeddedImage>
+  </EmbeddedImages>
+</Report>

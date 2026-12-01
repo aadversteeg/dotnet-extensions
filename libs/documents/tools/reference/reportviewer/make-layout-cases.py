@@ -148,11 +148,13 @@ class Scene:
         return (f'<Rectangle Name="{name}">{items}{position_xml(left, top, width, height)}{zindex_xml(zindex)}'
                 f"{hidden_xml(hidden)}{style_xml(colour if background else None, border)}</Rectangle>\n")
 
-    def image(self, name, left, top, width, height, picture, sizing, padding=None, border=None, offset=(0, 0)):
+    def image(self, name, left, top, width, height, picture, sizing, padding=None, border=None, offset=(0, 0),
+              zindex=None):
         self.design.add(name, "image", None, offset[0] + left, offset[1] + top, width, height, picture=picture,
-                        sizing=sizing, padding=padding or 0, border=border)
+                        sizing=sizing, padding=padding or 0, border=border, zindex=zindex)
         return (f'<Image Name="{name}"><Source>Embedded</Source><Value>{picture}</Value><Sizing>{sizing}</Sizing>'
-                f"{position_xml(left, top, width, height)}{style_xml(None, border, None, padding)}</Image>\n")
+                f"{position_xml(left, top, width, height)}{zindex_xml(zindex)}"
+                f"{style_xml(None, border, None, padding)}</Image>\n")
 
 
 # Tables: one dataset "Rows" (Name, Text with forced lines, Kind, Colour); the columns are static.
@@ -189,7 +191,7 @@ class Cell:
 
 
 def tablix(scene, name, left, top, columns, table_rows, members, width=None, height=None, hidden=None,
-           background=True, border=None, offset=(0, 0)):
+           background=True, border=None, offset=(0, 0), zindex=None):
     """A tablix over "Rows". `table_rows`: (height, [Cell]) per row; `members`: the row hierarchy as XML (see
     `member`, `group_member`, `detail_member`). The design records the tablix and each cell's colour by row."""
     colour = scene.design.colour() if background is True else background
@@ -211,7 +213,8 @@ def tablix(scene, name, left, top, columns, table_rows, members, width=None, hei
                 cell_colour = scene.design.colour() if cell.background is True else cell.background
                 content = scene.text(cell_name, None, None, value=cell.value, background=cell_colour or False,
                                      border=cell.border, bottom_border=cell.bottom_border, record=False)
-            row_colours.append((cell_colour, cell.span, cell.rectangle is not None))
+            row_colours.append(dict(colour=cell_colour, span=cell.span, rectangle=cell.rectangle is not None,
+                                    value=cell.value, border=cell.border, bottom_border=cell.bottom_border))
             span = f"<ColSpan>{cell.span}</ColSpan>" if cell.span > 1 else ""
             xml_cells.append(f"<TablixCell><CellContents>{content}{span}</CellContents></TablixCell>"
                              + "<TablixCell />" * (cell.span - 1))
@@ -219,29 +222,41 @@ def tablix(scene, name, left, top, columns, table_rows, members, width=None, hei
         xml_rows.append(f"<TablixRow><Height>{pt(row_height)}</Height><TablixCells>{''.join(xml_cells)}"
                         f"</TablixCells></TablixRow>\n")
     scene.design.add(name, "tablix", colour if background else None, offset[0] + left, offset[1] + top, width, height,
-                     columns=list(columns), rows=[h for h, _ in table_rows], cells=cells_by_row, hidden=hidden)
+                     columns=list(columns), rows=[h for h, _ in table_rows], cells=cells_by_row, hidden=hidden,
+                     members=[m.plan for m in members], border=border, zindex=zindex)
     column_xml = "".join(f"<TablixColumn><Width>{pt(w)}</Width></TablixColumn>" for w in columns)
     return (f'<Tablix Name="{name}"><TablixBody><TablixColumns>{column_xml}</TablixColumns>'
             f"<TablixRows>\n{''.join(xml_rows)}</TablixRows></TablixBody>"
             f"<TablixColumnHierarchy><TablixMembers>{'<TablixMember />' * len(columns)}</TablixMembers>"
             f"</TablixColumnHierarchy><TablixRowHierarchy><TablixMembers>{''.join(members)}</TablixMembers>"
             f"</TablixRowHierarchy><DataSetName>Rows</DataSetName>{position_xml(left, top, width, height)}"
-            f"{hidden_xml(hidden)}{style_xml(colour if background else None, border)}</Tablix>\n")
+            f"{zindex_xml(zindex)}{hidden_xml(hidden)}{style_xml(colour if background else None, border)}</Tablix>\n")
+
+
+class Member(str):
+    """The XML of a row member, with its plan for the design: kind (static, detail, group), Hidden, group expression,
+    child plans."""
+
+    def __new__(cls, xml, **plan):
+        member_ = super().__new__(cls, xml)
+        member_.plan = plan
+        return member_
 
 
 def member(hidden=None, keep=None):
     parts = (f"<KeepWithGroup>{keep}</KeepWithGroup>" if keep else "") + hidden_xml(hidden)
-    return f"<TablixMember>{parts}</TablixMember>" if parts else "<TablixMember />"
+    return Member(f"<TablixMember>{parts}</TablixMember>" if parts else "<TablixMember />", kind="static",
+                  hidden=hidden)
 
 
 def detail_member(name):
-    return f'<TablixMember><Group Name="{name}Details" /></TablixMember>'
+    return Member(f'<TablixMember><Group Name="{name}Details" /></TablixMember>', kind="detail")
 
 
 def group_member(name, expression, inner):
-    return (f'<TablixMember><Group Name="{name}"><GroupExpressions><GroupExpression>{xml_text(expression)}'
-            f"</GroupExpression></GroupExpressions></Group><TablixMembers>{''.join(inner)}</TablixMembers>"
-            f"</TablixMember>")
+    return Member(f'<TablixMember><Group Name="{name}"><GroupExpressions><GroupExpression>{xml_text(expression)}'
+                  f"</GroupExpression></GroupExpressions></Group><TablixMembers>{''.join(inner)}</TablixMembers>"
+                  f"</TablixMember>", kind="group", expression=expression, children=[m.plan for m in inner])
 
 
 def report(items, height, body_background=True, body_border=None, design=None, consume=True, data=False,
@@ -249,7 +264,7 @@ def report(items, height, body_background=True, body_border=None, design=None, c
     """One A4 page; the body `BODY_WIDTH` wide and `height` high, with a background colour of its own."""
     colour = design.colour() if body_background is True else body_background
     if design is not None:
-        design.add("Body", "body", colour, 0, 0, BODY_WIDTH, height)
+        design.add("Body", "body", colour, 0, 0, BODY_WIDTH, height, body_border=body_border)
     consume_xml = f"  <ConsumeContainerWhitespace>{'true' if consume else 'false'}</ConsumeContainerWhitespace>\n" \
         if consume is not None else ""
     image_xml = ""
@@ -371,10 +386,10 @@ def empty_values(s):
     return items, 200, {"parameters": NULL_PARAMETER}
 
 
-def hidden_textbox(expression):
+def hidden_textbox(expression, data=False):
     def build(s):
         return [s.text("A", 0, 0), s.text("H", 0, 30, 100, 40, hidden=expression), s.text("B", 0, 80),
-                s.text("Side", 130, 80)], 200, {}
+                s.text("Side", 130, 80)], 200, {"data": data}
     return build
 
 
@@ -659,13 +674,95 @@ def overlap_push(s):
     return [s.text("A", 0, 0, lines=3), s.text("B", 60, 10), s.text("C", 0, 50, 200)], 200, {}
 
 
+def chain_pure(s):
+    """A pushes B, B grows too and pushes C, C pushes E; nothing beside them."""
+    return [s.text("A", 0, 0, lines=3), s.text("B", 0, 30, lines=3), s.text("C", 0, 80, 230),
+            s.text("E", 0, 300, 230)], 400, {}
+
+
+DATA_FALSE = '=(First(Fields!Kind.Value, "Rows") = "x")'
+
+
+def hidden_fixed(expression):
+    """A grows from 20 to 46.552 (ends at 66.552 on the body, 40 designed); H, hidden, lies beside it and ends at 60
+    (80 on the page); B lies under both, 10 under H."""
+    def build(s):
+        return [s.text("A", 0, 0, 80, lines=3), s.text("H", 100, 0, 80, 60, hidden=expression),
+                s.text("B", 0, 70, 180)], 200, {}
+    return build
+
+
+def hidden_grow(expression):
+    """H, hidden, holds five lines with CanGrow (74.92 if it grew); B lies 10 under its designed bottom."""
+    def build(s):
+        return [s.text("H", 0, 0, lines=5, hidden=expression), s.text("B", 0, 30)], 200, {}
+    return build
+
+
+def table_borders_plain(s):
+    """Three columns and three rows of cells with Border Solid Black, no background; the tablix has no border."""
+    b = lambda value: Cell(value, background=False, border=SOLID_BLACK)
+    table = tablix(s, "T", 10, 10, (60, 80, 100),
+                   [(20, [b("a"), b("b"), b("c")]), (20, [b("=Fields!Name.Value"), b("d"), b("e")]),
+                    (20, [b("f"), b("g"), b("h")])],
+                   [member(keep="After"), detail_member("T"), member(keep="Before")], background=False)
+    return [table], 200, {"data": True}
+
+
+def table_geometry_small(s):
+    """Header, detail (two rows) and footer rows of 20; columns 60, 100, 140 (sum 300) with Width 250 and Height 40
+    (rows: 60); U 15 under the sum of the rows, 35 under Height."""
+    table = tablix(s, "T", 0, 0, (60, 100, 140),
+                   [(20, [Cell("H1"), Cell("H2"), Cell("H3")]),
+                    (20, [Cell("=Fields!Name.Value"), Cell("d"), Cell("e")]),
+                    (20, [Cell("F1"), Cell("F2"), Cell("F3")])],
+                   [member(keep="After"), detail_member("T"), member(keep="Before")], width=250, height=40)
+    return [table, s.text("U", 0, 75, 300)], 300, {"data": True}
+
+
+def overlap_kinds(s):
+    """A textbox, a rectangle with a child, a table and an image overlapping one another; top row: same top, lefts
+    against the definition order, no ZIndex; bottom row: the same with ZIndex against the lefts."""
+    items = []
+    for row, top, zindex in ((0, 0, None), (1, 100, True)):
+        z = (lambda n: n) if zindex else (lambda n: None)
+        child = lambda at, row=row: s.text(f"Child{row}", 5, 5, 60, offset=at)
+        items.append(s.text(f"Text{row}", 120, top, 80, 60, zindex=z(1)))
+        items.append(s.rectangle(f"Rect{row}", 80, top, 80, 60, child, zindex=z(2)))
+        items.append(tablix(s, f"Table{row}", 40, top, (80,), [(20, [Cell("=Fields!Name.Value")])],
+                            [detail_member(f"Table{row}")], zindex=z(3)))
+        items.append(s.image(f"Image{row}", 0, top, 80, 60, "Wide", "Fit", zindex=z(4)))
+    return items, 300, {"data": True, "images": pictures()}
+
+
+def hidden_value(expression, rows, row=None):
+    """The value of a Hidden expression of these cases: over the rows of the item's dataset, or the row of a table row
+    (the first row of its group). None: no Hidden."""
+    if expression is None:
+        return False
+    values = {"true": True, HIDE: True, "=True": True, "=False": False}
+    if expression in values:
+        return values[expression]
+    if expression == DATA_FALSE:
+        return rows[0]["Kind"] == "x"
+    if expression == "=(CountRows() = 0)":
+        return not rows
+    if expression == '=(Fields!Kind.Value = "b")':
+        return row["Kind"] == "b"
+    raise ValueError(f"no value known for the Hidden expression {expression}")
+
+
 DEFINITIONS = {
     # Growth and pushing in the body.
     "layout-push-gap-0": push(0), "layout-push-gap-3": push(3), "layout-push-gap-37": push(37),
     "layout-push-other-column": other_column, "layout-push-beside": beside, "layout-push-overlap": overlap,
     "layout-push-partial": partial, "layout-push-two-above": two_above,
     "layout-push-above-fixed": above_fixed(3), "layout-push-above-fixed-passed": above_fixed(5),
-    "layout-push-chain": chain, "layout-push-no-grow": no_grow, "layout-empty-values": empty_values,
+    "layout-push-chain": chain, "layout-push-chain-pure": chain_pure,
+    "layout-hidden-fixed-constant": hidden_fixed("true"), "layout-hidden-fixed-expression": hidden_fixed(HIDE),
+    "layout-hidden-grow-constant": hidden_grow("true"), "layout-hidden-grow-expression": hidden_grow(HIDE),
+    "layout-hidden-textbox-true": hidden_textbox("=True"), "layout-hidden-textbox-false": hidden_textbox("=False"),
+    "layout-hidden-textbox-data-false": hidden_textbox(DATA_FALSE, data=True), "layout-push-no-grow": no_grow, "layout-empty-values": empty_values,
     "layout-hidden-textbox": hidden_textbox("true"), "layout-hidden-textbox-expression": hidden_textbox(HIDE),
     "layout-hidden-rectangle": hidden_rectangle("true"), "layout-hidden-rectangle-expression": hidden_rectangle(HIDE),
     "layout-hidden-tablix": hidden_tablix("true"), "layout-hidden-tablix-expression": hidden_tablix(HIDE),
@@ -681,10 +778,11 @@ DEFINITIONS = {
     # Tables on one page.
     "table-geometry": table_geometry, "table-grow": table_grow, "table-repeat": table_repeat, "table-spans": table_spans,
     "table-group": table_group, "table-hidden-rows": table_hidden_rows, "table-hidden-whole": table_hidden_whole,
-    "table-borders": table_borders, "table-list": table_list, "table-in-rectangle": table_in_rectangle,
+    "table-borders": table_borders, "table-borders-plain": table_borders_plain,
+    "table-geometry-small": table_geometry_small, "table-list": table_list, "table-in-rectangle": table_in_rectangle,
     # Borders, fills, images, overlap.
     "border-solid": borders, "fill-colours": fills, "border-body": body_style, "image-sizing": images_case,
-    "overlap-order": overlap_order, "overlap-push": overlap_push,
+    "overlap-order": overlap_order, "overlap-kinds": overlap_kinds, "overlap-push": overlap_push,
 }
 
 # Definitions printed a second time with ConsumeContainerWhitespace false.
@@ -709,6 +807,10 @@ CASE_DATA = {
     "table-hidden-whole-rows": ("table-hidden-whole", rows(2)),
     "table-hidden-whole-none": ("table-hidden-whole", rows(0)),
     "table-borders": ("table-borders", rows(2)),
+    "table-borders-plain": ("table-borders-plain", rows(1)),
+    "table-geometry-small": ("table-geometry-small", rows(2)),
+    "overlap-kinds": ("overlap-kinds", rows(1)),
+    "layout-hidden-textbox-data-false": ("layout-hidden-textbox-data-false", rows(1)),
     "table-list": ("table-list", rows(3, {1: LINES3})),
     "table-in-rectangle": ("table-in-rectangle", rows(3)),
     "fill-colours": ("fill-colours", [dict(r, Colour=c) for r, c in zip(rows(3), ("Red", "#2060E0", "no colour"))]),
