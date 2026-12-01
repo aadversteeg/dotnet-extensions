@@ -1,0 +1,6 @@
+1 22.016 30.944 Lato 7.999 value: tab, then =1 + 1
+1 583.400 30.944 Lato 7.999 2
+1 22.016 46.928 Lato 7.999 value: line feed, then =1 + 1
+1 583.400 46.928 Lato 7.999 2
+1 22.016 62.912 Lato 7.999 value: carriage return and line feed, then =1 + 1
+1 583.400 62.912 Lato 7.999 2

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Rectangle Name="Named"><Top>0pt</Top><Left>0pt</Left><Height>30pt</Height><Width>100pt</Width><Style><BackgroundColor>Green</BackgroundColor></Style></Rectangle>
+<Rectangle Name="Hex"><Top>0pt</Top><Left>130pt</Left><Height>30pt</Height><Width>100pt</Width><Style><BackgroundColor>#20A060</BackgroundColor></Style></Rectangle>
+<Rectangle Name="FromField"><Top>0pt</Top><Left>260pt</Left><Height>30pt</Height><Width>100pt</Width><Style><BackgroundColor>=First(Fields!Colour.Value, "Rows")</BackgroundColor></Style></Rectangle>
+<Tablix Name="Colours"><TablixBody><TablixColumns><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns><TablixRows>
+<TablixRow><Height>30pt</Height><TablixCells><TablixCell><CellContents><Textbox Name="Coloursr0c0"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Name.Value</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Style><BackgroundColor>=Fields!Colour.Value</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</CellContents></TablixCell></TablixCells></TablixRow>
+</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy><TablixRowHierarchy><TablixMembers><TablixMember><Group Name="ColoursDetails" /></TablixMember></TablixMembers></TablixRowHierarchy><DataSetName>Rows</DataSetName><Top>50pt</Top><Left>0pt</Left><Height>30pt</Height><Width>100pt</Width><Style /></Tablix>
+<Rectangle Name="Rule1"><Top>150pt</Top><Left>0pt</Left><Height>1pt</Height><Width>300pt</Width><Style><BackgroundColor>Black</BackgroundColor></Style></Rectangle>
+<Rectangle Name="Rule05"><Top>170pt</Top><Left>0pt</Left><Height>0.5pt</Height><Width>300pt</Width><Style><BackgroundColor>Black</BackgroundColor></Style></Rectangle>
+    </ReportItems>
+    <Height>220pt</Height>
+    <Style />
+  </Body>
+  <Width>480pt</Width>
+  <Page>
+    <PageHeight>297mm</PageHeight>
+    <PageWidth>210mm</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+  <DataSources>
+    <DataSource Name="Local">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local Connection */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>00000000-0000-0000-0000-000000000001</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="Rows">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="Name"><DataField>Name</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Text"><DataField>Text</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Kind"><DataField>Kind</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Colour"><DataField>Colour</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+</Report>

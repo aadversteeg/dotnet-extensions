@@ -75,12 +75,14 @@ subreports.
 
 A case may also hold `"fails": "<fragment>"`: the reference refuses it (an exception instead of a print). The program
 then counts the case as done only when ReportViewer throws its own processing exception (`LocalProcessingException`)
-and the message of the innermost exception holds the fragment (ordinal comparison). It writes one line per exception,
+and its innermost exception, written `<type name>: <message>`, holds the fragment (ordinal comparison), so a fragment
+may name the type of that exception too (`data-lexical-spaces`: `System.InvalidOperationException: processing`, the
+whole of it, because the reference gives no longer message). It writes one line per exception,
 outermost first, `<type name>: <message>` (the type names come from the exception objects at run time; a message of
 several lines is joined into one), to `out/<case>.error.txt`; `measure.ps1` copies that file to
 `measured/<case>.error.txt` instead of reading a print back. Any other exception (a missing definition, case data that
 cannot be read, a file that cannot be written) fails the case as an error of the program, as does a refusal whose
-innermost message lacks the fragment, or a print. `measure.ps1` removes the measured files of the other kind when a
+innermost exception lacks the fragment, or a print. `measure.ps1` removes the measured files of the other kind when a
 case changes between a print and a refusal.
 
 Every printed case with warnings gets `out/<case>.warnings.txt`, copied to `measured/<case>.warnings.txt`: one line
@@ -128,7 +130,15 @@ rule, or the listed first width of each exception); the break place between grou
 and the 7.5 pt line height of `t2-wrap-7.5`); Growth; Padding (starts with padding 2 and 0 for each alignment in
 `t4-box`, the default alignment of a string included); No `CanGrow` (the number of lines drawn); Faces (left and right
 starts of regular, bold and italic); the font size the PDF writes; `#Error` and `∞` of `data-null-decimal` from both
-feeds.
+feeds; and of "How the reference places things", each predicted from the design and the data: the place, width and
+height of every item with a background (by `#RRGGBB`, by name or from a field) in every layout case and as many fills
+of its colour as items and cells show it (growth, pushing, each kind of hiding, rectangles with both settings of
+`ConsumeContainerWhitespace`, tables and the items under them); the rows every table prints (number, order, height),
+each cell's fill and text; the blocks of the list; every stroke of `border-solid`, `border-body`, `border-body-right`,
+`border-body-right-full`, `border-rect-edges`, `border-rect-edges-plain`, `image-sizing`, `table-borders` and
+`table-borders-plain`, and no other stroke there; the images of `image-sizing`; the drawing order
+of `overlap-order`, `overlap-kinds`, `border-solid` and `table-borders`; the thin rules and the colour that is no
+colour of `fill-colours`.
 
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
 Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
@@ -176,15 +186,26 @@ Points with three decimals, origin top left of the page, pages from 1:
   body area inside the page margins): the bounding rectangle of the item's own clip path (from its first point on),
   not as the clip around it cuts it;
 - `<case>.images.txt`, only for a print with an image: `image page x0 y0 x1 y1 width height` (pixels);
+- `<case>.order.txt`, only for a print with a stroked path or an image: `page shape <n>`, `page text <n>` or `page
+  image <n>` per fill, stroke, text and image, in the order the page contents draw them (PyMuPDF's box log of the page,
+  whose counts are checked against the other files); `<n>` is the line in `shapes.txt`, `lines.txt` or `images.txt`;
 - `<case>.fonts.txt`: `font <name> <type> <encoding> embedded|not-embedded subset|whole <bytes> <family>` per font
   (`<family>`: the family name inside the embedded font program), then `operators` with the count of the text spacing
   operators `TJ Tc Tw Tz Ts` in the page contents, outside string literals and comments.
 
 ## The cases
 
-`make-cases.py` writes the text cases and `data-null-decimal`, `make-data-cases.py` the other `data-*` cases; neither
+`make-cases.py` writes the text cases and `data-null-decimal`, `make-data-cases.py` the other `data-*` cases,
+`make-layout-cases.py` the layout cases (`layout-*`, `table-*`, `border-*`, `fill-*`, `image-*`, `overlap-*`); none
 writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
+
+A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
+so its box reads back as a fill of that colour in `shapes.txt`; the body has one too. A textbox that grows holds
+lines broken by `vbCrLf` in Lato 10 pt with padding 2, so n lines make a box 4 + n × 14.184 pt high (three lines:
+46.552, five: 74.92); a box that does not grow is 20 pt high and holds one line (18.184 pt). Tables print the rows of
+one dataset `Rows` (Name, Text, Kind, Colour). `ConsumeContainerWhitespace` is true unless the case name ends in
+`-consume-false`.
 
 A data case is a column of rows in Lato 8 pt: a constant label that says what is measured, then the box that prints
 it, in the order of the definition (top to bottom, left to right), every box wide enough that nothing wraps; tables
@@ -215,11 +236,49 @@ nulls). Only field and parameter references, `First`, `Sum`, `CountRows`, `CStr`
 | `data-operators-<culture>` (en-us, nl-nl), `data-operators-report-nl-nl` | `&`, `+`, `-`, `*`, `/`, `=`, `Not`, division by zero, precedence, brackets, casing and other lexical forms, failing expressions; the last with report language nl-NL |
 | `data-table-scopes` | aggregates in table header, detail and footer rows; named scopes in the body and in the table; nulls; no rows |
 | `data-table-groups` | one group per table with static rows only, on a string key (null key, keys that differ in case) and on a decimal key (1 and 1.0): order, aggregates, named scopes, a plain field in a group row |
+| `data-table-scopes-subset`, `data-table-groups-subset` | the same definitions and data with only dataset names as scopes: the boxes whose aggregate names a table or a group as its scope, and their labels, stay but hold no text; everything else prints as in the originals |
 | `data-filter-dataset`, `data-filter-table` | `Equal` filters on a dataset and on tables: Integer against Int32 and Int64, String, null; which aggregates they change |
 | `data-visibility`, `data-hidden-null` | `Hidden` by expression on textboxes, tables, static footer rows and a group row |
 | `data-parameters` | String and Integer parameters: given, default, blank, null |
+| `data-parameter-nil-default` | a parameter whose default is a null, not given |
+| `data-lexical-leading` | a tab, a line feed and a carriage return with line feed before `=1 + 1` |
 | `data-edges`, `data-field-missing` | strings with a line feed, a tab, empty and only spaces; a column more than declared; a column of another type; a declared field the data lacks |
 | `data-body-field`, `data-body-aggregate`, `data-sum-overflow` | a field and aggregates without scope in the body with one dataset; `Sum` past the Int32 maximum, and divided |
+| `layout-push-gap-<n>` (0, 3, 37) | B under a growing A, n pt below A's designed bottom |
+| `layout-push-other-column`, `-beside`, `-overlap`, `-partial` | B under A in another column; B beside A; B overlapping A; B under A, overlapping it across by 40 pt |
+| `layout-push-two-above`, `layout-push-above-fixed`, `-above-fixed-passed` | B under two growing items; B under a growing item and one that does not grow, which ends lower (until the growing one passes it) |
+| `layout-push-chain` | A pushes B, B pushes C, C also under a box that does not grow; an item far below |
+| `layout-push-chain-pure` | the same chain with nothing beside it |
+| `layout-hidden-fixed-<kind>`, `layout-hidden-grow-<kind>` (constant, expression) | a hidden box beside a growing item that ends lower than it, over B; a hidden box of five lines with `CanGrow` over B |
+| `layout-hidden-textbox-true`, `-false`, `-data-false` | `Hidden` as `=True`, `=False` and an expression that gives false from data |
+| `layout-push-no-grow` | a box of three lines without `CanGrow` over another |
+| `layout-empty-values` | an empty value and a null, in boxes 8 and 20 pt high, each over another box |
+| `layout-hidden-<item>`, `layout-hidden-<item>-expression` (textbox, rectangle, tablix) | an item hidden by the constant `true` and by an expression, between two others |
+| `layout-body-*` | the body's fill with its last item as designed, grown or hidden, near its top and near its bottom |
+| `layout-rect-grow`, `-nested`, `-children-push` | a rectangle with a growing child and free space under it; three rectangles one in another; children that push each other |
+| `layout-rect-beside` | rectangles beside and under (in another column) a growing item |
+| `layout-rect-hidden-child`, `-hidden-child-expression`, `-hidden-last` | a rectangle whose child is hidden by the constant and by an expression; whose last child is hidden |
+| `<case>-consume-false` | the same definition with `ConsumeContainerWhitespace` false |
+| `table-geometry` | header, detail and footer rows over four rows, columns 60, 100, 140, `Width` 320 and `Height` 70 against their sums |
+| `table-grow` | one cell of a detail row with three lines; the item under the table |
+| `table-repeat-<n>` (0, 1, 4) | header, detail and footer rows over n rows; the item under the table |
+| `table-spans` | cells spanning 2, 3 and 5 of five columns; a growing spanning cell |
+| `table-group` | one group with a group header and a group footer row |
+| `table-hidden-rows` | a group row hidden for one group; footer rows hidden by the constant and by an expression |
+| `table-hidden-whole-rows`, `-none` | a table hidden by `=(CountRows() = 0)`, with rows and without |
+| `table-borders` | cell borders side by side and one above the other, a `BottomBorder` on header cells, a border on the table |
+| `table-borders-plain` | three by three cells with borders, no border on the table |
+| `table-geometry-small` | `Width` 250 and `Height` 40, smaller than the sums of the columns (300) and rows (60) |
+| `table-list` | a list: one cell holding a rectangle with three textboxes, one of them growing |
+| `table-in-rectangle` | a table in a rectangle, an item under the rectangle |
+| `border-solid` | `Border` Solid in LightGrey, Green, Black on textboxes and rectangles, at the body's edge and inside it; a `BottomBorder`; a shared edge; a grown box; boxes with a background and a border, nested |
+| `border-body` | a body with a background and a border |
+| `border-rect-edges`, `-plain` | a rectangle well inside the body, with and without a border of its own, holding bordered boxes on each edge, in two corners and in the middle |
+| `border-body-right`, `-full` | a bordered box on the body's right edge, the body 480 wide and as wide as the printable area |
+| `fill-colours` | backgrounds by name, by `#RRGGBB`, from a field (name, `#RRGGBB`, a text that is no colour); rectangles 1 and 0.5 pt high |
+| `image-sizing` | two embedded PNG pictures (40 × 20 px without alpha, 20 × 40 px with alpha) with `FitProportional` and `Fit`, padding and a border, in a rectangle, under a growing box |
+| `overlap-order`, `overlap-push` | overlapping boxes with and without `ZIndex`, in and against the definition order; an overlapping box and pushing |
+| `overlap-kinds` | an overlapping textbox, rectangle with a child, table and image, without `ZIndex` and with it |
 | `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
@@ -312,6 +371,152 @@ away from zero.
   No `TJ`, `Tc`, `Tw`, `Tz` or `Ts` operator appears. Font sizes below 8 pt are written as asked, from 8 pt on 0.001
   below the size asked (`t2-size-*`: 6.0 to 7.9 as asked, 8.0 to 14.0 written as 7.999 to 13.999; 10 pt as `9.999`).
 
+## How the reference places things
+
+Places are read from the fills of the layout cases (`shapes.txt`); "moves" means "is placed lower (or higher) than
+designed by". Growth: three lines make a box 26.552 pt higher than its designed 20, five lines 54.92 pt.
+
+### Growing and pushing (one page)
+
+- An item moves down by as much as the lowest bottom of the items above it moved; an item is above it when its
+  designed bottom is not below the item's designed top, wherever it lies across the page. Its top is then its designed
+  top plus (the lowest new bottom of those items less their lowest designed bottom); with no item above, it stays
+  (`verify.py` checks every item of every layout case against this). So:
+  - B keeps its gap to a growing A, whatever the gap: 0, 3 and 37 pt all move B by 26.552 (`layout-push-gap-*`).
+  - Horizontal place plays no part: B under A's bottom in another column moves by 26.552 too
+    (`layout-push-other-column`, `layout-rect-beside` Q); B whose top lies above A's designed bottom (beside A, or
+    overlapping it) does not move (`layout-push-beside`, `layout-push-overlap`, `layout-rect-beside` R).
+  - Under two growing items B moves with the lower new bottom: 54.92, not 26.552 (`layout-push-two-above`).
+  - Under a growing A (bottom 40 → 66.552) and a D that does not grow and ends at 80, B does not move; when A grows to
+    94.92, B moves by 14.92, so it keeps its gap to the lowest bottom, D's 10 pt, not A's 50 pt
+    (`layout-push-above-fixed`, `-passed`). The same with an overlapping box: C moves by 16.552
+    (`overlap-push`).
+  - Moves add up along a chain: A moves B by 26.552 and B grows by 26.552 too, so C under B moves by 53.105, and E far
+    below C by the same 53.105 (`layout-push-chain-pure`). With a box D that does not grow beside B and ends below B's
+    designed bottom, D takes up part of it: C moves by 33.105, B's new bottom 123.105 less D's bottom 90, and E by the
+    same (`layout-push-chain`).
+- Microsoft's description, "an item moves down to keep its gap to the items that end above it", holds only for the
+  lowest of them: the gap to any higher item can shrink (`layout-push-above-fixed`), and an item in another column
+  counts as above.
+- A box without `CanGrow` keeps its height and moves nothing (`layout-push-no-grow`). A box whose value is empty or
+  null keeps its designed height, also when that is less than one line (8 pt), and moves nothing
+  (`layout-empty-values`).
+- `Hidden` with the constant value `true` (no `=`) on a textbox, a rectangle or a table: the item draws nothing and
+  is placed as if shown but without growth: it keeps its designed height and takes part in the rule above with that
+  box. So the items under it stay (`layout-hidden-textbox`, `-rectangle`, `-tablix`); a hidden box beside a growing A
+  that ends lower than A holds B as a box that does not grow would: B stays at 90 while A ends at 66.552
+  (`layout-hidden-fixed-constant`); a hidden box of five lines with `CanGrow` stays 20 high and B under it stays
+  (`layout-hidden-grow-constant`).
+- `Hidden` by an expression (a value starting with `=`) that gives true, `=True` included: the item is a box of no
+  height at the top it would get, and takes part in the rule with that box: its new bottom is that top, while its
+  designed bottom still counts in full among the designed bottoms of the items above. So the items under it move up by its
+  height (40, 40 and 20 pt: `layout-hidden-*-expression`, `layout-hidden-textbox-true`, `table-hidden-whole-none`); a
+  box of five lines grows nothing and B moves up by its 20 (`layout-hidden-grow-expression`); beside a growing A, the
+  hidden box counts with its top (20 on the page): B moves by 66.552 − 80 = −13.448 to 76.552
+  (`layout-hidden-fixed-expression`). An expression that gives false, constant or from data, shows the item as if it
+  had no `Hidden` (`layout-hidden-textbox-false`, `-data-false`).
+- In a table, a row hidden by the constant `true` is left out as one hidden by an expression that gives true is
+  (`table-hidden-rows`).
+- The body's background fills the printable area of the page (the page less its margins: 20, 20 to 575.276, 821.89)
+  in every layout case; all of them have a body smaller than that area (480 wide, 100 to 400 high) and no page header
+  or footer (`layout-body-*`). The body's border is four lines 0.5 pt wide, each 0.25 pt inside an edge of the
+  printable area (x 20.25 and 575.026, y 20.25 and 821.64), each ending on the lines across it: the border rule below
+  with every side on the edge of the printable area (`border-body`). So on one page the body's own height does not
+  show.
+
+### Rectangles and `ConsumeContainerWhitespace`
+
+- Inside a rectangle the children push each other as in the body (`layout-rect-grow`, `layout-rect-children-push`),
+  and a rectangle moves like any item (`layout-rect-beside`).
+- Let d be how far the lowest bottom of the children moved (their lowest new bottom less their lowest designed bottom;
+  a child hidden by an expression counts as a box of no height at its top). With `ConsumeContainerWhitespace` false
+  the rectangle's bottom moves by d. With it true, the rectangle's new bottom is whichever of these lies lower on the
+  page: its designed bottom moved by d when d is negative (else its designed bottom), or the lowest new bottom of its
+  children. So growth first fills the free space under the lowest child, and a hidden child shrinks the rectangle
+  under both settings (`verify.py` checks every rectangle against this):
+  - true: `layout-rect-grow`: T2 ends at 96.552 inside 120, the rectangle stays 100 high and U stays;
+    `layout-rect-nested`: R3 grows by 24.92 to its child's bottom, R2 and R1 keep their size; `table-list`: a block
+    of 60 holding a child that ends at 76.552 becomes 76.552 high; `table-in-rectangle`;
+  - false: `layout-rect-grow-consume-false`: 26.552, U too; `layout-rect-nested-consume-false`: all three rectangles
+    and U 54.92;
+  - a child hidden by an expression, both settings: the lowest bottom of the children moves up by 40, and the
+    rectangle with it (`layout-rect-hidden-child-expression`: T3 moves up; `-hidden-last`: the hidden child is the
+    lowest itself, so no child moves, but the lowest bottom does: T1 ends at 50, the hidden T2 counts at its top, 60,
+    against its designed bottom 100); a child hidden by the constant changes nothing (`layout-rect-hidden-child`).
+- So the setting changes only growth: true lets growth fill the free space under the lowest child before the
+  rectangle grows, false grows the rectangle by the full amount. On the body it changes nothing visible on one page
+  (`layout-body-grow-free`, `layout-body-end-grow`, `layout-body-last-hidden` and their `-consume-false`).
+
+### Tables (one page)
+
+- A table is as wide as the sum of its columns and as high as the rows it prints; its `Width` and `Height` play no
+  part, larger or smaller: with columns of 60, 100 and 140 and `Width` 320 or 250, the table and its rows are 300
+  wide; with `Height` 70 or 40 over rows of 60, the item under the table keeps its gap to the table's top plus the sum
+  of its designed rows (15 under `Height` 70: a gap of 25 pt to the real bottom, `table-geometry`; 35 under `Height` 40:
+  15 pt, `table-geometry-small`). An item under a table moves like an item under any other item.
+- A cell's textbox is the cell: its background fills the cell, its text lies in a clip of the cell less its padding
+  (`table-geometry`: content 22 to 78 in a cell 20 to 80).
+- A row is as high as its designed height or as its tallest cell, whichever is higher: a detail row of 18 holding one
+  line (18.184) is 18.184 high; a row with a cell of three lines is 46.552 high, and every cell of the row is that high
+  (`table-geometry`, `table-grow`, `table-spans`).
+- The detail row repeats once per data row; with no rows a table prints its header and footer rows only, and the item
+  under it moves up by the detail row's height (`table-repeat-0`: 20 pt up; `-1`: as designed; `-4`: 60 pt down).
+- A cell spanning n columns is as wide as those n columns (`table-spans`: 100, 150, 250).
+- A group with static rows prints its group header and footer once per group, groups in the order of their first row
+  (`table-group`: header, then b, a, c, each with its two rows, then the footer).
+- A table hidden by an expression that gives true takes no space; with rows the same table prints (`table-hidden-whole-*`).
+- A list (one column, one detail row whose cell holds a rectangle) repeats that rectangle per row; inside it the
+  children grow and push as in a rectangle, and the blocks follow each other (`table-list`: 60, 76.552, 60).
+
+### Borders and fills
+
+- A `Border` Solid without a width is 1 pt wide and centred on the box's edge. One rule covers the three containers:
+  the box of the container an item is in is the body's box (from the top left of the printable area, as wide as the
+  body's `Width`), a rectangle's box, or, for a cell, the table's box. When no side of the item lies on an edge of that
+  box, its border is one rectangle path. Else it is four lines: each side that lies on an edge of the container's box
+  is drawn 0.5 pt wide, 0.25 pt inside that edge, the other sides 1 pt wide on the item's edge; the lines reach
+  0.125 pt past the corners, and an end at a cut side stops on that side's line. Shown on every side of a rectangle
+  (`border-rect-edges`, `-plain`: a rectangle 120 to 360 by 60 to 200 on the page; boxes on its left, top, right and
+  bottom edges and in two corners draw their sides on those edges at 120.25, 60.25, 359.75 and 199.75, 0.5 pt wide,
+  with and without a border on the rectangle; the box in the middle draws one rectangle), on every side of a table
+  (`table-borders`, `table-borders-plain`: outer cell sides at 30.25, 269.75, 30.25 and 89.75, with and without a border
+  on the table; the middle cell one rectangle), and on the body's left, top and right edges (`border-solid`: 20.25;
+  `border-body-right`: a body 480 wide cuts at its own right edge, 499.75, not at the printable area's 575.276;
+  `border-body-right-full`: a body as wide as the printable area, 575.026); the body's bottom edge does not show on one
+  page. The PDF has no clip path for a rectangle or a table (`clips.txt`): the cut is in the line itself. The
+  rectangle's and the table's own border is one rectangle path (`border-rect-edges`, `table-borders`). Two cells side
+  by side both draw their shared edge, at the same place (`table-borders`).
+- A `BottomBorder` alone is one line along the bottom edge, 1 pt wide, from the left to the right edge
+  (`border-solid`, `table-borders`). A box that grew has its border around its grown box (`border-solid`).
+- The PDF writes the colour names as .NET names them: LightGrey `#d3d3d3`, Green `#008000`, Black `#000000`, Red
+  `#ff0000`; the line width 1 (`border-solid`, `fill-colours`).
+- A background fills the box exactly, by name, by `#RRGGBB`, and from an expression that gives a name or `#RRGGBB`; a
+  rectangle 1 pt or 0.5 pt high without children draws a fill that high, so it works as a rule. An expression that
+  gives a text that is no colour draws no fill and gives the warning `rsInvalidColor` (`fill-colours`).
+
+### Images
+
+- `FitProportional` scales the picture to the largest size that fits the box less its padding and puts it at the top
+  left, not centred (`image-sizing`: 40 × 20 px in 120 × 30 pt is drawn 60 × 30; in 60 × 60, 60 × 30; 20 × 40 px in
+  80 × 40, 20 × 40). `Fit` fills the box less its padding. An image without padding starts at its box's corner
+  (`image-sizing`: WideInWide at 20, 20, the box's top left, where a textbox's default padding of 2 would give 22,
+  22); padding 5 places the picture 5 pt inside the box, and the border lies on the box. An image moves like any item
+  (`image-sizing`: Under).
+
+### Drawing order
+
+- Items are drawn by `ZIndex` (items without one before items with `ZIndex` 1 and more; 0 and negative values were
+  not tried), then by their top, then by their left; the order of the definition plays no part: of two overlapping
+  boxes without `ZIndex` the higher one is drawn first, under the lower one, even when the lower one comes first in
+  the definition (`overlap-order`, from the order of the fills). This holds between items of different kinds too: a
+  textbox, a rectangle (drawn with its children before the next item), a table (with its cells) and an image, at one
+  top, are drawn from left to right against their definition order, and with `ZIndex` 1 to 4 against their lefts by
+  `ZIndex` (`overlap-kinds`, `order.txt`).
+- A box draws its fill, its text, then its border; a rectangle draws its fill, its children, then its border; the body
+  is drawn first (`border-solid`, `order.txt`).
+- A table draws each cell's fill and text, cell by cell, then the borders of all cells, then its own border
+  (`table-borders`, `order.txt`).
+
 ## What the reference prints
 
 The text each data case prints is in `measured/<case>.texts.txt`, its warnings in `measured/<case>.warnings.txt`, a
@@ -367,10 +572,11 @@ on one field whose children are static rows).
   `0.1428571428571428571428571429`, 28 decimals); every `/` without a Decimal divides as Double (7 / 12 with Int32 or
   Double prints `0.583333333333333`, 15 digits; 7 / 2 prints `3.5`).
 - An Int32 result past the Int32 range prints the whole number, without overflow (2147483647 * 2 prints `4294967294`,
-  2147483647 * 2147483647 prints `4611686014132420609`, all 19 digits, so not a Double); divided by an Int32 it prints
-  15 digits (`613566756.285714`), so it is not a Decimal either: an Int64. The same product times a Decimal 1 and
-  divided prints `613566756.28571428571428571429`. `Sum` of two Int32 maximums prints `4294967294` and divided by 7
-  `613566756.285714` (`data-sum-overflow`). An Int64 result past its range prints all digits as a Decimal
+  2147483647 * 2147483647 prints `4611686014132420609`, all 19 digits, so not a Double). (2147483647 * 2) / 7, an Int32
+  divisor, prints 15 digits (`613566756.285714`), so that product is not a Decimal either: an Int64. The same product
+  times a Decimal 1 and then divided by 7 prints `613566756.28571428571428571429`. `Sum` of two Int32 maximums prints
+  `4294967294` and divided by 7 `613566756.285714`: 15 digits rule out a Decimal; whether that `Sum` is an Int64 or a
+  Double, the cases do not tell (`data-sum-overflow`). An Int64 result past its range prints all digits as a Decimal
   (1234567890123 * 1234567890123 prints `1524157875322755800955129`, where a Double would print 15 digits).
 - The constant expression `=2147483647 + 1` is refused when the definition is compiled: "[BC30439] Constant expression
   not representable in type 'Integer'" (`data-constant-overflow`).
@@ -390,8 +596,10 @@ on one field whose children are static rows).
 - Keywords, functions, `Fields` and `Value` take any casing (`vbNEwLine`, `FIRST`, `fields!x.VALUE`); line feeds and
   tabs inside an expression are allowed; `""` in a string constant is one quote; a value whose first character that is
   not a space is `=` is an expression (`= 1 + 2` and ` =1 + 2` print `3`); any other value prints as written, leading
-  and trailing spaces kept. Spaces around `!` and `.` make the whole rendering fail with an internal error whose
-  innermost exception is a `System.InvalidOperationException` with the message "processing" (`data-lexical-spaces`).
+  and trailing spaces kept; a tab, a line feed or a carriage return with line feed before the `=` counts as such a
+  space (`"\t=1 + 1"`, `"\n=1 + 1"` and `"\r\n=1 + 1"` print `2`: `data-lexical-leading`). Spaces around `!` and `.`
+  make the whole rendering fail with an internal error whose innermost exception is a
+  `System.InvalidOperationException` with the message "processing" and nothing more (`data-lexical-spaces`).
 - An expression that fails prints `#Error` in its own box only; the rendering succeeds with one warning per failing
   text run, naming it (`rsRuntimeErrorInExpression` with the message of the failure; `Sum` of a String field:
   `rsAggregateOfNonNumericData`).
@@ -440,7 +648,8 @@ on one field whose children are static rows).
 - An Integer parameter given as "12" is a number: `P + P` prints `24` (a String parameter joins: `givengiven`), and
   `12 / 5` prints `2.4`; a parameter the caller does not give takes its `DefaultValue`; an `AllowBlank` String given
   empty and a `Nullable` parameter given null join as the empty string, and the null prints nothing and equals 0
-  (`data-parameters`).
+  (`data-parameters`). A `Nullable` parameter whose default is a null (`<Value xsi:nil="true" />`) and that the
+  caller does not give is that null: it prints nothing, `& "x"` prints `x` (`data-parameter-nil-default`).
 - A parameter the caller gives but the report does not declare, and a declared one without default that the caller
   does not give, make the rendering fail (`data-parameter-undeclared`, `data-parameter-missing`).
 

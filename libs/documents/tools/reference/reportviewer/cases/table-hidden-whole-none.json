@@ -1,0 +1,16 @@
+{
+  "report": "table-hidden-whole.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": []
+    }
+  }
+}

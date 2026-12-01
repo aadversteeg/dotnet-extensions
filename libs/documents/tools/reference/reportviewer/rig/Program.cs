@@ -199,7 +199,8 @@ namespace ReportViewerReference
             Thread.CurrentThread.CurrentUICulture = culture;
 
             // A case with "fails": "<fragment>" pins a refusal: ReportViewer must throw its own processing exception
-            // (LocalProcessingException) whose innermost message holds the fragment. Any other exception (a missing
+            // (LocalProcessingException) whose innermost exception, written "<type name>: <message>", holds the
+            // fragment (so a fragment may name the type of that exception too). Any other exception (a missing
             // definition, bad case data, a locked file) fails the case as an error of the rig.
             string fragment = null;
             if (json.TryGetValue("fails", out var expected))
@@ -207,7 +208,7 @@ namespace ReportViewerReference
                 fragment = expected as string;
                 if (string.IsNullOrEmpty(fragment))
                 {
-                    throw new InvalidDataException("\"fails\" must be a fragment of the innermost message of the refusal");
+                    throw new InvalidDataException("\"fails\" must be a fragment of the innermost exception of the refusal");
                 }
             }
 
@@ -269,13 +270,13 @@ namespace ReportViewerReference
                 for (Exception inner = exception; inner != null; inner = inner.InnerException)
                 {
                     lines.Add(inner.GetType().FullName + ": " + OneLine(inner.Message));
-                    innermost = inner.Message;
+                    innermost = inner.GetType().FullName + ": " + inner.Message;
                 }
 
                 File.WriteAllText(Path.Combine(output, name + suffix + ".log"), exception + Environment.NewLine);
                 if (innermost.IndexOf(fragment, StringComparison.Ordinal) < 0)
                 {
-                    Console.Error.WriteLine(name + suffix + ": refused, but the innermost message does not hold \"" + fragment + "\": " + innermost);
+                    Console.Error.WriteLine(name + suffix + ": refused, but the innermost exception does not hold \"" + fragment + "\": " + innermost);
                     return false;
                 }
 

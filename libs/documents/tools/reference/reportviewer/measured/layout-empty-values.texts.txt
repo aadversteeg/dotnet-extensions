@@ -1,0 +1,4 @@
+1 22.000 35.000 UnderEmpty8
+1 252.000 35.000 UnderNull8
+1 132.000 47.000 UnderEmpty20
+1 362.000 47.000 UnderNull20

@@ -1,0 +1,1 @@
+Warning rsInvalidColor Textbox Coloursr0c0 The value of the BackgroundColor property for the text box ‘Coloursr0c0’ is “no colour”, which is not a valid BackgroundColor.

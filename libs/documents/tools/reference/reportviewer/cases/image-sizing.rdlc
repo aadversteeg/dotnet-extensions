@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Image Name="WideInWide"><Source>Embedded</Source><Value>Wide</Value><Sizing>FitProportional</Sizing><Top>0pt</Top><Left>0pt</Left><Height>30pt</Height><Width>120pt</Width><Style /></Image>
+<Image Name="WideInTall"><Source>Embedded</Source><Value>Wide</Value><Sizing>FitProportional</Sizing><Top>0pt</Top><Left>140pt</Left><Height>60pt</Height><Width>60pt</Width><Style /></Image>
+<Image Name="TallInWide"><Source>Embedded</Source><Value>Tall</Value><Sizing>FitProportional</Sizing><Top>0pt</Top><Left>220pt</Left><Height>40pt</Height><Width>80pt</Width><Style /></Image>
+<Image Name="WideFit"><Source>Embedded</Source><Value>Wide</Value><Sizing>Fit</Sizing><Top>0pt</Top><Left>320pt</Left><Height>30pt</Height><Width>120pt</Width><Style /></Image>
+<Image Name="Padded"><Source>Embedded</Source><Value>Wide</Value><Sizing>Fit</Sizing><Top>80pt</Top><Left>0pt</Left><Height>40pt</Height><Width>80pt</Width><Style><Border><Color>Black</Color><Style>Solid</Style></Border><PaddingLeft>5pt</PaddingLeft><PaddingRight>5pt</PaddingRight><PaddingTop>5pt</PaddingTop><PaddingBottom>5pt</PaddingBottom></Style></Image>
+<Rectangle Name="R"><ReportItems><Image Name="InRect"><Source>Embedded</Source><Value>Wide</Value><Sizing>Fit</Sizing><Top>10pt</Top><Left>10pt</Left><Height>30pt</Height><Width>60pt</Width><Style /></Image>
+</ReportItems><Top>80pt</Top><Left>140pt</Left><Height>60pt</Height><Width>120pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor></Style></Rectangle>
+<Textbox Name="Grows"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>="Grows 1" &amp; vbCrLf &amp; "Grows 2" &amp; vbCrLf &amp; "Grows 3"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>80pt</Top><Left>300pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Image Name="Under"><Source>Embedded</Source><Value>Tall</Value><Sizing>FitProportional</Sizing><Top>110pt</Top><Left>300pt</Left><Height>30pt</Height><Width>60pt</Width><Style /></Image>
+    </ReportItems>
+    <Height>220pt</Height>
+    <Style><BackgroundColor>#E0E020</BackgroundColor></Style>
+  </Body>
+  <Width>480pt</Width>
+  <Page>
+    <PageHeight>297mm</PageHeight>
+    <PageWidth>210mm</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+  <EmbeddedImages>
+    <EmbeddedImage Name="Wide"><MIMEType>image/png</MIMEType><ImageData>iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAIAAABwJOjsAAAALklEQVR42u3NMQ0AAAzDsEEp9EErlHHI3kj+PU2wLDfGxsbGOH68bYMZGxsbYwfIEegul7DlkAAAAABJRU5ErkJggg==</ImageData></EmbeddedImage>
+    <EmbeddedImage Name="Tall"><MIMEType>image/png</MIMEType><ImageData>iVBORw0KGgoAAAANSUhEUgAAABQAAAAoCAYAAAD+MdrbAAAANUlEQVR42u3MMQEAMAzDsEEx1EEZtDDpKOSvD706gWnwOsfQ0NDQcG0ImUbCbRgaGhoarg0/7aSiAx67hkkAAAAASUVORK5CYII=</ImageData></EmbeddedImage>
+  </EmbeddedImages>
+</Report>

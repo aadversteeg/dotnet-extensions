@@ -12,6 +12,7 @@ are Lato 8 pt. The expressions use only field and parameter references, First, S
 import importlib.util
 import json
 import os
+import re
 import sys
 from xml.sax.saxutils import escape, quoteattr
 
@@ -107,8 +108,12 @@ def data_sets_xml(data_sets):
     return text + "  </DataSets>\n"
 
 
+# A default value written as a null (`<Value xsi:nil="true" />`).
+NIL = object()
+
+
 def parameters_xml(parameters):
-    """`parameters`: [(name, data type, nullable, allow blank, default or None)]."""
+    """`parameters`: [(name, data type, nullable, allow blank, default or None or NIL)]."""
     if not parameters:
         return ""
     text = "  <ReportParameters>\n"
@@ -116,7 +121,10 @@ def parameters_xml(parameters):
         text += f"    <ReportParameter Name=\"{name}\">\n      <DataType>{kind}</DataType>\n"
         if nullable:
             text += "      <Nullable>true</Nullable>\n"
-        if default is not None:
+        if default is NIL:
+            text += ("      <DefaultValue><Values><Value xsi:nil=\"true\" "
+                     "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" /></Values></DefaultValue>\n")
+        elif default is not None:
             text += f"      <DefaultValue><Values><Value>{xml_text(default)}</Value></Values></DefaultValue>\n"
         if allow_blank:
             text += "      <AllowBlank>true</AllowBlank>\n"
@@ -446,8 +454,33 @@ def labelled(prefix, rows):
     return [[f"{prefix} {cell}" if index % 2 == 0 and cell else cell for index, cell in enumerate(row)] for row in rows]
 
 
-def scopes_case():
+DATA_SET_NAMES = ("Lines", "Empty", "AllNull", "Values", "Items", "Large")
+
+
+def named_scope(expression):
+    """The scope argument of an aggregate in the expression that is no dataset name (a table or a group), or None."""
+    for scope in re.findall(r',\s*"([^"]*)"\)', expression or ""):
+        if scope not in DATA_SET_NAMES:
+            return scope
+    return None
+
+
+def dataset_scopes_only(rows):
+    """Table rows of (label, expression, label, expression) where each pair whose aggregate names a table or a group as
+    its scope is emptied: both boxes stay, without text, so that nothing else of the definition changes."""
+    result = []
+    for row in rows:
+        row = list(row)
+        for index in range(1, len(row), 2):
+            if named_scope(row[index]):
+                row[index - 1] = row[index] = ""
+        result.append(row)
+    return result
+
+
+def scopes_case(subset=False):
     """Aggregates in table header, detail and footer rows; named scopes in the body and inside the table; no rows."""
+    keep = (lambda *rows: [dataset_scopes_only(r) for r in rows]) if subset else (lambda *rows: list(rows))
     rows = [Row("body First(Kind, Lines)", '=First(Fields!Kind.Value, "Lines")'),
             Row("body Sum(Qty, Lines)", '=Sum(Fields!Qty.Value, "Lines")'),
             Row("body CountRows(Lines)", '=CountRows("Lines")'),
@@ -480,13 +513,14 @@ def scopes_case():
                                              ["CountRows()", "=CountRows()", "Sum(Qty) & |",
                                               '=Sum(Fields!Qty.Value) & "|"']])
     return body_and_tables(rows, [
-        lambda top: table("Scoped", "Lines", top, labelled("header", aggregates), detail, footer),
-        lambda top: table("EmptyTable", "Empty", top, empty_header, empty_detail, empty_footer)])
+        lambda top: table("Scoped", "Lines", top, *keep(labelled("header", aggregates), detail, footer)),
+        lambda top: table("EmptyTable", "Empty", top, *keep(empty_header, empty_detail, empty_footer))])
 
 
-def groups_case():
+def groups_case(subset=False):
     """One group per table, on one field, with static rows only (each group prints its rows once): a group on Kind (a
     null key, keys that differ in case) and one on Code (decimal 1 against 1.0)."""
+    keep = (lambda *rows: [dataset_scopes_only(r) for r in rows]) if subset else (lambda *rows: list(rows))
     header = labelled("table header", [["Sum(Qty)", "=Sum(Fields!Qty.Value)", "CountRows()", "=CountRows()"]])
     group_rows = labelled("group", [
         ["First(Kind)", "=First(Fields!Kind.Value)", "Sum(Qty)", "=Sum(Fields!Qty.Value)"],
@@ -499,8 +533,10 @@ def groups_case():
                                         ["plain Code", "=Fields!Code.Value", "CountRows()", "=CountRows()"]])
     return body_and_tables([Row("rows in data order", "Kind: b a B null a b; Qty: 2 3 1 4 5 6"),
                             Row("rows in data order", "Code: 1 1.0 2 2.00 null 1")], [
-        lambda top: table("KindTable", "Lines", top, header, [], footer, group=("ByKind", "=Fields!Kind.Value", group_rows, [])),
-        lambda top: table("CodeTable", "Lines", top, [], [], [], group=("ByCode", "=Fields!Code.Value", code_rows, []))])
+        lambda top: table("KindTable", "Lines", top, *keep(header, [], footer),
+                          group=("ByKind", "=Fields!Kind.Value", keep(group_rows)[0], [])),
+        lambda top: table("CodeTable", "Lines", top, [], [], [],
+                          group=("ByCode", "=Fields!Code.Value", keep(code_rows)[0], []))])
 
 
 FILTER_DETAIL = labelled("detail", [["Kind", "=Fields!Kind.Value", "Qty", "=Fields!Qty.Value"]])
@@ -538,8 +574,8 @@ def visibility_case():
     """Hidden by expression: textboxes, whole tables, static footer rows and group header rows."""
     rows = [Row(f"box hidden {label}", "printed", hidden=f"={value}") for label, value in (
         ("Not Yes", f"Not {first('Yes')}"), ("Yes", first("Yes")), ("No", first("No")))]
-    group_rows = [["group row Kind, hidden when", "=First(Fields!Kind.Value)",
-                   "Sum(Qty) = First(Qty, Lines) * 4", "=Sum(Fields!Qty.Value)"]]
+    group_rows = [["group row hidden when Sum(Qty) = First(Qty, Lines) * 4: First(Kind)", "=First(Fields!Kind.Value)",
+                   "Sum(Qty)", "=Sum(Fields!Qty.Value)"]]
     footer = [["footer hidden Sum(Qty) = Sum(Qty, Lines)", "=Sum(Fields!Qty.Value)", "", ""],
               ["footer hidden Sum(Qty) = First(Qty, Lines)", "=Sum(Fields!Qty.Value)", "", ""],
               ["footer hidden true", "=Sum(Fields!Qty.Value)", "", ""]]
@@ -601,6 +637,13 @@ def single_cases():
         "data-hidden-null": ([Row("box hidden BoolNull", "printed", hidden=f"={first('BoolNull')}")], values),
         "data-hidden-error": ([Row("box hidden Text * 2 = 1", "printed", hidden=f"={first('Text')} * 2 = 1")], values),
         "data-lexical-spaces": ([Row("spaces around ! and .", '=First(Fields ! IntSeven . Value, "Values")')], values),
+        "data-lexical-leading": ([Row("value: tab, then =1 + 1", "\t=1 + 1"),
+                                  Row("value: line feed, then =1 + 1", "\n=1 + 1"),
+                                  Row("value: carriage return and line feed, then =1 + 1", "\r\n=1 + 1")], values),
+        "data-parameter-nil-default": ([Row("Nil (default null, not given)", "=Parameters!Nil.Value"),
+                                        Row("Nil & x", '=Parameters!Nil.Value & "x"'),
+                                        Row("[ & Nil & ]", '="[" & Parameters!Nil.Value & "]"')],
+                                       (None, [("Nil", "String", True, False, NIL)], None, None)),
         "data-body-field": ([Row("body Qty, one dataset", "=Fields!Qty.Value")], lines_only),
         "data-body-aggregate": ([Row("body Sum(Qty), one dataset", "=Sum(Fields!Qty.Value)"),
                                  Row("body CountRows(), one dataset", "=CountRows()")], lines_only),
@@ -640,7 +683,7 @@ REFUSED = {
     "data-hidden-integer": "returned a data type that is not valid",
     "data-hidden-error": "The Hidden expression for the text box",
     "data-row-hidden-error": "The Hidden expression for the tablix",
-    "data-lexical-spaces": "processing",
+    "data-lexical-spaces": "System.InvalidOperationException: processing",
     "data-body-field-two": "without specifying a dataset aggregate",
     "data-parameter-undeclared": "that is not defined in this report",
     "data-parameter-missing": "have not been specified",
@@ -674,12 +717,14 @@ def main():
     write_definition(folder, "data-operators-report-nl-nl", report(items, bottom, VALUE_SETS, language="nl-NL"))
     write_case(folder, "data-operators-report-nl-nl", "data-operators-report-nl-nl", data_sets=VALUE_DATA)
 
-    items, bottom = scopes_case()
-    write_definition(folder, "data-table-scopes", report(items, bottom, lines_sets()))
-    write_case(folder, "data-table-scopes", "data-table-scopes", data_sets=TABLE_DATA)
-    items, bottom = groups_case()
-    write_definition(folder, "data-table-groups", report(items, bottom, lines_sets()))
-    write_case(folder, "data-table-groups", "data-table-groups", data_sets=TABLE_DATA)
+    # Each twice: as measured first, and with only dataset names as scopes (the engine's subset).
+    for suffix, subset in (("", False), ("-subset", True)):
+        items, bottom = scopes_case(subset)
+        write_definition(folder, "data-table-scopes" + suffix, report(items, bottom, lines_sets()))
+        write_case(folder, "data-table-scopes" + suffix, "data-table-scopes" + suffix, data_sets=TABLE_DATA)
+        items, bottom = groups_case(subset)
+        write_definition(folder, "data-table-groups" + suffix, report(items, bottom, lines_sets()))
+        write_case(folder, "data-table-groups" + suffix, "data-table-groups" + suffix, data_sets=TABLE_DATA)
 
     items, bottom, data_sets = filter_dataset_case()
     write_definition(folder, "data-filter-dataset", report(items, bottom, data_sets, FILTER_PARAMETERS))
