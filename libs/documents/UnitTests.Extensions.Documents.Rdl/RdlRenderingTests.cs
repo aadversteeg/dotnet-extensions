@@ -226,6 +226,22 @@ public class RdlRenderingTests
         Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).Should().OnlyContain(box => box.Style.Text!.WhiteSpaceCollapse == WhiteSpaceCollapse.Preserve);
     }
 
+    /// <summary>The front-end asks for ReportViewer's text rules (README of the reference, "What the reference does") and keeps
+    /// every other policy at its default.</summary>
+    [Fact]
+    public void The_document_asks_for_ReportViewer_s_text_rules()
+    {
+        var profile = Document(Textbox("Text", "Text")).Profile;
+
+        profile.Should().Be(LayoutProfile.Default with
+        {
+            FontMetricRounding = FontMetricRounding.WindowsThousandthInches,
+            LengthRounding = LengthRounding.ThousandthInches,
+            TextAdvances = TextAdvances.MeasuredKernedDrawnPlain,
+            TextClip = TextClip.ContentBox,
+        });
+    }
+
     /// <summary>The two kinds of hiding, <c>CanGrow</c>, <c>ZIndex</c> and the padding reach the placement.</summary>
     [Fact]
     public void Hiding_growth_order_and_padding_reach_the_placement()
