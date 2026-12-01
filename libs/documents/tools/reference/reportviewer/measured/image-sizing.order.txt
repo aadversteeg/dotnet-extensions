@@ -1,9 +1,15 @@
 1 shape 1
+1 image 1
+1 image 2
+1 image 3
+1 image 4
+1 image 5
 1 shape 2
 1 shape 3
 1 shape 4
 1 shape 5
 1 shape 6
+1 image 6
 1 shape 7
 1 text 1
 1 text 2
@@ -11,3 +17,4 @@
 1 text 4
 1 text 5
 1 text 6
+1 image 7
