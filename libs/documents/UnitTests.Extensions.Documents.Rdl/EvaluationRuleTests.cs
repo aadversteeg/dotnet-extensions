@@ -128,6 +128,21 @@ public class EvaluationRuleTests
         Problems(text, new RdlData { Parameters = [new RdlParameter("P", value)] }).Should().ContainSingle().Which.Code.Should().Be(RdlErrorCodes.Data.Parameter);
     }
 
+    [Fact]
+    public void Null_names_and_a_dataset_given_twice_are_data_errors()
+    {
+        var text = Report(Box("=Sum(Fields!Qty.Value)"), LinesDataSet);
+        var data = new RdlData
+        {
+            DataSets = [Six, Six, new RdlDataSet(null!, ["X"], []), null!, new RdlDataSet("Lines2", [null!], [])],
+            Parameters = [new RdlParameter(null!, "x"), null!],
+        };
+        Problems(text, data).Select(problem => problem.Code).Should().BeEquivalentTo([
+            RdlErrorCodes.Data.DataSet, RdlErrorCodes.Data.DataSet, RdlErrorCodes.Data.DataSet, RdlErrorCodes.Data.Parameter, RdlErrorCodes.Data.Parameter]);
+        var columns = Report(Box("=Sum(Fields!Qty.Value)"), DataSets(DataSet("Lines", "Qty")));
+        Problems(columns, new RdlData { DataSets = [new RdlDataSet("Lines", [null!], [[1]])] }).Should().ContainSingle().Which.Code.Should().Be(RdlErrorCodes.Data.Field);
+    }
+
     // ---- Constants -----------------------------------------------------------------------------------------------
 
     [Theory]
@@ -228,6 +243,15 @@ public class EvaluationRuleTests
         var report = Evaluated(Report(Tablix(rows, members), LinesDataSet), With(Six));
         Texts(report).Should().Equal("b", string.Empty, "shown");
         ((RdlEvaluatedTablix)report.Body[0]).Rows.Select(row => row.Hiding).Should().Equal(RdlHiding.Shown, RdlHiding.Expression, RdlHiding.Shown, RdlHiding.Constant, RdlHiding.Expression, RdlHiding.Shown);
+    }
+
+    [Fact]
+    public void Hidden_on_the_group_member_itself_is_evaluated_per_group()
+    {
+        var members = "<TablixMember><Group Name=\"ByKind\"><GroupExpressions><GroupExpression>=Fields!Kind.Value</GroupExpression></GroupExpressions></Group>" + Hidden("=Sum(Fields!Qty.Value) = 8") + "</TablixMember>";
+        var report = Evaluated(Report(Tablix(Row(Cell("=First(Fields!Kind.Value) & Sum(Fields!Qty.Value)", "G")), members), LinesDataSet), With(Six));
+        Texts(report).Should().Equal("b9", "4");
+        ((RdlEvaluatedTablix)report.Body[0]).Rows.Select(row => row.Hiding).Should().Equal(RdlHiding.Shown, RdlHiding.Expression, RdlHiding.Shown);
     }
 
     [Fact]
@@ -365,6 +389,17 @@ public class EvaluationRuleTests
         var background = evaluation.Result.Value.Body[0].Background;
         background?.ToString().Should().Be(expected);
         evaluation.Warnings.Select(warning => warning.Kind).Should().Equal(warns ? [RdlWarningKind.InvalidColor] : []);
+    }
+
+    [Fact]
+    public void A_failing_background_does_not_hide_another_warning_of_the_item()
+    {
+        var text = Report(Box("=First(Fields!Kind.Value) * 2", "<Style><BackgroundColor>=First(Fields!Kind.Value) * 3</BackgroundColor></Style>")
+            + "<Image Name=\"I\"><Source>Embedded</Source><Value>=First(Fields!Kind.Value) * 4</Value><Style><BackgroundColor>=First(Fields!Kind.Value) * 5</BackgroundColor></Style></Image>", LinesDataSet);
+        var evaluation = EvaluationTests.Evaluate(text, With(Six));
+        evaluation.Warnings.Select(warning => (warning.ItemName, warning.Position)).Should().Equal(
+            ("Box", At(text, "=First(Fields!Kind.Value) * 3")), ("Box", At(text, "=First(Fields!Kind.Value) * 2")),
+            ("I", At(text, "=First(Fields!Kind.Value) * 5")), ("I", At(text, "=First(Fields!Kind.Value) * 4")));
     }
 
     [Fact]

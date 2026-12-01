@@ -123,6 +123,9 @@ public class EvaluationTests
     [InlineData("=Not {I64}", "-8")]
     [InlineData("=Not {Nul}", "-1")]
     [InlineData("=Not {Dec}", "-9")]
+    [InlineData("=Not ({Dec} - 5)", "-3")]
+    [InlineData("=Not ({Dec} - 4)", "-5")]
+    [InlineData("=Not ({Dec} - 10)", "1")]
     [InlineData("=Not {Dbl}", "-3")]
     [InlineData("=Not {Str}", "-13")]
     [InlineData("=Not {Txt}", "#Error")]
@@ -276,6 +279,21 @@ public class EvaluationTests
         ((RdlEvaluatedTextbox)Evaluated(text).Body[0]).Text.Should().Be("1234567.891");
     }
 
+    private static List<string> GroupTexts(string[] keys)
+    {
+        var filter = "<Filters><Filter><FilterExpression>=Fields!K.Value</FilterExpression><Operator>Equal</Operator><FilterValues><FilterValue>i</FilterValue></FilterValues></Filter></Filters>";
+        var tablix = $"""
+            <Tablix Name="T"><TablixBody><TablixColumns><TablixColumn><Width>1in</Width></TablixColumn></TablixColumns>
+            <TablixRows><TablixRow><Height>1in</Height><TablixCells><TablixCell><CellContents><Textbox Name="C"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!K.Value) &amp; "=" &amp; CountRows()</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></CellContents></TablixCell></TablixCells></TablixRow></TablixRows></TablixBody>
+            <TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy>
+            <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="G"><GroupExpressions><GroupExpression>=Fields!K.Value</GroupExpression></GroupExpressions></Group></TablixMember></TablixMembers></TablixRowHierarchy>
+            <DataSetName>K</DataSetName></Tablix>
+            """;
+        var text = Report(tablix + tablix.Replace("Name=\"T\"", "Name=\"F\"", StringComparison.Ordinal).Replace("Name=\"C\"", "Name=\"D\"", StringComparison.Ordinal).Replace("Name=\"G\"", "Name=\"H\"", StringComparison.Ordinal).Replace("</DataSetName>", "</DataSetName>" + filter, StringComparison.Ordinal), DataSets(DataSet("K", "K")));
+        var data = new RdlData { DataSets = [new RdlDataSet("K", ["K"], [.. keys.Select(key => (ValueList<RdlValue>)[key])])] };
+        return [.. ReferenceData.Printing(Evaluated(text, data)).Select(box => box.Text)];
+    }
+
     [Theory]
     [InlineData("de-CH")]
     [InlineData("tr-TR")]
@@ -283,7 +301,7 @@ public class EvaluationTests
     [InlineData("fa-IR")]
     public void The_machine_culture_changes_nothing(string culture)
     {
-        string[] values = ["={Big}", "={Neg}", "={Dbl} / 3", "={Date}", "={Midnight}", "=CStr({Date})", "={Str} + {I32}", "=\"1234.5\" + 7", "={Txt} = \"ABC\""];
+        string[] values = ["={Big}", "={Neg}", "={Dbl} / 3", "={Date}", "={Midnight}", "=CStr({Date})", "={Str} + {I32}", "=\"1234.5\" + 7", "={Txt} = \"ABC\"", "=0 - {I32}", "=0 - {I64}", "={Date} = \"3/15/2026 2:30:05 PM\"", "={Date} = \"15-3-2026 14:30:05\"", "=\"i\" = \"I\""];
         string[] formats = ["", "<Format>n2</Format>", "<Format>f2</Format>", "<Format>MMMM yyyy</Format>", "<Format>dd/MM/yyyy</Format>"];
         var cases = (from value in values from format in formats from language in new[] { "", "<Language>nl-NL</Language>" } select (value, format + language)).ToList();
         var expected = cases.Select(item => Print(item.value, item.Item2)).ToList();
@@ -301,6 +319,19 @@ public class EvaluationTests
             CultureInfo.CurrentUICulture = originalUi;
         }
 
-        expected.Should().Contain(["1234567.891", "1.234.567,89", "March 2026", "maart 2026", "15-03-2026", "1241.5", "False"]);
+        expected.Should().Contain(["1234567.891", "1.234.567,89", "March 2026", "maart 2026", "15-03-2026", "1241.5", "False", "-7", "True"]);
+        string[] keys = ["i", "I", "ı", "İ", "b"];
+        var grouped = GroupTexts(keys);
+        grouped.Should().Equal("i=2", "ı=1", "İ=1", "b=1", "i=2");
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+            GroupTexts(keys).Should().Equal(grouped);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+            CultureInfo.CurrentUICulture = originalUi;
+        }
     }
 }

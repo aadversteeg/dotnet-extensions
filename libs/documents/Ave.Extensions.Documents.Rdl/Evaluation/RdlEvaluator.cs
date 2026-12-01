@@ -22,7 +22,7 @@ internal sealed class RdlEvaluator
     private readonly RdlReport _report;
     private readonly RdlLanguage _language;
     private readonly List<RdlWarning> _warnings = [];
-    private readonly HashSet<(string Item, int Run)> _warned = [];
+    private readonly HashSet<(string Item, string Slot)> _warned = [];
     private readonly Dictionary<string, Source> _sources = new(StringComparer.Ordinal);
     private readonly Dictionary<string, RdlValue> _parameters = new(StringComparer.Ordinal);
 
@@ -152,8 +152,11 @@ internal sealed class RdlEvaluator
         var given = new Dictionary<string, RdlDataSet>(StringComparer.Ordinal);
         foreach (var dataSet in data.DataSets)
         {
-            ArgumentNullException.ThrowIfNull(dataSet);
-            if (!given.TryAdd(dataSet.Name, dataSet))
+            if (dataSet?.Name is null)
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.DataSet, dataSet is null ? "The data gives a dataset that is null." : "The data gives a dataset without a name.", string.Empty, null));
+            }
+            else if (!given.TryAdd(dataSet.Name, dataSet))
             {
                 problems.Add(Problem(RdlErrorCodes.Data.DataSet, $"The data gives the dataset '{InputQuote.Of(dataSet.Name)}' twice.", dataSet.Name, null));
             }
@@ -176,7 +179,12 @@ internal sealed class RdlEvaluator
             var complete = true;
             for (var i = 0; i < dataSet.Fields.Count; i++)
             {
-                if (!columns.TryAdd(dataSet.Fields[i], i))
+                if (dataSet.Fields[i] is null)
+                {
+                    problems.Add(Problem(RdlErrorCodes.Data.Field, $"Column {i + 1} of the dataset '{InputQuote.Of(dataSet.Name)}' has no name.", string.Empty, definition.Position));
+                    complete = false;
+                }
+                else if (!columns.TryAdd(dataSet.Fields[i], i))
                 {
                     problems.Add(Problem(RdlErrorCodes.Data.Field, $"The dataset '{InputQuote.Of(dataSet.Name)}' names the column '{InputQuote.Of(dataSet.Fields[i])}' twice.", dataSet.Fields[i], definition.Position));
                     complete = false;
@@ -227,8 +235,11 @@ internal sealed class RdlEvaluator
         var values = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var parameter in data.Parameters)
         {
-            ArgumentNullException.ThrowIfNull(parameter);
-            if (!declared.ContainsKey(parameter.Name))
+            if (parameter?.Name is null)
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Parameter, parameter is null ? "The data gives a parameter that is null." : "The data gives a parameter without a name.", string.Empty, null));
+            }
+            else if (!declared.ContainsKey(parameter.Name))
             {
                 problems.Add(Problem(RdlErrorCodes.Data.Parameter, $"The data gives the parameter '{InputQuote.Of(parameter.Name)}', which the report does not declare.", parameter.Name, null));
             }
@@ -313,7 +324,7 @@ internal sealed class RdlEvaluator
             RdlTextbox textbox => new RdlEvaluatedTextbox(textbox, hiding, background, [.. textbox.Paragraph.TextRuns.Select((run, index) => TextRun(run, index, textbox.Frame.Name, context))]),
             RdlRectangle rectangle => new RdlEvaluatedRectangle(rectangle, hiding, background, Items(rectangle.ReportItems, context)),
             RdlImage image => new RdlEvaluatedImage(image, hiding, background, ImageName(image, context)),
-            RdlSubreport subreport => new RdlEvaluatedSubreport(subreport, hiding, background, [.. subreport.Parameters.Select(parameter => new RdlEvaluatedParameter(parameter.Name, Value(parameter.Value, context, subreport.Frame.Name, -1)))]),
+            RdlSubreport subreport => new RdlEvaluatedSubreport(subreport, hiding, background, [.. subreport.Parameters.Select(parameter => new RdlEvaluatedParameter(parameter.Name, Value(parameter.Value, context, subreport.Frame.Name, "parameter " + parameter.Name, $"The parameter '{parameter.Name}' of '{subreport.Frame.Name}'")))]),
             _ => throw new InvalidOperationException("Unknown report item " + item.GetType().Name),
         };
     }
@@ -354,13 +365,13 @@ internal sealed class RdlEvaluator
         }
         catch (RdlFailure failure)
         {
-            Warn(failure, box, index, run.Value.Position);
+            Warn(failure, box, "run " + index, $"The value of the text run {index + 1} of '{box}'", run.Value.Position);
             return new RdlEvaluatedRun(run, RdlValue.Null, "#Error", true);
         }
     }
 
     /// <summary>A value that may fail without ending the evaluation: null and a warning when it fails.</summary>
-    private RdlValue Value(RdlProperty<string> property, Context context, string item, int run)
+    private RdlValue Value(RdlProperty<string> property, Context context, string item, string slot, string what)
     {
         if (!property.IsExpression)
         {
@@ -373,19 +384,20 @@ internal sealed class RdlEvaluator
         }
         catch (RdlFailure failure)
         {
-            Warn(failure, item, run, property.Position);
+            Warn(failure, item, slot, what, property.Position);
             return RdlValue.Null;
         }
     }
 
     private string? ImageName(RdlImage image, Context context) =>
-        Value(image.Value, context, image.Frame.Name, -1) is { IsNull: false } value ? RdlText.Convert(value, _language) : null;
+        Value(image.Value, context, image.Frame.Name, "image", $"The value of the image '{image.Frame.Name}'") is { IsNull: false } value ? RdlText.Convert(value, _language) : null;
 
-    private void Warn(RdlFailure failure, string item, int run, TextPosition position)
+    /// <summary>One warning per item and place in it (a text run, the image value, a subreport parameter, the
+    /// background), however often the item repeats.</summary>
+    private void Warn(RdlFailure failure, string item, string slot, string what, TextPosition position)
     {
-        if (_warned.Add((item, run)))
+        if (_warned.Add((item, slot)))
         {
-            var what = run >= 0 ? $"The value of the text run {run + 1} of '{item}'" : $"An expression of '{item}'";
             _warnings.Add(new RdlWarning(failure.Kind, item, $"{what} fails: {failure.Message}", position));
         }
     }
@@ -404,7 +416,7 @@ internal sealed class RdlEvaluator
             return property.Value.Value;
         }
 
-        var value = Value(new RdlProperty<string>(string.Empty, property.Expression, property.Text, property.Position), context, frame.Name, -1);
+        var value = Value(new RdlProperty<string>(string.Empty, property.Expression, property.Text, property.Position), context, frame.Name, "background", $"The background colour of '{frame.Name}'");
         if (value.IsNull)
         {
             return null;
