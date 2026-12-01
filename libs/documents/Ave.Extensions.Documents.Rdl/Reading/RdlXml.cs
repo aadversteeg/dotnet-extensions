@@ -7,8 +7,9 @@ using Ave.Extensions.Documents.Core;
 
 namespace Ave.Extensions.Documents.Rdl.Reading;
 
-/// <summary>An attribute of the report definition's elements (no namespace or the report definition's).</summary>
-internal sealed record RdlXmlAttribute(string Name, string Value, TextPosition Position);
+/// <summary>An attribute of the report definition's elements: in no namespace or the report definition's, or in the
+/// XML Schema instance namespace (<see cref="IsSchemaInstance"/>, named with its prefix), which the reader judges itself.</summary>
+internal sealed record RdlXmlAttribute(string Name, string Value, TextPosition Position, bool IsSchemaInstance = false);
 
 /// <summary>
 /// An element of the report definition's namespace, with its place and its text. Elements and attributes of other
@@ -17,7 +18,9 @@ internal sealed record RdlXmlAttribute(string Name, string Value, TextPosition P
 internal sealed class RdlXmlElement
 {
     private readonly List<(int Offset, bool CData, int Start, int Length)> _chunks = [];
+    private readonly List<int[]?> _offsets = [];
     private readonly StringBuilder _text = new();
+    private string? _textValue;
     private readonly RdlXmlSource _source;
 
     public RdlXmlElement(RdlXmlSource source, string name, TextPosition position)
@@ -26,6 +29,9 @@ internal sealed class RdlXmlElement
         Name = name;
         Position = position;
     }
+
+    /// <summary>The text of the file the element is in.</summary>
+    public RdlXmlSource Source => _source;
 
     /// <summary>The local name.</summary>
     public string Name { get; }
@@ -40,7 +46,7 @@ internal sealed class RdlXmlElement
     public List<RdlXmlElement> Children { get; } = [];
 
     /// <summary>The element's own text (its text and CDATA children joined), entities decoded.</summary>
-    public string Text => _text.ToString();
+    public string Text => _textValue ??= _text.ToString();
 
     /// <summary>Whether the element's own text holds more than white space.</summary>
     public bool HasText => Text.AsSpan().Trim().Length > 0;
@@ -52,11 +58,15 @@ internal sealed class RdlXmlElement
     internal void AddText(string value, int offset, bool cdata)
     {
         _chunks.Add((offset, cdata, _text.Length, value.Length));
+        _offsets.Add(null);
         _text.Append(value);
+        _textValue = null;
     }
 
     /// <summary>The place in the file of a character of <see cref="Text"/>: the line and column of the character as
     /// written, across entity references and line breaks; the element's place when it has no text.</summary>
+    /// <remarks>Linear in the text in all: each text chunk's table of raw offsets is built once, on the first place
+    /// asked in it; a place is then a search of the chunks and of the lines.</remarks>
     /// <param name="index">The index in <see cref="Text"/>.</param>
     /// <returns>The place.</returns>
     public TextPosition PositionOf(int index)
@@ -66,17 +76,24 @@ internal sealed class RdlXmlElement
             return Position;
         }
 
-        var chunk = _chunks[^1];
-        foreach (var candidate in _chunks)
+        // The last chunk that starts at or before the index.
+        int low = 0, high = _chunks.Count - 1;
+        while (low < high)
         {
-            if (index < candidate.Start + candidate.Length)
+            var middle = (low + high + 1) / 2;
+            if (_chunks[middle].Start <= index)
             {
-                chunk = candidate;
-                break;
+                low = middle;
+            }
+            else
+            {
+                high = middle - 1;
             }
         }
 
-        return _source.PositionAfter(chunk.Offset, chunk.CData, Math.Max(0, index - chunk.Start));
+        var chunk = _chunks[low];
+        var offsets = _offsets[low] ??= _source.RawOffsets(chunk.Offset, chunk.CData, chunk.Length);
+        return _source.PositionAt(offsets[Math.Clamp(index - chunk.Start, 0, chunk.Length)]);
     }
 
     /// <summary>The place of the first character of the text that is not white space; the element's place when there
@@ -141,47 +158,54 @@ internal sealed class RdlXmlSource
         return new TextPosition(line + 1, offset - _lineStarts[line] + 1);
     }
 
-    /// <summary>The place of the character <paramref name="decoded"/> characters after the start of a text chunk at
-    /// <paramref name="offset"/>, decoding entity references (outside CDATA) and line breaks as XML does.</summary>
-    public TextPosition PositionAfter(int offset, bool cdata, int decoded)
+    /// <summary>The characters walked to build tables of raw offsets: the work the places of one parse cost.</summary>
+    public long Steps { get; private set; }
+
+    /// <summary>For a text chunk at <paramref name="offset"/> of <paramref name="length"/> decoded characters, the raw
+    /// offset of each decoded character (and of the end), decoding entity references (outside CDATA) and line breaks
+    /// as XML does; one walk over the chunk.</summary>
+    public int[] RawOffsets(int offset, bool cdata, int length)
     {
+        var offsets = new int[length + 1];
         var i = offset;
         var text = _text;
-        while (decoded > 0 && i < text.Length)
+        var decoded = 0;
+        while (decoded < length && i < text.Length)
         {
+            Steps++;
+            offsets[decoded] = i;
             var c = text[i];
             if (c == '\r')
             {
                 i += i + 1 < text.Length && text[i + 1] == '\n' ? 2 : 1;
-                decoded--;
+                decoded++;
             }
-            else if (c == '&' && !cdata)
+            else if (c == '&' && !cdata && text.IndexOf(';', i) is var end and > 0)
             {
-                var end = text.IndexOf(';', i);
-                if (end < 0)
-                {
-                    break;
-                }
-
                 var reference = text.AsSpan(i + 1, end - i - 1);
-                // A character reference above U+FFFF decodes to two UTF-16 code units.
-                var units = reference.Length > 1 && reference[0] == '#' && CodePointOf(reference) > 0xFFFF ? 2 : 1;
-                if (decoded < units)
+                // A character reference above U+FFFF decodes to two UTF-16 code units, both at the reference.
+                if (reference.Length > 1 && reference[0] == '#' && CodePointOf(reference) > 0xFFFF && decoded + 1 < length)
                 {
-                    break;
+                    offsets[++decoded] = i;
                 }
 
-                decoded -= units;
+                Steps += end - i;
+                decoded++;
                 i = end + 1;
             }
             else
             {
                 i++;
-                decoded--;
+                decoded++;
             }
         }
 
-        return PositionAt(i);
+        for (; decoded <= length; decoded++)
+        {
+            offsets[decoded] = Math.Min(i, text.Length);
+        }
+
+        return offsets;
     }
 
     private static int CodePointOf(ReadOnlySpan<char> reference) =>
@@ -198,6 +222,9 @@ internal static class RdlXmlReader
 {
     /// <summary>The namespace of report definitions of schema 2008/01.</summary>
     public const string Namespace = "http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition";
+
+    /// <summary>The XML Schema instance namespace (<c>xsi:nil</c>).</summary>
+    public const string SchemaInstanceNamespace = "http://www.w3.org/2001/XMLSchema-instance";
 
     /// <summary>Reads the tree, or the well-formedness problem (its message, the text found and the place).</summary>
     public static (RdlXmlElement? Root, string RootNamespace, (string Message, string Value, TextPosition Position)? Problem) Read(string text)
@@ -303,10 +330,15 @@ internal static class RdlXmlReader
 
         do
         {
-            // Namespace declarations and attributes of other namespaces (the designer's) are skipped by rule.
+            // Namespace declarations and attributes of other namespaces (the designer's) are skipped by rule; those of
+            // the XML Schema instance namespace (xsi:nil) are kept for the reader to judge.
             if (reader.NamespaceURI.Length == 0 || reader.NamespaceURI == rootNamespace)
             {
                 element.Attributes.Add(new RdlXmlAttribute(reader.LocalName, reader.Value, new TextPosition(info.LineNumber, info.LinePosition)));
+            }
+            else if (reader.NamespaceURI == SchemaInstanceNamespace)
+            {
+                element.Attributes.Add(new RdlXmlAttribute(reader.Name, reader.Value, new TextPosition(info.LineNumber, info.LinePosition), IsSchemaInstance: true));
             }
         }
         while (reader.MoveToNextAttribute());
