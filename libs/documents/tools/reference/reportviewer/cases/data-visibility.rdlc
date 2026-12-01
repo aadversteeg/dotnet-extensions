@@ -67,7 +67,7 @@
       </Textbox>
       <Tablix Name="RowsTable">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="RowsTabler0c0">
@@ -106,13 +106,13 @@
         <Top>64pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
-        <Width>500pt</Width>
+        <Width>570pt</Width>
         <Visibility><Hidden>=(CountRows() = 0)</Hidden></Visibility>
         <Style />
       </Tablix>
       <Tablix Name="EmptyTable">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="EmptyTabler0c0">
@@ -151,19 +151,19 @@
         <Top>96pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
-        <Width>500pt</Width>
+        <Width>570pt</Width>
         <Visibility><Hidden>=(CountRows() = 0)</Hidden></Visibility>
         <Style />
       </Tablix>
       <Tablix Name="GroupTable">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="GroupTabler0c0">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group header Kind</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group row Kind, hidden when</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
@@ -177,7 +177,7 @@
       <Textbox Name="GroupTabler0c2">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group header Sum(Qty)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty) = First(Qty, Lines) * 4</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
@@ -192,28 +192,28 @@
       <Textbox Name="GroupTabler1c0">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>detail Kind</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>footer hidden Sum(Qty) = Sum(Qty, Lines)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="GroupTabler1c1">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Kind.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="GroupTabler1c2">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>detail Qty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value></Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="GroupTabler1c3">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Qty.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value></Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell></TablixCells></TablixRow>
@@ -221,7 +221,7 @@
       <Textbox Name="GroupTabler2c0">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>footer hidden Sum(Qty) = Sum(Qty, Lines)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>footer hidden Sum(Qty) = First(Qty, Lines)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
@@ -250,7 +250,7 @@
       <Textbox Name="GroupTabler3c0">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>footer hidden Sum(Qty) = First(Qty, Lines)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>footer hidden true</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
@@ -275,52 +275,23 @@
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell></TablixCells></TablixRow>
-<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
-      <Textbox Name="GroupTabler4c0">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>footer hidden true</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell><TablixCell><CellContents>
-      <Textbox Name="GroupTabler4c1">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell><TablixCell><CellContents>
-      <Textbox Name="GroupTabler4c2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value></Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell><TablixCell><CellContents>
-      <Textbox Name="GroupTabler4c3">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value></Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell></TablixCells></TablixRow>
           </TablixRows>
         </TablixBody>
         <TablixColumnHierarchy><TablixMembers><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember></TablixMembers></TablixColumnHierarchy>
-        <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="ByKind"><GroupExpressions><GroupExpression>=Fields!Kind.Value</GroupExpression></GroupExpressions></Group><TablixMembers><TablixMember><KeepWithGroup>After</KeepWithGroup><Visibility><Hidden>=(Sum(Fields!Qty.Value) = First(Fields!Qty.Value, "Lines") * 4)</Hidden></Visibility></TablixMember><TablixMember><Group Name="GroupTableDetails" /></TablixMember></TablixMembers></TablixMember><TablixMember><KeepWithGroup>Before</KeepWithGroup><Visibility><Hidden>=(Sum(Fields!Qty.Value) = Sum(Fields!Qty.Value, "Lines"))</Hidden></Visibility></TablixMember><TablixMember><KeepWithGroup>Before</KeepWithGroup><Visibility><Hidden>=(Sum(Fields!Qty.Value) = First(Fields!Qty.Value, "Lines"))</Hidden></Visibility></TablixMember><TablixMember><KeepWithGroup>Before</KeepWithGroup><Visibility><Hidden>true</Hidden></Visibility></TablixMember></TablixMembers></TablixRowHierarchy>
+        <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="ByKind"><GroupExpressions><GroupExpression>=Fields!Kind.Value</GroupExpression></GroupExpressions></Group><TablixMembers><TablixMember><KeepWithGroup>After</KeepWithGroup><Visibility><Hidden>=(Sum(Fields!Qty.Value) = First(Fields!Qty.Value, "Lines") * 4)</Hidden></Visibility></TablixMember></TablixMembers></TablixMember><TablixMember><KeepWithGroup>Before</KeepWithGroup><Visibility><Hidden>=(Sum(Fields!Qty.Value) = Sum(Fields!Qty.Value, "Lines"))</Hidden></Visibility></TablixMember><TablixMember><KeepWithGroup>Before</KeepWithGroup><Visibility><Hidden>=(Sum(Fields!Qty.Value) = First(Fields!Qty.Value, "Lines"))</Hidden></Visibility></TablixMember><TablixMember><KeepWithGroup>Before</KeepWithGroup><Visibility><Hidden>true</Hidden></Visibility></TablixMember></TablixMembers></TablixRowHierarchy>
         <DataSetName>Lines</DataSetName>
         <Top>128pt</Top>
         <Left>0pt</Left>
-        <Height>80pt</Height>
-        <Width>500pt</Width>
+        <Height>64pt</Height>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
     </ReportItems>
-    <Height>208pt</Height>
+    <Height>192pt</Height>
   </Body>
   <Width>570pt</Width>
   <Page>
-    <PageHeight>448pt</PageHeight>
+    <PageHeight>432pt</PageHeight>
     <PageWidth>610pt</PageWidth>
     <LeftMargin>20pt</LeftMargin>
     <RightMargin>20pt</RightMargin>
@@ -391,7 +362,12 @@
         <Field Name="Dec0125"><DataField>Dec0125</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
         <Field Name="DecTrailing"><DataField>DecTrailing</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
         <Field Name="DecSeven"><DataField>DecSeven</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecOne"><DataField>DecOne</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
         <Field Name="DecNull"><DataField>DecNull</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus2345"><DataField>DecMinus2345</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus2355"><DataField>DecMinus2355</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus25"><DataField>DecMinus25</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus0125"><DataField>DecMinus0125</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
         <Field Name="DblZero"><DataField>DblZero</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="DblNegative"><DataField>DblNegative</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="DblValue"><DataField>DblValue</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
@@ -406,6 +382,13 @@
         <Field Name="DblHuge"><DataField>DblHuge</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="DblSeven"><DataField>DblSeven</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="DblNull"><DataField>DblNull</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus2345"><DataField>DblMinus2345</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus2355"><DataField>DblMinus2355</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus25"><DataField>DblMinus25</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus0125"><DataField>DblMinus0125</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblSixteen"><DataField>DblSixteen</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblLongDigits"><DataField>DblLongDigits</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblTwoThirds"><DataField>DblTwoThirds</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="IntZero"><DataField>IntZero</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
         <Field Name="IntNegative"><DataField>IntNegative</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
         <Field Name="IntValue"><DataField>IntValue</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>

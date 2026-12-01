@@ -1,109 +1,92 @@
 1 22.000 22.000 rows in data order
-1 262.000 22.000 Kind: b a B null a b; Code: 1 1.0 2 2.00 null 1
-1 22.000 54.000 group First(Kind)
-1 172.000 54.000 b
-1 272.000 54.000 group Sum(Qty)
-1 422.000 54.000 9
-1 22.000 70.000 group Sum(Qty, group)
-1 172.000 70.000 9
-1 272.000 70.000 group Sum(Qty, table)
-1 422.000 70.000 21
-1 22.000 86.000 group Sum(Qty, Lines)
-1 172.000 86.000 21
-1 272.000 86.000 group CountRows()
-1 422.000 86.000 3
-1 22.000 102.000 detail Kind
-1 172.000 102.000 b
-1 272.000 102.000 detail Qty
-1 422.000 102.000 2
-1 22.000 118.000 detail Kind
-1 172.000 118.000 B
-1 272.000 118.000 detail Qty
-1 422.000 118.000 1
-1 22.000 134.000 detail Kind
-1 172.000 134.000 b
-1 272.000 134.000 detail Qty
-1 422.000 134.000 6
-1 22.000 150.000 group footer Kind
-1 172.000 150.000 b
-1 272.000 150.000 group footer Sum(Qty)
-1 422.000 150.000 9
+1 262.000 22.000 Kind: b a B null a b; Qty: 2 3 1 4 5 6
+1 22.000 38.000 rows in data order
+1 262.000 38.000 Code: 1 1.0 2 2.00 null 1
+1 22.000 70.000 table header Sum(Qty)
+1 217.000 70.000 21
+1 307.000 70.000 table header CountRows()
+1 502.000 70.000 6
+1 22.000 86.000 group First(Kind)
+1 217.000 86.000 b
+1 307.000 86.000 group Sum(Qty)
+1 502.000 86.000 9
+1 22.000 102.000 group Sum(Qty, group)
+1 217.000 102.000 9
+1 307.000 102.000 group Sum(Qty, table)
+1 502.000 102.000 21
+1 22.000 118.000 group Sum(Qty, Lines)
+1 217.000 118.000 21
+1 307.000 118.000 group CountRows()
+1 502.000 118.000 3
+1 22.000 134.000 group plain Kind
+1 217.000 134.000 b
+1 307.000 134.000 group plain Qty
+1 502.000 134.000 2
+1 22.000 150.000 group First(Qty)
+1 217.000 150.000 2
+1 307.000 150.000 group First(Kind, Lines)
+1 502.000 150.000 b
 1 22.000 166.000 group First(Kind)
-1 172.000 166.000 a
-1 272.000 166.000 group Sum(Qty)
-1 422.000 166.000 8
+1 217.000 166.000 a
+1 307.000 166.000 group Sum(Qty)
+1 502.000 166.000 8
 1 22.000 182.000 group Sum(Qty, group)
-1 172.000 182.000 8
-1 272.000 182.000 group Sum(Qty, table)
-1 422.000 182.000 21
+1 217.000 182.000 8
+1 307.000 182.000 group Sum(Qty, table)
+1 502.000 182.000 21
 1 22.000 198.000 group Sum(Qty, Lines)
-1 172.000 198.000 21
-1 272.000 198.000 group CountRows()
-1 422.000 198.000 2
-1 22.000 214.000 detail Kind
-1 172.000 214.000 a
-1 272.000 214.000 detail Qty
-1 422.000 214.000 3
-1 22.000 230.000 detail Kind
-1 172.000 230.000 a
-1 272.000 230.000 detail Qty
-1 422.000 230.000 5
-1 22.000 246.000 group footer Kind
-1 172.000 246.000 a
-1 272.000 246.000 group footer Sum(Qty)
-1 422.000 246.000 8
-1 22.000 262.000 group First(Kind)
-1 272.000 262.000 group Sum(Qty)
-1 422.000 262.000 4
-1 22.000 278.000 group Sum(Qty, group)
-1 172.000 278.000 4
-1 272.000 278.000 group Sum(Qty, table)
-1 422.000 278.000 21
-1 22.000 294.000 group Sum(Qty, Lines)
-1 172.000 294.000 21
-1 272.000 294.000 group CountRows()
-1 422.000 294.000 1
-1 22.000 310.000 detail Kind
-1 272.000 310.000 detail Qty
-1 422.000 310.000 4
-1 22.000 326.000 group footer Kind
-1 272.000 326.000 group footer Sum(Qty)
-1 422.000 326.000 4
-1 22.000 342.000 table footer Sum(Qty)
-1 172.000 342.000 21
-1 272.000 342.000 table footer CountRows()
-1 422.000 342.000 6
+1 217.000 198.000 21
+1 307.000 198.000 group CountRows()
+1 502.000 198.000 2
+1 22.000 214.000 group plain Kind
+1 217.000 214.000 a
+1 307.000 214.000 group plain Qty
+1 502.000 214.000 3
+1 22.000 230.000 group First(Qty)
+1 217.000 230.000 3
+1 307.000 230.000 group First(Kind, Lines)
+1 502.000 230.000 b
+1 22.000 246.000 group First(Kind)
+1 307.000 246.000 group Sum(Qty)
+1 502.000 246.000 4
+1 22.000 262.000 group Sum(Qty, group)
+1 217.000 262.000 4
+1 307.000 262.000 group Sum(Qty, table)
+1 502.000 262.000 21
+1 22.000 278.000 group Sum(Qty, Lines)
+1 217.000 278.000 21
+1 307.000 278.000 group CountRows()
+1 502.000 278.000 1
+1 22.000 294.000 group plain Kind
+1 307.000 294.000 group plain Qty
+1 502.000 294.000 4
+1 22.000 310.000 group First(Qty)
+1 217.000 310.000 4
+1 307.000 310.000 group First(Kind, Lines)
+1 502.000 310.000 b
+1 22.000 326.000 table footer Sum(Qty)
+1 217.000 326.000 21
+1 307.000 326.000 table footer CountRows()
+1 502.000 326.000 6
+1 22.000 358.000 code group First(Code)
+1 217.000 358.000 1
+1 307.000 358.000 code group Sum(Qty)
+1 502.000 358.000 11
+1 22.000 374.000 code group plain Code
+1 217.000 374.000 1
+1 307.000 374.000 code group CountRows()
+1 502.000 374.000 3
+1 22.000 390.000 code group First(Code)
+1 217.000 390.000 2
+1 307.000 390.000 code group Sum(Qty)
+1 502.000 390.000 5
+1 22.000 406.000 code group plain Code
+1 217.000 406.000 2
+1 307.000 406.000 code group CountRows()
+1 502.000 406.000 2
 2 22.000 22.000 code group First(Code)
-2 172.000 22.000 1
-2 272.000 22.000 code group Sum(Qty)
-2 422.000 22.000 11
-2 22.000 38.000 code detail Code
-2 172.000 38.000 1
-2 272.000 38.000 code detail Qty
-2 422.000 38.000 2
-2 22.000 54.000 code detail Code
-2 172.000 54.000 1.0
-2 272.000 54.000 code detail Qty
-2 422.000 54.000 3
-2 22.000 70.000 code detail Code
-2 172.000 70.000 1
-2 272.000 70.000 code detail Qty
-2 422.000 70.000 6
-2 22.000 86.000 code group First(Code)
-2 172.000 86.000 2
-2 272.000 86.000 code group Sum(Qty)
-2 422.000 86.000 5
-2 22.000 102.000 code detail Code
-2 172.000 102.000 2
-2 272.000 102.000 code detail Qty
-2 422.000 102.000 1
-2 22.000 118.000 code detail Code
-2 172.000 118.000 2.00
-2 272.000 118.000 code detail Qty
-2 422.000 118.000 4
-2 22.000 134.000 code group First(Code)
-2 272.000 134.000 code group Sum(Qty)
-2 422.000 134.000 5
-2 22.000 150.000 code detail Code
-2 272.000 150.000 code detail Qty
-2 422.000 150.000 5
+2 307.000 22.000 code group Sum(Qty)
+2 502.000 22.000 5
+2 22.000 38.000 code group plain Code
+2 307.000 38.000 code group CountRows()
+2 502.000 38.000 1

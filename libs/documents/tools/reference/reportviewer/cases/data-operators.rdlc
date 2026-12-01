@@ -605,7 +605,7 @@
       <Textbox Name="R30Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text + vbNewLine + TextUpper</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text + IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>480pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -615,7 +615,7 @@
       <Textbox Name="R30Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") + vbNewLine + First(Fields!TextUpper.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") + First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>480pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -625,7 +625,7 @@
       <Textbox Name="R31Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven - IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven + Text</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>496pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -635,7 +635,7 @@
       <Textbox Name="R31Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") - First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") + First(Fields!Text.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>496pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -645,7 +645,7 @@
       <Textbox Name="R32Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven * IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text + vbNewLine + TextUpper</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>512pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -655,7 +655,7 @@
       <Textbox Name="R32Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") * First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") + vbNewLine + First(Fields!TextUpper.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>512pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -665,7 +665,7 @@
       <Textbox Name="R33Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven - IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>528pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -675,7 +675,7 @@
       <Textbox Name="R33Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") - First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>528pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -685,7 +685,7 @@
       <Textbox Name="R34Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>LongValue * IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven * IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>544pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -695,7 +695,7 @@
       <Textbox Name="R34Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongValue.Value, "Values") * First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") * First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>544pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -705,7 +705,7 @@
       <Textbox Name="R35Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>LongSeven / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>560pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -715,7 +715,7 @@
       <Textbox Name="R35Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongSeven.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>560pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -725,7 +725,7 @@
       <Textbox Name="R36Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecValue * IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>LongValue * IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>576pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -735,7 +735,7 @@
       <Textbox Name="R36Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecValue.Value, "Values") * First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongValue.Value, "Values") * First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>576pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -745,7 +745,7 @@
       <Textbox Name="R37Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecValue * DblValue</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>LongSeven / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>592pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -755,7 +755,7 @@
       <Textbox Name="R37Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecValue.Value, "Values") * First(Fields!DblValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongSeven.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>592pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -765,7 +765,7 @@
       <Textbox Name="R38Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecValue / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecValue * IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>608pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -775,7 +775,7 @@
       <Textbox Name="R38Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecValue.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecValue.Value, "Values") * First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>608pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -785,7 +785,7 @@
       <Textbox Name="R39Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecValue * DblValue</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>624pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -795,7 +795,7 @@
       <Textbox Name="R39Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecValue.Value, "Values") * First(Fields!DblValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>624pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -805,7 +805,7 @@
       <Textbox Name="R40Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblValue / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecValue / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>640pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -815,7 +815,7 @@
       <Textbox Name="R40Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblValue.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecValue.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>640pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -825,7 +825,7 @@
       <Textbox Name="R41Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecValue - DblValue</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>656pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -835,7 +835,7 @@
       <Textbox Name="R41Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecValue.Value, "Values") - First(Fields!DblValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>656pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -845,7 +845,7 @@
       <Textbox Name="R42Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntTwo - DecValue</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblValue / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>672pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -855,7 +855,7 @@
       <Textbox Name="R42Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwo.Value, "Values") - First(Fields!DecValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblValue.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>672pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -865,7 +865,7 @@
       <Textbox Name="R43Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblTenth * IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecValue - DblValue</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>688pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -875,7 +875,7 @@
       <Textbox Name="R43Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblTenth.Value, "Values") * First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecValue.Value, "Values") - First(Fields!DblValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>688pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -885,7 +885,7 @@
       <Textbox Name="R44Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntMax * IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntTwo - DecValue</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>704pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -895,7 +895,7 @@
       <Textbox Name="R44Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntMax.Value, "Values") * First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwo.Value, "Values") - First(Fields!DecValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>704pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -905,7 +905,7 @@
       <Textbox Name="R45Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntMax + IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblTenth * IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>720pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -915,7 +915,7 @@
       <Textbox Name="R45Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntMax.Value, "Values") + First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblTenth.Value, "Values") * First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>720pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -925,7 +925,7 @@
       <Textbox Name="R46Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>LongValue * LongValue</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntMax * IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>736pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -935,7 +935,7 @@
       <Textbox Name="R46Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongValue.Value, "Values") * First(Fields!LongValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntMax.Value, "Values") * First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>736pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -945,7 +945,7 @@
       <Textbox Name="R47Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven / IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntMax + IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>752pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -955,7 +955,7 @@
       <Textbox Name="R47Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") / First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntMax.Value, "Values") + First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>752pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -965,7 +965,7 @@
       <Textbox Name="R48Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntTwelve / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>LongValue * LongValue</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>768pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -975,7 +975,7 @@
       <Textbox Name="R48Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwelve.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongValue.Value, "Values") * First(Fields!LongValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>768pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -985,7 +985,7 @@
       <Textbox Name="R49Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven / IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>784pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -995,7 +995,7 @@
       <Textbox Name="R49Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") / First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>784pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1005,7 +1005,7 @@
       <Textbox Name="R50Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>LongSeven / LongZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntTwelve / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>800pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1015,7 +1015,7 @@
       <Textbox Name="R50Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongSeven.Value, "Values") / First(Fields!LongZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwelve.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>800pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1025,7 +1025,7 @@
       <Textbox Name="R51Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven / DecZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecOne / IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>816pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1035,7 +1035,7 @@
       <Textbox Name="R51Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") / First(Fields!DecZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecOne.Value, "Values") / First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>816pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1045,7 +1045,7 @@
       <Textbox Name="R52Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblSeven / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / DecSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>832pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1055,7 +1055,7 @@
       <Textbox Name="R52Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblSeven.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!DecSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>832pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1065,7 +1065,7 @@
       <Textbox Name="R53Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / DecZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblSeven / IntTwelve</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>848pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1075,7 +1075,7 @@
       <Textbox Name="R53Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!DecZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblSeven.Value, "Values") / First(Fields!IntTwelve.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>848pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1085,7 +1085,7 @@
       <Textbox Name="R54Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / IntTwelve</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>864pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1095,7 +1095,7 @@
       <Textbox Name="R54Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!IntTwelve.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>864pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1105,7 +1105,7 @@
       <Textbox Name="R55Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntMax * IntMax</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>880pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1115,7 +1115,7 @@
       <Textbox Name="R55Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntMax.Value, "Values") * First(Fields!IntMax.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>880pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1125,7 +1125,7 @@
       <Textbox Name="R56Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblSeven / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>896pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1135,7 +1135,7 @@
       <Textbox Name="R56Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblSeven.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>896pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1145,7 +1145,7 @@
       <Textbox Name="R57Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>LongSeven / LongZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>912pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1155,7 +1155,7 @@
       <Textbox Name="R57Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongSeven.Value, "Values") / First(Fields!LongZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>912pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1165,7 +1165,7 @@
       <Textbox Name="R58Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblSeven / DecZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven / DecZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>928pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1175,7 +1175,7 @@
       <Textbox Name="R58Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblSeven.Value, "Values") / First(Fields!DecZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") / First(Fields!DecZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>928pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1185,7 +1185,7 @@
       <Textbox Name="R59Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntNegative / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblSeven / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>944pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1195,7 +1195,7 @@
       <Textbox Name="R59Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNegative.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblSeven.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>944pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1205,7 +1205,7 @@
       <Textbox Name="R60Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblNegative / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / DecZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>960pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1215,7 +1215,7 @@
       <Textbox Name="R60Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblNegative.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!DecZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>960pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1225,7 +1225,7 @@
       <Textbox Name="R61Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntZero / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>976pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1235,7 +1235,7 @@
       <Textbox Name="R61Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntZero.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>976pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1245,7 +1245,7 @@
       <Textbox Name="R62Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>LongZero / LongZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>992pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1255,7 +1255,7 @@
       <Textbox Name="R62Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongZero.Value, "Values") / First(Fields!LongZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>992pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1265,7 +1265,7 @@
       <Textbox Name="R63Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecZero / DecZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblSeven / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1008pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1275,7 +1275,7 @@
       <Textbox Name="R63Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecZero.Value, "Values") / First(Fields!DecZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblSeven.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1008pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1285,7 +1285,7 @@
       <Textbox Name="R64Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblZero / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1024pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1295,7 +1295,7 @@
       <Textbox Name="R64Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblZero.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1024pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1305,7 +1305,7 @@
       <Textbox Name="R65Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntZero / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblSeven / DecZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1040pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1315,7 +1315,7 @@
       <Textbox Name="R65Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntZero.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblSeven.Value, "Values") / First(Fields!DecZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1040pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1325,7 +1325,7 @@
       <Textbox Name="R66Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecZero / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntNegative / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1056pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1335,7 +1335,7 @@
       <Textbox Name="R66Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecZero.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNegative.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1056pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1345,7 +1345,7 @@
       <Textbox Name="R67Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / IntNull</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblNegative / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1072pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1355,7 +1355,7 @@
       <Textbox Name="R67Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!IntNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblNegative.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1072pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1365,7 +1365,7 @@
       <Textbox Name="R68Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntNull / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntZero / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1088pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1375,7 +1375,7 @@
       <Textbox Name="R68Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNull.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntZero.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1088pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1385,7 +1385,7 @@
       <Textbox Name="R69Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / IntZero &amp; |</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>LongZero / LongZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1104pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1395,7 +1395,7 @@
       <Textbox Name="R69Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=(First(Fields!IntSeven.Value, "Values") / First(Fields!IntZero.Value, "Values")) &amp; "|"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongZero.Value, "Values") / First(Fields!LongZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1104pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1405,7 +1405,7 @@
       <Textbox Name="R70Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntZero / IntZero &amp; |</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecZero / DecZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1120pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1415,7 +1415,7 @@
       <Textbox Name="R70Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=(First(Fields!IntZero.Value, "Values") / First(Fields!IntZero.Value, "Values")) &amp; "|"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecZero.Value, "Values") / First(Fields!DecZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1120pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1425,7 +1425,7 @@
       <Textbox Name="R71Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven = DblSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblZero / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1136pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1435,7 +1435,7 @@
       <Textbox Name="R71Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") = First(Fields!DblSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblZero.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1136pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1445,7 +1445,7 @@
       <Textbox Name="R72Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven = DecSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntZero / DblZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1152pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1455,7 +1455,7 @@
       <Textbox Name="R72Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") = First(Fields!DecSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntZero.Value, "Values") / First(Fields!DblZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1152pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1465,7 +1465,7 @@
       <Textbox Name="R73Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven = LongSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecZero / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1168pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1475,7 +1475,7 @@
       <Textbox Name="R73Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") = First(Fields!LongSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecZero.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1168pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1485,7 +1485,7 @@
       <Textbox Name="R74Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven = DblSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / IntNull</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1184pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1495,7 +1495,7 @@
       <Textbox Name="R74Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") = First(Fields!DblSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") / First(Fields!IntNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1184pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1505,7 +1505,7 @@
       <Textbox Name="R75Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven = IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntNull / IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1200pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1515,7 +1515,7 @@
       <Textbox Name="R75Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") = First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNull.Value, "Values") / First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1200pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1525,7 +1525,7 @@
       <Textbox Name="R76Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text = TextUpper</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven / IntZero &amp; |</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1216pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1535,7 +1535,7 @@
       <Textbox Name="R76Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") = First(Fields!TextUpper.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=(First(Fields!IntSeven.Value, "Values") / First(Fields!IntZero.Value, "Values")) &amp; "|"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1216pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1545,7 +1545,7 @@
       <Textbox Name="R77Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text = Text</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntZero / IntZero &amp; |</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1232pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1555,7 +1555,7 @@
       <Textbox Name="R77Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") = First(Fields!Text.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=(First(Fields!IntZero.Value, "Values") / First(Fields!IntZero.Value, "Values")) &amp; "|"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1232pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1565,7 +1565,7 @@
       <Textbox Name="R78Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntNull = DecNull</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven = DblSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1248pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1575,7 +1575,7 @@
       <Textbox Name="R78Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNull.Value, "Values") = First(Fields!DecNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") = First(Fields!DblSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1248pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1585,7 +1585,7 @@
       <Textbox Name="R79Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>TextNull = TextNull</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven = DecSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1264pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1595,7 +1595,7 @@
       <Textbox Name="R79Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextNull.Value, "Values") = First(Fields!TextNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") = First(Fields!DecSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1264pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1605,7 +1605,7 @@
       <Textbox Name="R80Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntNull = IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven = LongSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1280pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1615,7 +1615,7 @@
       <Textbox Name="R80Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNull.Value, "Values") = First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") = First(Fields!LongSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1280pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1625,7 +1625,7 @@
       <Textbox Name="R81Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>TextNull = TextEmpty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DecSeven = DblSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1296pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1635,7 +1635,7 @@
       <Textbox Name="R81Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextNull.Value, "Values") = First(Fields!TextEmpty.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecSeven.Value, "Values") = First(Fields!DblSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1296pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1645,7 +1645,7 @@
       <Textbox Name="R82Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntNull = TextEmpty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven = IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1312pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1655,7 +1655,7 @@
       <Textbox Name="R82Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNull.Value, "Values") = First(Fields!TextEmpty.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") = First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1312pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1665,7 +1665,7 @@
       <Textbox Name="R83Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>TextNumber = IntTwelve</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text = TextUpper</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1328pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1675,7 +1675,7 @@
       <Textbox Name="R83Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextNumber.Value, "Values") = First(Fields!IntTwelve.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") = First(Fields!TextUpper.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1328pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1685,7 +1685,7 @@
       <Textbox Name="R84Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntTwelve = TextNumber</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text = Text</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1344pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1695,7 +1695,7 @@
       <Textbox Name="R84Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwelve.Value, "Values") = First(Fields!TextNumber.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") = First(Fields!Text.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1344pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1705,7 +1705,7 @@
       <Textbox Name="R85Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>TextDecimal = DecValue</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntNull = DecNull</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1360pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1715,7 +1715,7 @@
       <Textbox Name="R85Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextDecimal.Value, "Values") = First(Fields!DecValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNull.Value, "Values") = First(Fields!DecNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1360pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1725,7 +1725,7 @@
       <Textbox Name="R86Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text = IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>TextNull = TextNull</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1376pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1735,7 +1735,7 @@
       <Textbox Name="R86Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") = First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextNull.Value, "Values") = First(Fields!TextNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1376pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1745,7 +1745,7 @@
       <Textbox Name="R87Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DateMar = TextDate</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntNull = IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1392pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1755,7 +1755,7 @@
       <Textbox Name="R87Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMar.Value, "Values") = First(Fields!TextDate.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNull.Value, "Values") = First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1392pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1765,7 +1765,7 @@
       <Textbox Name="R88Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Yes = IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>TextNull = TextEmpty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1408pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1775,7 +1775,7 @@
       <Textbox Name="R88Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Yes.Value, "Values") = First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextNull.Value, "Values") = First(Fields!TextEmpty.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1408pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1785,7 +1785,7 @@
       <Textbox Name="R89Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not Yes</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntNull = TextEmpty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1424pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1795,7 +1795,7 @@
       <Textbox Name="R89Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!Yes.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNull.Value, "Values") = First(Fields!TextEmpty.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1424pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1805,7 +1805,7 @@
       <Textbox Name="R90Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not No</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>TextNumber = IntTwelve</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1440pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1815,7 +1815,7 @@
       <Textbox Name="R90Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!No.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextNumber.Value, "Values") = First(Fields!IntTwelve.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1440pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1825,7 +1825,7 @@
       <Textbox Name="R91Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not BoolNull</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntTwelve = TextNumber</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1456pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1835,7 +1835,7 @@
       <Textbox Name="R91Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!BoolNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwelve.Value, "Values") = First(Fields!TextNumber.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1456pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1845,7 +1845,7 @@
       <Textbox Name="R92Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>TextDecimal = DecValue</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1472pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1855,7 +1855,7 @@
       <Textbox Name="R92Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextDecimal.Value, "Values") = First(Fields!DecValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1472pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1865,7 +1865,7 @@
       <Textbox Name="R93Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text = IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1488pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1875,7 +1875,7 @@
       <Textbox Name="R93Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") = First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1488pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1885,7 +1885,7 @@
       <Textbox Name="R94Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not Text</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DateMar = TextDate</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1504pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1895,7 +1895,7 @@
       <Textbox Name="R94Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!Text.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMar.Value, "Values") = First(Fields!TextDate.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1504pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1905,7 +1905,7 @@
       <Textbox Name="R95Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven + IntTwo * IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Yes = IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1520pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1915,7 +1915,7 @@
       <Textbox Name="R95Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") + First(Fields!IntTwo.Value, "Values") * First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Yes.Value, "Values") = First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1520pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1925,7 +1925,7 @@
       <Textbox Name="R96Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven &amp; IntTwo + IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not Yes</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1536pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1935,7 +1935,7 @@
       <Textbox Name="R96Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") &amp; First(Fields!IntTwo.Value, "Values") + First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!Yes.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1536pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1945,7 +1945,7 @@
       <Textbox Name="R97Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven = IntTwo &amp; IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not No</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1552pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1955,7 +1955,7 @@
       <Textbox Name="R97Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") = First(Fields!IntTwo.Value, "Values") &amp; First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!No.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1552pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1965,7 +1965,7 @@
       <Textbox Name="R98Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntTwelve = IntTwelve &amp; empty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not BoolNull</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1568pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1975,7 +1975,7 @@
       <Textbox Name="R98Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwelve.Value, "Values") = First(Fields!IntTwelve.Value, "Values") &amp; ""</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!BoolNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1568pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -1985,7 +1985,7 @@
       <Textbox Name="R99Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not IntSeven = IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1584pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -1995,7 +1995,7 @@
       <Textbox Name="R99Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!IntSeven.Value, "Values") = First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1584pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2005,7 +2005,7 @@
       <Textbox Name="R100Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not Yes = No</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not IntZero</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1600pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2015,7 +2015,7 @@
       <Textbox Name="R100Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!Yes.Value, "Values") = First(Fields!No.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!IntZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1600pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2025,7 +2025,7 @@
       <Textbox Name="R101Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>(IntSeven - IntTwo) / IntTwo * 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not Text</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1616pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2035,7 +2035,7 @@
       <Textbox Name="R101Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=(First(Fields!IntSeven.Value, "Values") - First(Fields!IntTwo.Value, "Values")) / First(Fields!IntTwo.Value, "Values") * 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!Text.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1616pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2045,7 +2045,7 @@
       <Textbox Name="R102Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven - IntTwo - IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven + IntTwo * IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1632pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2055,7 +2055,7 @@
       <Textbox Name="R102Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") - First(Fields!IntTwo.Value, "Values") - First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") + First(Fields!IntTwo.Value, "Values") * First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1632pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2065,7 +2065,7 @@
       <Textbox Name="R103Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntTwelve / IntTwo / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven &amp; IntTwo + IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1648pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2075,7 +2075,7 @@
       <Textbox Name="R103Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwelve.Value, "Values") / First(Fields!IntTwo.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") &amp; First(Fields!IntTwo.Value, "Values") + First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1648pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2085,7 +2085,7 @@
       <Textbox Name="R104Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>((IntSeven + (IntTwo * (IntSeven - IntTwo))))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven = IntTwo &amp; IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1664pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2095,7 +2095,7 @@
       <Textbox Name="R104Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=((First(Fields!IntSeven.Value, "Values") + (First(Fields!IntTwo.Value, "Values") * (First(Fields!IntSeven.Value, "Values") - First(Fields!IntTwo.Value, "Values")))))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") = First(Fields!IntTwo.Value, "Values") &amp; First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1664pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2105,7 +2105,7 @@
       <Textbox Name="R105Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>- IntSeven + 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntTwelve = IntTwelve &amp; empty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1680pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2115,7 +2115,7 @@
       <Textbox Name="R105Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=-First(Fields!IntSeven.Value, "Values") + 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwelve.Value, "Values") = First(Fields!IntTwelve.Value, "Values") &amp; ""</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1680pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2125,7 +2125,7 @@
       <Textbox Name="R106Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>constant 7 / 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not IntSeven = IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1696pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2135,7 +2135,7 @@
       <Textbox Name="R106Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=7 / 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!IntSeven.Value, "Values") = First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1696pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2145,7 +2145,7 @@
       <Textbox Name="R107Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>constant 7 * 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Not Yes = No</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1712pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2155,7 +2155,7 @@
       <Textbox Name="R107Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=7 * 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Not First(Fields!Yes.Value, "Values") = First(Fields!No.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1712pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2165,7 +2165,7 @@
       <Textbox Name="R108Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>vbNEwLine casing</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>(IntSeven - IntTwo) / IntTwo * 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1728pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2175,7 +2175,7 @@
       <Textbox Name="R108Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="a" &amp; vbNEwLine &amp; "b"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=(First(Fields!IntSeven.Value, "Values") - First(Fields!IntTwo.Value, "Values")) / First(Fields!IntTwo.Value, "Values") * 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1728pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2185,7 +2185,7 @@
       <Textbox Name="R109Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>VBCRLF casing</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntSeven - IntTwo - IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1744pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2195,7 +2195,7 @@
       <Textbox Name="R109Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="a" &amp; VBCRLF &amp; "b"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value, "Values") - First(Fields!IntTwo.Value, "Values") - First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1744pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2205,7 +2205,7 @@
       <Textbox Name="R110Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>FIRST and fields!x.VALUE casing</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>IntTwelve / IntTwo / IntTwo</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1760pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2215,7 +2215,7 @@
       <Textbox Name="R110Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=FIRST(fields!IntSeven.VALUE, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwelve.Value, "Values") / First(Fields!IntTwo.Value, "Values") / First(Fields!IntTwo.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1760pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2225,7 +2225,7 @@
       <Textbox Name="R111Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>line feed and tabs in an expression</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>((IntSeven + (IntTwo * (IntSeven - IntTwo))))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1776pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2235,7 +2235,7 @@
       <Textbox Name="R111Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value,&#10;&#9;"Values")&#10;&#9;+ 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=((First(Fields!IntSeven.Value, "Values") + (First(Fields!IntTwo.Value, "Values") * (First(Fields!IntSeven.Value, "Values") - First(Fields!IntTwo.Value, "Values")))))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1776pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2245,7 +2245,7 @@
       <Textbox Name="R112Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>doubled quote in a string</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>0 - IntSeven + 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1792pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2255,7 +2255,7 @@
       <Textbox Name="R112Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="say ""yes"" now"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=0 - First(Fields!IntSeven.Value, "Values") + 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1792pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2265,7 +2265,7 @@
       <Textbox Name="R113Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>value: equals sign, space, 1 + 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>(IntMax * IntTwo) / IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1808pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2275,7 +2275,7 @@
       <Textbox Name="R113Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>= 1 + 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=(First(Fields!IntMax.Value, "Values") * First(Fields!IntTwo.Value, "Values")) / First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1808pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2285,7 +2285,7 @@
       <Textbox Name="R114Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>plain text</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>(IntMax * IntTwo) * DecOne / IntSeven</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1824pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2295,7 +2295,7 @@
       <Textbox Name="R114Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>plain 1 + 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=(First(Fields!IntMax.Value, "Values") * First(Fields!IntTwo.Value, "Values")) * First(Fields!DecOne.Value, "Values") / First(Fields!IntSeven.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1824pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2305,7 +2305,7 @@
       <Textbox Name="R115Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>plain text with spaces around</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>constant 7 / 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1840pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2315,7 +2315,7 @@
       <Textbox Name="R115Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>  padded  </Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=7 / 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1840pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2325,7 +2325,7 @@
       <Textbox Name="R116Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>plain text starting with a space and =</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>constant 7 * 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1856pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2335,7 +2335,7 @@
       <Textbox Name="R116Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value> =1 + 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=7 * 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1856pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2345,7 +2345,7 @@
       <Textbox Name="R117Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>string with a line feed constant</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>vbNEwLine casing</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1872pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2355,7 +2355,7 @@
       <Textbox Name="R117Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="a" &amp; vbCrLf &amp; "b" &amp; vbNewLine &amp; "c"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="a" &amp; vbNEwLine &amp; "b"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1872pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2365,7 +2365,7 @@
       <Textbox Name="R118Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum of a String field</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>VBCRLF casing</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1888pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2375,7 +2375,7 @@
       <Textbox Name="R118Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Text.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="a" &amp; VBCRLF &amp; "b"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1888pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2385,7 +2385,7 @@
       <Textbox Name="R119Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text * 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>FIRST and fields!x.VALUE casing</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1904pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2395,7 +2395,7 @@
       <Textbox Name="R119Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") * 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=FIRST(fields!IntSeven.VALUE, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1904pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -2405,7 +2405,7 @@
       <Textbox Name="R120Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>after the failing boxes</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>line feed and tabs in an expression</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1920pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -2415,19 +2415,199 @@
       <Textbox Name="R120Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="still printed"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntSeven.Value,&#10;&#9;"Values")&#10;&#9;+ 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>1920pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
         <Width>330pt</Width>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
+      <Textbox Name="R121Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>doubled quote in a string</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1936pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R121Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="say ""yes"" now"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1936pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R122Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>value: equals sign, space, 1 + 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1952pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R122Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>= 1 + 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1952pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R123Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>plain text</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1968pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R123Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>plain 1 + 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1968pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R124Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>plain text with spaces around</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1984pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R124Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>  padded  </Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1984pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R125Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>plain text starting with a space and =</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>2000pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R125Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value> =1 + 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>2000pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R126Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>string with a line feed constant</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>2016pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R126Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="a" &amp; vbCrLf &amp; "b" &amp; vbNewLine &amp; "c"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>2016pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R127Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum of a String field</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>2032pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R127Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Text.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>2032pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R128Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Text * 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>2048pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R128Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values") * 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>2048pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R129Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>after the failing boxes</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>2064pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R129Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="still printed"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>2064pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
     </ReportItems>
-    <Height>1936pt</Height>
+    <Height>2080pt</Height>
   </Body>
   <Width>570pt</Width>
   <Page>
-    <PageHeight>2176pt</PageHeight>
+    <PageHeight>2320pt</PageHeight>
     <PageWidth>610pt</PageWidth>
     <LeftMargin>20pt</LeftMargin>
     <RightMargin>20pt</RightMargin>
@@ -2460,7 +2640,12 @@
         <Field Name="Dec0125"><DataField>Dec0125</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
         <Field Name="DecTrailing"><DataField>DecTrailing</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
         <Field Name="DecSeven"><DataField>DecSeven</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecOne"><DataField>DecOne</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
         <Field Name="DecNull"><DataField>DecNull</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus2345"><DataField>DecMinus2345</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus2355"><DataField>DecMinus2355</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus25"><DataField>DecMinus25</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus0125"><DataField>DecMinus0125</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
         <Field Name="DblZero"><DataField>DblZero</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="DblNegative"><DataField>DblNegative</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="DblValue"><DataField>DblValue</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
@@ -2475,6 +2660,13 @@
         <Field Name="DblHuge"><DataField>DblHuge</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="DblSeven"><DataField>DblSeven</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="DblNull"><DataField>DblNull</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus2345"><DataField>DblMinus2345</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus2355"><DataField>DblMinus2355</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus25"><DataField>DblMinus25</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus0125"><DataField>DblMinus0125</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblSixteen"><DataField>DblSixteen</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblLongDigits"><DataField>DblLongDigits</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblTwoThirds"><DataField>DblTwoThirds</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="IntZero"><DataField>IntZero</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
         <Field Name="IntNegative"><DataField>IntNegative</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
         <Field Name="IntValue"><DataField>IntValue</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>

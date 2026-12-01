@@ -15,8 +15,28 @@
       <Textbox Name="R0Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Kind: b a B null a b; Code: 1 1.0 2 2.00 null 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Kind: b a B null a b; Qty: 2 3 1 4 5 6</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>0pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R1Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>rows in data order</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>16pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R1Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Code: 1 1.0 2 2.00 null 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>16pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
         <Width>330pt</Width>
@@ -24,89 +44,31 @@
       </Textbox>
       <Tablix Name="KindTable">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="KindTabler0c0">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group First(Kind)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>table header Sum(Qty)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler0c1">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Kind.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler0c2">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group Sum(Qty)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>table header CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler0c3">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell></TablixCells></TablixRow>
-<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
-      <Textbox Name="KindTabler1c0">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group Sum(Qty, group)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell><TablixCell><CellContents>
-      <Textbox Name="KindTabler1c1">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "ByKind")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell><TablixCell><CellContents>
-      <Textbox Name="KindTabler1c2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group Sum(Qty, table)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell><TablixCell><CellContents>
-      <Textbox Name="KindTabler1c3">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "KindTable")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell></TablixCells></TablixRow>
-<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
-      <Textbox Name="KindTabler2c0">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group Sum(Qty, Lines)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell><TablixCell><CellContents>
-      <Textbox Name="KindTabler2c1">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "Lines")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell><TablixCell><CellContents>
-      <Textbox Name="KindTabler2c2">
-        <CanGrow>true</CanGrow>
-        <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
-        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
-      </Textbox>
-        </CellContents></TablixCell><TablixCell><CellContents>
-      <Textbox Name="KindTabler2c3">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
         <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
@@ -114,31 +76,89 @@
       </Textbox>
         </CellContents></TablixCell></TablixCells></TablixRow>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
+      <Textbox Name="KindTabler1c0">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group First(Kind)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KindTabler1c1">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Kind.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KindTabler1c2">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group Sum(Qty)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KindTabler1c3">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell></TablixCells></TablixRow>
+<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
+      <Textbox Name="KindTabler2c0">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group Sum(Qty, group)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KindTabler2c1">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "ByKind")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KindTabler2c2">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group Sum(Qty, table)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KindTabler2c3">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "KindTable")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell></TablixCells></TablixRow>
+<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="KindTabler3c0">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>detail Kind</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group Sum(Qty, Lines)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler3c1">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Kind.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "Lines")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler3c2">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>detail Qty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler3c3">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Qty.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell></TablixCells></TablixRow>
@@ -146,28 +166,28 @@
       <Textbox Name="KindTabler4c0">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group footer Kind</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group plain Kind</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler4c1">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Kind.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Kind.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler4c2">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group footer Sum(Qty)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group plain Qty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler4c3">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Qty.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell></TablixCells></TablixRow>
@@ -175,25 +195,54 @@
       <Textbox Name="KindTabler5c0">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>table footer Sum(Qty)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group First(Qty)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler5c1">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Qty.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler5c2">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>table footer CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group First(Kind, Lines)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="KindTabler5c3">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Kind.Value, "Lines")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell></TablixCells></TablixRow>
+<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
+      <Textbox Name="KindTabler6c0">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>table footer Sum(Qty)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KindTabler6c1">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KindTabler6c2">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>table footer CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KindTabler6c3">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
         <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
@@ -203,17 +252,17 @@
           </TablixRows>
         </TablixBody>
         <TablixColumnHierarchy><TablixMembers><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember></TablixMembers></TablixColumnHierarchy>
-        <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="ByKind"><GroupExpressions><GroupExpression>=Fields!Kind.Value</GroupExpression></GroupExpressions></Group><TablixMembers><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><Group Name="KindTableDetails" /></TablixMember><TablixMember><KeepWithGroup>Before</KeepWithGroup></TablixMember></TablixMembers></TablixMember><TablixMember><KeepWithGroup>Before</KeepWithGroup></TablixMember></TablixMembers></TablixRowHierarchy>
+        <TablixRowHierarchy><TablixMembers><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><Group Name="ByKind"><GroupExpressions><GroupExpression>=Fields!Kind.Value</GroupExpression></GroupExpressions></Group><TablixMembers><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember></TablixMembers></TablixMember><TablixMember><KeepWithGroup>Before</KeepWithGroup></TablixMember></TablixMembers></TablixRowHierarchy>
         <DataSetName>Lines</DataSetName>
-        <Top>32pt</Top>
+        <Top>48pt</Top>
         <Left>0pt</Left>
-        <Height>96pt</Height>
-        <Width>500pt</Width>
+        <Height>112pt</Height>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
       <Tablix Name="CodeTable">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="CodeTabler0c0">
@@ -248,7 +297,7 @@
       <Textbox Name="CodeTabler1c0">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>code detail Code</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>code group plain Code</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
@@ -262,34 +311,34 @@
       <Textbox Name="CodeTabler1c2">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>code detail Qty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>code group CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell><TablixCell><CellContents>
       <Textbox Name="CodeTabler1c3">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Qty.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell></TablixCells></TablixRow>
           </TablixRows>
         </TablixBody>
         <TablixColumnHierarchy><TablixMembers><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember></TablixMembers></TablixColumnHierarchy>
-        <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="ByCode"><GroupExpressions><GroupExpression>=Fields!Code.Value</GroupExpression></GroupExpressions></Group><TablixMembers><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><Group Name="CodeTableDetails" /></TablixMember></TablixMembers></TablixMember></TablixMembers></TablixRowHierarchy>
+        <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="ByCode"><GroupExpressions><GroupExpression>=Fields!Code.Value</GroupExpression></GroupExpressions></Group><TablixMembers><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember></TablixMembers></TablixMember></TablixMembers></TablixRowHierarchy>
         <DataSetName>Lines</DataSetName>
-        <Top>144pt</Top>
+        <Top>176pt</Top>
         <Left>0pt</Left>
         <Height>32pt</Height>
-        <Width>500pt</Width>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
     </ReportItems>
-    <Height>176pt</Height>
+    <Height>208pt</Height>
   </Body>
   <Width>570pt</Width>
   <Page>
-    <PageHeight>416pt</PageHeight>
+    <PageHeight>448pt</PageHeight>
     <PageWidth>610pt</PageWidth>
     <LeftMargin>20pt</LeftMargin>
     <RightMargin>20pt</RightMargin>

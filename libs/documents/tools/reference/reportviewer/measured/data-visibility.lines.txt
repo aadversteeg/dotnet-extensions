@@ -4,35 +4,12 @@
 1 22.016 62.912 Lato 7.999 box hidden No
 1 261.992 62.912 Lato 7.999 printed
 1 22.016 94.952 Lato 7.999 table over Lines hidden CountRows() = 0
-1 22.016 142.904 Lato 7.999 group header Kind
-1 171.992 142.904 Lato 7.999 b
-1 272.000 142.904 Lato 7.999 group header Sum(Qty)
-1 513.344 142.904 Lato 7.999 9
-1 22.016 158.960 Lato 7.999 detail Kind
-1 171.992 158.960 Lato 7.999 b
-1 272.000 158.960 Lato 7.999 detail Qty
-1 513.344 158.960 Lato 7.999 2
-1 22.016 174.944 Lato 7.999 detail Kind
-1 171.992 174.944 Lato 7.999 B
-1 272.000 174.944 Lato 7.999 detail Qty
-1 513.344 174.944 Lato 7.999 1
-1 22.016 190.928 Lato 7.999 detail Kind
-1 171.992 190.928 Lato 7.999 b
-1 272.000 190.928 Lato 7.999 detail Qty
-1 513.344 190.928 Lato 7.999 6
-1 22.016 206.912 Lato 7.999 detail Kind
-1 171.992 206.912 Lato 7.999 a
-1 272.000 206.912 Lato 7.999 detail Qty
-1 513.344 206.912 Lato 7.999 3
-1 22.016 222.896 Lato 7.999 detail Kind
-1 171.992 222.896 Lato 7.999 a
-1 272.000 222.896 Lato 7.999 detail Qty
-1 513.344 222.896 Lato 7.999 5
-1 22.016 238.952 Lato 7.999 group header Kind
-1 272.000 238.952 Lato 7.999 group header Sum(Qty)
-1 513.344 238.952 Lato 7.999 4
-1 22.016 254.936 Lato 7.999 detail Kind
-1 272.000 254.936 Lato 7.999 detail Qty
-1 513.344 254.936 Lato 7.999 4
-1 22.016 270.920 Lato 7.999 footer hidden Sum(Qty) = First(Qty, Lines)
-1 258.680 270.920 Lato 7.999 21
+1 22.016 142.904 Lato 7.999 group row Kind, hidden when
+1 216.992 142.904 Lato 7.999 b
+1 306.992 142.904 Lato 7.999 Sum(Qty) = First(Qty, Lines) * 4
+1 583.328 142.904 Lato 7.999 9
+1 22.016 158.960 Lato 7.999 group row Kind, hidden when
+1 306.992 158.960 Lato 7.999 Sum(Qty) = First(Qty, Lines) * 4
+1 583.328 158.960 Lato 7.999 4
+1 22.016 174.944 Lato 7.999 footer hidden Sum(Qty) = First(Qty, Lines)
+1 293.672 174.944 Lato 7.999 21

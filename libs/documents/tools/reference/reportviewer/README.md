@@ -214,13 +214,13 @@ nulls). Only field and parameter references, `First`, `Sum`, `CountRows`, `CStr`
 | `data-language-report-<language>-<culture>` (report language none, en-us, nl-nl) | a number, two dates, default prints, `CStr` and a join under each `Language` of the textbox and of the text run (absent, en-US, nl-NL) |
 | `data-operators-<culture>` (en-us, nl-nl), `data-operators-report-nl-nl` | `&`, `+`, `-`, `*`, `/`, `=`, `Not`, division by zero, precedence, brackets, casing and other lexical forms, failing expressions; the last with report language nl-NL |
 | `data-table-scopes` | aggregates in table header, detail and footer rows; named scopes in the body and in the table; nulls; no rows |
-| `data-table-groups` | a row group on a string key (null key, keys that differ in case) and on a decimal key (1 and 1.0): order and aggregates |
+| `data-table-groups` | one group per table with static rows only, on a string key (null key, keys that differ in case) and on a decimal key (1 and 1.0): order, aggregates, named scopes, a plain field in a group row |
 | `data-filter-dataset`, `data-filter-table` | `Equal` filters on a dataset and on tables: Integer against Int32 and Int64, String, null; which aggregates they change |
-| `data-visibility`, `data-hidden-null` | `Hidden` by expression on textboxes, tables, a static footer row and group header rows |
+| `data-visibility`, `data-hidden-null` | `Hidden` by expression on textboxes, tables, static footer rows and a group row |
 | `data-parameters` | String and Integer parameters: given, default, blank, null |
 | `data-edges`, `data-field-missing` | strings with a line feed, a tab, empty and only spaces; a column more than declared; a column of another type; a declared field the data lacks |
-| `data-body-field`, `data-body-aggregate`, `data-sum-overflow` | a field and aggregates without scope in the body with one dataset; `Sum` past the Int32 maximum |
-| `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing` | refusals (`"fails": true`): the messages are in `measured/<case>.error.txt` |
+| `data-body-field`, `data-body-aggregate`, `data-sum-overflow` | a field and aggregates without scope in the body with one dataset; `Sum` past the Int32 maximum, and divided |
+| `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
 
@@ -314,8 +314,12 @@ away from zero.
 
 ## What the reference prints
 
-The text each data case prints is in `measured/<case>.texts.txt` (a refusal in `measured/<case>.error.txt`). One
-sentence per rule, with the case that shows it. "Prints nothing" means the box has no record in `texts.txt`.
+The text each data case prints is in `measured/<case>.texts.txt`, its warnings in `measured/<case>.warnings.txt`, a
+refusal in `measured/<case>.error.txt`. One sentence per rule, with the case that shows it. "Prints nothing" means the
+box has no record in `texts.txt`. The expressions of these cases stay inside one subset: field and parameter
+references, `First`, `Sum`, `CountRows`, `CStr`, `& + - * / =`, `Not`, brackets, string and whole-number constants,
+`vbNewLine`, `vbCrLf`; no unary minus; a table has at most one member with a `Group` (the detail group, or one group
+on one field whose children are static rows).
 
 ### Language and culture
 
@@ -327,24 +331,28 @@ sentence per rule, with the case that shows it. "Prints nothing" means the box h
   `Language` of the report, else en-US, and never the text run's: with report language nl-NL, `CStr` of 1234567.891
   prints `1234567,891` even in a text run of en-US, `"1234.5" + 7` prints `12352` and `"1234.5" = 1234.5` prints
   `False` (`data-language-report-nl-nl-*`, `data-operators-report-nl-nl`).
-- `NumeralLanguage` nl-NL with `NumeralVariant` 1 or 2 changes no digit (`data-format-dates-*`).
+- `NumeralLanguage` nl-NL with `NumeralVariant` 1 or 2 leaves the en-US separators and the digits as they are
+  (`1,234,567.89`; `data-format-dates-*`).
 
 ### Formats (report language absent, so en-US)
 
-- `n2`, `n3`, `n4` print that many decimals with group separators, `f2` two decimals without; an Int32 or Int64 gets
-  zero decimals (`1,234.00`, `1,234,567,890,123.00`) (`data-format-numbers-*`).
-- Midpoints go away from zero for Decimal and for Double alike: 2.345 prints `2.35`, 2.355 `2.36`, 0.125 `0.13` as
-  `n2` and `f2` (`data-format-numbers-*`).
+- `n2`, `n3`, `n4` print that many decimals with group separators, `f2` two decimals without; an Int32 or Int64 prints
+  its decimals as zeros (`1,234.00`, `1,234.0000`, `1,234,567,890,123.00`) (`data-format-numbers-*`).
+- Midpoints go away from zero for Decimal and for Double alike, as `n2` and as `f2`: 2.345 prints `2.35`, 2.355
+  `2.36`, 0.125 `0.13`, and -2.345 `-2.35`, -2.355 `-2.36`, -0.125 `-0.13` (`data-format-numbers-*`).
 - A `Format` on a String prints the string as it is; on a null it prints nothing (`data-format-numbers-*`,
   `data-format-dates-*`).
 - In a date pattern `/` is the date separator of the language and the month names are the language's: `dd/MM/yyyy`
   prints `15/03/2026` in en-US and `15-03-2026` in nl-NL, `MMMM yyyy` prints `March 2026` and `maart 2026`
   (`data-format-dates-*`, `data-language-report-*`).
 - Without `Format`: a String as it is (empty prints nothing), a Boolean `True`/`False`, an Int32 or Int64 without
-  separators, a Decimal with its own scale (1234.50 prints `1234.50`), a Double with at most 15 significant digits
-  (0.30000000000000004 and 0.1 + 0.2 print `0.3`, 1E20 prints `1E+20`), a DateTime as short date and long time of the
+  separators, a Decimal with its own scale (1234.50 prints `1234.50`), a DateTime as short date and long time of the
   language (`3/15/2026 2:30:05 PM`, midnight `1/5/2026 12:00:00 AM`; nl-NL `15-3-2026 14:30:05`), a null nothing
   (`data-format-dates-*`, `data-language-report-*`).
+- A Double prints with 15 significant digits, the 15th to the nearest, trailing zeros dropped:
+  0.1234567890123456 prints `0.123456789012346`, 123456789.12345679 `123456789.123457`, 2/3 `0.666666666666667`
+  (as a field and as `2 / 3`), 0.30000000000000004 and 0.1 + 0.2 `0.3`, 1E20 `1E+20`; `CStr` and `&` print the same
+  digits (`data-format-dates-*`).
 - `CStr` prints as the default print, but a DateTime at midnight without its time (`1/5/2026`); `CStr` of a null is
   the empty string (`data-format-dates-*`).
 
@@ -353,55 +361,70 @@ sentence per rule, with the case that shows it. "Prints nothing" means the box h
 - `&` joins a null as the empty string, a number in its default print in the report language (`71234.5`; with report
   language nl-NL `71234,5`), a Boolean as `True`/`False`, a DateTime in its default print.
 - `+` joins two strings; a String and a number add when the string reads as a number (`"12" + 7` prints `19`) and
-  print `#Error` when it does not; a null in `+` counts as 0 or the empty string (`7 + null` prints `7`).
-- `/` always divides as Double unless a Decimal takes part: Int32 / Int32 prints `3.5` and `6`; Decimal with Int32
-  stays Decimal (`8641.5`, and a zero Int32 divisor gives `#Error`); Decimal with Double is Double (a zero Double
-  divisor gives `∞`).
-- An Int32 result past the Int32 range widens to Int64 (2147483647 * 2 prints `4294967294`, also in `Sum`:
-  `data-sum-overflow`), an Int64 result past its range to Decimal (1234567890123 * 1234567890123 prints
-  `1524157875322755800955129`); the constant expression `=2147483647 + 1` does not compile (BC30439, so no case).
-- Division by zero: a Decimal divided by a zero Decimal or Int32, or an Int32 by a zero Decimal, prints `#Error` with
-  the warning "Attempted to divide by zero"; every other pair is Double and prints `∞`, `-∞`, and `NaN` for zero by
-  zero, the same with report language nl-NL; a null divisor counts as 0 (`7 / null` prints `∞`).
+  print `#Error` when it does not, in either order (`"abc" + 7`, `7 + "abc"`); a null in `+` counts as 0 or the empty
+  string (`7 + null` prints `7`).
+- `/` with a Decimal and an Int32 divides as Decimal (1 / 7 as Decimal by Int32 prints
+  `0.1428571428571428571428571429`, 28 decimals); every `/` without a Decimal divides as Double (7 / 12 with Int32 or
+  Double prints `0.583333333333333`, 15 digits; 7 / 2 prints `3.5`).
+- An Int32 result past the Int32 range prints the whole number, without overflow (2147483647 * 2 prints `4294967294`,
+  2147483647 * 2147483647 prints `4611686014132420609`, all 19 digits, so not a Double); divided by an Int32 it prints
+  15 digits (`613566756.285714`), so it is not a Decimal either: an Int64. The same product times a Decimal 1 and
+  divided prints `613566756.28571428571428571429`. `Sum` of two Int32 maximums prints `4294967294` and divided by 7
+  `613566756.285714` (`data-sum-overflow`). An Int64 result past its range prints all digits as a Decimal
+  (1234567890123 * 1234567890123 prints `1524157875322755800955129`, where a Double would print 15 digits).
+- The constant expression `=2147483647 + 1` is refused when the definition is compiled: "[BC30439] Constant expression
+  not representable in type 'Integer'" (`data-constant-overflow`).
+- Division by zero: a Decimal divided by a zero Decimal or Int32, or an Int32 by a zero Decimal, prints `#Error`, with
+  the warning `rsRuntimeErrorInExpression` "Attempted to divide by zero" for that text run; every other pair prints
+  `∞`, `-∞`, and `NaN` for zero by zero, the same with report language nl-NL; a null divisor counts as 0
+  (`7 / null` prints `∞`).
 - `=` compares numbers by value across types (7 = 7.0 = 7 as Decimal = 7 as Int64), strings case-sensitively
   (`"abc" = "ABC"` prints `False`), a null as equal to a null, to 0 and to `""`, a numeric string as a number
-  (`"12" = 12` prints `True`); a non-numeric string against a number prints `#Error`; a DateTime against the string
-  `2026-03-15` and `True = 7` print `False`.
+  (`"12" = 12` prints `True`); a non-numeric string against a number prints `#Error`; `True = 7` prints `False`; a
+  DateTime with a time against a date string prints `False`.
 - `Not` negates a Boolean; on a number it works bit by bit (`Not 7` prints `-8`, `Not 0` `-1`), on a null it prints
   `-1`, on a non-numeric string `#Error`.
 - Precedence: `*` and `/` before `+` and `-`, those before `&`, `&` before `=`, `=` before `Not`; equal levels from
   left to right (`7 + 2 * 7` prints `21`, `7 & 2 + 7` prints `79`, `7 = 2 & 7` prints `False`, `Not 7 = 2` prints
-  `True`, `12 / 2 / 2` prints `3`).
+  `True`, `12 / 2 / 2` prints `3`, `0 - 7 + 3` prints `-4`).
 - Keywords, functions, `Fields` and `Value` take any casing (`vbNEwLine`, `FIRST`, `fields!x.VALUE`); line feeds and
   tabs inside an expression are allowed; `""` in a string constant is one quote; a value whose first character that is
   not a space is `=` is an expression (`= 1 + 2` and ` =1 + 2` print `3`); any other value prints as written, leading
-  and trailing spaces kept. Spaces around `!` and `.` make the whole rendering fail with the message "processing"
-  (`data-lexical-spaces`).
-- An expression that fails prints `#Error` in its own box only; the rendering succeeds and its warnings name the box
-  (`rsRuntimeErrorInExpression`; `Sum` of a String field: `rsAggregateOfNonNumericData`).
+  and trailing spaces kept. Spaces around `!` and `.` make the whole rendering fail with an internal error whose
+  innermost exception is a `System.InvalidOperationException` with the message "processing" (`data-lexical-spaces`).
+- An expression that fails prints `#Error` in its own box only; the rendering succeeds with one warning per failing
+  text run, naming it (`rsRuntimeErrorInExpression` with the message of the failure; `Sum` of a String field:
+  `rsAggregateOfNonNumericData`).
 
 ### Aggregates, scopes, groups, filters
 
 - In a table, header and footer rows aggregate the whole table and a detail row aggregates its own row
-  (`Sum(Qty)` is the row's Qty, `CountRows()` is 1); a named scope (the dataset, the table, a group) wins wherever it
-  is written (`data-table-scopes`, `data-table-groups`).
+  (`Sum(Qty)` is the row's Qty, `CountRows()` is 1) (`data-table-scopes`).
+- The dataset scope (`"Lines"`) gives the whole dataset in the body, in table header, detail and footer rows and in
+  group rows; the table scope gives the whole table in table header and footer rows and in group rows (21 against the
+  group's 9); the group scope in a group row gives the group (`data-table-scopes`, `data-table-groups`).
 - In the body with one dataset, a field without aggregate prints the first row's value, and `Sum` and `CountRows`
   without scope cover the dataset (`data-body-field`, `data-body-aggregate`); with two datasets a field without
   aggregate is refused (`data-body-field-two`).
-- `Sum` leaves nulls out; `Sum` of only nulls and of no rows prints nothing (`& "|"` prints `|`), `First` of no rows
-  prints nothing, `CountRows` of no rows prints `0`, in the body and in a table footer (`data-table-scopes`).
+- `Sum` leaves nulls out; `Sum` of only nulls (in the body) and of no rows (in the body and in a table footer) prints
+  nothing (`& "|"` prints `|`), `First` of no rows prints nothing, `CountRows` of no rows prints `0`
+  (`data-table-scopes`).
 - `Sum` of Int32 prints a whole number (`21`), of Decimal keeps the scale (`17.60`), of Double prints `4.125`
   (`data-table-scopes`).
-- A field times a null field gives 0 of the field's type: Int32 * a null Decimal is the Int32 0, so `Sum(Qty * Price)`
-  over a null price mixes Int32 and Decimal and prints `#Error` with the warning `rsAggregateOfMixedDataTypes`, while
-  `Sum(Qty * Weight)` over a null Double prints `14` (`data-table-scopes`).
-- Groups come in the order in which their key first appears in the data (b, a, then the null key); string keys that
-  differ only in case are one group whose `First` is the first row's (`b`, holding `B`); Decimal keys 1 and 1.0 are
-  one group whose `First` prints `1`; a null key is a group of its own (`data-table-groups`).
+- A field times a null field prints `0` in a detail row; `Sum(Qty * Price)` over Int32 quantities and a null Decimal
+  price prints `#Error` with the warning `rsAggregateOfMixedDataTypes` (the product of the null row is not a Decimal),
+  while `Sum(Qty * Weight)` over a null Double prints `14` (`data-table-scopes`).
+- A group (one group on one field, static rows only) prints its rows once per key, in the order in which the key first
+  appears in the data (b, a, then the null key); string keys that differ only in case are one group (b holds b, B, b:
+  `Sum(Qty)` 9, `CountRows()` 3); Decimal keys 1 and 1.0 are one group, and so are 2 and 2.00; a null key is a group of
+  its own (`data-table-groups`).
+- In a group row, `First(F)` and a plain `F` both print the value of the group's first row in data order (`b` and `2`
+  for the group b, `a` and `3` for a, nothing and `4` for the null key; the Code group of 1 and 1.0 prints `1`)
+  (`data-table-groups`).
 - A filter with `Equal` compares strings case-insensitively (`Kind = "b"` keeps `b`, `B`, `b`), an Int32 or Int64
   field equals an Integer parameter, and a null parameter keeps the rows whose field is null (`data-filter-table`).
-- A dataset filter applies before every aggregate of the dataset (`First`, `Sum` and `CountRows` of `"Lines"` in the
-  body see only the kept rows); a table filter does not change `Sum(F, "Lines")` (`data-filter-dataset`,
+- A dataset filter applies before `Sum` and `CountRows` of the dataset (`Sum(Qty, "Lines")` 9 and `CountRows("Lines")`
+  3 in the body and in the table footer); a table filter does not change `Sum(F, "Lines")` (`data-filter-dataset`,
   `data-filter-table`).
 - A String parameter against an Int32 field in a filter makes the whole rendering fail ("Cannot compare data of types
   System.Int32 and System.String") (`data-filter-mismatch`).
@@ -409,21 +432,23 @@ sentence per rule, with the case that shows it. "Prints nothing" means the box h
 ### Visibility and parameters
 
 - A textbox, a table, a static row or a group row whose `Hidden` is true prints nothing, also when it holds an
-  aggregate; `Hidden` `=(CountRows() = 0)` hides only the table without rows; a group row is hidden per group
-  (`data-visibility`).
+  aggregate; `Hidden` `=(CountRows() = 0)` hides only the table without rows; a group row is hidden per group (the
+  group a, whose `Sum(Qty)` is 8, prints nothing) (`data-visibility`).
 - A `Hidden` that gives a null shows the item (`data-hidden-null`); a `Hidden` that gives an Int32, and a `Hidden`
   that fails, make the whole rendering fail, also on a table row (`data-hidden-integer`, `data-hidden-error`,
   `data-row-hidden-error`).
-- An Integer parameter given as "12" prints `12` and is a whole number in arithmetic (`12 / 5` prints `2.4`); a
-  parameter the caller does not give takes its `DefaultValue`; an `AllowBlank` String given empty and a `Nullable`
-  parameter given null join as the empty string, and the null prints nothing and equals 0 (`data-parameters`).
+- An Integer parameter given as "12" is a number: `P + P` prints `24` (a String parameter joins: `givengiven`), and
+  `12 / 5` prints `2.4`; a parameter the caller does not give takes its `DefaultValue`; an `AllowBlank` String given
+  empty and a `Nullable` parameter given null join as the empty string, and the null prints nothing and equals 0
+  (`data-parameters`).
 - A parameter the caller gives but the report does not declare, and a declared one without default that the caller
   does not give, make the rendering fail (`data-parameter-undeclared`, `data-parameter-missing`).
 
 ### Data
 
-- A column the report does not declare is ignored; a column of another type than the report declares is used as
-  given (a String "10" in a field declared Int32 prints `10`, and `* 2` prints `20`) (`data-edges`).
+- A column the report does not declare is ignored; a column of another type than the report declares keeps the type
+  it is given: a String "010" in a field declared Int32 prints `010`, `F + F` joins (`010010`) and `F * 2` reads it as
+  a number (`20`) (`data-edges`).
 - A field the report declares but the data lacks prints nothing, with the warnings `rsMissingFieldInDataSet` and
   `rsErrorReadingDataSetField` (`data-field-missing`); a dataset the report uses but the caller does not give makes the
   rendering fail ("Cannot create a data reader for dataset 'Lines'") (`data-dataset-missing`).

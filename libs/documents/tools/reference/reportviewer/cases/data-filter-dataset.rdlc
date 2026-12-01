@@ -64,7 +64,7 @@
       </Textbox>
       <Tablix Name="Filtered">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="Filteredr0c0">
@@ -161,7 +161,7 @@
         <Top>64pt</Top>
         <Left>0pt</Left>
         <Height>48pt</Height>
-        <Width>500pt</Width>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
     </ReportItems>

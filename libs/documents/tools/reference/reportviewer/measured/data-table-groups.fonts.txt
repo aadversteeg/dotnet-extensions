@@ -1,2 +1,2 @@
-font ABCDEE+Lato TrueType WinAnsiEncoding embedded subset 274904 Lato
+font ABCDEE+Lato TrueType WinAnsiEncoding embedded subset 276612 Lato
 operators TJ=0 Tc=0 Tw=0 Tz=0 Ts=0

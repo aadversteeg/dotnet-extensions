@@ -4,7 +4,7 @@
     <ReportItems>
       <Tablix Name="Edges">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="Edgesr0c0">
@@ -64,23 +64,52 @@
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
         </CellContents></TablixCell></TablixCells></TablixRow>
+<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
+      <Textbox Name="Edgesr2c0">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>detail Amount + Amount</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="Edgesr2c1">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Amount.Value + Fields!Amount.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="Edgesr2c2">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value></Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="Edgesr2c3">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value></Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell></TablixCells></TablixRow>
           </TablixRows>
         </TablixBody>
         <TablixColumnHierarchy><TablixMembers><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember></TablixMembers></TablixColumnHierarchy>
-        <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="EdgesDetails" /><TablixMembers><TablixMember></TablixMember><TablixMember></TablixMember></TablixMembers></TablixMember></TablixMembers></TablixRowHierarchy>
+        <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="EdgesDetails" /><TablixMembers><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember></TablixMembers></TablixMember></TablixMembers></TablixRowHierarchy>
         <DataSetName>Items</DataSetName>
         <Top>16pt</Top>
         <Left>0pt</Left>
-        <Height>32pt</Height>
-        <Width>500pt</Width>
+        <Height>48pt</Height>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
     </ReportItems>
-    <Height>48pt</Height>
+    <Height>64pt</Height>
   </Body>
   <Width>570pt</Width>
   <Page>
-    <PageHeight>288pt</PageHeight>
+    <PageHeight>304pt</PageHeight>
     <PageWidth>610pt</PageWidth>
     <LeftMargin>20pt</LeftMargin>
     <RightMargin>20pt</RightMargin>

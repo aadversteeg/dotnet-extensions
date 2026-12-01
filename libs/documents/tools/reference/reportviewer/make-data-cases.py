@@ -141,11 +141,11 @@ def write_definition(folder, name, rdlc):
         file.write(rdlc)
 
 
-def write_case(folder, name, definition, culture="en-US", parameters=None, data_sets=None, fails=False):
+def write_case(folder, name, definition, culture="en-US", parameters=None, data_sets=None, fails=None):
     case = {"report": definition + ".rdlc", "culture": culture, "parameters": parameters or {},
             "dataSets": data_sets or {}}
     if fails:
-        case["fails"] = True
+        case["fails"] = fails
     with open(os.path.join(folder, name + ".json"), "w", encoding="utf-8", newline="\n") as file:
         file.write(json.dumps(case, indent=2, ensure_ascii=False) + "\n")
 
@@ -159,12 +159,17 @@ VALUES = {
     "DecZero": ("Decimal", "0"), "DecNegative": ("Decimal", "-1234.5"), "DecValue": ("Decimal", "1234.5"),
     "DecLarge": ("Decimal", "1234567.891"), "Dec2345": ("Decimal", "2.345"), "Dec2355": ("Decimal", "2.355"),
     "Dec25": ("Decimal", "2.5"), "Dec0125": ("Decimal", "0.125"), "DecTrailing": ("Decimal", "1234.50"),
-    "DecSeven": ("Decimal", "7"), "DecNull": ("Decimal", None),
+    "DecSeven": ("Decimal", "7"), "DecOne": ("Decimal", "1"), "DecNull": ("Decimal", None),
+    "DecMinus2345": ("Decimal", "-2.345"), "DecMinus2355": ("Decimal", "-2.355"), "DecMinus25": ("Decimal", "-2.5"),
+    "DecMinus0125": ("Decimal", "-0.125"),
     "DblZero": ("Double", 0.0), "DblNegative": ("Double", -1234.5), "DblValue": ("Double", 1234.5),
     "DblLarge": ("Double", 1234567.891), "Dbl2345": ("Double", 2.345), "Dbl2355": ("Double", 2.355),
     "Dbl25": ("Double", 2.5), "Dbl0125": ("Double", 0.125), "DblTenth": ("Double", 0.1), "DblFifth": ("Double", 0.2),
     "DblSum": ("Double", 0.30000000000000004), "DblHuge": ("Double", 1e20), "DblSeven": ("Double", 7.0),
     "DblNull": ("Double", None),
+    "DblMinus2345": ("Double", -2.345), "DblMinus2355": ("Double", -2.355), "DblMinus25": ("Double", -2.5),
+    "DblMinus0125": ("Double", -0.125), "DblSixteen": ("Double", 0.1234567890123456),
+    "DblLongDigits": ("Double", 123456789.123456789), "DblTwoThirds": ("Double", 2 / 3),
     "IntZero": ("Int32", 0), "IntNegative": ("Int32", -1234), "IntValue": ("Int32", 1234), "IntSeven": ("Int32", 7),
     "IntTwo": ("Int32", 2), "IntTwelve": ("Int32", 12), "IntMax": ("Int32", 2147483647), "IntNull": ("Int32", None),
     "LongValue": ("Int64", 1234567890123), "LongNegative": ("Int64", -42), "LongZero": ("Int64", 0),
@@ -181,25 +186,38 @@ VALUE_FIELDS = {name: kind for name, (kind, _) in VALUES.items()}
 VALUE_DATA = {"Values": {"fields": VALUE_FIELDS, "rows": [{name: value for name, (_, value) in VALUES.items()}]}}
 VALUE_SETS = {"Values": (VALUE_FIELDS, None)}
 
+def shown(value):
+    """A value as a label shows it: a null as `null`."""
+    return "null" if value is None else value
+
+
 NUMBER_FIELDS = ["DecZero", "DecNegative", "DecValue", "DecLarge", "Dec2345", "Dec2355", "Dec25", "Dec0125", "DecNull",
+                 "DecMinus2345", "DecMinus2355", "DecMinus25", "DecMinus0125",
                  "DblZero", "DblNegative", "DblValue", "DblLarge", "Dbl2345", "Dbl2355", "Dbl25", "Dbl0125", "DblNull",
+                 "DblMinus2345", "DblMinus2355", "DblMinus25", "DblMinus0125",
                  "IntZero", "IntNegative", "IntValue", "IntNull", "LongValue", "LongNegative", "LongNull",
                  "TextDecimal", "Text", "TextNull"]
 DATE_FIELDS = ["DateJan", "DateMar", "DateMay", "DateAug", "DateDec", "DateNull", "TextDate"]
 
 
 def numbers_rows():
-    return [Row(f"{fmt} {field} {VALUES[field][0]} {VALUES[field][1]}", f"={first(field)}", {"Format": fmt})
+    return [Row(f"{fmt} {field} {VALUES[field][0]} {shown(VALUES[field][1])}", f"={first(field)}", {"Format": fmt})
             for fmt in ("n2", "n3", "n4", "f2") for field in NUMBER_FIELDS]
 
 
 def dates_rows():
-    rows = [Row(f"{fmt} {field} {VALUES[field][0]} {VALUES[field][1]}", f"={first(field)}", {"Format": fmt})
+    rows = [Row(f"{fmt} {field} {VALUES[field][0]} {shown(VALUES[field][1])}", f"={first(field)}", {"Format": fmt})
             for fmt in ("yyyy-MM-dd", "MMMM yyyy", "MM-dd-yyyy", "dd/MM/yyyy") for field in DATE_FIELDS]
     defaults = ["Text", "TextEmpty", "Yes", "No", "IntValue", "IntNegative", "LongValue", "DecTrailing", "DecValue",
                 "DecLarge", "DecZero", "DblValue", "DblSum", "DblTenth", "DblHuge", "DblLarge", "DateJan", "DateMar",
                 "DecNull", "DblNull", "IntNull", "TextNull", "DateNull", "BoolNull"]
-    rows += [Row(f"default {field} {VALUES[field][0]} {VALUES[field][1]}", f"={first(field)}") for field in defaults]
+    defaults += ["DblSixteen", "DblLongDigits", "DblTwoThirds"]
+    rows += [Row(f"default {field} {VALUES[field][0]} {shown(VALUES[field][1])}", f"={first(field)}")
+             for field in defaults]
+    rows += [Row("default IntTwo / 3", f"={first('IntTwo')} / 3"), Row("default 2 / 3", "=2 / 3"),
+             Row("CStr(DblSixteen)", f"=CStr({first('DblSixteen')})"),
+             Row("CStr(DblLongDigits)", f"=CStr({first('DblLongDigits')})"),
+             Row("DblSixteen & empty", f"={first('DblSixteen')} & \"\"")]
     rows.append(Row("default DblTenth + DblFifth", f"={first('DblTenth')} + {first('DblFifth')}"))
     rows += [Row(f"n2 DecLarge NumeralLanguage nl-NL Variant {variant}", f"={first('DecLarge')}",
                  {"Format": "n2", "NumeralLanguage": "nl-NL", "NumeralVariant": variant}) for variant in (1, 2)]
@@ -254,7 +272,8 @@ def operator_rows():
             ("IntNull + IntSeven", "IntNull", "IntSeven"), ("IntSeven + IntNull", "IntSeven", "IntNull"),
             ("TextNull + Text", "TextNull", "Text"), ("Text + TextNull", "Text", "TextNull"),
             ("DecNull + DecValue", "DecNull", "DecValue"), ("TextNumber + DecValue", "TextNumber", "DecValue"),
-            ("TextDecimal + IntSeven", "TextDecimal", "IntSeven")]
+            ("TextDecimal + IntSeven", "TextDecimal", "IntSeven"), ("Text + IntSeven", "Text", "IntSeven"),
+            ("IntSeven + Text", "IntSeven", "Text")]
     rows += [Row(label, f"={f(a)} + {f(b)}") for label, a, b in plus]
     rows.append(Row("Text + vbNewLine + TextUpper", f"={f('Text')} + vbNewLine + {f('TextUpper')}"))
     arithmetic = [("IntSeven - IntTwo", "-"), ("IntSeven * IntTwo", "*"), ("IntSeven / IntTwo", "/"),
@@ -262,7 +281,9 @@ def operator_rows():
                   ("DecValue * DblValue", "*"), ("DecValue / IntTwo", "/"), ("DecSeven / IntTwo", "/"),
                   ("DblValue / IntTwo", "/"), ("DecValue - DblValue", "-"), ("IntTwo - DecValue", "-"),
                   ("DblTenth * IntSeven", "*"), ("IntMax * IntTwo", "*"), ("IntMax + IntSeven", "+"),
-                  ("LongValue * LongValue", "*"), ("DecSeven / IntSeven", "/"), ("IntTwelve / IntTwo", "/")]
+                  ("LongValue * LongValue", "*"), ("DecSeven / IntSeven", "/"), ("IntTwelve / IntTwo", "/"),
+                  ("DecOne / IntSeven", "/"), ("IntSeven / DecSeven", "/"), ("DblSeven / IntTwelve", "/"),
+                  ("IntSeven / IntTwelve", "/"), ("IntMax * IntMax", "*")]
     for label, op in arithmetic:
         a, b = label.split(f" {op} ")
         rows.append(Row(label, f"={f(a)} {op} {f(b)}"))
@@ -293,7 +314,9 @@ def operator_rows():
         ("IntTwelve / IntTwo / IntTwo", f"={f('IntTwelve')} / {f('IntTwo')} / {f('IntTwo')}"),
         ("((IntSeven + (IntTwo * (IntSeven - IntTwo))))",
          f"=(({f('IntSeven')} + ({f('IntTwo')} * ({f('IntSeven')} - {f('IntTwo')}))))"),
-        ("- IntSeven + 3", f"=-{f('IntSeven')} + 3"),
+        ("0 - IntSeven + 3", f"=0 - {f('IntSeven')} + 3"),
+        ("(IntMax * IntTwo) / IntSeven", f"=({f('IntMax')} * {f('IntTwo')}) / {f('IntSeven')}"),
+        ("(IntMax * IntTwo) * DecOne / IntSeven", f"=({f('IntMax')} * {f('IntTwo')}) * {f('DecOne')} / {f('IntSeven')}"),
         ("constant 7 / 2", "=7 / 2"), ("constant 7 * 3", "=7 * 3"),
     ]
     rows += [Row(label, value) for label, value in precedence]
@@ -329,7 +352,7 @@ LINE_ROWS = [
 ]
 LINE_DATA = {"Lines": {"fields": LINE_FIELDS, "rows": LINE_ROWS}}
 EMPTY_DATA = {"Empty": {"fields": LINE_FIELDS, "rows": []}}
-TABLE_COLUMNS = (150, 100, 150, 100)
+TABLE_COLUMNS = (195, 90, 195, 90)
 
 
 def line(field):
@@ -462,22 +485,22 @@ def scopes_case():
 
 
 def groups_case():
-    """One row group on Kind (a null key, keys that differ in case) and one on Code (decimal 1 against 1.0)."""
-    group_header = labelled("group", [
+    """One group per table, on one field, with static rows only (each group prints its rows once): a group on Kind (a
+    null key, keys that differ in case) and one on Code (decimal 1 against 1.0)."""
+    header = labelled("table header", [["Sum(Qty)", "=Sum(Fields!Qty.Value)", "CountRows()", "=CountRows()"]])
+    group_rows = labelled("group", [
         ["First(Kind)", "=First(Fields!Kind.Value)", "Sum(Qty)", "=Sum(Fields!Qty.Value)"],
         ["Sum(Qty, group)", '=Sum(Fields!Qty.Value, "ByKind")', "Sum(Qty, table)", '=Sum(Fields!Qty.Value, "KindTable")'],
-        ["Sum(Qty, Lines)", '=Sum(Fields!Qty.Value, "Lines")', "CountRows()", "=CountRows()"]])
-    detail = labelled("detail", [["Kind", "=Fields!Kind.Value", "Qty", "=Fields!Qty.Value"]])
-    group_footer = labelled("group footer", [["Kind", "=First(Fields!Kind.Value)", "Sum(Qty)", "=Sum(Fields!Qty.Value)"]])
+        ["Sum(Qty, Lines)", '=Sum(Fields!Qty.Value, "Lines")', "CountRows()", "=CountRows()"],
+        ["plain Kind", "=Fields!Kind.Value", "plain Qty", "=Fields!Qty.Value"],
+        ["First(Qty)", "=First(Fields!Qty.Value)", "First(Kind, Lines)", '=First(Fields!Kind.Value, "Lines")']])
     footer = labelled("table footer", [["Sum(Qty)", "=Sum(Fields!Qty.Value)", "CountRows()", "=CountRows()"]])
-    code_header = labelled("code group", [["First(Code)", "=First(Fields!Code.Value)", "Sum(Qty)",
-                                           "=Sum(Fields!Qty.Value)"]])
-    code_detail = labelled("code detail", [["Code", "=Fields!Code.Value", "Qty", "=Fields!Qty.Value"]])
-    return body_and_tables([Row("rows in data order", "Kind: b a B null a b; Code: 1 1.0 2 2.00 null 1")], [
-        lambda top: table("KindTable", "Lines", top, [], detail, footer,
-                          group=("ByKind", "=Fields!Kind.Value", group_header, group_footer)),
-        lambda top: table("CodeTable", "Lines", top, [], code_detail, [],
-                          group=("ByCode", "=Fields!Code.Value", code_header, []))])
+    code_rows = labelled("code group", [["First(Code)", "=First(Fields!Code.Value)", "Sum(Qty)", "=Sum(Fields!Qty.Value)"],
+                                        ["plain Code", "=Fields!Code.Value", "CountRows()", "=CountRows()"]])
+    return body_and_tables([Row("rows in data order", "Kind: b a B null a b; Qty: 2 3 1 4 5 6"),
+                            Row("rows in data order", "Code: 1 1.0 2 2.00 null 1")], [
+        lambda top: table("KindTable", "Lines", top, header, [], footer, group=("ByKind", "=Fields!Kind.Value", group_rows, [])),
+        lambda top: table("CodeTable", "Lines", top, [], [], [], group=("ByCode", "=Fields!Code.Value", code_rows, []))])
 
 
 FILTER_DETAIL = labelled("detail", [["Kind", "=Fields!Kind.Value", "Qty", "=Fields!Qty.Value"]])
@@ -515,8 +538,8 @@ def visibility_case():
     """Hidden by expression: textboxes, whole tables, static footer rows and group header rows."""
     rows = [Row(f"box hidden {label}", "printed", hidden=f"={value}") for label, value in (
         ("Not Yes", f"Not {first('Yes')}"), ("Yes", first("Yes")), ("No", first("No")))]
-    group_header = labelled("group header", [["Kind", "=First(Fields!Kind.Value)", "Sum(Qty)", "=Sum(Fields!Qty.Value)"]])
-    detail = labelled("detail", [["Kind", "=Fields!Kind.Value", "Qty", "=Fields!Qty.Value"]])
+    group_rows = [["group row Kind, hidden when", "=First(Fields!Kind.Value)",
+                   "Sum(Qty) = First(Qty, Lines) * 4", "=Sum(Fields!Qty.Value)"]]
     footer = [["footer hidden Sum(Qty) = Sum(Qty, Lines)", "=Sum(Fields!Qty.Value)", "", ""],
               ["footer hidden Sum(Qty) = First(Qty, Lines)", "=Sum(Fields!Qty.Value)", "", ""],
               ["footer hidden true", "=Sum(Fields!Qty.Value)", "", ""]]
@@ -529,8 +552,8 @@ def visibility_case():
                           hidden="=(CountRows() = 0)"),
         lambda top: table("EmptyTable", "Empty", top, [["table over Empty hidden CountRows() = 0", "", "", ""]], [], [],
                           hidden="=(CountRows() = 0)"),
-        lambda top: table("GroupTable", "Lines", top, [], detail, footer,
-                          group=("ByKind", "=Fields!Kind.Value", group_header, []), row_hidden=row_hidden)])
+        lambda top: table("GroupTable", "Lines", top, [], [], footer,
+                          group=("ByKind", "=Fields!Kind.Value", group_rows, []), row_hidden=row_hidden)])
 
 
 PARAMETERS = [("Text", "String", False, False, "fallback"), ("Count", "Integer", False, False, "5"),
@@ -543,6 +566,7 @@ def parameters_rows():
     p = lambda name: f"Parameters!{name}.Value"
     return [Row("Text (given)", f"={p('Text')}"), Row("Count (given 12)", f"={p('Count')}"),
             Row("Count + 1", f"={p('Count')} + 1"), Row("Count / 5", f"={p('Count')} / 5"),
+            Row("Count + Count", f"={p('Count')} + {p('Count')}"), Row("Text + Text", f"={p('Text')} + {p('Text')}"),
             Row("Count & |", f"={p('Count')} & \"|\""), Row("Maybe (not given, default 7)", f"={p('Maybe')}"),
             Row("[ & Blank & ] (given empty)", f"=\"[\" & {p('Blank')} & \"]\""),
             Row("NullCount (given null)", f"={p('NullCount')}"),
@@ -559,7 +583,8 @@ def edges_case():
     """String values with a line feed, a tab, empty, only spaces, one row each; a column the report does not declare;
     a column whose type differs from the declared one (Amount: given as String, declared Int32)."""
     detail = labelled("detail", [["[Name]", '="[" & Fields!Name.Value & "]"', "Name", "=Fields!Name.Value"],
-                                 ["Amount", "=Fields!Amount.Value", "Amount * 2", "=Fields!Amount.Value * 2"]])
+                                 ["Amount", "=Fields!Amount.Value", "Amount * 2", "=Fields!Amount.Value * 2"],
+                                 ["Amount + Amount", "=Fields!Amount.Value + Fields!Amount.Value", "", ""]])
     return body_and_tables([], [lambda top: table("Edges", "Items", top, [], detail, [])])
 
 
@@ -574,13 +599,15 @@ def single_cases():
     cases = {
         "data-hidden-integer": ([Row("box hidden IntSeven", "printed", hidden=f"={first('IntSeven')}")], values),
         "data-hidden-null": ([Row("box hidden BoolNull", "printed", hidden=f"={first('BoolNull')}")], values),
-        "data-hidden-error": ([Row("box hidden Text * 2", "printed", hidden=f"={first('Text')} * 2 = 1")], values),
+        "data-hidden-error": ([Row("box hidden Text * 2 = 1", "printed", hidden=f"={first('Text')} * 2 = 1")], values),
         "data-lexical-spaces": ([Row("spaces around ! and .", '=First(Fields ! IntSeven . Value, "Values")')], values),
         "data-body-field": ([Row("body Qty, one dataset", "=Fields!Qty.Value")], lines_only),
         "data-body-aggregate": ([Row("body Sum(Qty), one dataset", "=Sum(Fields!Qty.Value)"),
                                  Row("body CountRows(), one dataset", "=CountRows()")], lines_only),
         "data-body-field-two": ([Row("body Qty, two datasets", "=Fields!Qty.Value")], two_sets),
-        "data-sum-overflow": ([Row("Sum(Qty, Large) of two Int32 maximums", '=Sum(Fields!Qty.Value, "Large")')], large),
+        "data-sum-overflow": ([Row("Sum(Qty, Large) of two Int32 maximums", '=Sum(Fields!Qty.Value, "Large")'),
+                               Row("Sum(Qty, Large) / 7", '=Sum(Fields!Qty.Value, "Large") / 7')], large),
+        "data-constant-overflow": ([Row("constant 2147483647 + 1", "=2147483647 + 1")], values),
         "data-parameter-undeclared": ([Row("Count", "=Parameters!Count.Value")],
                                       (None, [("Count", "Integer", False, False, "5")], None,
                                        {"Count": "1", "Undeclared": "x"})),
@@ -607,9 +634,20 @@ def single_cases():
     return built
 
 
-# The single cases that the reference refuses (an exception instead of a print): measured/<case>.error.txt.
-REFUSED = {"data-hidden-integer", "data-hidden-error", "data-row-hidden-error", "data-lexical-spaces", "data-body-field-two",
-           "data-parameter-undeclared", "data-parameter-missing", "data-dataset-missing", "data-filter-mismatch"}
+# The single cases that the reference refuses (an exception instead of a print), with a fragment of the innermost
+# message that the program checks: measured/<case>.error.txt.
+REFUSED = {
+    "data-hidden-integer": "returned a data type that is not valid",
+    "data-hidden-error": "The Hidden expression for the text box",
+    "data-row-hidden-error": "The Hidden expression for the tablix",
+    "data-lexical-spaces": "processing",
+    "data-body-field-two": "without specifying a dataset aggregate",
+    "data-parameter-undeclared": "that is not defined in this report",
+    "data-parameter-missing": "have not been specified",
+    "data-dataset-missing": "Cannot create a data reader for dataset",
+    "data-filter-mismatch": "Cannot compare data of types",
+    "data-constant-overflow": "BC30439",
+}
 
 
 def main():
@@ -662,13 +700,13 @@ def main():
     write_definition(folder, "data-edges", report(items, bottom, {"Items": (EDGE_FIELDS, None)}))
     # Given: one column more than declared, and Amount as a String column where the report declares Int32.
     given = {"Items": {"fields": {"Name": "String", "Amount": "String", "Unused": "Int32"},
-                       "rows": [dict(row, Amount=f"{row['Amount']}0", Unused=index)
+                       "rows": [dict(row, Amount=f"0{row['Amount']}0", Unused=index)
                                 for index, row in enumerate(EDGE_ROWS)]}}
     write_case(folder, "data-edges", "data-edges", data_sets=given)
 
     for name, (items, bottom, sets, declared, data, given) in single_cases().items():
         write_definition(folder, name, report(items, bottom, sets, declared))
-        write_case(folder, name, name, parameters=given, data_sets=data, fails=name in REFUSED)
+        write_case(folder, name, name, parameters=given, data_sets=data, fails=REFUSED.get(name))
 
 
 if __name__ == "__main__":

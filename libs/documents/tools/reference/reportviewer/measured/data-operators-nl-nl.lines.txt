@@ -1,131 +1,138 @@
 1 22.016 30.944 Lato 7.999 [ & Text & ]
-1 261.992 1257.536 Lato 7.999 False
-1 22.016 1273.520 Lato 7.999 Text = Text
-1 261.992 1273.520 Lato 7.999 True
-1 22.016 1289.504 Lato 7.999 IntNull = DecNull
-1 261.992 1289.504 Lato 7.999 True
-1 22.016 1305.560 Lato 7.999 TextNull = TextNull
-1 261.992 1305.560 Lato 7.999 True
-1 22.016 1321.544 Lato 7.999 IntNull = IntZero
-1 261.992 1321.544 Lato 7.999 True
-1 22.016 1337.528 Lato 7.999 TextNull = TextEmpty
-1 261.992 1337.528 Lato 7.999 True
-1 22.016 1353.512 Lato 7.999 IntNull = TextEmpty
-1 22.016 1257.536 Lato 7.999 Text = TextUpper
-1 261.992 1353.512 Lato 7.999 True
-1 261.992 1369.568 Lato 7.999 True
-1 22.016 1385.552 Lato 7.999 IntTwelve = TextNumber
+1 261.992 1353.512 Lato 7.999 False
+1 22.016 1369.568 Lato 7.999 Text = TextUpper
+1 261.992 1369.568 Lato 7.999 False
+1 22.016 1385.552 Lato 7.999 Text = Text
 1 261.992 1385.552 Lato 7.999 True
-1 22.016 1401.536 Lato 7.999 TextDecimal = DecValue
+1 22.016 1401.536 Lato 7.999 IntNull = DecNull
 1 261.992 1401.536 Lato 7.999 True
-1 22.016 1417.520 Lato 7.999 Text = IntSeven
-1 261.992 1417.520 Lato 7.999 #Error
-1 22.016 1433.504 Lato 7.999 DateMar = TextDate
-1 261.992 1433.504 Lato 7.999 False
-1 22.016 1449.560 Lato 7.999 Yes = IntSeven
-1 261.992 1449.560 Lato 7.999 False
-1 22.016 1465.544 Lato 7.999 Not Yes
-1 22.016 1369.568 Lato 7.999 TextNumber = IntTwelve
-1 261.992 1465.544 Lato 7.999 False
-1 261.992 1241.552 Lato 7.999 False
-1 261.992 1225.568 Lato 7.999 True
-1 572.024 1017.560 Lato 7.999 NaN
-1 22.016 1033.544 Lato 7.999 LongZero / LongZero
-1 572.024 1033.544 Lato 7.999 NaN
-1 22.016 1049.528 Lato 7.999 DecZero / DecZero
-1 261.992 1049.528 Lato 7.999 #Error
-1 22.016 1065.512 Lato 7.999 DblZero / DblZero
-1 572.024 1065.512 Lato 7.999 NaN
-1 22.016 1081.568 Lato 7.999 IntZero / DblZero
-1 572.024 1081.568 Lato 7.999 NaN
-1 22.016 1097.552 Lato 7.999 DecZero / IntZero
-1 261.992 1097.552 Lato 7.999 #Error
-1 22.016 1113.536 Lato 7.999 IntSeven / IntNull
-1 22.016 1241.552 Lato 7.999 IntSeven = IntTwo
-1 582.104 1113.536 Lato 7.999 ∞
-1 572.024 1129.520 Lato 7.999 NaN
-1 22.016 1145.504 Lato 7.999 IntSeven / IntZero & |
-1 261.992 1145.504 Lato 7.999 ∞|
-1 22.016 1161.560 Lato 7.999 IntZero / IntZero & |
-1 261.992 1161.560 Lato 7.999 NaN|
-1 22.016 1177.544 Lato 7.999 IntSeven = DblSeven
-1 261.992 1177.544 Lato 7.999 True
-1 22.016 1193.528 Lato 7.999 IntSeven = DecSeven
-1 261.992 1193.528 Lato 7.999 True
-1 22.016 1209.512 Lato 7.999 IntSeven = LongSeven
-1 261.992 1209.512 Lato 7.999 True
-1 22.016 1225.568 Lato 7.999 DecSeven = DblSeven
-1 22.016 1129.520 Lato 7.999 IntNull / IntZero
-1 22.016 1481.528 Lato 7.999 Not No
+1 22.016 1417.520 Lato 7.999 TextNull = TextNull
+1 261.992 1417.520 Lato 7.999 True
+1 22.016 1433.504 Lato 7.999 IntNull = IntZero
+1 261.992 1433.504 Lato 7.999 True
+1 22.016 1449.560 Lato 7.999 TextNull = TextEmpty
+1 261.992 1449.560 Lato 7.999 True
+1 22.016 1353.512 Lato 7.999 IntSeven = IntTwo
+1 22.016 1465.544 Lato 7.999 IntNull = TextEmpty
+1 22.016 1481.528 Lato 7.999 TextNumber = IntTwelve
 1 261.992 1481.528 Lato 7.999 True
-1 22.016 1497.512 Lato 7.999 Not BoolNull
-1 22.016 1753.544 Lato 7.999 constant 7 * 3
-1 578.720 1753.544 Lato 7.999 21
-1 22.016 1769.528 Lato 7.999 vbNEwLine casing
-1 261.992 1769.528 Lato 7.999 a
-1 261.992 1780.832 Lato 7.999 b
-1 22.016 1796.168 Lato 7.999 VBCRLF casing
-1 261.992 1796.168 Lato 7.999 a
-1 261.992 1807.472 Lato 7.999 b
-1 22.016 1822.736 Lato 7.999 FIRST and fields!x.VALUE casing
-1 583.400 1822.736 Lato 7.999 7
-1 22.016 1838.720 Lato 7.999 line feed and tabs in an expression
-1 583.400 1838.720 Lato 7.999 8
-1 22.016 1854.776 Lato 7.999 doubled quote in a string
-1 261.992 1854.776 Lato 7.999 say "yes" now
-1 576.848 1737.560 Lato 7.999 3.5
-1 22.016 1870.760 Lato 7.999 value: equals sign, space, 1 + 2
-1 22.016 1886.744 Lato 7.999 plain text
-1 261.992 1886.744 Lato 7.999 plain 1 + 2
-1 22.016 1902.728 Lato 7.999 plain text with spaces around
-1 261.992 1902.728 Lato 7.999   padded  
-1 22.016 1918.784 Lato 7.999 plain text starting with a space and =
-1 583.400 1918.784 Lato 7.999 3
-1 22.016 1934.768 Lato 7.999 string with a line feed constant
-1 261.992 1934.768 Lato 7.999 a
-1 261.992 1946.072 Lato 7.999 b
-1 261.992 1957.376 Lato 7.999 c
-1 22.016 1972.640 Lato 7.999 Sum of a String field
-1 261.992 1972.640 Lato 7.999 #Error
-1 22.016 1988.696 Lato 7.999 Text * 2
-1 261.992 1988.696 Lato 7.999 #Error
-1 583.400 1870.760 Lato 7.999 3
-1 22.016 1737.560 Lato 7.999 constant 7 / 2
-1 580.376 1721.504 Lato 7.999 -4
-1 22.016 1721.504 Lato 7.999 - IntSeven + 3
-1 580.376 1497.512 Lato 7.999 -1
-1 22.016 1513.568 Lato 7.999 Not IntSeven
-1 580.376 1513.568 Lato 7.999 -8
-1 22.016 1529.552 Lato 7.999 Not IntZero
-1 580.376 1529.552 Lato 7.999 -1
-1 22.016 1545.536 Lato 7.999 Not Text
-1 261.992 1545.536 Lato 7.999 #Error
-1 22.016 1561.520 Lato 7.999 IntSeven + IntTwo * IntSeven
-1 578.720 1561.520 Lato 7.999 21
-1 22.016 1577.504 Lato 7.999 IntSeven & IntTwo + IntSeven
-1 261.992 1577.504 Lato 7.999 79
-1 22.016 1593.560 Lato 7.999 IntSeven = IntTwo & IntSeven
-1 261.992 1593.560 Lato 7.999 False
-1 22.016 1609.544 Lato 7.999 IntTwelve = IntTwelve & empty
-1 261.992 1609.544 Lato 7.999 True
-1 22.016 1625.528 Lato 7.999 Not IntSeven = IntTwo
-1 261.992 1625.528 Lato 7.999 True
-1 22.016 1641.512 Lato 7.999 Not Yes = No
-1 261.992 1641.512 Lato 7.999 True
-1 22.016 1657.568 Lato 7.999 (IntSeven - IntTwo) / IntTwo * 3
-1 576.848 1657.568 Lato 7.999 7.5
-1 22.016 1673.552 Lato 7.999 IntSeven - IntTwo - IntTwo
-1 583.400 1673.552 Lato 7.999 3
-1 22.016 1689.536 Lato 7.999 IntTwelve / IntTwo / IntTwo
-1 583.400 1689.536 Lato 7.999 3
-1 22.016 1705.520 Lato 7.999 ((IntSeven + (IntTwo * (IntSeven - IntTwo))))
-1 578.720 1705.520 Lato 7.999 17
-1 22.016 1017.560 Lato 7.999 IntZero / IntZero
-1 579.152 1001.504 Lato 7.999 -∞
-1 22.016 1001.504 Lato 7.999 DblNegative / DblZero
-1 579.152 985.520 Lato 7.999 -∞
-1 22.016 286.904 Lato 7.999 IntNull & DecNull & |
-1 261.992 286.904 Lato 7.999 |
+1 22.016 1497.512 Lato 7.999 IntTwelve = TextNumber
+1 261.992 1497.512 Lato 7.999 True
+1 22.016 1513.568 Lato 7.999 TextDecimal = DecValue
+1 261.992 1513.568 Lato 7.999 True
+1 22.016 1529.552 Lato 7.999 Text = IntSeven
+1 261.992 1529.552 Lato 7.999 #Error
+1 22.016 1545.536 Lato 7.999 DateMar = TextDate
+1 261.992 1545.536 Lato 7.999 False
+1 22.016 1561.520 Lato 7.999 Yes = IntSeven
+1 261.992 1561.520 Lato 7.999 False
+1 22.016 1577.504 Lato 7.999 Not Yes
+1 261.992 1465.544 Lato 7.999 True
+1 261.992 1337.528 Lato 7.999 True
+1 22.016 1337.528 Lato 7.999 DecSeven = DblSeven
+1 261.992 1321.544 Lato 7.999 True
+1 22.016 1097.552 Lato 7.999 IntNegative / IntZero
+1 579.152 1097.552 Lato 7.999 -∞
+1 22.016 1113.536 Lato 7.999 DblNegative / DblZero
+1 579.152 1113.536 Lato 7.999 -∞
+1 22.016 1129.520 Lato 7.999 IntZero / IntZero
+1 572.024 1129.520 Lato 7.999 NaN
+1 22.016 1145.504 Lato 7.999 LongZero / LongZero
+1 572.024 1145.504 Lato 7.999 NaN
+1 22.016 1161.560 Lato 7.999 DecZero / DecZero
+1 261.992 1161.560 Lato 7.999 #Error
+1 22.016 1177.544 Lato 7.999 DblZero / DblZero
+1 572.024 1177.544 Lato 7.999 NaN
+1 22.016 1193.528 Lato 7.999 IntZero / DblZero
+1 572.024 1193.528 Lato 7.999 NaN
+1 22.016 1209.512 Lato 7.999 DecZero / IntZero
+1 261.992 1209.512 Lato 7.999 #Error
+1 22.016 1225.568 Lato 7.999 IntSeven / IntNull
+1 582.104 1225.568 Lato 7.999 ∞
+1 22.016 1241.552 Lato 7.999 IntNull / IntZero
+1 572.024 1241.552 Lato 7.999 NaN
+1 22.016 1257.536 Lato 7.999 IntSeven / IntZero & |
+1 261.992 1257.536 Lato 7.999 ∞|
+1 22.016 1273.520 Lato 7.999 IntZero / IntZero & |
+1 261.992 1273.520 Lato 7.999 NaN|
+1 22.016 1289.504 Lato 7.999 IntSeven = DblSeven
+1 261.992 1289.504 Lato 7.999 True
+1 22.016 1305.560 Lato 7.999 IntSeven = DecSeven
+1 261.992 1305.560 Lato 7.999 True
+1 22.016 1321.544 Lato 7.999 IntSeven = LongSeven
+1 261.992 1577.504 Lato 7.999 False
+1 582.104 1081.568 Lato 7.999 ∞
+1 22.016 1593.560 Lato 7.999 Not No
+1 22.016 1609.544 Lato 7.999 Not BoolNull
+1 22.016 1881.560 Lato 7.999 constant 7 / 2
+1 576.848 1881.560 Lato 7.999 3.5
+1 22.016 1897.544 Lato 7.999 constant 7 * 3
+1 578.720 1897.544 Lato 7.999 21
+1 22.016 1913.528 Lato 7.999 vbNEwLine casing
+1 261.992 1913.528 Lato 7.999 a
+1 261.992 1924.832 Lato 7.999 b
+1 22.016 1940.168 Lato 7.999 VBCRLF casing
+1 261.992 1940.168 Lato 7.999 a
+1 261.992 1951.472 Lato 7.999 b
+1 22.016 1966.736 Lato 7.999 FIRST and fields!x.VALUE casing
+1 583.400 1966.736 Lato 7.999 7
+1 22.016 1982.720 Lato 7.999 line feed and tabs in an expression
+1 583.400 1982.720 Lato 7.999 8
+1 22.016 1998.776 Lato 7.999 doubled quote in a string
+1 451.568 1865.504 Lato 7.999 613566756.28571428571428571429
+1 261.992 1998.776 Lato 7.999 say "yes" now
+1 583.400 2014.760 Lato 7.999 3
+1 22.016 2030.744 Lato 7.999 plain text
+1 261.992 2030.744 Lato 7.999 plain 1 + 2
+1 22.016 2046.728 Lato 7.999 plain text with spaces around
+1 261.992 2046.728 Lato 7.999   padded  
+1 22.016 2062.784 Lato 7.999 plain text starting with a space and =
+1 583.400 2062.784 Lato 7.999 3
+1 22.016 2078.768 Lato 7.999 string with a line feed constant
+1 261.992 2078.768 Lato 7.999 a
+1 261.992 2090.072 Lato 7.999 b
+1 261.992 2101.376 Lato 7.999 c
+1 22.016 2116.640 Lato 7.999 Sum of a String field
+1 261.992 2116.640 Lato 7.999 #Error
+1 22.016 2132.696 Lato 7.999 Text * 2
+1 261.992 2132.696 Lato 7.999 #Error
+1 22.016 2014.760 Lato 7.999 value: equals sign, space, 1 + 2
+1 22.016 1865.504 Lato 7.999 (IntMax * IntTwo) * DecOne / IntSeven
+1 516.512 1849.520 Lato 7.999 613566756.285714
+1 22.016 1849.520 Lato 7.999 (IntMax * IntTwo) / IntSeven
+1 580.376 1609.544 Lato 7.999 -1
+1 22.016 1625.528 Lato 7.999 Not IntSeven
+1 580.376 1625.528 Lato 7.999 -8
+1 22.016 1641.512 Lato 7.999 Not IntZero
+1 580.376 1641.512 Lato 7.999 -1
+1 22.016 1657.568 Lato 7.999 Not Text
+1 261.992 1657.568 Lato 7.999 #Error
+1 22.016 1673.552 Lato 7.999 IntSeven + IntTwo * IntSeven
+1 578.720 1673.552 Lato 7.999 21
+1 22.016 1689.536 Lato 7.999 IntSeven & IntTwo + IntSeven
+1 261.992 1689.536 Lato 7.999 79
+1 22.016 1705.520 Lato 7.999 IntSeven = IntTwo & IntSeven
+1 261.992 1705.520 Lato 7.999 False
+1 22.016 1721.504 Lato 7.999 IntTwelve = IntTwelve & empty
+1 261.992 1721.504 Lato 7.999 True
+1 22.016 1737.560 Lato 7.999 Not IntSeven = IntTwo
+1 261.992 1737.560 Lato 7.999 True
+1 22.016 1753.544 Lato 7.999 Not Yes = No
+1 261.992 1753.544 Lato 7.999 True
+1 22.016 1769.528 Lato 7.999 (IntSeven - IntTwo) / IntTwo * 3
+1 576.848 1769.528 Lato 7.999 7.5
+1 22.016 1785.512 Lato 7.999 IntSeven - IntTwo - IntTwo
+1 583.400 1785.512 Lato 7.999 3
+1 22.016 1801.568 Lato 7.999 IntTwelve / IntTwo / IntTwo
+1 583.400 1801.568 Lato 7.999 3
+1 22.016 1817.552 Lato 7.999 ((IntSeven + (IntTwo * (IntSeven - IntTwo))))
+1 578.720 1817.552 Lato 7.999 17
+1 22.016 1833.536 Lato 7.999 0 - IntSeven + 3
+1 580.376 1833.536 Lato 7.999 -4
+1 261.992 1593.560 Lato 7.999 True
+1 22.016 1081.568 Lato 7.999 DblSeven / DecZero
+1 582.104 1065.512 Lato 7.999 ∞
+1 22.016 1065.512 Lato 7.999 DecSeven / DblZero
 1 22.016 302.960 Lato 7.999 IntSeven & DecValue
 1 261.992 302.960 Lato 7.999 71234.5
 1 22.016 318.944 Lato 7.999 Yes & No
@@ -136,11 +143,11 @@
 1 578.720 350.912 Lato 7.999 19
 1 22.016 366.896 Lato 7.999 IntSeven + TextNumber
 1 578.720 366.896 Lato 7.999 19
-1 261.992 270.920 Lato 7.999 |
 1 22.016 382.952 Lato 7.999 IntSeven + IntTwo
+1 583.400 382.952 Lato 7.999 9
 1 22.016 398.936 Lato 7.999 IntNull + IntSeven
+1 261.992 286.904 Lato 7.999 |
 1 583.400 398.936 Lato 7.999 7
-1 22.016 414.920 Lato 7.999 IntSeven + IntNull
 1 583.400 414.920 Lato 7.999 7
 1 22.016 430.904 Lato 7.999 TextNull + Text
 1 261.992 430.904 Lato 7.999 abc
@@ -150,10 +157,14 @@
 1 562.952 462.944 Lato 7.999 1234.5
 1 22.016 478.928 Lato 7.999 TextNumber + DecValue
 1 562.952 478.928 Lato 7.999 1246.5
-1 583.400 382.952 Lato 7.999 9
+1 22.016 494.912 Lato 7.999 TextDecimal + IntSeven
+1 562.952 494.912 Lato 7.999 1241.5
+1 22.016 510.896 Lato 7.999 Text + IntSeven
+1 261.992 510.896 Lato 7.999 #Error
+1 22.016 414.920 Lato 7.999 IntSeven + IntNull
+1 22.016 286.904 Lato 7.999 IntNull & DecNull & |
+1 261.992 270.920 Lato 7.999 |
 1 22.016 270.920 Lato 7.999 | & TextNull
-1 261.992 254.936 Lato 7.999 |
-1 22.016 254.936 Lato 7.999 | & IntNull
 1 261.992 30.944 Lato 7.999 [abc]
 1 22.016 46.928 Lato 7.999 [ & IntSeven & ]
 1 261.992 46.928 Lato 7.999 [7]
@@ -181,67 +192,74 @@
 1 261.992 222.896 Lato 7.999 |
 1 22.016 238.952 Lato 7.999 BoolNull & |
 1 261.992 238.952 Lato 7.999 |
-1 22.016 494.912 Lato 7.999 TextDecimal + IntSeven
-1 22.016 2004.680 Lato 7.999 after the failing boxes
-1 562.952 494.912 Lato 7.999 1241.5
-1 261.992 510.896 Lato 7.999 abc
-1 261.992 522.200 Lato 7.999 ABC
-1 472.016 777.512 Lato 7.999 1524157875322755800955129
-1 22.016 793.568 Lato 7.999 DecSeven / IntSeven
-1 583.400 793.568 Lato 7.999 1
-1 22.016 809.552 Lato 7.999 IntTwelve / IntTwo
-1 583.400 809.552 Lato 7.999 6
-1 22.016 825.536 Lato 7.999 IntSeven / IntZero
-1 582.104 825.536 Lato 7.999 ∞
-1 22.016 841.520 Lato 7.999 LongSeven / LongZero
-1 582.104 841.520 Lato 7.999 ∞
-1 22.016 857.504 Lato 7.999 DecSeven / DecZero
-1 261.992 857.504 Lato 7.999 #Error
-1 22.016 873.560 Lato 7.999 DblSeven / DblZero
-1 22.016 777.512 Lato 7.999 LongValue * LongValue
-1 582.104 873.560 Lato 7.999 ∞
-1 261.992 889.544 Lato 7.999 #Error
-1 22.016 905.528 Lato 7.999 IntSeven / DblZero
-1 582.104 905.528 Lato 7.999 ∞
-1 22.016 921.512 Lato 7.999 DecSeven / IntZero
-1 261.992 921.512 Lato 7.999 #Error
-1 22.016 937.568 Lato 7.999 DblSeven / IntZero
+1 22.016 254.936 Lato 7.999 | & IntNull
+1 261.992 254.936 Lato 7.999 |
+1 22.016 526.952 Lato 7.999 IntSeven + Text
+1 261.992 526.952 Lato 7.999 #Error
+1 22.016 542.936 Lato 7.999 Text + vbNewLine + TextUpper
+1 261.992 542.936 Lato 7.999 abc
+1 261.992 554.240 Lato 7.999 ABC
+1 583.400 825.536 Lato 7.999 1
+1 22.016 841.520 Lato 7.999 IntTwelve / IntTwo
+1 583.400 841.520 Lato 7.999 6
+1 22.016 857.504 Lato 7.999 DecOne / IntSeven
+1 451.568 857.504 Lato 7.999 0.1428571428571428571428571429
+1 22.016 873.560 Lato 7.999 IntSeven / DecSeven
+1 583.400 873.560 Lato 7.999 1
+1 22.016 889.544 Lato 7.999 DblSeven / IntTwelve
+1 511.904 889.544 Lato 7.999 0.583333333333333
+1 22.016 905.528 Lato 7.999 IntSeven / IntTwelve
+1 511.904 905.528 Lato 7.999 0.583333333333333
+1 22.016 921.512 Lato 7.999 IntMax * IntMax
+1 499.880 921.512 Lato 7.999 4611686014132420609
+1 22.016 937.568 Lato 7.999 IntSeven / IntZero
 1 582.104 937.568 Lato 7.999 ∞
-1 22.016 953.552 Lato 7.999 DecSeven / DblZero
+1 22.016 953.552 Lato 7.999 LongSeven / LongZero
 1 582.104 953.552 Lato 7.999 ∞
-1 22.016 969.536 Lato 7.999 DblSeven / DecZero
-1 582.104 969.536 Lato 7.999 ∞
-1 22.016 985.520 Lato 7.999 IntNegative / IntZero
-1 22.016 889.544 Lato 7.999 IntSeven / DecZero
-1 541.640 761.528 Lato 7.999 2147483654
-1 22.016 761.528 Lato 7.999 IntMax + IntSeven
-1 541.640 745.544 Lato 7.999 4294967294
-1 22.016 537.536 Lato 7.999 IntSeven - IntTwo
-1 583.400 537.536 Lato 7.999 5
-1 22.016 553.520 Lato 7.999 IntSeven * IntTwo
-1 578.720 553.520 Lato 7.999 14
-1 22.016 569.504 Lato 7.999 IntSeven / IntTwo
-1 576.848 569.504 Lato 7.999 3.5
-1 22.016 585.560 Lato 7.999 LongValue * IntTwo
-1 527.672 585.560 Lato 7.999 2469135780246
-1 22.016 601.544 Lato 7.999 LongSeven / IntTwo
+1 22.016 969.536 Lato 7.999 DecSeven / DecZero
+1 261.992 969.536 Lato 7.999 #Error
+1 22.016 985.520 Lato 7.999 DblSeven / DblZero
+1 582.104 985.520 Lato 7.999 ∞
+1 22.016 1001.504 Lato 7.999 IntSeven / DecZero
+1 261.992 1001.504 Lato 7.999 #Error
+1 22.016 1017.560 Lato 7.999 IntSeven / DblZero
+1 582.104 1017.560 Lato 7.999 ∞
+1 22.016 1033.544 Lato 7.999 DecSeven / IntZero
+1 261.992 1033.544 Lato 7.999 #Error
+1 22.016 1049.528 Lato 7.999 DblSeven / IntZero
+1 582.104 1049.528 Lato 7.999 ∞
+1 22.016 825.536 Lato 7.999 DecSeven / IntSeven
+1 22.016 2148.680 Lato 7.999 after the failing boxes
+1 472.016 809.552 Lato 7.999 1524157875322755800955129
+1 541.640 793.568 Lato 7.999 2147483654
+1 22.016 569.504 Lato 7.999 IntSeven - IntTwo
+1 583.400 569.504 Lato 7.999 5
+1 22.016 585.560 Lato 7.999 IntSeven * IntTwo
+1 578.720 585.560 Lato 7.999 14
+1 22.016 601.544 Lato 7.999 IntSeven / IntTwo
 1 576.848 601.544 Lato 7.999 3.5
-1 22.016 617.528 Lato 7.999 DecValue * IntSeven
-1 562.952 617.528 Lato 7.999 8641.5
-1 22.016 633.512 Lato 7.999 DecValue * DblValue
-1 544.376 633.512 Lato 7.999 1523990.25
-1 22.016 649.568 Lato 7.999 DecValue / IntTwo
-1 562.952 649.568 Lato 7.999 617.25
-1 22.016 665.552 Lato 7.999 DecSeven / IntTwo
-1 576.848 665.552 Lato 7.999 3.5
-1 22.016 681.536 Lato 7.999 DblValue / IntTwo
+1 22.016 617.528 Lato 7.999 LongValue * IntTwo
+1 527.672 617.528 Lato 7.999 2469135780246
+1 22.016 633.512 Lato 7.999 LongSeven / IntTwo
+1 576.848 633.512 Lato 7.999 3.5
+1 22.016 649.568 Lato 7.999 DecValue * IntSeven
+1 562.952 649.568 Lato 7.999 8641.5
+1 22.016 665.552 Lato 7.999 DecValue * DblValue
+1 544.376 665.552 Lato 7.999 1523990.25
+1 22.016 681.536 Lato 7.999 DecValue / IntTwo
 1 562.952 681.536 Lato 7.999 617.25
-1 22.016 697.520 Lato 7.999 DecValue - DblValue
-1 583.400 697.520 Lato 7.999 0
-1 22.016 713.504 Lato 7.999 IntTwo - DecValue
-1 559.928 713.504 Lato 7.999 -1232.5
-1 22.016 729.560 Lato 7.999 DblTenth * IntSeven
-1 576.848 729.560 Lato 7.999 0.7
-1 22.016 745.544 Lato 7.999 IntMax * IntTwo
-1 22.016 510.896 Lato 7.999 Text + vbNewLine + TextUpper
-1 261.992 2004.680 Lato 7.999 still printed
+1 22.016 697.520 Lato 7.999 DecSeven / IntTwo
+1 576.848 697.520 Lato 7.999 3.5
+1 22.016 713.504 Lato 7.999 DblValue / IntTwo
+1 562.952 713.504 Lato 7.999 617.25
+1 22.016 729.560 Lato 7.999 DecValue - DblValue
+1 583.400 729.560 Lato 7.999 0
+1 22.016 745.544 Lato 7.999 IntTwo - DecValue
+1 559.928 745.544 Lato 7.999 -1232.5
+1 22.016 761.528 Lato 7.999 DblTenth * IntSeven
+1 576.848 761.528 Lato 7.999 0.7
+1 22.016 777.512 Lato 7.999 IntMax * IntTwo
+1 541.640 777.512 Lato 7.999 4294967294
+1 22.016 793.568 Lato 7.999 IntMax + IntSeven
+1 22.016 809.552 Lato 7.999 LongValue * LongValue
+1 261.992 2148.680 Lato 7.999 still printed

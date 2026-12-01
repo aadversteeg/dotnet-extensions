@@ -12,27 +12,27 @@
       "rows": [
         {
           "Name": "line\nfeed",
-          "Amount": "10",
+          "Amount": "010",
           "Unused": 0
         },
         {
           "Name": "tab\there",
-          "Amount": "20",
+          "Amount": "020",
           "Unused": 1
         },
         {
           "Name": "",
-          "Amount": "30",
+          "Amount": "030",
           "Unused": 2
         },
         {
           "Name": "   ",
-          "Amount": "40",
+          "Amount": "040",
           "Unused": 3
         },
         {
           "Name": "  padded  ",
-          "Amount": "50",
+          "Amount": "050",
           "Unused": 4
         }
       ]

@@ -44,7 +44,7 @@
       </Textbox>
       <Tablix Name="ByQty">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="ByQtyr0c0">
@@ -173,12 +173,12 @@
         <Top>48pt</Top>
         <Left>0pt</Left>
         <Height>64pt</Height>
-        <Width>500pt</Width>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
       <Tablix Name="ByBig">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="ByBigr0c0">
@@ -307,12 +307,12 @@
         <Top>128pt</Top>
         <Left>0pt</Left>
         <Height>64pt</Height>
-        <Width>500pt</Width>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
       <Tablix Name="ByKind">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="ByKindr0c0">
@@ -441,12 +441,12 @@
         <Top>208pt</Top>
         <Left>0pt</Left>
         <Height>64pt</Height>
-        <Width>500pt</Width>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
       <Tablix Name="ByNothing">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="ByNothingr0c0">
@@ -575,7 +575,7 @@
         <Top>288pt</Top>
         <Left>0pt</Left>
         <Height>64pt</Height>
-        <Width>500pt</Width>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
     </ReportItems>

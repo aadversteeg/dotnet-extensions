@@ -284,7 +284,7 @@
       </Textbox>
       <Tablix Name="Scoped">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="Scopedr0c0">
@@ -642,12 +642,12 @@
         <Top>240pt</Top>
         <Left>0pt</Left>
         <Height>192pt</Height>
-        <Width>500pt</Width>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
       <Tablix Name="EmptyTable">
         <TablixBody>
-          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
           <TablixRows>
 <TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
       <Textbox Name="EmptyTabler0c0">
@@ -773,7 +773,7 @@
         <Top>448pt</Top>
         <Left>0pt</Left>
         <Height>64pt</Height>
-        <Width>500pt</Width>
+        <Width>570pt</Width>
         <Style />
       </Tablix>
     </ReportItems>
