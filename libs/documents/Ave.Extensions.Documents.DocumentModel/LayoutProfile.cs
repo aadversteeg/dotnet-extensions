@@ -15,7 +15,7 @@ public sealed record LayoutProfile
     /// <see cref="CellsBesideSlices.GoOn"/>, <see cref="RepeatedHeaderRows.AboveEverySlice"/>,
     /// <see cref="SliceRestEnd.InsideCell"/>, <see cref="CutRowAlignment.RestAlignedInItsPart"/>,
     /// <see cref="InlineBoxSnapping.Exact"/>, <see cref="MarkerSnapping.Exact"/>, <see cref="InkGapBand.AtText"/>,
-    /// <see cref="LineBreakRules.Standard"/> and <see cref="TextAdvances.Shaped"/>.</summary>
+    /// <see cref="LineBreakRules.Standard"/>, <see cref="TextAdvances.Shaped"/> and <see cref="TextClip.None"/>.</summary>
     public static LayoutProfile Default { get; } = new();
 
     /// <summary>What happens to an image or a line box taller than the page area (<see cref="DocumentModel.MonolithicOverflow"/>).</summary>
@@ -82,6 +82,33 @@ public sealed record LayoutProfile
     /// <summary>Whether text is measured and drawn with the advances it is shaped with, or measured by one rule and drawn by
     /// another as ReportViewer does (<see cref="DocumentModel.TextAdvances"/>).</summary>
     public TextAdvances TextAdvances { get; init; } = TextAdvances.Shaped;
+
+    /// <summary>Whether the lines of a box are drawn whole, or clipped to the box's content box with only the lines that
+    /// start inside it (<see cref="DocumentModel.TextClip"/>).</summary>
+    public TextClip TextClip { get; init; } = TextClip.None;
+}
+
+/// <summary>
+/// Whether the lines of a box that holds a paragraph are drawn whole, or only inside the box's content box. The lines take
+/// the same room, and a box grows the same, under both values; only what is drawn of them changes.
+/// </summary>
+public enum TextClip
+{
+    /// <summary>Every line is drawn, also past its box.</summary>
+    None,
+
+    /// <summary>
+    /// As ReportViewer prints it: the lines of a box are drawn under a clip that is the box's content box, the box less
+    /// its padding (the RDL front-end's borders are centred on the box's edges and take no room); in a placed box that does
+    /// not grow (<see cref="Placement.Grows"/> false) a line is drawn only when its top lies inside that content box, and
+    /// is then cut at its bottom; the lines after it are not drawn (<c>tools/reference/reportviewer</c>, README, "Clip"
+    /// and "No <c>CanGrow</c>": case <c>t4-box</c>, content boxes 8, 14, 18 and 26 pt high draw 1, 1, 2 and 2 lines of
+    /// 14.184 pt; case <c>layout-push-no-grow</c>, a box of three lines that does not grow draws its first line). A box
+    /// without lines has no clip. A table cell is clipped too, but it grows with its lines (the row follows its
+    /// paragraph), where ReportViewer keeps a cell without <c>CanGrow</c> at its row's height: not measured by a case the
+    /// reader takes.
+    /// </summary>
+    ContentBox,
 }
 
 /// <summary>

@@ -157,6 +157,12 @@ internal static class InputChecks
                 ((int)profile.TextAdvances).ToString(System.Globalization.CultureInfo.InvariantCulture), "text-advances", source);
         }
 
+        if (!Enum.IsDefined(profile.TextClip))
+        {
+            yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The text clip policy must be None or ContentBox.",
+                ((int)profile.TextClip).ToString(System.Globalization.CultureInfo.InvariantCulture), "text-clip", source);
+        }
+
         if (!Enum.IsDefined(profile.SplitLineHalves))
         {
             yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The split line halves policy must be Exact or AtLeastOnePixel.",
