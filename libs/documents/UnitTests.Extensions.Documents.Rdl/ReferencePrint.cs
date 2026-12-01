@@ -9,7 +9,7 @@ namespace UnitTests.Extensions.Documents.Rdl;
 /// What ReportViewer printed for a case, read from its measured files (tools/reference/reportviewer/README.md, "What the
 /// measured files hold"), and the comparison of the engine's page model with it. Every fill and every stroke is compared
 /// as the rectangle it covers (a stroked line as its path widened by half its width across it, its ends butt; a stroked
-/// rectangle as its path widened by half its width all round), as the engine fills rectangles where the reference strokes
+/// rectangle as its path widened by half its width on every side), as the engine fills rectangles where the reference strokes
 /// lines. Every text line by its text, its start and its baseline: the texts the PDF draws on one baseline are joined
 /// from left to right on each side (the reference draws a line as one text in most cases, not always). Clips where the
 /// engine draws one, images by place and size, and the drawing order where <c>order.txt</c> exists.
