@@ -130,10 +130,14 @@ rule, or the listed first width of each exception); the break place between grou
 and the 7.5 pt line height of `t2-wrap-7.5`); Growth; Padding (starts with padding 2 and 0 for each alignment in
 `t4-box`, the default alignment of a string included); No `CanGrow` (the number of lines drawn); Faces (left and right
 starts of regular, bold and italic); the font size the PDF writes; `#Error` and `∞` of `data-null-decimal` from both
-feeds; and of "How the reference places things": the place of every item with a colour of its own in every layout case
-(growth, pushing, hidden items, rectangles with both settings of `ConsumeContainerWhitespace`, the width of tables and
-the items under them), the rows and cells of tables, the blocks of the list, borders, images, the drawing order and
-the backgrounds of `fill-colours`.
+feeds; and of "How the reference places things", each predicted from the design and the data: the place, width and
+height of every item with a background (by `#RRGGBB`, by name or from a field) in every layout case and as many fills
+of its colour as items and cells show it (growth, pushing, each kind of hiding, rectangles with both settings of
+`ConsumeContainerWhitespace`, tables and the items under them); the rows every table prints (number, order, height),
+each cell's fill and text; the blocks of the list; every stroke of `border-solid`, `border-body`, `image-sizing`,
+`table-borders` and `table-borders-plain`, and no other stroke there; the images of `image-sizing`; the drawing order
+of `overlap-order`, `overlap-kinds`, `border-solid` and `table-borders`; the thin rules and the colour that is no
+colour of `fill-colours`.
 
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
 Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
@@ -181,9 +185,9 @@ Points with three decimals, origin top left of the page, pages from 1:
   body area inside the page margins): the bounding rectangle of the item's own clip path (from its first point on),
   not as the clip around it cuts it;
 - `<case>.images.txt`, only for a print with an image: `image page x0 y0 x1 y1 width height` (pixels);
-- `<case>.order.txt`, only for a print with a stroked path: `page shape <n>` or `page text <n>` per fill, stroke and
-  text, in the order the page contents draw them; `<n>` is the line of that shape in `shapes.txt` or of that text in
-  `lines.txt`;
+- `<case>.order.txt`, only for a print with a stroked path or an image: `page shape <n>`, `page text <n>` or `page
+  image <n>` per fill, stroke, text and image, in the order the page contents draw them (PyMuPDF's box log of the page,
+  whose counts are checked against the other files); `<n>` is the line in `shapes.txt`, `lines.txt` or `images.txt`;
 - `<case>.fonts.txt`: `font <name> <type> <encoding> embedded|not-embedded subset|whole <bytes> <family>` per font
   (`<family>`: the family name inside the embedded font program), then `operators` with the count of the text spacing
   operators `TJ Tc Tw Tz Ts` in the page contents, outside string literals and comments.
@@ -243,6 +247,9 @@ nulls). Only field and parameter references, `First`, `Sum`, `CountRows`, `CStr`
 | `layout-push-other-column`, `-beside`, `-overlap`, `-partial` | B under A in another column; B beside A; B overlapping A; B under A, overlapping it across by 40 pt |
 | `layout-push-two-above`, `layout-push-above-fixed`, `-above-fixed-passed` | B under two growing items; B under a growing item and one that does not grow, which ends lower (until the growing one passes it) |
 | `layout-push-chain` | A pushes B, B pushes C, C also under a box that does not grow; an item far below |
+| `layout-push-chain-pure` | the same chain with nothing beside it |
+| `layout-hidden-fixed-<kind>`, `layout-hidden-grow-<kind>` (constant, expression) | a hidden box beside a growing item that ends lower than it, over B; a hidden box of five lines with `CanGrow` over B |
+| `layout-hidden-textbox-true`, `-false`, `-data-false` | `Hidden` as `=True`, `=False` and an expression that gives false from data |
 | `layout-push-no-grow` | a box of three lines without `CanGrow` over another |
 | `layout-empty-values` | an empty value and a null, in boxes 8 and 20 pt high, each over another box |
 | `layout-hidden-<item>`, `layout-hidden-<item>-expression` (textbox, rectangle, tablix) | an item hidden by the constant `true` and by an expression, between two others |
@@ -259,6 +266,8 @@ nulls). Only field and parameter references, `First`, `Sum`, `CountRows`, `CStr`
 | `table-hidden-rows` | a group row hidden for one group; footer rows hidden by the constant and by an expression |
 | `table-hidden-whole-rows`, `-none` | a table hidden by `=(CountRows() = 0)`, with rows and without |
 | `table-borders` | cell borders side by side and one above the other, a `BottomBorder` on header cells, a border on the table |
+| `table-borders-plain` | three by three cells with borders, no border on the table |
+| `table-geometry-small` | `Width` 250 and `Height` 40, smaller than the sums of the columns (300) and rows (60) |
 | `table-list` | a list: one cell holding a rectangle with three textboxes, one of them growing |
 | `table-in-rectangle` | a table in a rectangle, an item under the rectangle |
 | `border-solid` | `Border` Solid in LightGrey, Green, Black on textboxes and rectangles, at the body's edge and inside it; a `BottomBorder`; a shared edge; a grown box; boxes with a background and a border, nested |
@@ -266,6 +275,7 @@ nulls). Only field and parameter references, `First`, `Sum`, `CountRows`, `CStr`
 | `fill-colours` | backgrounds by name, by `#RRGGBB`, from a field (name, `#RRGGBB`, a text that is no colour); rectangles 1 and 0.5 pt high |
 | `image-sizing` | two embedded PNG pictures (40 × 20 px without alpha, 20 × 40 px with alpha) with `FitProportional` and `Fit`, padding and a border, in a rectangle, under a growing box |
 | `overlap-order`, `overlap-push` | overlapping boxes with and without `ZIndex`, in and against the definition order; an overlapping box and pushing |
+| `overlap-kinds` | an overlapping textbox, rectangle with a child, table and image, without `ZIndex` and with it |
 | `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
@@ -378,48 +388,68 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
     94.92, B moves by 14.92, so it keeps its gap to the lowest bottom, D's 10 pt, not A's 50 pt
     (`layout-push-above-fixed`, `-passed`). The same with an overlapping box: C moves by 16.552
     (`overlap-push`).
-  - Moves do not add up: A moves B by 26.552, B grows too; C under B and D moves by 33.105, and E far below C by the
-    same 33.105 (`layout-push-chain`).
+  - Moves add up along a chain: A moves B by 26.552 and B grows by 26.552 too, so C under B moves by 53.105, and E far
+    below C by the same 53.105 (`layout-push-chain-pure`). With a box D that does not grow beside B and ends below B's
+    designed bottom, D takes up part of it: C moves by 33.105, B's new bottom 123.105 less D's bottom 90, and E by the
+    same (`layout-push-chain`).
 - Microsoft's description, "an item moves down to keep its gap to the items that end above it", holds only for the
   lowest of them: the gap to any higher item can shrink (`layout-push-above-fixed`), and an item in another column
   counts as above.
 - A box without `CanGrow` keeps its height and moves nothing (`layout-push-no-grow`). A box whose value is empty or
   null keeps its designed height, also when that is less than one line (8 pt), and moves nothing
   (`layout-empty-values`).
-- `Hidden` by the constant `true` on a textbox, a rectangle or a table draws nothing but keeps the item's space: the
-  items under it stay (`layout-hidden-textbox`, `-rectangle`, `-tablix`). `Hidden` by an expression that gives true
-  takes the item out as a box of no height at its designed top: the items under it move up by its height (40, 40 and
-  20 pt: `layout-hidden-*-expression`, `table-hidden-whole-none`). In a table, a row hidden by the constant `true`
-  takes its space away as one hidden by an expression does (`table-hidden-rows`).
-- The body's background fills the whole printable area of the page (the page less its margins), and the body's
-  border is drawn around that area, whatever the body's `Height` and `Width` and whatever its items do
-  (`layout-body-*`, `border-body`): on one page the body's own height does not show.
+- `Hidden` with the constant value `true` (no `=`) on a textbox, a rectangle or a table: the item draws nothing and
+  is placed as if shown but without growth: it keeps its designed height and takes part in the rule above with that
+  box. So the items under it stay (`layout-hidden-textbox`, `-rectangle`, `-tablix`); a hidden box beside a growing A
+  that ends lower than A holds B as a box that does not grow would: B stays at 90 while A ends at 66.552
+  (`layout-hidden-fixed-constant`); a hidden box of five lines with `CanGrow` stays 20 high and B under it stays
+  (`layout-hidden-grow-constant`).
+- `Hidden` by an expression (a value starting with `=`) that gives true, `=True` included: the item is a box of no
+  height at the top it would get, and takes part in the rule with that box. So the items under it move up by its
+  height (40, 40 and 20 pt: `layout-hidden-*-expression`, `layout-hidden-textbox-true`, `table-hidden-whole-none`); a
+  box of five lines grows nothing and B moves up by its 20 (`layout-hidden-grow-expression`); beside a growing A, the
+  hidden box counts with its top (20 on the page): B moves by 66.552 − 80 = −13.448 to 76.552
+  (`layout-hidden-fixed-expression`). An expression that gives false, constant or from data, shows the item as if it
+  had no `Hidden` (`layout-hidden-textbox-false`, `-data-false`).
+- In a table, a row hidden by the constant `true` is left out as one hidden by an expression that gives true is
+  (`table-hidden-rows`).
+- The body's background fills the printable area of the page (the page less its margins: 20, 20 to 575.276, 821.89)
+  in every layout case; all of them have a body smaller than that area (480 wide, 100 to 400 high) and no page header
+  or footer (`layout-body-*`). The body's border is four lines 0.5 pt wide, each 0.25 pt inside an edge of the
+  printable area (x 20.25 and 575.026, y 20.25 and 821.64), each ending on the lines across it: the border rule below
+  with every side on the edge of the printable area (`border-body`). So on one page the body's own height does not
+  show.
 
 ### Rectangles and `ConsumeContainerWhitespace`
 
 - Inside a rectangle the children push each other as in the body (`layout-rect-grow`, `layout-rect-children-push`),
   and a rectangle moves like any item (`layout-rect-beside`).
-- With `ConsumeContainerWhitespace` true, a growing child first uses the free space under the lowest child: the
-  rectangle's new bottom is the lower of its designed bottom and its lowest child's new bottom (`layout-rect-grow`: T2
-  ends at 96.552 inside 120, the rectangle stays 100 high and U stays; `layout-rect-nested`: R3 grows by 24.92 to its
-  child's bottom, R2 and R1 keep their size; `table-list`: a block of 60 holding a child that ends at 76.552 becomes
-  76.552 high; `table-in-rectangle`).
-- With `ConsumeContainerWhitespace` false, the rectangle keeps the space under its lowest child: its bottom moves as
-  much as its lowest child's bottom (`layout-rect-grow-consume-false`: 26.552, U too; `layout-rect-nested-consume-false`:
-  all three rectangles and U 54.92).
-- A child hidden by an expression makes the rectangle smaller by as much as its lowest child moved up, under both
-  settings (`layout-rect-hidden-child-expression`, `-hidden-last`, and their `-consume-false`: 40 pt); a child hidden by
-  the constant changes nothing (`layout-rect-hidden-child`).
+- Let d be how far the lowest bottom of the children moved (their lowest new bottom less their lowest designed bottom;
+  a child hidden by an expression counts as a box of no height at its top). With `ConsumeContainerWhitespace` false
+  the rectangle's bottom moves by d. With it true, the rectangle's new bottom is whichever of these lies lower on the
+  page: its designed bottom moved by d when d is negative (else its designed bottom), or the lowest new bottom of its
+  children. So growth first fills the free space under the lowest child, and a hidden child shrinks the rectangle
+  under both settings (`verify.py` checks every rectangle against this):
+  - true: `layout-rect-grow`: T2 ends at 96.552 inside 120, the rectangle stays 100 high and U stays;
+    `layout-rect-nested`: R3 grows by 24.92 to its child's bottom, R2 and R1 keep their size; `table-list`: a block
+    of 60 holding a child that ends at 76.552 becomes 76.552 high; `table-in-rectangle`;
+  - false: `layout-rect-grow-consume-false`: 26.552, U too; `layout-rect-nested-consume-false`: all three rectangles
+    and U 54.92;
+  - a child hidden by an expression, both settings: the lowest bottom of the children moves up by 40, and the
+    rectangle with it (`layout-rect-hidden-child-expression`: T3 moves up; `-hidden-last`: the hidden child is the
+    lowest itself, so no child moves, but the lowest bottom does: T1 ends at 50, the hidden T2 counts at its top, 60,
+    against its designed bottom 100); a child hidden by the constant changes nothing (`layout-rect-hidden-child`).
 - So the setting changes only growth: true lets growth fill the free space under the lowest child before the
   rectangle grows, false grows the rectangle by the full amount. On the body it changes nothing visible on one page
   (`layout-body-grow-free`, `layout-body-end-grow`, `layout-body-last-hidden` and their `-consume-false`).
 
 ### Tables (one page)
 
-- A table is as wide as the sum of its columns and as high as its rows; its `Width` and `Height` play no part: with
-  columns of 60, 100 and 140 and `Width` 320, the table and its rows are 300 wide; with `Height` 70 over rows of 60, the
-  item 15 pt under the designed `Height` keeps a gap of 25 pt to the table's real bottom, its gap to the table's top
-  plus the sum of its rows (`table-geometry`). An item under a table moves like an item under any other item.
+- A table is as wide as the sum of its columns and as high as the rows it prints; its `Width` and `Height` play no
+  part, larger or smaller: with columns of 60, 100 and 140 and `Width` 320 or 250, the table and its rows are 300
+  wide; with `Height` 70 or 40 over rows of 60, the item under the table keeps its gap to the table's top plus the sum
+  of its designed rows (15 under `Height` 70: a gap of 25 pt to the real bottom, `table-geometry`; 35 under `Height` 40:
+  15 pt, `table-geometry-small`). An item under a table moves like an item under any other item.
 - A cell's textbox is the cell: its background fills the cell, its text lies in a clip of the cell less its padding
   (`table-geometry`: content 22 to 78 in a cell 20 to 80).
 - A row is as high as its designed height or as its tallest cell, whichever is higher: a detail row of 18 holding one
@@ -436,12 +466,14 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
 
 ### Borders and fills
 
-- A `Border` Solid without a width is 1 pt wide and centred on the box's edge, drawn as one rectangle path when the
-  box lies inside the body (`border-solid`, `table-borders`: the table's border). A box at the body's left or top edge
-  draws four lines instead, and the side on the edge is cut by the body: it is drawn 0.5 pt wide, 0.25 pt inside the
-  edge; the lines reach 0.125 pt past the corners, and an end at a cut side stops on the cut line (`border-solid`).
-- Cell borders in a table are four lines per cell, cut by the table's box the same way (a side on the table's edge is
-  0.5 pt wide, 0.25 pt inside); two cells side by side both draw their shared edge, at the same place (`table-borders`).
+- A `Border` Solid without a width is 1 pt wide and centred on the box's edge. The clip around a box is the
+  printable area for an item and the table's box for a cell. When no side of the box lies on the edge of its clip, the
+  border is one rectangle path (`border-solid`, `table-borders`: the table's border; `table-borders-plain`: the middle
+  cell). Else it is four lines: a side on the clip's edge is drawn 0.5 pt wide, 0.25 pt inside that edge; the lines
+  reach 0.125 pt past the corners, and an end at a cut side stops on the cut line (`border-solid`: boxes at the left and
+  top edge of the body; `table-borders`, `table-borders-plain`: the cells, cut on all four edges of the table, with and
+  without a border on the table itself; `border-body`). Two cells side by side both draw their shared edge, at the same
+  place (`table-borders`).
 - A `BottomBorder` alone is one line along the bottom edge, 1 pt wide, from the left to the right edge
   (`border-solid`, `table-borders`). A box that grew has its border around its grown box (`border-solid`).
 - The PDF writes the colour names as .NET names them: LightGrey `#d3d3d3`, Green `#008000`, Black `#000000`, Red
@@ -454,14 +486,20 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
 
 - `FitProportional` scales the picture to the largest size that fits the box less its padding and puts it at the top
   left, not centred (`image-sizing`: 40 × 20 px in 120 × 30 pt is drawn 60 × 30; in 60 × 60, 60 × 30; 20 × 40 px in
-  80 × 40, 20 × 40). `Fit` fills the box less its padding. An image's padding is 0 unless given; padding 5 places the
-  picture 5 pt inside the box, and the border lies on the box. An image moves like any item (`image-sizing`: Under).
+  80 × 40, 20 × 40). `Fit` fills the box less its padding. An image without padding starts at its box's corner
+  (`image-sizing`: WideInWide at 20, 20, the box's top left, where a textbox's default padding of 2 would give 22,
+  22); padding 5 places the picture 5 pt inside the box, and the border lies on the box. An image moves like any item
+  (`image-sizing`: Under).
 
 ### Drawing order
 
-- Items are drawn by `ZIndex` (absent counts as 0), then by their top, then by their left; the order of the
-  definition plays no part: of two overlapping boxes without `ZIndex` the higher one is drawn first, under the lower
-  one, even when the lower one comes first in the definition (`overlap-order`, from the order of the fills).
+- Items are drawn by `ZIndex` (items without one before items with `ZIndex` 1 and more; 0 and negative values were
+  not tried), then by their top, then by their left; the order of the definition plays no part: of two overlapping
+  boxes without `ZIndex` the higher one is drawn first, under the lower one, even when the lower one comes first in
+  the definition (`overlap-order`, from the order of the fills). This holds between items of different kinds too: a
+  textbox, a rectangle (drawn with its children before the next item), a table (with its cells) and an image, at one
+  top, are drawn from left to right against their definition order, and with `ZIndex` 1 to 4 against their lefts by
+  `ZIndex` (`overlap-kinds`, `order.txt`).
 - A box draws its fill, its text, then its border; a rectangle draws its fill, its children, then its border; the body
   is drawn first (`border-solid`, `order.txt`).
 - A table draws each cell's fill and text, cell by cell, then the borders of all cells, then its own border
