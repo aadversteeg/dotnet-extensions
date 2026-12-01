@@ -1143,9 +1143,15 @@ class Paging:
         self.fills = []  # (colour, left, top, width, height) of every filled box, cells and blocks included
         self.text_lines = {}  # name -> [(line top, text)] of the lines drawn
         self.table_rows = {}  # table name -> [(top, height)] of the rows it prints
+        self.cell_lines = []  # (left, width, [(line top, text)]) of every table cell and list block textbox
         top_level = [item for item in self.items if item["parent"] is None and item["kind"] not in ("body", "section")]
         self.place(top_level, 0)
         lowest = max([box[1] + box[3] for box in self.boxes.values()] + [body["height"]])
+        if not self.consume and top_level:
+            # As a rectangle: the body's bottom moves by as much as the lowest bottom of its items moved.
+            moved = (max(self.boxes[i["name"]][1] + self.boxes[i["name"]][3] for i in top_level)
+                     - max(i["top"] - ORIGIN + designed_height(i) for i in top_level))
+            lowest = max(lowest, body["height"] + moved)
         self.pages_down = max(1, math.ceil(lowest / self.height - 1e-9))
         self.pages_across = max(1, math.ceil(body["width"] / self.width - 1e-9))
 
@@ -1158,11 +1164,12 @@ class Paging:
         return self.paging and top + height > self.end_after(top) + 1e-6
 
     def lines_from(self, top, count):
-        """The tops of `count` lines from `top`, a line moving to the page end its bottom would pass; and how far."""
+        """The tops of `count` lines from `top`, a line moving to the page end its bottom would pass by more than half a
+        mil; and how far they moved."""
         tops, moved, y = [], 0, top
         for _ in range(count):
             end = self.end_after(y)
-            if self.paging and y + PITCH_10 > end + 1e-6 and PITCH_10 <= self.height:
+            if self.paging and y + PITCH_10 > end + MIL / 2 and PITCH_10 <= self.height:
                 moved += end - y
                 y = end
             tops.append(y)
@@ -1172,10 +1179,11 @@ class Paging:
     # Items.
     def natural(self, item, top):
         """The height of an item without page ends."""
-        saved = self.paging, dict(self.boxes), list(self.fills), dict(self.text_lines), dict(self.table_rows)
+        saved = (self.paging, dict(self.boxes), list(self.fills), dict(self.text_lines), dict(self.table_rows),
+                 list(self.cell_lines))
         self.paging = False
         _, height = self.size(item, top)
-        self.paging, self.boxes, self.fills, self.text_lines, self.table_rows = saved
+        self.paging, self.boxes, self.fills, self.text_lines, self.table_rows, self.cell_lines = saved
         return height
 
     def kept(self, item, top):
@@ -1195,6 +1203,10 @@ class Paging:
             return top, self.rectangle(item, top)
         if item["kind"] == "tablix":
             return top, self.table(item, top)
+        if item["kind"] == "image":
+            if self.crosses(top, item["height"]) and item["height"] <= self.height + 1e-6:
+                top = self.end_after(top)
+            return top, item["height"]
         raise ValueError(f"no page rule for {item['kind']}")
 
     def text(self, item, left, top, record=True):
@@ -1244,17 +1256,32 @@ class Paging:
 
     def table(self, table, top):
         printed = table_rows(self.case, table, self.rows)
+        self.block_names = [entry[1]["Name"] for entry in printed if entry[1]]
         plans = self.member_plans(table)
         left = table["left"] - ORIGIN
         y = top
         spans = self.table_rows[table["name"]] = []
+        held = None  # the position of a row that starts at the next page end (see below)
         for position, (index, row, group, height) in enumerate(printed):
             plan = plans[index]
-            following = printed[position + 1] if position + 1 < len(printed) else None
-            if self.paging and plan["kind"] == "static" and plan.get("keep_with") == "After" and following:
-                if not self.crosses(y, height) and self.crosses(y + height, following[3]) \
-                        and height + following[3] <= self.height:
-                    y = self.end_after(y)
+            after = plan["kind"] == "static" and plan.get("keep_with") == "After"
+            starts_run = after and not (position > 0 and plans[printed[position - 1][0]].get("keep_with") == "After"
+                                        and plans[printed[position - 1][0]]["kind"] == "static")
+            if self.paging and starts_run:
+                # The run of static rows with KeepWithGroup After from here, and the row after it.
+                last = position
+                while last + 1 < len(printed) and plans[printed[last + 1][0]]["kind"] == "static" \
+                        and plans[printed[last + 1][0]].get("keep_with") == "After":
+                    last += 1
+                if last + 1 < len(printed):
+                    together = sum(entry[3] for entry in printed[position:last + 2])
+                    if self.crosses(y, together):
+                        if together <= self.height + 1e-6:
+                            y = self.end_after(y)
+                        elif printed[last + 1][3] <= self.height + 1e-6:
+                            held = last + 1
+            if held == position and self.crosses(y, height):
+                y = self.end_after(y)
             if self.paging and plan["kind"] == "detail" and plan.get("keep_together") and self.crosses(y, height):
                 rest = sum(entry[3] for entry in printed[position:] if plans[entry[0]] is plan)
                 if rest <= self.height + 1e-6:
@@ -1272,6 +1299,10 @@ class Paging:
                 width = sum(table["columns"][column:column + cell["span"]])
                 if cell["colour"]:
                     self.fills.append((cell["colour"].lower(), x, y, width, height))
+                if not cell["rectangle"]:
+                    texts = cell_text(cell["value"], row, group).split("\\n")
+                    tops, _ = self.lines_from(y + PAD, len(texts))
+                    self.cell_lines.append((x, width, list(zip(tops, texts))))
                 x += width
             spans.append((y, height))
             y += height
@@ -1281,7 +1312,9 @@ class Paging:
         """A list block: a rectangle (the cell) holding one textbox (`BLOCK_CHILD`)."""
         child = paged.BLOCK_CHILD
         line_top = top + child["top"] + PAD
-        _, moved = self.lines_from(line_top, 1)
+        tops, moved = self.lines_from(line_top, 1)
+        self.cell_lines.append((table["left"] - ORIGIN + child["left"], child["width"],
+                                [(tops[0], self.block_names.pop(0))]))
         child_height = max(child["height"], 2 * PAD + PITCH_10) + moved
         self.fills.append((child["colour"].lower(), table["left"] - ORIGIN + child["left"], top + child["top"],
                            child["width"], child_height))
@@ -1453,40 +1486,168 @@ def check_page_places():
         print(f"  known exception: {case} {name}: {height} high")
 
 
+# What the header and footer texts of the page cases hold (their values are not in the design).
+SECTION_TEXTS = {"HeaderText": "Title", "FooterText": "footer"}
+
+
+def expected_lines(paging):
+    """(page, baseline, left, right, text) of every line the rules draw: body textboxes, table cells, list blocks
+    and the page header and footer where they print (a line of a header or footer is drawn when its top lies inside
+    it)."""
+    result = []
+    for name, entries in paging.text_lines.items():
+        left, _, width, _ = paging.boxes[name]
+        result += [(page, baseline, x0, x0 + width, text)
+                   for page, baseline, x0, text in body_lines(paging, left, width, entries)]
+    for left, width, entries in paging.cell_lines:
+        result += [(page, baseline, x0, x0 + width, text)
+                   for page, baseline, x0, text in body_lines(paging, left, width, entries)]
+    for section in (paging.header, paging.footer):
+        if not section:
+            continue
+        area = paging.section_area(section)
+        for item in paging.items:
+            if item["parent"] != section["name"] or item["kind"] != "text":
+                continue
+            top = item["top"] - ORIGIN + area[1] + item["padding"]
+            texts = [SECTION_TEXTS.get(item["name"], item["name"])] if item["lines"] == 1 else \
+                [f"{item['name']} {n + 1}" for n in range(item["lines"])]
+            for n, text in enumerate(texts):
+                line_top = top + n * PITCH_10
+                if line_top >= area[3] - 1e-6:
+                    break
+                for page in range(1, paging.page_count() + 1):
+                    if paging.printed(section, page):
+                        result.append((page, area[1] + mil(line_top - area[1] + ASCENT_10), item["left"],
+                                       item["left"] + item["width"], text))
+    return result
+
+
+def body_lines(paging, left, width, entries):
+    """(page, baseline, left on the page, text) of the lines of a box of the body at `left`, `width` wide, with their
+    tops: on the page down that holds each line's top, and on every page across the box shows on."""
+    for across in range(paging.pages_across):
+        if left >= (across + 1) * paging.width or left + width <= across * paging.width:
+            continue
+        for line_top, text in entries:
+            down = math.floor(line_top / paging.height + 1e-9)
+            yield (paging.page_of(down, across), paging.area_top + mil(line_top - down * paging.height + ASCENT_10),
+                   ORIGIN + left - across * paging.width, text)
+
+
 def check_page_lines():
-    """Every textbox of the page cases outside tables: each line on the page and at the baseline the rules give (a
-    line that passes a page end starts at the top of the next page; a body wider than a page goes on across), the
-    baseline on the mil grid of the body area of its page."""
+    """Every line drawn in the page cases, and no other: its page, its baseline (on the mil grid of the body area of
+    its page, of the header or of the footer), its box and its text."""
     good = total = 0
     notes = []
     for case in sorted(paged.cases()):
         if case in paged.FAILS:
             continue
         paging = Paging(case)
-        drawn = {}
+        drawn = []
         with open(os.path.join(MEASURED, case + ".lines.txt"), encoding="utf-8") as file:
             for line in file:
                 page, x, baseline, _, _, text = line.rstrip("\n").split(" ", 5)
-                drawn.setdefault((int(page), float(baseline)), []).append((float(x), text))
-        for name, entries in paging.text_lines.items():
-            left = paging.boxes[name][0] if name in paging.boxes else None
-            if left is None:
-                continue
-            across = math.floor((left + PAD) / paging.width)
-            left -= across * paging.width
-            for line_top, text in entries:
-                down = math.floor(line_top / paging.height + 1e-9)
-                page = paging.page_of(down, across)
-                baseline = paging.area_top + mil(line_top - down * paging.height + ASCENT_10)
-                total += 1
-                runs = [entry for key, entry in drawn.items() if key[0] == page and abs(key[1] - baseline) <= PLACE]
-                joined = ["".join(t for x, t in sorted(e) if ORIGIN + left <= x < ORIGIN + left + 100) for e in runs]
-                ok = text in joined
-                good += ok
-                if not ok:
-                    notes.append(f"{case} {name} '{text}': expected page {page} baseline {baseline:.3f}")
-    report("Pages: the page and baseline of every line of the textboxes outside tables", good, total, notes)
+                drawn.append((int(page), float(x), float(baseline), text))
+        claimed = set()
+        for page, baseline, x0, x1, text in expected_lines(paging):
+            total += 1
+            runs = [index for index, (p, x, b, _) in enumerate(drawn)
+                    if p == page and abs(b - baseline) <= PLACE and x0 <= x < x1]
+            joined = "".join(drawn[index][3] for index in sorted(runs, key=lambda index: drawn[index][1]))
+            ok = joined == text
+            good += ok
+            claimed.update(runs)
+            if not ok:
+                notes.append(f"{case} '{text}': expected page {page} baseline {baseline:.3f} at {x0:.3f}, drawn "
+                             f"'{joined}'")
+        total += 1
+        good += len(claimed) == len(drawn)
+        if len(claimed) != len(drawn):
+            extra = [drawn[index] for index in range(len(drawn)) if index not in claimed]
+            notes.append(f"{case}: texts the rules do not draw: {extra}")
+    report("Pages: every line drawn, and no other (page, baseline, box, text; body, tables, lists, header, footer)",
+           good, total, notes)
 
+
+def check_page_clips():
+    """The outermost clips of every page, in the order drawn: the body area, the footer where it prints, the header
+    where it prints, then the printable area."""
+    good = total = 0
+    notes = []
+    for case in sorted(paged.cases()):
+        if case in paged.FAILS:
+            continue
+        paging = Paging(case)
+        measured = {}
+        with open(os.path.join(MEASURED, case + ".clips.txt"), encoding="utf-8") as file:
+            for line in file:
+                parts = line.split()
+                if parts[2] == "0":
+                    measured.setdefault(int(parts[1]), []).append(tuple(map(float, parts[3:7])))
+        for page in range(1, paging.page_count() + 1):
+            expected = [(ORIGIN, paging.area_top, ORIGIN + paging.width, paging.area_top + paging.height)]
+            for section in (paging.footer, paging.header):
+                if section and paging.printed(section, page):
+                    expected.append(paging.section_area(section))
+            expected.append((ORIGIN, ORIGIN, paging.page_width - ORIGIN, paging.page_height - ORIGIN))
+            got = measured.get(page, [])
+            total += 1
+            ok = len(got) == len(expected) and all(near(a, b) for a, b in zip(got, expected))
+            good += ok
+            if not ok:
+                notes.append(f"{case} page {page}: clips {got}, rules give {expected}")
+    report("Pages: the outermost clips of every page (body area, footer, header, printable area)", good, total, notes)
+
+
+def check_page_images():
+    """Every image of the page cases: on each page it shows on, its box there (an image is drawn whole and cut by its
+    area; one that crosses a page end and is not higher than a page starts at it), pixel sizes; images in a header
+    on every page that prints it."""
+    good = total = 0
+    notes = []
+    for case in sorted(paged.cases()):
+        if case in paged.FAILS:
+            continue
+        paging = Paging(case)
+        expected = []
+        for item in paging.items:
+            if item["kind"] != "image":
+                continue
+            pixels = PICTURES[item["picture"]]
+            if item["parent"] is None:
+                left, top, width, height = paging.boxes[item["name"]]
+                for down in range(paging.pages_down):
+                    if top < (down + 1) * paging.height and top + height > down * paging.height:
+                        y = paging.area_top + top - down * paging.height
+                        expected.append((paging.page_of(down, 0), (ORIGIN + left, y, ORIGIN + left + width,
+                                                                   y + height), pixels))
+            else:
+                names = {i["name"]: i for i in paging.items}
+                section = names[item["parent"]]
+                while section["kind"] != "section":
+                    section = names[section["parent"]]
+                area = paging.section_area(section)
+                x0, y0 = item["left"], item["top"] - ORIGIN + area[1]
+                for page in range(1, paging.page_count() + 1):
+                    if paging.printed(section, page):
+                        expected.append((page, (x0, y0, x0 + item["width"], y0 + item["height"]), pixels))
+        path = os.path.join(MEASURED, case + ".images.txt")
+        measured = []
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as file:
+                for line in file:
+                    parts = line.split()
+                    measured.append((int(parts[1]), tuple(map(float, parts[2:6])), (int(parts[6]), int(parts[7]))))
+        if not expected and not measured:
+            continue
+        total += 1
+        ok = len(measured) == len(expected) and all(
+            any(m[0] == e[0] and near(m[1], e[1]) and m[2] == e[2] for m in measured) for e in expected)
+        good += ok
+        if not ok:
+            notes.append(f"{case}: images {measured}, rules give {expected}")
+    report("Pages: images on every page (body, header)", good, total, notes)
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
@@ -1516,6 +1677,8 @@ def main():
     check_fills()
     check_page_places()
     check_page_lines()
+    check_page_clips()
+    check_page_images()
     if failures:
         print("FAILED: " + "; ".join(failures))
         return 1
