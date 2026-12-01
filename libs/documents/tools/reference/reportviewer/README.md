@@ -594,8 +594,9 @@ predicts every fill on every page and every line of the textboxes outside tables
   on the last, its other sides on every page, and no line marks the page end (`page-tall-text`).
 - Text lines move. A line of a textbox whose bottom would pass a page end by more than half a mil (0.036) starts at
   that page end, at the top of the next page (no padding there: its baseline is 11.16 below the body area's top at
-  10 pt), and the lines after it follow it. A textbox with `CanGrow` grows by the distance its lines moved: its height is the larger of its designed
-  height and its lines plus padding, plus that distance (`page-tall-text`: 20 lines, 287.68 high, nine on page 1 and
+  10 pt), and the lines after it follow it. A textbox with `CanGrow` grows by the distance its lines moved: its
+  height is the larger of its designed height and its lines plus padding, plus that distance (`page-tall-text`: 20
+  lines, 287.68 high, nine on page 1 and
   the tenth moved by 10.344, so 298.024; `page-side-cut`: designed 288, 287.68 of lines, moved 1.976, so 289.976;
   `page-grow-cross`: 74.92, moved 1.264, so 76.184; `page-grow-push`: C, one line of 20 pushed to 155.657, moved
   2.343, so 22.343). That growth moves the items under the box as any growth does (`page-tall-text`: U to 328.024, on
