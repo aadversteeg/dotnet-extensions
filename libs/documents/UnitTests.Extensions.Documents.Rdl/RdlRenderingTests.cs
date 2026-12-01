@@ -322,9 +322,9 @@ public class RdlRenderingTests
         (slanted.FontStyle, slanted.FontWeight, slanted.Color).Should().Be((FontStyle.Italic, FontWeight.Regular, Color.Black));
     }
 
-    private static string Table(int rows) =>
+    private static string Table(string height = "20pt") =>
         "<Tablix Name=\"Long\"><TablixBody><TablixColumns><TablixColumn><Width>120pt</Width></TablixColumn></TablixColumns><TablixRows>"
-        + $"<TablixRow><Height>20pt</Height><TablixCells><TablixCell><CellContents>{Textbox("Cell", "=Fields!Name.Value").Replace("<Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width>", string.Empty, StringComparison.Ordinal)}</CellContents></TablixCell></TablixCells></TablixRow>"
+        + $"<TablixRow><Height>{height}</Height><TablixCells><TablixCell><CellContents>{Textbox("Cell", "=Fields!Name.Value").Replace("<Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width>", string.Empty, StringComparison.Ordinal)}</CellContents></TablixCell></TablixCells></TablixRow>"
         + "</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy>"
         + "<TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy>"
         + "<DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>20pt</Height><Width>120pt</Width><Style /></Tablix>";
@@ -339,18 +339,33 @@ public class RdlRenderingTests
     {
         var options = new RdlBoxOptions { Fonts = Options.Fonts };
         RdlBoxTranslation.RowsTranslated = 0;
-        RdlBoxGenerator.Generate(Report(Table(1)), Many(7), options).IsSuccess.Should().BeTrue();
+        RdlBoxGenerator.Generate(Report(Table()), Many(7), options).IsSuccess.Should().BeTrue();
         RdlBoxTranslation.RowsTranslated.Should().Be(7);
-        var refused = RdlBoxGenerator.Generate(Report(Table(1)), Many(8), options).Error;
+        var refused = RdlBoxGenerator.Generate(Report(Table()), Many(8), options).Error;
         refused.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
         Metadata(refused, ErrorMetadataKeys.Value).Should().Be("Long");
         refused.Message.Should().Contain("8 rows");
         foreach (var rows in new[] { 1_000, 4_000 })
         {
             RdlBoxTranslation.RowsTranslated = 0;
-            RdlBoxGenerator.Generate(Report(Table(1)), Many(rows), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+            RdlBoxGenerator.Generate(Report(Table()), Many(rows), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
             RdlBoxTranslation.RowsTranslated.Should().Be(0, "a refused table of {0} rows translates none", rows);
         }
+    }
+
+    /// <summary>A row is counted at the least height it can have, not only its designed one: rows of 0.001 pt whose cell
+    /// grows and prints text are at least the cell's padding and one line of Lato 10 pt high, so 10 000 of them are
+    /// refused at once, with no row translated; 10 000 such rows without text are 10 pt together and print.</summary>
+    [Fact]
+    public void A_table_of_tiny_rows_holding_text_is_refused_by_their_least_height()
+    {
+        var options = new RdlBoxOptions { Fonts = Options.Fonts };
+        RdlBoxTranslation.RowsTranslated = 0;
+        var refused = RdlBoxGenerator.Generate(Report(Table("0.001pt")), Many(10_000), options);
+        refused.Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+        RdlBoxTranslation.RowsTranslated.Should().Be(0);
+        RdlBoxGenerator.Generate(Report(Table("0.001pt")), Rows([.. Enumerable.Repeat<string?>(null, 10_000)]), options).IsSuccess.Should().BeTrue();
+        RdlBoxTranslation.RowsTranslated.Should().Be(10_000);
     }
 
     /// <summary>A page larger than the document model allows is refused at the page size in the definition.</summary>

@@ -44,6 +44,7 @@ internal sealed class RdlBoxTranslation
     private readonly List<Error> _problems = [];
     private readonly List<TrueTypeFont> _used = [];
     private readonly Dictionary<(string Family, int Weight, bool Italic), bool> _checked = [];
+    private readonly Dictionary<(string Family, int Weight, bool Italic), TrueTypeFont> _faces = [];
     private readonly Dictionary<string, Result<ImageData, Error>> _images = new(StringComparer.Ordinal);
     private int _next = 1;
     private double _areaHeight = double.PositiveInfinity;
@@ -414,6 +415,7 @@ internal sealed class RdlBoxTranslation
         _checked[key] = found.IsSuccess;
         if (found.IsSuccess)
         {
+            _faces[key] = found.Value;
             if (!_used.Contains(found.Value))
             {
                 _used.Add(found.Value);
@@ -477,15 +479,17 @@ internal sealed class RdlBoxTranslation
         var rows = new List<Node>();
         var printed = tablix.Rows.Where(row => row.Hiding == RdlHiding.Shown).ToList();
 
-        // Rows only grow and the table only moves down, so a table whose printed rows at their designed heights already
-        // end below the page area needs a second page: refused here, before its rows are translated and laid out.
+        // Rows only grow and the table only moves down, so a table whose printed rows at the least height each can have
+        // already end below the page area needs a second page: refused here, before its rows are translated and laid out.
+        // A table stands in the body or in a rectangle, never in a list's cell (the reader refuses a tablix in a cell),
+        // so its top below the body's top is always known here.
         var bottom = top;
         foreach (var row in printed)
         {
-            bottom += row.Definition.Height.Length.Points;
+            bottom += LeastHeight(row);
             if (bottom > _areaHeight + Tolerance)
             {
-                Refuse(definition.Frame.Name, $"The table '{InputQuote.Of(definition.Frame.Name)}' prints {printed.Count} rows, which end at least {Points(printed.Sum(each => each.Definition.Height.Length.Points) + top)} below the top of the body, below the page area ({Points(_areaHeight)} high), so it needs a second page; page breaks are not laid out yet.", definition.Frame.Position);
+                Refuse(definition.Frame.Name, $"The table '{InputQuote.Of(definition.Frame.Name)}' prints {printed.Count} rows, which end at least {Points(bottom)} below the top of the body, below the page area ({Points(_areaHeight)} high), so it needs a second page; page breaks are not laid out yet.", definition.Frame.Position);
                 return new Box(Next(), SemanticRole.Table, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Placement = style.Placement }, [], At(definition.Frame.Position));
             }
         }
@@ -519,6 +523,30 @@ internal sealed class RdlBoxTranslation
                 Placement = style.Placement! with { Width = Length.FromPoints(widths.Sum()) },
             },
             [body], At(definition.Frame.Position));
+    }
+
+    /// <summary>The least height a printed row can have: its designed height, and for each cell whose textbox grows and
+    /// prints text, at least its top and bottom padding and one line of its paragraph's font (the line's ascent and
+    /// descent at the font size, which every line of the paragraph has, as the layout makes it).</summary>
+    private double LeastHeight(RdlEvaluatedTablixRow row)
+    {
+        var least = row.Definition.Height.Length.Points;
+        foreach (var cell in row.Cells)
+        {
+            if (cell.Contents is not RdlEvaluatedTextbox { Hiding: RdlHiding.Shown, Textbox.CanGrow: true } textbox || textbox.Text.Length == 0 || textbox.Runs.IsEmpty)
+            {
+                continue;
+            }
+
+            var style = TextStyleOf(textbox.Runs[0].Definition, textbox.Textbox.Paragraph.Style, textbox.Textbox.Frame.Style);
+            var line = _faces.TryGetValue((style.FontFamily.ToUpperInvariant(), style.FontWeight.Value, style.FontStyle == CoreFontStyle.Italic), out var face)
+                ? face.Metrics.ToPoints(face.Metrics.Line.Ascender - face.Metrics.Line.Descender, style.FontSize.Points)
+                : 0;
+            var padding = PaddingOf(textbox.Textbox.Frame.Style);
+            least = Math.Max(least, padding.Top.Points + padding.Bottom.Points + line);
+        }
+
+        return least;
     }
 
     private Node Cell(RdlEvaluatedCell cell, int span, double width, Length height)
