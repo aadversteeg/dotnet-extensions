@@ -353,19 +353,26 @@ public class RdlRenderingTests
         }
     }
 
-    /// <summary>A row is counted at the least height it can have, not only its designed one: rows of 0.001 pt whose cell
-    /// grows and prints text are at least the cell's padding and one line of Lato 10 pt high, so 10 000 of them are
-    /// refused at once, with no row translated; 10 000 such rows without text are 10 pt together and print.</summary>
+    /// <summary>A row is counted at the least height it can have, as the layout makes it, not only its designed one: rows
+    /// of 0.001 pt whose cell has 2 pt of padding top and bottom are 4 pt high when the cell is empty, and one line of
+    /// Lato 10 pt more when it prints text. 10 000 such rows, with text or without, are refused at once, with no row
+    /// translated; 37 empty ones (10 + 37 × 4 = 158 pt) print in a page area of 160 pt, 38 do not.</summary>
     [Fact]
-    public void A_table_of_tiny_rows_holding_text_is_refused_by_their_least_height()
+    public void A_table_of_tiny_rows_is_refused_by_their_least_height()
     {
         var options = new RdlBoxOptions { Fonts = Options.Fonts };
+        static RdlData Empty(int rows) => Rows([.. Enumerable.Repeat<string?>(null, rows)]);
+        foreach (var data in new[] { Many(10_000), Empty(10_000) })
+        {
+            RdlBoxTranslation.RowsTranslated = 0;
+            RdlBoxGenerator.Generate(Report(Table("0.001pt")), data, options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+            RdlBoxTranslation.RowsTranslated.Should().Be(0);
+        }
+
         RdlBoxTranslation.RowsTranslated = 0;
-        var refused = RdlBoxGenerator.Generate(Report(Table("0.001pt")), Many(10_000), options);
-        refused.Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
-        RdlBoxTranslation.RowsTranslated.Should().Be(0);
-        RdlBoxGenerator.Generate(Report(Table("0.001pt")), Rows([.. Enumerable.Repeat<string?>(null, 10_000)]), options).IsSuccess.Should().BeTrue();
-        RdlBoxTranslation.RowsTranslated.Should().Be(10_000);
+        RdlRendering.ToPages(Report(Table("0.001pt")), Empty(37), Options).IsSuccess.Should().BeTrue();
+        RdlBoxTranslation.RowsTranslated.Should().Be(37);
+        RdlBoxGenerator.Generate(Report(Table("0.001pt")), Empty(38), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
     }
 
     /// <summary>A page larger than the document model allows is refused at the page size in the definition.</summary>
