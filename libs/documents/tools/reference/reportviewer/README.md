@@ -134,8 +134,9 @@ feeds; and of "How the reference places things", each predicted from the design 
 height of every item with a background (by `#RRGGBB`, by name or from a field) in every layout case and as many fills
 of its colour as items and cells show it (growth, pushing, each kind of hiding, rectangles with both settings of
 `ConsumeContainerWhitespace`, tables and the items under them); the rows every table prints (number, order, height),
-each cell's fill and text; the blocks of the list; every stroke of `border-solid`, `border-body`, `image-sizing`,
-`table-borders` and `table-borders-plain`, and no other stroke there; the images of `image-sizing`; the drawing order
+each cell's fill and text; the blocks of the list; every stroke of `border-solid`, `border-body`, `border-body-right`,
+`border-body-right-full`, `border-rect-edges`, `border-rect-edges-plain`, `image-sizing`, `table-borders` and
+`table-borders-plain`, and no other stroke there; the images of `image-sizing`; the drawing order
 of `overlap-order`, `overlap-kinds`, `border-solid` and `table-borders`; the thin rules and the colour that is no
 colour of `fill-colours`.
 
@@ -272,6 +273,8 @@ nulls). Only field and parameter references, `First`, `Sum`, `CountRows`, `CStr`
 | `table-in-rectangle` | a table in a rectangle, an item under the rectangle |
 | `border-solid` | `Border` Solid in LightGrey, Green, Black on textboxes and rectangles, at the body's edge and inside it; a `BottomBorder`; a shared edge; a grown box; boxes with a background and a border, nested |
 | `border-body` | a body with a background and a border |
+| `border-rect-edges`, `-plain` | a rectangle well inside the body, with and without a border of its own, holding bordered boxes on each edge, in two corners and in the middle |
+| `border-body-right`, `-full` | a bordered box on the body's right edge, the body 480 wide and as wide as the printable area |
 | `fill-colours` | backgrounds by name, by `#RRGGBB`, from a field (name, `#RRGGBB`, a text that is no colour); rectangles 1 and 0.5 pt high |
 | `image-sizing` | two embedded PNG pictures (40 × 20 px without alpha, 20 × 40 px with alpha) with `FitProportional` and `Fit`, padding and a border, in a rectangle, under a growing box |
 | `overlap-order`, `overlap-push` | overlapping boxes with and without `ZIndex`, in and against the definition order; an overlapping box and pushing |
@@ -405,7 +408,8 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
   (`layout-hidden-fixed-constant`); a hidden box of five lines with `CanGrow` stays 20 high and B under it stays
   (`layout-hidden-grow-constant`).
 - `Hidden` by an expression (a value starting with `=`) that gives true, `=True` included: the item is a box of no
-  height at the top it would get, and takes part in the rule with that box. So the items under it move up by its
+  height at the top it would get, and takes part in the rule with that box: its new bottom is that top, while its
+  designed bottom still counts in full among the designed bottoms of the items above. So the items under it move up by its
   height (40, 40 and 20 pt: `layout-hidden-*-expression`, `layout-hidden-textbox-true`, `table-hidden-whole-none`); a
   box of five lines grows nothing and B moves up by its 20 (`layout-hidden-grow-expression`); beside a growing A, the
   hidden box counts with its top (20 on the page): B moves by 66.552 − 80 = −13.448 to 76.552
@@ -466,14 +470,22 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
 
 ### Borders and fills
 
-- A `Border` Solid without a width is 1 pt wide and centred on the box's edge. The clip around a box is the
-  printable area for an item and the table's box for a cell. When no side of the box lies on the edge of its clip, the
-  border is one rectangle path (`border-solid`, `table-borders`: the table's border; `table-borders-plain`: the middle
-  cell). Else it is four lines: a side on the clip's edge is drawn 0.5 pt wide, 0.25 pt inside that edge; the lines
-  reach 0.125 pt past the corners, and an end at a cut side stops on the cut line (`border-solid`: boxes at the left and
-  top edge of the body; `table-borders`, `table-borders-plain`: the cells, cut on all four edges of the table, with and
-  without a border on the table itself; `border-body`). Two cells side by side both draw their shared edge, at the same
-  place (`table-borders`).
+- A `Border` Solid without a width is 1 pt wide and centred on the box's edge. One rule covers the three containers:
+  the box of the container an item is in is the body's box (from the top left of the printable area, as wide as the
+  body's `Width`), a rectangle's box, or, for a cell, the table's box. When no side of the item lies on an edge of that
+  box, its border is one rectangle path. Else it is four lines: each side that lies on an edge of the container's box
+  is drawn 0.5 pt wide, 0.25 pt inside that edge, the other sides 1 pt wide on the item's edge; the lines reach
+  0.125 pt past the corners, and an end at a cut side stops on that side's line. Shown on every side of a rectangle
+  (`border-rect-edges`, `-plain`: a rectangle 120 to 360 by 60 to 200 on the page; boxes on its left, top, right and
+  bottom edges and in two corners draw their sides on those edges at 120.25, 60.25, 359.75 and 199.75, 0.5 pt wide,
+  with and without a border on the rectangle; the box in the middle draws one rectangle), on every side of a table
+  (`table-borders`, `table-borders-plain`: outer cell sides at 30.25, 269.75, 30.25 and 89.75, with and without a border
+  on the table; the middle cell one rectangle), and on the body's left, top and right edges (`border-solid`: 20.25;
+  `border-body-right`: a body 480 wide cuts at its own right edge, 499.75, not at the printable area's 575.276;
+  `border-body-right-full`: a body as wide as the printable area, 575.026); the body's bottom edge does not show on one
+  page. The PDF has no clip path for a rectangle or a table (`clips.txt`): the cut is in the line itself. The
+  rectangle's and the table's own border is one rectangle path (`border-rect-edges`, `table-borders`). Two cells side
+  by side both draw their shared edge, at the same place (`table-borders`).
 - A `BottomBorder` alone is one line along the bottom edge, 1 pt wide, from the left to the right edge
   (`border-solid`, `table-borders`). A box that grew has its border around its grown box (`border-solid`).
 - The PDF writes the colour names as .NET names them: LightGrey `#d3d3d3`, Green `#008000`, Black `#000000`, Red
