@@ -593,8 +593,8 @@ predicts every fill on every page and every line of the textboxes outside tables
   on page 1, 28 on page 2). Its border is drawn with the box, so its top side shows on the first page, its bottom side
   on the last, its other sides on every page, and no line marks the page end (`page-tall-text`).
 - Text lines move. A line of a textbox whose bottom would pass a page end by more than half a mil (0.036) starts at
-  that page end, at the top of the next page (no padding there: its baseline is 11.16 below the body area's top at 10 pt), and the lines after it
-  follow it. A textbox with `CanGrow` grows by the distance its lines moved: its height is the larger of its designed
+  that page end, at the top of the next page (no padding there: its baseline is 11.16 below the body area's top at
+  10 pt), and the lines after it follow it. A textbox with `CanGrow` grows by the distance its lines moved: its height is the larger of its designed
   height and its lines plus padding, plus that distance (`page-tall-text`: 20 lines, 287.68 high, nine on page 1 and
   the tenth moved by 10.344, so 298.024; `page-side-cut`: designed 288, 287.68 of lines, moved 1.976, so 289.976;
   `page-grow-cross`: 74.92, moved 1.264, so 76.184; `page-grow-push`: C, one line of 20 pushed to 155.657, moved
@@ -643,7 +643,8 @@ predicts every fill on every page and every line of the textboxes outside tables
 - A body wider than the printable width W prints on pages across, one after the other: page k across shows the part
   from (k − 1) × W to k × W at the left margin (`page-body-wide-little`, 280 wide: two pages, Right from 180 to 280
   on page 1 from 200, cut at 280, and on page 2 from −60 to 40; `page-body-wide-full`, 560 wide: three pages). A
-  line of a box that crosses into the next page across is drawn on both, cut there (Right's text on page 2 from −57.976).
+  line of a box that crosses into the next page across is drawn on both, cut there (Right's text on page 2 from
+  −57.976).
   A body both wider and higher goes across first: `page-body-wide-high` (400 × 300) prints its top left, top right,
   bottom left and bottom right parts on pages 1, 2, 3 and 4.
 - The mil grid of the text origins starts on every page at the top left corner of the body area (`page-hf-flow`: I4
