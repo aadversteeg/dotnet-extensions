@@ -63,6 +63,7 @@
     <Project Path="libs/documents/Ave.Extensions.Documents.Layout/Ave.Extensions.Documents.Layout.csproj" />
     <Project Path="libs/documents/Ave.Extensions.Documents.PageModel/Ave.Extensions.Documents.PageModel.csproj" />
     <Project Path="libs/documents/Ave.Extensions.Documents.Pdf/Ave.Extensions.Documents.Pdf.csproj" />
+    <Project Path="libs/documents/Ave.Extensions.Documents.Rdl/Ave.Extensions.Documents.Rdl.csproj" />
     <Project Path="libs/documents/Ave.Extensions.Documents.Render.Pdf/Ave.Extensions.Documents.Render.Pdf.csproj" />
     <Project Path="libs/documents/Ave.Extensions.Documents.Render.Raster/Ave.Extensions.Documents.Render.Raster.csproj" />
     <Project Path="libs/documents/Ave.Extensions.Documents.TestSupport/Ave.Extensions.Documents.TestSupport.csproj" />
@@ -80,6 +81,7 @@
     <Project Path="libs/documents/UnitTests.Extensions.Documents.Layout/UnitTests.Extensions.Documents.Layout.csproj" />
     <Project Path="libs/documents/UnitTests.Extensions.Documents.PageModel/UnitTests.Extensions.Documents.PageModel.csproj" />
     <Project Path="libs/documents/UnitTests.Extensions.Documents.Pdf/UnitTests.Extensions.Documents.Pdf.csproj" />
+    <Project Path="libs/documents/UnitTests.Extensions.Documents.Rdl/UnitTests.Extensions.Documents.Rdl.csproj" />
     <Project Path="libs/documents/UnitTests.Extensions.Documents.Render.Pdf/UnitTests.Extensions.Documents.Render.Pdf.csproj" />
     <Project Path="libs/documents/UnitTests.Extensions.Documents.Render.Raster/UnitTests.Extensions.Documents.Render.Raster.csproj" />
     <Project Path="libs/documents/UnitTests.Extensions.Documents.Samples/UnitTests.Extensions.Documents.Samples.csproj" />

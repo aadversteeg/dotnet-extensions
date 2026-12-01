@@ -30,6 +30,7 @@ draws them as PNG files or pixels. The packages target `net10.0` only.
 | `Ave.Extensions.Documents.Html` | The HTML front-end: an HTML document and its style sheets to the computed style of every element, and those styles to the document model that layout lays out (box generation). |
 | `Ave.Extensions.Documents.Css` | CSS: style sheets, selectors, the cascade with layers, nesting and custom properties, and the property registry. |
 | `Ave.Extensions.Documents.Html.Parsing` | The HTML Standard's parsing algorithm: an immutable tree with source positions and every parse error as a diagnostic. |
+| `Ave.Extensions.Documents.Rdl` | The RDL front-end in progress: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column; no rendering yet. |
 | `Ave.Extensions.Documents.Core` | Shared vocabulary: lengths, geometry, colour, source locations, roles, metadata, error codes. |
 
 Every package depends only on the packages below it (see [Layers](#layers)). The only packages outside the engine are
@@ -364,6 +365,9 @@ also uses DocumentModel and Fonts (to choose the faces of `@font-face` rules). I
 
 `Css` and `Html.Parsing` depend on Core only, and neither knows the other; `Html` joins them.
 
+A third front-end is in progress: `Ave.Extensions.Documents.Rdl` reads report definitions (see
+[Report definitions (RDL)](#report-definitions-rdl)). It depends on Core only and does not render yet.
+
 Where the contracts are:
 
 - Layout contract: `Ave.Extensions.Documents.Layout/LayoutAlgorithm.cs` (the layout delegate and its rules, and the
@@ -377,6 +381,8 @@ Where the contracts are:
 - HTML and CSS: `Ave.Extensions.Documents.Html.Parsing/HtmlParser.cs`, `Ave.Extensions.Documents.Css/CssParser.cs`,
   `Ave.Extensions.Documents.Css/Properties/PropertyRegistry.cs` (every property, its initial value, inheritance and
   what is supported), `Ave.Extensions.Documents.Html/HtmlStyleResolver.cs`.
+- RDL: `Ave.Extensions.Documents.Rdl/RdlReport.cs`, `Reading/RdlReader.Elements.cs` (one method per element of the
+  subset), `Expressions/RdlExpressionParser.cs`, `RdlErrorCodes.cs`.
 - Error codes: each library defines the codes it raises in its own `*ErrorCodes.cs` (`Core/DocumentErrorCodes.cs` holds
   the root and the input codes every front-end shares). `UnitTests.Extensions.Documents.Architecture/ErrorCodeTests.cs`
   checks that no library raises another library's codes.
@@ -445,6 +451,65 @@ Golden files live in `Golden/` folders next to the tests. After a deliberate cha
 `UPDATE_GOLDEN=1`, review the diff, and commit it. The Unicode property table in
 `Ave.Extensions.Documents.Typesetting/Unicode/` is generated from the committed data files in `assets/unicode/`; after
 updating them, run the tests with `UPDATE_GENERATED=1`.
+
+## Report definitions (RDL)
+
+`Ave.Extensions.Documents.Rdl` reads report definitions in RDL, schema 2008/01 (the `.rdlc` files), with
+`RdlReport.Parse(text)` or `RdlReport.Parse(bytes)`. It takes a fixed subset of RDL. Everything outside the subset is
+refused, never ignored: the reader reports every problem of a file together, in file order, each with its line and
+column, as one error (or an aggregate of them, at most 10 000 and one `Documents.TooManyDiagnostics` for the rest).
+The package reads and checks; evaluating the expressions and rendering the report come in later versions.
+
+What it reads, with effect:
+
+- the report's body, width, page (size, margins, header and footer), `ConsumeContainerWhitespace`, `Language`,
+  embedded PNG images, datasets (fields and filters) and parameters (`String` or `Integer`, with constant defaults or
+  `xsi:nil="true"` for a null default);
+- the report items `Textbox` (one paragraph of one or more runs), `Rectangle` (items nested to any depth), `Image`
+  (an embedded image, `Fit` or `FitProportional`), `Subreport` (with parameters) and `Tablix` (with its
+  `DataSetName`), each with its place, size, `ZIndex`, `Visibility/Hidden`, style and `KeepTogether`; a page header or
+  footer holds no tablix and no subreport, and a tablix cell holds no tablix, also not in a rectangle;
+- a tablix of these shapes: static columns of one level; static rows and at most one row group, which has no group
+  expression (detail rows) or one, and may hold static rows of one level; cells with a text box, rectangle or subreport
+  and a column span;
+- filters with the operator `Equal` and one value;
+- styles: borders (`None`, `Solid`, `Default`, colour, width, each side), background colour, colour, font family, size,
+  `Normal` or `Italic`, `Normal` or `Bold`, the formats `n2`, `n3`, `n4`, `f2`, `yyyy-MM-dd`, `MMMM yyyy`,
+  `MM-dd-yyyy` and `dd/MM/yyyy`, the languages and numeral languages `en-US` and `nl-NL` (as in the report's
+  `Language`), the numeral variants 1 and 2, padding, `TextAlign`
+  (`Left`, `Right`, `Center`, `General`) and `TextDecoration` `None`. Colours are `#RRGGBB` or a known colour name of
+  the RDL specification with a fixed value (`LightGrey` too, which the specification's own examples use); sizes are a
+  number of at least 0 with `cm`, `mm`, `in` or `pt`, a font size from 1 pt to 200 pt.
+
+Names are compared exactly, case included, and must be unique: datasets, the fields of one dataset, parameters,
+embedded images, report items (all kinds together) and groups.
+
+Skipped by rule, with no effect on the pages: every element and attribute in another namespace than the report
+definition's (the designer's `rd:` namespace) anywhere in the file; the whole `DataSources` subtree; `Query` inside a
+dataset; `AutoRefresh`, `Author`, `Description`, `DataElementName`, `DataElementOutput`, `DataElementStyle`,
+`InteractiveHeight`, `InteractiveWidth`, `Prompt`, `ColumnSpacing`, and `Columns` with the value 1.
+
+Expressions (values whose first character that is not a space is `=`; any other value is a constant, kept as written
+with its spaces, and a tab or line break before the `=` is refused) are parsed with Visual Basic's meaning: string and whole-number constants,
+`True`, `False`, `Nothing`, `vbNewLine`, `vbCrLf`; `Fields!Name.Value` and `Parameters!Name.Value`; `First` and
+`Sum` (with an optional scope), `CountRows`, `CStr`; `Not`, `*`, `/`, `+`, `-`, `&`, `=` and brackets. Another function
+or collection is `Documents.Rdl.Unsupported.Function`, another operator or literal
+`Documents.Rdl.Unsupported.Expression`, each at its place in the file, also inside an expression of several lines.
+White space around the `!` or the `.` of `Fields!Name.Value` and `Parameters!Name.Value` is
+`Documents.Rdl.Invalid.Expression`. Where an expression stands limits it further (`Unsupported.Expression`): in a page
+header or footer it holds constants and parameters only; a group expression and a filter hold no aggregate; an
+aggregate holds no aggregate; a parameter's default is no expression.
+
+After reading, every name is checked: a dataset name, a field of the dataset in scope, a parameter, an aggregate's
+scope and an embedded image's name must be declared (`Documents.Rdl.Invalid.Reference`). An aggregate's scope is the
+name of a dataset; a tablix or group named as scope is outside the subset. A field is checked against the dataset an
+aggregate's scope names (a named scope wins wherever it is written), else the dataset of the tablix that holds it,
+else the report's only dataset; with several datasets and none of these, a field or an aggregate without scope is
+refused, since outside a tablix it must stand in an aggregate that names its dataset.
+
+The codes: `Documents.Rdl.Invalid.Xml`, `.Schema`, `.Value`, `.Reference`, `.Expression` for a file that is not a
+correct report definition (other schema versions, 2005, 2010 and 2016, are `.Schema`), and
+`Documents.Rdl.Unsupported.Element`, `.Value`, `.Expression`, `.Function` for correct RDL outside the subset.
 
 ## Limits a caller may need to set
 
