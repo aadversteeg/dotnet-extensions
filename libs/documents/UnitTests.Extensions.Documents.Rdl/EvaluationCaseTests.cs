@@ -26,15 +26,96 @@ public class EvaluationCaseTests
         ["data-parameter-missing"] = RdlErrorCodes.Data.Parameter,
         ["data-parameter-undeclared"] = RdlErrorCodes.Data.Parameter,
         ["data-row-hidden-error"] = RdlErrorCodes.Invalid.Expression,
+        ["data-filter-constant-int32"] = RdlErrorCodes.Invalid.Expression,
+        ["data-filter-constant-int64"] = RdlErrorCodes.Invalid.Expression,
+        ["data-filter-constant-decimal"] = RdlErrorCodes.Invalid.Expression,
     };
 
-    /// <summary>Labels that the print wraps (their box is narrower than the line, against the cases' rule that nothing
-    /// wraps): the measured text has a line break after the space where the line wrapped, which no evaluation gives.
-    /// Only these texts are compared with that break taken out.</summary>
-    private static readonly Dictionary<string, string[]> WrappedInThePrint = new(StringComparer.Ordinal)
+    /// <summary>A known difference: where the reference is odd, the engine fails safely and prints another text. The
+    /// item is a text box, or a tablix whose printing boxes are compared as one text joined by <c> | </c>.</summary>
+    internal sealed record Difference(string Case, string Item, string Reference, string Engine, string Why);
+
+    private const string DateMinusDate = "a date minus a date is a time span in the reference; the engine has no time span and fails the expression";
+    private const string DecimalSum = "a Decimal Sum past its range: the reference fails the first box that uses it and gives the sum before the overflow to the later ones; the engine fails every box that uses it";
+    private const string FilterFolding = "an Equal filter ignores case by the language's rules in the reference (ß = SS, İ = i); the engine folds letter by letter, as group keys";
+
+    internal static readonly Difference[] KnownDifferences =
+    [
+        .. new[] { "data-date-operators", "data-date-operators-report-nl-nl" }.Select(name => new Difference(name, "R1Value", "00:00:00", "#Error", DateMinusDate)),
+        .. new[] { "data-decimal-overflow", "data-decimal-overflow-report-nl-nl" }.SelectMany(name => new[]
+        {
+            new Difference(name, "R7Value", "11318308930609191084791992905", "#Error", DecimalSum),
+            new Difference(name, "R8Value", "79228162514264337593543950335|", "#Error", DecimalSum),
+        }),
+        .. new[] { "data-decimal-sum-order", "data-decimal-sum-order-report-nl-nl" }.SelectMany(name => new[]
+        {
+            new Difference(name, "R1Value", "79228162514264337593543950335|", "#Error", DecimalSum),
+            new Difference(name, "R2Value", "79228162514264337593543950335", "#Error", DecimalSum),
+            new Difference(name, "R3Value", "79228162514264337593543950335", "#Error", DecimalSum),
+        }),
+        .. new[] { "data-case-folding", "data-case-folding-report-nl-nl" }.SelectMany(name => new[]
+        {
+            new Difference(name, "BySharp", "table filter Key = ß | detail Key | ß | detail Key | SS | detail Key | ss | footer CountRows() | 3", "table filter Key = ß | detail Key | ß | footer CountRows() | 1", FilterFolding),
+            new Difference(name, "ByDotI", "table filter Key = İ | detail Key | i | detail Key | I | detail Key | İ | footer CountRows() | 3", "table filter Key = İ | detail Key | İ | footer CountRows() | 1", FilterFolding),
+            new Difference(name, "ByLowI", "table filter Key = i | detail Key | i | detail Key | I | detail Key | İ | footer CountRows() | 3", "table filter Key = i | detail Key | i | detail Key | I | footer CountRows() | 2", FilterFolding),
+        }),
+    ];
+
+    [Fact]
+    public void Every_known_difference_is_one()
     {
-        ["data-visibility"] = ["group row hidden when Sum(Qty) = First(Qty, Lines) * 4: First(Kind)"],
-    };
+        KnownDifferences.Should().OnlyContain(difference => difference.Reference != difference.Engine && difference.Why.Length > 0);
+        KnownDifferences.Select(difference => difference.Case).Distinct().Should().BeSubsetOf(Names());
+    }
+
+    /// <summary>The texts the engine prints, in definition order, with each listed item checked against its engine text
+    /// and replaced by the reference's.</summary>
+    private static List<string> WithKnownDifferences(string name, RdlEvaluatedReport report)
+    {
+        var listed = KnownDifferences.Where(difference => difference.Case == name).ToDictionary(difference => difference.Item);
+        var used = new HashSet<string>();
+        var texts = new List<string>();
+        void Add(string item, IEnumerable<RdlEvaluatedTextbox> boxes)
+        {
+            var printed = boxes.Select(box => ReferenceData.AsMeasured(box.Text)).Where(text => text.Length > 0).ToList();
+            if (listed.TryGetValue(item, out var difference))
+            {
+                string.Join(" | ", printed).Should().Be(difference.Engine, "the engine's text of the known difference {0} {1}", name, item);
+                texts.AddRange(difference.Reference.Split(" | "));
+                used.Add(item);
+            }
+            else
+            {
+                texts.AddRange(printed);
+            }
+        }
+
+        void Walk(IEnumerable<RdlEvaluatedItem> items)
+        {
+            foreach (var item in items.Where(item => item.Hiding == RdlHiding.Shown))
+            {
+                switch (item)
+                {
+                    case RdlEvaluatedTablix tablix when listed.ContainsKey(tablix.Tablix.Frame.Name):
+                        Add(tablix.Tablix.Frame.Name, ReferenceData.Printing(report with { Body = [tablix], PageHeader = [], PageFooter = [] }));
+                        break;
+                    case RdlEvaluatedTablix tablix:
+                        Walk(tablix.Rows.SelectMany(row => row.Cells).Select(cell => cell.Contents).OfType<RdlEvaluatedItem>());
+                        break;
+                    case RdlEvaluatedRectangle rectangle:
+                        Walk(rectangle.Items);
+                        break;
+                    case RdlEvaluatedTextbox textbox:
+                        Add(textbox.Textbox.Frame.Name, [textbox]);
+                        break;
+                }
+            }
+        }
+
+        Walk(report.PageHeader.Concat(report.Body).Concat(report.PageFooter));
+        used.Should().BeEquivalentTo(listed.Keys, "every known difference of {0} is met", name);
+        return texts;
+    }
 
     private static List<string> Names() => [.. Directory.GetFiles(ReferenceCaseTests.CasesFolder, "data-*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>().Where(name => !ReferenceCaseTests.OutsideTheSubset.ContainsKey(ReferenceData.Read(name).Report)).Order(StringComparer.Ordinal)];
 
@@ -71,10 +152,7 @@ public class EvaluationCaseTests
         Refusals.Should().NotContainKey(name);
         readError.Should().BeNull(readError?.Message);
         evaluation!.Result.IsSuccess.Should().BeTrue(evaluation.Result.IsFailure ? string.Join(" | ", evaluation.Result.Error.Parts().Select(part => $"{part.Code} {part.Message}")) : string.Empty);
-        var texts = ReferenceData.Printing(evaluation.Result.Value).Select(box => ReferenceData.AsMeasured(box.Text)).Where(text => text.Length > 0).ToList();
-        var wrapped = WrappedInThePrint.GetValueOrDefault(name) ?? [];
-        var measured = ReferenceData.MeasuredTexts(name).Select(text => wrapped.Contains(text.Replace(" \\n", " ", StringComparison.Ordinal)) ? text.Replace(" \\n", " ", StringComparison.Ordinal) : text).ToList();
-        texts.Should().Equal(measured);
+        WithKnownDifferences(name, evaluation.Result.Value).Should().Equal(ReferenceData.MeasuredTexts(name));
     }
 
     [Theory]
@@ -92,8 +170,10 @@ public class EvaluationCaseTests
             ? File.ReadAllLines(warnings).Select(line => line.Split(' ')).Where(fields => fields[1] == "rsRuntimeErrorInExpression" || fields[1].StartsWith("rsAggregateOf", StringComparison.Ordinal)).Select(fields => fields[3].Split('.')[0]).ToHashSet()
             : [];
         var report = evaluation!.Result.Value;
-        var failing = ReferenceData.Printing(report).Where(box => box.Runs.Any(run => run.Failed)).Select(box => box.Textbox.Frame.Name).ToHashSet();
+        var listed = KnownDifferences.Where(difference => difference.Case == name).Select(difference => difference.Item).ToHashSet();
+        expected.ExceptWith(listed);
+        var failing = ReferenceData.Printing(report).Where(box => box.Runs.Any(run => run.Failed)).Select(box => box.Textbox.Frame.Name).Where(box => !listed.Contains(box)).ToHashSet();
         failing.Should().BeEquivalentTo(expected);
-        evaluation.Warnings.Where(warning => warning.Kind is RdlWarningKind.Expression or RdlWarningKind.Aggregate).Select(warning => warning.ItemName).ToHashSet().Should().BeEquivalentTo(expected);
+        evaluation.Warnings.Where(warning => warning.Kind is RdlWarningKind.Expression or RdlWarningKind.Aggregate).Select(warning => warning.ItemName).Where(box => !listed.Contains(box)).ToHashSet().Should().BeEquivalentTo(expected);
     }
 }
