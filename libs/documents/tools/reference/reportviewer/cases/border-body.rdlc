@@ -6,7 +6,7 @@
 <Textbox Name="A"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>A</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>10pt</Top><Left>10pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
     </ReportItems>
     <Height>100pt</Height>
-    <Style><Border><Color>Green</Color><Style>Solid</Style></Border><BackgroundColor>#E0E0A0</BackgroundColor></Style>
+    <Style><Border><Color>Green</Color><Style>Solid</Style></Border><BackgroundColor>#F0E0C0</BackgroundColor></Style>
   </Body>
   <Width>480pt</Width>
   <Page>

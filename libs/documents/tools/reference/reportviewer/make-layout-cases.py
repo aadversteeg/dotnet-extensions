@@ -124,7 +124,8 @@ class Scene:
         colour = self.design.colour() if background is True else background
         if record:
             self.design.add(name, "text", colour if background else None, offset[0] + left, offset[1] + top, width,
-                            height, lines=lines, can_grow=can_grow, hidden=hidden)
+                            height, lines=lines, can_grow=can_grow, hidden=hidden, border=border,
+                            bottom_border=bottom_border, padding=padding, zindex=zindex)
         value = lines_value(name, lines) if value is None else value
         paragraph = f"<Style><TextAlign>{align}</TextAlign></Style>" if align else "<Style />"
         grow = "<CanGrow>true</CanGrow>" if can_grow else ""
@@ -139,7 +140,7 @@ class Scene:
         """`children`: a function of the rectangle's place on the body, giving the items inside it."""
         colour = self.design.colour() if background is True else background
         self.design.add(name, "rectangle", colour if background else None, offset[0] + left, offset[1] + top, width,
-                        height, hidden=hidden)
+                        height, hidden=hidden, border=border, zindex=zindex)
         self.design.parents.append(name)
         inner = children((offset[0] + left, offset[1] + top)) if children else ""
         self.design.parents.pop()
@@ -149,7 +150,7 @@ class Scene:
 
     def image(self, name, left, top, width, height, picture, sizing, padding=None, border=None, offset=(0, 0)):
         self.design.add(name, "image", None, offset[0] + left, offset[1] + top, width, height, picture=picture,
-                        sizing=sizing)
+                        sizing=sizing, padding=padding or 0, border=border)
         return (f'<Image Name="{name}"><Source>Embedded</Source><Value>{picture}</Value><Sizing>{sizing}</Sizing>'
                 f"{position_xml(left, top, width, height)}{style_xml(None, border, None, padding)}</Image>\n")
 
@@ -210,7 +211,7 @@ def tablix(scene, name, left, top, columns, table_rows, members, width=None, hei
                 cell_colour = scene.design.colour() if cell.background is True else cell.background
                 content = scene.text(cell_name, None, None, value=cell.value, background=cell_colour or False,
                                      border=cell.border, bottom_border=cell.bottom_border, record=False)
-            row_colours.append((cell_colour, cell.span))
+            row_colours.append((cell_colour, cell.span, cell.rectangle is not None))
             span = f"<ColSpan>{cell.span}</ColSpan>" if cell.span > 1 else ""
             xml_cells.append(f"<TablixCell><CellContents>{content}{span}</CellContents></TablixCell>"
                              + "<TablixCell />" * (cell.span - 1))
@@ -624,7 +625,7 @@ def fills(s):
 
 def body_style(s):
     """A body with a border and a background; one textbox."""
-    return [s.text("A", 10, 10)], 100, {"body_background": "#E0E0A0", "body_border": ("Solid", "Green")}
+    return [s.text("A", 10, 10)], 100, {"body_background": "#F0E0C0", "body_border": ("Solid", "Green")}
 
 
 def images_case(s):
@@ -642,10 +643,15 @@ def images_case(s):
 
 
 def overlap_order(s):
-    """Pairs of overlapping boxes: by definition order alone, ZIndex in definition order, ZIndex against it."""
+    """Pairs of overlapping boxes: by definition order alone, ZIndex in definition order, ZIndex against it; then pairs
+    whose definition order is against their place: the lower one first, the right one first (same top), and the lower
+    one first with the same ZIndex."""
     return [s.text("First", 0, 0, 80, 40), s.text("Second", 40, 20, 80, 40),
             s.text("LowZ", 150, 0, 80, 40, zindex=1), s.text("HighZ", 190, 20, 80, 40, zindex=2),
-            s.text("TopZ", 300, 0, 80, 40, zindex=2), s.text("BottomZ", 340, 20, 80, 40, zindex=1)], 200, {}
+            s.text("TopZ", 300, 0, 80, 40, zindex=2), s.text("BottomZ", 340, 20, 80, 40, zindex=1),
+            s.text("Lower", 0, 120, 80, 40), s.text("Upper", 40, 100, 80, 40),
+            s.text("SameTopRight", 190, 100, 80, 40), s.text("SameTopLeft", 150, 100, 80, 40),
+            s.text("LowerZ", 300, 120, 80, 40, zindex=3), s.text("UpperZ", 340, 100, 80, 40, zindex=3)], 200, {}
 
 
 def overlap_push(s):
