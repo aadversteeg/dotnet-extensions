@@ -40,6 +40,18 @@ if ($PrintOnly) { return }
 if ($Cases.Count -eq 0) {
     $Cases = Get-ChildItem (Join-Path $here 'cases') -Filter '*.json' | ForEach-Object { $_.BaseName } | Sort-Object
 }
-$pdfs = @($Cases | ForEach-Object { Join-Path $here "out/$_$Suffix.pdf" })
-python (Join-Path $here 'readback.py') (Join-Path $here 'measured') @pdfs
-if ($LASTEXITCODE -ne 0) { throw 'the read-back failed' }
+# A case that expects a failure has no print: its messages (out/<case>.error.txt) are its measured file.
+$pdfs = @()
+foreach ($case in $Cases) {
+    $definition = Get-Content (Join-Path $here "cases/$case.json") -Raw -Encoding utf8 | ConvertFrom-Json
+    if ($definition.PSObject.Properties['fails'] -and $definition.fails) {
+        Copy-Item (Join-Path $here "out/$case$Suffix.error.txt") (Join-Path $here "measured/$case$Suffix.error.txt")
+    }
+    else {
+        $pdfs += Join-Path $here "out/$case$Suffix.pdf"
+    }
+}
+if ($pdfs.Count -gt 0) {
+    python (Join-Path $here 'readback.py') (Join-Path $here 'measured') @pdfs
+    if ($LASTEXITCODE -ne 0) { throw 'the read-back failed' }
+}

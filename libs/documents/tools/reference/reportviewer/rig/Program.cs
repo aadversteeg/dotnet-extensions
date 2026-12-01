@@ -198,6 +198,45 @@ namespace ReportViewerReference
             Thread.CurrentThread.CurrentCulture = culture;
             Thread.CurrentThread.CurrentUICulture = culture;
 
+            // A case with "fails": true pins a refusal: ReportViewer must throw, and the messages of the exception and
+            // its inner exceptions are written to out/<case>.error.txt instead of a print.
+            var fails = json.TryGetValue("fails", out var expected) && expected is bool flag && flag;
+            var errorFile = Path.Combine(output, name + suffix + ".error.txt");
+            File.Delete(errorFile);
+            if (!fails)
+            {
+                return Render(json, folder, output, name, feed, suffix);
+            }
+
+            try
+            {
+                Render(json, folder, output, name, feed, suffix);
+            }
+            catch (Exception exception)
+            {
+                var messages = new List<string>();
+                for (var inner = exception; inner != null; inner = inner.InnerException)
+                {
+                    var message = inner.Message.Replace("\r\n", "\n").Trim();
+                    if (!messages.Contains(message))
+                    {
+                        messages.Add(message);
+                    }
+                }
+
+                File.WriteAllText(errorFile, string.Join("\n", messages) + "\n");
+                File.WriteAllText(Path.Combine(output, name + suffix + ".log"), exception + Environment.NewLine);
+                Console.WriteLine(name + suffix + ": failed, as the case expects");
+                return true;
+            }
+
+            Console.Error.WriteLine(name + suffix + ": printed, but the case expects a failure");
+            return false;
+        }
+
+        private static bool Render(Dictionary<string, object> json, string folder, string output, string name, string feed, string suffix)
+        {
+
             var report = new LocalReport();
             using (var stream = File.OpenRead(Path.Combine(folder, (string)json["report"])))
             {

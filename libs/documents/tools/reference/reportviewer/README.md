@@ -72,6 +72,11 @@ in the invariant culture, so no digit is lost), `Double` and `DateTime` (`yyyy-M
 not zero); every value may be null. `subreports` is keyed by the name in `<ReportName>`, also for subreports of
 subreports.
 
+A case may also hold `"fails": true`: the reference refuses it (an exception instead of a print). The program then
+counts the case as printed only when ReportViewer throws, and writes the message of the exception and of each inner
+exception, one per line, outermost first, to `out/<case>.error.txt`; `measure.ps1` copies that file to
+`measured/<case>.error.txt` instead of reading a print back. A case with `"fails": true` that prints counts as failed.
+
 ### Data
 
 By default each dataset reaches the report as a `DataTable` (a null as `DBNull`). `--feed objects` (`-Feed objects`)
