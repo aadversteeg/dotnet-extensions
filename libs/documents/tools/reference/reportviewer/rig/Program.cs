@@ -198,100 +198,121 @@ namespace ReportViewerReference
             Thread.CurrentThread.CurrentCulture = culture;
             Thread.CurrentThread.CurrentUICulture = culture;
 
-            // A case with "fails": true pins a refusal: ReportViewer must throw, and the messages of the exception and
-            // its inner exceptions are written to out/<case>.error.txt instead of a print.
-            var fails = json.TryGetValue("fails", out var expected) && expected is bool flag && flag;
-            var errorFile = Path.Combine(output, name + suffix + ".error.txt");
-            File.Delete(errorFile);
-            if (!fails)
+            // A case with "fails": "<fragment>" pins a refusal: ReportViewer must throw its own processing exception
+            // (LocalProcessingException) whose innermost message holds the fragment. Any other exception (a missing
+            // definition, bad case data, a locked file) fails the case as an error of the rig.
+            string fragment = null;
+            if (json.TryGetValue("fails", out var expected))
             {
-                return Render(json, folder, output, name, feed, suffix);
+                fragment = expected as string;
+                if (string.IsNullOrEmpty(fragment))
+                {
+                    throw new InvalidDataException("\"fails\" must be a fragment of the innermost message of the refusal");
+                }
             }
 
+            var errorFile = Path.Combine(output, name + suffix + ".error.txt");
+            var warningsFile = Path.Combine(output, name + suffix + ".warnings.txt");
+            File.Delete(errorFile);
+            File.Delete(warningsFile);
+
+            var definition = File.ReadAllBytes(Path.Combine(folder, (string)json["report"]));
+            var subreports = Get(json, "subreports");
+            var subreportDefinitions = subreports.ToDictionary(
+                entry => entry.Key, entry => File.ReadAllBytes(Path.Combine(folder, (string)((Dictionary<string, object>)entry.Value)["report"])));
+            var dataSources = Get(json, "dataSets")
+                .Select(dataSet => new ReportDataSource(dataSet.Key, Data(dataSet.Key, (Dictionary<string, object>)dataSet.Value, feed)))
+                .ToList();
+            var parameters = Get(json, "parameters");
+
+            byte[] bytes;
+            Warning[] warnings;
             try
             {
-                Render(json, folder, output, name, feed, suffix);
-            }
-            catch (Exception exception)
-            {
-                var messages = new List<string>();
-                for (var inner = exception; inner != null; inner = inner.InnerException)
+                var report = new LocalReport();
+                report.LoadReportDefinition(new MemoryStream(definition));
+                foreach (var entry in subreportDefinitions)
                 {
-                    var message = inner.Message.Replace("\r\n", "\n").Trim();
-                    if (!messages.Contains(message))
-                    {
-                        messages.Add(message);
-                    }
+                    report.LoadSubreportDefinition(entry.Key, new MemoryStream(entry.Value));
                 }
 
-                File.WriteAllText(errorFile, string.Join("\n", messages) + "\n");
+                report.SubreportProcessing += (sender, e) =>
+                {
+                    if (!subreports.TryGetValue(e.ReportPath, out var subreport))
+                    {
+                        throw new InvalidOperationException("no data for subreport " + e.ReportPath);
+                    }
+
+                    foreach (var dataSet in Get((Dictionary<string, object>)subreport, "dataSets"))
+                    {
+                        e.DataSources.Add(new ReportDataSource(dataSet.Key, Data(dataSet.Key, (Dictionary<string, object>)dataSet.Value, feed)));
+                    }
+                };
+
+                foreach (var dataSource in dataSources)
+                {
+                    report.DataSources.Add(dataSource);
+                }
+
+                if (parameters.Count > 0)
+                {
+                    report.SetParameters(parameters.Select(p => new ReportParameter(p.Key, (string)p.Value)));
+                }
+
+                bytes = report.Render("PDF", null, out _, out _, out _, out _, out warnings);
+            }
+            catch (LocalProcessingException exception) when (fragment != null)
+            {
+                // One line per exception, outermost first: its type name and its message.
+                var lines = new List<string>();
+                var innermost = exception.Message;
+                for (Exception inner = exception; inner != null; inner = inner.InnerException)
+                {
+                    lines.Add(inner.GetType().FullName + ": " + OneLine(inner.Message));
+                    innermost = inner.Message;
+                }
+
                 File.WriteAllText(Path.Combine(output, name + suffix + ".log"), exception + Environment.NewLine);
-                Console.WriteLine(name + suffix + ": failed, as the case expects");
+                if (innermost.IndexOf(fragment, StringComparison.Ordinal) < 0)
+                {
+                    Console.Error.WriteLine(name + suffix + ": refused, but the innermost message does not hold \"" + fragment + "\": " + innermost);
+                    return false;
+                }
+
+                File.WriteAllText(errorFile, string.Join("\n", lines) + "\n");
+                Console.WriteLine(name + suffix + ": refused, as the case expects");
                 return true;
             }
 
-            Console.Error.WriteLine(name + suffix + ": printed, but the case expects a failure");
-            return false;
-        }
-
-        private static bool Render(Dictionary<string, object> json, string folder, string output, string name, string feed, string suffix)
-        {
-
-            var report = new LocalReport();
-            using (var stream = File.OpenRead(Path.Combine(folder, (string)json["report"])))
-            {
-                report.LoadReportDefinition(stream);
-            }
-
-            var subreports = Get(json, "subreports");
-            foreach (var entry in subreports)
-            {
-                var subreport = (Dictionary<string, object>)entry.Value;
-                using (var stream = File.OpenRead(Path.Combine(folder, (string)subreport["report"])))
-                {
-                    report.LoadSubreportDefinition(entry.Key, stream);
-                }
-            }
-
-            report.SubreportProcessing += (sender, e) =>
-            {
-                if (!subreports.TryGetValue(e.ReportPath, out var subreport))
-                {
-                    throw new InvalidOperationException("no data for subreport " + e.ReportPath);
-                }
-
-                foreach (var dataSet in Get((Dictionary<string, object>)subreport, "dataSets"))
-                {
-                    e.DataSources.Add(new ReportDataSource(dataSet.Key, Data(dataSet.Key, (Dictionary<string, object>)dataSet.Value, feed)));
-                }
-            };
-
-            foreach (var dataSet in Get(json, "dataSets"))
-            {
-                report.DataSources.Add(new ReportDataSource(dataSet.Key, Data(dataSet.Key, (Dictionary<string, object>)dataSet.Value, feed)));
-            }
-
-            var parameters = Get(json, "parameters");
-            if (parameters.Count > 0)
-            {
-                report.SetParameters(parameters.Select(p => new ReportParameter(p.Key, (string)p.Value)));
-            }
-
-            var bytes = report.Render("PDF", null, out _, out _, out _, out _, out var warnings);
             File.WriteAllBytes(Path.Combine(output, name + suffix + ".pdf"), bytes);
 
+            // One line per warning, in the order ReportViewer gives them: severity, code, object type, object name,
+            // message (the property is named in the object name and the message; a Warning has no other field).
             var log = new StringBuilder();
             var error = false;
             foreach (var warning in warnings ?? new Warning[0])
             {
                 error |= warning.Severity == Severity.Error;
-                log.AppendLine(warning.Severity + " " + warning.Code + " " + warning.ObjectType + " " + warning.ObjectName + " " + warning.Message);
+                log.Append(warning.Severity + " " + warning.Code + " " + warning.ObjectType + " " + warning.ObjectName + " " + OneLine(warning.Message) + "\n");
             }
 
             File.WriteAllText(Path.Combine(output, name + suffix + ".log"), log.ToString());
+            if (log.Length > 0)
+            {
+                File.WriteAllText(warningsFile, log.ToString());
+            }
+
+            if (fragment != null)
+            {
+                Console.Error.WriteLine(name + suffix + ": printed, but the case expects a refusal");
+                return false;
+            }
+
             Console.WriteLine(name + suffix + ": " + bytes.Length + " bytes, " + (warnings?.Length ?? 0) + " warnings");
             return !error;
         }
+
+        private static string OneLine(string text) => string.Join(" ", text.Replace("\r\n", "\n").Split('\n').Select(part => part.Trim())).Trim();
 
         private static Dictionary<string, object> Get(Dictionary<string, object> json, string key) =>
             json.TryGetValue(key, out var value) && value != null ? (Dictionary<string, object>)value : new Dictionary<string, object>();

@@ -75,5 +75,5 @@
       "rows": []
     }
   },
-  "fails": true
+  "fails": "without specifying a dataset aggregate"
 }

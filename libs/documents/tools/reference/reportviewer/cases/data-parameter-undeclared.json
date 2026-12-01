@@ -6,5 +6,5 @@
     "Undeclared": "x"
   },
   "dataSets": {},
-  "fails": true
+  "fails": "that is not defined in this report"
 }

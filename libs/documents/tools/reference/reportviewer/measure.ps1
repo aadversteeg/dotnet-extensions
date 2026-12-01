@@ -40,15 +40,23 @@ if ($PrintOnly) { return }
 if ($Cases.Count -eq 0) {
     $Cases = Get-ChildItem (Join-Path $here 'cases') -Filter '*.json' | ForEach-Object { $_.BaseName } | Sort-Object
 }
-# A case that expects a failure has no print: its messages (out/<case>.error.txt) are its measured file.
+# A case that expects a refusal has no print: its messages (out/<case>.error.txt) are its measured file. A printed
+# case keeps its warnings (out/<case>.warnings.txt) when it has any. Files left from the other kind are removed.
+$printFiles = 'pages', 'words', 'lines', 'texts', 'shapes', 'clips', 'images', 'fonts'
 $pdfs = @()
 foreach ($case in $Cases) {
     $definition = Get-Content (Join-Path $here "cases/$case.json") -Raw -Encoding utf8 | ConvertFrom-Json
-    if ($definition.PSObject.Properties['fails'] -and $definition.fails) {
-        Copy-Item (Join-Path $here "out/$case$Suffix.error.txt") (Join-Path $here "measured/$case$Suffix.error.txt")
+    $measured = Join-Path $here "measured/$case$Suffix"
+    if ($definition.PSObject.Properties['fails']) {
+        Copy-Item (Join-Path $here "out/$case$Suffix.error.txt") "$measured.error.txt"
+        foreach ($kind in $printFiles + 'warnings') { Remove-Item "$measured.$kind.txt" -ErrorAction Ignore }
     }
     else {
         $pdfs += Join-Path $here "out/$case$Suffix.pdf"
+        Remove-Item "$measured.error.txt" -ErrorAction Ignore
+        $warnings = Join-Path $here "out/$case$Suffix.warnings.txt"
+        if (Test-Path $warnings) { Copy-Item $warnings "$measured.warnings.txt" }
+        else { Remove-Item "$measured.warnings.txt" -ErrorAction Ignore }
     }
 }
 if ($pdfs.Count -gt 0) {

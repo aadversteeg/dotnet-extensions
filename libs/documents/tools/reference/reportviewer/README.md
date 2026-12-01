@@ -28,8 +28,9 @@ pwsh -NoProfile -File measure.ps1 -Feed objects -Suffix .objects data-null-decim
 ```
 
 `measure.ps1` builds `rig/` (restoring the pinned packages), prints each `cases/<case>.json` to `out/<case>.pdf`
-(rendering warnings in `out/<case>.log`; an error fails the case), and runs `readback.py` over the prints, which writes
-`measured/<case>.*.txt`. `out/` is ignored by git. `-Feed objects` feeds the rows as objects instead of `DataTable`s
+(rendering warnings in `out/<case>.log` and `out/<case>.warnings.txt`; an error fails the case), and runs `readback.py`
+over the prints, which writes `measured/<case>.*.txt`; it copies the warnings and the messages of a refusal to
+`measured/` too. `out/` is ignored by git. `-Feed objects` feeds the rows as objects instead of `DataTable`s
 (see "Data"); `-Suffix` keeps those prints apart. `-PrintOnly` skips the read-back.
 
 `install-fonts.ps1 -Uninstall` removes the fonts again.
@@ -72,10 +73,22 @@ in the invariant culture, so no digit is lost), `Double` and `DateTime` (`yyyy-M
 not zero); every value may be null. `subreports` is keyed by the name in `<ReportName>`, also for subreports of
 subreports.
 
-A case may also hold `"fails": true`: the reference refuses it (an exception instead of a print). The program then
-counts the case as printed only when ReportViewer throws, and writes the message of the exception and of each inner
-exception, one per line, outermost first, to `out/<case>.error.txt`; `measure.ps1` copies that file to
-`measured/<case>.error.txt` instead of reading a print back. A case with `"fails": true` that prints counts as failed.
+A case may also hold `"fails": "<fragment>"`: the reference refuses it (an exception instead of a print). The program
+then counts the case as done only when ReportViewer throws its own processing exception (`LocalProcessingException`)
+and the message of the innermost exception holds the fragment (ordinal comparison). It writes one line per exception,
+outermost first, `<type name>: <message>` (the type names come from the exception objects at run time; a message of
+several lines is joined into one), to `out/<case>.error.txt`; `measure.ps1` copies that file to
+`measured/<case>.error.txt` instead of reading a print back. Any other exception (a missing definition, case data that
+cannot be read, a file that cannot be written) fails the case as an error of the program, as does a refusal whose
+innermost message lacks the fragment, or a print. `measure.ps1` removes the measured files of the other kind when a
+case changes between a print and a refusal.
+
+Every printed case with warnings gets `out/<case>.warnings.txt`, copied to `measured/<case>.warnings.txt`: one line
+per warning in the order ReportViewer gives them, `<severity> <code> <object type> <object name> <message>` (fields
+separated by one space; the message is last and may hold spaces; a message of several lines is joined into one). A
+warning has no field for the property: the object name and the message name it (`R3Value.Paragraphs[0].TextRuns[0]`,
+"The Value expression for the textrun ..."). No warning of these cases holds a path, a time or anything else that
+changes per run or per machine.
 
 ### Data
 
@@ -120,7 +133,7 @@ feeds.
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
 Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
 (version, fonts, operators, the glyph-number font), the other values of `data-null-decimal`, and nothing of "What
-the reference prints" (the other `data-*` cases, `texts.txt`, `error.txt`).
+the reference prints" (the other `data-*` cases, `texts.txt`, `warnings.txt`, `error.txt`).
 
 ## What the measured files hold
 
@@ -151,7 +164,10 @@ Points with three decimals, origin top left of the page, pages from 1:
   nothing has no record. An empty line draws nothing, so it does not show (`"a" & vbCrLf & vbCrLf & "b"` reads
   `a\nb`); spaces that are drawn are kept, leading and trailing ones included. This file has no layout: it is what
   tests without layout read;
-- `<case>.error.txt`, only for a case with `"fails": true`: the messages of the refusal (see "The program");
+- `<case>.error.txt`, only for a case with `"fails"`: the exceptions of the refusal, `<type name>: <message>`
+  outermost first (see "The program");
+- `<case>.warnings.txt`, only for a printed case with warnings: `<severity> <code> <object type> <object name>
+  <message>` per warning (see "The program");
 - `<case>.shapes.txt`: `fill page x0 y0 x1 y1 #rrggbb` per filled path, `stroke page x0 y0 x1 y1 #rrggbb width` per
   stroked path (its bounding rectangle), in drawing order;
 - `<case>.clips.txt`: `clip page level x0 y0 x1 y1` per clip path, in drawing order (level 0 is the outermost, the

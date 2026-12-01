@@ -1,2 +1,2 @@
-An error occurred during local report processing.
-One or more parameters required to run the report have not been specified.
+Microsoft.Reporting.WinForms.LocalProcessingException: An error occurred during local report processing.
+Microsoft.ReportingServices.ReportProcessing.ReportProcessingException: One or more parameters required to run the report have not been specified.

@@ -66,5 +66,5 @@
       ]
     }
   },
-  "fails": true
+  "fails": "Cannot compare data of types"
 }
