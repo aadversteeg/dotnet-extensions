@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>false</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Textbox Name="A"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>="A 1" &amp; vbCrLf &amp; "A 2" &amp; vbCrLf &amp; "A 3" &amp; vbCrLf &amp; "A 4" &amp; vbCrLf &amp; "A 5" &amp; vbCrLf &amp; "A 6" &amp; vbCrLf &amp; "A 7" &amp; vbCrLf &amp; "A 8" &amp; vbCrLf &amp; "A 9" &amp; vbCrLf &amp; "A 10"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>100pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+    </ReportItems>
+    <Height>300pt</Height>
+    <Style><BackgroundColor>#E0E060</BackgroundColor></Style>
+  </Body>
+  <Width>240pt</Width>
+  <Page>
+    <PageHeight>200pt</PageHeight>
+    <PageWidth>300pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+</Report>

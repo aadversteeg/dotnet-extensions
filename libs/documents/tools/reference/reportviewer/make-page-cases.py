@@ -364,16 +364,19 @@ def footer_items(s):
     return s.text("FooterText", 10, 2, 150, 20, value="footer")
 
 
-def hf(first=True, last=True, header_height=30, footer_height=25, items=True):
+def hf(first=True, last=True, header_height=30, footer_height=25, items=True, footer_flags=None):
+    """A page header and a page footer; `footer_flags` (first, last) gives the footer settings of its own."""
+    footer_first, footer_last = footer_flags or (first, last)
     header = Section(header_height, first, last, header_items if items else None, "#C0C0C0", ("Solid", "Green"))
-    footer = Section(footer_height, first, last, footer_items if items else None, "#909090", ("Solid", "Green"))
+    footer = Section(footer_height, footer_first, footer_last, footer_items if items else None, "#909090",
+                     ("Solid", "Green"))
     return header, footer
 
 
-def hf_pages(pages, first=True, last=True):
+def hf_pages(pages, first=True, last=True, footer_flags=None):
     """A body of `pages` pages (items at the top of each page, as 105 pt fit between header 30 and footer 25)."""
     def build(s):
-        header, footer = hf(first, last)
+        header, footer = hf(first, last, footer_flags=footer_flags)
         items = [s.text(f"P{n + 1}", 0, n * 105, 100, 20) for n in range(pages)]
         return items, (pages - 1) * 105 + 40, {"header": header, "footer": footer, "parameters": TITLE_PARAMETER}
     return build
@@ -423,6 +426,96 @@ def no_grow_cut(s):
     return [s.text("A", 0, 0), s.text("X", 0, 140, 100, 40, lines=5, can_grow=False), s.text("B", 0, 190)], 220, {}
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Second set: keeps beside other columns, KeepWithGroup shapes, growth near the page end, limits.
+
+def keep_beside(s):
+    """X (KeepTogether, 140 to 180) moves to the page end; B beside it ends above the page end; C lies under X's
+    designed bottom in another column."""
+    x = keep(s, s.text("X", 0, 140, 100, 40), "X", "Textbox")
+    return [s.text("A", 0, 0), x, s.text("B", 120, 145, 100, 10), s.text("C", 120, 190)], 240, {}
+
+
+def moved_beside(s):
+    """X (designed 80 high, five lines: 74.92) at 100 moves its fifth line by 1.264 and grows to 81.264; B beside it,
+    C under its designed bottom in another column."""
+    return [s.text("A", 0, 0), s.text("X", 0, 100, 100, 80, lines=5), s.text("B", 120, 110),
+            s.text("C", 120, 190)], 240, {}
+
+
+def row_beside(s):
+    """A table at 130 (header, one detail row, footer) whose detail row splits at the page end; B beside the table,
+    C under its designed bottom in another column."""
+    return [plain_table(s, "T", 130), s.text("B", 190, 140, 50), s.text("C", 190, 200, 50)], 240, {"data": True}
+
+
+def header_rows(keeps, top=110):
+    """Two static header rows (keeps: KeepWithGroup of each), then the detail rows and a footer row."""
+    def build(s):
+        members = [static(keeps[0]), static(keeps[1]), details("T"), static()]
+        table = tablix(s, "T", 0, top, (80, 100),
+                       [(20, [Cell("H1"), Cell("H2")]), (20, [Cell("G1"), Cell("G2")]),
+                        (20, [Cell("=Fields!Name.Value"), Cell("d")]), (20, [Cell("F1"), Cell("F2")])], members)
+        return [s.text("A", 0, 0), table, s.text("U", 0, top + 90)], top + 120, {"data": True}
+    return build
+
+
+def header_tall_row(keep_with):
+    """The header row (100 to 120) and a first detail row of ten lines (145.84): together higher than a page."""
+    def build(s):
+        members = [static(keep_with), details("T"), static()]
+        return [s.text("A", 0, 0), plain_table(s, "T", 100, members, text_cell=True)], 200, {"data": True}
+    return build
+
+
+def rect_grow_end(s):
+    """R (60 to 170) holds C at 10 (20 high) that grows to seven lines and moves its last line past the page end; free
+    space under C inside R; U under R."""
+    inner = lambda at: s.text("C", 10, 10, 100, 20, lines=7, offset=at)
+    return [s.rectangle("R", 0, 60, 200, 110, inner), s.text("U", 0, 180)], 220, {}
+
+
+def body_grow_end(s):
+    """The last item A (at 100) grows to ten lines past the page end; the body is 300 high, free space under A."""
+    return [s.text("A", 0, 100, 100, 20, lines=10)], 300, {}
+
+
+def keep_limit(height, top=100, headed=False):
+    """A rectangle with KeepTogether, `height` high at `top`, crossing the page end; U under it."""
+    def build(s):
+        r = keep(s, s.rectangle("R", 0, top, 200, height, None, border=SOLID_BLACK), "R", "Rectangle")
+        options = {}
+        if headed:
+            header, footer = hf(items=False)
+            options = {"header": header, "footer": footer}
+        return [s.text("A", 0, 0), r, s.text("U", 0, top + height + 10)], top + height + 40, options
+    return build
+
+
+def image_cross(s):
+    """An image (Fit, 80 x 40) from 140 to 180 crossing the page end; B under it."""
+    return [s.text("A", 0, 0), s.image("Picture", 0, 140, 80, 40, "Wide", "Fit"), s.text("B", 0, 190)], 220, {
+        "images": layout.pictures()}
+
+
+def line_end(s):
+    """Twelve one-line boxes 20 wide side by side, at tops from 143.806 by 0.01: the bottom of the line (top + 2 +
+    14.184) lands from 0.01 above to 0.1 below the page end."""
+    return [s.text(chr(97 + k), 20 * k, 143.806 + 0.01 * k, 20, 20) for k in range(12)], 200, {}
+
+
+def image_tall(s):
+    """An image (Fit, 80 x 180) higher than a page, from 20; B under it."""
+    return [s.text("A", 0, 0), s.image("Picture", 0, 20, 80, 180, "Tall", "Fit"), s.text("B", 0, 210)], 240, {
+        "images": layout.pictures()}
+
+
+def wide_high(s):
+    """A body 400 wide and 300 high: one item in each quarter, so it prints on two pages across and two down."""
+    return [s.text("TopLeft", 0, 0), s.text("TopRight", 280, 0), s.text("BottomLeft", 0, 200),
+            s.text("BottomRight", 280, 200)], 300, {"body_width": 400}
+
+
 DEFINITIONS = {
     "page-free-below": free_below, "page-free-cross": free_cross(False), "page-free-cross-keep": free_cross(True),
     "page-tall-text": tall_text(False), "page-tall-text-keep": tall_text(True),
@@ -452,12 +545,28 @@ DEFINITIONS = {
     "page-hf-none-1": hf_pages(1, False, False), "page-hf-none-2": hf_pages(2, False, False),
     "page-hf-none-3": hf_pages(3, False, False), "page-hf-first-only-1": hf_pages(1, True, False),
     "page-hf-last-only-1": hf_pages(1, False, True), "page-hf-content": hf_content,
+    "page-hf-split-2": hf_pages(2, True, False, (False, True)),
+    "page-hf-split-3": hf_pages(3, True, False, (False, True)),
+    "page-hf-swap-2": hf_pages(2, False, True, (True, False)),
+    "page-hf-swap-3": hf_pages(3, False, True, (True, False)),
+    "page-keep-beside": keep_beside, "page-moved-beside": moved_beside, "page-row-beside": row_beside,
+    "page-table-header-second": header_rows((None, "After")), "page-table-header-first": header_rows(("After", None)),
+    "page-table-header-both": header_rows(("After", "After")),
+    "page-table-header-cross": header_rows(("After", "After"), 150),
+    "page-table-header-tall": header_tall_row(None), "page-table-header-tall-keep": header_tall_row("After"),
+    "page-rect-grow-end": rect_grow_end, "page-body-grow-end": body_grow_end,
+    "page-keep-limit-h": keep_limit(160), "page-keep-limit-over": keep_limit(160.5),
+    "page-keep-limit-hf-h": keep_limit(105, 50, True), "page-keep-limit-hf-over": keep_limit(105.5, 50, True),
+    "page-image-cross": image_cross, "page-image-tall": image_tall, "page-line-end": line_end,
+    "page-body-wide-high": wide_high,
     "page-zindex": zindex, "page-zindex-negative": zindex_negative, "page-no-grow-cut": no_grow_cut,
 }
 
-CONSUME_FALSE = ["page-body-space", "page-body-space-items", "page-rect-cross"]
+CONSUME_FALSE = ["page-body-space", "page-body-space-items", "page-rect-cross", "page-rect-grow-end",
+                 "page-body-grow-end"]
 
 LINES3 = "one\r\ntwo\r\nthree"
+TEN_LINES = "\r\n".join(f"line {n}" for n in range(1, 11))
 
 CASE_DATA = {
     "page-table-rows": rows(12),
@@ -467,6 +576,9 @@ CASE_DATA = {
     "page-table-keep-fits": rows(2), "page-table-keep-tall": rows(12), "page-table-keep-details": rows(6),
     "page-table-keep-details-cross": rows(6), "page-table-footer-cross": rows(6),
     "page-table-footer-cross-keep": rows(6),
+    "page-row-beside": rows(1), "page-table-header-second": rows(3), "page-table-header-first": rows(3),
+    "page-table-header-both": rows(3), "page-table-header-cross": rows(3),
+    "page-table-header-tall": rows(2, {0: TEN_LINES}), "page-table-header-tall-keep": rows(2, {0: TEN_LINES}),
     "page-table-group-inside": rows(8, kinds=list("abcdefgh")),
     "page-table-group-between": rows(8, kinds=list("abcdefgh")),
     "page-table-group-split": rows(8, kinds=list("abcdefgh")),
@@ -477,7 +589,8 @@ CASE_DATA = {
 PARAMETERS = {"Title": "Title"}
 
 # Cases the reference refuses: the fragment of the innermost exception's message.
-FAILS = {"page-zindex-negative": "The string '-1' is not a valid UInt32 value"}
+FAILS = {"page-zindex-negative": "The string '-1' is not a valid UInt32 value",
+         "page-table-header-first": "The TablixMember must have the same value set for the KeepWithGroup property"}
 
 DESIGNS = {}
 

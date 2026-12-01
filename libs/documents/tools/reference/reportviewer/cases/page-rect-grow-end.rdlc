@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Rectangle Name="R"><ReportItems><Textbox Name="C"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>="C 1" &amp; vbCrLf &amp; "C 2" &amp; vbCrLf &amp; "C 3" &amp; vbCrLf &amp; "C 4" &amp; vbCrLf &amp; "C 5" &amp; vbCrLf &amp; "C 6" &amp; vbCrLf &amp; "C 7"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>10pt</Top><Left>10pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</ReportItems><Top>60pt</Top><Left>0pt</Left><Height>110pt</Height><Width>200pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor></Style></Rectangle>
+<Textbox Name="U"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>U</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>180pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E020</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+    </ReportItems>
+    <Height>220pt</Height>
+    <Style><BackgroundColor>#E0A0E0</BackgroundColor></Style>
+  </Body>
+  <Width>240pt</Width>
+  <Page>
+    <PageHeight>200pt</PageHeight>
+    <PageWidth>300pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+</Report>

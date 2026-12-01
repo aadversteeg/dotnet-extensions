@@ -1,0 +1,3 @@
+Microsoft.Reporting.WinForms.LocalProcessingException: An error occurred during local report processing.
+Microsoft.Reporting.DefinitionInvalidException: The definition of the report '' is invalid.
+Microsoft.ReportingServices.ReportProcessing.ReportPublishingException: The tablix 'T' has an invalid TablixMember. The TablixMember must have the same value set for the KeepWithGroup property as those following or preceding the dynamic TablixMember. (Expected Value: "After"; Actual Value: "None")
