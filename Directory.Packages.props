@@ -35,6 +35,9 @@
     <PackageVersion Include="Ave.Extensions.Documents.Html.Parsing" Version="0.1.0-preview.3" />
     <PackageVersion Include="Ave.Extensions.Documents.Css" Version="0.1.0-preview.3" />
     <PackageVersion Include="Ave.Extensions.Documents.Html" Version="0.1.0-preview.3" />
+    <!-- Not released yet: a placeholder minimum, a version it never had (docs/RELEASING.md, "The RDL front-end of the
+         documents family"); set it to its first version when it is released -->
+    <PackageVersion Include="Ave.Extensions.Documents.Rdl" Version="0.1.0-preview.2" />
   </ItemGroup>
 
   <ItemGroup>

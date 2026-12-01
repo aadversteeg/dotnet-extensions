@@ -31,10 +31,10 @@ public class AssemblyRulesTests
         ["Ave.Extensions.Documents.Html.Parsing"] = ["Core"],
         ["Ave.Extensions.Documents.Css"] = ["Core"],
         ["Ave.Extensions.Documents.Html"] = ["Core", "Html.Parsing", "Css", "DocumentModel", "Fonts", "Images"],
-        ["Ave.Extensions.Documents.Rdl"] = ["Core"],
+        ["Ave.Extensions.Documents.Rdl"] = ["Core", "Fonts", "Images", "DocumentModel"],
 
         // The composition package: the one place a front-end, the layout and a back-end meet.
-        ["Ave.Extensions.Documents"] = ["Core", "Fonts", "Images", "Graphics", "DocumentModel", "PageModel", "Typesetting", "Pdf", "Layout", "Render.Pdf", "Render.Raster", "Fluent", "Html.Parsing", "Css", "Html"],
+        ["Ave.Extensions.Documents"] = ["Core", "Fonts", "Images", "Graphics", "DocumentModel", "PageModel", "Typesetting", "Pdf", "Layout", "Render.Pdf", "Render.Raster", "Fluent", "Html.Parsing", "Css", "Html", "Rdl"],
     };
 
     /// <summary>The names of the product libraries (the layer list), for the rules on other things than assemblies.</summary>
