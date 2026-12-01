@@ -54,8 +54,8 @@ public class ValueTests
         Problem(Report("<Rectangle Name=\"R\"><Width>12</Width></Rectangle>")).Message.Should().Contain("has no unit");
 
     [Fact]
-    public void A_style_size_may_be_an_expression() =>
-        StyleOf("<FontSize>=\"10pt\"</FontSize>").FontSize!.IsExpression.Should().BeTrue();
+    public void A_background_colour_may_be_an_expression() =>
+        StyleOf("<BackgroundColor>=\"Red\"</BackgroundColor>").BackgroundColor!.IsExpression.Should().BeTrue();
 
     [Theory]
     [InlineData("Red", 0xff, 0, 0)]
@@ -223,6 +223,42 @@ public class ValueTests
         var image = (RdlImage)Read(text).Body.ReportItems[0];
         image.Value.Value.Should().Be("logo");
         image.Sizing.Should().Be(RdlSizing.Fit);
+    }
+
+    [Theory]
+    [InlineData("<MIMEType Foo=\"1\">image/png</MIMEType>", "Unsupported.Element", "Foo")]
+    [InlineData("<MIMEType><X /></MIMEType>", "Invalid.Schema", "X")]
+    [InlineData("<MIMEType>=Fields!K.Value</MIMEType>", "Invalid.Value", "=Fields!K.Value")]
+    public void A_mime_type_on_an_image_item_takes_no_attribute_child_or_expression(string mime, string code, string value)
+    {
+        var text = Report($"<Image Name=\"I\"><Source>Embedded</Source><Value>logo</Value>{mime}</Image>", "<EmbeddedImages><EmbeddedImage Name=\"logo\"><MIMEType>image/png</MIMEType><ImageData>iVBORw0KGgo=</ImageData></EmbeddedImage></EmbeddedImages>");
+        var problem = Problem(text);
+        problem.Code.ToString().Should().Be("Documents.Rdl." + code, problem.Message);
+        ValueOf(problem).Should().Be(value);
+    }
+
+    [Theory]
+    [InlineData("<Color>=\"Red\"</Color>", "Color")]
+    [InlineData("<FontFamily>=\"Lato\"</FontFamily>", "FontFamily")]
+    [InlineData("<FontSize>=\"10pt\"</FontSize>", "FontSize")]
+    [InlineData("<FontStyle>=\"Italic\"</FontStyle>", "FontStyle")]
+    [InlineData("<FontWeight>=\"Bold\"</FontWeight>", "FontWeight")]
+    [InlineData("<TextDecoration>=\"None\"</TextDecoration>", "TextDecoration")]
+    [InlineData("<TextAlign>=\"Right\"</TextAlign>", "TextAlign")]
+    [InlineData("<PaddingLeft>=\"2pt\"</PaddingLeft>", "PaddingLeft")]
+    [InlineData("<PaddingRight>=\"2pt\"</PaddingRight>", "PaddingRight")]
+    [InlineData("<PaddingTop>=\"2pt\"</PaddingTop>", "PaddingTop")]
+    [InlineData("<PaddingBottom>=\"2pt\"</PaddingBottom>", "PaddingBottom")]
+    [InlineData("<Border><Style>=\"Solid\"</Style></Border>", "Style")]
+    [InlineData("<TopBorder><Color>=\"Red\"</Color></TopBorder>", "Color")]
+    [InlineData("<BottomBorder><Width>=\"1pt\"</Width></BottomBorder>", "Width")]
+    public void A_style_expression_other_than_the_background_is_outside_the_subset(string style, string property)
+    {
+        var text = Report(Textbox("x", $"<Style>{style}</Style>"));
+        var problem = Problem(text);
+        problem.ShouldBe(RdlErrorCodes.Unsupported.Expression, At(text, "=\"", "<Style>"));
+        problem.Metadata![ErrorMetadataKeys.Property].Should().Be(property);
+        Read(Report(Textbox("x", "<Style><BackgroundColor>=\"Red\"</BackgroundColor></Style>"))).Body.ReportItems[0].Frame.Style!.BackgroundColor!.IsExpression.Should().BeTrue();
     }
 
     [Theory]

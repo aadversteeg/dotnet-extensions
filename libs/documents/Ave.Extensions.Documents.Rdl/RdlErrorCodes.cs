@@ -77,7 +77,7 @@ public static class RdlErrorCodes
         /// <summary>An operator or construct of Visual Basic outside the expression subset (<c>&lt;&gt;</c>, <c>And</c>,
         /// <c>Mod</c>, unary minus, a decimal or date literal …), a tablix or group named as an aggregate's scope, an
         /// aggregate inside an aggregate, a field or an aggregate in a page header or footer, an aggregate in a group
-        /// expression or a filter, an expression as a parameter's default, a tab or line break before the <c>=</c>. Metadata: Value (the operator or literal), SourceFile,
+        /// expression or a filter, an expression as a parameter's default, an expression in a style property other than <c>BackgroundColor</c>, a tab or line break before the <c>=</c>. Metadata: Value (the operator or literal), SourceFile,
         /// SourceLine, SourceColumn (the place inside the expression).</summary>
         public static readonly ErrorCode Expression = _ / "Expression";
 

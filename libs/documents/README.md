@@ -490,8 +490,8 @@ embedded images, report items (all kinds together) and groups.
 Skipped by rule, with no effect on the pages: every element and attribute in another namespace than the report
 definition's (the designer's `rd:` namespace) anywhere in the file; the whole `DataSources` subtree; `Query` inside a
 dataset; `AutoRefresh`, `Author`, `Description`, `DataElementName`, `DataElementOutput`, `DataElementStyle`,
-`InteractiveHeight`, `InteractiveWidth`, `Prompt`, `ColumnSpacing`, `Columns` with the value 1, and `MIMEType` on an
-`Image` (RDL uses it for a database image only).
+`InteractiveHeight`, `InteractiveWidth`, `Prompt`, `ColumnSpacing`, `Columns` with the value 1, and the value of
+`MIMEType` on an `Image` (RDL uses it for a database image only; it is a constant without attributes or children).
 
 Expressions (values whose first character that is not a space is `=`; any other value is a constant, kept as written
 with its spaces, and a tab or line break before the `=` is refused) are parsed with Visual Basic's meaning: string and whole-number constants,
@@ -502,7 +502,8 @@ or collection is `Documents.Rdl.Unsupported.Function`, another operator or liter
 White space around the `!` or the `.` of `Fields!Name.Value` and `Parameters!Name.Value` is
 `Documents.Rdl.Invalid.Expression`. Where an expression stands limits it further (`Unsupported.Expression`): in a page
 header or footer it holds constants and parameters only; a group expression and a filter hold no aggregate; an
-aggregate holds no aggregate; a parameter's default is no expression.
+aggregate holds no aggregate; a parameter's default is no expression; of a style only `BackgroundColor` may be an
+expression (in `Color`, the font, `TextAlign`, `TextDecoration`, the padding and the borders an expression is refused).
 
 After reading, every name is checked: a dataset name, a field of the dataset in scope, a parameter, an aggregate's
 scope and an embedded image's name must be declared (`Documents.Rdl.Invalid.Reference`). An aggregate's scope is the

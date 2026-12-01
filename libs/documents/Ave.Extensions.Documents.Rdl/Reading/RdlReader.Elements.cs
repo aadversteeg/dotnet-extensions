@@ -244,6 +244,11 @@ internal sealed partial class RdlReader
         // MIMEType names the type of a database image; report designers also write it on an embedded one, where RDL
         // ignores it, and so does the reader.
         var (frame, children) = Item(element, "Source", "Value", "Sizing", "MIMEType");
+        if (children.TryGetValue("MIMEType", out var mimeType))
+        {
+            Constant(mimeType);
+        }
+
         var source = Word(Required(element, children, "Source"), Sources, OtherSources);
         var sizing = Word(children.GetValueOrDefault("Sizing"), Sizings, OtherSizings);
         if (source is null || Required(element, children, "Value") is not { } valueElement)
@@ -675,27 +680,34 @@ internal sealed partial class RdlReader
             LeftBorder = c.TryGetValue("LeftBorder", out var left) ? Border(left) : null,
             RightBorder = c.TryGetValue("RightBorder", out var right) ? Border(right) : null,
             BackgroundColor = StyleProperty<RdlColor>(c, "BackgroundColor", ColorOf),
-            Color = StyleProperty<RdlColor>(c, "Color", ColorOf),
-            FontFamily = StyleProperty<string>(c, "FontFamily", Text),
-            FontSize = StyleProperty<RdlSize>(c, "FontSize", FontSizeOf),
-            FontStyle = StyleProperty(c, "FontStyle", (text, e) => WordOf(text, e, FontStyles, OtherFontStyles)),
-            FontWeight = StyleProperty(c, "FontWeight", (text, e) => WordOf(text, e, FontWeights, OtherFontWeights)),
+            Color = ConstantStyle<RdlColor>(c, "Color", ColorOf),
+            FontFamily = ConstantStyle<string>(c, "FontFamily", Text),
+            FontSize = ConstantStyle<RdlSize>(c, "FontSize", FontSizeOf),
+            FontStyle = ConstantStyle(c, "FontStyle", (text, e) => WordOf(text, e, FontStyles, OtherFontStyles)),
+            FontWeight = ConstantStyle(c, "FontWeight", (text, e) => WordOf(text, e, FontWeights, OtherFontWeights)),
             Format = StyleProperty<string>(c, "Format", FormatOf, "the subset takes one of its formats as a constant."),
             Language = StyleProperty<string>(c, "Language", LanguageOf, ConstantLanguage),
             NumeralLanguage = StyleProperty<string>(c, "NumeralLanguage", LanguageOf, ConstantLanguage),
             NumeralVariant = StyleProperty<int>(c, "NumeralVariant", NumeralVariantOf, "the subset takes the constant 1 or 2."),
-            PaddingLeft = StyleProperty<RdlSize>(c, "PaddingLeft", SizeOf),
-            PaddingRight = StyleProperty<RdlSize>(c, "PaddingRight", SizeOf),
-            PaddingTop = StyleProperty<RdlSize>(c, "PaddingTop", SizeOf),
-            PaddingBottom = StyleProperty<RdlSize>(c, "PaddingBottom", SizeOf),
-            TextAlign = StyleProperty(c, "TextAlign", (text, e) => WordOf(text, e, TextAligns, OtherTextAligns)),
-            TextDecoration = StyleProperty(c, "TextDecoration", (text, e) => WordOf(text, e, TextDecorations, OtherTextDecorations)),
+            PaddingLeft = ConstantStyle<RdlSize>(c, "PaddingLeft", SizeOf),
+            PaddingRight = ConstantStyle<RdlSize>(c, "PaddingRight", SizeOf),
+            PaddingTop = ConstantStyle<RdlSize>(c, "PaddingTop", SizeOf),
+            PaddingBottom = ConstantStyle<RdlSize>(c, "PaddingBottom", SizeOf),
+            TextAlign = ConstantStyle(c, "TextAlign", (text, e) => WordOf(text, e, TextAligns, OtherTextAligns)),
+            TextDecoration = ConstantStyle(c, "TextDecoration", (text, e) => WordOf(text, e, TextDecorations, OtherTextDecorations)),
         };
     }
 
     /// <summary>A style element: an empty one is the same as an absent one.</summary>
     private RdlProperty<T>? StyleProperty<T>(Dictionary<string, RdlXmlElement> children, string name, Func<string, RdlXmlElement, (bool, T)> constant, string? constantOnly = null) =>
         children.TryGetValue(name, out var element) ? Property(element, constant, emptyIsAbsent: true, constantOnly) : null;
+
+    /// <summary>A style element the evaluation does not evaluate: a constant only, an expression is
+    /// <see cref="RdlErrorCodes.Unsupported.Expression"/> (only <c>BackgroundColor</c> may be one).</summary>
+    private RdlProperty<T>? ConstantStyle<T>(Dictionary<string, RdlXmlElement> children, string name, Func<string, RdlXmlElement, (bool, T)> constant) =>
+        children.TryGetValue(name, out var element) ? Property(element, constant, emptyIsAbsent: true, ConstantStyleOnly, RdlErrorCodes.Unsupported.Expression) : null;
+
+    private const string ConstantStyleOnly = "the subset takes a constant there: of the style, only BackgroundColor may be an expression.";
 
     private const string ConstantLanguage = "the subset takes the constant en-US or nl-NL.";
 
@@ -720,9 +732,9 @@ internal sealed partial class RdlReader
         var c = Children(element, "Style", "Color", "Width");
         return new RdlBorder(
             element.Position,
-            StyleProperty(c, "Style", (text, e) => WordOf(text, e, BorderStyles, OtherBorderStyles)),
-            StyleProperty<RdlColor>(c, "Color", ColorOf),
-            StyleProperty<RdlSize>(c, "Width", SizeOf));
+            ConstantStyle(c, "Style", (text, e) => WordOf(text, e, BorderStyles, OtherBorderStyles)),
+            ConstantStyle<RdlColor>(c, "Color", ColorOf),
+            ConstantStyle<RdlSize>(c, "Width", SizeOf));
     }
 
     // ---- Data and parameters ------------------------------------------------------------------------------------
