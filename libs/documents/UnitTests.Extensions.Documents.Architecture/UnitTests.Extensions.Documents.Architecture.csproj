@@ -40,6 +40,7 @@
     <ProjectReference Include="..\Ave.Extensions.Documents.Html.Parsing\Ave.Extensions.Documents.Html.Parsing.csproj" />
     <ProjectReference Include="..\Ave.Extensions.Documents.Css\Ave.Extensions.Documents.Css.csproj" />
     <ProjectReference Include="..\Ave.Extensions.Documents.Html\Ave.Extensions.Documents.Html.csproj" />
+    <ProjectReference Include="..\Ave.Extensions.Documents.Rdl\Ave.Extensions.Documents.Rdl.csproj" />
     <!-- Build order only: the positive control of the test-only-package rule reads the reference shaper's test
          assembly from that project's output folder, so that project is built first (neither its assembly nor its files
          are copied here). -->

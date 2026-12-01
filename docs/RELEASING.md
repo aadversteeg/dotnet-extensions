@@ -275,6 +275,18 @@ The minimum is not raised before the new Core is on nuget.org: release mode woul
 exist. Until the wave is done, the CI job "Release mode (main only)" is red for the three new packages on `main`: in
 release mode they restore Core `0.1.0-preview.2` from nuget.org and do not compile.
 
+## The RDL reader of the documents family
+
+The RDL reader adds one package:
+
+| Tag name | Package | Needs |
+|---|---|---|
+| `documents-rdl` | `Ave.Extensions.Documents.Rdl` | Core |
+
+It is not released yet. It needs a Core with `TextPosition`, `ErrorMetadataKeys.Refusals` and
+`DiagnosticLimits.Aggregate`, which `documents-core/0.1.0-preview.3` has, so it can be released on its own, in any wave
+after that Core.
+
 ## Both parts of M2 in one release wave
 
 For the release of `0.1.0-preview.3`, use the order in "Release 0.1.0-preview.3 of the documents family" below.

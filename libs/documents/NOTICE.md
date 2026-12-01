@@ -433,6 +433,14 @@ Playwright (`tools/reference/chromium/computed-style`). For some rules Chromium'
 the behaviour is measured in Chromium 159. The code comments cite the source by file and function; no Chromium code
 was copied or ported.
 
+## RDL specification data
+
+`Ave.Extensions.Documents.Rdl/Reading/RdlColors.cs` holds the names of the known colours of the RdlColor type of the
+Report Definition Language specification ([MS-RDL], section 2.2.8, revision 16.0 of 2025-10-31, read 2026-12-01),
+and for each name with a fixed value the sRGB value of the same name in the CSS front-end's table (see CSS
+specification data). The RDL reader is written from the text of that specification; no code of any other RDL
+implementation was read, copied or ported.
+
 ## Test suites
 
 Vendored in `assets/test-suites/` (see the README there), used by the tests only:
