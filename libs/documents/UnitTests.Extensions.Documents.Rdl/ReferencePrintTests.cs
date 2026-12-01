@@ -89,6 +89,10 @@ public sealed class ReferencePrintTests : IDisposable
     [Theory]
     [InlineData("layout-push-gap-37", "move a fill by 5 pt")]
     [InlineData("layout-push-gap-37", "move a fill by 0.5 pt")]
+    [InlineData("layout-push-gap-37", "move the differing fill 3 pt sideways")]
+    [InlineData("layout-push-gap-37", "widen the differing fill by 2 pt")]
+    [InlineData("layout-push-gap-37", "move the differing text line 0.02 pt sideways")]
+    [InlineData("image-sizing", "move the differing fill 3 pt sideways")]
     [InlineData("image-sizing", "draw an image without its padding")]
     [InlineData("overlap-order", "swap two fills")]
     [InlineData("fill-colours", "swap two fills")]
@@ -107,6 +111,25 @@ public sealed class ReferencePrintTests : IDisposable
                     var at = Nth<FillRectangle>(items, 1);
                     var fill = (FillRectangle)items[at];
                     items[at] = fill with { Area = new Rect(new Point(fill.Area.Origin.X, fill.Area.Origin.Y + (change.Contains("0.5", StringComparison.Ordinal) ? 0.5 : 5)), fill.Area.Size) };
+                    break;
+                }
+
+                case "move the differing fill 3 pt sideways" or "widen the differing fill by 2 pt":
+                {
+                    // #e0e060: a box that already differs (moved by the growth above it, a text rule).
+                    var at = items.FindIndex(item => item is FillRectangle { Color: { Red: 0xe0, Green: 0xe0, Blue: 0x60 } });
+                    var fill = (FillRectangle)items[at];
+                    items[at] = change.StartsWith("move", StringComparison.Ordinal)
+                        ? fill with { Area = new Rect(new Point(fill.Area.Origin.X + 3, fill.Area.Origin.Y), fill.Area.Size) }
+                        : fill with { Area = new Rect(fill.Area.Origin, new Size(fill.Area.Size.Width + 2, fill.Area.Size.Height)) };
+                    break;
+                }
+
+                case "move the differing text line 0.02 pt sideways":
+                {
+                    var at = Nth<GlyphRun>(items, 0);
+                    var run = (GlyphRun)items[at];
+                    items[at] = run with { Origin = new Point(run.Origin.X + 0.02, run.Origin.Y) };
                     break;
                 }
 

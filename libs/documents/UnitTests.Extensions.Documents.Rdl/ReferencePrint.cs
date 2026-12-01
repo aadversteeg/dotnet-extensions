@@ -33,8 +33,18 @@ internal sealed class ReferencePrint
     /// <summary>A rectangle on a page: left, top, right, bottom.</summary>
     public sealed record Area(int Page, double Left, double Top, double Right, double Bottom)
     {
+        /// <summary>The largest of the four edge differences: what pairs a shape with its nearest partner and decides
+        /// whether two rectangles are equal.</summary>
         public double Distance(Area other) =>
             other.Page != Page ? double.PositiveInfinity : new[] { Left - other.Left, Top - other.Top, Right - other.Right, Bottom - other.Bottom }.Max(Math.Abs);
+
+        /// <summary>The sum of the four edge differences: the size of a difference, so that a change of any one edge
+        /// changes it.</summary>
+        public double Edges(Area other) =>
+            other.Page != Page ? double.PositiveInfinity : new[] { Left - other.Left, Top - other.Top, Right - other.Right, Bottom - other.Bottom }.Sum(Math.Abs);
+
+        /// <summary>The four edge differences with their sign, the other's less this one's.</summary>
+        public double[] Signed(Area other) => [other.Left - Left, other.Top - Top, other.Right - Right, other.Bottom - Bottom];
 
         public override string ToString() => FormattableString.Invariant($"p{Page} {Left:0.###},{Top:0.###}–{Right:0.###},{Bottom:0.###}");
     }
@@ -153,6 +163,10 @@ internal sealed class ReferencePrint
     /// <c>clips</c>, <c>order</c> (boxes); <c>texts</c>, <c>fonts</c> (text lines).</param>
     public sealed record Difference(string What, double By, string Kind)
     {
+        /// <summary>The signed edge differences, the engine's less the print's: left, top, right, bottom of a box; start
+        /// and baseline of a text line; empty for a difference without a place.</summary>
+        public double[] Signed { get; init; } = [];
+
         /// <summary>The kinds of the text lines; every other kind is one of the boxes.</summary>
         public static readonly string[] TextKinds = ["texts", "fonts"];
 
@@ -315,7 +329,10 @@ internal sealed class ReferencePrint
             if (distance > Tolerance)
             {
                 var kind = (shape.Ring == 0) == (drawn.Shapes[best].Ring == 0) ? string.Empty : shape.Ring == 0 ? " as a ring" : " not as a ring";
-                differences.Add(new Difference($"shape {shape.Line} {shape.Colour} {shape.Area} drawn at {drawn.Shapes[best].Area}{kind}", kind.Length > 0 ? double.PositiveInfinity : distance, KindOf(shape)));
+                differences.Add(new Difference($"shape {shape.Line} {shape.Colour} {shape.Area} drawn at {drawn.Shapes[best].Area}{kind}", kind.Length > 0 ? double.PositiveInfinity : shape.Area.Edges(drawn.Shapes[best].Area) + Math.Abs(shape.Ring - drawn.Shapes[best].Ring), KindOf(shape))
+                {
+                    Signed = shape.Area.Signed(drawn.Shapes[best].Area),
+                });
             }
         }
 
@@ -428,10 +445,15 @@ internal sealed class ReferencePrint
                 continue;
             }
 
-            var by = Math.Max(Math.Abs(found.X - text.X), Math.Abs(found.Baseline - text.Baseline));
-            if (by > Tolerance)
+            // Equal within the tolerance in both coordinates; the size of a difference is the sum of both, so a change of
+            // the start or of the baseline changes it.
+            var by = Math.Abs(found.X - text.X) + Math.Abs(found.Baseline - text.Baseline);
+            if (Math.Max(Math.Abs(found.X - text.X), Math.Abs(found.Baseline - text.Baseline)) > Tolerance)
             {
-                differences.Add(new Difference(FormattableString.Invariant($"text '{value}' at {text.X:0.###},{text.Baseline:0.###} drawn at {found.X:0.###},{found.Baseline:0.###}"), by, "texts"));
+                differences.Add(new Difference(FormattableString.Invariant($"text '{value}' at {text.X:0.###},{text.Baseline:0.###} drawn at {found.X:0.###},{found.Baseline:0.###}"), by, "texts")
+                {
+                    Signed = [found.X - text.X, found.Baseline - text.Baseline],
+                });
             }
 
             // The font: the print's name (Lato, Lato,Bold, Lato,Italic: family, then the face) and size, which the print
@@ -479,10 +501,10 @@ internal sealed class ReferencePrint
 
             used[index] = true;
             at[line + 1] = drawn.Images[index].At;
-            var by = image.Distance(drawn.Images[index].Area);
-            if (by > Tolerance)
+            var by = image.Edges(drawn.Images[index].Area);
+            if (image.Distance(drawn.Images[index].Area) > Tolerance)
             {
-                differences.Add(new Difference($"image {image} drawn at {drawn.Images[index].Area}", by, "images"));
+                differences.Add(new Difference($"image {image} drawn at {drawn.Images[index].Area}", by, "images") { Signed = image.Signed(drawn.Images[index].Area) });
             }
         }
 
