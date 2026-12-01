@@ -14,6 +14,8 @@ Writes, per print, into <folder> (points, three decimals, origin top left of the
   stroked path (its bounding rectangle), in drawing order;
 - <case>.clips.txt: `clip page level x0 y0 x1 y1` per clip path, in drawing order (level 0 = outermost);
 - <case>.images.txt: `image page x0 y0 x1 y1 width height` per image (place in points, size in pixels);
+- <case>.order.txt, only for a print with a stroked path: `page shape <n>` or `page text <n>` (line n of shapes.txt
+  or lines.txt) per fill, stroke and text, in the order the page contents draw them;
 - <case>.fonts.txt: `font <base name> <type> <encoding> embedded|not-embedded subset|whole <bytes>` per font, then
   `operators` with the count of each text spacing operator (TJ Tc Tw Tz Ts) over all content streams.
 """
@@ -274,6 +276,29 @@ def shapes(document, shape_out, clip_out):
                 shape_out.append(f"stroke {place} {colour(drawing.get('color'))} {number(drawing.get('width') or 0)}")
 
 
+def order(document, out):
+    """The drawing order of fills, strokes and texts: `page shape <n>` (line n of shapes.txt) or `page text <n>` (line
+    n of lines.txt), as the page contents draw them. Written only for a print with a stroked path."""
+    shape_number = text_number = 0
+    entries = []
+    for index, page in enumerate(document, 1):
+        drawn = []
+        for drawing in page.get_drawings(extended=True):
+            if drawing["type"] in ("clip", "group"):
+                continue
+            for part in ("f", "s"):
+                if part in drawing["type"]:
+                    shape_number += 1
+                    drawn.append((drawing["seqno"], 0, f"{index} shape {shape_number}", part == "s"))
+        for span in page.get_texttrace():
+            if span["chars"]:
+                text_number += 1
+                drawn.append((span["seqno"], 1, f"{index} text {text_number}", False))
+        entries += sorted(drawn)
+    if any(stroke for *_, stroke in entries):
+        out += [entry for _, _, entry, _ in entries]
+
+
 def images(document, out):
     for index, page in enumerate(document, 1):
         for info in page.get_image_info():
@@ -354,7 +379,7 @@ def main():
     for path in sys.argv[2:]:
         name = os.path.splitext(os.path.basename(path))[0]
         document = pymupdf.open(path)
-        files = {kind: [] for kind in ("pages", "words", "lines", "texts", "shapes", "clips", "images", "fonts")}
+        files = {kind: [] for kind in ("pages", "words", "lines", "texts", "shapes", "clips", "images", "order", "fonts")}
         pages(document, files["pages"])
         glyphs = GlyphText(document)
         words(document, files["words"], glyphs)
@@ -362,9 +387,10 @@ def main():
         texts(document, files["texts"], glyphs)
         shapes(document, files["shapes"], files["clips"])
         images(document, files["images"])
+        order(document, files["order"])
         fonts(document, files["fonts"], problems)
         for kind, content in files.items():
-            if kind == "images" and not content:
+            if kind in ("images", "order") and not content:
                 continue
             with open(os.path.join(folder, f"{name}.{kind}.txt"), "w", encoding="utf-8", newline="\n") as file:
                 file.write("".join(line + "\n" for line in content))

@@ -42,7 +42,7 @@ if ($Cases.Count -eq 0) {
 }
 # A case that expects a refusal has no print: its messages (out/<case>.error.txt) are its measured file. A printed
 # case keeps its warnings (out/<case>.warnings.txt) when it has any. Files left from the other kind are removed.
-$printFiles = 'pages', 'words', 'lines', 'texts', 'shapes', 'clips', 'images', 'fonts'
+$printFiles = 'pages', 'words', 'lines', 'texts', 'shapes', 'clips', 'images', 'order', 'fonts'
 $pdfs = @()
 foreach ($case in $Cases) {
     $definition = Get-Content (Join-Path $here "cases/$case.json") -Raw -Encoding utf8 | ConvertFrom-Json
