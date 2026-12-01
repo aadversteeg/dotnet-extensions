@@ -1,0 +1,10 @@
+{
+  "report": "data-parameter-undeclared.rdlc",
+  "culture": "en-US",
+  "parameters": {
+    "Count": "1",
+    "Undeclared": "x"
+  },
+  "dataSets": {},
+  "fails": true
+}

@@ -1,0 +1,63 @@
+1 22.016 30.944 Lato 7.999 body Sum(Qty, Lines)
+1 578.720 30.944 Lato 7.999 21
+1 22.016 46.928 Lato 7.999 body CountRows(Lines)
+1 583.400 46.928 Lato 7.999 6
+1 22.016 78.896 Lato 7.999 table filter Qty = Count 3
+1 22.016 94.952 Lato 7.999 detail Kind
+1 171.992 94.952 Lato 7.999 a
+1 272.000 94.952 Lato 7.999 detail Qty
+1 513.344 94.952 Lato 7.999 3
+1 22.016 110.936 Lato 7.999 footer Sum(Qty)
+1 263.360 110.936 Lato 7.999 3
+1 272.000 110.936 Lato 7.999 footer Sum(Qty, Lines)
+1 508.664 110.936 Lato 7.999 21
+1 22.016 126.920 Lato 7.999 footer CountRows()
+1 263.360 126.920 Lato 7.999 1
+1 272.000 126.920 Lato 7.999 footer CountRows(Lines)
+1 513.344 126.920 Lato 7.999 6
+1 22.016 158.960 Lato 7.999 table filter Big Int64 = Count 3
+1 22.016 174.944 Lato 7.999 detail Kind
+1 171.992 174.944 Lato 7.999 a
+1 272.000 174.944 Lato 7.999 detail Qty
+1 513.344 174.944 Lato 7.999 3
+1 22.016 190.928 Lato 7.999 footer Sum(Qty)
+1 263.360 190.928 Lato 7.999 3
+1 272.000 190.928 Lato 7.999 footer Sum(Qty, Lines)
+1 508.664 190.928 Lato 7.999 21
+1 22.016 206.912 Lato 7.999 footer CountRows()
+1 263.360 206.912 Lato 7.999 1
+1 272.000 206.912 Lato 7.999 footer CountRows(Lines)
+1 513.344 206.912 Lato 7.999 6
+1 22.016 238.952 Lato 7.999 table filter Kind = Kind b
+1 22.016 254.936 Lato 7.999 detail Kind
+1 171.992 254.936 Lato 7.999 b
+1 272.000 254.936 Lato 7.999 detail Qty
+1 513.344 254.936 Lato 7.999 2
+1 22.016 270.920 Lato 7.999 detail Kind
+1 171.992 270.920 Lato 7.999 B
+1 272.000 270.920 Lato 7.999 detail Qty
+1 513.344 270.920 Lato 7.999 1
+1 22.016 286.904 Lato 7.999 detail Kind
+1 171.992 286.904 Lato 7.999 b
+1 272.000 286.904 Lato 7.999 detail Qty
+1 513.344 286.904 Lato 7.999 6
+1 22.016 302.960 Lato 7.999 footer Sum(Qty)
+1 263.360 302.960 Lato 7.999 9
+1 272.000 302.960 Lato 7.999 footer Sum(Qty, Lines)
+1 508.664 302.960 Lato 7.999 21
+1 22.016 318.944 Lato 7.999 footer CountRows()
+1 263.360 318.944 Lato 7.999 3
+1 272.000 318.944 Lato 7.999 footer CountRows(Lines)
+1 513.344 318.944 Lato 7.999 6
+1 22.016 350.912 Lato 7.999 table filter Kind = Nothing null
+1 22.016 366.896 Lato 7.999 detail Kind
+1 272.000 366.896 Lato 7.999 detail Qty
+1 513.344 366.896 Lato 7.999 4
+1 22.016 382.952 Lato 7.999 footer Sum(Qty)
+1 263.360 382.952 Lato 7.999 4
+1 272.000 382.952 Lato 7.999 footer Sum(Qty, Lines)
+1 508.664 382.952 Lato 7.999 21
+1 22.016 398.936 Lato 7.999 footer CountRows()
+1 263.360 398.936 Lato 7.999 1
+1 272.000 398.936 Lato 7.999 footer CountRows(Lines)
+1 513.344 398.936 Lato 7.999 6

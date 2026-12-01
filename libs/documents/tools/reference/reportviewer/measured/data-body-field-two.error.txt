@@ -1,0 +1,3 @@
+An error occurred during local report processing.
+The definition of the report '' is invalid.
+The Value expression for the text box ‘R0Value’ refers directly to the field ‘Qty’ without specifying a dataset aggregate.  When the report contains multiple datasets, field references outside of a data region must be contained within aggregate functions which specify a dataset scope.

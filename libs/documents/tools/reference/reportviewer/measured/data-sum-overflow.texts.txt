@@ -1,0 +1,2 @@
+1 22.000 22.000 Sum(Qty, Large) of two Int32 maximums
+1 262.000 22.000 4294967294

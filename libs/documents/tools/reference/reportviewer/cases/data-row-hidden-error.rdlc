@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <Body>
+    <ReportItems>
+      <Tablix Name="Failing">
+        <TablixBody>
+          <TablixColumns><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn><TablixColumn><Width>150pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn></TablixColumns>
+          <TablixRows>
+<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
+      <Textbox Name="Failingr0c0">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>footer hidden First(Kind) * 2 = 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="Failingr0c1">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="Failingr0c2">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value></Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="Failingr0c3">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value></Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell></TablixCells></TablixRow>
+          </TablixRows>
+        </TablixBody>
+        <TablixColumnHierarchy><TablixMembers><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember></TablixMembers></TablixColumnHierarchy>
+        <TablixRowHierarchy><TablixMembers><TablixMember><KeepWithGroup>Before</KeepWithGroup><Visibility><Hidden>=(First(Fields!Kind.Value) * 2 = 1)</Hidden></Visibility></TablixMember></TablixMembers></TablixRowHierarchy>
+        <DataSetName>Lines</DataSetName>
+        <Top>0pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>500pt</Width>
+        <Style />
+      </Tablix>
+    </ReportItems>
+    <Height>16pt</Height>
+  </Body>
+  <Width>570pt</Width>
+  <Page>
+    <PageHeight>256pt</PageHeight>
+    <PageWidth>610pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+  <DataSources>
+    <DataSource Name="Local">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local Connection */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>00000000-0000-0000-0000-000000000001</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="Lines">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="Kind"><DataField>Kind</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Qty"><DataField>Qty</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="Price"><DataField>Price</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Weight"><DataField>Weight</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Big"><DataField>Big</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="Code"><DataField>Code</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+</Report>

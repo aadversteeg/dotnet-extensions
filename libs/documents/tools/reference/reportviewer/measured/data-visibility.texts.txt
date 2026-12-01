@@ -1,0 +1,38 @@
+1 22.000 22.000 box hidden Not Yes
+1 262.000 22.000 printed
+1 22.000 38.000 box hidden Yes
+1 22.000 54.000 box hidden No
+1 262.000 54.000 printed
+1 22.000 86.000 table over Lines hidden CountRows() = 0
+1 22.000 134.000 group header Kind
+1 172.000 134.000 b
+1 272.000 134.000 group header Sum(Qty)
+1 422.000 134.000 9
+1 22.000 150.000 detail Kind
+1 172.000 150.000 b
+1 272.000 150.000 detail Qty
+1 422.000 150.000 2
+1 22.000 166.000 detail Kind
+1 172.000 166.000 B
+1 272.000 166.000 detail Qty
+1 422.000 166.000 1
+1 22.000 182.000 detail Kind
+1 172.000 182.000 b
+1 272.000 182.000 detail Qty
+1 422.000 182.000 6
+1 22.000 198.000 detail Kind
+1 172.000 198.000 a
+1 272.000 198.000 detail Qty
+1 422.000 198.000 3
+1 22.000 214.000 detail Kind
+1 172.000 214.000 a
+1 272.000 214.000 detail Qty
+1 422.000 214.000 5
+1 22.000 230.000 group header Kind
+1 272.000 230.000 group header Sum(Qty)
+1 422.000 230.000 4
+1 22.000 246.000 detail Kind
+1 272.000 246.000 detail Qty
+1 422.000 246.000 4
+1 22.000 262.000 footer hidden Sum(Qty) = First(Qty, Lines)
+1 172.000 262.000 21

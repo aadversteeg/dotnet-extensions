@@ -1,0 +1,2 @@
+1 22.016 30.944 Lato 7.999 Sum(Qty, Large) of two Int32 maximums
+1 541.640 30.944 Lato 7.999 4294967294

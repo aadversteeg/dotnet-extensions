@@ -1,0 +1,26 @@
+1 22.016 30.944 Lato 7.999 body First(Kind, Lines)
+1 261.992 30.944 Lato 7.999 b
+1 22.016 46.928 Lato 7.999 body Sum(Qty, Lines)
+1 583.400 46.928 Lato 7.999 9
+1 22.016 62.912 Lato 7.999 body CountRows(Lines)
+1 583.400 62.912 Lato 7.999 3
+1 22.016 94.952 Lato 7.999 detail Kind
+1 171.992 94.952 Lato 7.999 b
+1 272.000 94.952 Lato 7.999 detail Qty
+1 513.344 94.952 Lato 7.999 2
+1 22.016 110.936 Lato 7.999 detail Kind
+1 171.992 110.936 Lato 7.999 B
+1 272.000 110.936 Lato 7.999 detail Qty
+1 513.344 110.936 Lato 7.999 1
+1 22.016 126.920 Lato 7.999 detail Kind
+1 171.992 126.920 Lato 7.999 b
+1 272.000 126.920 Lato 7.999 detail Qty
+1 513.344 126.920 Lato 7.999 6
+1 22.016 142.904 Lato 7.999 footer Sum(Qty)
+1 263.360 142.904 Lato 7.999 9
+1 272.000 142.904 Lato 7.999 footer Sum(Qty, Lines)
+1 513.344 142.904 Lato 7.999 9
+1 22.016 158.960 Lato 7.999 footer CountRows()
+1 263.360 158.960 Lato 7.999 3
+1 272.000 158.960 Lato 7.999 footer CountRows(Lines)
+1 513.344 158.960 Lato 7.999 3

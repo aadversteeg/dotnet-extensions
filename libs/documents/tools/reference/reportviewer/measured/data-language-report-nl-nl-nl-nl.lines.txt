@@ -1,0 +1,144 @@
+1 22.016 30.944 Lato 7.999 box none run none n2 DecLarge
+1 22.016 766.928 Lato 7.999 box en-US run nl-NL CStr(DateMar)
+1 261.992 766.928 Lato 7.999 15-3-2026 14:30:05
+1 22.016 782.912 Lato 7.999 box en-US run nl-NL DecLarge & empty
+1 261.992 782.912 Lato 7.999 1234567,891
+1 22.016 798.896 Lato 7.999 box nl-NL run none n2 DecLarge
+1 540.632 798.896 Lato 7.999 1.234.567,89
+1 261.992 750.944 Lato 7.999 1234567,891
+1 22.016 814.952 Lato 7.999 box nl-NL run none MMMM yyyy DateMar
+1 22.016 830.936 Lato 7.999 box nl-NL run none dd/MM/yyyy DateMar
+1 544.952 830.936 Lato 7.999 15-03-2026
+1 22.016 846.920 Lato 7.999 box nl-NL run none default DecLarge
+1 539.768 846.920 Lato 7.999 1234567,891
+1 22.016 862.904 Lato 7.999 box nl-NL run none default DateMar
+1 515.720 862.904 Lato 7.999 15-3-2026 14:30:05
+1 547.112 814.952 Lato 7.999 maart 2026
+1 22.016 878.960 Lato 7.999 box nl-NL run none CStr(DecLarge)
+1 22.016 750.944 Lato 7.999 box en-US run nl-NL CStr(DecLarge)
+1 22.016 734.960 Lato 7.999 box en-US run nl-NL default DateMar
+1 22.016 622.928 Lato 7.999 box en-US run en-US CStr(DecLarge)
+1 261.992 622.928 Lato 7.999 1234567,891
+1 22.016 638.912 Lato 7.999 box en-US run en-US CStr(DateMar)
+1 261.992 638.912 Lato 7.999 15-3-2026 14:30:05
+1 22.016 654.896 Lato 7.999 box en-US run en-US DecLarge & empty
+1 261.992 654.896 Lato 7.999 1234567,891
+1 515.720 734.960 Lato 7.999 15-3-2026 14:30:05
+1 22.016 670.952 Lato 7.999 box en-US run nl-NL n2 DecLarge
+1 22.016 686.936 Lato 7.999 box en-US run nl-NL MMMM yyyy DateMar
+1 547.112 686.936 Lato 7.999 maart 2026
+1 22.016 702.920 Lato 7.999 box en-US run nl-NL dd/MM/yyyy DateMar
+1 544.952 702.920 Lato 7.999 15-03-2026
+1 22.016 718.904 Lato 7.999 box en-US run nl-NL default DecLarge
+1 539.768 718.904 Lato 7.999 1234567,891
+1 540.632 670.952 Lato 7.999 1.234.567,89
+1 504.776 606.944 Lato 7.999 3/15/2026 2:30:05 PM
+1 261.992 878.960 Lato 7.999 1234567,891
+1 261.992 894.944 Lato 7.999 15-3-2026 14:30:05
+1 22.016 1054.928 Lato 7.999 box nl-NL run nl-NL n2 DecLarge
+1 540.632 1054.928 Lato 7.999 1.234.567,89
+1 22.016 1070.912 Lato 7.999 box nl-NL run nl-NL MMMM yyyy DateMar
+1 547.112 1070.912 Lato 7.999 maart 2026
+1 22.016 1086.896 Lato 7.999 box nl-NL run nl-NL dd/MM/yyyy DateMar
+1 544.952 1086.896 Lato 7.999 15-03-2026
+1 261.992 1038.944 Lato 7.999 1234567,891
+1 22.016 1102.952 Lato 7.999 box nl-NL run nl-NL default DecLarge
+1 22.016 1118.936 Lato 7.999 box nl-NL run nl-NL default DateMar
+1 515.720 1118.936 Lato 7.999 15-3-2026 14:30:05
+1 22.016 1134.920 Lato 7.999 box nl-NL run nl-NL CStr(DecLarge)
+1 261.992 1134.920 Lato 7.999 1234567,891
+1 22.016 1150.904 Lato 7.999 box nl-NL run nl-NL CStr(DateMar)
+1 261.992 1150.904 Lato 7.999 15-3-2026 14:30:05
+1 539.768 1102.952 Lato 7.999 1234567,891
+1 22.016 894.944 Lato 7.999 box nl-NL run none CStr(DateMar)
+1 22.016 1038.944 Lato 7.999 box nl-NL run en-US DecLarge & empty
+1 22.016 1022.960 Lato 7.999 box nl-NL run en-US CStr(DateMar)
+1 22.016 910.928 Lato 7.999 box nl-NL run none DecLarge & empty
+1 261.992 910.928 Lato 7.999 1234567,891
+1 22.016 926.912 Lato 7.999 box nl-NL run en-US n2 DecLarge
+1 540.704 926.912 Lato 7.999 1,234,567.89
+1 22.016 942.896 Lato 7.999 box nl-NL run en-US MMMM yyyy DateMar
+1 545.096 942.896 Lato 7.999 March 2026
+1 261.992 1022.960 Lato 7.999 15-3-2026 14:30:05
+1 22.016 958.952 Lato 7.999 box nl-NL run en-US dd/MM/yyyy DateMar
+1 22.016 974.936 Lato 7.999 box nl-NL run en-US default DecLarge
+1 539.696 974.936 Lato 7.999 1234567.891
+1 22.016 990.920 Lato 7.999 box nl-NL run en-US default DateMar
+1 504.776 990.920 Lato 7.999 3/15/2026 2:30:05 PM
+1 22.016 1006.904 Lato 7.999 box nl-NL run en-US CStr(DecLarge)
+1 261.992 1006.904 Lato 7.999 1234567,891
+1 543.656 958.952 Lato 7.999 15/03/2026
+1 22.016 606.944 Lato 7.999 box en-US run en-US default DateMar
+1 539.696 590.960 Lato 7.999 1234567.891
+1 22.016 590.960 Lato 7.999 box en-US run en-US default DecLarge
+1 545.096 174.944 Lato 7.999 March 2026
+1 22.016 190.928 Lato 7.999 box none run en-US dd/MM/yyyy DateMar
+1 543.656 190.928 Lato 7.999 15/03/2026
+1 22.016 206.912 Lato 7.999 box none run en-US default DecLarge
+1 539.696 206.912 Lato 7.999 1234567.891
+1 22.016 222.896 Lato 7.999 box none run en-US default DateMar
+1 22.016 174.944 Lato 7.999 box none run en-US MMMM yyyy DateMar
+1 504.776 222.896 Lato 7.999 3/15/2026 2:30:05 PM
+1 261.992 238.952 Lato 7.999 1234567,891
+1 22.016 254.936 Lato 7.999 box none run en-US CStr(DateMar)
+1 261.992 254.936 Lato 7.999 15-3-2026 14:30:05
+1 22.016 270.920 Lato 7.999 box none run en-US DecLarge & empty
+1 261.992 270.920 Lato 7.999 1234567,891
+1 22.016 286.904 Lato 7.999 box none run nl-NL n2 DecLarge
+1 22.016 238.952 Lato 7.999 box none run en-US CStr(DecLarge)
+1 540.632 286.904 Lato 7.999 1.234.567,89
+1 540.704 158.960 Lato 7.999 1,234,567.89
+1 261.992 142.904 Lato 7.999 1234567,891
+1 540.632 30.944 Lato 7.999 1.234.567,89
+1 22.016 46.928 Lato 7.999 box none run none MMMM yyyy DateMar
+1 547.112 46.928 Lato 7.999 maart 2026
+1 22.016 62.912 Lato 7.999 box none run none dd/MM/yyyy DateMar
+1 544.952 62.912 Lato 7.999 15-03-2026
+1 22.016 78.896 Lato 7.999 box none run none default DecLarge
+1 22.016 158.960 Lato 7.999 box none run en-US n2 DecLarge
+1 539.768 78.896 Lato 7.999 1234567,891
+1 515.720 94.952 Lato 7.999 15-3-2026 14:30:05
+1 22.016 110.936 Lato 7.999 box none run none CStr(DecLarge)
+1 261.992 110.936 Lato 7.999 1234567,891
+1 22.016 126.920 Lato 7.999 box none run none CStr(DateMar)
+1 261.992 126.920 Lato 7.999 15-3-2026 14:30:05
+1 22.016 142.904 Lato 7.999 box none run none DecLarge & empty
+1 22.016 94.952 Lato 7.999 box none run none default DateMar
+1 22.016 302.960 Lato 7.999 box none run nl-NL MMMM yyyy DateMar
+1 547.112 302.960 Lato 7.999 maart 2026
+1 22.016 318.944 Lato 7.999 box none run nl-NL dd/MM/yyyy DateMar
+1 22.016 478.928 Lato 7.999 box en-US run none default DateMar
+1 515.720 478.928 Lato 7.999 15-3-2026 14:30:05
+1 22.016 494.912 Lato 7.999 box en-US run none CStr(DecLarge)
+1 261.992 494.912 Lato 7.999 1234567,891
+1 22.016 510.896 Lato 7.999 box en-US run none CStr(DateMar)
+1 261.992 510.896 Lato 7.999 15-3-2026 14:30:05
+1 539.768 462.944 Lato 7.999 1234567,891
+1 22.016 526.952 Lato 7.999 box en-US run none DecLarge & empty
+1 22.016 542.936 Lato 7.999 box en-US run en-US n2 DecLarge
+1 540.704 542.936 Lato 7.999 1,234,567.89
+1 22.016 558.920 Lato 7.999 box en-US run en-US MMMM yyyy DateMar
+1 545.096 558.920 Lato 7.999 March 2026
+1 22.016 574.904 Lato 7.999 box en-US run en-US dd/MM/yyyy DateMar
+1 543.656 574.904 Lato 7.999 15/03/2026
+1 261.992 526.952 Lato 7.999 1234567,891
+1 22.016 462.944 Lato 7.999 box en-US run none default DecLarge
+1 544.952 446.960 Lato 7.999 15-03-2026
+1 22.016 446.960 Lato 7.999 box en-US run none dd/MM/yyyy DateMar
+1 544.952 318.944 Lato 7.999 15-03-2026
+1 22.016 334.928 Lato 7.999 box none run nl-NL default DecLarge
+1 539.768 334.928 Lato 7.999 1234567,891
+1 22.016 350.912 Lato 7.999 box none run nl-NL default DateMar
+1 515.720 350.912 Lato 7.999 15-3-2026 14:30:05
+1 22.016 366.896 Lato 7.999 box none run nl-NL CStr(DecLarge)
+1 261.992 366.896 Lato 7.999 1234567,891
+1 22.016 382.952 Lato 7.999 box none run nl-NL CStr(DateMar)
+1 261.992 382.952 Lato 7.999 15-3-2026 14:30:05
+1 22.016 398.936 Lato 7.999 box none run nl-NL DecLarge & empty
+1 261.992 398.936 Lato 7.999 1234567,891
+1 22.016 414.920 Lato 7.999 box en-US run none n2 DecLarge
+1 540.632 414.920 Lato 7.999 1.234.567,89
+1 22.016 430.904 Lato 7.999 box en-US run none MMMM yyyy DateMar
+1 547.112 430.904 Lato 7.999 maart 2026
+1 22.016 1166.960 Lato 7.999 box nl-NL run nl-NL DecLarge & empty
+1 261.992 1166.960 Lato 7.999 1234567,891

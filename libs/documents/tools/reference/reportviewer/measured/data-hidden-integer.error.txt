@@ -1,0 +1,2 @@
+An error occurred during local report processing.
+The Hidden expression used in text box ‘R0Value’ returned a data type that is not valid.
