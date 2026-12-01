@@ -396,9 +396,7 @@ on one field whose children are static rows).
   tabs inside an expression are allowed; `""` in a string constant is one quote; a value whose first character that is
   not a space is `=` is an expression (`= 1 + 2` and ` =1 + 2` print `3`); any other value prints as written, leading
   and trailing spaces kept; a tab, a line feed or a carriage return with line feed before the `=` counts as such a
-  space (`"	=1 + 1"`, `"
-=1 + 1"` and `"
-=1 + 1"` print `2`: `data-lexical-leading`). Spaces around `!` and `.`
+  space (`"\t=1 + 1"`, `"\n=1 + 1"` and `"\r\n=1 + 1"` print `2`: `data-lexical-leading`). Spaces around `!` and `.`
   make the whole rendering fail with an internal error whose innermost exception is a
   `System.InvalidOperationException` with the message "processing" and nothing more (`data-lexical-spaces`).
 - An expression that fails prints `#Error` in its own box only; the rendering succeeds with one warning per failing
