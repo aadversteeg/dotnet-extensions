@@ -45,7 +45,7 @@ public sealed record RdlRendered<T>(T Output, ValueList<Error> Diagnostics);
 /// (<see cref="DocumentLayout"/>) → PDF or PNG. Reports of one page without a page header or footer and without
 /// subreports (<see cref="RdlBoxGenerator"/> refuses the others); the body is one box that does not break, so content
 /// that grows past the page area when it is laid out is refused by the layout (<c>Documents.Layout.DoesNotFit</c>, at
-/// the page area's box). Every entry returns the diagnostics beside its output (<see cref="RdlRendered{T}"/>).
+/// the page area's box), its message saying that the report needs a second page. Every entry returns the diagnostics beside its output (<see cref="RdlRendered{T}"/>).
 /// </summary>
 public static class RdlRendering
 {
@@ -66,7 +66,7 @@ public static class RdlRendering
         ArgumentNullException.ThrowIfNull(options);
         return RdlBoxGenerator.Generate(report, data, new RdlBoxOptions { Fonts = options.Fonts })
             .OnSuccessBind(boxes => DocumentLayout.Run(boxes.Document, LayoutEnvironment.Create(boxes.Fonts) with { MaxPages = options.MaxPages })
-                .MapError(error => RenderErrors.PageLimit(error, $"{nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.MaxPages)}"))
+                .MapError(error => RenderErrors.SecondPage(RenderErrors.PageLimit(error, $"{nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.MaxPages)}"), boxes.Document))
                 .OnSuccessMap(pages => (new RdlRendered<PageDocument>(pages, boxes.Diagnostics), boxes.Document)));
     }
 
