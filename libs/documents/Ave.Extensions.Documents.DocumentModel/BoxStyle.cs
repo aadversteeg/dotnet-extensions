@@ -161,6 +161,91 @@ public sealed record BoxStyle
     /// of the row, <c>@top-left</c>, <c>@top-center</c> and <c>@top-right</c> on the top edge), for a child of a box laid
     /// out by <see cref="LayoutAlgorithmId.MarginBoxes"/>; <see cref="MarginBoxPlace.None"/> for every other box.</summary>
     public MarginBoxPlace MarginBoxPlace { get; init; }
+
+    /// <summary>The place and size of a child of a box laid out by <see cref="LayoutAlgorithmId.Placed"/>, in that box's
+    /// content box, and how it grows, hides and is drawn; null, the initial value, for every other box. Every child of a
+    /// placed box has one and no other box has one (<see cref="ModelCheck"/>).</summary>
+    public Placement? Placement { get; init; }
+
+    /// <summary>How a box laid out by <see cref="LayoutAlgorithmId.Placed"/> that is itself a child of one (it has a
+    /// <see cref="Placement"/>) grows with its children; <see cref="PlacedGrowth.GrowsWithChildren"/> unless set. Ignored
+    /// for every other box.</summary>
+    public PlacedGrowth PlacedGrowth { get; init; }
+
+    /// <summary>Where the border lies: <see cref="BorderPlacement.Inside"/>, the CSS border box and the initial value, or
+    /// <see cref="BorderPlacement.CentredCutByContainer"/>, as report definitions draw it, only on a child of a box laid out
+    /// by <see cref="LayoutAlgorithmId.Placed"/> and on a table cell (<see cref="ModelCheck"/>).</summary>
+    public BorderPlacement BorderPlacement { get; init; }
+}
+
+/// <summary>
+/// The place of a child of a box laid out by <see cref="LayoutAlgorithmId.Placed"/> as it is designed: its border box's
+/// left and top edges in the placed box's content box, and its width and height. The layout moves it down (or up) when
+/// items above it grow or are left out, and makes it higher when it grows; its left and width stay.
+/// </summary>
+/// <param name="Left">The left edge; zero or more.</param>
+/// <param name="Top">The designed top edge; zero or more.</param>
+/// <param name="Width">The width, at which the child's content is laid out; zero or more.</param>
+/// <param name="Height">The designed height, the least height the child has; zero or more.</param>
+public sealed record Placement(Length Left, Length Top, Length Width, Length Height)
+{
+    /// <summary>The drawing order: children are drawn by this number (lower first), then by their designed top, then by their
+    /// designed left; never in the order of the model. 0 unless set.</summary>
+    public int Order { get; init; }
+
+    /// <summary>Whether the child may get higher than <see cref="Height"/> when its content needs it; false unless set. A
+    /// child laid out by <see cref="LayoutAlgorithmId.Placed"/> takes the height its own children give it
+    /// (<see cref="BoxStyle.PlacedGrowth"/>) whatever this says.</summary>
+    public bool Grows { get; init; }
+
+    /// <summary>Whether and how the child is left out; <see cref="PlacedHiding.Shown"/> unless set.</summary>
+    public PlacedHiding Hiding { get; init; }
+}
+
+/// <summary>The values of <see cref="BoxStyle.PlacedGrowth"/>: how a placed box that is a child of another placed box
+/// grows when the lowest bottom of its children moves by d (their lowest new bottom less their lowest designed bottom).</summary>
+public enum PlacedGrowth
+{
+    /// <summary>Its bottom moves by d, down or up (a report rectangle with <c>ConsumeContainerWhitespace</c> false). The
+    /// initial value.</summary>
+    GrowsWithChildren,
+
+    /// <summary>Growth first fills the free space under its lowest child: its new bottom is the lower of its designed bottom
+    /// (moved up by d when d is negative) and the lowest new bottom of its children (a report rectangle with
+    /// <c>ConsumeContainerWhitespace</c> true).</summary>
+    FillsFreeSpace,
+}
+
+/// <summary>The values of <see cref="Placement.Hiding"/>: how a child of a placed box is left out.</summary>
+public enum PlacedHiding
+{
+    /// <summary>The child is drawn (the initial value).</summary>
+    Shown,
+
+    /// <summary>The child draws nothing and keeps its designed box: it does not grow and takes part in the pushing with
+    /// that box, so it holds the children under it as a box that does not grow would (a report item hidden by the
+    /// constant <c>true</c>).</summary>
+    KeepsBox,
+
+    /// <summary>The child draws nothing and is a box of no height at the top it would get: its new bottom is that top,
+    /// while its designed bottom still counts in full among the designed bottoms of the items above another one (a
+    /// report item hidden by an expression that gives true).</summary>
+    NoHeight,
+}
+
+/// <summary>The values of <see cref="BoxStyle.BorderPlacement"/>: where a box's border lies.</summary>
+public enum BorderPlacement
+{
+    /// <summary>Inside the border box, between the margin and the padding, as CSS places it (the initial value).</summary>
+    Inside,
+
+    /// <summary>
+    /// Centred on the edge of the box, cut by the box of its container: the placed box it is a child of, or for a table
+    /// cell its table. It takes no room: the content box is the box less its padding. A side on an edge of the container's
+    /// box is drawn half as wide, on the inner half of the line, the other sides on the box's edges, as report definitions
+    /// are printed (the layout's rule, measured). Solid sides only, without rounded corners.
+    /// </summary>
+    CentredCutByContainer,
 }
 
 /// <summary>The values of <see cref="BoxStyle.MarginBoxPlace"/>: the three places of a row of page-margin boxes (CSS

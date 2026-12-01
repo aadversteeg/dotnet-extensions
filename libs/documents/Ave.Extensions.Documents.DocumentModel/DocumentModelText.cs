@@ -105,6 +105,9 @@ public static class DocumentModelText
             style.BorderSpacing != initial.BorderSpacing ? $"border-spacing={style.BorderSpacing}" : null,
             style.CaptionSide != initial.CaptionSide ? $"caption-side={style.CaptionSide.ToString().ToLowerInvariant()}" : null,
             style.TableHeight is { } tableHeight ? $"height={tableHeight}" : null,
+            style.Placement is { } placement ? $"placement=({placement.Left} {placement.Top} {placement.Width} {placement.Height}{(placement.Order != 0 ? $" order {placement.Order}" : string.Empty)}{(placement.Grows ? " grows" : string.Empty)}{(placement.Hiding != PlacedHiding.Shown ? $" {placement.Hiding.ToString().ToLowerInvariant()}" : string.Empty)})" : null,
+            style.PlacedGrowth != initial.PlacedGrowth ? $"placed-growth={style.PlacedGrowth.ToString().ToLowerInvariant()}" : null,
+            style.BorderPlacement != initial.BorderPlacement ? $"border-placement={style.BorderPlacement.ToString().ToLowerInvariant()}" : null,
             $"@{box.Source}",
         ];
         return string.Join(" ", parts.OfType<string>());
