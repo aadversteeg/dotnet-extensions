@@ -19,6 +19,7 @@ public class ReportViewerTextRuleTests
         FontMetricRounding = FontMetricRounding.WindowsThousandthInches,
         LengthRounding = LengthRounding.ThousandthInches,
         TextAdvances = TextAdvances.MeasuredKernedDrawnPlain,
+        TextClip = TextClip.ContentBox,
     };
 
     private static TextStyle Text(double size) =>
@@ -155,5 +156,82 @@ public class ReportViewerTextRuleTests
         var aaaa = TestFonts.Regular.Metrics.ToPoints(4 * TestFonts.Regular.AdvanceWidth(TestFonts.Regular.GlyphFor(new System.Text.Rune('a')).Value), 10);
         var measured = Math.Floor(((aaaa + space) / 0.072) + 0.5) * 0.072;
         Origin(lines[0]).Start.Should().BeApproximately(22.016 + 24.984 - measured, 1e-9, "the content left 22 is 22.016 on the grid, the content width 25 is 24.984 to the nearest thousandth");
+    }
+
+    /// <summary>A placed box at (2, 2) in the page area, 120 pt wide, with padding 2 on every side, holding four lines of
+    /// 10 pt; painted.</summary>
+    private static List<Ave.Extensions.Documents.PageModel.DrawItem> Painted(double height, bool grows, LayoutProfile profile)
+    {
+        var style = Text(10);
+        var paragraph = new Box(new NodeId(3), SemanticRole.Paragraph, LayoutAlgorithmId.Inline, BoxStyle.Initial with { Text = style },
+            [new TextRun(new NodeId(4), "Row1\nRow2\nRow3\nRow4", style, Models.At(0))], Models.At(0));
+        var textbox = new Box(new NodeId(2), SemanticRole.Generic, LayoutAlgorithmId.Flow,
+            BoxStyle.Initial with { Placement = new Placement(2.Pt(), 2.Pt(), 120.Pt(), height.Pt()) { Grows = grows }, Padding = Edges.All(2.Pt()) },
+            [paragraph], Models.At(0));
+        var area = new Box(new NodeId(1), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [textbox], Models.At(0));
+        var document = new StyledDocument(new DocumentMetadata("Test", null), new PageStyle(600.Pt(), 400.Pt(), Edges.All(20.Pt())), Models.Flow(5, [area]))
+        {
+            Profile = profile,
+        };
+
+        return [.. DocumentLayout.Run(document, LayoutEnvironment.Create(new FontSet([TestFonts.Regular]))).Value.Pages.Single().Items];
+    }
+
+    [Theory]
+    // t4-box: content boxes 8, 14, 18 and 26 pt high (boxes 12, 18, 22 and 30 with padding 2) draw 1, 1, 2 and 2 lines of
+    // 14.184 pt: a line is drawn when its top lies inside the content box.
+    [InlineData(12, 1)]
+    [InlineData(18, 1)]
+    [InlineData(22, 2)]
+    [InlineData(30, 2)]
+    public void A_box_that_does_not_grow_draws_the_lines_whose_top_lies_inside_its_content_box_under_a_clip_to_it(double height, int lines)
+    {
+        var items = Painted(height, grows: false, ReportViewer);
+
+        items.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().Should().HaveCount(lines);
+        var clip = items.OfType<Ave.Extensions.Documents.PageModel.ClipStart>().Single().Area;
+        clip.Should().Be(new Rect(new Point(24, 24), new Size(116, height - 4)), "the clip is the content box: the box less its padding");
+    }
+
+    [Fact]
+    public void A_box_that_grows_draws_every_line_under_its_clip_and_the_default_profile_draws_every_line_without_one()
+    {
+        Painted(12, grows: true, ReportViewer).OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().Should().HaveCount(4);
+        var plain = Painted(12, grows: false, LayoutProfile.Default);
+        plain.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().Should().HaveCount(4);
+        plain.OfType<Ave.Extensions.Documents.PageModel.ClipStart>().Should().BeEmpty();
+    }
+
+    /// <summary>The width a paragraph of <paramref name="text"/> in <paramref name="font"/> at 10 pt is measured with: its line's
+    /// text fragment, as wide as its measured advances.</summary>
+    private static double MeasuredWidth(TrueTypeFont font, string text, LayoutProfile profile)
+    {
+        var style = new TextStyle(font.Names.Family, 10.Pt(), FontWeight.Regular, Color.Black);
+        var paragraph = new Box(new NodeId(2), SemanticRole.Paragraph, LayoutAlgorithmId.Inline, BoxStyle.Initial with { Text = style },
+            [new TextRun(new NodeId(3), text, style, Models.At(0))], Models.At(0));
+        var document = new StyledDocument(new DocumentMetadata("Test", null), new PageStyle(600.Pt(), 400.Pt(), Edges.All(20.Pt())), Models.Flow(1, [paragraph])) { Profile = profile };
+        var page = Paginator.Paginate(LayoutEnvironment.Create(new FontSet([font])), document).Value.Single();
+        var line = (LineFragment)((BoxFragment)((BoxFragment)page.Root.Fragment).Children[0].Fragment).Children[0].Fragment;
+        return line.Children.Select(child => child.Fragment).OfType<TextFragment>().Sum(fragment => fragment.Size.Width);
+    }
+
+    [Fact]
+    public void A_font_with_a_kern_table_is_measured_without_kerning_also_where_it_has_GPOS_kerning()
+    {
+        // Kerning by font, measured once outside the reference folder's cases: Theano Didot has a 'kern' table and GPOS
+        // kerning; the shaper kerns "AV" by its GPOS pair, the ReportViewer value measures the plain advances.
+        var font = TestFonts.TheanoDidot;
+        var plain = font.Metrics.ToPoints(font.AdvanceWidth(font.GlyphFor(new System.Text.Rune('A')).Value) + font.AdvanceWidth(font.GlyphFor(new System.Text.Rune('V')).Value), 10);
+
+        MeasuredWidth(font, "AV", ReportViewer).Should().BeApproximately(plain, 1e-9);
+        MeasuredWidth(font, "AV", LayoutProfile.Default).Should().BeLessThan(plain - 0.5, "the shaper kerns the pair");
+    }
+
+    [Fact]
+    public void A_font_without_a_kern_table_is_measured_with_its_GPOS_kern_pairs()
+    {
+        var font = TestFonts.Regular;
+        font.Layout.Kerning.Subtables.Should().BeEmpty("Lato has no 'kern' table");
+        MeasuredWidth(font, "AVAVAV", ReportViewer).Should().BeApproximately(MeasuredWidth(font, "AVAVAV", LayoutProfile.Default), 1e-9);
     }
 }
