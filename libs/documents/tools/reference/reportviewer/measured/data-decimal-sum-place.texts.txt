@@ -1,0 +1,6 @@
+1 22.000 22.000 defined second, placed first: Sum(Dec, DecSteps) & |
+1 262.000 22.000 #Error
+1 22.000 38.000 defined third, placed second: Sum(Dec, DecSteps) / 7
+1 262.000 38.000 0.7142857142857142857142857143
+1 22.000 54.000 defined first, placed third: Sum(Dec, DecSteps)
+1 262.000 54.000 5

@@ -253,6 +253,14 @@
         <Field Name="DblZero"><DataField>DblZero</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="DblMinusOne"><DataField>DblMinusOne</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="IntValue"><DataField>IntValue</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntTwelve"><DataField>IntTwelve</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntMinus12"><DataField>IntMinus12</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="DecMinusValue"><DataField>DecMinusValue</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus00004"><DataField>DecMinus00004</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus000004"><DataField>DecMinus000004</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DblMinus00004"><DataField>DblMinus00004</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus000004"><DataField>DblMinus000004</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DateFraction"><DataField>DateFraction</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
         <Field Name="Yes"><DataField>Yes</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
         <Field Name="No"><DataField>No</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
         <Field Name="DateMidnight"><DataField>DateMidnight</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
@@ -300,6 +308,16 @@
         <Field Name="S24"><DataField>S24</DataField><rd:TypeName>System.String</rd:TypeName></Field>
         <Field Name="S25"><DataField>S25</DataField><rd:TypeName>System.String</rd:TypeName></Field>
         <Field Name="S26"><DataField>S26</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S27"><DataField>S27</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S28"><DataField>S28</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S29"><DataField>S29</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S30"><DataField>S30</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S31"><DataField>S31</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S32"><DataField>S32</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S33"><DataField>S33</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S34"><DataField>S34</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S35"><DataField>S35</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S36"><DataField>S36</DataField><rd:TypeName>System.String</rd:TypeName></Field>
       </Fields>
     </DataSet>
   </DataSets>

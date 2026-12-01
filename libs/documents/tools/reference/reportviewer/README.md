@@ -209,8 +209,10 @@ one dataset `Rows` (Name, Text, Kind, Colour). `ConsumeContainerWhitespace` is t
 
 A data case is a column of rows in Lato 8 pt: a constant label that says what is measured, then the box that prints
 it, in the order of the definition (top to bottom, left to right), every box wide enough that nothing wraps; tables
-alternate label and value cells. Several cases may print one definition: `<definition>-<culture>` prints it under that
-thread culture. The values come from small datasets of the generator (`Values`: one row with a field per type and
+alternate label and value cells. `data-decimal-sum-place` is the one exception, on purpose: its reading order is not
+its definition order, to show that the place on the page decides. Several cases may print one definition:
+`<definition>-<culture>` prints it under that thread culture; the folding cases use the thread culture tr-TR only to
+show that it changes nothing. The values come from small datasets of the generator (`Values`: one row with a field per type and
 value; `Lines`: six rows of kinds, quantities, prices, weights and codes; `Empty`: no rows; `AllNull`: two rows of
 nulls; `Kinds`: one row of values at the edges of their types, of strings and of letters outside ASCII; small datasets
 per case for `Sum`, groups and filters). Every column of a dataset has one type, so one column cannot hold an Int32 in
@@ -247,18 +249,20 @@ some rows and a Decimal or Double in others. Only field and parameter references
 | `data-edges`, `data-field-missing` | strings with a line feed, a tab, empty and only spaces; a column more than declared; a column of another type; a declared field the data lacks |
 | `data-body-field`, `data-body-aggregate`, `data-sum-overflow` | a field and aggregates without scope in the body with one dataset; `Sum` past the Int32 maximum, and divided |
 | `data-decimal-overflow`, `data-decimal-sum-order` | Decimal `*`, `+` and `-` past the Decimal range; `Sum` of two Decimal maximums, used three times in one order and four times in the other |
+| `data-decimal-sum-rows`, `data-decimal-sum-place` | `Sum` over the rows 2, 3, the Decimal maximum, 4, used three times; in the second the box defined first is placed lowest (the one data case whose reading order is not its definition order) |
 | `data-boolean-arithmetic` | a Boolean field true and false in `+ 1`, `* 2`, `- itself`, `/ 2`; `Sum` of a Boolean field; `True + True` |
 | `data-date-operators` | a DateTime at midnight in `+ 1`, `- itself`, `* 2`, `Not`, `= itself`, `= 5`, and `=` a string in `yyyy-MM-dd`, in the short date of en-US and of nl-NL, and no date |
 | `data-null-strings` | a null with a numeric and a non-numeric string in `-`, `*`, `/`, both orders |
 | `data-date-prints` | DateTime at 00:00:00, 00:00:01, 09:05:07, 12:00:00, 14:30:05 and 23:59:59: default print, `CStr` and `&` |
-| `data-string-boolean` | the strings `"True"`, `"true"`, `"1"`, `"0"`, `"-1"`, `"abc"` and `""` `=` a Boolean true and false, both orders |
-| `data-not-kinds` | `Not` on Decimal and Double 2.5, 3.5, -2.5, the Double 1E+20, and the strings `"5"`, `"2.5"`, `"abc"`, `""` |
-| `data-numeric-strings` | fifteen strings (spaces, a sign, separators, an exponent, `&H`, a currency sign, brackets, a trailing minus, letters, empty, `Infinity`, 30 digits) in `+ 7`, `* 2` and `= 12` |
-| `data-sum-kinds` | `Sum` past the Int32 and the Int64 range, of Doubles, of Decimal × Double and Int32 × Decimal products, of numeric strings and of Booleans, each also divided by 7 |
-| `data-format-mismatch` | `n2` on a DateTime and a Boolean, `yyyy-MM-dd` on Int32, Decimal and Double, `MMMM yyyy` on a Boolean |
-| `data-format-edges` | `n2` and `f2` of infinity, minus infinity, not-a-number, -0.001, -0.004 and -0.005 as Decimal and as Double, and of negative zero; the default print of the last seven |
-| `<case>-report-nl-nl` | the definitions of the twelve cases above with report language nl-NL |
-| `data-case-folding`, `-report-nl-nl` | `=` between é and É, ß and SS or ss, i, I and İ, the dz digraph forms; groups on those letters; `Equal` filters with `="É"`, `="ß"`, `="İ"`, `="i"` |
+| `data-string-boolean` | the strings `"True"`, `"true"`, `"1"`, `"0"`, `"-1"`, `"2"`, `"0.0"`, `"abc"` and `""` `=` a Boolean true and false, both orders |
+| `data-not-kinds` | `Not` on Decimal and Double 2.5, 3.5, -2.5, the Double 1E+20, and the strings `"5"`, `"2.5"`, `"3.5"`, `"-2.5"`, `"4.5"`, `"abc"`, `""` |
+| `data-numeric-strings` | fifteen strings (spaces, a sign, separators, an exponent, `&H`, a currency sign, brackets, a trailing minus, letters, empty, `Infinity`, 30 digits, `€5`, `5 €`) in `+ 7`, `* 2` and `= 12`; strings of 28, 29 and 30 digits, of 20 digits and a fraction, and `"12"`, in `+ 7` and `/ 7` |
+| `data-sum-kinds` | `Sum` of Int32 inside its range and past it, past the Int64 range, of Doubles, of Decimal × Double and Int32 × Decimal products, of numeric strings and of Booleans, each also divided by 7 |
+| `data-format-mismatch` | `n2` on a DateTime and a Boolean, `yyyy-MM-dd` on Int32, Decimal and Double, `MMMM yyyy` on a Boolean; `f2` and `n2` on a DateTime with and without a fraction of a second; the four date patterns on the Int32 12 and -12 and the Decimal 1234.5 and -1234.5 |
+| `data-format-edges` | `n2` and `f2` of infinity, minus infinity, not-a-number, -0.001, -0.004 and -0.005 as Decimal and as Double, and of negative zero; the default print of the last seven; `n3` of -0.0004 and `n4` of -0.00004 as Decimal and as Double |
+| `<case>-report-nl-nl` | the definitions of the thirteen cases above but `data-decimal-sum-place` with report language nl-NL |
+| `data-case-folding`, `-report-nl-nl` | `=` between é and É, ß and SS or ss, i, I and İ, the dz digraph forms; groups on those letters and on σ, ς and Σ; `Equal` filters with `="É"`, `="ß"`, `="İ"`, `="i"` |
+| `data-case-folding-<culture>`, `data-case-folding-report-nl-nl-<culture>` (nl-nl, tr-tr) | the two definitions above under the thread cultures nl-NL and tr-TR |
 | `data-filter-constant-string`, `-text` | a constant filter value (no `=`): `5` against a String field, `abc` against a String field holding `ABC` |
 | `layout-push-gap-<n>` (0, 3, 37) | B under a growing A, n pt below A's designed bottom |
 | `layout-push-other-column`, `-beside`, `-overlap`, `-partial` | B under A in another column; B beside A; B overlapping A; B under A, overlapping it across by 40 pt |
@@ -591,8 +595,8 @@ on one field whose children are static rows).
   2147483647 * 2147483647 prints `4611686014132420609`, all 19 digits, so not a Double). (2147483647 * 2) / 7, an Int32
   divisor, prints 15 digits (`613566756.285714`), so that product is not a Decimal either: an Int64. The same product
   times a Decimal 1 and then divided by 7 prints `613566756.28571428571428571429`. `Sum` of two Int32 maximums prints
-  `4294967294` and divided by 7 `613566756.285714`: 15 digits rule out a Decimal; whether that `Sum` is an Int64 or a
-  Double, the cases do not tell (`data-sum-overflow`). An Int64 result past its range prints all digits as a Decimal
+  `4294967294` and divided by 7 `613566756.285714`: 15 digits rule out a Decimal; it is a Double, as every `Sum` of Int32
+  (`data-sum-overflow`, `data-sum-kinds`). An Int64 result past its range prints all digits as a Decimal
   (1234567890123 * 1234567890123 prints `1524157875322755800955129`, where a Double would print 15 digits).
 - The constant expression `=2147483647 + 1` is refused when the definition is compiled: "[BC30439] Constant expression
   not representable in type 'Integer'" (`data-constant-overflow`).
@@ -682,25 +686,32 @@ on one field whose children are static rows).
 
 ### Types at their edges (report language absent, and nl-NL where the text differs)
 
-Each case but `data-filter-constant-*` also prints as `<case>-report-nl-nl`; with report language nl-NL the texts differ only in the separators of
-the numbers and in the dates, as the rules say.
+Each case but `data-filter-constant-*` and `data-decimal-sum-place` also prints as `<case>-report-nl-nl`. With report
+language nl-NL a text differs where the rules name the language: the separators of printed numbers and the dates; and
+a string read as a number or a date reads by the language, so the value itself can change (`"1.5" + 7` prints `8.5`
+and `22`, `Not "2.5"` prints `-3` and `-26`, `"$5" + 7` prints `12` and `#Error`, `"3/15/2026"` equals the date only
+in en-US: `data-numeric-strings`, `data-not-kinds`, `data-date-operators`).
 
 - A Decimal `*`, `+` or `-` whose result passes the Decimal range gives a Double: the Decimal maximum times 2 and the
   maximum plus itself print `1.58456325028529E+29` (nl-NL `1,58456325028529E+29`), half of the maximum plus one, added to
   itself, `7.92281625142643E+28`, and the Double divides as a Double (`2.26366178612184E+28`) (`data-decimal-overflow`).
-- A `Sum` of Decimals that passes the Decimal range prints `#Error` in the first box that uses it, with the warning
-  `rsRuntimeErrorInExpression` "Value was either too large or too small for a Decimal"; every later box that uses the
-  same `Sum` gets the sum of the rows before the row that overflowed (here the first row,
-  `79228162514264337593543950335`, also divided by 7 and joined), whichever form comes first: in
-  `data-decimal-overflow` the plain `Sum` fails, in `data-decimal-sum-order` the `Sum / 7`.
+- A `Sum` of Decimals that passes the Decimal range prints `#Error` in the box that is highest on the page among those
+  that use it, with the warning `rsRuntimeErrorInExpression` "Value was either too large or too small for a Decimal";
+  every other box that uses the same `Sum` gets the sum of the rows before the row that overflowed, the rows after it
+  left out: over 2, 3, the Decimal maximum, 4 they print `5|` and `0.7142857142857142857142857143` (5 / 7)
+  (`data-decimal-sum-rows`). The order of the definition does not decide it: in `data-decimal-sum-place` the box
+  defined first is placed lowest and prints `5`, the highest box (defined second) prints `#Error`. The form does not
+  matter (the plain `Sum` fails in `data-decimal-overflow`, `Sum / 7` in `data-decimal-sum-order`).
 - In arithmetic a Boolean true is -1 and false is 0: `F + 1` prints `0` and `1`, `F * 2` `-2` and `0`, `F - F` `0`,
   `F / 2` `-0.5` and `0`; the constant `True + True` prints `-2`. `Sum` of a Boolean field prints `#Error` with
   `rsAggregateOfNonNumericData`, also divided (`data-boolean-arithmetic`, `data-sum-kinds`).
-- A DateTime takes no arithmetic: `D + 1`, `D * 2`, `Not D` and `D = 5` print `#Error` ("Operator '+' is not defined
-  for type 'Date' and type 'Integer'"), but `D - D` is a time span and prints `00:00:00`. `D = D` prints `True`. A
-  string against a DateTime is read as a date in the report language: `"2026-03-15"` equals midnight of that day in
-  both languages, `"3/15/2026"` only in en-US and `"15-3-2026"` only in nl-NL; a string that is no date of the
-  language prints `#Error` ("Conversion from string "abc" to type 'Date' is not valid") (`data-date-operators`).
+- A DateTime takes no arithmetic: `D + 1`, `D * 2`, `Not D` and `D = 5` print `#Error`, with "Operator '+' is not
+  defined for type 'Date' and type 'Integer'", "Operator '*' is not defined for type 'Date' and type 'Integer'",
+  "Operator 'Not' is not defined for type 'Date'" and "Operator '=' is not defined for type 'Date' and type
+  'Integer'"; `D - D` is a time span and prints `00:00:00`; `D = D` prints `True`. A string against a DateTime is read
+  as a date in the report language: `"2026-03-15"` equals midnight of that day in both languages, `"3/15/2026"` only in
+  en-US and `"15-3-2026"` only in nl-NL; a string that is no date of the language prints `#Error` ("Conversion from
+  string "abc" to type 'Date' is not valid") (`data-date-operators`).
 - A null beside a string in `-`, `*` and `/` counts as 0 when the string reads as a number (`null - "12"` prints
   `-12`, `"12" - null` `12`, `null * "12"` `0`, `null / "12"` `0`, `"12" / null` `∞`) and prints `#Error` when it does
   not ("Input string was not in a correct format"), in either order (`data-null-strings`).
@@ -709,40 +720,47 @@ the numbers and in the dates, as the rules say.
   `CStr` and `&` print the same, except at exactly midnight, where both give the date alone (`3/15/2026`,
   `[15-3-2026]`); one second past midnight keeps the time (`data-date-prints`).
 - A string against a Boolean with `=` is read as a Boolean: `"True"` and `"true"` are true, a string that reads as a
-  number is true unless it is zero (`"1"` and `"-1"` true, `"0"` false), in either order; `"abc"` and `""` print
-  `#Error` ("Input string was not in a correct format") (`data-string-boolean`).
-- `Not` on a Decimal, a Double or a numeric string first makes it a whole number, halves to the even neighbour, then
-  works bit by bit: 2.5 gives `-3` (from 2), 3.5 `-5` (from 4), -2.5 `1` (from -2), `"5"` `-6`, `"2.5"` `-3` (nl-NL reads
-  `"2.5"` as 25: `-26`); the Double 1E+20 prints `#Error` ("Arithmetic operation resulted in an overflow"), `"abc"`
-  and `""` print `#Error` (`data-not-kinds`).
+  number is true unless it is zero (`"1"`, `"-1"` and `"2"` true, `"0"` and `"0.0"` false), in either order; `"abc"` and
+  `""` print `#Error` ("Input string was not in a correct format") (`data-string-boolean`).
+- `Not` on a Decimal, a Double or a numeric string first makes it a whole number, a half going to the even neighbour,
+  then works bit by bit: 2.5 gives `-3` (from 2), 3.5 `-5` (from 4), -2.5 `1` (from -2) as Decimal, as Double and as
+  the strings `"2.5"`, `"3.5"`, `"-2.5"`; `"4.5"` gives `-5` (from 4), `"5"` `-6`. nl-NL reads `"2.5"` as 25 (`-26`),
+  `"3.5"` as 35, `"-2.5"` as -25 (`24`). The Double 1E+20 prints `#Error` ("Arithmetic operation resulted in an
+  overflow"), `"abc"` and `""` print `#Error` (`data-not-kinds`).
 - A string reads as a number in the report language when it holds digits with any of: spaces around them, a leading
   `+`, group separators (en-US `"1,234"` is 1234; nl-NL `"1.234"` is 1234 and `"1.5"` 15), the decimal separator
   (en-US `"1.5"`, nl-NL `"1,5"`), an exponent (`"1e3"` is 1000), the `&H` hexadecimal form (`"&H10"` is 16), the
-  currency sign of the language (en-US `"$5"` is 5; nl-NL `"$5"` prints `#Error`), brackets or a trailing minus for a
-  negative number (`"(5)"` and `"5-"` are -5); more digits than a Decimal holds read as a Double (30 digits plus 7
-  prints `1.23456789012346E+29`). `"12abc"`, `""` and `"Infinity"` print `#Error` in `+`, `*` and `=`
+  currency sign of the language before or after the digits (en-US `"$5"` is 5 and `"€5"`, `"5 €"` print `#Error`; nl-NL
+  `"€5"` and `"5 €"` are 5 and `"$5"` prints `#Error`), brackets or a trailing minus for a negative number (`"(5)"` and
+  `"5-"` are -5). `"12abc"`, `""` and `"Infinity"` print `#Error` in `+`, `*` and `=`. The number is a Double, whatever
+  its digits: `"12" / 7` prints `1.71428571428571`, strings of 28, 29 and 30 digits plus 7 print
+  `1.23456789012346E+27`, `E+28`, `E+29`, and `"12345678901234567890.5" + 7` prints `1.23456789012346E+19`
   (`data-numeric-strings`).
-- `Sum` of an Int32 field past the Int32 range, and of an Int64 field past the Int64 range, is a Double: Int32
+- `Sum` of an Int32 field is a Double, inside the Int32 range and past it: 1 and 2 sum to `3`, and `3 * 2147483647 *
+  2147483647` prints `1.38350580423973E+19` (an Int32 or Int64 would give all 20 digits as a Decimal); Int32
   maximum, maximum and 1 sum to `4294967295`, times 1000000000 print `4.294967295E+18` and times itself
-  `1.84467440651196E+19`; Int64 maximum and 1 print `9.22337203685478E+18`. `Sum` of Doubles is a Double (0.1 and
-  0.2: `0.3`, divided by 7 15 digits); `Sum` of Decimal × Double products is a Double (`4.125`, divided by 7
-  `0.589285714285714`) and of Int32 × Decimal products a Decimal with the scale of the products (`13.50`, divided by 7
-  28 decimals). `Sum` of a String field, even of numeric strings, prints `#Error` with
-  `rsAggregateOfNonNumericData` (`data-sum-kinds`).
-- A `Format` that does not fit the type works as the type's own pattern: a DateTime with `n2` prints `n2`, an Int32,
-  Decimal or Double with `yyyy-MM-dd` prints `yyyy-MM-dd` (letters without meaning in the pattern print as written); a
-  Boolean ignores every `Format` and prints `True` (`data-format-mismatch`).
-- `n2` and `f2` print infinity, minus infinity and not-a-number as `∞`, `-∞` and `NaN` in both languages; a value that
-  prints as zero loses its minus (-0.001 and -0.004 print `0.00` as Decimal and as Double) while -0.005 prints `-0.01`;
-  negative zero prints `0.00`, and `0` without `Format`. Without `Format` -0.001, -0.004 and -0.005 print as they are
-  (`data-format-edges`).
+  `1.84467440651196E+19`. `Sum` of an Int64 field past the Int64 range is a Double: Int64 maximum and 1 print
+  `9.22337203685478E+18`. `Sum` of Doubles is a Double (0.1 and 0.2: `0.3`, divided by 7 15 digits); `Sum` of
+  Decimal × Double products is a Double (`4.125`, divided by 7 `0.589285714285714`) and of Int32 × Decimal products a
+  Decimal with the scale of the products (`13.50`, divided by 7 28 decimals). `Sum` of a String field, even of numeric
+  strings, prints `#Error` with `rsAggregateOfNonNumericData` (`data-sum-kinds`).
+- A `Format` that does not fit the type works as a pattern of the value's own type, not as text: `f2` on a DateTime
+  is tenths of a second and a 2 (14:30:05.7 prints `72`, 14:30:05 `02`); `n2` on a DateTime prints `n2`; a date
+  pattern on a number has no digit in it, so it prints as written, with a minus for a negative number (`MM-dd-yyyy`
+  on 12 and 1234.5 prints `MM-dd-yyyy`, on -12 and -1234.5 `-MM-dd-yyyy`; the same for `yyyy-MM-dd`, `MMMM yyyy`,
+  `dd/MM/yyyy`); a Boolean ignores every `Format` and prints `True` (`data-format-mismatch`).
+- `n2` and `f2` print infinity, minus infinity and not-a-number as `∞`, `-∞` and `NaN` in both languages. A negative
+  value that prints as zero loses its minus, as Decimal and as Double: -0.001 and -0.004 print `0.00` under `n2` and
+  `f2`, -0.0004 prints `0.000` under `n3`, -0.00004 `0.0000` under `n4`; -0.005 prints `-0.01`; negative zero prints
+  `0.00`, and `0` without `Format`. Without `Format` -0.001, -0.004 and -0.005 print as they are (`data-format-edges`).
 - `=` compares strings with letters outside ASCII exactly: é = É, ß = SS, ß = ss, i = İ, I = İ, i = I and the dz digraph
   forms all print `False`, é = é `True` (`data-case-folding`).
 - A group key ignores case letter by letter, as the upper case of each letter: é and É are one group (2 rows), the dz
-  digraph forms ǆ, ǅ and Ǆ are one group (3), i and I are one (2), while ß and SS (or ss) stay apart and İ stays apart
-  from i and I. An `Equal` filter compares by the language's rules for text ignoring case, so it matches more:
-  `="É"` keeps é and É, `="ß"` keeps ß, SS and ss, `="İ"` and `="i"` both keep i, I and İ. The same with report
-  language nl-NL (`data-case-folding`).
+  digraph forms ǆ, ǅ and Ǆ are one group (3), i and I are one (2), σ, ς and Σ are one (3), while ß and SS (or ss) stay
+  apart and İ stays apart from i and I. Lower case would give other groups: in the simple case mapping of Unicode the lower case of İ is i, and ς stays ς.
+  An `Equal` filter, ignoring case, matches more pairs: `="É"` keeps é and É, `="ß"` keeps ß, SS and ss, `="İ"` and
+  `="i"` both keep i, I and İ (`data-case-folding`). Neither the report language (absent or nl-NL) nor the thread
+  culture (en-US, nl-NL, tr-TR) changes any of these texts (`data-case-folding-*`).
 - A filter value without `=` is a String constant: against a String field it compares as a string (`5` keeps `"5"`,
   not `"05"`; `abc` keeps `ABC` and `abc`, ignoring case), against an Int32, Int64 or Decimal field the whole
   rendering fails ("Cannot compare data of types System.Int32 and System.String", `System.Int64`, `System.Decimal`)

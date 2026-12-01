@@ -5,7 +5,7 @@
       <Textbox Name="R0Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntWide) of Int32 max, max, 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntSmall) of 1, 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>0pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -15,7 +15,7 @@
       <Textbox Name="R0Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntWide")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntSmall")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>0pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -25,7 +25,7 @@
       <Textbox Name="R1Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntWide) of Int32 max, max, 1 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntSmall) of 1, 2 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>16pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -35,7 +35,7 @@
       <Textbox Name="R1Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntWide") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntSmall") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>16pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -45,7 +45,7 @@
       <Textbox Name="R2Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntWide) of Int32 max, max, 1 * 1000000000</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntSmall) of 1, 2 * 2147483647 * 2147483647</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>32pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -55,7 +55,7 @@
       <Textbox Name="R2Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntWide") * 1000000000</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntSmall") * 2147483647 * 2147483647</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>32pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -65,7 +65,7 @@
       <Textbox Name="R3Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntWide) of Int32 max, max, 1 * itself</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntWide) of Int32 max, max, 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>48pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -75,7 +75,7 @@
       <Textbox Name="R3Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntWide") * Sum(Fields!Qty.Value, "IntWide")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntWide")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>48pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -85,7 +85,7 @@
       <Textbox Name="R4Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Big, LongWide) of Int64 max, 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntWide) of Int32 max, max, 1 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>64pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -95,7 +95,7 @@
       <Textbox Name="R4Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Big.Value, "LongWide")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntWide") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>64pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -105,7 +105,7 @@
       <Textbox Name="R5Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Big, LongWide) of Int64 max, 1 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntWide) of Int32 max, max, 1 * 1000000000</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>80pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -115,7 +115,7 @@
       <Textbox Name="R5Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Big.Value, "LongWide") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntWide") * 1000000000</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>80pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -125,7 +125,7 @@
       <Textbox Name="R6Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Big, LongWide) of Int64 max, 1 &amp; |</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Qty, IntWide) of Int32 max, max, 1 * itself</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>96pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -135,7 +135,7 @@
       <Textbox Name="R6Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Big.Value, "LongWide") &amp; "|"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Qty.Value, "IntWide") * Sum(Fields!Qty.Value, "IntWide")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>96pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -145,7 +145,7 @@
       <Textbox Name="R7Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Weight, Doubles) of 0.1, 0.2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Big, LongWide) of Int64 max, 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>112pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -155,7 +155,7 @@
       <Textbox Name="R7Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Weight.Value, "Doubles")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Big.Value, "LongWide")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>112pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -165,7 +165,7 @@
       <Textbox Name="R8Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Weight, Doubles) of 0.1, 0.2 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Big, LongWide) of Int64 max, 1 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>128pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -175,7 +175,7 @@
       <Textbox Name="R8Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Weight.Value, "Doubles") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Big.Value, "LongWide") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>128pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -185,7 +185,7 @@
       <Textbox Name="R9Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Dec * Dbl, Products) 1.5*2 + 2.25*0.5</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Big, LongWide) of Int64 max, 1 &amp; |</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>144pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -195,7 +195,7 @@
       <Textbox Name="R9Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Dec.Value * Fields!Dbl.Value, "Products")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Big.Value, "LongWide") &amp; "|"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>144pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -205,7 +205,7 @@
       <Textbox Name="R10Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Dec * Dbl, Products) 1.5*2 + 2.25*0.5 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Weight, Doubles) of 0.1, 0.2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>160pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -215,7 +215,7 @@
       <Textbox Name="R10Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Dec.Value * Fields!Dbl.Value, "Products") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Weight.Value, "Doubles")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>160pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -225,7 +225,7 @@
       <Textbox Name="R11Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Int * Dec, Products) 3*1.5 + 4*2.25</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Weight, Doubles) of 0.1, 0.2 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>176pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -235,7 +235,7 @@
       <Textbox Name="R11Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Int.Value * Fields!Dec.Value, "Products")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Weight.Value, "Doubles") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>176pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -245,7 +245,7 @@
       <Textbox Name="R12Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Int * Dec, Products) 3*1.5 + 4*2.25 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Dec * Dbl, Products) 1.5*2 + 2.25*0.5</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>192pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -255,7 +255,7 @@
       <Textbox Name="R12Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Int.Value * Fields!Dec.Value, "Products") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Dec.Value * Fields!Dbl.Value, "Products")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>192pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -265,7 +265,7 @@
       <Textbox Name="R13Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Text, NumberTexts) of "12", "7"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Dec * Dbl, Products) 1.5*2 + 2.25*0.5 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>208pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -275,7 +275,7 @@
       <Textbox Name="R13Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Text.Value, "NumberTexts")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Dec.Value * Fields!Dbl.Value, "Products") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>208pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -285,7 +285,7 @@
       <Textbox Name="R14Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Text, NumberTexts) of "12", "7" / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Int * Dec, Products) 3*1.5 + 4*2.25</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>224pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -295,7 +295,7 @@
       <Textbox Name="R14Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Text.Value, "NumberTexts") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Int.Value * Fields!Dec.Value, "Products")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>224pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -305,7 +305,7 @@
       <Textbox Name="R15Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Text, NumberTexts) of "12", "7" &amp; |</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Int * Dec, Products) 3*1.5 + 4*2.25 / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>240pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -315,7 +315,7 @@
       <Textbox Name="R15Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Text.Value, "NumberTexts") &amp; "|"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Int.Value * Fields!Dec.Value, "Products") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>240pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -325,7 +325,7 @@
       <Textbox Name="R16Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Flag, Flags) of true, false, true</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Text, NumberTexts) of "12", "7"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>256pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -335,7 +335,7 @@
       <Textbox Name="R16Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Flag.Value, "Flags")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Text.Value, "NumberTexts")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>256pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
@@ -345,7 +345,7 @@
       <Textbox Name="R17Label">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Flag, Flags) of true, false, true / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Text, NumberTexts) of "12", "7" / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>272pt</Top>
         <Left>0pt</Left>
         <Height>16pt</Height>
@@ -355,19 +355,79 @@
       <Textbox Name="R17Value">
         <CanGrow>true</CanGrow>
         <KeepTogether>true</KeepTogether>
-        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Flag.Value, "Flags") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Text.Value, "NumberTexts") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
         <Top>272pt</Top>
         <Left>240pt</Left>
         <Height>16pt</Height>
         <Width>330pt</Width>
         <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
       </Textbox>
+      <Textbox Name="R18Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Text, NumberTexts) of "12", "7" &amp; |</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>288pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R18Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Text.Value, "NumberTexts") &amp; "|"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>288pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R19Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Flag, Flags) of true, false, true</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>304pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R19Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Flag.Value, "Flags")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>304pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R20Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>Sum(Flag, Flags) of true, false, true / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>320pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R20Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Sum(Fields!Flag.Value, "Flags") / 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>320pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
     </ReportItems>
-    <Height>288pt</Height>
+    <Height>336pt</Height>
   </Body>
   <Width>570pt</Width>
   <Page>
-    <PageHeight>528pt</PageHeight>
+    <PageHeight>576pt</PageHeight>
     <PageWidth>610pt</PageWidth>
     <LeftMargin>20pt</LeftMargin>
     <RightMargin>20pt</RightMargin>
@@ -412,6 +472,14 @@
         <Field Name="DblZero"><DataField>DblZero</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="DblMinusOne"><DataField>DblMinusOne</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
         <Field Name="IntValue"><DataField>IntValue</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntTwelve"><DataField>IntTwelve</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntMinus12"><DataField>IntMinus12</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="DecMinusValue"><DataField>DecMinusValue</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus00004"><DataField>DecMinus00004</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus000004"><DataField>DecMinus000004</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DblMinus00004"><DataField>DblMinus00004</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus000004"><DataField>DblMinus000004</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DateFraction"><DataField>DateFraction</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
         <Field Name="Yes"><DataField>Yes</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
         <Field Name="No"><DataField>No</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
         <Field Name="DateMidnight"><DataField>DateMidnight</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
@@ -459,6 +527,25 @@
         <Field Name="S24"><DataField>S24</DataField><rd:TypeName>System.String</rd:TypeName></Field>
         <Field Name="S25"><DataField>S25</DataField><rd:TypeName>System.String</rd:TypeName></Field>
         <Field Name="S26"><DataField>S26</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S27"><DataField>S27</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S28"><DataField>S28</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S29"><DataField>S29</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S30"><DataField>S30</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S31"><DataField>S31</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S32"><DataField>S32</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S33"><DataField>S33</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S34"><DataField>S34</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S35"><DataField>S35</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="S36"><DataField>S36</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+    <DataSet Name="IntSmall">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="Qty"><DataField>Qty</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
       </Fields>
     </DataSet>
     <DataSet Name="IntWide">

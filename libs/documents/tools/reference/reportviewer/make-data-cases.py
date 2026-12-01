@@ -711,7 +711,10 @@ KINDS = {
     "DblValue": ("Double", 1234.5), "DblMinus0001": ("Double", -0.001), "DblMinus0004": ("Double", -0.004),
     "DblMinus0005": ("Double", -0.005), "DblSeven": ("Double", 7.0), "DblZero": ("Double", 0.0),
     "DblMinusOne": ("Double", -1.0),
-    "IntValue": ("Int32", 1234),
+    "IntValue": ("Int32", 1234), "IntTwelve": ("Int32", 12), "IntMinus12": ("Int32", -12),
+    "DecMinusValue": ("Decimal", "-1234.5"), "DecMinus00004": ("Decimal", "-0.0004"),
+    "DecMinus000004": ("Decimal", "-0.00004"), "DblMinus00004": ("Double", -0.0004), "DblMinus000004": ("Double", -0.00004),
+    "DateFraction": ("DateTime", "2026-03-15T14:30:05.7"),
     "Yes": ("Boolean", True), "No": ("Boolean", False),
     "DateMidnight": ("DateTime", "2026-03-15T00:00:00"), "DateAfternoon": ("DateTime", "2026-03-15T14:30:05"),
     "Time0905": ("DateTime", "2026-03-15T09:05:07"), "Time0001": ("DateTime", "2026-03-15T00:00:01"),
@@ -724,7 +727,8 @@ KINDS = {
 # Strings that the cases read as numbers, Booleans or dates; field S<n> holds STRINGS[n].
 STRINGS = ["12", "abc", "", "True", "true", "1", "0", "-1", "5", "2.5", " 12 ", "+12", "1,234", "1.234", "1.5", "1,5",
            "1e3", "&H10", "$5", "(5)", "5-", "12abc", "Infinity", "123456789012345678901234567890", "2026-03-15",
-           "3/15/2026", "15-3-2026"]
+           "3/15/2026", "15-3-2026", "€5", "5 €", "3.5", "-2.5", "4.5", "2", "0.0",
+           "1234567890123456789012345678", "12345678901234567890123456789", "12345678901234567890.5"]
 KINDS.update({f"S{index}": ("String", value) for index, value in enumerate(STRINGS)})
 KIND_FIELDS = {name: kind for name, (kind, _) in KINDS.items()}
 KIND_DATA = {"Kinds": {"fields": KIND_FIELDS, "rows": [{name: value for name, (_, value) in KINDS.items()}]}}
@@ -764,6 +768,32 @@ def decimal_sum_order_rows():
             Row("Sum(Dec, DecRows) of two Decimal maximums", '=Sum(Fields!Dec.Value, "DecRows")'),
             Row("Sum(Dec, DecRows) once more", '=Sum(Fields!Dec.Value, "DecRows")')]
     return rows, decimal_overflow_rows()[1]
+
+
+DEC_STEPS = {"DecSteps": {"fields": {"Dec": "Decimal"},
+                          "rows": [{"Dec": "2"}, {"Dec": "3"}, {"Dec": DEC_MAX}, {"Dec": "4"}]}}
+
+
+def decimal_sum_rows_rows():
+    """An overflowing Sum over rows 2, 3, the Decimal maximum, 4: before the overflow 5, first row 2, without it 9."""
+    rows = [Row("Sum(Dec, DecSteps) of 2, 3, Decimal max, 4", '=Sum(Fields!Dec.Value, "DecSteps")'),
+            Row("Sum(Dec, DecSteps) & |", '=Sum(Fields!Dec.Value, "DecSteps") & "|"'),
+            Row("Sum(Dec, DecSteps) / 7", '=Sum(Fields!Dec.Value, "DecSteps") / 7')]
+    return rows, DEC_STEPS
+
+
+def decimal_sum_place_case():
+    """The rows of data-decimal-sum-rows where the first box in definition order is the lowest on the page: against
+    the rule of the data cases, reading order here is NOT definition order (the first box defined is the third read)."""
+    rows = [Row("defined first, placed third: Sum(Dec, DecSteps)", '=Sum(Fields!Dec.Value, "DecSteps")'),
+            Row("defined second, placed first: Sum(Dec, DecSteps) & |", '=Sum(Fields!Dec.Value, "DecSteps") & "|"'),
+            Row("defined third, placed second: Sum(Dec, DecSteps) / 7", '=Sum(Fields!Dec.Value, "DecSteps") / 7')]
+    items = []
+    for index, (row, place) in enumerate(zip(rows, (2, 0, 1))):
+        y = place * ROW
+        items.append(textbox(f"R{index}Label", 0, y, LABEL_WIDTH, row.label))
+        items.append(textbox(f"R{index}Value", VALUE_LEFT, y, VALUE_WIDTH, row.value))
+    return items, len(rows) * ROW, DEC_STEPS
 
 
 def boolean_rows():
@@ -808,7 +838,7 @@ def date_print_rows():
 
 def string_boolean_rows():
     rows = []
-    for text in ("True", "true", "1", "0", "-1", "abc", ""):
+    for text in ("True", "true", "1", "0", "-1", "abc", "", "2", "0.0"):
         for name, shown_as in (("Yes", "true"), ("No", "false")):
             rows += [Row(f"S {quoted(text)} = F {shown_as}", f"={s(text)} = {k(name)}"),
                      Row(f"F {shown_as} = S {quoted(text)}", f"={k(name)} = {s(text)}")]
@@ -819,16 +849,19 @@ def not_rows():
     rows = [Row(f"Not {label}", f"=Not {k(name)}") for name, label in (
         ("Dec25", "Decimal 2.5"), ("Dec35", "Decimal 3.5"), ("DecMinus25", "Decimal -2.5"), ("Dbl25", "Double 2.5"),
         ("Dbl35", "Double 3.5"), ("DblMinus25", "Double -2.5"), ("DblHuge", "Double 1E+20"))]
-    rows += [Row(f"Not S {quoted(text)}", f"=Not {s(text)}") for text in ("5", "2.5", "abc", "")]
+    rows += [Row(f"Not S {quoted(text)}", f"=Not {s(text)}") for text in ("5", "2.5", "abc", "", "3.5", "-2.5", "4.5")]
     return rows, {}
 
 
 def numeric_string_rows():
     rows = []
     for text in (" 12 ", "+12", "1,234", "1.234", "1.5", "1,5", "1e3", "&H10", "$5", "(5)", "5-", "12abc", "",
-                 "Infinity", "123456789012345678901234567890"):
+                 "Infinity", "123456789012345678901234567890", "€5", "5 €"):
         rows += [Row(f"S {quoted(text)} + 7", f"={s(text)} + 7"), Row(f"S {quoted(text)} * 2", f"={s(text)} * 2"),
                  Row(f"S {quoted(text)} = 12", f"={s(text)} = 12")]
+    for text in ("1234567890123456789012345678", "12345678901234567890123456789", "123456789012345678901234567890",
+                 "12345678901234567890.5", "12"):
+        rows += [Row(f"S {quoted(text)} + 7", f"={s(text)} + 7"), Row(f"S {quoted(text)} / 7", f"={s(text)} / 7")]
     return rows, {}
 
 
@@ -837,7 +870,9 @@ def sum_kind_rows():
         result = [Row(label, f"={expression}"), Row(f"{label} / 7", f"={expression} / 7")]
         return result + [Row(f"{label} {suffix}", f"={expression} {tail}") for suffix, tail in extra]
 
-    rows = sums("Sum(Qty, IntWide) of Int32 max, max, 1", 'Sum(Fields!Qty.Value, "IntWide")',
+    rows = sums("Sum(Qty, IntSmall) of 1, 2", 'Sum(Fields!Qty.Value, "IntSmall")',
+                [("* 2147483647 * 2147483647", "* 2147483647 * 2147483647")])
+    rows += sums("Sum(Qty, IntWide) of Int32 max, max, 1", 'Sum(Fields!Qty.Value, "IntWide")',
                 [("* 1000000000", "* 1000000000"),
                  ("* itself", '* Sum(Fields!Qty.Value, "IntWide")')])
     rows += sums("Sum(Big, LongWide) of Int64 max, 1", 'Sum(Fields!Big.Value, "LongWide")', [("& |", '& "|"')])
@@ -846,7 +881,8 @@ def sum_kind_rows():
     rows += sums("Sum(Int * Dec, Products) 3*1.5 + 4*2.25", 'Sum(Fields!Int.Value * Fields!Dec.Value, "Products")')
     rows += sums("Sum(Text, NumberTexts) of \"12\", \"7\"", 'Sum(Fields!Text.Value, "NumberTexts")', [("& |", '& "|"')])
     rows += sums("Sum(Flag, Flags) of true, false, true", 'Sum(Fields!Flag.Value, "Flags")')
-    data = {"IntWide": {"fields": {"Qty": "Int32"}, "rows": [{"Qty": 2147483647}, {"Qty": 2147483647}, {"Qty": 1}]},
+    data = {"IntSmall": {"fields": {"Qty": "Int32"}, "rows": [{"Qty": 1}, {"Qty": 2}]},
+            "IntWide": {"fields": {"Qty": "Int32"}, "rows": [{"Qty": 2147483647}, {"Qty": 2147483647}, {"Qty": 1}]},
             "LongWide": {"fields": {"Big": "Int64"}, "rows": [{"Big": 9223372036854775807}, {"Big": 1}]},
             "Doubles": {"fields": {"Weight": "Double"}, "rows": [{"Weight": 0.1}, {"Weight": 0.2}]},
             "Products": {"fields": {"Dec": "Decimal", "Dbl": "Double", "Int": "Int32"},
@@ -860,7 +896,13 @@ def format_mismatch_rows():
     rows = [Row(f"{fmt} {label}", f"={k(name)}", {"Format": fmt}) for fmt, name, label in (
         ("n2", "DateAfternoon", "DateTime 2026-03-15 14:30:05"), ("n2", "Yes", "Boolean true"),
         ("yyyy-MM-dd", "IntValue", "Int32 1234"), ("yyyy-MM-dd", "DecValue", "Decimal 1234.5"),
-        ("yyyy-MM-dd", "DblValue", "Double 1234.5"), ("MMMM yyyy", "Yes", "Boolean true"))]
+        ("yyyy-MM-dd", "DblValue", "Double 1234.5"), ("MMMM yyyy", "Yes", "Boolean true"),
+        ("f2", "DateFraction", "DateTime 2026-03-15 14:30:05.7"), ("n2", "DateFraction", "DateTime 2026-03-15 14:30:05.7"),
+        ("f2", "DateAfternoon", "DateTime 2026-03-15 14:30:05"))]
+    rows += [Row(f"{fmt} {label}", f"={k(name)}", {"Format": fmt})
+             for fmt in ("yyyy-MM-dd", "MMMM yyyy", "MM-dd-yyyy", "dd/MM/yyyy")
+             for name, label in (("IntTwelve", "Int32 12"), ("IntMinus12", "Int32 -12"), ("DecValue", "Decimal 1234.5"),
+                                 ("DecMinusValue", "Decimal -1234.5"))]
     return rows, {}
 
 
@@ -874,11 +916,15 @@ def format_edge_rows():
               ("Double -1 * 0 (negative zero)", f"{k('DblMinusOne')} * {k('DblZero')}")]
     rows = [Row(f"{fmt} {label}", f"={expression}", {"Format": fmt}) for fmt in ("n2", "f2") for label, expression in values]
     rows += [Row(f"default {label}", f"={expression}") for label, expression in values[3:]]
+    rows += [Row(f"{fmt} {label}", f"={k(name)}", {"Format": fmt}) for fmt, name, label in (
+        ("n3", "DecMinus00004", "Decimal -0.0004"), ("n3", "DblMinus00004", "Double -0.0004"),
+        ("n4", "DecMinus000004", "Decimal -0.00004"), ("n4", "DblMinus000004", "Double -0.00004"))]
     return rows, {}
 
 
 LETTER_ROWS = ["é", "É", "ß", "SS", "ss", "i", "I", "İ"]
 DIGRAPH_ROWS = ["ǆ", "ǅ", "Ǆ"]
+SIGMA_ROWS = ["σ", "ς", "Σ"]
 
 
 def case_folding_case():
@@ -889,24 +935,32 @@ def case_folding_case():
     rows = [Row(label, f"={k(a)} = {k(b)}") for a, b, label in pairs]
     rows.append(Row("rows of Letters in data order", "é É ß SS ss i I İ"))
     rows.append(Row("rows of Digraphs in data order", "dz digraph lower, title, upper"))
+    rows.append(Row("rows of Sigmas in data order", "sigma, final sigma, capital sigma"))
     group_rows = labelled("group", [["First(Key)", "=First(Fields!Key.Value)", "CountRows()", "=CountRows()"]])
     digraph_rows = labelled("group", [["CountRows()", "=CountRows()", "First(Key) = lower",
                                        '=First(Fields!Key.Value) = "ǆ"'],
                                       ["First(Key) = title", '=First(Fields!Key.Value) = "ǅ"', "First(Key) = upper",
                                        '=First(Fields!Key.Value) = "Ǆ"']])
+    sigma_rows = labelled("group", [["CountRows()", "=CountRows()", "First(Key) = sigma",
+                                     '=First(Fields!Key.Value) = "σ"'],
+                                    ["First(Key) = final sigma", '=First(Fields!Key.Value) = "ς"',
+                                     "First(Key) = capital sigma", '=First(Fields!Key.Value) = "Σ"']])
     detail = labelled("detail", [["Key", "=Fields!Key.Value", "", ""]])
     footer = labelled("footer", [["CountRows()", "=CountRows()", "", ""]])
     filters = [("ByE", "É"), ("BySharp", "ß"), ("ByDotI", "İ"), ("ByLowI", "i")]
     builders = [lambda top: table("LetterGroups", "Letters", top, [["groups on Key", "", "", ""]], [], [],
                                   group=("ByKey", "=Fields!Key.Value", group_rows, [])),
                 lambda top: table("DigraphGroups", "Digraphs", top, [["groups on Key", "", "", ""]], [], [],
-                                  group=("ByDigraph", "=Fields!Key.Value", digraph_rows, []))]
+                                  group=("ByDigraph", "=Fields!Key.Value", digraph_rows, [])),
+                lambda top: table("SigmaGroups", "Sigmas", top, [["groups on Key", "", "", ""]], [], [],
+                                  group=("BySigma", "=Fields!Key.Value", sigma_rows, []))]
     builders += [lambda top, spec=spec: table(spec[0], "Letters", top, [[f"table filter Key = {spec[1]}", "", "", ""]],
                                               detail, footer, filters=[("=Fields!Key.Value", f'="{spec[1]}"')])
                  for spec in filters]
     items, bottom = body_and_tables(rows, builders)
     data = {"Letters": {"fields": {"Key": "String"}, "rows": [{"Key": key} for key in LETTER_ROWS]},
-            "Digraphs": {"fields": {"Key": "String"}, "rows": [{"Key": key} for key in DIGRAPH_ROWS]}}
+            "Digraphs": {"fields": {"Key": "String"}, "rows": [{"Key": key} for key in DIGRAPH_ROWS]},
+            "Sigmas": {"fields": {"Key": "String"}, "rows": [{"Key": key} for key in SIGMA_ROWS]}}
     return items, bottom, data
 
 
@@ -914,6 +968,7 @@ def case_folding_case():
 # and as `<name>-report-nl-nl` with report language nl-NL.
 EDGE_CASES = {
     "data-decimal-overflow": decimal_overflow_rows, "data-decimal-sum-order": decimal_sum_order_rows,
+    "data-decimal-sum-rows": decimal_sum_rows_rows,
     "data-boolean-arithmetic": boolean_rows,
     "data-date-operators": date_operator_rows, "data-null-strings": null_string_rows,
     "data-date-prints": date_print_rows, "data-string-boolean": string_boolean_rows, "data-not-kinds": not_rows,
@@ -956,6 +1011,15 @@ def write_edge_cases(folder):
     for suffix, language in (("", None), ("-report-nl-nl", "nl-NL")):
         write_definition(folder, "data-case-folding" + suffix, report(items, bottom, sets, language=language))
         write_case(folder, "data-case-folding" + suffix, "data-case-folding" + suffix, data_sets=data)
+        # The same definitions under other thread cultures: <definition>-<culture>.
+        for culture in ("nl-NL", "tr-TR"):
+            write_case(folder, f"data-case-folding{suffix}-{culture.lower()}", "data-case-folding" + suffix, culture,
+                       data_sets=data)
+    items, bottom, steps = decimal_sum_place_case()
+    data = dict(KIND_DATA, **steps)
+    sets = {set_name: (given["fields"], None) for set_name, given in data.items()}
+    write_definition(folder, "data-decimal-sum-place", report(items, bottom, sets))
+    write_case(folder, "data-decimal-sum-place", "data-decimal-sum-place", data_sets=data)
     data = {"Fives": {"fields": FIVE_FIELDS, "rows": FIVE_ROWS}}
     for name, (field, constant) in CONSTANT_FILTERS.items():
         items, bottom = constant_filter_case(field, constant)
