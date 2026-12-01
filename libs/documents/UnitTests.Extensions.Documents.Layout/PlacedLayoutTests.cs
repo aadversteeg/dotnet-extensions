@@ -449,6 +449,21 @@ public class PlacedLayoutTests
         ShouldBeAt(page, u, 20 + 70 + 26.552);
     }
 
+    /// <summary><c>table-repeat-0</c>, <c>-1</c>, <c>-4</c>: a table is as high as the rows it prints, its designed height
+    /// (the sum of its designed rows, 60) playing no part beyond the pushing: with no data rows only the header and footer
+    /// rows print and the item under it moves up by 20; with one as designed; with four 60 pt down.</summary>
+    [Theory]
+    [InlineData(0, 70)]
+    [InlineData(1, 90)]
+    [InlineData(4, 150)]
+    public void A_table_is_as_high_as_the_rows_it_prints(int dataRows, double underTop)
+    {
+        var s = new Scene();
+        Box[] rows = [s.Row(20, s.Cell(), s.Cell()), .. Enumerable.Range(0, dataRows).Select(_ => s.Row(20, s.Cell(), s.Cell())), s.Row(20, s.Cell(), s.Cell())];
+        var u = s.Text(0, 70, 200);
+        ShouldBeAt(Painted(s.Table(0, 0, [100, 100], rows, designed: 60), u), u, underTop);
+    }
+
     // Borders and fills: the lines the page model draws against the strokes the reference measured.
 
     /// <summary>The border lines of every bordered item in a case against the strokes of its <c>shapes.txt</c>: each
@@ -687,6 +702,27 @@ public class PlacedLayoutTests
         cellFills.Should().HaveCount(4);
         cellLines.Min().Should().BeGreaterThan(cellFills.Max());
         tableLines.Min().Should().BeGreaterThan(cellLines.Max());
+    }
+
+    /// <summary><c>table-borders</c>, <c>order.txt</c>: each cell's fill and text, cell by cell, before the borders of the
+    /// cells: the text of the first cell comes before the fill of the second, and every text before the first line.</summary>
+    [Fact]
+    public void A_table_draws_each_cells_text_with_its_fill_before_the_borders()
+    {
+        var s = new Scene();
+        Box Texted(string text) => s.Cell(border: Border.All(SolidBlack), content: Models.Paragraph(s.Next().Value + 1000, text));
+        var (first, second) = (Texted("one"), Texted("two"));
+        var items = Painted(s.Table(10, 10, [80, 100], [s.Row(20, first, second)])).Items.ToList();
+        var firstFill = items.FindIndex(item => item is FillRectangle fill && fill.Color == first.Style.Background);
+        var secondFill = items.FindIndex(item => item is FillRectangle fill && fill.Color == second.Style.Background);
+        var glyphs = items.Select((item, index) => (item, index)).Where(entry => entry.item is GlyphRun).Select(entry => entry.index).ToList();
+        var lines = items.Select((item, index) => (item, index)).Where(entry => entry.item is FillRectangle { Color: var colour } && colour == Color.Black).Select(entry => entry.index).ToList();
+        glyphs.Should().HaveCount(2);
+        lines.Should().HaveCount(8);
+        firstFill.Should().BeLessThan(glyphs[0]);
+        glyphs[0].Should().BeLessThan(secondFill);
+        secondFill.Should().BeLessThan(glyphs[1]);
+        glyphs[1].Should().BeLessThan(lines.Min());
     }
 
     // The rule against an independent statement of it.
