@@ -204,7 +204,10 @@ public static class ModelCheck
                     : parent.Layout == LayoutAlgorithmId.Inline ? Place.InLine
                     : isRow ? Place.InRow
                     : Place.Other;
-                var childMeasured = measured || parent.Layout == LayoutAlgorithmId.Tracks || parent.Layout == LayoutAlgorithmId.MarginBoxes;
+                // The children of a placed box are laid out at the widths of their places, never sized by the intrinsic
+                // widths of their content, also inside a table.
+                var childMeasured = parent.Layout != LayoutAlgorithmId.Placed
+                    && (measured || parent.Layout == LayoutAlgorithmId.Tracks || parent.Layout == LayoutAlgorithmId.MarginBoxes);
                 foreach (var child in parent.Children)
                 {
                     var isLevel = child is Box { Style.TableDisplay: TableDisplay.None } or InlineGroup && !isRow;

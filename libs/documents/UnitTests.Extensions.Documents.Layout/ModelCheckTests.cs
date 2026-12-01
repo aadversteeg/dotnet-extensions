@@ -386,4 +386,81 @@ public class ModelCheckTests
         error.Metadata![ErrorMetadataKeys.Node].Should().BeOneOf("#10000", "#20000", "#30000", "#40000", "#90000");
         error.Message.Should().Contain(TableSlots.MaxDocumentSlots.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
+
+    private static Placement Place(double left, double top, double width = 100, double height = 20) => new(left.Pt(), top.Pt(), width.Pt(), height.Pt());
+
+    private static Box PlacedItem(int id, Placement? placement, BoxStyle? style = null) =>
+        new(new NodeId(id), SemanticRole.Generic, LayoutAlgorithmId.Flow, (style ?? BoxStyle.Initial) with { Placement = placement }, [], At(0));
+
+    private static StyledDocument Placed(params Node[] children) =>
+        Document(new Box(new NodeId(1), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [.. children], At(0)));
+
+    /// <summary>Every child of a placed box is a box with a placement: a box without one, and a text run, are refused at the
+    /// child (Input.Invalid.NotApplicable).</summary>
+    [Fact]
+    public void A_child_of_a_placed_box_without_a_placement_is_refused()
+    {
+        var error = Refused(Placed(PlacedItem(2, Place(0, 0)), PlacedItem(3, null)));
+        error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.NotApplicable);
+        error.Metadata![ErrorMetadataKeys.Node].Should().Be("#3");
+        error.Metadata![ErrorMetadataKeys.Property].Should().Be("placement");
+
+        Refused(Placed(new TextRun(new NodeId(4), "x", Text(), At(0)))).Code.Should().Be(DocumentErrorCodes.Input.Invalid.NotApplicable);
+    }
+
+    /// <summary>A placement on a box that is no child of a placed box (a child of block flow, or a root) is refused at the box
+    /// (Input.Invalid.NotApplicable).</summary>
+    [Fact]
+    public void A_placement_on_a_child_of_another_algorithm_is_refused()
+    {
+        var error = Refused(Document(PlacedItem(5, Place(0, 0))));
+        error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.NotApplicable);
+        error.Metadata![ErrorMetadataKeys.Node].Should().Be("#5");
+
+        var root = Document() with { Root = PlacedItem(0, Place(0, 0)) };
+        Refused(root).Code.Should().Be(DocumentErrorCodes.Input.Invalid.NotApplicable);
+    }
+
+    /// <summary>A negative or non-finite place or size, or one longer than <see cref="ModelLimits.MaxLength"/>, is refused
+    /// at the child (Input.Invalid.Length).</summary>
+    [Theory]
+    [InlineData(-1, 0, 100, 20)]
+    [InlineData(0, -0.5, 100, 20)]
+    [InlineData(0, 0, -1, 20)]
+    [InlineData(0, 0, 100, -20)]
+    [InlineData(0, 0, double.NaN, 20)]
+    [InlineData(0, 0, 100, double.PositiveInfinity)]
+    [InlineData(0, 14_401, 100, 20)]
+    public void A_negative_or_unbounded_place_or_size_is_refused(double left, double top, double width, double height)
+    {
+        var error = Refused(Placed(PlacedItem(2, Place(left, top, width, height))));
+        error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Length);
+        error.Metadata![ErrorMetadataKeys.Node].Should().Be("#2");
+    }
+
+    /// <summary>A hiding, a growth or a border placement that its enum does not have is refused
+    /// (Input.Invalid.NotApplicable).</summary>
+    [Fact]
+    public void An_undefined_hiding_growth_or_border_placement_is_refused()
+    {
+        Refused(Placed(PlacedItem(2, Place(0, 0) with { Hiding = (PlacedHiding)7 }))).Code.Should().Be(DocumentErrorCodes.Input.Invalid.NotApplicable);
+        var growth = Document(new Box(new NodeId(1), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial with { PlacedGrowth = (PlacedGrowth)7 }, [], At(0)));
+        Refused(growth).Code.Should().Be(DocumentErrorCodes.Input.Invalid.NotApplicable);
+        Refused(Placed(PlacedItem(2, Place(0, 0), BoxStyle.Initial with { BorderPlacement = (BorderPlacement)7 }))).Code.Should().Be(DocumentErrorCodes.Input.Invalid.NotApplicable);
+    }
+
+    /// <summary>A border centred on the edge belongs to a child of a placed box or a table cell: on a box of block flow it is
+    /// refused (Input.Invalid.NotApplicable); with a dashed side or rounded corners it is not built
+    /// (Input.Unsupported.BorderStyle).</summary>
+    [Fact]
+    public void A_centred_border_outside_a_placed_box_or_a_cell_or_of_another_style_is_refused()
+    {
+        var centred = BoxStyle.Initial with { BorderPlacement = BorderPlacement.CentredCutByContainer, Border = Border.All(new BorderSide(1.Pt(), Color.Black)) };
+        Refused(WithStyle(centred)).Code.Should().Be(DocumentErrorCodes.Input.Invalid.NotApplicable);
+        Refused(Placed(PlacedItem(2, Place(0, 0), centred with { Border = Border.All(new BorderSide(1.Pt(), Color.Black, BorderStyle.Dashed)) })))
+            .Code.Should().Be(DocumentErrorCodes.Input.Unsupported.BorderStyle);
+        Refused(Placed(PlacedItem(2, Place(0, 0), centred with { BorderRadius = BorderRadius.All(new CornerRadius(2.Pt())) })))
+            .Code.Should().Be(DocumentErrorCodes.Input.Unsupported.BorderStyle);
+        DocumentLayout.Run(Placed(PlacedItem(2, Place(0, 0), centred)), TestFonts.Set).IsSuccess.Should().BeTrue();
+    }
 }
