@@ -127,6 +127,7 @@ internal sealed class RdlEvaluator
                 var isLong = a.Long || b.Long;
                 if (isLong ? result < long.MinValue || result > long.MaxValue : result < int.MinValue || result > int.MaxValue)
                 {
+                    // Measured for Integer (BC30439); not measured for Long, refused the same way.
                     var type = isLong ? "Long" : "Integer";
                     problems.Add(Problem(RdlErrorCodes.Invalid.Expression, $"The constant expression is not representable in type '{type}'.", type, binary.OperatorPosition));
                     return null;
@@ -218,6 +219,7 @@ internal sealed class RdlEvaluator
                 else
                 {
                     map[i] = -1;
+                    // The reference gives two warnings here (rsMissingFieldInDataSet, rsErrorReadingDataSetField); one does.
                     _warnings.Add(new RdlWarning(RdlWarningKind.MissingField, definition.Name, $"The dataset '{definition.Name}' declares the field '{field.Name}', which the data lacks; its value is null.", field.Position));
                 }
             }
@@ -266,6 +268,8 @@ internal sealed class RdlEvaluator
                 continue;
             }
 
+            // Not measured: a null for a parameter that is not Nullable and an empty text for one that does not
+            // AllowBlank are taken as given; of several default values the first counts; an Integer may have spaces.
             if (text is null)
             {
                 _parameters[parameter.Name] = RdlValue.Null;
@@ -329,7 +333,8 @@ internal sealed class RdlEvaluator
         };
     }
 
-    /// <summary>An item that does not show: kept in its place, nothing of it evaluated.</summary>
+    /// <summary>An item that does not show: kept in its place, nothing of it evaluated (not measured: whether the
+    /// reference warns about a failing expression inside a hidden item).</summary>
     private static RdlEvaluatedItem Hidden(RdlReportItem item, RdlHiding hiding) =>
         item switch
         {
@@ -365,12 +370,14 @@ internal sealed class RdlEvaluator
         }
         catch (RdlFailure failure)
         {
+            // Measured for a box of one run. Not measured: in a box of several runs the other runs still print.
             Warn(failure, box, "run " + index, $"The value of the text run {index + 1} of '{box}'", run.Value.Position);
             return new RdlEvaluatedRun(run, RdlValue.Null, "#Error", true);
         }
     }
 
-    /// <summary>A value that may fail without ending the evaluation: null and a warning when it fails.</summary>
+    /// <summary>A value that may fail without ending the evaluation: null and a warning when it fails (not measured for
+    /// an image's value and a subreport's parameter).</summary>
     private RdlValue Value(RdlProperty<string> property, Context context, string item, string slot, string what)
     {
         if (!property.IsExpression)
@@ -402,8 +409,9 @@ internal sealed class RdlEvaluator
         }
     }
 
-    /// <summary>The background: a constant colour, or an expression's text read as a colour of the subset; a null gives
-    /// no fill, a text that is no colour no fill and a warning.</summary>
+    /// <summary>The background: a constant colour, or an expression's text read as a colour of the subset; a text that
+    /// is no colour gives no fill and a warning (measured, "fill-colours"). Not measured: a null (no fill, no warning),
+    /// and a system colour or Transparent from an expression (refused like any text that is no colour of the subset).</summary>
     private Color? Background(RdlItemFrame frame, Context context)
     {
         if (frame.Style?.BackgroundColor is not { } property)
@@ -476,6 +484,9 @@ internal sealed class RdlEvaluator
         var source = tablix.DataSetName is { } name && _sources.TryGetValue(name, out var found) ? found : null;
         var rows = source is null ? [] : Filter(source.Rows, source, tablix.Filters, "tablix", tablix.Frame.Name);
         var table = new Context(source, rows);
+
+        // The table's own Hidden counts the table's rows (measured, "=(CountRows() = 0)"); not measured: with a filter on
+        // the table, whether it counts the rows before or after it (here after).
         var hiding = Hiding(tablix.Frame.Hidden, table, "tablix", tablix.Frame.Name);
         if (hiding != RdlHiding.Shown)
         {
@@ -483,6 +494,8 @@ internal sealed class RdlEvaluator
         }
 
         var background = Background(tablix.Frame, table);
+
+        // Not measured: a column's Hidden, evaluated over the table's rows.
         var columns = tablix.ColumnMembers.Select(member => Hiding(member.Hidden, table, "tablix", tablix.Frame.Name)).ToList();
         var printed = new List<RdlEvaluatedTablixRow>();
         var next = 0;
@@ -575,7 +588,8 @@ internal sealed class RdlEvaluator
 
     /// <summary>The hash key of a group key that is no string, equal exactly when <see cref="SameKey"/> holds: whole
     /// numbers and decimals by their decimal value (whose hash ignores the scale), a double by the decimal it equals when
-    /// there is one, else by itself.</summary>
+    /// there is one, else by itself. Measured: Decimal 1 and 1.0, 2 and 2.00. Not measured: keys of different number
+    /// types, Booleans and dates (each kind apart from the others).</summary>
     private static (RdlValueKind Kind, object? Value) KeyOf(RdlValue key) =>
         key.Kind switch
         {
@@ -598,8 +612,11 @@ internal sealed class RdlEvaluator
         return (double)exact == value ? exact : null;
     }
 
-    /// <summary>Rows kept by <c>Equal</c> filters: strings without regard to case, numbers by value across types, a null
-    /// equal only to a null; values of types that do not compare end the evaluation.</summary>
+    /// <summary>Rows kept by <c>Equal</c> filters: strings ignoring case letter by letter (a known difference: the
+    /// reference ignores case by the language's rules, so its <c>ß</c> keeps <c>SS</c>), Int32 and Int64 against an
+    /// Integer parameter, a null equal only to a null; values of types that do not compare (a constant, which is a
+    /// String, against a number field) end the evaluation. Not measured: a Decimal or Double field against an Integer
+    /// parameter (by value), Booleans and dates (by value).</summary>
     private List<RdlValue[]> Filter(List<RdlValue[]> rows, Source source, ValueList<RdlFilter> filters, string kind, string name)
     {
         if (filters.IsEmpty)
@@ -784,8 +801,8 @@ internal sealed class RdlEvaluator
 
         if (values.Any(value => value.Kind == RdlValueKind.Double))
         {
-            // Not measured: Doubles mixed with whole numbers (the products of a Double field and an Int32 field, where a
-            // null Double gives an Int32 0) add as Doubles.
+            // Doubles mixed with whole numbers (the products of an Int32 and a Double field, a null Double giving an
+            // Int32 0) add as Doubles: measured, "Sum(Qty * Weight)".
             return values.Sum(RdlOperators.ToDouble);
         }
 

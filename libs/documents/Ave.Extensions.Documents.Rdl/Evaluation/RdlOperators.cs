@@ -28,8 +28,9 @@ internal sealed class RdlFailure(RdlWarningKind kind, string message) : Exceptio
 }
 
 /// <summary>
-/// The operators of the expression subset with Visual Basic's late-bound meaning, as the reference shows it
-/// (tools/reference/reportviewer/README.md, "Operators and types"): a whole number that leaves its range widens
+/// The operators of the expression subset with Visual Basic's late-bound meaning, by the rules the reference cases
+/// measure (tools/reference/reportviewer/README.md, "Operators and types", "Types at their edges"); what no case
+/// measures is marked "Not measured" where it is decided. A whole number that leaves its range widens
 /// (Int32 to Int64, Int64 to Decimal), <c>/</c> divides as Double unless a Decimal takes part, a null counts as 0 or the
 /// empty string, a string that meets a number is read as a number in the report's language.
 /// </summary>
@@ -71,6 +72,7 @@ internal static class RdlOperators
             }
             catch (OverflowException)
             {
+                // Not measured: a Decimal quotient past the Decimal range is a Double, as a Decimal product is.
                 return ToDouble(a) / ToDouble(b);
             }
         }
@@ -166,6 +168,8 @@ internal static class RdlOperators
 
         if (left.IsNull || right.IsNull)
         {
+            // Measured against 0 and "": a null is the other side's zero. Not measured: against a Boolean (False) and a
+            // date (the smallest date).
             var value = left.IsNull ? right : left;
             return value.Kind switch
             {
@@ -221,8 +225,8 @@ internal static class RdlOperators
             ? ToDouble(a).CompareTo(ToDouble(b))
             : ToDecimal(a).CompareTo(ToDecimal(b));
 
-    /// <summary>A date read from a string: <c>yyyy-MM-dd</c> with an optional <c>THH:mm:ss</c> or <c> HH:mm:ss</c>, or the
-    /// language's short date.</summary>
+    /// <summary>A date read from a string in the report's language: <c>yyyy-MM-dd</c> or the language's short date
+    /// (measured); with a time after it (<c>THH:mm:ss</c>, <c> HH:mm:ss</c>, the language's long time) not measured.</summary>
     private static bool TryDate(string text, RdlLanguage language, out DateTime value)
     {
         var trimmed = text.Trim();
