@@ -190,7 +190,8 @@ public sealed record BoxStyle
 public sealed record Placement(Length Left, Length Top, Length Width, Length Height)
 {
     /// <summary>The drawing order: children are drawn by this number (lower first), then by their designed top, then by their
-    /// designed left; never in the order of the model. 0 unless set.</summary>
+    /// designed left; never in the order of the model. 0 unless set, drawn as an item without a <c>ZIndex</c>; a negative
+    /// order is drawn before it (not measured: the engine's choice).</summary>
     public int Order { get; init; }
 
     /// <summary>Whether the child may get higher than <see cref="Height"/> when its content needs it; false unless set. A

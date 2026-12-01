@@ -506,7 +506,7 @@ public static class ModelCheck
 
     /// <summary>
     /// The children of a box and where they are placed: every child of a box laid out by <see cref="LayoutAlgorithmId.Placed"/>
-    /// is a box with a <see cref="BoxStyle.Placement"/> (else Input.Invalid.NotApplicable), whose left, top, width and height
+    /// is a box with a <see cref="BoxStyle.Placement"/> and no table part (else Input.Invalid.NotApplicable), whose left, top, width and height
     /// are zero or more and at most <see cref="ModelLimits.MaxLength"/> (else Input.Invalid.Length) and whose hiding is one the
     /// model has; the placed box's growth is one the model has. Every other child goes through <see cref="Unplaced"/>.
     /// </summary>
@@ -544,6 +544,12 @@ public static class ModelCheck
                 {
                     return Problem(DocumentErrorCodes.Input.Invalid.Length, $"The {property} of a placement must be zero or more and at most {ModelLimits.MaxLength}.", length.ToString(), "placement", placed);
                 }
+            }
+
+            if (placed.Style.TableDisplay != TableDisplay.None)
+            {
+                return Problem(DocumentErrorCodes.Input.Invalid.NotApplicable, "A row group, a row or a caption of a table takes no placement; place the table that holds it.",
+                    placed.Style.TableDisplay.ToString(), "placement", placed);
             }
 
             if (!System.Enum.IsDefined(placement.Hiding))
