@@ -823,9 +823,9 @@ def check_table_rows():
 
 
 def border_lines(box, clip):
-    """The border of a box, 1 pt wide on its edge: one rectangle when no side lies on the edge of the clip around it
-    (the body's printable area; for a cell the table), else four lines, where a side on the clip's edge is drawn 0.5 pt
-    wide and 0.25 pt inside, the lines reach 0.125 pt past the corners and stop on a cut side's line."""
+    """The border of a box, 1 pt wide on its edge: one rectangle when no side lies on an edge of `clip`, the box of
+    the container it is in (the body, a rectangle, for a cell the table), else four lines, where a side on that edge is
+    drawn 0.5 pt wide and 0.25 pt inside, the lines reach 0.125 pt past the corners and stop on a cut side's line."""
     left, top, right, bottom = box
     cut = [abs(a - b) < EPSILON for a, b in zip(box, clip)]
     if not any(cut):
@@ -842,9 +842,17 @@ def border_lines(box, clip):
 
 
 def expected_strokes(case):
-    """Every border line of the case from the design: items (clip: the printable area), the body, table cells (clip:
-    the table) and tables; a BottomBorder is one line along the bottom edge from the left to the right edge."""
+    """Every border line of the case from the design: items (cut by the box of the container they are in: the body,
+    as wide as its Width, from the top left of the printable area down to its bottom; or a rectangle), the body (its
+    border lies on the printable area), table cells (cut by the table's box) and tables; a BottomBorder is one line
+    along the bottom edge from the left to the right edge."""
     placement = Placement(case, case)
+    body = next(item for item in placement.items if item["kind"] == "body")
+    containers = {None: (ORIGIN, ORIGIN, ORIGIN + body["width"], PRINTABLE[3])}
+    for item in placement.items:
+        box = placement.boxes.get(item["name"])
+        if item["kind"] == "rectangle" and box:
+            containers[item["name"]] = (box[0], box[1], box[0] + box[2], box[1] + box[3])
     lines_ = []
     for item in placement.items:
         if item["kind"] == "body":
@@ -856,7 +864,8 @@ def expected_strokes(case):
             continue
         edges = (box[0], box[1], box[0] + box[2], box[1] + box[3])
         if item.get("border"):
-            lines_ += [line + (NAMED_COLOURS[item["border"][1] or "Black"],) for line in border_lines(edges, PRINTABLE)]
+            lines_ += [line + (NAMED_COLOURS[item["border"][1] or "Black"],)
+                       for line in border_lines(edges, containers[item["parent"]])]
         if item.get("bottom_border"):
             lines_.append((edges[0], edges[3], edges[2], edges[3], 1, NAMED_COLOURS[item["bottom_border"][1] or "Black"]))
         if item["kind"] == "tablix":
@@ -882,7 +891,8 @@ def check_borders():
     (place, width, colour), and no other stroke."""
     good = total = 0
     notes = []
-    for case in ("border-solid", "border-body", "image-sizing", "table-borders", "table-borders-plain"):
+    for case in ("border-solid", "border-body", "border-body-right", "border-body-right-full", "border-rect-edges",
+                 "border-rect-edges-plain", "image-sizing", "table-borders", "table-borders-plain"):
         strokes = [r for r in shape_records(case) if r[0] == "stroke"]
         expected = expected_strokes(case)
         for line in expected:
@@ -895,7 +905,7 @@ def check_borders():
         good += len(strokes) == len(expected)
         if len(strokes) != len(expected):
             notes.append(f"{case}: {len(strokes)} strokes, {len(expected)} expected")
-    report("Layout: borders (one rectangle on the edge, four lines cut at the clip's edge, bottom lines, colours)", good,
+    report("Layout: borders (one rectangle, or four lines cut at the edge of the container: body, rectangle, table; bottom lines; colours)", good,
            total, notes)
 
 
