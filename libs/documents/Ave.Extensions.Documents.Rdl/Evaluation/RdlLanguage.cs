@@ -60,19 +60,19 @@ internal sealed class RdlLanguage
     /// <summary>The short date: en-US <c>M/d/yyyy</c>, nl-NL <c>d-M-yyyy</c>.</summary>
     public string ShortDate(DateTime value) =>
         _twelveHour
-            ? $"{value.Month}{DateSeparator}{value.Day}{DateSeparator}{Year(value)}"
-            : $"{value.Day}{DateSeparator}{value.Month}{DateSeparator}{Year(value)}";
+            ? Digits(value.Month) + DateSeparator + Digits(value.Day) + DateSeparator + Year(value)
+            : Digits(value.Day) + DateSeparator + Digits(value.Month) + DateSeparator + Year(value);
 
     /// <summary>The long time: en-US <c>h:mm:ss AM</c>, nl-NL <c>HH:mm:ss</c>.</summary>
     public string LongTime(DateTime value)
     {
         if (!_twelveHour)
         {
-            return $"{Two(value.Hour)}:{Two(value.Minute)}:{Two(value.Second)}";
+            return Two(value.Hour) + ":" + Two(value.Minute) + ":" + Two(value.Second);
         }
 
         var hour = value.Hour % 12;
-        return $"{(hour == 0 ? 12 : hour)}:{Two(value.Minute)}:{Two(value.Second)} {(value.Hour < 12 ? "AM" : "PM")}";
+        return Digits(hour == 0 ? 12 : hour) + ":" + Two(value.Minute) + ":" + Two(value.Second) + (value.Hour < 12 ? " AM" : " PM");
     }
 
     public static string Two(int value) => value < 10 ? "0" + (char)('0' + value) : Digits(value);

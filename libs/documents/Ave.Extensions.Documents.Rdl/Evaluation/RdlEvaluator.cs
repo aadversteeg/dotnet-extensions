@@ -614,7 +614,7 @@ internal sealed class RdlEvaluator
             case RdlStringLiteral text:
                 return text.Value;
             case RdlIntegerLiteral number:
-                return number.Value is >= int.MinValue and <= int.MaxValue ? (int)number.Value : number.Value;
+                return number.Value is >= int.MinValue and <= int.MaxValue ? (RdlValue)(int)number.Value : (RdlValue)number.Value;
             case RdlBooleanLiteral boolean:
                 return boolean.Value;
             case RdlNothingLiteral:

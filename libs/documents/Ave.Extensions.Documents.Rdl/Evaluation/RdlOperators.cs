@@ -82,14 +82,14 @@ internal static class RdlOperators
             {
                 long x = a.Int32, y = b.Int32;
                 var result = op switch { RdlBinaryOperator.Add => x + y, RdlBinaryOperator.Subtract => x - y, _ => x * y };
-                return result is >= int.MinValue and <= int.MaxValue ? (int)result : result;
+                return result is >= int.MinValue and <= int.MaxValue ? (RdlValue)(int)result : (RdlValue)result;
             }
 
             case RdlValueKind.Int64:
             {
                 Int128 x = ToInt64(a), y = ToInt64(b);
                 var result = op switch { RdlBinaryOperator.Add => x + y, RdlBinaryOperator.Subtract => x - y, _ => x * y };
-                return result >= long.MinValue && result <= long.MaxValue ? (long)result : Decimal(op, ToInt64(a), ToInt64(b));
+                return result >= long.MinValue && result <= long.MaxValue ? (RdlValue)(long)result : Decimal(op, ToInt64(a), ToInt64(b));
             }
 
             case RdlValueKind.Decimal:
@@ -120,9 +120,9 @@ internal static class RdlOperators
     private static RdlValue Numeric(RdlBinaryOperator op, RdlValue value, RdlValue other, RdlLanguage language) =>
         value.Kind switch
         {
-            RdlValueKind.Null => 0,
-            RdlValueKind.Boolean => value.Boolean ? -1 : 0,
-            RdlValueKind.String => RdlText.TryNumber(value.String, language, out var number) ? number : throw RdlFailure.Format(),
+            RdlValueKind.Null => (RdlValue)0,
+            RdlValueKind.Boolean => (RdlValue)(value.Boolean ? -1 : 0),
+            RdlValueKind.String => RdlText.TryNumber(value.String, language, out var number) ? (RdlValue)number : throw RdlFailure.Format(),
             RdlValueKind.DateTime => throw RdlFailure.NotDefined(Symbol(op), value, other),
             _ => value,
         };
@@ -198,12 +198,12 @@ internal static class RdlOperators
             };
         }
 
-        var a = left.Kind == RdlValueKind.Boolean ? (left.Boolean ? -1 : 0) : left.Kind == RdlValueKind.String ? Read(left.String, language) : left;
-        var b = right.Kind == RdlValueKind.Boolean ? (right.Boolean ? -1 : 0) : right.Kind == RdlValueKind.String ? Read(right.String, language) : right;
+        var a = left.Kind == RdlValueKind.Boolean ? (RdlValue)(left.Boolean ? -1 : 0) : left.Kind == RdlValueKind.String ? Read(left.String, language) : left;
+        var b = right.Kind == RdlValueKind.Boolean ? (RdlValue)(right.Boolean ? -1 : 0) : right.Kind == RdlValueKind.String ? Read(right.String, language) : right;
         return Compare(a, b) == 0;
     }
 
-    private static RdlValue Read(string text, RdlLanguage language) => RdlText.TryNumber(text, language, out var number) ? number : throw RdlFailure.Format();
+    private static RdlValue Read(string text, RdlLanguage language) => RdlText.TryNumber(text, language, out var number) ? (RdlValue)number : throw RdlFailure.Format();
 
     private static int Compare(RdlValue a, RdlValue b) =>
         a.Kind == RdlValueKind.Double || b.Kind == RdlValueKind.Double
