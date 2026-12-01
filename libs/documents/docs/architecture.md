@@ -147,13 +147,17 @@ with its case's numbers in `PlacedLayoutTests`:
   the designed bottom (`layout-push-beside`, `-overlap`); it moves with the lowest new bottom (`layout-push-two-above`)
   and keeps its gap only to the lowest bottom (`layout-push-above-fixed`, `-passed`: B at 104.92 on the page; `overlap-push`);
   moves add up along a chain and an item that does not grow and ends lower takes the growth up (`layout-push-chain-pure`,
-  `layout-push-chain`). The items are taken by their designed tops, the items above kept in a heap by their designed
-  bottoms: O(n log n) in the children.
-- A child is as high as its height, or as its content where that is higher and the child grows; never lower. A table
-  (a child laid out by tracks) is as high as the rows it prints, also lower than designed (`table-repeat-0`: the item
-  under it moves up by 20 pt), and a placed child as THE RULE FOR A PLACED CONTAINER gives. Content
-  higher than a child that does not grow is laid out as it comes and drawn below the box, unclipped; nothing moves for
-  it (`layout-push-no-grow`, `layout-empty-values`; the cut of such text is not built). `PlacedHiding.KeepsBox` draws
+  `layout-push-chain`). The items are taken by their designed tops, then by their designed heights, so an item of no
+  height is above every item that starts at its top whatever the order of the model; of two items of no height at one top,
+  which the sentence makes each above the other, the first in the model is above the second (not measured: the engine's
+  choice). The items above are kept in a heap by their designed bottoms: O(n log n) in the children.
+- A child laid out by flow, inline or image is as high as its height, or as its content where that is higher and the
+  child grows, never lower (`layout-push-no-grow`, `layout-empty-values`). A table (a child laid out by tracks) is as high
+  as the rows it prints, also lower than designed (`table-repeat-0`: the item under it moves up by 20 pt), and a placed
+  child as THE RULE FOR A PLACED CONTAINER gives, also lower. Content higher than a child that does not grow is laid out
+  as it comes, and nothing moves for it (`layout-push-no-grow`). LIMIT: that content is drawn below the box, unclipped,
+  over what lies there and past the page area if it reaches that far; the cut of such text is not built, and no case
+  shows how the reference draws it. `PlacedHiding.KeepsBox` draws
   nothing and keeps its designed box without growth (`layout-hidden-textbox`, `-fixed-constant`, `-grow-constant`);
   `PlacedHiding.NoHeight` draws nothing and is a box of no height at the top it gets, its designed bottom counting in full
   (`layout-hidden-*-expression`, `layout-hidden-fixed-expression`: B at 76.552).
@@ -165,7 +169,10 @@ with its case's numbers in `PlacedLayoutTests`:
   list's cell, `table-list`) is as high as its content needs: its top padding and border, the lowest new bottom of its
   children (0 without any) and its bottom padding and border; it is as wide as the width it is given.
 - The children are drawn by `Placement.Order`, then by their designed top, then by their designed left, never in the order
-  of the model (`overlap-order`, `overlap-kinds`); a child's centred border right after the child (`border-solid`).
+  of the model (`overlap-order`, `overlap-kinds`); a child's centred border right after the child (`border-solid`). Not
+  measured, the engine's choice: the designed top and left decide, not the places after pushing; an order of 0 is drawn as
+  an item without a `ZIndex` and a negative order before it (the reference tried neither, and refuses a negative `ZIndex`
+  in the definition; the model takes any order).
 - The box never breaks in this version: one taller than its room moves to the next page and at the top of a page is
   `Documents.Layout.DoesNotFit` (`LayoutResult.NothingFits`), under every `MonolithicOverflow`; a child holding a forced
   page break is `Documents.Layout.InvalidContent`.
@@ -175,15 +182,25 @@ box and on a table cell): the border lies centred on the box's edge and takes no
 padding: `border-solid`, text at 22, 22 in a box at 20, 20 with padding 2); the box is laid out without it, and its
 container draws it after the box's content as filled rectangles: the page model has no stroked line, and a line with butt
 ends covers exactly that rectangle in both back-ends. A border of one visible side is one line along it from corner to
-corner (`border-solid`, `table-borders`: a bottom border alone); four sides of one width and colour none of which lies on
-an edge of the container's box are one ring; else each visible side is one line: a side on an edge of the container's
+corner, never cut (`border-solid`, `table-borders`: a bottom border alone; not measured: another side alone, or a side
+alone on an edge of the container's box, the engine's choice); four sides of one width and colour none of which lies on
+an edge of the container's box are one ring; else each visible side is one line (not measured: two or three sides, or four
+of mixed widths or colours, none cut, the engine's choice): a side on an edge of the container's
 box (the placed box, for a body as wide as it is and down to the end of its room; for a cell the table) half as wide on the
 inner half of its line (0.5 pt, 0.25 pt inside the edge), the other sides centred on the edges, each line reaching an
 eighth of its width past an uncut corner (0.125 pt) and stopping at the centre of a cut side's line (`border-rect-edges`,
 `-plain`, `border-body-right`, `-full`, `table-borders`, `-plain`: every stroke of these cases is drawn, and no other line).
-Only 1 pt lines were measured; the half, quarter and eighth for other widths are the engine's reading. A table with such
+Only 1 pt lines were measured; the half, quarter and eighth for other widths are the engine's reading. A side lies on an
+edge when it is within 0.0015 pt of it, the tolerance of the reference's own check (`verify.py`): a definition gives places
+in centimetres or inches with a few decimals. The edge is that of the container's border box, so a container with padding
+or a border of its own inside its box never cuts (not measured: report rectangles have neither; the engine's choice).
+The body's own border (case `border-body`, its four lines on the printable area) has no path in this algorithm yet: a box
+without a placement takes no centred border; drawing it is the front-end's business. A table with such
 cells draws its cells in tree order, each cell's background and content together, then the cells' borders, then (as a
-placed child) its own border (`table-borders`); every other table keeps THE RULE FOR PAINTING A TABLE.
+placed child) its own border (`table-borders`); every other table keeps THE RULE FOR PAINTING A TABLE. The table without
+its cells' borders and the pairing of each cell with its border (by its row and its place in the row, not by its id)
+are made once per table, so a
+table that breaks over pages costs one pass over its cells and one over each page's cells.
 
 **The seam for later front-ends.** The layout contract (a pure function from box, space and break token to fragment
 and token) is what a later front-end — markup, a Typst-like language, a report definition — plugs into. Today the
