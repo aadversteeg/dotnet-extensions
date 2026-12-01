@@ -8,6 +8,10 @@
     <!-- Culture data on: the evaluation tests set other thread cultures (de-CH, tr-TR) to show that what a report
          prints does not depend on the machine's culture, which needs real culture data to mean anything -->
     <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Release runs these tests in head mode: the rendering tests use Ave.Extensions.Documents, which depends on
+         Ave.Extensions.Documents.Rdl; in release mode its restore needs the published package under test, which does
+         not exist before its release. See docs/RELEASING.md. -->
+    <TestInHeadMode>true</TestInHeadMode>
   </PropertyGroup>
 
   <ItemGroup>
@@ -30,6 +34,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Ave.Extensions.Documents.Rdl\Ave.Extensions.Documents.Rdl.csproj" />
+    <!-- The reference cases are rendered through the whole RDL path and compared with ReportViewer's print. -->
+    <ProjectReference Include="..\Ave.Extensions.Documents\Ave.Extensions.Documents.csproj" />
+    <ProjectReference Include="..\Ave.Extensions.Documents.TestSupport\Ave.Extensions.Documents.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>
