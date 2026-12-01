@@ -105,7 +105,7 @@ paginator (`Layout/Paginator.cs`) calls the root algorithm once per page with th
 is left. When the document shows its page count, it repeats the whole document until that count settles (at most 5
 passes); otherwise one pass is all.
 
-The six algorithms are public, and a caller can hand one any break token: one it built, one changed with `with`, or one
+The six algorithms besides `placed` are public (`placed` is internal in this version and reached by its id), and a caller can hand one any break token: one it built, one changed with `with`, or one
 that another box's layout returned. Each algorithm checks the token it is given, and a token it cannot have returned for
 the box — another algorithm's kind, a child, line, row or cell the box does not have, a height shown that is negative,
 not finite, or the whole height of the sliced image or line or more — is the error `Documents.Layout.InvalidBreakToken`,
@@ -134,9 +134,77 @@ wider than the row: Chromium shrinks "Left" to 15.0 pt and draws both words over
 rectangles at whole pixels: one edge is not reproduced ("Eeeeeee Eeeeeee" beside "Dd": 306.75 pt in Chromium, 307.13 pt
 here, which paints at 307.5); the widths computed in 1/64 px would give Chromium's pixel there, which is not built.
 
+**Items at fixed places** (`Layout/PlacedLayout.cs`, id `placed`) lay out the boxes of a report definition, which do not
+flow: each child carries its designed place and size (`BoxStyle.Placement`: left, top, width, height in the box's content
+box, a drawing order, whether it grows, how it is hidden) and is laid out by its own algorithm at the width of its place (a
+rectangle is a placed child that is itself a placed box). The rules are those the reference measured from ReportViewer's
+print (`tools/reference/reportviewer`, README "How the reference places things", checked by its `verify.py`), each tested
+with its case's numbers in `PlacedLayoutTests`:
+- THE RULE FOR PUSHING: an item is above another when its designed bottom is not below the other's designed top, wherever
+  it lies across; an item's top is its designed top plus the lowest new bottom of the items above it less their lowest
+  designed bottom; with none above it stays. So an item keeps its gap to a growing item (`layout-push-gap-*`: 0, 3 and
+  37 pt all move by 26.552), also in another column (`layout-push-other-column`, `-partial`), not when its top lies above
+  the designed bottom (`layout-push-beside`, `-overlap`); it moves with the lowest new bottom (`layout-push-two-above`)
+  and keeps its gap only to the lowest bottom (`layout-push-above-fixed`, `-passed`: B at 104.92 on the page; `overlap-push`);
+  moves add up along a chain and an item that does not grow and ends lower takes the growth up (`layout-push-chain-pure`,
+  `layout-push-chain`). The items are taken by their designed tops, then by their designed heights, so an item of no
+  height is above every item that starts at its top whatever the order of the model; of two items of no height at one top,
+  which the sentence makes each above the other, the first in the model is above the second (not measured: the engine's
+  choice). The items above are kept in a heap by their designed bottoms: O(n log n) in the children.
+- A child laid out by flow, inline or image is as high as its height, or as its content where that is higher and the
+  child grows, never lower (`layout-push-no-grow`, `layout-empty-values`). A table (a child laid out by tracks) is as high
+  as the rows it prints, also lower than designed (`table-repeat-0`: the item under it moves up by 20 pt), and a placed
+  child as THE RULE FOR A PLACED CONTAINER gives, also lower. Content higher than a child that does not grow is laid out
+  as it comes, and nothing moves for it (`layout-push-no-grow`). LIMIT: that content is drawn below the box, unclipped,
+  over what lies there and past the page area if it reaches that far; the cut of such text is not built, and no case
+  shows how the reference draws it. `PlacedHiding.KeepsBox` draws
+  nothing and keeps its designed box without growth (`layout-hidden-textbox`, `-fixed-constant`, `-grow-constant`);
+  `PlacedHiding.NoHeight` draws nothing and is a box of no height at the top it gets, its designed bottom counting in full
+  (`layout-hidden-*-expression`, `layout-hidden-fixed-expression`: B at 76.552).
+- THE RULE FOR A PLACED CONTAINER, a placed child with children: d is how far the lowest bottom of its children moved;
+  `PlacedGrowth.GrowsWithChildren` (the initial value, `ConsumeContainerWhitespace` false) moves its bottom by d;
+  `PlacedGrowth.FillsFreeSpace` makes its new bottom the lower of its designed bottom (moved by d when d is negative) and
+  the lowest new bottom of its children (`layout-rect-grow`, `-nested`, `-children-push`, `-beside`, `-hidden-child*`,
+  `-hidden-last`, their `-consume-false`); never less than 0. A placed box without a placement (a body, or a block in a
+  list's cell, `table-list`) is as high as its content needs: its top padding and border, the lowest new bottom of its
+  children (0 without any) and its bottom padding and border; it is as wide as the width it is given.
+- The children are drawn by `Placement.Order`, then by their designed top, then by their designed left, never in the order
+  of the model (`overlap-order`, `overlap-kinds`); a child's centred border right after the child (`border-solid`). Not
+  measured, the engine's choice: the designed top and left decide, not the places after pushing; an order of 0 is drawn as
+  an item without a `ZIndex` and a negative order before it (the reference tried neither, and refuses a negative `ZIndex`
+  in the definition; the model takes any order).
+- The box never breaks in this version: one taller than its room moves to the next page and at the top of a page is
+  `Documents.Layout.DoesNotFit` (`LayoutResult.NothingFits`), under every `MonolithicOverflow`; a child holding a forced
+  page break is `Documents.Layout.InvalidContent`.
+
+THE RULE FOR A CENTRED BORDER (`Layout/CentredBorders.cs`, `BorderPlacement.CentredCutByContainer`, on a child of a placed
+box and on a table cell): the border lies centred on the box's edge and takes no room (the content box is the box less its
+padding: `border-solid`, text at 22, 22 in a box at 20, 20 with padding 2); the box is laid out without it, and its
+container draws it after the box's content as filled rectangles: the page model has no stroked line, and a line with butt
+ends covers exactly that rectangle in both back-ends. A border of one visible side is one line along it from corner to
+corner, never cut (`border-solid`, `table-borders`: a bottom border alone; not measured: another side alone, or a side
+alone on an edge of the container's box, the engine's choice); four sides of one width and colour none of which lies on
+an edge of the container's box are one ring; else each visible side is one line (not measured: two or three sides, or four
+of mixed widths or colours, none cut, the engine's choice): a side on an edge of the container's
+box (the placed box, for a body as wide as it is and down to the end of its room; for a cell the table) half as wide on the
+inner half of its line (0.5 pt, 0.25 pt inside the edge), the other sides centred on the edges, each line reaching an
+eighth of its width past an uncut corner (0.125 pt) and stopping at the centre of a cut side's line (`border-rect-edges`,
+`-plain`, `border-body-right`, `-full`, `table-borders`, `-plain`: every stroke of these cases is drawn, and no other line).
+Only 1 pt lines were measured; the half, quarter and eighth for other widths are the engine's reading. A side lies on an
+edge when it is within 0.0015 pt of it, the tolerance of the reference's own check (`verify.py`): a definition gives places
+in centimetres or inches with a few decimals. The edge is that of the container's border box, so a container with padding
+or a border of its own inside its box never cuts (not measured: report rectangles have neither; the engine's choice).
+The body's own border (case `border-body`, its four lines on the printable area) has no path in this algorithm yet: a box
+without a placement takes no centred border; drawing it is the front-end's business. A table with such
+cells draws its cells in tree order, each cell's background and content together, then the cells' borders, then (as a
+placed child) its own border (`table-borders`); every other table keeps THE RULE FOR PAINTING A TABLE. The table without
+its cells' borders and the pairing of each cell with its border (by its row and its place in the row, not by its id)
+are made once per table, so a
+table that breaks over pages costs one pass over its cells and one over each page's cells.
+
 **The seam for later front-ends.** The layout contract (a pure function from box, space and break token to fragment
 and token) is what a later front-end — markup, a Typst-like language, a report definition — plugs into. Today the
-engine ships six algorithms (flow, inline, tracks, image, margin-boxes, list-item); the constructor of `LayoutEnvironment`
+engine ships seven algorithms (flow, inline, tracks, image, margin-boxes, list-item, placed); the constructor of `LayoutEnvironment`
 and its `Algorithms` table are public, so a caller can register another, but they are public for the engine's own
 packages and may change in any release; `BreakToken` can only be derived inside the layout assembly, and the parts of a
 table are a display type (`TableDisplay`), not algorithms. When a front-end needs an algorithm of its own, these are
@@ -179,6 +247,7 @@ The whole algorithms and the other rules:
 | tables and rows of blocks | `Layout/Tracks/` (`TracksLayout.cs` lists the steps) | CSS 2.1 §17 (fixed and auto layout, collapsing borders, separated borders on one page), CSS Grid `fr` §7.2.4 / §11.7.1, CSS Fragmentation for row breaks |
 | images | `Layout/ImageLayout.cs` | CSS 2.1 §10.3.2 (with a stated deviation for width + height) |
 | list items (outside markers): the body laid out as block flow, the label outside the item's content box on the baseline of the body's first line (found down the first children, past empty boxes; an image, a table or no line first: a line of the label's own at the item's top, which an empty item grows to), only with the fragment of the first line. A bullet is w × w px with A the font's ascent in px as the profile's font metric rounding gives it, o = ⌊2A/3⌋, w = ⌊(o + 1)/2⌋, its left edge o + 7 px left of the content edge, its top ⌊3(A − o)/2⌋ − A px from the baseline; a disc is a filled circle of four cubics, a circle a ring one pixel wide under even-odd, a square a filled rectangle; under `MarkerSnapping.WholePixels` the bullet's box is then put on the nearest whole pixel of the page once the page is known (`InlineBoxPixels`), as Chromium prints a list that starts between pixels. A text label is right-aligned so its advance (the space after the number included) ends on the content edge, its width on 1/64 px under `LengthRounding.SixtyFourthPixels`. A label left of the sheet is refused (`Documents.Layout.MarkerOutsideSheet`, `ListMarkers`); one wholly outside a clipped body's area is not drawn (`PagePainter`). LIMIT: an item whose first fragment has no line and breaks gets its label at that fragment's top | `Layout/ListItemLayout.cs` (THE RULE FOR THE LABEL), `ListMarkers.cs`, `InlineBoxPixels.cs`, `PagePainter.cs` (`Bullet`), `DocumentModel/ModelCheck.cs` (`List`), `Fluent/ListTranslator.cs`, `Html/Boxes/HtmlBoxGenerator.Lists.cs` | CSS Lists 3 §3, §3.1; CSS Counter Styles 3 §6.1 (`disc`, `circle`, `square`); ISO 32000-1 §14.8.4.3.3; checked against Chromium's print (cases `li-symbol-sizes`, `li-ol-12`, `li-ol-nested`, `li-ul-levels`, `li-first-line`, `li-page-break`, `li-marker-clip`, `li-marker-sheet`, `li-after-table`, `li-after-block`, `li-after-edge`, `li-after-page`; `ListLayoutTests`) |
+| items at fixed places that push each other down (THE RULE FOR PUSHING, THE RULE FOR A PLACED CONTAINER) and borders centred on the edge, cut by the container (THE RULE FOR A CENTRED BORDER) | `Layout/PlacedLayout.cs`, `Layout/CentredBorders.cs`, `Tracks/TracksLayout.cs` (cells), `PagePainter.cs` (`Inside`), `DocumentModel/ModelCheck.cs` (`Placed`, `Unplaced`, `CentredBorder`) | the reference's measured ReportViewer prints (`tools/reference/reportviewer`, README "How the reference places things"); checked by `PlacedLayoutTests` (every sentence with its case's numbers; the strokes of seven border cases read from `measured/`) |
 | page templates, page counters | `Layout/PageAreas.cs`, `Paginator.cs`, `PageContext.cs` | CSS Paged Media 3 §4.2.2, §5, §6.1 |
 | links: an inline group with the link role is read through by inline layout (`Leaves`, an explicit stack); each line records its groups' parts as ranges of its children with their area (`LineFragment.Groups`, `LineGroupPart`); the painter opens the group's structure marker around each part and puts the link's areas first inside it; inside an artifact a link is only drawn. A link's area runs from the start of its first piece on the line to the end of its last (a space removed at the line end is outside it) and from its own font's ascent above its own baseline to its descent below, whatever the runs inside it (a link on or inside a raised or lowered element has the element's baseline shift, as its text has: case `va-link`, a footnote mark `<sup><a href>`), and over the border box of every inline box inside it on the line (one area per line part, where Chromium writes one before the box, one for it and one after it: a listed difference); a link with a box of its own has that box's border box on the line as its area; under the body's clip an area is the part the clip shows (Chromium's rectangle of a box above the page area starts at its top); the edges are exact (not printed, so not rounded to Chromium's pixels). The PDF writes one link annotation per area (`/Rect`, `/F 4`, `/Border [0 0 0]`, `/Contents` the description, `/A` a URI action, no appearance stream, which veraPDF rule 6.3.3-1 exempts a link from), listed in the page's `/Annots`; tagged, a `Link` element holds the link's content and an object reference (OBJR) to each annotation, and each annotation's `/StructParent` key, after the pages' keys, names that element in the parent tree. The raster back-end draws nothing for an area. A link inside the document (`LinkTarget.Node`) leads to a box or an inline group of the body outside every artifact (THE RULE FOR A LINK INSIDE THE DOCUMENT, `ModelCheck`); the painter writes one `Anchor` for each such node at its first fragment (a box's border box, a group's first line part: THE RULE FOR A LINK TARGET'S PLACE), the page-model rules check one anchor per node and one for every link to a node, and the PDF writes the annotation's `/Dest [page /XYZ null top null]`, the anchor's page and top, left and zoom unchanged (THE RULE FOR A LINK'S DESTINATION); veraPDF has no rule on destinations | `DocumentModel/Node.cs` (`InlineGroup`), `ModelCheck.cs` (`Targets`), `LinkDescription.cs`, `Core/LinkTarget.cs`, `LinkUris.cs`, `Layout/InlineLayout.cs` (`Leaves`), `LineBoxes.cs` (THE RULE FOR A LINK'S AREA), `PagePainter.cs` (`Line`), `PageModel/DrawItem.cs` (`LinkArea`), `Render.Pdf/LinkAnnotations.cs`, `Tagging/StructureTree.cs`, `StructureObjects.cs` | ISO 32000-1 §12.5.2 (Table 164), §12.5.3 (Table 165), §12.5.6.5 (Table 173), §12.6.4.7, §14.7.4.3 (Table 325), §14.7.4.4, §14.8.4.4.2; ISO 19005-3 §6.3 (veraPDF rules 6.3.2-1, 6.3.2-2, 6.3.3-1), §6.5.1; ISO 14289-1 §7.18.1, §7.18.3, §7.18.5 (veraPDF rules 7.18.1-2, 7.18.3-1, 7.18.5-1, 7.18.5-2); Chromium 159's print (one rectangle per line part, from the link's own font); checked by `LinkAreaTests`, `LinkOutputTests` (read back with PdfPig, veraPDF PDF/A-3a and PDF/UA-1) |
 | what is content and what is an artifact (a repeated header row and every slice of a line of text after the first are pagination artifacts; every slice of an image is content of its figure) | `Layout/PagePainter.cs` | ISO 32000-1 §14.8.2.2 |
@@ -449,6 +518,7 @@ the size of its input, or by a fixed and named limit; never by a number the inpu
 | a number of a PDF object | finite, within ±3.403 × 10^38 | `Pdf/PdfSerializer.cs` (`MaxReal`) | `Documents.Pdf.Write.InvalidNumber` |
 | a PDF file identifier | 32 767 bytes, the longest PDF string | `Pdf/PdfWriter.cs` (`MaxFileIdentifierLength`) | `Documents.Pdf.Write.InvalidFileIdentifier` |
 | a length in the front-end | 14 400 pt | `Fluent/InputLimits.cs`, `DocumentModel/ModelLimits.cs` | the property's `Documents.Input.Invalid.*` code |
+| a placement (left, top, width, height of a child of a placed box) | 0 to 14 400 pt each; no limit of its own on the children of a placed box (placed in O(n log n), each laid out once) | `DocumentModel/ModelLimits.cs` (`MaxLength`), `DocumentModel/ModelCheck.cs` (`Placed`) | `Documents.Input.Invalid.Length` |
 | a column's width as a percentage | 10 000, 100 times the width it is of | `DocumentModel/ModelLimits.cs` (`MaxPercent`), `DocumentModel/ModelCheck.cs` | `Documents.Input.Invalid.Columns` |
 | an HTML document | 2^24 UTF-16 code units (bytes are checked against the same number); nesting 512 elements, the depth at which Chromium stops nesting; 2^18 elements and 2^20 nodes made, the elements the parser opens again or clones included; selectedcontent clones 4 nodes and characters per input character, at least 65 536; 10 000 diagnostics kept | `Html.Parsing/HtmlInputLimits.cs`, `Html.Parsing/TreeBuilding/TreeBuilder.Select.cs` | `Documents.Html.TooLarge`, `TooDeep` (the parse fails); `Documents.TooManyDiagnostics` (the last diagnostic) |
 | a report definition (RDL) | nesting 256 elements; 256 levels of operators and brackets in one expression, also along a chain of operators | `Rdl/RdlInputLimits.cs` | `Documents.Rdl.Unsupported.Element` (at the first element past it, whose content is not read), `Documents.Rdl.Unsupported.Expression` (at the place in the expression) |

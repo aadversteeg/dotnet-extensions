@@ -58,8 +58,8 @@ public static class ModelLimits
     /// <summary>
     /// The longest length a document may hold: 14 400 pt (200 inches), the largest page side ISO 32000-1 names (Annex C,
     /// the limit on page size). It holds for a page side, a page margin, a margin, a padding, a border width, a font
-    /// size, a fixed column width, a line height given as a length, an image's width and height and a header or footer
-    /// height; a line height given as a number is at most this many times the font size. Nothing on a page can usefully
+    /// size, a fixed column width, a line height given as a length, an image's width and height, a header or footer
+    /// height and each value of a placement; a line height given as a number is at most this many times the font size. Nothing on a page can usefully
     /// be longer than the largest page, and the limit keeps every coordinate the layout computes far inside the number
     /// range a PDF can hold.
     /// </summary>

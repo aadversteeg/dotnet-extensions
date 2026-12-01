@@ -118,6 +118,15 @@ public static class ModelCheck
             }
         }
 
+        // A root has no parent to place it or to cut its border; every other box is checked with its parent (Placed).
+        foreach (var (root, _, _, _, _, _, _) in pending)
+        {
+            if (root is Box rootBox && Unplaced(rootBox, null) is { } rootProblem)
+            {
+                return rootProblem;
+            }
+        }
+
         while (pending.Count > 0)
         {
             var (node, depth, place, measured, lists, inLink, inBox) = pending.Pop();
@@ -179,6 +188,11 @@ public static class ModelCheck
                 return list;
             }
 
+            if (node is Box container && Placed(container) is { } placedProblem)
+            {
+                return placedProblem;
+            }
+
             if (node is Box parent)
             {
                 // A child box is one level deeper, except the parts of a table: a table is one level with its row groups,
@@ -190,7 +204,10 @@ public static class ModelCheck
                     : parent.Layout == LayoutAlgorithmId.Inline ? Place.InLine
                     : isRow ? Place.InRow
                     : Place.Other;
-                var childMeasured = measured || parent.Layout == LayoutAlgorithmId.Tracks || parent.Layout == LayoutAlgorithmId.MarginBoxes;
+                // The children of a placed box are laid out at the widths of their places, never sized by the intrinsic
+                // widths of their content, also inside a table.
+                var childMeasured = parent.Layout != LayoutAlgorithmId.Placed
+                    && (measured || parent.Layout == LayoutAlgorithmId.Tracks || parent.Layout == LayoutAlgorithmId.MarginBoxes);
                 foreach (var child in parent.Children)
                 {
                     var isLevel = child is Box { Style.TableDisplay: TableDisplay.None } or InlineGroup && !isRow;
@@ -485,6 +502,106 @@ public static class ModelCheck
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// The children of a box and where they are placed: every child of a box laid out by <see cref="LayoutAlgorithmId.Placed"/>
+    /// is a box with a <see cref="BoxStyle.Placement"/> and no table part (else Input.Invalid.NotApplicable), whose left, top, width and height
+    /// are zero or more and at most <see cref="ModelLimits.MaxLength"/> (else Input.Invalid.Length) and whose hiding is one the
+    /// model has; the placed box's growth is one the model has. Every other child goes through <see cref="Unplaced"/>.
+    /// </summary>
+    private static Error? Placed(Box box)
+    {
+        if (box.Layout != LayoutAlgorithmId.Placed)
+        {
+            foreach (var other in box.Children.OfType<Box>())
+            {
+                if (Unplaced(other, box) is { } problem)
+                {
+                    return problem;
+                }
+            }
+
+            return null;
+        }
+
+        if (!System.Enum.IsDefined(box.Style.PlacedGrowth))
+        {
+            return Problem(DocumentErrorCodes.Input.Invalid.NotApplicable, "The growth of a placed box is not one the model has.", box.Style.PlacedGrowth.ToString(), "placed-growth", box);
+        }
+
+        foreach (var child in box.Children)
+        {
+            if (child is not Box { Style.Placement: { } placement } placed)
+            {
+                return Problem(DocumentErrorCodes.Input.Invalid.NotApplicable, "Every child of a placed box is a box with a placement.",
+                    child is Box ? "none" : child.GetType().Name, "placement", child);
+            }
+
+            foreach (var (length, property) in new[] { (placement.Left, "left"), (placement.Top, "top"), (placement.Width, "width"), (placement.Height, "height") })
+            {
+                if (!(IsBounded(length) && length.Points >= 0))
+                {
+                    return Problem(DocumentErrorCodes.Input.Invalid.Length, $"The {property} of a placement must be zero or more and at most {ModelLimits.MaxLength}.", length.ToString(), "placement", placed);
+                }
+            }
+
+            if (placed.Style.TableDisplay != TableDisplay.None)
+            {
+                return Problem(DocumentErrorCodes.Input.Invalid.NotApplicable, "A row group, a row or a caption of a table takes no placement; place the table that holds it.",
+                    placed.Style.TableDisplay.ToString(), "placement", placed);
+            }
+
+            if (!System.Enum.IsDefined(placement.Hiding))
+            {
+                return Problem(DocumentErrorCodes.Input.Invalid.NotApplicable, "The hiding of a placement is not one the model has.", placement.Hiding.ToString(), "placement", placed);
+            }
+
+            if (CentredBorder(placed) is { } border)
+            {
+                return border;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>A box that is no child of a placed box (a root, <paramref name="parent"/> null, or a child of another
+    /// algorithm): it has no placement (else Input.Invalid.NotApplicable), and its border is centred
+    /// (<see cref="BorderPlacement.CentredCutByContainer"/>) only when it is a table cell, a child of a row.</summary>
+    private static Error? Unplaced(Box box, Box? parent)
+    {
+        if (box.Style.Placement is { } placement)
+        {
+            return Problem(DocumentErrorCodes.Input.Invalid.NotApplicable, "Only a child of a placed box has a placement.",
+                $"{placement.Left} {placement.Top} {placement.Width} {placement.Height}", "placement", box);
+        }
+
+        if (box.Style.BorderPlacement != BorderPlacement.Inside && parent?.Style.TableDisplay != TableDisplay.Row && System.Enum.IsDefined(box.Style.BorderPlacement))
+        {
+            return Problem(DocumentErrorCodes.Input.Invalid.NotApplicable, "Only a child of a placed box and a table cell have a border centred on their edge.",
+                box.Style.BorderPlacement.ToString(), "border-placement", box);
+        }
+
+        return CentredBorder(box);
+    }
+
+    /// <summary>A border placement the model has (else Input.Invalid.NotApplicable); a centred border
+    /// (<see cref="BorderPlacement.CentredCutByContainer"/>) has solid sides and square corners (else
+    /// Input.Unsupported.BorderStyle): the measured rule draws solid lines only.</summary>
+    private static Error? CentredBorder(Box box)
+    {
+        var style = box.Style;
+        if (!System.Enum.IsDefined(style.BorderPlacement))
+        {
+            return Problem(DocumentErrorCodes.Input.Invalid.NotApplicable, "The border placement is not one the model has.", style.BorderPlacement.ToString(), "border-placement", box);
+        }
+
+        var border = style.Border;
+        return style.BorderPlacement == BorderPlacement.CentredCutByContainer
+            && (!style.BorderRadius.IsZero || new[] { border.Top, border.Right, border.Bottom, border.Left }.Any(side => side.IsVisible && side.Style != BorderStyle.Solid))
+            ? Problem(DocumentErrorCodes.Input.Unsupported.BorderStyle, "A border centred on the edge has solid sides and square corners in this version.", border.ToString(), "border-placement", box)
+            : null;
     }
 
     /// <summary>

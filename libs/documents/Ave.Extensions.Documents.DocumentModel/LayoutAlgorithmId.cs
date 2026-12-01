@@ -1,9 +1,9 @@
 namespace Ave.Extensions.Documents.DocumentModel;
 
 /// <summary>
-/// Names the layout algorithm of a box: its inner display type (CSS Display 3 §2.2). The engine ships six —
-/// <see cref="Flow"/>, <see cref="Inline"/>, <see cref="Tracks"/>, <see cref="Image"/>, <see cref="MarginBoxes"/> and
-/// <see cref="ListItem"/> —
+/// Names the layout algorithm of a box: its inner display type (CSS Display 3 §2.2). The engine ships seven —
+/// <see cref="Flow"/>, <see cref="Inline"/>, <see cref="Tracks"/>, <see cref="Image"/>, <see cref="MarginBoxes"/>,
+/// <see cref="ListItem"/> and <see cref="Placed"/> —
 /// and layout looks them up by this name. The parts of a table are not algorithms (<see cref="TableDisplay"/>).
 /// </summary>
 /// <param name="Name">The algorithm name, for example <c>flow</c>.</param>
@@ -37,6 +37,15 @@ public readonly record struct LayoutAlgorithmId(string Name)
     /// optional label (<see cref="Core.SemanticRole.ListLabel"/>) and then its body (<see cref="Core.SemanticRole.ListBody"/>).
     /// </summary>
     public static LayoutAlgorithmId ListItem => new("list-item");
+
+    /// <summary>
+    /// Items at fixed places that push each other down when they grow, as report definitions place them: each child is a
+    /// box with a <see cref="BoxStyle.Placement"/> (its place and size in the box's content box), laid out by its own
+    /// algorithm at the width of its place. A child that grows moves down every child whose designed top is not above
+    /// its designed bottom, wherever it lies across; the children are drawn by <see cref="Placement.Order"/>, then top,
+    /// then left. The box never breaks over pages in this version.
+    /// </summary>
+    public static LayoutAlgorithmId Placed => new("placed");
 
     /// <summary>Returns the name.</summary>
     /// <returns>The text form.</returns>

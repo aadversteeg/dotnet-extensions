@@ -242,10 +242,13 @@ public static class PagePainter
     }
 
     /// <summary>What a box draws after its own background and border: its children in document order, or for a table
-    /// (<see cref="IsTable"/>) <see cref="TableItems"/>. Inside a box with the Figure role every box draws its own background and
+    /// (<see cref="IsTable"/>) <see cref="TableItems"/>; a table with cells whose border is centred
+    /// (<see cref="CentredBorders"/>) draws its children in document order, so each cell's background and content
+    /// together, cell by cell, then the cells' borders, which its fragment holds after its row groups (the reference's
+    /// <c>table-borders</c>). Inside a box with the Figure role every box draws its own background and
     /// border again.</summary>
     private static IEnumerable<DrawItem> Inside(BoxFragment box, Point origin, bool inArtifact, Sheet sheet, Anchors anchors) =>
-        IsTable(box) ? TableItems(box, origin, inArtifact, sheet, anchors)
+        IsTable(box) && !CentredBorders.HasCentredCells(box.Box) ? TableItems(box, origin, inArtifact, sheet, anchors)
         : Children(box.Children, origin, inArtifact, box.Box.Role is SemanticRole.FigureRole ? sheet with { Hoisted = false } : sheet, anchors);
 
     /// <summary>
