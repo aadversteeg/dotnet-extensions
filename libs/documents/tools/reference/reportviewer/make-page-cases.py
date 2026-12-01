@@ -34,11 +34,17 @@ TITLE_PARAMETER = ("  <ReportParameters>\n    <ReportParameter Name=\"Title\">\n
                    "      <Prompt>Title</Prompt>\n    </ReportParameter>\n  </ReportParameters>\n")
 
 
-def keep(xml, name, tag):
-    """`xml` with `KeepTogether` true on the element `tag` named `name`."""
+def keep(scene, xml, name, tag):
+    """`xml` with `KeepTogether` true on the element `tag` named `name`; the design notes it on the item (on the list,
+    for the rectangle of a list cell)."""
     opening = f'<{tag} Name="{name}">'
     if opening not in xml:
         raise ValueError(f"no {tag} {name}")
+    items = {item["name"]: item for item in scene.design.items}
+    if name in items:
+        items[name]["keep"] = True
+    else:
+        [item for item in scene.design.items if item["kind"] == "tablix"][-1]["keep_block"] = True
     return xml.replace(opening, opening + "<KeepTogether>true</KeepTogether>", 1)
 
 
@@ -54,7 +60,7 @@ def details(name, keep_together=False):
     """The detail member, with `KeepTogether` when asked."""
     inner = "<KeepTogether>true</KeepTogether>" if keep_together else ""
     return Member(f'<TablixMember><Group Name="{name}Details" />{inner}</TablixMember>', kind="detail",
-                  keep_together=keep_together)
+                  hidden=None, keep_together=keep_together)
 
 
 class Section:
@@ -114,7 +120,7 @@ def free_cross(keep_x):
     """X (40 high) crosses the first page's end, 20 pt on each side of it; Y lies 10 under X, Z far below."""
     def build(s):
         x = s.text("X", 0, 140, 100, 40)
-        return [s.text("A", 0, 0), keep(x, "X", "Textbox") if keep_x else x, s.text("Y", 0, 190),
+        return [s.text("A", 0, 0), keep(s, x, "X", "Textbox") if keep_x else x, s.text("Y", 0, 190),
                 s.text("Z", 0, 300)], 320, {}
     return build
 
@@ -123,7 +129,7 @@ def tall_text(keep_t, top=20):
     """T, a growing box of 20 lines (287.68 pt), higher than a page, with a border; U 10 under its designed bottom."""
     def build(s):
         t = s.text("T", 0, top, 100, 20, lines=20, border=SOLID_BLACK)
-        return [s.text("A", 0, 0), keep(t, "T", "Textbox") if keep_t else t, s.text("U", 0, top + 30)], top + 60, {}
+        return [s.text("A", 0, 0), keep(s, t, "T", "Textbox") if keep_t else t, s.text("U", 0, top + 30)], top + 60, {}
     return build
 
 
@@ -145,7 +151,7 @@ def grow_cross(keep_x):
     bottom."""
     def build(s):
         x = s.text("X", 0, 100, 100, 20, lines=5)
-        return [s.text("A", 0, 0), keep(x, "X", "Textbox") if keep_x else x, s.text("Y", 0, 130)], 160, {}
+        return [s.text("A", 0, 0), keep(s, x, "X", "Textbox") if keep_x else x, s.text("Y", 0, 130)], 160, {}
     return build
 
 
@@ -212,7 +218,7 @@ def rect_children(s, name, keep_r=False, top=100, height=120, children=((10, 10)
         return "".join(s.text(f"{name}C{index + 1}", left, ctop, 100, 20, offset=at)
                        for index, (left, ctop) in enumerate(children))
     xml = s.rectangle(name, 0, top, 200, height, inner, border=SOLID_BLACK)
-    return keep(xml, name, "Rectangle") if keep_r else xml
+    return keep(s, xml, name, "Rectangle") if keep_r else xml
 
 
 def rect_cross(keep_r):
@@ -289,7 +295,7 @@ def table_footer_start(keep_with):
 def table_keep(top):
     """KeepTogether on the tablix at `top`."""
     def build(s):
-        xml = keep(plain_table(s, "T", top), "T", "Tablix")
+        xml = keep(s, plain_table(s, "T", top), "T", "Tablix")
         return [s.text("A", 0, 0), xml, s.text("U", 0, top + 70)], top + 100, {"data": True}
     return build
 
@@ -324,20 +330,22 @@ def table_group(s):
     return [table, s.text("U", 0, 120, 200)], 150, {"data": True}
 
 
-def block(height, keep_block=False):
-    """A list cell: a rectangle with one textbox (the Name) at 5, 5."""
-    def cell(scene):
-        return scene.text("N", 5, 5, 100, value="=Fields!Name.Value", record=False)
-    return cell
+BLOCK_CHILD = dict(left=5, top=5, width=100, height=20, colour="#F0F0F0")
+
+
+def block(scene):
+    """A list cell: a rectangle with one textbox (the Name) at 5, 5 (`BLOCK_CHILD`)."""
+    return scene.text("N", BLOCK_CHILD["left"], BLOCK_CHILD["top"], BLOCK_CHILD["width"], BLOCK_CHILD["height"],
+                      value="=Fields!Name.Value", background=BLOCK_CHILD["colour"], record=False)
 
 
 def table_list(height, keep_block=False, keep_member=False, top=0):
     """A list of blocks `height` high (one per row)."""
     def build(s):
-        xml = tablix(s, "L", 0, top, (200,), [(height, [Cell(None, rectangle=block(height))])],
+        xml = tablix(s, "L", 0, top, (200,), [(height, [Cell(None, rectangle=block)])],
                      [details("L", keep_together=keep_member)])
         if keep_block:
-            xml = keep(xml, "Lr0c0", "Rectangle")
+            xml = keep(s, xml, "Lr0c0", "Rectangle")
         return [xml, s.text("U", 0, top + height + 10)], top + height + 40, {"data": True}
     return build
 
