@@ -241,7 +241,9 @@ internal sealed partial class RdlReader
 
     private RdlImage? Image(RdlXmlElement element)
     {
-        var (frame, children) = Item(element, "Source", "Value", "Sizing");
+        // MIMEType names the type of a database image; report designers also write it on an embedded one, where RDL
+        // ignores it, and so does the reader.
+        var (frame, children) = Item(element, "Source", "Value", "Sizing", "MIMEType");
         var source = Word(Required(element, children, "Source"), Sources, OtherSources);
         var sizing = Word(children.GetValueOrDefault("Sizing"), Sizings, OtherSizings);
         if (source is null || Required(element, children, "Value") is not { } valueElement)

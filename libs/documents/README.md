@@ -487,7 +487,8 @@ embedded images, report items (all kinds together) and groups.
 Skipped by rule, with no effect on the pages: every element and attribute in another namespace than the report
 definition's (the designer's `rd:` namespace) anywhere in the file; the whole `DataSources` subtree; `Query` inside a
 dataset; `AutoRefresh`, `Author`, `Description`, `DataElementName`, `DataElementOutput`, `DataElementStyle`,
-`InteractiveHeight`, `InteractiveWidth`, `Prompt`, `ColumnSpacing`, and `Columns` with the value 1.
+`InteractiveHeight`, `InteractiveWidth`, `Prompt`, `ColumnSpacing`, `Columns` with the value 1, and `MIMEType` on an
+`Image` (RDL uses it for a database image only).
 
 Expressions (values whose first character that is not a space is `=`; any other value is a constant, kept as written
 with its spaces, and a tab or line break before the `=` is refused) are parsed with Visual Basic's meaning: string and whole-number constants,

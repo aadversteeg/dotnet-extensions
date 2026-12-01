@@ -214,6 +214,18 @@ public class ValueTests
     }
 
     [Theory]
+    [InlineData("image/png")]
+    [InlineData("image/jpeg")]
+    [InlineData("")]
+    public void A_mime_type_on_an_embedded_image_item_is_ignored(string mime)
+    {
+        var text = Report($"<Image Name=\"I\"><Source>Embedded</Source><Value>logo</Value><MIMEType>{mime}</MIMEType><Sizing>Fit</Sizing></Image>", "<EmbeddedImages><EmbeddedImage Name=\"logo\"><MIMEType>image/png</MIMEType><ImageData>iVBORw0KGgo=</ImageData></EmbeddedImage></EmbeddedImages>");
+        var image = (RdlImage)Read(text).Body.ReportItems[0];
+        image.Value.Value.Should().Be("logo");
+        image.Sizing.Should().Be(RdlSizing.Fit);
+    }
+
+    [Theory]
     [InlineData("<Source>Embedded</Source><Value>logo</Value><Sizing>Stretch</Sizing>", "Stretch", "Invalid.Value")]
     [InlineData("<Source>Inline</Source><Value>logo</Value>", "Inline", "Invalid.Value")]
     public void Image_words_that_RDL_does_not_have(string image, string value, string code)
