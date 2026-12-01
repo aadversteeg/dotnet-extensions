@@ -237,7 +237,6 @@ public class ExpressionTests
     [Theory]
     [InlineData("x =1")]
     [InlineData("  spaces kept  ")]
-    [InlineData("\t=1")]
     [InlineData("1 = 1")]
     public void A_value_whose_first_character_that_is_not_a_space_is_not_equals_is_a_constant(string value)
     {

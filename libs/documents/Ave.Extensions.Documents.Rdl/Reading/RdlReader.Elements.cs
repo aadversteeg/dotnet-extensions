@@ -41,7 +41,7 @@ internal sealed partial class RdlReader
         var width = Size(Required(root, children, "Width"));
         var page = children.TryGetValue("Page", out var pageElement) ? Page(pageElement) : null;
         var consume = Boolean(children.GetValueOrDefault("ConsumeContainerWhitespace"));
-        var language = children.TryGetValue("Language", out var languageElement) ? Property<string>(languageElement, Text, emptyIsAbsent: true) : null;
+        var language = children.TryGetValue("Language", out var languageElement) ? Property<string>(languageElement, LanguageOf, emptyIsAbsent: true, constantOnly: ConstantLanguage) : null;
         var images = children.TryGetValue("EmbeddedImages", out var imagesElement) ? List(imagesElement, "EmbeddedImage").Select(EmbeddedImage).OfType<RdlEmbeddedImage>().ToValueList() : [];
         var dataSets = children.TryGetValue("DataSets", out var dataSetsElement) ? List(dataSetsElement, "DataSet").Select(DataSet).ToValueList() : [];
         var parameters = children.TryGetValue("ReportParameters", out var parametersElement) ? List(parametersElement, "ReportParameter").Select(ReportParameter).OfType<RdlReportParameter>().ToValueList() : [];
@@ -77,6 +77,20 @@ internal sealed partial class RdlReader
     }
 
     private RdlPageSection? PageSection(RdlXmlElement element)
+    {
+        var (outerContext, outerSection) = (_context, _inPageSection);
+        (_context, _inPageSection) = (ExpressionContext.PageSection, true);
+        try
+        {
+            return PageSectionContent(element);
+        }
+        finally
+        {
+            (_context, _inPageSection) = (outerContext, outerSection);
+        }
+    }
+
+    private RdlPageSection? PageSectionContent(RdlXmlElement element)
     {
         Attributes(element);
         var children = Children(element, "Height", "PrintOnFirstPage", "PrintOnLastPage", "ReportItems", "Style");
@@ -119,15 +133,18 @@ internal sealed partial class RdlReader
                 return Textbox(element);
             case "Rectangle":
                 return Rectangle(element);
+            case "Subreport" or "Tablix" when _inPageSection:
+                Refuse(parent, element, $"A {element.Name.ToLowerInvariant()} in a page header or footer is outside the subset of RDL the reader takes.");
+                return null;
             case "Subreport":
                 return Subreport(element);
             case "Image" when !inCell:
                 return Image(element);
-            case "Tablix" when !inCell:
-                return Tablix(element);
-            case "Tablix":
-                Refuse(parent, element, "A tablix directly in a tablix cell is outside the tablix shapes the reader takes.");
+            case "Tablix" when _cellDepth > 0:
+                Refuse(parent, element, "A tablix inside a tablix cell, directly or in a rectangle, is outside the tablix shapes the reader takes.");
                 return null;
+            case "Tablix":
+                return Tablix(element);
             default:
                 Refuse(parent, element);
                 return null;
@@ -136,7 +153,8 @@ internal sealed partial class RdlReader
 
     private (RdlItemFrame Frame, Dictionary<string, RdlXmlElement> Children) Item(RdlXmlElement element, params ReadOnlySpan<string> own)
     {
-        var (name, _) = NameOf(element);
+        var (name, namePosition) = NameOf(element);
+        Unique(_itemNames, "report item", name, namePosition);
         var children = Children(element, [.. ItemElements, .. own]);
         var frame = new RdlItemFrame(
             name,
@@ -168,7 +186,6 @@ internal sealed partial class RdlReader
             return null;
         }
 
-        Attributes(paragraphsElement);
         var paragraphs = List(paragraphsElement, "Paragraph");
         foreach (var extra in paragraphs.Skip(1))
         {
@@ -195,7 +212,6 @@ internal sealed partial class RdlReader
             return null;
         }
 
-        Attributes(runsElement);
         var runs = List(runsElement, "TextRun");
         if (runs.Count == 0)
         {
@@ -254,7 +270,6 @@ internal sealed partial class RdlReader
         var parameters = new List<RdlSubreportParameter>();
         if (children.TryGetValue("Parameters", out var parametersElement))
         {
-            Attributes(parametersElement);
             foreach (var parameterElement in List(parametersElement, "Parameter"))
             {
                 var (name, position) = NameOf(parameterElement);
@@ -273,7 +288,8 @@ internal sealed partial class RdlReader
 
     private RdlTablix? Tablix(RdlXmlElement element)
     {
-        var (name, _) = NameOf(element);
+        var (name, namePosition) = NameOf(element);
+        Unique(_itemNames, "report item", name, namePosition);
         var children = Children(element, [.. ItemElements, "DataSetName", "Filters", "TablixBody", "TablixColumnHierarchy", "TablixRowHierarchy"]);
         string? dataSetName = null;
         var dataSetPosition = element.Position;
@@ -282,6 +298,10 @@ internal sealed partial class RdlReader
             dataSetName = Constant(dataSetElement).Trim();
             dataSetPosition = dataSetElement.TextPosition;
             _dataSetNames.Add((dataSetName, dataSetPosition));
+        }
+        else
+        {
+            Problem(RdlErrorCodes.Unsupported.Element, $"The tablix '{InputQuote.Of(name)}' has no DataSetName; the subset needs DataSetName on every tablix.", "DataSetName", element.Position);
         }
 
         _tablixDataSets.TryAdd(name, dataSetName);
@@ -343,7 +363,6 @@ internal sealed partial class RdlReader
             return null;
         }
 
-        Attributes(columnsElement);
         var widths = new List<RdlSize>();
         var complete = true;
         foreach (var column in List(columnsElement, "TablixColumn"))
@@ -360,7 +379,6 @@ internal sealed partial class RdlReader
             }
         }
 
-        Attributes(rowsElement);
         var rows = new List<RdlTablixRow>();
         foreach (var row in List(rowsElement, "TablixRow"))
         {
@@ -387,7 +405,6 @@ internal sealed partial class RdlReader
             return null;
         }
 
-        Attributes(cellsElement);
         var cells = new List<RdlTablixCell>();
         var covered = 0;
         var complete = true;
@@ -468,7 +485,9 @@ internal sealed partial class RdlReader
                 continue;
             }
 
+            _cellDepth++;
             item = ReportItem(element, child, inCell: true);
+            _cellDepth--;
         }
 
         if (items == 0)
@@ -488,7 +507,6 @@ internal sealed partial class RdlReader
             return null;
         }
 
-        Attributes(membersElement);
         var members = new List<RdlTablixMember>();
         foreach (var memberElement in List(membersElement, "TablixMember"))
         {
@@ -531,7 +549,6 @@ internal sealed partial class RdlReader
 
     private ValueList<RdlTablixMember> Members(RdlXmlElement element, int level, string tablix, ref int groups)
     {
-        Attributes(element);
         var members = new List<RdlTablixMember>();
         foreach (var memberElement in List(element, "TablixMember"))
         {
@@ -583,13 +600,13 @@ internal sealed partial class RdlReader
 
     private RdlGroup Group(RdlXmlElement element, string tablix)
     {
-        var (name, _) = NameOf(element);
+        var (name, namePosition) = NameOf(element);
+        Unique(_groupNames, "group", name, namePosition);
         _groupDataSets.TryAdd(name, _tablixDataSets.GetValueOrDefault(tablix));
         var children = Children(element, "GroupExpressions");
         RdlProperty<string>? expression = null;
         if (children.TryGetValue("GroupExpressions", out var expressionsElement))
         {
-            Attributes(expressionsElement);
             var expressions = List(expressionsElement, "GroupExpression");
             foreach (var extra in expressions.Skip(1))
             {
@@ -598,7 +615,7 @@ internal sealed partial class RdlReader
 
             if (expressions.Count > 0)
             {
-                expression = Property<string>(expressions[0], Text);
+                expression = InContext(ExpressionContext.NoAggregate, () => Property<string>(expressions[0], Text));
             }
         }
 
@@ -607,18 +624,16 @@ internal sealed partial class RdlReader
 
     private ValueList<RdlFilter> Filters(RdlXmlElement element)
     {
-        Attributes(element);
         var filters = new List<RdlFilter>();
         foreach (var filterElement in List(element, "Filter"))
         {
             Attributes(filterElement);
             var children = Children(filterElement, "FilterExpression", "Operator", "FilterValues");
-            var expression = Required(filterElement, children, "FilterExpression") is { } expressionElement ? Property<string>(expressionElement, Text) : null;
+            var expression = Required(filterElement, children, "FilterExpression") is { } expressionElement ? InContext(ExpressionContext.NoAggregate, () => Property<string>(expressionElement, Text)) : null;
             var op = Word(Required(filterElement, children, "Operator"), Operators, OtherOperators);
             RdlProperty<string>? value = null;
             if (Required(filterElement, children, "FilterValues") is { } valuesElement)
             {
-                Attributes(valuesElement);
                 var values = List(valuesElement, "FilterValue");
                 foreach (var extra in values.Skip(1))
                 {
@@ -631,7 +646,7 @@ internal sealed partial class RdlReader
                 }
                 else
                 {
-                    value = Property<string>(values[0], Text);
+                    value = InContext(ExpressionContext.NoAggregate, () => Property<string>(values[0], Text));
                 }
             }
 
@@ -660,13 +675,13 @@ internal sealed partial class RdlReader
             BackgroundColor = StyleProperty<RdlColor>(c, "BackgroundColor", ColorOf),
             Color = StyleProperty<RdlColor>(c, "Color", ColorOf),
             FontFamily = StyleProperty<string>(c, "FontFamily", Text),
-            FontSize = StyleProperty<RdlSize>(c, "FontSize", SizeOf),
+            FontSize = StyleProperty<RdlSize>(c, "FontSize", FontSizeOf),
             FontStyle = StyleProperty(c, "FontStyle", (text, e) => WordOf(text, e, FontStyles, OtherFontStyles)),
             FontWeight = StyleProperty(c, "FontWeight", (text, e) => WordOf(text, e, FontWeights, OtherFontWeights)),
-            Format = StyleProperty<string>(c, "Format", Text),
-            Language = StyleProperty<string>(c, "Language", Text),
-            NumeralLanguage = StyleProperty<string>(c, "NumeralLanguage", Text),
-            NumeralVariant = StyleProperty(c, "NumeralVariant", (text, e) => IntegerOf(text, e, 1, 7)),
+            Format = StyleProperty<string>(c, "Format", FormatOf, "the subset takes one of its formats as a constant."),
+            Language = StyleProperty<string>(c, "Language", LanguageOf, ConstantLanguage),
+            NumeralLanguage = StyleProperty<string>(c, "NumeralLanguage", LanguageOf, ConstantLanguage),
+            NumeralVariant = StyleProperty<int>(c, "NumeralVariant", NumeralVariantOf, "the subset takes the constant 1 or 2."),
             PaddingLeft = StyleProperty<RdlSize>(c, "PaddingLeft", SizeOf),
             PaddingRight = StyleProperty<RdlSize>(c, "PaddingRight", SizeOf),
             PaddingTop = StyleProperty<RdlSize>(c, "PaddingTop", SizeOf),
@@ -677,8 +692,25 @@ internal sealed partial class RdlReader
     }
 
     /// <summary>A style element: an empty one is the same as an absent one.</summary>
-    private RdlProperty<T>? StyleProperty<T>(Dictionary<string, RdlXmlElement> children, string name, Func<string, RdlXmlElement, (bool, T)> constant) =>
-        children.TryGetValue(name, out var element) ? Property(element, constant, emptyIsAbsent: true) : null;
+    private RdlProperty<T>? StyleProperty<T>(Dictionary<string, RdlXmlElement> children, string name, Func<string, RdlXmlElement, (bool, T)> constant, string? constantOnly = null) =>
+        children.TryGetValue(name, out var element) ? Property(element, constant, emptyIsAbsent: true, constantOnly) : null;
+
+    private const string ConstantLanguage = "the subset takes the constant en-US or nl-NL.";
+
+    /// <summary>Reads with the expression context <paramref name="context"/>, then restores the one before.</summary>
+    private T InContext<T>(ExpressionContext context, Func<T> read)
+    {
+        var outer = _context;
+        _context = context;
+        try
+        {
+            return read();
+        }
+        finally
+        {
+            _context = outer;
+        }
+    }
 
     private RdlBorder Border(RdlXmlElement element)
     {
@@ -695,7 +727,8 @@ internal sealed partial class RdlReader
 
     private RdlEmbeddedImage? EmbeddedImage(RdlXmlElement element)
     {
-        var (name, _) = NameOf(element);
+        var (name, namePosition) = NameOf(element);
+        Unique(_declaredImages, "embedded image", name, namePosition);
         var children = Children(element, "MIMEType", "ImageData");
         var mime = Required(element, children, "MIMEType") is { } mimeElement ? MimeType(mimeElement) : null;
         if (Required(element, children, "ImageData") is not { } dataElement)
@@ -708,6 +741,12 @@ internal sealed partial class RdlReader
         if (!Convert.TryFromBase64String(text, buffer, out var written))
         {
             Problem(RdlErrorCodes.Invalid.Value, $"The data of the embedded image '{InputQuote.Of(name)}' is not base64.", text.Length > 40 ? text[..40] : text, dataElement.TextPosition, "ImageData");
+            return null;
+        }
+
+        if (mime is not null && !buffer.AsSpan(0, written).StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]))
+        {
+            Problem(RdlErrorCodes.Invalid.Value, $"The data of the embedded image '{InputQuote.Of(name)}' does not start with the PNG signature.", text.Length > 40 ? text[..40] : text, dataElement.TextPosition, "ImageData");
             return null;
         }
 
@@ -727,15 +766,17 @@ internal sealed partial class RdlReader
 
     private RdlDataSet DataSet(RdlXmlElement element)
     {
-        var (name, _) = NameOf(element);
+        var (name, namePosition) = NameOf(element);
+        Unique(_declaredDataSets, "dataset", name, namePosition);
         var children = Children(element, "Fields", "Filters");
         var fields = new List<RdlField>();
+        var fieldNames = new Dictionary<string, TextPosition>(StringComparer.Ordinal);
         if (children.TryGetValue("Fields", out var fieldsElement))
         {
-            Attributes(fieldsElement);
             foreach (var fieldElement in List(fieldsElement, "Field"))
             {
                 var (fieldName, fieldPosition) = NameOf(fieldElement);
+                Unique(fieldNames, $"field of the dataset '{InputQuote.Of(name)}'", fieldName, fieldPosition);
                 var fieldChildren = Children(fieldElement, "DataField");
                 // A calculated field (Value instead of DataField) is refused as such, not also reported without DataField.
                 if (fieldElement.Children.Any(child => child.Name == "Value") && !fieldChildren.ContainsKey("DataField"))
@@ -759,23 +800,57 @@ internal sealed partial class RdlReader
 
     private RdlReportParameter? ReportParameter(RdlXmlElement element)
     {
-        var (name, _) = NameOf(element);
+        var (name, namePosition) = NameOf(element);
+        Unique(_declaredParameters, "parameter", name, namePosition);
         var children = Children(element, "DataType", "Nullable", "AllowBlank", "DefaultValue");
         var dataType = Word(Required(element, children, "DataType"), DataTypes, OtherDataTypes);
         var nullable = Boolean(children.GetValueOrDefault("Nullable"));
         var allowBlank = Boolean(children.GetValueOrDefault("AllowBlank"));
-        ValueList<RdlProperty<string>>? defaults = null;
+        ValueList<RdlProperty<string>?>? defaults = null;
         if (children.TryGetValue("DefaultValue", out var defaultElement))
         {
             Attributes(defaultElement);
             var defaultChildren = Children(defaultElement, "Values");
             if (Required(defaultElement, defaultChildren, "Values") is { } valuesElement)
             {
-                Attributes(valuesElement);
-                defaults = List(valuesElement, "Value").Select(value => Property<string>(value, Text)).OfType<RdlProperty<string>>().ToValueList();
+                var values = new List<RdlProperty<string>?>();
+                foreach (var valueElement in List(valuesElement, "Value"))
+                {
+                    if (DefaultValue(valueElement) is { } read)
+                    {
+                        values.Add(read.Value);
+                    }
+                }
+
+                defaults = [.. values];
             }
         }
 
         return dataType is { } type ? new RdlReportParameter(name, element.Position, type, nullable, allowBlank, defaults) : null;
+    }
+
+    /// <summary>One default value of a parameter: a constant, or nil (<c>xsi:nil="true"</c> on an empty element), which
+    /// is a null value and not the empty string. Null when it has a problem (reported).</summary>
+    private (RdlProperty<string>? Value, bool Nil)? DefaultValue(RdlXmlElement element)
+    {
+        var nil = element.Attributes.FirstOrDefault(attribute => attribute.IsSchemaInstance && (attribute.Name == "nil" || attribute.Name.EndsWith(":nil", StringComparison.Ordinal)) && attribute.Value == "true");
+        if (nil is null)
+        {
+            var value = InContext(ExpressionContext.ParameterDefault, () => Property<string>(element, Text));
+            return value is null ? null : (value, false);
+        }
+
+        foreach (var other in element.Attributes.Where(attribute => !ReferenceEquals(attribute, nil)))
+        {
+            RefuseAttribute(element, other);
+        }
+
+        if (element.Text.Length > 0 || element.Children.Count > 0)
+        {
+            Problem(RdlErrorCodes.Invalid.Schema, "A value marked xsi:nil=\"true\" has content; a nil value is empty.", element.Text.Trim(), element.Position);
+            return null;
+        }
+
+        return (null, true);
     }
 }

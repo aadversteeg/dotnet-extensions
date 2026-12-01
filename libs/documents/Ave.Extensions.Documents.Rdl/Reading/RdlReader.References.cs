@@ -9,9 +9,10 @@ namespace Ave.Extensions.Documents.Rdl.Reading;
 /// <summary>
 /// The reference check, once the whole file is read: every dataset name, field, parameter, aggregate scope and embedded
 /// image an item names must be declared. The dataset whose fields a field reference names: the dataset an enclosing aggregate's scope
-/// leads to (a named scope wins wherever it is written), else that of the tablix that holds the expression (or of the
-/// dataset whose filter it is), else the report's only dataset. With more than one dataset and none of these, the field
-/// is refused: outside a data region a field must stand in an aggregate that names its scope.
+/// names (a named scope wins wherever it is written; the subset takes datasets only as scopes), else that of the tablix
+/// that holds the expression (or of the dataset whose filter it is), else the report's only dataset. With more than one
+/// dataset and none of these, the field or the aggregate without scope is refused: outside a data region it must stand
+/// in an aggregate that names its dataset.
 /// </summary>
 internal sealed partial class RdlReader
 {
@@ -70,7 +71,7 @@ internal sealed partial class RdlReader
             case RdlFieldReference field when source.Checked:
                 if (source.NeedsScope)
                 {
-                    Problem(RdlErrorCodes.Invalid.Reference, $"The field '{InputQuote.Of(field.Name)}' stands outside a tablix in a report of more than one dataset; there it must stand in an aggregate that names a dataset, tablix or group as its scope.", field.Name, field.Position);
+                    Problem(RdlErrorCodes.Invalid.Reference, $"The field '{InputQuote.Of(field.Name)}' stands outside a tablix in a report of more than one dataset; there it must stand in an aggregate that names a dataset as its scope.", field.Name, field.Position);
                 }
                 else if (source.DataSet is null)
                 {
@@ -94,15 +95,23 @@ internal sealed partial class RdlReader
                     {
                         inner = Found(scope, dataSets);
                     }
-                    else if (_tablixDataSets.TryGetValue(scope, out var tablixDataSet) || _groupDataSets.TryGetValue(scope, out tablixDataSet))
+                    else if (_tablixDataSets.ContainsKey(scope) || _groupDataSets.ContainsKey(scope))
                     {
-                        inner = DataSetOfTablix(tablixDataSet, dataSets);
+                        Problem(RdlErrorCodes.Unsupported.Expression, $"The scope '{InputQuote.Of(scope)}' of {call.Function} names a tablix or a group; the subset takes the name of a dataset as scope.", scope, call.ScopePosition);
+                        inner = new FieldSource(null, false);
                     }
                     else
                     {
-                        Problem(RdlErrorCodes.Invalid.Reference, $"The scope '{InputQuote.Of(scope)}' of {call.Function} names no dataset, tablix or group of the report.", scope, call.ScopePosition);
+                        Problem(RdlErrorCodes.Invalid.Reference, $"The scope '{InputQuote.Of(scope)}' of {call.Function} names no dataset of the report.", scope, call.ScopePosition);
                         inner = new FieldSource(null, false);
                     }
+                }
+                else if (call.Function != RdlFunction.CStr && source.Checked && (source.NeedsScope || source.DataSet is null))
+                {
+                    Problem(RdlErrorCodes.Invalid.Reference, source.NeedsScope
+                        ? $"{call.Function} without a scope stands outside a tablix in a report of more than one dataset; there it must name a dataset as its scope."
+                        : $"{call.Function} without a scope points nowhere: the report declares no dataset.", call.Function.ToString(), call.Position);
+                    inner = new FieldSource(null, false);
                 }
 
                 if (call.Argument is { } argument)

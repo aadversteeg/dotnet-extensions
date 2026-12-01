@@ -21,7 +21,6 @@ public class ValueTests
     [InlineData(".5in", 36)]
     [InlineData("10PT", 10)]
     [InlineData(" 3pt ", 3)]
-    [InlineData("-2pt", -2)]
     [InlineData("0cm", 0)]
     public void A_size_keeps_its_text_and_has_its_points(string written, double points)
     {
@@ -40,6 +39,8 @@ public class ValueTests
     [InlineData("1 2pt", "Invalid.Value")]
     [InlineData("1pc", "Unsupported.Value")]
     [InlineData("=1", "Invalid.Value")]
+    [InlineData("-2pt", "Invalid.Value")]
+    [InlineData("-0.1cm", "Invalid.Value")]
     public void A_size_that_cannot_be_read(string written, string code)
     {
         var text = Report($"<Rectangle Name=\"R\"><Width>{written}</Width></Rectangle>");
@@ -191,12 +192,12 @@ public class ValueTests
     [Fact]
     public void The_text_style_elements_are_read()
     {
-        var style = StyleOf("<FontFamily>Lato</FontFamily><FontSize>9pt</FontSize><Format>N2</Format><Language>nl-NL</Language><NumeralLanguage>ar-SA</NumeralLanguage><NumeralVariant>2</NumeralVariant><PaddingLeft>1pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>3pt</PaddingTop><PaddingBottom>4pt</PaddingBottom>");
+        var style = StyleOf("<FontFamily>Lato</FontFamily><FontSize>9pt</FontSize><Format>n2</Format><Language>nl-NL</Language><NumeralLanguage>en-US</NumeralLanguage><NumeralVariant>2</NumeralVariant><PaddingLeft>1pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>3pt</PaddingTop><PaddingBottom>4pt</PaddingBottom>");
         style.FontFamily!.Value.Should().Be("Lato");
         style.FontSize!.Value.Length.Points.Should().Be(9);
-        style.Format!.Value.Should().Be("N2");
+        style.Format!.Value.Should().Be("n2");
         style.Language!.Value.Should().Be("nl-NL");
-        style.NumeralLanguage!.Value.Should().Be("ar-SA");
+        style.NumeralLanguage!.Value.Should().Be("en-US");
         style.NumeralVariant!.Value.Should().Be(2);
         new[] { style.PaddingLeft!, style.PaddingRight!, style.PaddingTop!, style.PaddingBottom! }.Select(padding => padding.Value.Length.Points).Should().Equal(1, 2, 3, 4);
     }
@@ -241,7 +242,7 @@ public class ValueTests
     [InlineData("String")]
     [InlineData("Integer")]
     public void Parameter_data_types(string word) =>
-        Read(Report(string.Empty, $"<ReportParameters><ReportParameter Name=\"P\"><DataType>{word}</DataType><Nullable>true</Nullable><AllowBlank>false</AllowBlank><DefaultValue><Values><Value>a</Value><Value>=Parameters!P.Value</Value></Values></DefaultValue><Prompt>Pick</Prompt></ReportParameter></ReportParameters>"))
+        Read(Report(string.Empty, $"<ReportParameters><ReportParameter Name=\"P\"><DataType>{word}</DataType><Nullable>true</Nullable><AllowBlank>false</AllowBlank><DefaultValue><Values><Value>a</Value><Value xsi:nil=\"true\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" /></Values></DefaultValue><Prompt>Pick</Prompt></ReportParameter></ReportParameters>"))
             .Parameters[0].Should().Match<RdlReportParameter>(parameter => parameter.DataType == Enum.Parse<RdlDataType>(word) && parameter.Nullable == true && parameter.AllowBlank == false && parameter.DefaultValues!.Value.Count == 2);
 
     [Theory]
@@ -287,4 +288,75 @@ public class ValueTests
     [InlineData("x", true)]
     public void Columns_of_one_are_skipped(string columns, bool refused) =>
         Problems(Report(Textbox("x"), $"<Page><Columns>{columns}</Columns><ColumnSpacing>1cm</ColumnSpacing></Page>")).Any().Should().Be(refused);
+
+    [Theory]
+    [InlineData("1pt", true)]
+    [InlineData("200pt", true)]
+    [InlineData("10pt", true)]
+    [InlineData("0.5pt", false)]
+    [InlineData("0pt", false)]
+    [InlineData("201pt", false)]
+    [InlineData("3in", false)]
+    public void A_font_size_lies_from_1_to_200_points(string size, bool read)
+    {
+        var text = Report(Styled($"<FontSize>{size}</FontSize>"));
+        if (read)
+        {
+            Read(text);
+        }
+        else
+        {
+            Problem(text).ShouldBe(RdlErrorCodes.Invalid.Value, At(text, size + "<"), size);
+        }
+    }
+
+    [Theory]
+    [InlineData("<Language>en-US</Language>")]
+    [InlineData("<Language>nl-NL</Language>")]
+    [InlineData("<NumeralLanguage>nl-NL</NumeralLanguage>")]
+    [InlineData("<NumeralVariant>1</NumeralVariant>")]
+    [InlineData("<NumeralVariant>2</NumeralVariant>")]
+    [InlineData("<Format>n2</Format>")]
+    [InlineData("<Format>n3</Format>")]
+    [InlineData("<Format>n4</Format>")]
+    [InlineData("<Format>f2</Format>")]
+    [InlineData("<Format>yyyy-MM-dd</Format>")]
+    [InlineData("<Format>MMMM yyyy</Format>")]
+    [InlineData("<Format>MM-dd-yyyy</Format>")]
+    [InlineData("<Format>dd/MM/yyyy</Format>")]
+    public void Languages_numerals_and_formats_of_the_subset(string style) =>
+        Read(Report(Styled(style)));
+
+    [Theory]
+    [InlineData("<Language>de-CH</Language>", "de-CH")]
+    [InlineData("<Language>en-us</Language>", "en-us")]
+    [InlineData("<Language>=\"en-US\"</Language>", "=\"en-US\"")]
+    [InlineData("<NumeralLanguage>ar-SA</NumeralLanguage>", "ar-SA")]
+    [InlineData("<NumeralVariant>3</NumeralVariant>", "3")]
+    [InlineData("<NumeralVariant>=1</NumeralVariant>", "=1")]
+    [InlineData("<Format>N2</Format>", "N2")]
+    [InlineData("<Format>C</Format>", "C")]
+    [InlineData("<Format>=\"n2\"</Format>", "=\"n2\"")]
+    public void Other_languages_numerals_and_formats_are_refused(string style, string value)
+    {
+        var text = Report(Styled(style));
+        Problem(text).ShouldBe(RdlErrorCodes.Unsupported.Value, At(text, value + "<"), value);
+    }
+
+    [Theory]
+    [InlineData("<Language>fr-FR</Language>", "fr-FR")]
+    [InlineData("<Language>=Parameters!P.Value</Language>", "=Parameters!P.Value")]
+    public void The_report_language_is_en_US_or_nl_NL(string language, string value)
+    {
+        Read(Report(Textbox("x"), "<Language>nl-NL</Language>")).Language!.Value.Should().Be("nl-NL");
+        var text = Report(Textbox("x"), language + "<ReportParameters><ReportParameter Name=\"P\"><DataType>String</DataType></ReportParameter></ReportParameters>");
+        Problem(text).ShouldBe(RdlErrorCodes.Unsupported.Value, At(text, value + "<"), value);
+    }
+
+    [Fact]
+    public void Image_data_must_start_with_the_png_signature()
+    {
+        var text = Report(string.Empty, "<EmbeddedImages><EmbeddedImage Name=\"i\"><MIMEType>image/png</MIMEType><ImageData>SGVsbG8=</ImageData></EmbeddedImage></EmbeddedImages>");
+        Problem(text).ShouldBe(RdlErrorCodes.Invalid.Value, At(text, "SGVsbG8="));
+    }
 }

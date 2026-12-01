@@ -25,12 +25,15 @@ public class ReferenceCaseTests
         ],
         // A decimal literal and a unary minus in the values of the box case.
         ["t4-box.rdlc"] = [("Expression", "1234.5"), ("Expression", "-")],
+        // A group and a tablix named as an aggregate's scope: the subset takes datasets only.
+        ["data-table-groups.rdlc"] = [("Expression", "ByKind"), ("Expression", "KindTable")],
+        ["data-table-scopes.rdlc"] = [("Expression", "Scoped"), ("Expression", "Scoped")],
         // vbLf and vbCr in the line-break case.
         ["t2-breaks.rdlc"] = [("Function", "vbLf"), ("Function", "vbCr")],
     };
 
-    /// <summary>Every case, but those whose JSON file beside it says <c>"fails": true</c>: a definition or data that the
-    /// reference itself refuses.</summary>
+    /// <summary>Every case, but those whose JSON file beside it has a <c>fails</c> key (a fragment of the reference's
+    /// refusal): a definition or data that the reference itself refuses.</summary>
     public static TheoryData<string> Cases => [.. Directory.GetFiles(CasesFolder, "*.rdlc").Where(path => !Fails(path)).Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal)];
 
     private static bool Fails(string path)
@@ -42,7 +45,7 @@ public class ReferenceCaseTests
         }
 
         using var document = JsonDocument.Parse(File.ReadAllText(json));
-        return document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("fails", out var fails) && fails.ValueKind == JsonValueKind.True;
+        return document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("fails", out _);
     }
 
     [Fact]

@@ -65,7 +65,7 @@ public class TablixTests
     public void A_group_with_one_expression_and_static_rows_inside()
     {
         var members = "<TablixMember><Group Name=\"ByGroup\"><GroupExpressions><GroupExpression>=Fields!Group.Value</GroupExpression></GroupExpressions></Group><TablixMembers><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><KeepTogether>true</KeepTogether><Visibility><Hidden>false</Hidden></Visibility></TablixMember></TablixMembers></TablixMember>";
-        var text = Report(Tablix(Row(Cell()) + Row(Cell("=Sum(Fields!Amount.Value, \"ByGroup\")", "D")), members), Data);
+        var text = Report(Tablix(Row(Cell()) + Row(Cell("=Sum(Fields!Amount.Value, \"Lines\")", "D")), members), Data);
         var group = ((RdlTablix)Read(text).Body.ReportItems[0]).RowMembers[0];
         group.Group!.GroupExpression!.IsExpression.Should().BeTrue();
         group.Members.Should().HaveCount(2);

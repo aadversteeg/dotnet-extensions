@@ -39,10 +39,13 @@ public class ReferenceTests
         Problem(text).ShouldBe(RdlErrorCodes.Invalid.Reference, At(text, "Fields!Amount"), "Amount");
     }
 
-    [Fact]
-    public void A_scope_may_name_a_tablix_or_a_group()
+    [Theory]
+    [InlineData("=Sum(Fields!Amount.Value, \"Table\")", "\"Table\"", "Table")]
+    [InlineData("=CountRows(\"TableRows\")", "\"TableRows\"", "TableRows")]
+    public void A_tablix_or_group_named_as_scope_is_refused(string value, string marker, string name)
     {
-        Problems(Report(Table("x") + Textbox("=Sum(Fields!Amount.Value, \"Table\")", name: "A") + Textbox("=CountRows(\"TableRows\")", name: "B"), Two)).Should().BeEmpty();
+        var text = Report(Table("x") + Textbox(value, name: "A"), Two);
+        Problem(text).ShouldBe(RdlErrorCodes.Unsupported.Expression, At(text, marker, after: "Name=\"A\""), name);
     }
 
     [Fact]
@@ -63,15 +66,16 @@ public class ReferenceTests
 
     [Theory]
     [InlineData("=Fields!Amount.Value", "Fields!Amount")]
-    [InlineData("=First(Fields!Amount.Value)", "Fields!Amount")]
-    [InlineData("=CStr(Sum(Fields!Total.Value)) &amp; Fields!Amount.Value", "Fields!Total")]
+    [InlineData("=First(Fields!Amount.Value)", "First(")]
+    [InlineData("=CountRows()", "CountRows(")]
+    [InlineData("=CStr(Sum(Fields!Total.Value)) &amp; Fields!Amount.Value", "Sum(")]
     public void With_several_datasets_a_field_outside_a_tablix_needs_an_aggregate_with_a_scope(string value, string marker)
     {
         var text = Report(Textbox(value), Two);
         var problems = Problems(text);
         problems[0].ShouldBe(RdlErrorCodes.Invalid.Reference, At(text, marker));
         problems.Should().OnlyContain(problem => problem.Code == RdlErrorCodes.Invalid.Reference);
-        problems[0].Message.Should().Contain("aggregate");
+        problems[0].Message.Should().Contain("scope");
     }
 
     [Fact]
@@ -124,5 +128,23 @@ public class ReferenceTests
     {
         var text = Report(Textbox("=Parameters!Nope.Value", name: "A") + "<Line Name=\"L\" />" + Textbox("=Fields!Nope.Value", name: "B"), DataSets(DataSet("Lines", "Amount")));
         Problems(text).Select(PlaceOf).Should().Equal(At(text, "Parameters!Nope"), At(text, "<Line"), At(text, "Fields!Nope"));
+    }
+
+    [Fact]
+    public void A_tablix_without_a_dataset_name_is_refused()
+    {
+        var text = Report(Table("x").Replace("<DataSetName>Lines</DataSetName>", string.Empty, StringComparison.Ordinal), DataSets(DataSet("Lines", "Amount")));
+        Problem(text).ShouldBe(RdlErrorCodes.Unsupported.Element, At(text, "<Tablix"), "DataSetName");
+    }
+
+    [Fact]
+    public void An_aggregate_without_scope_outside_a_tablix_takes_the_only_dataset() =>
+        Problems(Report(Textbox("=CountRows() + Sum(Fields!Amount.Value)"), DataSets(DataSet("Lines", "Amount")))).Should().BeEmpty();
+
+    [Fact]
+    public void An_aggregate_without_scope_in_a_report_without_datasets_points_nowhere()
+    {
+        var text = Report(Textbox("=CountRows()"));
+        Problem(text).ShouldBe(RdlErrorCodes.Invalid.Reference, At(text, "CountRows"), "CountRows");
     }
 }

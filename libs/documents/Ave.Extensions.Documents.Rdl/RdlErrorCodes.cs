@@ -21,25 +21,27 @@ public static class RdlErrorCodes
         /// <summary><c>Documents.Rdl.Invalid</c>.</summary>
         public static readonly ErrorCode _ = RdlErrorCodes._ / "Invalid";
 
-        /// <summary>The bytes or the text are not well-formed XML, or not in an encoding the reader reads (UTF-8, UTF-16),
-        /// or elements are nested deeper than the reader's limit. Metadata: Value (what was found), SourceFile,
-        /// SourceLine, SourceColumn.</summary>
+        /// <summary>The bytes or the text are not well-formed XML, or not in an encoding the reader reads (UTF-8,
+        /// UTF-16). Metadata: Value (what was found), SourceFile, SourceLine, SourceColumn.</summary>
         public static readonly ErrorCode Xml = _ / "Xml";
 
         /// <summary>The structure is not that of a report definition of schema 2008/01: the root is not <c>Report</c> in
         /// the namespace <c>http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition</c> (the message
         /// names the namespace found), a required element or attribute is missing, an element appears twice where the
-        /// schema allows it once, or the cells of a tablix do not match its columns and rows. Metadata: Value (the
+        /// schema allows it once, a name that must be unique is used twice (datasets, fields of one dataset, parameters,
+        /// embedded images, report items, groups; compared exactly, case included), or the cells of a tablix do not
+        /// match its columns and rows. Metadata: Value (the
         /// element, attribute or namespace), SourceFile, SourceLine, SourceColumn.</summary>
         public static readonly ErrorCode Schema = _ / "Schema";
 
-        /// <summary>A value that cannot be read: a size without a unit or with a unit RDL does not know, a number that is
-        /// not one, a word that is not one of the element's words in RDL, a colour that is no colour, image data that is
-        /// not base64. Metadata: Value (the value), Property (the element), SourceFile, SourceLine, SourceColumn.</summary>
+        /// <summary>A value that cannot be read: a size without a unit or with a unit RDL does not know, a negative size, a
+        /// font size outside 1 pt to 200 pt, a number that is not one, a word that is not one of the element's words in
+        /// RDL, a colour that is no colour, image data that is not base64 or not PNG. Metadata: Value (the value), Property (the element), SourceFile, SourceLine, SourceColumn.</summary>
         public static readonly ErrorCode Value = _ / "Value";
 
         /// <summary>A name that points nowhere: a dataset, a field of the dataset in scope, a parameter, an embedded image,
-        /// or an aggregate's scope (a dataset, tablix or group) that the report does not declare. Metadata: Value (the
+        /// or an aggregate's scope that the report does not declare as a dataset; or a field or an aggregate without
+        /// scope outside every tablix of a report that has more than one dataset, or none. Metadata: Value (the
         /// name), SourceFile, SourceLine, SourceColumn.</summary>
         public static readonly ErrorCode Reference = _ / "Reference";
 
@@ -62,12 +64,15 @@ public static class RdlErrorCodes
         public static readonly ErrorCode Element = _ / "Element";
 
         /// <summary>A correct value of a read element that the subset does not take (an image from an external source, a
-        /// border style other than None, Solid and Default, a filter operator other than Equal, a size in picas …).
+        /// border style other than None, Solid and Default, a filter operator other than Equal, a size in picas, a
+        /// language other than en-US and nl-NL, a format outside the subset's list …).
         /// Metadata: Value (the value), Property (the element), SourceFile, SourceLine, SourceColumn.</summary>
         public static readonly ErrorCode Value = _ / "Value";
 
         /// <summary>An operator or construct of Visual Basic outside the expression subset (<c>&lt;&gt;</c>, <c>And</c>,
-        /// <c>Mod</c>, unary minus, a decimal or date literal …). Metadata: Value (the operator or literal), SourceFile,
+        /// <c>Mod</c>, unary minus, a decimal or date literal …), a tablix or group named as an aggregate's scope, an
+        /// aggregate inside an aggregate, a field or an aggregate in a page header or footer, an aggregate in a group
+        /// expression or a filter, an expression as a parameter's default, a tab or line break before the <c>=</c>. Metadata: Value (the operator or literal), SourceFile,
         /// SourceLine, SourceColumn (the place inside the expression).</summary>
         public static readonly ErrorCode Expression = _ / "Expression";
 

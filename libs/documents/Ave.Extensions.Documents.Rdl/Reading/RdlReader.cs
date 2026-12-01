@@ -36,6 +36,34 @@ internal sealed partial class RdlReader
     private readonly Dictionary<string, string?> _groupDataSets = new(StringComparer.Ordinal);
     private Scope _scope = new(null, null);
 
+    // Names that must be unique, each with the place of its first use; compared exactly, case included.
+    private readonly Dictionary<string, TextPosition> _itemNames = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TextPosition> _groupNames = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TextPosition> _declaredDataSets = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TextPosition> _declaredParameters = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TextPosition> _declaredImages = new(StringComparer.Ordinal);
+
+    // Where the element being read stands: what its expressions may hold, and whether it is in a page section or a cell.
+    private ExpressionContext _context = ExpressionContext.Body;
+    private bool _inPageSection;
+    private int _cellDepth;
+
+    /// <summary>What an expression may hold where it stands (README.md, "Report definitions (RDL)").</summary>
+    private enum ExpressionContext
+    {
+        /// <summary>The body: everything of the subset but an aggregate inside an aggregate.</summary>
+        Body,
+
+        /// <summary>A page header or footer: constants and parameters only.</summary>
+        PageSection,
+
+        /// <summary>A group expression, a filter expression or a filter value: no aggregate.</summary>
+        NoAggregate,
+
+        /// <summary>A parameter's default value: a constant, or nil.</summary>
+        ParameterDefault,
+    }
+
     /// <summary>The dataset an expression's fields come from without an aggregate scope: that of the tablix that holds
     /// it (<see cref="Tablix"/>, its name), or of the dataset whose filter it is (<see cref="DataSet"/>).</summary>
     private sealed record Scope(TablixScope? Tablix, string? DataSet);
@@ -170,9 +198,10 @@ internal sealed partial class RdlReader
         return found;
     }
 
-    /// <summary>The children of a list element (all of one name); refuses the others.</summary>
+    /// <summary>The children of a list element (all of one name); refuses the others, and every attribute of the list.</summary>
     private List<RdlXmlElement> List(RdlXmlElement element, string name)
     {
+        Attributes(element);
         CheckNoText(element);
         var found = new List<RdlXmlElement>();
         foreach (var child in element.Children)
@@ -204,23 +233,37 @@ internal sealed partial class RdlReader
         }
     }
 
-    /// <summary>The attributes the subset takes, by name; refuses the others.</summary>
+    /// <summary>The attributes the subset takes, by name; refuses the others (those of the XML Schema instance
+    /// namespace too: only <see cref="DefaultValue"/> takes one).</summary>
     private Dictionary<string, RdlXmlAttribute> Attributes(RdlXmlElement element, params ReadOnlySpan<string> allowed)
     {
         var found = new Dictionary<string, RdlXmlAttribute>(StringComparer.Ordinal);
         foreach (var attribute in element.Attributes)
         {
-            if (allowed.Contains(attribute.Name))
+            if (!attribute.IsSchemaInstance && allowed.Contains(attribute.Name))
             {
                 found[attribute.Name] = attribute;
             }
             else
             {
-                Problem(RdlErrorCodes.Unsupported.Element, $"The attribute '{InputQuote.Of(attribute.Name)}' of '{element.Name}' is outside the subset of RDL the reader takes.", attribute.Name, attribute.Position);
+                RefuseAttribute(element, attribute);
             }
         }
 
         return found;
+    }
+
+    private void RefuseAttribute(RdlXmlElement element, RdlXmlAttribute attribute) =>
+        Problem(RdlErrorCodes.Unsupported.Element, $"The attribute '{InputQuote.Of(attribute.Name)}' of '{element.Name}' is outside the subset of RDL the reader takes.", attribute.Name, attribute.Position);
+
+    /// <summary>Refuses the second use of a name that must be unique, at the second, naming the place of the first.</summary>
+    private void Unique(Dictionary<string, TextPosition> seen, string what, string name, TextPosition position)
+    {
+        if (name.Length > 0 && !seen.TryAdd(name, position))
+        {
+            var first = seen[name];
+            Problem(RdlErrorCodes.Invalid.Schema, $"The {what} name '{InputQuote.Of(name)}' is used a second time; the first is at line {first.Line}, column {first.Column}. Names are compared exactly, case included.", name, position);
+        }
     }
 
     /// <summary>The Name attribute an element must have (and no other attribute).</summary>
@@ -269,16 +312,36 @@ internal sealed partial class RdlReader
 
     /// <summary>A value that may be an expression: the parsed expression (recorded for the reference check), else the
     /// constant; null when it has a problem (reported) or is empty and <paramref name="emptyIsAbsent"/>.</summary>
-    private RdlProperty<T>? Property<T>(RdlXmlElement element, Func<string, RdlXmlElement, (bool Ok, T Value)> constant, bool emptyIsAbsent = false)
+    /// <param name="element">The element that holds the value.</param>
+    /// <param name="constant">Reads a constant (and reports its problem).</param>
+    /// <param name="emptyIsAbsent">Whether an empty value is the same as an absent one.</param>
+    /// <param name="constantOnly">When the subset takes a constant only: the end of the refusal's message.</param>
+    private RdlProperty<T>? Property<T>(RdlXmlElement element, Func<string, RdlXmlElement, (bool Ok, T Value)> constant, bool emptyIsAbsent = false, string? constantOnly = null)
     {
         var text = Leaf(element);
+        if (RefusedWhiteBeforeEquals(text, element))
+        {
+            return null;
+        }
+
         var start = RdlExpressionParser.ExpressionStart(text);
         if (start >= 0)
         {
+            if (constantOnly is not null)
+            {
+                Problem(RdlErrorCodes.Unsupported.Value, $"'{element.Name}' is an expression; {constantOnly}", text.Trim(), element.PositionOf(start), element.Name);
+                return null;
+            }
+
             var (expression, problem) = RdlExpressionParser.Parse(text, element.PositionOf);
             if (problem is not null)
             {
                 Problem(problem.Code, problem.Message, problem.Value, element.PositionOf(problem.Index));
+                return null;
+            }
+
+            if (OutOfPlace(expression!, element.PositionOf(start), text.Trim()))
+            {
                 return null;
             }
 
@@ -297,12 +360,108 @@ internal sealed partial class RdlReader
 
     private static (bool, string) Text(string text, RdlXmlElement element) => (true, text);
 
-    private static bool IsExpression(string text) => RdlExpressionParser.ExpressionStart(text) >= 0;
+    private static bool IsExpression(string text) => RdlExpressionParser.ExpressionStart(text) >= 0 || WhiteBeforeEquals(text) >= 0;
+
+    /// <summary>Where the <c>=</c> stands of a text whose first character that is not a space is a tab, a carriage return
+    /// or a line feed, and whose first character that is not white space is <c>=</c>; -1 for any other text.</summary>
+    private static int WhiteBeforeEquals(string text)
+    {
+        var index = 0;
+        while (index < text.Length && text[index] == ' ')
+        {
+            index++;
+        }
+
+        if (index >= text.Length || text[index] is not ('\t' or '\r' or '\n'))
+        {
+            return -1;
+        }
+
+        while (index < text.Length && text[index] is ' ' or '\t' or '\r' or '\n')
+        {
+            index++;
+        }
+
+        return index < text.Length && text[index] == '=' ? index : -1;
+    }
+
+    /// <summary>Refuses a text that would be an expression after white space other than spaces: how RDL reads it is
+    /// not measured.</summary>
+    private bool RefusedWhiteBeforeEquals(string text, RdlXmlElement element)
+    {
+        var at = WhiteBeforeEquals(text);
+        if (at < 0)
+        {
+            return false;
+        }
+
+        Problem(RdlErrorCodes.Unsupported.Expression, $"The value of '{element.Name}' has a tab or a line break before its '='; the subset takes an expression after spaces only.", text.Trim(), element.PositionOf(at));
+        return true;
+    }
+
+    /// <summary>Refuses what an expression may not hold where it stands: an aggregate inside an aggregate anywhere; in a
+    /// page section a field or an aggregate; in a group expression or a filter an aggregate; in a parameter's default
+    /// any expression. Reports the first such node.</summary>
+    private bool OutOfPlace(RdlExpression expression, TextPosition start, string text)
+    {
+        if (_context == ExpressionContext.ParameterDefault)
+        {
+            Problem(RdlErrorCodes.Unsupported.Expression, "A parameter's default value is an expression; the subset takes a constant or nil there.", text, start);
+            return true;
+        }
+
+        if (FirstOutOfPlace(expression, insideAggregate: false) is not { } found)
+        {
+            return false;
+        }
+
+        Problem(RdlErrorCodes.Unsupported.Expression, found.Message, found.Value, found.Position);
+        return true;
+    }
+
+    private (string Message, string Value, TextPosition Position)? FirstOutOfPlace(RdlExpression expression, bool insideAggregate)
+    {
+        switch (expression)
+        {
+            case RdlCall call when call.Function != RdlFunction.CStr:
+                if (insideAggregate)
+                {
+                    return ($"An aggregate inside the argument of an aggregate is outside the expression subset.", call.Function.ToString(), call.Position);
+                }
+
+                if (_context == ExpressionContext.PageSection)
+                {
+                    return ($"An aggregate in a page header or footer is outside the expression subset: it takes constants and parameters there.", call.Function.ToString(), call.Position);
+                }
+
+                if (_context == ExpressionContext.NoAggregate)
+                {
+                    return ($"An aggregate in a group expression or a filter is outside the expression subset.", call.Function.ToString(), call.Position);
+                }
+
+                return call.Argument is null ? null : FirstOutOfPlace(call.Argument, insideAggregate: true);
+            case RdlCall cstr:
+                return cstr.Argument is null ? null : FirstOutOfPlace(cstr.Argument, insideAggregate);
+            case RdlFieldReference field when _context == ExpressionContext.PageSection:
+                return ($"A field in a page header or footer is outside the expression subset: it takes constants and parameters there.", field.Name, field.Position);
+            case RdlNot not:
+                return FirstOutOfPlace(not.Operand, insideAggregate);
+            case RdlBinary binary:
+                return FirstOutOfPlace(binary.Left, insideAggregate) ?? FirstOutOfPlace(binary.Right, insideAggregate);
+            default:
+                return null;
+        }
+    }
 
     /// <summary>A constant that RDL does not allow as an expression.</summary>
     private string Constant(RdlXmlElement element)
     {
         var text = Leaf(element);
+        if (RefusedWhiteBeforeEquals(text, element))
+        {
+            return text;
+        }
+
         if (IsExpression(text))
         {
             Problem(RdlErrorCodes.Invalid.Value, $"'{element.Name}' cannot be an expression in RDL.", text, element.TextPosition, element.Name);
@@ -346,6 +505,12 @@ internal sealed partial class RdlReader
         }
 
         double.TryParse(number, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount);
+        if (amount < 0)
+        {
+            Problem(RdlErrorCodes.Invalid.Value, $"The size '{InputQuote.Of(trimmed)}' of '{element.Name}' is negative.", trimmed, element.TextPosition, element.Name);
+            return (false, null!);
+        }
+
         Length? length = unit switch
         {
             "pt" => Length.FromPoints(amount),
@@ -369,6 +534,53 @@ internal sealed partial class RdlReader
         }
 
         return (true, new RdlSize(trimmed, points, element.TextPosition));
+    }
+
+    /// <summary>A font size: a size from 1 pt to 200 pt.</summary>
+    private (bool Ok, RdlSize Value) FontSizeOf(string text, RdlXmlElement element)
+    {
+        var (ok, size) = SizeOf(text, element);
+        if (ok && (size.Length.Points < 1 || size.Length.Points > 200))
+        {
+            Problem(RdlErrorCodes.Invalid.Value, $"The font size '{InputQuote.Of(size.Text)}' is outside 1 pt to 200 pt.", size.Text, element.TextPosition, element.Name);
+            return (false, null!);
+        }
+
+        return (ok, size);
+    }
+
+    /// <summary>The languages the subset takes (for <c>Language</c> and <c>NumeralLanguage</c>), exactly as written.</summary>
+    private static readonly string[] Languages = ["en-US", "nl-NL"];
+
+    /// <summary>The formats the subset takes, exactly as written.</summary>
+    private static readonly string[] Formats = ["n2", "n3", "n4", "f2", "yyyy-MM-dd", "MMMM yyyy", "MM-dd-yyyy", "dd/MM/yyyy"];
+
+    private (bool Ok, string Value) LanguageOf(string text, RdlXmlElement element) => ExactlyOneOf(text, element, Languages);
+
+    private (bool Ok, string Value) FormatOf(string text, RdlXmlElement element) => ExactlyOneOf(text, element, Formats);
+
+    private (bool Ok, string Value) ExactlyOneOf(string text, RdlXmlElement element, string[] subset)
+    {
+        if (subset.Contains(text, StringComparer.Ordinal))
+        {
+            return (true, text);
+        }
+
+        Problem(RdlErrorCodes.Unsupported.Value, $"'{element.Name}' is '{InputQuote.Of(text)}'; the subset takes exactly {string.Join(", ", subset[..^1])} or {subset[^1]}.", text, element.TextPosition, element.Name);
+        return (false, string.Empty);
+    }
+
+    /// <summary>A numeral variant: RDL has 1 to 7, the subset takes 1 and 2.</summary>
+    private (bool Ok, int Value) NumeralVariantOf(string text, RdlXmlElement element)
+    {
+        var (ok, value) = IntegerOf(text, element, 1, 7);
+        if (ok && value > 2)
+        {
+            Problem(RdlErrorCodes.Unsupported.Value, $"'{element.Name}' is {value}; the subset takes 1 and 2.", text.Trim(), element.TextPosition, element.Name);
+            return (false, 0);
+        }
+
+        return (ok, value);
     }
 
     private bool? Boolean(RdlXmlElement? element)
