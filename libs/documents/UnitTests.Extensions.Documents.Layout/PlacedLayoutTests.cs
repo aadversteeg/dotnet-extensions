@@ -744,7 +744,7 @@ public class PlacedLayoutTests
     }
 
     /// <summary>Two items of no height at one top: by the sentence each is above the other; the first in the model is above
-    /// the second (the engine's choice), so the second moves with the first's growth and not the other way round.</summary>
+    /// the second (the engine's choice), so the second moves with the first's growth, and the first does not move with the second's.</summary>
     [Fact]
     public void Of_two_items_of_no_height_at_one_top_the_first_in_the_model_is_above()
     {
