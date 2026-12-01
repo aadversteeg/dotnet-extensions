@@ -1,0 +1,6 @@
+Warning rsRuntimeErrorInExpression TextRun R6Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R6Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R7Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R7Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R8Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R8Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R9Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R9Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R10Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R10Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R11Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R11Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.

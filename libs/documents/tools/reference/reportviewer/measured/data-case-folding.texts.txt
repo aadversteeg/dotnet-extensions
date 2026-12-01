@@ -1,0 +1,86 @@
+1 22.000 22.000 é = É
+1 262.000 22.000 False
+1 22.000 38.000 é = é
+1 262.000 38.000 True
+1 22.000 54.000 ß = SS
+1 262.000 54.000 False
+1 22.000 70.000 ß = ss
+1 262.000 70.000 False
+1 22.000 86.000 i = İ (dotted capital I)
+1 262.000 86.000 False
+1 22.000 102.000 I = İ
+1 262.000 102.000 False
+1 22.000 118.000 i = I
+1 262.000 118.000 False
+1 22.000 134.000 dz digraph lower = upper
+1 262.000 134.000 False
+1 22.000 150.000 dz digraph lower = title
+1 262.000 150.000 False
+1 22.000 166.000 rows of Letters in data order
+1 262.000 166.000 é É ß SS ss i I İ
+1 22.000 182.000 rows of Digraphs in data order
+1 262.000 182.000 dz digraph lower, title, upper
+1 22.000 214.000 groups on Key
+1 22.000 230.000 group First(Key)
+1 217.000 230.000 é
+1 307.000 230.000 group CountRows()
+1 502.000 230.000 2
+1 22.000 246.000 group First(Key)
+1 217.000 246.000 ß
+1 307.000 246.000 group CountRows()
+1 502.000 246.000 1
+1 22.000 262.000 group First(Key)
+1 217.000 262.000 SS
+1 307.000 262.000 group CountRows()
+1 502.000 262.000 2
+1 22.000 278.000 group First(Key)
+1 217.000 278.000 i
+1 307.000 278.000 group CountRows()
+1 502.000 278.000 2
+1 22.000 294.000 group First(Key)
+1 217.000 294.000 İ
+1 307.000 294.000 group CountRows()
+1 502.000 294.000 1
+1 22.000 326.000 groups on Key
+1 22.000 342.000 group CountRows()
+1 217.000 342.000 3
+1 307.000 342.000 group First(Key) = lower
+1 502.000 342.000 True
+1 22.000 358.000 group First(Key) = title
+1 217.000 358.000 False
+1 307.000 358.000 group First(Key) = upper
+1 502.000 358.000 False
+1 22.000 390.000 table filter Key = É
+1 22.000 406.000 detail Key
+1 217.000 406.000 é
+1 22.000 422.000 detail Key
+1 217.000 422.000 É
+1 22.000 438.000 footer CountRows()
+1 217.000 438.000 2
+1 22.000 470.000 table filter Key = ß
+1 22.000 486.000 detail Key
+1 217.000 486.000 ß
+1 22.000 502.000 detail Key
+1 217.000 502.000 SS
+1 22.000 518.000 detail Key
+1 217.000 518.000 ss
+1 22.000 534.000 footer CountRows()
+1 217.000 534.000 3
+1 22.000 566.000 table filter Key = İ
+1 22.000 582.000 detail Key
+1 217.000 582.000 i
+1 22.000 598.000 detail Key
+1 217.000 598.000 I
+1 22.000 614.000 detail Key
+1 217.000 614.000 İ
+1 22.000 630.000 footer CountRows()
+1 217.000 630.000 3
+1 22.000 662.000 table filter Key = i
+1 22.000 678.000 detail Key
+1 217.000 678.000 i
+1 22.000 694.000 detail Key
+1 217.000 694.000 I
+1 22.000 710.000 detail Key
+1 217.000 710.000 İ
+1 22.000 726.000 footer CountRows()
+1 217.000 726.000 3

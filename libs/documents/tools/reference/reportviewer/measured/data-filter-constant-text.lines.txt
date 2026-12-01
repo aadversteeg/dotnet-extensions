@@ -1,0 +1,21 @@
+1 22.016 30.944 Lato 7.999 rows in data order
+1 261.992 30.944 Lato 7.999 IntF 5 6 5; LongF 5 6 7; DecF 5 5.00 6; StrF 5 6 05; Word ABC abc x
+1 22.016 62.912 Lato 7.999 table filter Word = constant abc
+1 22.016 78.896 Lato 7.999 detail IntF
+1 298.352 78.896 Lato 7.999 5
+1 306.992 78.896 Lato 7.999 detail LongF
+1 583.328 78.896 Lato 7.999 5
+1 22.016 94.952 Lato 7.999 detail DecF
+1 298.352 94.952 Lato 7.999 5
+1 306.992 94.952 Lato 7.999 detail StrF Word
+1 501.968 94.952 Lato 7.999 5 ABC
+1 22.016 110.936 Lato 7.999 detail IntF
+1 298.352 110.936 Lato 7.999 6
+1 306.992 110.936 Lato 7.999 detail LongF
+1 583.328 110.936 Lato 7.999 6
+1 22.016 126.920 Lato 7.999 detail DecF
+1 287.120 126.920 Lato 7.999 5.00
+1 306.992 126.920 Lato 7.999 detail StrF Word
+1 501.968 126.920 Lato 7.999 6 abc
+1 22.016 142.904 Lato 7.999 footer CountRows()
+1 298.352 142.904 Lato 7.999 2
