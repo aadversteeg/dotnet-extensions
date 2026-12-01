@@ -1,0 +1,11 @@
+{
+  "report": "data-parameters.rdlc",
+  "culture": "en-US",
+  "parameters": {
+    "Text": "given",
+    "Count": "12",
+    "Blank": "",
+    "NullCount": null
+  },
+  "dataSets": {}
+}

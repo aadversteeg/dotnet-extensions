@@ -1,0 +1,1 @@
+Warning rsRuntimeErrorInExpression TextRun DecimalByZero.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘DecimalByZero.Paragraphs[0].TextRuns[0]’ contains an error: Attempted to divide by zero.

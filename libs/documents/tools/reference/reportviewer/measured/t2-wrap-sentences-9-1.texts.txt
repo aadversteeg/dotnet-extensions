@@ -1,0 +1,152 @@
+1 22.000 22.000 a b c d e g h k
+1 22.000 55.000 minimum unknown
+1 22.000 88.000 one two three our seven nine ten
+1 22.000 121.000 Award Vote Yearly Tower
+1 22.000 154.000 a b c d e g h \nk
+1 22.000 198.988 minimum \nunknown
+1 22.000 243.977 one two three our seven nine \nten
+1 22.000 288.965 Award Vote Yearly \nTower
+1 22.000 333.953 a b c d e g h \nk
+1 22.000 378.941 a b c d e g h \nk
+1 22.000 423.930 a b c d e g h \nk
+1 22.000 468.918 a b c d e g h \nk
+1 22.000 513.906 a b c d e g h \nk
+1 22.000 558.895 a b c d e g h \nk
+1 22.000 603.883 a b c d e g h \nk
+1 22.000 648.871 a b c d e g h \nk
+1 22.000 693.859 a b c d e g h \nk
+1 22.000 738.848 a b c d e g h \nk
+1 22.000 783.836 a b c d e g h \nk
+1 22.000 828.824 a b c d e g h \nk
+1 22.000 873.812 a b c d e g h \nk
+1 22.000 918.801 a b c d e g h \nk
+1 22.000 963.789 a b c d e g h \nk
+1 22.000 1008.777 a b c d e g h \nk
+1 22.000 1053.766 a b c d e g h \nk
+1 22.000 1098.754 a b c d e g h \nk
+1 22.000 1143.743 a b c d e g h \nk
+1 22.000 1188.730 a b c d e g h \nk
+1 22.000 1233.719 a b c d e g h \nk
+1 22.000 1278.708 a b c d e g h \nk
+1 22.000 1323.696 a b c d e g h \nk
+1 22.000 1368.684 a b c d e g h \nk
+1 22.000 1413.672 a b c d e g h \nk
+1 22.000 1458.661 a b c d e g h \nk
+1 22.000 1503.649 a b c d e g h \nk
+1 22.000 1548.637 a b c d e g h \nk
+1 22.000 1593.625 a b c d e g h k
+1 22.000 1626.625 a b c d e g h k
+1 22.000 1659.625 a b c d e g h k
+1 22.000 1692.625 a b c d e g h k
+1 22.000 1725.625 a b c d e g h k
+1 22.000 1758.625 a b c d e g h k
+1 22.000 1791.625 a b c d e g h k
+1 22.000 1824.625 a b c d e g h k
+1 22.000 1857.625 minimum \nunknown
+1 22.000 1902.614 minimum \nunknown
+1 22.000 1947.602 minimum \nunknown
+1 22.000 1992.590 minimum \nunknown
+1 22.000 2037.579 minimum \nunknown
+1 22.000 2082.567 minimum \nunknown
+1 22.000 2127.555 minimum \nunknown
+1 22.000 2172.543 minimum \nunknown
+1 22.000 2217.532 minimum \nunknown
+1 22.000 2262.520 minimum \nunknown
+1 22.000 2307.508 minimum \nunknown
+1 22.000 2352.497 minimum \nunknown
+1 22.000 2397.485 minimum \nunknown
+1 22.000 2442.473 minimum \nunknown
+1 22.000 2487.461 minimum \nunknown
+1 22.000 2532.450 minimum \nunknown
+1 22.000 2577.438 minimum \nunknown
+1 22.000 2622.426 minimum \nunknown
+1 22.000 2667.415 minimum \nunknown
+1 22.000 2712.403 minimum \nunknown
+1 22.000 2757.391 minimum \nunknown
+1 22.000 2802.379 minimum \nunknown
+1 22.000 2847.368 minimum \nunknown
+1 22.000 2892.356 minimum \nunknown
+1 22.000 2937.344 minimum \nunknown
+1 22.000 2982.333 minimum \nunknown
+1 22.000 3027.321 minimum \nunknown
+1 22.000 3072.309 minimum unknown
+1 22.000 3105.309 minimum unknown
+1 22.000 3138.309 minimum unknown
+1 22.000 3171.309 minimum unknown
+1 22.000 3204.309 minimum unknown
+1 22.000 3237.309 minimum unknown
+1 22.000 3270.309 minimum unknown
+1 22.000 3303.309 minimum unknown
+1 22.000 3336.309 minimum unknown
+1 22.000 3369.309 one two three our seven nine \nten
+1 22.000 3414.298 one two three our seven nine \nten
+1 22.000 3459.286 one two three our seven nine \nten
+1 22.000 3504.274 one two three our seven nine \nten
+1 22.000 3549.262 one two three our seven nine \nten
+1 22.000 3594.250 one two three our seven nine \nten
+1 22.000 3639.239 one two three our seven nine \nten
+1 22.000 3684.227 one two three our seven nine \nten
+1 22.000 3729.216 one two three our seven nine \nten
+1 22.000 3774.204 one two three our seven nine \nten
+1 22.000 3819.192 one two three our seven nine \nten
+1 22.000 3864.180 one two three our seven nine \nten
+1 22.000 3909.168 one two three our seven nine \nten
+1 22.000 3954.157 one two three our seven nine \nten
+1 22.000 3999.145 one two three our seven nine \nten
+1 22.000 4044.134 one two three our seven nine \nten
+1 22.000 4089.122 one two three our seven nine \nten
+1 22.000 4134.110 one two three our seven nine \nten
+1 22.000 4179.098 one two three our seven nine \nten
+1 22.000 4224.086 one two three our seven nine \nten
+1 22.000 4269.075 one two three our seven nine \nten
+1 22.000 4314.062 one two three our seven nine \nten
+1 22.000 4359.052 one two three our seven nine \nten
+1 22.000 4404.040 one two three our seven nine \nten
+1 22.000 4449.028 one two three our seven nine \nten
+1 22.000 4494.017 one two three our seven nine \nten
+1 22.000 4539.004 one two three our seven nine \nten
+1 22.000 4583.993 one two three our seven nine \nten
+1 22.000 4628.980 one two three our seven nine \nten
+1 22.000 4673.970 one two three our seven nine \nten
+1 22.000 4718.958 one two three our seven nine ten
+1 22.000 4751.957 one two three our seven nine ten
+1 22.000 4784.958 one two three our seven nine ten
+1 22.000 4817.957 one two three our seven nine ten
+1 22.000 4850.958 one two three our seven nine ten
+1 22.000 4883.957 one two three our seven nine ten
+1 22.000 4916.958 Award Vote Yearly \nTower
+1 22.000 4961.946 Award Vote Yearly \nTower
+1 22.000 5006.935 Award Vote Yearly \nTower
+1 22.000 5051.922 Award Vote Yearly \nTower
+1 22.000 5096.911 Award Vote Yearly \nTower
+1 22.000 5141.898 Award Vote Yearly \nTower
+1 22.000 5186.888 Award Vote Yearly \nTower
+1 22.000 5231.876 Award Vote Yearly \nTower
+1 22.000 5276.864 Award Vote Yearly \nTower
+1 22.000 5321.853 Award Vote Yearly \nTower
+1 22.000 5366.841 Award Vote Yearly \nTower
+1 22.000 5411.829 Award Vote Yearly \nTower
+1 22.000 5456.817 Award Vote Yearly \nTower
+1 22.000 5501.806 Award Vote Yearly \nTower
+1 22.000 5546.794 Award Vote Yearly \nTower
+1 22.000 5591.782 Award Vote Yearly \nTower
+1 22.000 5636.770 Award Vote Yearly \nTower
+1 22.000 5681.759 Award Vote Yearly \nTower
+1 22.000 5726.747 Award Vote Yearly \nTower
+1 22.000 5771.735 Award Vote Yearly \nTower
+1 22.000 5816.724 Award Vote Yearly \nTower
+1 22.000 5861.712 Award Vote Yearly \nTower
+1 22.000 5906.700 Award Vote Yearly \nTower
+1 22.000 5951.688 Award Vote Yearly \nTower
+1 22.000 5996.677 Award Vote Yearly \nTower
+1 22.000 6041.665 Award Vote Yearly \nTower
+1 22.000 6086.653 Award Vote Yearly \nTower
+1 22.000 6131.642 Award Vote Yearly \nTower
+1 22.000 6176.629 Award Vote Yearly Tower
+1 22.000 6209.630 Award Vote Yearly Tower
+1 22.000 6242.630 Award Vote Yearly Tower
+1 22.000 6275.630 Award Vote Yearly Tower
+1 22.000 6308.629 Award Vote Yearly Tower
+1 22.000 6341.630 Award Vote Yearly Tower
+1 22.000 6374.630 Award Vote Yearly Tower
+1 22.000 6407.630 Award Vote Yearly Tower

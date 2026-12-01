@@ -1,0 +1,1642 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <Body>
+    <ReportItems>
+      <Textbox Name="R0Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>yyyy-MM-dd DateJan DateTime 2026-01-05T00:00:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R0Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateJan.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>yyyy-MM-dd</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R1Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>yyyy-MM-dd DateMar DateTime 2026-03-15T14:30:05</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>16pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R1Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMar.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>yyyy-MM-dd</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>16pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R2Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>yyyy-MM-dd DateMay DateTime 2026-05-31T00:00:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>32pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R2Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMay.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>yyyy-MM-dd</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>32pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R3Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>yyyy-MM-dd DateAug DateTime 2026-08-09T09:05:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>48pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R3Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateAug.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>yyyy-MM-dd</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>48pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R4Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>yyyy-MM-dd DateDec DateTime 2026-12-24T23:59:59</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>64pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R4Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateDec.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>yyyy-MM-dd</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>64pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R5Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>yyyy-MM-dd DateNull DateTime null</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>80pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R5Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>yyyy-MM-dd</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>80pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R6Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>yyyy-MM-dd TextDate String 2026-03-15</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>96pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R6Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextDate.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>yyyy-MM-dd</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>96pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R7Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MMMM yyyy DateJan DateTime 2026-01-05T00:00:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>112pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R7Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateJan.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MMMM yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>112pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R8Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MMMM yyyy DateMar DateTime 2026-03-15T14:30:05</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>128pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R8Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMar.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MMMM yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>128pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R9Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MMMM yyyy DateMay DateTime 2026-05-31T00:00:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>144pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R9Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMay.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MMMM yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>144pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R10Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MMMM yyyy DateAug DateTime 2026-08-09T09:05:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>160pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R10Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateAug.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MMMM yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>160pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R11Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MMMM yyyy DateDec DateTime 2026-12-24T23:59:59</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>176pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R11Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateDec.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MMMM yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>176pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R12Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MMMM yyyy DateNull DateTime null</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>192pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R12Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MMMM yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>192pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R13Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MMMM yyyy TextDate String 2026-03-15</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>208pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R13Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextDate.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MMMM yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>208pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R14Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MM-dd-yyyy DateJan DateTime 2026-01-05T00:00:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>224pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R14Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateJan.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MM-dd-yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>224pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R15Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MM-dd-yyyy DateMar DateTime 2026-03-15T14:30:05</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>240pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R15Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMar.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MM-dd-yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>240pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R16Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MM-dd-yyyy DateMay DateTime 2026-05-31T00:00:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>256pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R16Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMay.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MM-dd-yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>256pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R17Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MM-dd-yyyy DateAug DateTime 2026-08-09T09:05:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>272pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R17Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateAug.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MM-dd-yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>272pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R18Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MM-dd-yyyy DateDec DateTime 2026-12-24T23:59:59</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>288pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R18Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateDec.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MM-dd-yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>288pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R19Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MM-dd-yyyy DateNull DateTime null</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>304pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R19Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MM-dd-yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>304pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R20Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>MM-dd-yyyy TextDate String 2026-03-15</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>320pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R20Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextDate.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>MM-dd-yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>320pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R21Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>dd/MM/yyyy DateJan DateTime 2026-01-05T00:00:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>336pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R21Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateJan.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>dd/MM/yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>336pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R22Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>dd/MM/yyyy DateMar DateTime 2026-03-15T14:30:05</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>352pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R22Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMar.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>dd/MM/yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>352pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R23Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>dd/MM/yyyy DateMay DateTime 2026-05-31T00:00:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>368pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R23Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMay.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>dd/MM/yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>368pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R24Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>dd/MM/yyyy DateAug DateTime 2026-08-09T09:05:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>384pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R24Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateAug.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>dd/MM/yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>384pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R25Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>dd/MM/yyyy DateDec DateTime 2026-12-24T23:59:59</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>400pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R25Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateDec.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>dd/MM/yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>400pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R26Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>dd/MM/yyyy DateNull DateTime null</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>416pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R26Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>dd/MM/yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>416pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R27Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>dd/MM/yyyy TextDate String 2026-03-15</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>432pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R27Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextDate.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>dd/MM/yyyy</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>432pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R28Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default Text String abc</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>448pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R28Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Text.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>448pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R29Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default TextEmpty String </Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>464pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R29Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextEmpty.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>464pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R30Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default Yes Boolean True</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>480pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R30Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Yes.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>480pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R31Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default No Boolean False</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>496pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R31Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!No.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>496pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R32Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default IntValue Int32 1234</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>512pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R32Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>512pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R33Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default IntNegative Int32 -1234</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>528pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R33Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNegative.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>528pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R34Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default LongValue Int64 1234567890123</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>544pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R34Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!LongValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>544pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R35Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DecTrailing Decimal 1234.50</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>560pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R35Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecTrailing.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>560pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R36Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DecValue Decimal 1234.5</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>576pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R36Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>576pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R37Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DecLarge Decimal 1234567.891</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>592pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R37Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecLarge.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>592pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R38Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DecZero Decimal 0</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>608pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R38Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecZero.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>608pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R39Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DblValue Double 1234.5</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>624pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R39Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblValue.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>624pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R40Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DblSum Double 0.30000000000000004</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>640pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R40Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblSum.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>640pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R41Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DblTenth Double 0.1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>656pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R41Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblTenth.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>656pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R42Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DblHuge Double 1e+20</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>672pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R42Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblHuge.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>672pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R43Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DblLarge Double 1234567.891</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>688pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R43Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblLarge.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>688pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R44Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DateJan DateTime 2026-01-05T00:00:00</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>704pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R44Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateJan.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>704pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R45Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DateMar DateTime 2026-03-15T14:30:05</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>720pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R45Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateMar.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>720pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R46Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DecNull Decimal null</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>736pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R46Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>736pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R47Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DblNull Double null</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>752pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R47Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>752pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R48Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default IntNull Int32 null</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>768pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R48Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>768pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R49Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default TextNull String null</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>784pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R49Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!TextNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>784pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R50Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DateNull DateTime null</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>800pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R50Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DateNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>800pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R51Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default BoolNull Boolean null</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>816pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R51Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!BoolNull.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>816pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R52Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DblSixteen Double 0.1234567890123456</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>832pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R52Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblSixteen.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>832pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R53Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DblLongDigits Double 123456789.12345679</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>848pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R53Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblLongDigits.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>848pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R54Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DblTwoThirds Double 0.6666666666666666</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>864pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R54Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblTwoThirds.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>864pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R55Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default IntTwo / 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>880pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R55Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!IntTwo.Value, "Values") / 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>880pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R56Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default 2 / 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>896pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R56Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=2 / 3</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>896pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R57Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DblSixteen)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>912pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R57Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DblSixteen.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>912pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R58Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DblLongDigits)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>928pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R58Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DblLongDigits.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>928pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R59Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>DblSixteen &amp; empty</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>944pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R59Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblSixteen.Value, "Values") &amp; ""</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>944pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R60Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DblTenth + DblFifth</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>960pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R60Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DblTenth.Value, "Values") + First(Fields!DblFifth.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>960pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R61Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>n2 DecLarge NumeralLanguage nl-NL Variant 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>976pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R61Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecLarge.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>n2</Format><NumeralLanguage>nl-NL</NumeralLanguage><NumeralVariant>1</NumeralVariant></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>976pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R62Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>n2 DecLarge NumeralLanguage nl-NL Variant 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>992pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R62Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecLarge.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><Format>n2</Format><NumeralLanguage>nl-NL</NumeralLanguage><NumeralVariant>2</NumeralVariant></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>992pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R63Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>default DecLarge NumeralLanguage nl-NL Variant 2</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1008pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R63Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DecLarge.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize><NumeralLanguage>nl-NL</NumeralLanguage><NumeralVariant>2</NumeralVariant></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1008pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R64Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DecValue)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1024pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R64Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DecValue.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1024pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R65Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DecTrailing)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1040pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R65Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DecTrailing.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1040pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R66Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DblValue)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1056pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R66Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DblValue.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1056pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R67Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DblSum)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1072pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R67Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DblSum.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1072pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R68Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(IntValue)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1088pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R68Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!IntValue.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1088pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R69Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(LongValue)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1104pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R69Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!LongValue.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1104pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R70Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DecValue * 3)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1120pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R70Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DecValue.Value, "Values") * 3)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1120pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R71Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DblValue * 3)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1136pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R71Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DblValue.Value, "Values") * 3)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1136pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R72Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DateMar)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1152pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R72Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DateMar.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1152pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R73Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DateJan)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1168pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R73Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DateJan.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1168pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R74Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(Yes)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1184pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R74Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!Yes.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1184pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R75Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DecNull)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1200pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R75Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DecNull.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1200pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R76Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>CStr(DecNull) &amp; |</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1216pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R76Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!DecNull.Value, "Values")) &amp; "|"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>1216pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+    </ReportItems>
+    <Height>1232pt</Height>
+  </Body>
+  <Width>570pt</Width>
+  <Page>
+    <PageHeight>1472pt</PageHeight>
+    <PageWidth>610pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+  <DataSources>
+    <DataSource Name="Local">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local Connection */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>00000000-0000-0000-0000-000000000001</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="Values">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="DecZero"><DataField>DecZero</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecNegative"><DataField>DecNegative</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecValue"><DataField>DecValue</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecLarge"><DataField>DecLarge</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Dec2345"><DataField>Dec2345</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Dec2355"><DataField>Dec2355</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Dec25"><DataField>Dec25</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Dec0125"><DataField>Dec0125</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecTrailing"><DataField>DecTrailing</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecSeven"><DataField>DecSeven</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecOne"><DataField>DecOne</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecNull"><DataField>DecNull</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus2345"><DataField>DecMinus2345</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus2355"><DataField>DecMinus2355</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus25"><DataField>DecMinus25</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus0125"><DataField>DecMinus0125</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DblZero"><DataField>DblZero</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblNegative"><DataField>DblNegative</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblValue"><DataField>DblValue</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblLarge"><DataField>DblLarge</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Dbl2345"><DataField>Dbl2345</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Dbl2355"><DataField>Dbl2355</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Dbl25"><DataField>Dbl25</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Dbl0125"><DataField>Dbl0125</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblTenth"><DataField>DblTenth</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblFifth"><DataField>DblFifth</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblSum"><DataField>DblSum</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblHuge"><DataField>DblHuge</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblSeven"><DataField>DblSeven</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblNull"><DataField>DblNull</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus2345"><DataField>DblMinus2345</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus2355"><DataField>DblMinus2355</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus25"><DataField>DblMinus25</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus0125"><DataField>DblMinus0125</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblSixteen"><DataField>DblSixteen</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblLongDigits"><DataField>DblLongDigits</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblTwoThirds"><DataField>DblTwoThirds</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="IntZero"><DataField>IntZero</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntNegative"><DataField>IntNegative</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntValue"><DataField>IntValue</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntSeven"><DataField>IntSeven</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntTwo"><DataField>IntTwo</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntTwelve"><DataField>IntTwelve</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntMax"><DataField>IntMax</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntNull"><DataField>IntNull</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="LongValue"><DataField>LongValue</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="LongNegative"><DataField>LongNegative</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="LongZero"><DataField>LongZero</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="LongSeven"><DataField>LongSeven</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="LongNull"><DataField>LongNull</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="Text"><DataField>Text</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextUpper"><DataField>TextUpper</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextNumber"><DataField>TextNumber</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextDecimal"><DataField>TextDecimal</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextDate"><DataField>TextDate</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextEmpty"><DataField>TextEmpty</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextNull"><DataField>TextNull</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Yes"><DataField>Yes</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
+        <Field Name="No"><DataField>No</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
+        <Field Name="BoolNull"><DataField>BoolNull</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
+        <Field Name="DateJan"><DataField>DateJan</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="DateMar"><DataField>DateMar</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="DateMay"><DataField>DateMay</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="DateAug"><DataField>DateAug</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="DateDec"><DataField>DateDec</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="DateNull"><DataField>DateNull</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+</Report>

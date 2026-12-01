@@ -1,0 +1,19 @@
+1 22.000 22.000 Mid Text
+1 152.000 22.000 Mid Text
+1 282.000 22.000 Mid Text
+1 412.000 22.000 Mid Text
+1 20.000 50.000 Mid Text
+1 150.000 50.000 Mid Text
+1 280.000 50.000 Mid Text
+1 410.000 50.000 Mid Text
+1 22.000 82.000 1234.5
+1 152.000 82.000 1234.5
+1 282.000 82.000 42
+1 412.000 82.000 -7
+1 22.000 112.000 Row1 Hxg
+1 152.000 112.000 Row1 Hxg
+1 282.000 112.000 Row1 Hxg\nRow2 Hxg
+1 412.000 112.000 Row1 Hxg\nRow2 Hxg
+1 22.000 192.000 Words that wrap \nover several lines
+1 152.000 192.000 Unbreakable\nwordsowide
+1 282.000 192.000 Unbreakable\nwordsowide

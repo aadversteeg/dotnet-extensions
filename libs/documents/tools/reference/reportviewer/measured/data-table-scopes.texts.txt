@@ -1,0 +1,143 @@
+1 22.000 22.000 body First(Kind, Lines)
+1 262.000 22.000 b
+1 22.000 38.000 body Sum(Qty, Lines)
+1 262.000 38.000 21
+1 22.000 54.000 body CountRows(Lines)
+1 262.000 54.000 6
+1 22.000 70.000 body Sum(Qty * Price, Lines)
+1 262.000 70.000 #Error
+1 22.000 86.000 body Sum(Price, Lines) with a null
+1 262.000 86.000 17.60
+1 22.000 102.000 body Sum(Weight, Lines) with a null
+1 262.000 102.000 4.125
+1 22.000 118.000 body Sum(Big, Lines) Int64
+1 262.000 118.000 21
+1 22.000 134.000 body Sum(Qty * Weight, Lines)
+1 262.000 134.000 14
+1 22.000 150.000 body Sum(Qty, AllNull)
+1 22.000 166.000 body Sum(Qty, AllNull) & |
+1 262.000 166.000 |
+1 22.000 182.000 body Sum(Qty, Empty)
+1 22.000 198.000 body Sum(Qty, Empty) & |
+1 262.000 198.000 |
+1 22.000 214.000 body First(Kind, Empty) & |
+1 262.000 214.000 |
+1 22.000 230.000 body CountRows(Empty)
+1 262.000 230.000 0
+1 22.000 262.000 header Sum(Qty)
+1 217.000 262.000 21
+1 307.000 262.000 header Sum(Qty * Price)
+1 502.000 262.000 #Error
+1 22.000 278.000 header CountRows()
+1 217.000 278.000 6
+1 307.000 278.000 header First(Kind)
+1 502.000 278.000 b
+1 22.000 294.000 header Sum(Qty, Lines)
+1 217.000 294.000 21
+1 307.000 294.000 header First(Kind, Lines)
+1 502.000 294.000 b
+1 22.000 310.000 header Sum(Qty, table)
+1 217.000 310.000 21
+1 307.000 310.000 header First(Qty)
+1 502.000 310.000 2
+1 22.000 326.000 detail Qty
+1 217.000 326.000 2
+1 307.000 326.000 detail Qty * Price
+1 502.000 326.000 3.00
+1 22.000 342.000 detail Sum(Qty)
+1 217.000 342.000 2
+1 307.000 342.000 detail CountRows()
+1 502.000 342.000 1
+1 22.000 358.000 detail Sum(Qty, Lines)
+1 217.000 358.000 21
+1 307.000 358.000 detail First(Kind, Lines)
+1 502.000 358.000 b
+1 22.000 374.000 detail Qty
+1 217.000 374.000 3
+1 307.000 374.000 detail Qty * Price
+1 502.000 374.000 6.75
+1 22.000 390.000 detail Sum(Qty)
+1 217.000 390.000 3
+1 307.000 390.000 detail CountRows()
+1 502.000 390.000 1
+1 22.000 406.000 detail Sum(Qty, Lines)
+1 217.000 406.000 21
+1 307.000 406.000 detail First(Kind, Lines)
+1 502.000 406.000 b
+1 22.000 422.000 detail Qty
+1 217.000 422.000 1
+1 307.000 422.000 detail Qty * Price
+1 502.000 422.000 10
+1 22.000 438.000 detail Sum(Qty)
+1 217.000 438.000 1
+1 307.000 438.000 detail CountRows()
+1 502.000 438.000 1
+1 22.000 454.000 detail Sum(Qty, Lines)
+1 217.000 454.000 21
+1 307.000 454.000 detail First(Kind, Lines)
+1 502.000 454.000 b
+1 22.000 470.000 detail Qty
+1 217.000 470.000 4
+1 307.000 470.000 detail Qty * Price
+1 502.000 470.000 3.00
+1 22.000 486.000 detail Sum(Qty)
+1 217.000 486.000 4
+1 307.000 486.000 detail CountRows()
+1 502.000 486.000 1
+1 22.000 502.000 detail Sum(Qty, Lines)
+1 217.000 502.000 21
+1 307.000 502.000 detail First(Kind, Lines)
+1 502.000 502.000 b
+1 22.000 518.000 detail Qty
+1 217.000 518.000 5
+1 307.000 518.000 detail Qty * Price
+1 502.000 518.000 0
+1 22.000 534.000 detail Sum(Qty)
+1 217.000 534.000 5
+1 307.000 534.000 detail CountRows()
+1 502.000 534.000 1
+1 22.000 550.000 detail Sum(Qty, Lines)
+1 217.000 550.000 21
+1 307.000 550.000 detail First(Kind, Lines)
+1 502.000 550.000 b
+1 22.000 566.000 detail Qty
+1 217.000 566.000 6
+1 307.000 566.000 detail Qty * Price
+1 502.000 566.000 18.60
+1 22.000 582.000 detail Sum(Qty)
+1 217.000 582.000 6
+1 307.000 582.000 detail CountRows()
+1 502.000 582.000 1
+1 22.000 598.000 detail Sum(Qty, Lines)
+1 217.000 598.000 21
+1 307.000 598.000 detail First(Kind, Lines)
+1 502.000 598.000 b
+1 22.000 614.000 footer Sum(Qty)
+1 217.000 614.000 21
+1 307.000 614.000 footer Sum(Qty * Price)
+1 502.000 614.000 #Error
+1 22.000 630.000 footer CountRows()
+1 217.000 630.000 6
+1 307.000 630.000 footer First(Kind)
+1 502.000 630.000 b
+1 22.000 646.000 footer Sum(Qty, Lines)
+1 217.000 646.000 21
+1 307.000 646.000 footer First(Kind, Lines)
+1 502.000 646.000 b
+1 22.000 662.000 footer Sum(Qty, table)
+1 217.000 662.000 21
+1 307.000 662.000 footer First(Qty)
+1 502.000 662.000 2
+1 22.000 678.000 footer Sum(Price)
+1 217.000 678.000 17.60
+1 307.000 678.000 footer Sum(Weight)
+1 502.000 678.000 4.125
+1 22.000 710.000 empty header Sum(Qty)
+1 307.000 710.000 empty header CountRows()
+1 502.000 710.000 0
+2 22.000 22.000 empty footer Sum(Qty)
+2 307.000 22.000 empty footer First(Kind)
+2 22.000 38.000 empty footer CountRows()
+2 217.000 38.000 0
+2 307.000 38.000 empty footer Sum(Qty) & |
+2 502.000 38.000 |

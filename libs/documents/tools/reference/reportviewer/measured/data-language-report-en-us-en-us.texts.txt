@@ -1,0 +1,144 @@
+1 22.000 22.000 box none run none n2 DecLarge
+1 262.000 22.000 1,234,567.89
+1 22.000 38.000 box none run none MMMM yyyy DateMar
+1 262.000 38.000 March 2026
+1 22.000 54.000 box none run none dd/MM/yyyy DateMar
+1 262.000 54.000 15/03/2026
+1 22.000 70.000 box none run none default DecLarge
+1 262.000 70.000 1234567.891
+1 22.000 86.000 box none run none default DateMar
+1 262.000 86.000 3/15/2026 2:30:05 PM
+1 22.000 102.000 box none run none CStr(DecLarge)
+1 262.000 102.000 1234567.891
+1 22.000 118.000 box none run none CStr(DateMar)
+1 262.000 118.000 3/15/2026 2:30:05 PM
+1 22.000 134.000 box none run none DecLarge & empty
+1 262.000 134.000 1234567.891
+1 22.000 150.000 box none run en-US n2 DecLarge
+1 262.000 150.000 1,234,567.89
+1 22.000 166.000 box none run en-US MMMM yyyy DateMar
+1 262.000 166.000 March 2026
+1 22.000 182.000 box none run en-US dd/MM/yyyy DateMar
+1 262.000 182.000 15/03/2026
+1 22.000 198.000 box none run en-US default DecLarge
+1 262.000 198.000 1234567.891
+1 22.000 214.000 box none run en-US default DateMar
+1 262.000 214.000 3/15/2026 2:30:05 PM
+1 22.000 230.000 box none run en-US CStr(DecLarge)
+1 262.000 230.000 1234567.891
+1 22.000 246.000 box none run en-US CStr(DateMar)
+1 262.000 246.000 3/15/2026 2:30:05 PM
+1 22.000 262.000 box none run en-US DecLarge & empty
+1 262.000 262.000 1234567.891
+1 22.000 278.000 box none run nl-NL n2 DecLarge
+1 262.000 278.000 1.234.567,89
+1 22.000 294.000 box none run nl-NL MMMM yyyy DateMar
+1 262.000 294.000 maart 2026
+1 22.000 310.000 box none run nl-NL dd/MM/yyyy DateMar
+1 262.000 310.000 15-03-2026
+1 22.000 326.000 box none run nl-NL default DecLarge
+1 262.000 326.000 1234567,891
+1 22.000 342.000 box none run nl-NL default DateMar
+1 262.000 342.000 15-3-2026 14:30:05
+1 22.000 358.000 box none run nl-NL CStr(DecLarge)
+1 262.000 358.000 1234567.891
+1 22.000 374.000 box none run nl-NL CStr(DateMar)
+1 262.000 374.000 3/15/2026 2:30:05 PM
+1 22.000 390.000 box none run nl-NL DecLarge & empty
+1 262.000 390.000 1234567.891
+1 22.000 406.000 box en-US run none n2 DecLarge
+1 262.000 406.000 1,234,567.89
+1 22.000 422.000 box en-US run none MMMM yyyy DateMar
+1 262.000 422.000 March 2026
+1 22.000 438.000 box en-US run none dd/MM/yyyy DateMar
+1 262.000 438.000 15/03/2026
+1 22.000 454.000 box en-US run none default DecLarge
+1 262.000 454.000 1234567.891
+1 22.000 470.000 box en-US run none default DateMar
+1 262.000 470.000 3/15/2026 2:30:05 PM
+1 22.000 486.000 box en-US run none CStr(DecLarge)
+1 262.000 486.000 1234567.891
+1 22.000 502.000 box en-US run none CStr(DateMar)
+1 262.000 502.000 3/15/2026 2:30:05 PM
+1 22.000 518.000 box en-US run none DecLarge & empty
+1 262.000 518.000 1234567.891
+1 22.000 534.000 box en-US run en-US n2 DecLarge
+1 262.000 534.000 1,234,567.89
+1 22.000 550.000 box en-US run en-US MMMM yyyy DateMar
+1 262.000 550.000 March 2026
+1 22.000 566.000 box en-US run en-US dd/MM/yyyy DateMar
+1 262.000 566.000 15/03/2026
+1 22.000 582.000 box en-US run en-US default DecLarge
+1 262.000 582.000 1234567.891
+1 22.000 598.000 box en-US run en-US default DateMar
+1 262.000 598.000 3/15/2026 2:30:05 PM
+1 22.000 614.000 box en-US run en-US CStr(DecLarge)
+1 262.000 614.000 1234567.891
+1 22.000 630.000 box en-US run en-US CStr(DateMar)
+1 262.000 630.000 3/15/2026 2:30:05 PM
+1 22.000 646.000 box en-US run en-US DecLarge & empty
+1 262.000 646.000 1234567.891
+1 22.000 662.000 box en-US run nl-NL n2 DecLarge
+1 262.000 662.000 1.234.567,89
+1 22.000 678.000 box en-US run nl-NL MMMM yyyy DateMar
+1 262.000 678.000 maart 2026
+1 22.000 694.000 box en-US run nl-NL dd/MM/yyyy DateMar
+1 262.000 694.000 15-03-2026
+1 22.000 710.000 box en-US run nl-NL default DecLarge
+1 262.000 710.000 1234567,891
+1 22.000 726.000 box en-US run nl-NL default DateMar
+1 262.000 726.000 15-3-2026 14:30:05
+1 22.000 742.000 box en-US run nl-NL CStr(DecLarge)
+1 262.000 742.000 1234567.891
+1 22.000 758.000 box en-US run nl-NL CStr(DateMar)
+1 262.000 758.000 3/15/2026 2:30:05 PM
+1 22.000 774.000 box en-US run nl-NL DecLarge & empty
+1 262.000 774.000 1234567.891
+1 22.000 790.000 box nl-NL run none n2 DecLarge
+1 262.000 790.000 1,234,567.89
+1 22.000 806.000 box nl-NL run none MMMM yyyy DateMar
+1 262.000 806.000 March 2026
+1 22.000 822.000 box nl-NL run none dd/MM/yyyy DateMar
+1 262.000 822.000 15/03/2026
+1 22.000 838.000 box nl-NL run none default DecLarge
+1 262.000 838.000 1234567.891
+1 22.000 854.000 box nl-NL run none default DateMar
+1 262.000 854.000 3/15/2026 2:30:05 PM
+1 22.000 870.000 box nl-NL run none CStr(DecLarge)
+1 262.000 870.000 1234567.891
+1 22.000 886.000 box nl-NL run none CStr(DateMar)
+1 262.000 886.000 3/15/2026 2:30:05 PM
+1 22.000 902.000 box nl-NL run none DecLarge & empty
+1 262.000 902.000 1234567.891
+1 22.000 918.000 box nl-NL run en-US n2 DecLarge
+1 262.000 918.000 1,234,567.89
+1 22.000 934.000 box nl-NL run en-US MMMM yyyy DateMar
+1 262.000 934.000 March 2026
+1 22.000 950.000 box nl-NL run en-US dd/MM/yyyy DateMar
+1 262.000 950.000 15/03/2026
+1 22.000 966.000 box nl-NL run en-US default DecLarge
+1 262.000 966.000 1234567.891
+1 22.000 982.000 box nl-NL run en-US default DateMar
+1 262.000 982.000 3/15/2026 2:30:05 PM
+1 22.000 998.000 box nl-NL run en-US CStr(DecLarge)
+1 262.000 998.000 1234567.891
+1 22.000 1014.000 box nl-NL run en-US CStr(DateMar)
+1 262.000 1014.000 3/15/2026 2:30:05 PM
+1 22.000 1030.000 box nl-NL run en-US DecLarge & empty
+1 262.000 1030.000 1234567.891
+1 22.000 1046.000 box nl-NL run nl-NL n2 DecLarge
+1 262.000 1046.000 1.234.567,89
+1 22.000 1062.000 box nl-NL run nl-NL MMMM yyyy DateMar
+1 262.000 1062.000 maart 2026
+1 22.000 1078.000 box nl-NL run nl-NL dd/MM/yyyy DateMar
+1 262.000 1078.000 15-03-2026
+1 22.000 1094.000 box nl-NL run nl-NL default DecLarge
+1 262.000 1094.000 1234567,891
+1 22.000 1110.000 box nl-NL run nl-NL default DateMar
+1 262.000 1110.000 15-3-2026 14:30:05
+1 22.000 1126.000 box nl-NL run nl-NL CStr(DecLarge)
+1 262.000 1126.000 1234567.891
+1 22.000 1142.000 box nl-NL run nl-NL CStr(DateMar)
+1 262.000 1142.000 3/15/2026 2:30:05 PM
+1 22.000 1158.000 box nl-NL run nl-NL DecLarge & empty
+1 262.000 1158.000 1234567.891
