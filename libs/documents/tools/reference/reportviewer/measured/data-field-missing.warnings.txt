@@ -1,0 +1,2 @@
+Warning rsMissingFieldInDataSet DataSet Lines The dataset ‘Lines’ contains a definition for the Field ‘Missing’. This field is missing from the returned result set from the data source.
+Warning rsErrorReadingDataSetField DataSet Lines The dataset ‘Lines’ contains a definition for the Field ‘Missing’. The data extension returned an error during reading the field. There is no data for the field at position 7.

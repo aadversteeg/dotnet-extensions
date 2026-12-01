@@ -1,0 +1,98 @@
+{
+  "report": "data-filter-table.rdlc",
+  "culture": "en-US",
+  "parameters": {
+    "Kind": "b",
+    "Count": "3",
+    "Nothing": null
+  },
+  "dataSets": {
+    "Lines": {
+      "fields": {
+        "Kind": "String",
+        "Qty": "Int32",
+        "Price": "Decimal",
+        "Weight": "Double",
+        "Big": "Int64",
+        "Code": "Decimal"
+      },
+      "rows": [
+        {
+          "Kind": "b",
+          "Qty": 2,
+          "Price": "1.50",
+          "Weight": 0.25,
+          "Big": 2,
+          "Code": "1"
+        },
+        {
+          "Kind": "a",
+          "Qty": 3,
+          "Price": "2.25",
+          "Weight": 0.5,
+          "Big": 3,
+          "Code": "1.0"
+        },
+        {
+          "Kind": "B",
+          "Qty": 1,
+          "Price": "10",
+          "Weight": 1.25,
+          "Big": 1,
+          "Code": "2"
+        },
+        {
+          "Kind": null,
+          "Qty": 4,
+          "Price": "0.75",
+          "Weight": null,
+          "Big": 4,
+          "Code": "2.00"
+        },
+        {
+          "Kind": "a",
+          "Qty": 5,
+          "Price": null,
+          "Weight": 2.0,
+          "Big": 5,
+          "Code": null
+        },
+        {
+          "Kind": "b",
+          "Qty": 6,
+          "Price": "3.10",
+          "Weight": 0.125,
+          "Big": 6,
+          "Code": "1"
+        }
+      ]
+    },
+    "Empty": {
+      "fields": {
+        "Kind": "String",
+        "Qty": "Int32",
+        "Price": "Decimal",
+        "Weight": "Double",
+        "Big": "Int64",
+        "Code": "Decimal"
+      },
+      "rows": []
+    },
+    "AllNull": {
+      "fields": {
+        "Qty": "Int32",
+        "Price": "Decimal"
+      },
+      "rows": [
+        {
+          "Qty": null,
+          "Price": null
+        },
+        {
+          "Qty": null,
+          "Price": null
+        }
+      ]
+    }
+  }
+}

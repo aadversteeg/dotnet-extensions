@@ -1,0 +1,4 @@
+1 22.016 30.944 Lato 7.999 body Sum(Qty), one dataset
+1 578.720 30.944 Lato 7.999 21
+1 22.016 46.928 Lato 7.999 body CountRows(), one dataset
+1 583.400 46.928 Lato 7.999 6

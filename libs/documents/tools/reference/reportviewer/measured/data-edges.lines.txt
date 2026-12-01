@@ -1,0 +1,51 @@
+1 22.016 46.928 Lato 7.999 detail [Name]
+1 216.992 46.928 Lato 7.999 [line
+1 216.992 58.232 Lato 7.999 feed]
+1 306.992 46.928 Lato 7.999 detail Name
+1 501.968 46.928 Lato 7.999 line
+1 501.968 58.232 Lato 7.999 feed
+1 22.016 73.568 Lato 7.999 detail Amount
+1 216.992 73.568 Lato 7.999 010
+1 306.992 73.568 Lato 7.999 detail Amount * 2
+1 578.648 73.568 Lato 7.999 20
+1 22.016 89.552 Lato 7.999 detail Amount + Amount
+1 216.992 89.552 Lato 7.999 010010
+1 22.016 105.536 Lato 7.999 detail [Name]
+1 216.992 105.536 Lato 7.999 [tab here]
+1 306.992 105.536 Lato 7.999 detail Name
+1 501.968 105.536 Lato 7.999 tab here
+1 22.016 121.520 Lato 7.999 detail Amount
+1 216.992 121.520 Lato 7.999 020
+1 306.992 121.520 Lato 7.999 detail Amount * 2
+1 578.648 121.520 Lato 7.999 40
+1 22.016 137.504 Lato 7.999 detail Amount + Amount
+1 216.992 137.504 Lato 7.999 020020
+1 22.016 153.560 Lato 7.999 detail [Name]
+1 216.992 153.560 Lato 7.999 []
+1 306.992 153.560 Lato 7.999 detail Name
+1 22.016 169.544 Lato 7.999 detail Amount
+1 216.992 169.544 Lato 7.999 030
+1 306.992 169.544 Lato 7.999 detail Amount * 2
+1 578.648 169.544 Lato 7.999 60
+1 22.016 185.528 Lato 7.999 detail Amount + Amount
+1 216.992 185.528 Lato 7.999 030030
+1 22.016 201.512 Lato 7.999 detail [Name]
+1 216.992 201.512 Lato 7.999 [   ]
+1 306.992 201.512 Lato 7.999 detail Name
+1 501.968 201.512 Lato 7.999    
+1 22.016 217.568 Lato 7.999 detail Amount
+1 216.992 217.568 Lato 7.999 040
+1 306.992 217.568 Lato 7.999 detail Amount * 2
+1 578.648 217.568 Lato 7.999 80
+1 22.016 233.552 Lato 7.999 detail Amount + Amount
+1 216.992 233.552 Lato 7.999 040040
+1 22.016 249.536 Lato 7.999 detail [Name]
+1 216.992 249.536 Lato 7.999 [  padded  ]
+1 306.992 249.536 Lato 7.999 detail Name
+1 501.968 249.536 Lato 7.999   padded  
+1 22.016 265.520 Lato 7.999 detail Amount
+1 216.992 265.520 Lato 7.999 050
+1 306.992 265.520 Lato 7.999 detail Amount * 2
+1 574.040 265.520 Lato 7.999 100
+2 22.016 30.944 Lato 7.999 detail Amount + Amount
+2 216.992 30.944 Lato 7.999 050050

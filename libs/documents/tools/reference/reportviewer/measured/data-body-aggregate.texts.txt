@@ -1,0 +1,4 @@
+1 22.000 22.000 body Sum(Qty), one dataset
+1 262.000 22.000 21
+1 22.000 38.000 body CountRows(), one dataset
+1 262.000 38.000 6

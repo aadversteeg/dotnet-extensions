@@ -1,0 +1,23 @@
+1 22.016 30.944 Lato 7.999 Text (given)
+1 261.992 190.928 Lato 7.999 []
+1 22.016 190.928 Lato 7.999 [ & NullCount & ]
+1 22.016 174.944 Lato 7.999 NullCount (given null)
+1 261.992 158.960 Lato 7.999 []
+1 22.016 158.960 Lato 7.999 [ & Blank & ] (given empty)
+1 583.400 142.904 Lato 7.999 7
+1 22.016 142.904 Lato 7.999 Maybe (not given, default 7)
+1 261.992 126.920 Lato 7.999 12|
+1 22.016 126.920 Lato 7.999 Count & |
+1 261.992 110.936 Lato 7.999 givengiven
+1 22.016 110.936 Lato 7.999 Text + Text
+1 578.720 94.952 Lato 7.999 24
+1 22.016 94.952 Lato 7.999 Count + Count
+1 576.848 78.896 Lato 7.999 2.4
+1 22.016 78.896 Lato 7.999 Count / 5
+1 578.720 62.912 Lato 7.999 13
+1 22.016 62.912 Lato 7.999 Count + 1
+1 578.720 46.928 Lato 7.999 12
+1 22.016 46.928 Lato 7.999 Count (given 12)
+1 261.992 30.944 Lato 7.999 given
+1 22.016 206.912 Lato 7.999 NullCount = 0
+1 261.992 206.912 Lato 7.999 True

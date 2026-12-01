@@ -1,0 +1,3 @@
+Microsoft.Reporting.WinForms.LocalProcessingException: An error occurred during local report processing.
+Microsoft.ReportingServices.ReportProcessing.ProcessingAbortedException: An error has occurred during report processing.
+Microsoft.ReportingServices.ReportProcessing.ReportProcessingException: Cannot create a data reader for dataset 'Lines'.

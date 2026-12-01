@@ -8,6 +8,8 @@ Writes, per print, into <folder> (points, three decimals, origin top left of the
 - <case>.words.txt: every word as `page xMin yMin xMax yMax text` (PyMuPDF's words);
 - <case>.lines.txt: every text the PDF draws (one per text line in ReportViewer's prints) as
   `page x baseline fontname size text`: the origin of its first glyph, the font and size the PDF sets;
+- <case>.texts.txt: per textbox that prints text, `page left top text` of the clip path that holds its texts (see
+  texts()), in the order page, top, left; its lines joined by backslash and n, a backslash written as two;
 - <case>.shapes.txt: `fill page x0 y0 x1 y1 colour` per filled path, `stroke page x0 y0 x1 y1 colour width` per
   stroked path (its bounding rectangle), in drawing order;
 - <case>.clips.txt: `clip page level x0 y0 x1 y1` per clip path, in drawing order (level 0 = outermost);
@@ -173,21 +175,93 @@ def lines(document, out, glyphs):
             out.append(f"{index} {number(x)} {number(baseline)} {span['font'].replace(' ', '_')} {number(span['size'])} {''.join(texts)}")
 
 
+def clip_box(drawing):
+    """The bounding rectangle of a clip path, from its first point or rectangle on (its scissor when it has neither)."""
+    box = None
+    for item in drawing["items"]:
+        for part in item[1:]:
+            if isinstance(part, pymupdf.Rect):
+                part_box = pymupdf.Rect(part)
+            elif isinstance(part, pymupdf.Point):
+                part_box = pymupdf.Rect(part, part)
+            else:
+                continue
+            box = part_box if box is None else box | part_box
+    return box if box is not None else pymupdf.Rect(drawing["scissor"])
+
+
+HALF_MIL = 0.036 + 0.001
+
+
+def distance(box, x, y):
+    """How far the point lies outside the box (0 inside)."""
+    return max(0.0, box.x0 - x, x - box.x1, box.y0 - y, y - box.y1)
+
+
+def nearest_above(clips, x, baseline):
+    """Of the clips that span x and start above the baseline, the one nearest to the point (then the smallest)."""
+    holding = [(distance(clip, x, baseline), clip.width * clip.height, clip.y0, clip.x0, clip) for clip in clips
+               if clip.x0 - HALF_MIL <= x <= clip.x1 + HALF_MIL and clip.y0 <= baseline]
+    return min(holding, key=lambda entry: entry[:4])[4] if holding else None
+
+
+def escaped(text):
+    return text.replace("\\", "\\\\").replace("\n", "\\n")
+
+
+def texts(document, out, glyphs):
+    """Per textbox, the text it prints, as `page left top text` of its clip path, in the order page, top, left.
+
+    A text the PDF draws belongs to the smallest item clip (below the outermost one) that holds its origin, where an
+    origin up to half a mil outside counts as inside (origins lie on the mil grid, clips do not). A line that a box
+    without growth cuts has its origin below its clip, and a right-aligned line wider than its box starts left of it:
+    such a text belongs to the item clip nearest to its baseline among those that span the middle of the text
+    horizontally and start above the baseline. Texts on one baseline are joined from left to right; the
+    lines of one box are joined by a line feed, written as backslash and n (a backslash as two backslashes). A box that
+    draws no text has no record."""
+    records = []
+    for index, page, spans in traced(document, glyphs):
+        clips = [(drawing["level"], clip_box(drawing)) for drawing in page.get_drawings(extended=True)
+                 if drawing["type"] == "clip"]
+        items = [clip for level, clip in clips if level > 0]
+
+        def smallest(candidates, x, y):
+            holding = [(clip.width * clip.height, clip.y0, clip.x0, clip) for clip in candidates
+                       if distance(clip, x, y) <= HALF_MIL]
+            return min(holding, key=lambda entry: entry[:3])[3] if holding else None
+
+        boxes = {}
+        for span, characters in spans:
+            if not span["chars"]:
+                continue
+            x, baseline = span["chars"][0][2]
+            middle = (span["bbox"][0] + span["bbox"][2]) / 2
+            clip = (smallest(items, x, baseline) or nearest_above(items, middle, baseline)
+                    or smallest([clip for _, clip in clips], x, baseline))
+            if clip is None:
+                raise ValueError(f"page {index}: no clip holds the text {''.join(characters)!r} at {x:.3f} {baseline:.3f}")
+            key = tuple(float(number(value)) for value in (clip.y0, clip.x0, clip.y1, clip.x1))
+            boxes.setdefault(key, []).append((baseline, x, "".join(characters)))
+        for (top, left, _, _), parts in boxes.items():
+            lines = []
+            for baseline, x, text in sorted(parts):
+                if lines and abs(lines[-1][0] - baseline) < 0.01:
+                    lines[-1][1].append((x, text))
+                else:
+                    lines.append((baseline, [(x, text)]))
+            text = "\n".join("".join(t for _, t in sorted(line)) for _, line in lines)
+            records.append((index, top, left, text))
+    for index, top, left, text in sorted(records):
+        out.append(f"{index} {number(left)} {number(top)} {escaped(text)}")
+
+
 def shapes(document, shape_out, clip_out):
     for index, page in enumerate(document, 1):
         for drawing in page.get_drawings(extended=True):
             kind = drawing["type"]
             if kind == "clip":
                 # The item's own clip path (its bounding rectangle), not as cut by the clip around it.
-                r = pymupdf.Rect()
-                for item in drawing["items"]:
-                    for part in item[1:]:
-                        if isinstance(part, pymupdf.Rect):
-                            r |= part
-                        elif isinstance(part, pymupdf.Point):
-                            r |= part
-                if r.is_empty:
-                    r = drawing["scissor"]
+                r = clip_box(drawing)
                 clip_out.append(f"clip {index} {drawing['level']} {number(r.x0)} {number(r.y0)} {number(r.x1)} {number(r.y1)}")
                 continue
             if kind == "group":
@@ -280,11 +354,12 @@ def main():
     for path in sys.argv[2:]:
         name = os.path.splitext(os.path.basename(path))[0]
         document = pymupdf.open(path)
-        files = {kind: [] for kind in ("pages", "words", "lines", "shapes", "clips", "images", "fonts")}
+        files = {kind: [] for kind in ("pages", "words", "lines", "texts", "shapes", "clips", "images", "fonts")}
         pages(document, files["pages"])
         glyphs = GlyphText(document)
         words(document, files["words"], glyphs)
         lines(document, files["lines"], glyphs)
+        texts(document, files["texts"], glyphs)
         shapes(document, files["shapes"], files["clips"])
         images(document, files["images"])
         fonts(document, files["fonts"], problems)

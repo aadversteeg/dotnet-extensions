@@ -1,0 +1,2 @@
+1 22.016 30.944 Lato 7.999 box hidden BoolNull
+1 261.992 30.944 Lato 7.999 printed

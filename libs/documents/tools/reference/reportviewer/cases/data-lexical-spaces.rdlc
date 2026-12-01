@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <Body>
+    <ReportItems>
+      <Textbox Name="R0Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>spaces around ! and .</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R0Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields ! IntSeven . Value, "Values")</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+    </ReportItems>
+    <Height>16pt</Height>
+  </Body>
+  <Width>570pt</Width>
+  <Page>
+    <PageHeight>256pt</PageHeight>
+    <PageWidth>610pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+  <DataSources>
+    <DataSource Name="Local">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local Connection */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>00000000-0000-0000-0000-000000000001</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="Values">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="DecZero"><DataField>DecZero</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecNegative"><DataField>DecNegative</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecValue"><DataField>DecValue</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecLarge"><DataField>DecLarge</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Dec2345"><DataField>Dec2345</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Dec2355"><DataField>Dec2355</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Dec25"><DataField>Dec25</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Dec0125"><DataField>Dec0125</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecTrailing"><DataField>DecTrailing</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecSeven"><DataField>DecSeven</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecOne"><DataField>DecOne</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecNull"><DataField>DecNull</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus2345"><DataField>DecMinus2345</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus2355"><DataField>DecMinus2355</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus25"><DataField>DecMinus25</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DecMinus0125"><DataField>DecMinus0125</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="DblZero"><DataField>DblZero</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblNegative"><DataField>DblNegative</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblValue"><DataField>DblValue</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblLarge"><DataField>DblLarge</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Dbl2345"><DataField>Dbl2345</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Dbl2355"><DataField>Dbl2355</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Dbl25"><DataField>Dbl25</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Dbl0125"><DataField>Dbl0125</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblTenth"><DataField>DblTenth</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblFifth"><DataField>DblFifth</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblSum"><DataField>DblSum</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblHuge"><DataField>DblHuge</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblSeven"><DataField>DblSeven</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblNull"><DataField>DblNull</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus2345"><DataField>DblMinus2345</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus2355"><DataField>DblMinus2355</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus25"><DataField>DblMinus25</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblMinus0125"><DataField>DblMinus0125</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblSixteen"><DataField>DblSixteen</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblLongDigits"><DataField>DblLongDigits</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="DblTwoThirds"><DataField>DblTwoThirds</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="IntZero"><DataField>IntZero</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntNegative"><DataField>IntNegative</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntValue"><DataField>IntValue</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntSeven"><DataField>IntSeven</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntTwo"><DataField>IntTwo</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntTwelve"><DataField>IntTwelve</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntMax"><DataField>IntMax</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="IntNull"><DataField>IntNull</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="LongValue"><DataField>LongValue</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="LongNegative"><DataField>LongNegative</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="LongZero"><DataField>LongZero</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="LongSeven"><DataField>LongSeven</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="LongNull"><DataField>LongNull</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="Text"><DataField>Text</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextUpper"><DataField>TextUpper</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextNumber"><DataField>TextNumber</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextDecimal"><DataField>TextDecimal</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextDate"><DataField>TextDate</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextEmpty"><DataField>TextEmpty</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="TextNull"><DataField>TextNull</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Yes"><DataField>Yes</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
+        <Field Name="No"><DataField>No</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
+        <Field Name="BoolNull"><DataField>BoolNull</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
+        <Field Name="DateJan"><DataField>DateJan</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="DateMar"><DataField>DateMar</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="DateMay"><DataField>DateMay</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="DateAug"><DataField>DateAug</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="DateDec"><DataField>DateDec</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="DateNull"><DataField>DateNull</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+</Report>

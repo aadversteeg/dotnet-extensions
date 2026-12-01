@@ -1,0 +1,20 @@
+{
+  "report": "data-sum-overflow.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Large": {
+      "fields": {
+        "Qty": "Int32"
+      },
+      "rows": [
+        {
+          "Qty": 2147483647
+        },
+        {
+          "Qty": 2147483647
+        }
+      ]
+    }
+  }
+}
