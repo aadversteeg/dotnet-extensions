@@ -118,7 +118,7 @@ internal static class RdlText
     }
 
     /// <summary>The 15 significant digits of a finite double, the 15th to the nearest from its exact binary value, and the exponent of
-    /// the first (value = d.ddd… × 10^exponent).</summary>
+    /// the first digit (the value is the digits with the point after the first, times ten to the exponent).</summary>
     private static (bool Negative, string Digits, int Exponent) Significant(double value)
     {
         var text = value.ToString("E14", Invariant);
