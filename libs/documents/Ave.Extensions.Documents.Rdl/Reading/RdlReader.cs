@@ -316,7 +316,8 @@ internal sealed partial class RdlReader
     /// <param name="constant">Reads a constant (and reports its problem).</param>
     /// <param name="emptyIsAbsent">Whether an empty value is the same as an absent one.</param>
     /// <param name="constantOnly">When the subset takes a constant only: the end of the refusal's message.</param>
-    private RdlProperty<T>? Property<T>(RdlXmlElement element, Func<string, RdlXmlElement, (bool Ok, T Value)> constant, bool emptyIsAbsent = false, string? constantOnly = null)
+    /// <param name="constantCode">The code of that refusal; <see cref="RdlErrorCodes.Unsupported.Value"/> when null.</param>
+    private RdlProperty<T>? Property<T>(RdlXmlElement element, Func<string, RdlXmlElement, (bool Ok, T Value)> constant, bool emptyIsAbsent = false, string? constantOnly = null, ErrorCode? constantCode = null)
     {
         var text = Leaf(element);
         if (RefusedWhiteBeforeEquals(text, element))
@@ -329,7 +330,7 @@ internal sealed partial class RdlReader
         {
             if (constantOnly is not null)
             {
-                Problem(RdlErrorCodes.Unsupported.Value, $"'{element.Name}' is an expression; {constantOnly}", text.Trim(), element.PositionOf(start), element.Name);
+                Problem(constantCode ?? RdlErrorCodes.Unsupported.Value, $"'{element.Name}' is an expression; {constantOnly}", text.Trim(), element.PositionOf(start), element.Name);
                 return null;
             }
 

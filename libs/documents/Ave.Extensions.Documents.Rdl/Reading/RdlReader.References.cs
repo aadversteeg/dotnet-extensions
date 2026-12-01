@@ -18,7 +18,7 @@ internal sealed partial class RdlReader
 {
     private void CheckReferences(RdlReport report)
     {
-        var dataSets = new Dictionary<string, RdlDataSet>(StringComparer.Ordinal);
+        var dataSets = new Dictionary<string, RdlDataSetDefinition>(StringComparer.Ordinal);
         foreach (var dataSet in report.DataSets)
         {
             dataSets.TryAdd(dataSet.Name, dataSet);
@@ -46,12 +46,12 @@ internal sealed partial class RdlReader
     /// <summary>Where a field reference is checked: a dataset, nowhere (the report has none), not checked (the dataset
     /// is named wrongly, which is reported on its own), or nowhere without a scope (<paramref name="NeedsScope"/>: the
     /// report has more than one dataset).</summary>
-    private readonly record struct FieldSource(RdlDataSet? DataSet, bool Checked, bool NeedsScope = false);
+    private readonly record struct FieldSource(RdlDataSetDefinition? DataSet, bool Checked, bool NeedsScope = false);
 
-    private static FieldSource Found(string name, Dictionary<string, RdlDataSet> dataSets) =>
+    private static FieldSource Found(string name, Dictionary<string, RdlDataSetDefinition> dataSets) =>
         dataSets.TryGetValue(name, out var dataSet) ? new FieldSource(dataSet, true) : new FieldSource(null, false);
 
-    private static FieldSource Only(Dictionary<string, RdlDataSet> dataSets) =>
+    private static FieldSource Only(Dictionary<string, RdlDataSetDefinition> dataSets) =>
         dataSets.Count switch
         {
             0 => new FieldSource(null, true),
@@ -61,10 +61,10 @@ internal sealed partial class RdlReader
 
     /// <summary>A tablix's dataset: the one it names (unchecked when that name is wrong, which is reported on its own),
     /// else the report's only dataset.</summary>
-    private static FieldSource DataSetOfTablix(string? name, Dictionary<string, RdlDataSet> dataSets) =>
+    private static FieldSource DataSetOfTablix(string? name, Dictionary<string, RdlDataSetDefinition> dataSets) =>
         name is null ? Only(dataSets) : Found(name, dataSets);
 
-    private void Check(RdlExpression expression, FieldSource source, Dictionary<string, RdlDataSet> dataSets, HashSet<string> parameters)
+    private void Check(RdlExpression expression, FieldSource source, Dictionary<string, RdlDataSetDefinition> dataSets, HashSet<string> parameters)
     {
         switch (expression)
         {

@@ -1,0 +1,88 @@
+using System.Linq;
+using Ave.Extensions.Documents.Core;
+using Ave.Extensions.Documents.Rdl.Model;
+using Ave.Extensions.ErrorPaths;
+using Ave.Extensions.Functional;
+
+namespace Ave.Extensions.Documents.Rdl.Evaluation;
+
+// The report evaluated against the caller's data: every item of the definition in definition order, each table
+// expanded to the rows it prints, every text run with its text. No layout: places and sizes stay the definition's.
+
+/// <summary>Whether an item shows, and how it is hidden: the layout treats the two kinds differently (a constant-hidden
+/// item keeps its box without growth, an expression-hidden one is a box of no height).</summary>
+internal enum RdlHiding
+{
+    /// <summary>Shown: no <c>Hidden</c>, or one that gives false or null.</summary>
+    Shown,
+
+    /// <summary>Hidden by the constant <c>true</c>.</summary>
+    Constant,
+
+    /// <summary>Hidden by an expression that gave true (<c>=True</c> included).</summary>
+    Expression,
+}
+
+/// <summary>The kinds of warning of an evaluation.</summary>
+internal enum RdlWarningKind
+{
+    /// <summary>A value expression failed; its text run prints <c>#Error</c>.</summary>
+    Expression,
+
+    /// <summary>An aggregate failed on its data (a <c>Sum</c> of strings, of mixed types); its text run prints
+    /// <c>#Error</c>.</summary>
+    Aggregate,
+
+    /// <summary>A field the report declares that the caller's dataset lacks; its value is null.</summary>
+    MissingField,
+
+    /// <summary>A background colour expression gave a text that is no colour; the item has no fill.</summary>
+    InvalidColor,
+}
+
+/// <summary>A warning: what, on which item (or dataset), why, and where in the file.</summary>
+internal sealed record RdlWarning(RdlWarningKind Kind, string ItemName, string Message, TextPosition Position);
+
+/// <summary>An evaluated item: its definition, how it shows and its background (null: no fill). A hidden item keeps its
+/// place in the list, with nothing of its contents evaluated.</summary>
+internal abstract record RdlEvaluatedItem(RdlReportItem Definition, RdlHiding Hiding, Color? Background);
+
+/// <summary>A text run and what it prints; <see cref="Failed"/> when its expression failed (text <c>#Error</c>).</summary>
+internal sealed record RdlEvaluatedRun(RdlTextRun Definition, RdlValue Value, string Text, bool Failed);
+
+internal sealed record RdlEvaluatedTextbox(RdlTextbox Textbox, RdlHiding Hiding, Color? Background, ValueList<RdlEvaluatedRun> Runs) : RdlEvaluatedItem(Textbox, Hiding, Background)
+{
+    /// <summary>The text the box prints: its runs joined; empty when hidden.</summary>
+    public string Text => string.Concat(Runs.Select(run => run.Text));
+}
+
+internal sealed record RdlEvaluatedRectangle(RdlRectangle Rectangle, RdlHiding Hiding, Color? Background, ValueList<RdlEvaluatedItem> Items) : RdlEvaluatedItem(Rectangle, Hiding, Background);
+
+/// <summary>An image and the name of the embedded image it shows (null when its expression gave none).</summary>
+internal sealed record RdlEvaluatedImage(RdlImage Image, RdlHiding Hiding, Color? Background, string? ImageName) : RdlEvaluatedItem(Image, Hiding, Background);
+
+internal sealed record RdlEvaluatedParameter(string Name, RdlValue Value);
+
+/// <summary>A subreport: its name and its evaluated parameters; nothing of the subreport itself.</summary>
+internal sealed record RdlEvaluatedSubreport(RdlSubreport Subreport, RdlHiding Hiding, Color? Background, ValueList<RdlEvaluatedParameter> Parameters) : RdlEvaluatedItem(Subreport, Hiding, Background);
+
+/// <summary>A cell: its definition and its evaluated contents (null for a cell a span covers).</summary>
+internal sealed record RdlEvaluatedCell(RdlTablixCell Definition, RdlEvaluatedItem? Contents);
+
+/// <summary>A row the table prints: the body row it repeats, how it shows, its cells (none when hidden).</summary>
+internal sealed record RdlEvaluatedTablixRow(RdlTablixRow Definition, RdlHiding Hiding, ValueList<RdlEvaluatedCell> Cells);
+
+/// <summary>A table expanded: how each column shows, and the rows it prints in order.</summary>
+internal sealed record RdlEvaluatedTablix(RdlTablix Tablix, RdlHiding Hiding, Color? Background, ValueList<RdlHiding> Columns, ValueList<RdlEvaluatedTablixRow> Rows) : RdlEvaluatedItem(Tablix, Hiding, Background);
+
+/// <summary>The evaluated report: the body's items, and those of the page header and footer (constants and parameters
+/// only).</summary>
+internal sealed record RdlEvaluatedReport(RdlReport Definition, ValueList<RdlEvaluatedItem> Body, ValueList<RdlEvaluatedItem> PageHeader, ValueList<RdlEvaluatedItem> PageFooter);
+
+/// <summary>What an evaluation gives: the report or the error, and the warnings in either case.</summary>
+internal sealed record RdlEvaluation(Result<RdlEvaluatedReport, Error> Result, ValueList<RdlWarning> Warnings)
+{
+    /// <summary>The units of work the evaluation did (nodes of the constant check, rows an aggregate read, group keys
+    /// filed): what the tests of bounded work compare between inputs of different sizes.</summary>
+    public long Steps { get; init; }
+}

@@ -11,11 +11,11 @@ namespace UnitTests.Extensions.Documents.Rdl;
 /// </summary>
 public class ReferenceCaseTests
 {
-    private static string CasesFolder => Path.Combine(Rdl.FamilyRoot(), "tools", "reference", "reportviewer", "cases");
+    internal static string CasesFolder => Path.Combine(Rdl.FamilyRoot(), "tools", "reference", "reportviewer", "cases");
 
     /// <summary>The cases outside the subset: what each one uses that the subset does not have, as code and value of each
     /// problem in file order.</summary>
-    private static readonly Dictionary<string, (string Code, string Value)[]> OutsideTheSubset = new(StringComparer.Ordinal)
+    internal static readonly Dictionary<string, (string Code, string Value)[]> OutsideTheSubset = new(StringComparer.Ordinal)
     {
         // TypeName, IsNothing and Count measure how missing and null values come out.
         ["data-null-decimal.rdlc"] =

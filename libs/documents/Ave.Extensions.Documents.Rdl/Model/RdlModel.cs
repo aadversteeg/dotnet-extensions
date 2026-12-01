@@ -279,7 +279,7 @@ internal sealed record RdlEmbeddedImage(string Name, TextPosition Position, stri
 internal sealed record RdlField(string Name, TextPosition Position, string DataField);
 
 /// <summary>A dataset: its fields and filters (its query is skipped by rule).</summary>
-internal sealed record RdlDataSet(string Name, TextPosition Position, ValueList<RdlField> Fields, ValueList<RdlFilter> Filters);
+internal sealed record RdlDataSetDefinition(string Name, TextPosition Position, ValueList<RdlField> Fields, ValueList<RdlFilter> Filters);
 
 /// <summary>A report parameter; <see cref="DefaultValues"/> is null when it has no default, and an entry is null for a
 /// nil value (<c>xsi:nil="true"</c>), which is not the empty string.</summary>

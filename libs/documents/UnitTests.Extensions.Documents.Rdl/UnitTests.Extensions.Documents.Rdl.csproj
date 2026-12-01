@@ -5,8 +5,9 @@
     <NoWarn>$(NoWarn);1591</NoWarn>
     <!-- The engine targets net10.0 only: -p:UseNs20=true and -p:UseNs21=true do not apply here -->
     <Ns20AssetUnderTest>false</Ns20AssetUnderTest>
-    <!-- Output must not depend on the machine's culture (numbers in the text serialisations) -->
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Culture data on: the evaluation tests set other thread cultures (de-CH, tr-TR) to show that what a report
+         prints does not depend on the machine's culture, which needs real culture data to mean anything -->
+    <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
 
   <ItemGroup>
