@@ -60,6 +60,44 @@ public class ReportViewerTextRuleTests
         return [.. found.OrderBy(entry => entry.Item2.Y)];
     }
 
+    /// <summary>The start of the one line of a right-aligned paragraph of the given runs at 14 pt, its content from 192 pt
+    /// to 348 pt (on the grid 192.008 and 156.024 wide).</summary>
+    private static double RightAlignedStart(params string[] runs)
+    {
+        var style = Text(14);
+        var paragraph = new Box(new NodeId(2), SemanticRole.Paragraph, LayoutAlgorithmId.Inline,
+            BoxStyle.Initial with { Text = style, TextAlign = TextAlign.Right, Margin = new Edges(2.Pt(), 0.Pt(), 0.Pt(), 172.Pt()), SpecifiedWidth = new SizeValue.Fixed(156.Pt()) },
+            [.. runs.Select((run, index) => (Node)new TextRun(new NodeId(3 + index), run, style, Models.At(0)))], Models.At(0));
+        var document = new StyledDocument(new DocumentMetadata("Test", null), new PageStyle(600.Pt(), 400.Pt(), Edges.All(20.Pt())), Models.Flow(1, [paragraph])) { Profile = ReportViewer };
+        var page = Paginator.Paginate(LayoutEnvironment.Create(new FontSet([TestFonts.Regular])), document).Value.Single();
+        var pending = new Stack<(Fragment Fragment, Point At)>([(page.Root.Fragment, page.Root.Offset)]);
+        while (pending.Count > 0)
+        {
+            var (fragment, at) = pending.Pop();
+            if (fragment is LineFragment line)
+            {
+                return Origin((line, at)).Start;
+            }
+
+            foreach (var child in (fragment as BoxFragment)?.Children ?? [])
+            {
+                pending.Push((child.Fragment, at + child.Offset));
+            }
+        }
+
+        throw new InvalidOperationException("no line");
+    }
+
+    [Fact]
+    public void Kerning_stops_at_a_run_and_each_run_is_measured_to_the_nearest_thousandth_on_its_own()
+    {
+        // text-kern-runs: AV at 14 pt as one run is 18.216 pt (kerned), as two runs 19.008 pt: A and V each measured on its
+        // own to the nearest thousandth, the pair not taken, also in one font and style.
+        var right = 192.008 + 156.024;
+        (right - RightAlignedStart("AV")).Should().BeApproximately(18.216, 1e-9);
+        (right - RightAlignedStart("A", "V")).Should().BeApproximately(19.008, 1e-9);
+    }
+
     private static (double Start, double Baseline) Origin((LineFragment Line, Point At) line)
     {
         var first = line.Line.Children.First(child => child.Fragment is TextFragment);

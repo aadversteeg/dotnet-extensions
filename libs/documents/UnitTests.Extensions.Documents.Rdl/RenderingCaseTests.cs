@@ -413,7 +413,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         table-repeat-4 | equal | 0
         table-spans | equal | 0
         text-align-general | equal | 0
-        text-kern-runs | open | boxes 0 text 0.072/0.072 (0.072 0); texts 1 | a kerning pair across two text runs: the reference measures each run on its own, the engine kerns the pair (README, Kerning stops at a text run)
+        text-kern-runs | equal | 0
         text-soft-hyphen-inside | open | boxes 0 text 0; texts 1 | a soft hyphen inside a line: the reference prints it as a hyphen, the engine leaves it out
         text-table-no-grow | equal | 0
         """;

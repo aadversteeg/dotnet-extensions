@@ -241,7 +241,7 @@ internal static class LineBoxes
         if (lengths == LengthRounding.ThousandthInches && align is TextAlign.Right or TextAlign.Center)
         {
             // THE RULE FOR A LINE'S START ON THE GRID (LengthRounding.ThousandthInches, cases t1-width-*, t2-wrap-*, t4-box):
-            // the line's width measured on its own to the nearest thousandth of an inch (MeasuredAlone); aligned right, the content width to the nearest thousandth less it;
+            // the line's width measured on its own, each run to the nearest thousandth of an inch (MeasuredAlone); aligned right, the content width to the nearest thousandth less it;
             // centred, half the free width to the nearest thousandth. The content left is put on the grid with the line once
             // the page is known (InlineBoxPixels).
             var measured = ThousandthInches.Nearest(MeasuredAlone(broken, runs, advances));
@@ -365,7 +365,9 @@ internal static class LineBoxes
     /// its glyphs' own advances (<see cref="TextAdvances.MeasuredKernedDrawnPlain"/>). Cases <c>t2-wrap-sentences-*</c>, the
     /// wrapped right-aligned first lines: <c>Award Vote Yearly </c> at 8 pt is 911 thousandths with the pair of <c>y</c>
     /// and the space (913 without it), <c>AVAVAV WAVE </c> at 9 pt 891 (886 with its space kerned with the next line's
-    /// <c>A</c>).
+    /// <c>A</c>). Kerning stops at a run: a line of several runs is the sum of its pieces, each measured on its own to the
+    /// nearest thousandth of an inch, also when the runs have one font (case <c>text-kern-runs</c>: <c>AV</c> at 14 pt as
+    /// one run 18.216, as two runs 19.008, which is <c>A</c> and <c>V</c> each to the nearest thousandth).
     /// </summary>
     private static double MeasuredAlone(TextLine line, IReadOnlyList<Item> runs, TextAdvances advances)
     {
@@ -381,10 +383,10 @@ internal static class LineBoxes
 
             var size = run.Run.Style.FontSize.Points;
             var shaped = Shaper.Shape(text, run.Font, ShapingSize.Exact(size), ShapingFeatures.Default);
-            width += shaped.IsFailure ? segment.Width + segment.Glyphs.Sum(glyph => glyph.Overhang)
+            width += ThousandthInches.Nearest(shaped.IsFailure ? segment.Width + segment.Glyphs.Sum(glyph => glyph.Overhang)
                 : advances == TextAdvances.MeasuredKernedDrawnPlain && run.Font.Layout.Kerning.Subtables.Count > 0
                     ? shaped.Value.Sum(glyph => run.Font.Metrics.ToPoints(run.Font.AdvanceWidth(glyph.Glyph), size))
-                    : shaped.Value.Sum(glyph => glyph.Advance);
+                    : shaped.Value.Sum(glyph => glyph.Advance));
         }
 
         return width;
