@@ -571,14 +571,14 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
   definition: it is left of it, or at the same left and defined before it (`layout-zero-height`: Z1 left of B1 at one
   top moves B1 by its growth, 44.737 in all; Z5, defined after Q but left of it, moves Q; Z4 at H's left, defined
   before it, moves H; Z3 and Z6, right of G and R, do not move them). `verify.py` predicts every top.
-- The drift: an item under another lies 0.0001 mm (0.000283 pt) lower than the rule says, per item above it in the
-  chain of items that push each other, whether any of them grows or not; the box itself is not higher (`drift-*`:
-  300 boxes that do not grow end 0.085 lower, 0.000284 per box; with growth to two and five lines the last box puts
-  it at 0.000288 to 0.000312 per box; gaps of 0, 2 and 10.5 pt the same; inside a rectangle 0.000291; over a page end
-  it carries on: the second chain on page 2 ends 0.034 lower after 119 boxes). No formula reproduces every top within
-  0.001: 0.0001 mm per box keeps all 8522 tops and heights checked within 0.0035; between
-  table rows and list blocks the drift is 0.000315 per row up to about 5850 pt and then falls by about 0.00003 per
-  row (`drift-table`, `drift-list`: 0.057 at row 180, 0.054 at row 279), as a sum kept in single precision would. The
+- The drift: an item under another lies about 0.0001 mm (0.000283 pt) lower than the rule says, per item above it
+  in the chain of items that push each other, whether any of them grows or not; the box itself is not higher
+  (`drift-*`: 300 boxes that do not grow end 0.085 to 0.086 lower, 0.000284 to 0.000288 per box; boxes that grow to
+  two and five lines 0.000288 to 0.000312 per box; gaps of 0, 2 and 10.5 pt the same; inside a rectangle 0.000291;
+  over a page end it carries on: the second chain on page 2 ends 0.034 lower after 119 boxes). No formula reproduces
+  every top within 0.001: 0.0001 mm per box holds all 8522 tops and heights that `verify.py` checks within 0.0035.
+  Between table rows and list blocks the drift is 0.000315 per row up to about 5850 pt and then falls by about
+  0.00003 per row (`drift-table`, `drift-list`: 0.057 at row 180, 0.054 at row 279); no rule is known for that. The
   PDF writes each place measured from the page bottom with seven significant digits and at most three decimals, so a
   page higher than 10000 pt shows places only to 0.01: these cases stay below it.
 
