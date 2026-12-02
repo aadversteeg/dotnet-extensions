@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Textbox Name="K"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>="key " &amp; Parameters!Key.Value</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>140pt</Width><Style><BackgroundColor>#E0E020</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Tablix Name="T"><TablixBody><TablixColumns><TablixColumn><Width>60pt</Width></TablixColumn><TablixColumn><Width>80pt</Width></TablixColumn></TablixColumns><TablixRows>
+<TablixRow><Height>20pt</Height><TablixCells><TablixCell><CellContents><Textbox Name="Tr0c0"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Name.Value</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Style><BackgroundColor>#E0A0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</CellContents></TablixCell><TablixCell><CellContents><Textbox Name="Tr0c1"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Text.Value</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Style><BackgroundColor>#E0A060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</CellContents></TablixCell></TablixCells></TablixRow>
+</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy><TablixRowHierarchy><TablixMembers><TablixMember><Group Name="TDetails" /></TablixMember></TablixMembers></TablixRowHierarchy><DataSetName>Lines</DataSetName><Top>20pt</Top><Left>0pt</Left><Height>20pt</Height><Width>140pt</Width><Style><BackgroundColor>#E0A0E0</BackgroundColor></Style></Tablix>
+    </ReportItems>
+    <Height>60pt</Height>
+    <Style><BackgroundColor>#E0E060</BackgroundColor></Style>
+  </Body>
+  <Width>150pt</Width>
+  <Page>
+    <PageHeight>300pt</PageHeight>
+    <PageWidth>400pt</PageWidth>
+    <LeftMargin>30pt</LeftMargin>
+    <RightMargin>30pt</RightMargin>
+    <TopMargin>30pt</TopMargin>
+    <BottomMargin>30pt</BottomMargin>
+  </Page>
+  <ReportParameters>
+    <ReportParameter Name="Key">
+      <DataType>String</DataType>
+      <Prompt>Key</Prompt>
+    </ReportParameter>
+  </ReportParameters>
+  <DataSources>
+    <DataSource Name="Local">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local Connection */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>00000000-0000-0000-0000-000000000001</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="Lines">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="Key"><DataField>Key</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Name"><DataField>Name</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="Text"><DataField>Text</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+      </Fields>
+      <Filters>
+        <Filter><FilterExpression>=Fields!Key.Value</FilterExpression><Operator>Equal</Operator><FilterValues><FilterValue>=Parameters!Key.Value</FilterValue></FilterValues></Filter>
+      </Filters>
+    </DataSet>
+  </DataSets>
+</Report>

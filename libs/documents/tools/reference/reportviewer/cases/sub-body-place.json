@@ -1,0 +1,12 @@
+{
+  "report": "sub-body-place.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "sub-body-place.Inner.rdlc",
+      "dataSets": {}
+    }
+  }
+}
