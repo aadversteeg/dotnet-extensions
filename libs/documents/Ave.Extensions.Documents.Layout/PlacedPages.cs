@@ -49,29 +49,35 @@ internal static class PlacedPages
     /// sheet. Among the children of a placed box (<paramref name="placed"/>) the lines of a child's centred border follow
     /// the child: they are drawn on every page that shows the child and on no other, as the reference draws a border with
     /// its box (<c>page-rect-cross-keep</c>: a box moved to the next page draws no line on the page before, though its top
-    /// line reaches 0.5 pt above the page end).</summary>
-    private static IEnumerable<PlacedFragment> Window(ValueList<PlacedFragment> children, double y, PageEnds ends, int page, bool placed)
+    /// line reaches 0.5 pt above the page end). The rows, cells and cell borders of a part of a table drawn on one page only
+    /// (<see cref="Table"/>) are drawn whole there (<paramref name="whole"/>), the content of each cell as anywhere: the
+    /// reference draws the cells and their borders of a split row as far as the page knows them, past the page end
+    /// (<c>page-table-rows</c>), and not the items of a list's block that lie wholly on another page
+    /// (<c>page-list-tall</c>).</summary>
+    private static IEnumerable<PlacedFragment> Window(ValueList<PlacedFragment> children, double y, PageEnds ends, int page, bool placed, bool whole = false)
     {
-        var (top, bottom) = (ends.Start(page), ends.Start(page + 1));
+        var (top, bottom) = whole ? (double.NegativeInfinity, double.PositiveInfinity) : (ends.Start(page), ends.Start(page + 1));
+        var (lineTop, lineBottom) = (ends.Start(page), ends.Start(page + 1));
         bool? last = null;
-        foreach (var index in placed ? Enumerable.Range(0, children.Count) : Pages.Of(children, y, ends).On(page))
+        foreach (var index in placed || whole ? Enumerable.Range(0, children.Count) : Pages.Of(children, y, ends).On(page))
         {
             var child = children[index];
             var at = y + child.Offset.Y;
             switch (child.Fragment)
             {
                 case LineFragment:
-                    if (at >= top - Fitting.TolerancePoints && at < bottom - Fitting.TolerancePoints)
+                    if (at >= lineTop - Fitting.TolerancePoints && at < lineBottom - Fitting.TolerancePoints)
                     {
                         yield return child;
                     }
 
                     break;
                 case BoxFragment box:
-                    last = Shows(at, box.Size.Height, top, bottom);
+                    var bound = OnlyOnPage.TryGetValue(box, out var only);
+                    last = bound ? only is int onPage && onPage == page : Shows(at, box.Size.Height, top, bottom);
                     if (last == true)
                     {
-                        yield return child with { Fragment = box with { Children = [.. Window(box.Children, at, ends, page, box.Box.Layout == LayoutAlgorithmId.Placed)] } };
+                        yield return child with { Fragment = box with { Children = [.. Window(box.Children, at, ends, page, box.Box.Layout == LayoutAlgorithmId.Placed, bound || (whole && box.Box.Style.TableDisplay != TableDisplay.None))] } };
                     }
 
                     break;
@@ -178,6 +184,230 @@ internal static class PlacedPages
         }
 
         return moved == 0 ? (box, 0) : (new BoxFragment(box.Box, new Size(box.Size.Width, box.Size.Height + moved), [.. children], box.Border, box.IsRepeated), moved);
+    }
+
+    /// <summary>
+    /// THE RULE FOR A TABLE OVER PAGE ENDS (the reference's "Tables over a page end"), on a sheet: no row moves to the next
+    /// page by itself; a row that crosses a page end is split as its cells' lines are (<see cref="MoveLines"/>; a cell that
+    /// holds placed items places them on the sheet), and takes the largest growth of its cells: each cell needs the larger
+    /// of the row's least height (<see cref="BoxStyle.TableHeight"/>) and its own content, plus the distance its content
+    /// moved; the rows under it move by its growth (<c>page-table-rows</c>, <c>page-table-grow</c>). Rows move to a page end
+    /// only so:
+    /// <list type="bullet">
+    /// <item>A run of rows kept with the next (<see cref="BoxStyle.BreakAfter"/> <see cref="BreakBetween.Avoid"/>, RDL's
+    /// <c>KeepWithGroup</c> <c>After</c>) and the row after it, as they would lie without page ends, cross a page end: the
+    /// run starts at it when together they are not higher than a page; higher, the run stays and the row after it starts at
+    /// that page end when it crosses one and is not higher than a page (<c>page-table-header-*</c>).</item>
+    /// <item>A row kept whole (<see cref="BoxStyle.BreakInside"/> <see cref="BreakInside.Avoid"/>, RDL's <c>KeepTogether</c>
+    /// on the detail member) that crosses a page end starts at it when it and the later rows kept so are together not
+    /// higher than a page (<c>page-table-keep-details-cross</c>, <c>page-list-tall-keep-member</c>).</item>
+    /// <item>A row whose cell holds a placed item kept whole (a list's block with <c>KeepTogether</c>) starts at the page end
+    /// it crosses when it is not higher than a page (<c>page-list-tall-keep-block</c>).</item>
+    /// </list>
+    /// The header rows are not repeated. The table is drawn in one part per page it reaches: the rows that show on that
+    /// page, the part's box from the top of the first of them to the bottom of the last, which is where the table's own
+    /// background and border and its cells' borders are drawn (<c>page-table-rows</c>: at a split row the outer sides fall
+    /// past the body area, <c>page-table-keep-details-cross</c>: the background ends at the last row the page shows).
+    /// Each part draws a row that starts on its page at the height the row had before it was split, as the reference draws
+    /// it there (<c>page-table-rows</c>: the split row 20 pt high on page 1, 28 on page 2; what lies past the page end is
+    /// cut). Returns the table as one fragment, as high as its rows, with its parts. <paramref name="laidOut"/> is the table
+    /// as its cells were laid out, which knows their borders (<see cref="CentredBorders.WithCellBorders"/>).
+    /// </summary>
+    internal static BoxFragment Table(LayoutEnvironment environment, BoxFragment table, Box laidOut, PageEnds ends, double at)
+    {
+        var rows = new List<(PlacedFragment Group, BoxFragment GroupBox, PlacedFragment Row, BoxFragment Box)>();
+        foreach (var group in table.Children)
+        {
+            if (group.Fragment is BoxFragment { Box.Style.TableDisplay: TableDisplay.RowGroup or TableDisplay.HeaderGroup } groupBox)
+            {
+                rows.AddRange(groupBox.Children.Where(row => row.Fragment is BoxFragment { Box.Style.TableDisplay: TableDisplay.Row })
+                    .Select(row => (group, groupBox, row, (BoxFragment)row.Fragment)));
+            }
+        }
+
+        if (rows.Count == 0)
+        {
+            return table;
+        }
+
+        var natural = rows.Select(row => row.Box.Size.Height).ToArray();
+        bool KeptWithNext(int index) => rows[index].Box.Box.Style.BreakAfter == BreakBetween.Avoid;
+        var keptRest = new double[rows.Count + 1];
+        for (var index = rows.Count - 1; index >= 0; index--)
+        {
+            keptRest[index] = keptRest[index + 1] + (rows[index].Box.Box.Style.BreakInside == BreakInside.Avoid ? natural[index] : 0);
+        }
+
+        var placed = new List<(double Top, BoxFragment Row)>(rows.Count);
+        var before = new List<BoxFragment>(rows.Count);
+        var (y, held) = (rows[0].Group.Offset.Y + rows[0].Row.Offset.Y, -1);
+        for (var index = 0; index < rows.Count; index++)
+        {
+            var box = rows[index].Box;
+            if (KeptWithNext(index) && !(index > 0 && KeptWithNext(index - 1)))
+            {
+                var last = index;
+                while (last + 1 < rows.Count && KeptWithNext(last + 1))
+                {
+                    last++;
+                }
+
+                if (last + 1 < rows.Count)
+                {
+                    var together = natural[index..(last + 2)].Sum();
+                    if (ends.Crosses(at + y, together))
+                    {
+                        if (Fitting.Fits(together, ends.Step))
+                        {
+                            y = ends.EndAfter(at + y) - at;
+                        }
+                        else if (Fitting.Fits(natural[last + 1], ends.Step))
+                        {
+                            held = last + 1;
+                        }
+                    }
+                }
+            }
+
+            var crosses = ends.Crosses(at + y, natural[index]);
+            if (crosses && (held == index
+                || (box.Box.Style.BreakInside == BreakInside.Avoid && Fitting.Fits(keptRest[index], ends.Step))
+                || (HoldsKeptItem(box) && Fitting.Fits(natural[index], ends.Step))))
+            {
+                y = ends.EndAfter(at + y) - at;
+            }
+
+            var row = Row(environment, box, ends, at + y);
+            placed.Add((y, row));
+            before.Add(row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height) : row);
+            y += row.Size.Height;
+        }
+
+        var top = placed[0].Top;
+        var whole = new BoxFragment(table.Box, new Size(table.Size.Width, y), [.. Groups(rows, placed, 0, rows.Count, 0)], table.Border, table.IsRepeated);
+        var parts = new List<(double Top, BoxFragment Part)>();
+        for (var page = ends.PageOf(at + top); page <= ends.PageOf(Math.Max(at + top, at + y - Fitting.TolerancePoints)); page++)
+        {
+            var (start, end) = (ends.Start(page) - at, ends.Start(page + 1) - at);
+            var shown = Enumerable.Range(0, rows.Count).Where(index => Shows(placed[index].Top, placed[index].Row.Size.Height, start, end)).ToList();
+            if (shown.Count == 0)
+            {
+                continue;
+            }
+
+            var drawn = placed.Select((row, index) => ends.PageOf(at + row.Top) == page ? (Top: row.Top, Row: before[index]) : row).ToList();
+            var partTop = drawn[shown[0]].Top;
+            var partBottom = drawn[shown[^1]].Top + drawn[shown[^1]].Row.Size.Height;
+            var cut = CentredBorders.WithCellBorders(
+                new BoxFragment(laidOut, new Size(table.Size.Width, partBottom - partTop), [.. Groups(rows, drawn, shown[0], shown[^1] + 1, partTop)], table.Border, table.IsRepeated), laidOut);
+            var part = new BoxFragment(table.Box, cut.Size, cut.Children, cut.Border, cut.IsRepeated);
+            OnlyOnPage.AddOrUpdate(part, page);
+            parts.Add((partTop, part));
+        }
+
+        Parts.AddOrUpdate(whole, parts);
+        return whole;
+    }
+
+    /// <summary>The parts of a table drawn one per page (<see cref="Table"/>), by its whole fragment.</summary>
+    internal static readonly ConditionalWeakTable<BoxFragment, List<(double Top, BoxFragment Part)>> Parts = new();
+
+    /// <summary>The page a part of a table is drawn on, and on no other: a split row lies in the parts of both pages.</summary>
+    private static readonly ConditionalWeakTable<BoxFragment, object> OnlyOnPage = new();
+
+    /// <summary>The rows <paramref name="first"/> to <paramref name="end"/> (exclusive) in their row groups, from
+    /// <paramref name="top"/>: each run of rows of one group in one group fragment.</summary>
+    private static IEnumerable<PlacedFragment> Groups(
+        List<(PlacedFragment Group, BoxFragment GroupBox, PlacedFragment Row, BoxFragment Box)> rows, List<(double Top, BoxFragment Row)> placed, int first, int end, double top)
+    {
+        var index = first;
+        while (index < end)
+        {
+            var group = rows[index].GroupBox;
+            var run = index;
+            while (run < end && ReferenceEquals(rows[run].GroupBox, group))
+            {
+                run++;
+            }
+
+            var groupTop = placed[index].Top;
+            var groupBottom = placed[run - 1].Top + placed[run - 1].Row.Size.Height;
+            yield return new PlacedFragment(new Point(rows[index].Group.Offset.X, groupTop - top),
+                new BoxFragment(group.Box, new Size(group.Size.Width, groupBottom - groupTop),
+                    [.. Enumerable.Range(index, run - index).Select(at => new PlacedFragment(new Point(rows[at].Row.Offset.X, placed[at].Top - groupTop), placed[at].Row))],
+                    group.Border, group.IsRepeated));
+            index = run;
+        }
+    }
+
+    /// <summary>True when a cell of the row holds a placed item kept whole (a list's block with <c>KeepTogether</c>).</summary>
+    private static bool HoldsKeptItem(BoxFragment row) =>
+        row.Children.Any(cell => cell.Fragment is BoxFragment { Children: var inside }
+            && inside.Any(child => child.Fragment is BoxFragment { Box: { Layout: var layout } wrapper } && layout == LayoutAlgorithmId.Placed
+                && wrapper.Children.OfType<Box>().Any(item => item.Style.BreakInside == BreakInside.Avoid)));
+
+    /// <summary>A row at <paramref name="at"/> on the sheet: each cell's lines moved at the page ends, or its placed items
+    /// placed on the sheet, and the row as high as its cells then need, every cell as high as the row.</summary>
+    private static BoxFragment Row(LayoutEnvironment environment, BoxFragment row, PageEnds ends, double at)
+    {
+        var least = row.Box.Style.TableHeight?.Points ?? 0;
+        var height = row.Size.Height;
+        var cells = new List<PlacedFragment>(row.Children.Count);
+        foreach (var child in row.Children)
+        {
+            if (child.Fragment is not BoxFragment cell)
+            {
+                cells.Add(child);
+                continue;
+            }
+
+            var own = cell.Children.Select(inside => inside.Offset.Y + inside.Fragment.Size.Height).DefaultIfEmpty(0).Max() + cell.Box.Style.Padding.Bottom.Points;
+            var (moved, distance) = Cell(environment, cell, ends, at + child.Offset.Y);
+            height = distance > 0 ? Math.Max(height, Math.Max(least, own) + distance) : height;
+            cells.Add(child with { Fragment = moved });
+        }
+
+        return new BoxFragment(row.Box, new Size(row.Size.Width, height),
+            [.. cells.Select(cell => cell.Fragment is BoxFragment box ? cell with { Fragment = new BoxFragment(box.Box, new Size(box.Size.Width, height), box.Children, box.Border, box.IsRepeated) } : cell)],
+            row.Border, row.IsRepeated);
+    }
+
+    /// <summary>A row drawn at <paramref name="height"/>, every cell as high.</summary>
+    private static BoxFragment Stretched(BoxFragment row, double height) =>
+        new(row.Box, new Size(row.Size.Width, height),
+            [.. row.Children.Select(cell => cell.Fragment is BoxFragment box ? cell with { Fragment = new BoxFragment(box.Box, new Size(box.Size.Width, height), box.Children, box.Border, box.IsRepeated) } : cell)],
+            row.Border, row.IsRepeated);
+
+    /// <summary>A cell at <paramref name="at"/> on the sheet: a placed box in it (the block of a list, the box of a picture)
+    /// places its items on the sheet; otherwise its lines move (<see cref="LayoutProfile.PageEndLines"/>). Returns the cell
+    /// and how much more room its content takes.</summary>
+    private static (BoxFragment Cell, double Moved) Cell(LayoutEnvironment environment, BoxFragment cell, PageEnds ends, double at)
+    {
+        var children = new List<PlacedFragment>(cell.Children.Count);
+        var (grown, placedAgain) = (0.0, false);
+        foreach (var child in cell.Children)
+        {
+            if (child.Fragment is BoxFragment { Box: { Layout: var layout, Style.Placement: null } wrapper } placed && layout == LayoutAlgorithmId.Placed)
+            {
+                var again = PlacedLayout.LaidOnSheet(environment, wrapper, placed.Size.Width, ends, at + child.Offset.Y + grown);
+                if (again is { } fragment)
+                {
+                    children.Add(new PlacedFragment(new Point(child.Offset.X, child.Offset.Y + grown), fragment));
+                    grown += fragment.Size.Height - placed.Size.Height;
+                    placedAgain = true;
+                    continue;
+                }
+            }
+
+            children.Add(Down(child, grown));
+        }
+
+        if (placedAgain)
+        {
+            return (new BoxFragment(cell.Box, new Size(cell.Size.Width, cell.Size.Height + grown), [.. children], cell.Border, cell.IsRepeated), grown);
+        }
+
+        return environment.Profile.PageEndLines == PageEndLines.MovedPastHalfThousandthInch ? MoveLines(cell, ends, at) : (cell, 0);
     }
 
     private static PlacedFragment Down(PlacedFragment child, double by) =>

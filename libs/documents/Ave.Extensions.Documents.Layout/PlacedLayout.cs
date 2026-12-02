@@ -115,10 +115,15 @@ internal static class PlacedLayout
                      .OrderBy(item => item.Placement.Order).ThenBy(item => item.Placement.Top.Points).ThenBy(item => item.Placement.Left.Points).ThenBy(item => item.Index))
         {
             var at = origin + new Point(item.Placement.Left.Points, item.Top);
-            painted.Add(new PlacedFragment(at, item.Fragment!));
-            if (item.Child.Style.BorderPlacement == BorderPlacement.CentredCutByContainer)
+            IEnumerable<(double Top, BoxFragment Part)> parts = PlacedPages.Parts.TryGetValue(item.Fragment!, out var pages) ? pages : [(0, item.Fragment!)];
+            foreach (var (top, part) in parts)
             {
-                painted.AddRange(CentredBorders.Lines(item.Child.Style.Border, new Rect(at, item.Fragment!.Size), container));
+                var partAt = at + new Point(0, top);
+                painted.Add(new PlacedFragment(partAt, part));
+                if (item.Child.Style.BorderPlacement == BorderPlacement.CentredCutByContainer)
+                {
+                    painted.AddRange(CentredBorders.Lines(item.Child.Style.Border, new Rect(partAt, part.Size), container));
+                }
             }
         }
 
@@ -298,8 +303,23 @@ internal static class PlacedLayout
                 height += placement.Grows ? distance : 0;
             }
 
-            return Result<BoxFragment, Error>.Success(new BoxFragment(child, new Size(fragment.Size.Width, height), fragment.Children, fragment.Border, fragment.IsRepeated));
+            var laid = new BoxFragment(child, new Size(fragment.Size.Width, height), fragment.Children, fragment.Border, fragment.IsRepeated);
+            return Result<BoxFragment, Error>.Success(ends is not null && child.Layout == LayoutAlgorithmId.Tracks ? PlacedPages.Table(environment, laid, fragment.Box, ends, at) : laid);
         });
+    }
+
+    /// <summary>A placed box without a placement (the block in a list's cell) laid out again on a sheet over page ends, its
+    /// top at <paramref name="at"/>; null when it fails (its first layout succeeded, so it keeps that one).</summary>
+    internal static BoxFragment? LaidOnSheet(LayoutEnvironment environment, Box box, double width, PageEnds ends, double at)
+    {
+        var laid = LayChildren(environment, box, width, ends, at);
+        if (laid.IsFailure)
+        {
+            return null;
+        }
+
+        var container = new Rect(new Point(0, 0), new Size(width, laid.Value.Height));
+        return new BoxFragment(box, new Size(width, laid.Value.Height), [.. Painted(laid.Value.Items, laid.Value.Origin, container)], box.Style.Border);
     }
 
     /// <summary>The drift, <see cref="GrowthDrift.TenThousandthMillimetre"/>: 0.0001 mm in points.</summary>
