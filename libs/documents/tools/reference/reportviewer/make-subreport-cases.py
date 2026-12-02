@@ -73,8 +73,11 @@ class Case:
 def section(scene, tag, height, label):
     """A page header or footer `height` high holding one textbox, with a fill of its own."""
     colour = scene.design.colour()
-    scene.design.add(f"{label}.{tag}", "section", colour, 0, 0, None, height)
-    text = scene.text(f"{label}{tag}Text", 5, 2, 100, 12, value=f"{label} {tag}", record=False)
+    text_colour = scene.design.colour()
+    scene.design.add(f"{label}.{tag}", "section", colour, 0, 0, None, height, text=f"{label} {tag}",
+                     text_colour=text_colour)
+    text = scene.text(f"{label}{tag}Text", 5, 2, 100, 12, value=f"{label} {tag}", background=text_colour,
+                      record=False)
     return (f"    <{tag}><Height>{pt(height)}</Height><PrintOnFirstPage>true</PrintOnFirstPage>"
             f"<PrintOnLastPage>true</PrintOnLastPage><ReportItems>{text}</ReportItems>{style_xml(colour)}</{tag}>\n")
 
