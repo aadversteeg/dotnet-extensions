@@ -1,0 +1,52 @@
+{
+  "report": "sub-body-rows.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "sub-body-rows.Inner.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": [
+            {
+              "Key": "r1",
+              "Name": "r1-1",
+              "Text": "one"
+            },
+            {
+              "Key": "r2",
+              "Name": "r2-1",
+              "Text": "two a"
+            },
+            {
+              "Key": "r2",
+              "Name": "r2-2",
+              "Text": "two b"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-1",
+              "Text": "three a"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-2",
+              "Text": "three b"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-3",
+              "Text": "three c"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "report": "sub-language-none.rdlc",
+  "culture": "de-CH",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "NoLanguage": {
+      "report": "sub-language-none.NoLanguage.rdlc",
+      "dataSets": {}
+    }
+  }
+}

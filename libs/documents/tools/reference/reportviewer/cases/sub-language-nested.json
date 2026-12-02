@@ -1,0 +1,20 @@
+{
+  "report": "sub-language-nested.rdlc",
+  "culture": "de-CH",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Plain": {
+      "report": "sub-language-nested.Plain.rdlc",
+      "dataSets": {}
+    },
+    "OuterEnglish": {
+      "report": "sub-language-nested.OuterEnglish.rdlc",
+      "dataSets": {}
+    },
+    "OuterPlain": {
+      "report": "sub-language-nested.OuterPlain.rdlc",
+      "dataSets": {}
+    }
+  }
+}

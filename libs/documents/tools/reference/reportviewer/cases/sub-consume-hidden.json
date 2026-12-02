@@ -1,0 +1,12 @@
+{
+  "report": "sub-consume-hidden.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "sub-consume-hidden.Inner.rdlc",
+      "dataSets": {}
+    }
+  }
+}

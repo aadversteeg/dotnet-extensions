@@ -1,0 +1,35 @@
+{
+  "report": "sub-nodata-first-empty.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "sub-nodata-first-empty.Inner.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": []
+        },
+        "Extra": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": [
+            {
+              "Key": "r1",
+              "Name": "r1-1",
+              "Text": "one"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

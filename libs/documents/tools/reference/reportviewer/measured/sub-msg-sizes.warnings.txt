@@ -1,0 +1,4 @@
+Warning rsErrorExecutingSubreport Subreport Sub1 An error occurred while executing the subreport 'Sub1' (Instance: 0): The report definition for report 'Nowhere' has not been specified
+Warning rsErrorExecutingSubreport Subreport Sub2 An error occurred while executing the subreport 'Sub2' (Instance: 0): The report definition for report 'Elsewhere' has not been specified
+Warning rsWarningExecutingSubreport Subreport Sub1 Warnings occurred while executing the subreport ‘Sub1’.
+Warning rsWarningExecutingSubreport Subreport Sub2 Warnings occurred while executing the subreport ‘Sub2’.

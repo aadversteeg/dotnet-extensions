@@ -1,0 +1,133 @@
+{
+  "report": "sub-page-rows-keep-tall.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "t1",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "t2",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r3",
+          "Text": "t3",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r4",
+          "Text": "t4",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r5",
+          "Text": "t5",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  },
+  "subreports": {
+    "Lines": {
+      "report": "sub-page-rows-keep-tall.Lines.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": [
+            {
+              "Key": "r1",
+              "Name": "r1-1",
+              "Text": "x"
+            },
+            {
+              "Key": "r2",
+              "Name": "r2-1",
+              "Text": "x"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-1",
+              "Text": "t1"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-2",
+              "Text": "t2"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-3",
+              "Text": "t3"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-4",
+              "Text": "t4"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-5",
+              "Text": "t5"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-6",
+              "Text": "t6"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-7",
+              "Text": "t7"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-8",
+              "Text": "t8"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-9",
+              "Text": "t9"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-10",
+              "Text": "t10"
+            },
+            {
+              "Key": "r4",
+              "Name": "r4-1",
+              "Text": "x"
+            },
+            {
+              "Key": "r5",
+              "Name": "r5-1",
+              "Text": "x"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "report": "sub-page-own-small.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "sub-page-own-small.Inner.rdlc",
+      "dataSets": {}
+    }
+  }
+}

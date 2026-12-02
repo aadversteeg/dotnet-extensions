@@ -125,6 +125,10 @@ _paged_spec = importlib.util.spec_from_file_location("make_page_cases", os.path.
 paged = importlib.util.module_from_spec(_paged_spec)
 _paged_spec.loader.exec_module(paged)
 
+_sub_spec = importlib.util.spec_from_file_location("make_subreport_cases", os.path.join(HERE, "make-subreport-cases.py"))
+subs = importlib.util.module_from_spec(_sub_spec)
+_sub_spec.loader.exec_module(subs)
+
 
 def mil(value):
     """To the nearest mil (1/1000 in), ties away from zero."""
@@ -223,14 +227,19 @@ def check_grid():
 
 
 def grid_top(case, baseline):
-    """The top of the area a baseline lies in, where its mil grid starts: the page margin, or for a page case with a
-    page header or footer the top of the header, of the body area under it or of the footer."""
-    if case not in paged.cases():
+    """The top of the area a baseline lies in, where its mil grid starts: the page margin, or for a page case or a
+    subreport case with a page header or footer the top of the header, of the body area under it or of the footer
+    (a subreport's text lies on the grid of the body that holds the subreport)."""
+    if case in subs.DESIGNS:
+        design = {item["name"]: item for item in subs.DESIGNS[case]["items"]}
+        design = dict(design, PageHeader=design.get("Parent.PageHeader"), PageFooter=design.get("Parent.PageFooter"))
+    elif case in paged.cases():
+        design = {item["name"]: item for item in paged.DESIGNS[paged.cases()[case][0]]}
+    else:
         return ORIGIN
-    design = {item["name"]: item for item in paged.DESIGNS[paged.cases()[case][0]]}
     page_height = design["Body"]["page"][1]
-    header = design["PageHeader"]["height"] if "PageHeader" in design else 0
-    footer = design["PageFooter"]["height"] if "PageFooter" in design else 0
+    header = design["PageHeader"]["height"] if design.get("PageHeader") else 0
+    footer = design["PageFooter"]["height"] if design.get("PageFooter") else 0
     if header and baseline < ORIGIN + header:
         return ORIGIN
     if footer and baseline >= page_height - ORIGIN - footer:
@@ -1649,6 +1658,718 @@ def check_page_images():
             notes.append(f"{case}: images {measured}, rules give {expected}")
     report("Pages: images on every page (body, header)", good, total, notes)
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Subreports (sub-*): every fill predicted from the designs of make-subreport-cases.py and the case data.
+
+# Cases whose subreports the reference does not print for their parameters (the other message: a definition that the
+# case does not give): the kind of message.
+SUB_PARAM_MESSAGES = {"sub-param-missing": "missing", "sub-param-undeclared": "undeclared"}
+
+# 1234.5 with the format n2 under each language of these cases (the .NET number formats of those cultures).
+N2_1234_5 = {"en-US": "1,234.50", "nl-NL": "1.234,50", "de-CH": "1’234.50"}
+
+LINE_BOTTOM = 2 + 14.184  # a one-line textbox of 10 pt with padding 2: the bottom of its line below the box's top
+LINE_ASCENT = 11.16  # its baseline below the line's top, to the nearest mil from the grid's start
+HALF_MIL = 0.036
+MESSAGE_ASCENT = 9.072  # the first baseline of a message below the item's top (126 mils), to the nearest mil
+MESSAGE_PITCH = 11.16  # the baselines of a message's lines apart (Helvetica 10 pt)
+
+
+def message_text(kind, name, report):
+    if kind == "missing":
+        return f"One or more parameters were not specified for the subreport, '{name}', located at: {report}."
+    if kind == "undeclared":
+        return "Error: Subreport could not be shown."
+    return (f"The subreport '{name}' could not be found at the specified location {report}. Please verify that the "
+            "subreport has been published and that the name is correct.")
+
+
+def sub_case_file(case):
+    import json
+    with open(os.path.join(HERE, "cases", case + ".json"), encoding="utf-8") as file:
+        return json.load(file)
+
+
+def text_lines(value):
+    """The number of lines of a field value broken by CR LF."""
+    return 1 if value is None else value.count("\r\n") + 1
+
+
+def designed_width_of(item):
+    """A table is as wide as its columns, whatever its `Width` (and pushes nothing by the difference)."""
+    return sum(item["columns"]) if item["kind"] == "tablix" else item["width"]
+
+
+def designed_height_of(item):
+    return item["height"]
+
+
+class SubLayout:
+    """Places the items of a subreport case. Positions are on the long body (points from the body's top left, no page
+    ends) unless `height` (H) is given; then the page-end rules of "How the reference breaks pages" that these cases
+    use apply as well: a one-line textbox or table row whose line passes a page end by more than half a mil grows by
+    the distance its line moves to that page end, and a subreport with `KeepTogether` whose content crosses a page end
+    and is not higher than H starts at it (in a table cell: the row does). Every predicted fill is collected as
+    (colour, x0, y0, x1, y1) on the body, every message as (box, text), every line of a textbox or cell as (text,
+    content left, line top, box left, box right)."""
+
+    def __init__(self, case, height=None):
+        self.case, self.H = case, height
+        self.design = subs.DESIGNS[case]
+        self.data = sub_case_file(case)
+        body = next(i for i in self.design["items"] if i["name"] == "Body")
+        # The main report's ConsumeContainerWhitespace rules its subreports' bodies too (their own setting does not).
+        self.consume = body["consume"]
+        self.fills = []
+        # A table's own fill: (colour, x0, x1, [(top, bottom) per row]); a page draws it from the top of the first
+        # row it shows to the bottom of the last.
+        self.tables = []
+        # Border lines (x0, y0, x1, y1, width, colour) by the border rule, each with the box of its container.
+        self.strokes = []
+        self.messages = []
+        self.lines = []
+        self.parameters = self.data.get("parameters", {})
+
+    # -- data and expressions -----------------------------------------------------------------------------------------
+
+    def sets(self, report):
+        return self.data["subreports"].get(report, {}).get("dataSets", {})
+
+    def rows(self, report, data_set, key):
+        return [row for row in self.sets(report).get(data_set, {}).get("rows", []) if row["Key"] == key]
+
+    def value(self, expression, scope):
+        """The parameter values these cases give: a constant, a parameter of the report that holds the subreport, the
+        first Name of the parent's Rows, a field of the row."""
+        if not expression.startswith("="):
+            return expression
+        if expression.startswith("=Parameters!"):
+            return scope["parameters"][expression[len("=Parameters!"):-len(".Value")]]
+        if expression == '=First(Fields!Name.Value, "Rows")':
+            return self.data["dataSets"]["Rows"]["rows"][0]["Name"]
+        if expression.startswith("=Fields!"):
+            return scope["row"][expression[len("=Fields!"):-len(".Value")]]
+        raise ValueError(expression)
+
+    # -- page ends -----------------------------------------------------------------------------------------------------
+
+    def end_after(self, y):
+        """The first page end below y (None: no page ends)."""
+        return None if self.H is None else (math.floor(y / self.H + 1e-9) + 1) * self.H
+
+    def line_move(self, top):
+        """How far the line of a one-line box at `top` moves at a page end."""
+        end = self.end_after(top)
+        if end is None or top + LINE_BOTTOM - end <= HALF_MIL:
+            return 0
+        return end - (top + 2)
+
+    def line_top(self, top):
+        return top + 2 + self.line_move(top)
+
+    def natural(self, function, *args):
+        """`function(*args)` as it would be without page ends (the height KeepTogether compares with H)."""
+        saved = self.H
+        self.H = None
+        try:
+            return function(*args)
+        finally:
+            self.H = saved
+
+    def keep_move(self, top, height):
+        end = self.end_after(top)
+        if end is None or top + height <= end or height > self.H:
+            return 0
+        return end - top
+
+    # -- items ---------------------------------------------------------------------------------------------------------
+
+    def content(self, item, x, y, scope, record):
+        """Lays out the subreport `item` at (x, y): (width, height) of its content, None when it draws nothing (every
+        dataset it is given has no rows), or ("error", kind) when the reference prints a message instead."""
+        report = item["report"]
+        if self.case in SUB_PARAM_MESSAGES:
+            return "error", SUB_PARAM_MESSAGES[self.case]
+        if report not in self.design["subreports"]:
+            return "error", "unknown"
+        inner = self.design["subreports"][report]
+        body = next(i for i in inner if i["name"] == "Body")
+        values = {name: default for name, default in body["defaults"].items() if default is not None}
+        values.update({name: self.value(expression, scope) for name, expression in item.get("parameters", [])})
+        sets = self.sets(report)
+        if sets and all(not data_set.get("rows") for data_set in sets.values()):
+            return None
+        children = [i for i in inner if i["kind"] not in ("body", "section")]
+        inner_scope = {"parameters": values, "report": report, "row": None}
+        moved = self.place(children, x, y, inner_scope, record=False)
+        height = self.consumed(children, moved, body["height"], self.consume)
+        # The body widens to hold its items, as a body wider than the page does.
+        width = max([body["width"]] + [m[0] + m[2] for m in moved.values()])
+        if record:
+            box = (x, y, x + width, y + height)
+            if height > EPSILON:
+                self.fills.append((body["colour"], *box))
+            if body.get("border"):
+                self.border(box, box, body["border"])
+            self.place(children, x, y, inner_scope, record=True, container=box)
+        return width, height
+
+    def table(self, item, x, y, scope, record):
+        """A table: the subreport's table over Lines or Extra (detail rows of 20, one cell per field, hidden when it
+        has no rows), or the parent's table over Rows with a subreport in a detail cell (row = the larger of its
+        designed height and the subreport's body; the column as wide as the widest body). (width, height)."""
+        columns = list(item["columns"])
+        if scope.get("report") is not None:
+            rows = self.rows(scope["report"], item.get("data_set", "Lines"), scope["parameters"].get("Key"))
+            if not rows and item.get("hidden"):
+                return sum(columns), None
+            heights, top = [], y
+            for row in rows:
+                h = max(20, 4 + 14.184 * text_lines(row["Text"]))
+                move = self.line_move(top) if text_lines(row["Text"]) == 1 else 0
+                heights.append(h + move)
+                top += h + move
+            if record:
+                spans, top = [], y
+                for h in heights:
+                    spans.append((top, top + h))
+                    top += h
+                self.tables.append((item["colour"], x, x + sum(columns), spans))
+                top = y
+                for h, row in zip(heights, rows):
+                    left = x
+                    for width, cell, text in zip(columns, item["cells"][0], (row["Name"], row["Text"])):
+                        self.fills.append((cell["colour"], left, top, left + width, top + h))
+                        if text_lines(text) == 1:
+                            self.lines.append((text, left + 2, self.line_top(top), left, left + width))
+                        if cell.get("border"):
+                            self.border((left, top, left + width, top + h), (x, y, x + sum(columns), y + sum(heights)),
+                                        cell["border"])
+                        left += width
+                    top += h
+            return sum(columns), sum(heights)
+        sub = next((i for i in self.design["items"] if i.get("cell") and i.get("parent") == item["name"]), None)
+        if sub is None:
+            # A table of static rows with constant cells.
+            top = y
+            if record:
+                self.tables.append((item["colour"], x, x + sum(columns),
+                                    [(y + sum(item["rows"][:n]), y + sum(item["rows"][:n + 1]))
+                                     for n in range(len(item["rows"]))]))
+            for h, cells in zip(item["rows"], item["cells"]):
+                left = x
+                for width, cell in zip(columns, cells):
+                    if record:
+                        self.fills.append((cell["colour"], left, top, left + width, top + h))
+                        self.lines.append((cell["value"], left + 2, self.line_top(top), left, left + width))
+                    left += width
+                top += h
+            return sum(columns), top - y
+        parent_rows = self.data["dataSets"]["Rows"]["rows"]
+        for row in parent_rows:
+            size = self.natural(self.content, sub, 0, 0, {"parameters": scope["parameters"], "row": row,
+                                                          "report": None}, False)
+            if size and size[0] != "error":
+                columns[1] = max(columns[1], size[0])
+        plan = [("static", 0)] + [("detail", row) for row in parent_rows] + [("static", 2)]
+        top, placed_rows = y, []
+        for kind, which in plan:
+            index = 1 if kind == "detail" else which
+            h = item["rows"][index]
+            if kind == "detail":
+                scope_row = {"parameters": scope["parameters"], "row": which, "report": None}
+                if sub.get("keep"):
+                    size = self.natural(self.content, sub, x + columns[0], top, scope_row, False)
+                    top += self.keep_move(top, max(h, size[1] if size and size[0] != "error" else 0))
+                size = self.content(sub, x + columns[0], top, scope_row, record=False)
+                h = max(h + self.line_move(top), size[1] if size and size[0] != "error" else 0)
+            placed_rows.append((index, top, h, which))
+            top += h
+        if record:
+            self.tables.append((item["colour"], x, x + sum(columns), [(t, t + h) for _, t, h, _ in placed_rows]))
+            table_box = (x, y, x + sum(columns), top)
+            for index, row_top, h, which in placed_rows:
+                left = x
+                for column, (width, cell) in enumerate(zip(columns, item["cells"][index])):
+                    cell_box = (left, row_top, left + width, row_top + h)
+                    if index == 1 and column == 1:
+                        # The subreport is the cell: its border lies on the cell's box, not on its content.
+                        scope_row = {"parameters": scope["parameters"], "row": which, "report": None}
+                        size = self.content(sub, left, row_top, scope_row, record=True)
+                        if size and size[0] == "error":
+                            self.messages.append((cell_box, message_text(size[1], sub["name"], sub["report"])))
+                        if sub.get("border"):
+                            self.border(cell_box, table_box, sub["border"])
+                    else:
+                        self.fills.append((cell["colour"], *cell_box))
+                        text = cell["value"] if not str(cell["value"]).startswith("=") else which["Name"]
+                        self.lines.append((text, left + 2, self.line_top(row_top), left, left + width))
+                        if cell.get("border"):
+                            self.border(cell_box, table_box, cell["border"])
+                    left += width
+        return sum(columns), top - y
+
+    def blocks(self, item, x, y, scope, record):
+        """A list over Rows: per row the block's rectangle with its children, placed as in a rectangle; the list as wide
+        as its column or its widest block. (width, height)."""
+        children = [i for i in self.design["items"] if i.get("parent") == f"{item['name']}r0c0"]
+        width = item["columns"][0]
+        laid = []
+        top = y
+        for row in self.data["dataSets"]["Rows"]["rows"]:
+            row_scope = {"parameters": scope["parameters"], "row": row, "report": None}
+            moved = self.place(children, x, top, row_scope, record=False)
+            h = self.consumed(children, moved, item["rows"][0], self.consume)
+            width = max([width] + [m[0] + m[2] for m in moved.values()])
+            laid.append((row_scope, top, h))
+            top += h
+        if record:
+            for row_scope, block_top, h in laid:
+                self.fills.append((item["cells"][0][0]["colour"], x, block_top, x + width, block_top + h))
+                self.place(children, x, block_top, row_scope, record=True)
+            self.fills.append((item["colour"], x, y, x + width, top))
+        return width, top - y
+
+    def rectangle(self, item, x, y, scope, record):
+        """A rectangle: its children placed inside it; as high as `ConsumeContainerWhitespace` says, as wide as its
+        designed width or its rightmost child."""
+        children = [i for i in self.design["items"] if i.get("parent") == item["name"]]
+        moved = self.place(children, x, y, scope, record=False)
+        height = self.consumed(children, moved, item["height"], self.consume)
+        width = max([item["width"]] + [m[0] + m[2] for m in moved.values()])
+        if record:
+            self.fills.append((item["colour"], x, y, x + width, y + height))
+            self.place(children, x, y, scope, record=True, container=(x, y, x + width, y + height))
+        return width, height
+
+    # -- containers ----------------------------------------------------------------------------------------------------
+
+    def size(self, item, x, y, scope, record):
+        """(width, height, collapsed) of an item placed at (x, y)."""
+        if item["kind"] == "text":
+            if str(item.get("hidden") or "").startswith("="):
+                return item["width"], 0, True
+            h = max(item["height"], 4 + 14.184 * item["lines"]) if item["can_grow"] else item["height"]
+            if item["lines"] == 1:
+                h += self.line_move(y)
+                if record:
+                    self.lines.append((item["name"], x + 2, self.line_top(y), x, x + item["width"]))
+            if record and item["colour"]:
+                self.fills.append((item["colour"], x, y, x + item["width"], y + h))
+            return item["width"], h, False
+        if item["kind"] == "subreport":
+            size = self.content(item, x, y, scope, record)
+            if size is None:
+                return item["width"], 0, True
+            if size[0] == "error":
+                if record:
+                    box = (x, y, x + item["width"], y + item["height"])
+                    self.messages.append((box, message_text(size[1], item["name"], item["report"])))
+                return item["width"], item["height"], False
+            return size[0], size[1], False
+        if item["kind"] == "rectangle":
+            return (*self.rectangle(item, x, y, scope, record), False)
+        if item["kind"] == "tablix" and any(cell.get("rectangle") for cell in item["cells"][0]):
+            return (*self.blocks(item, x, y, scope, record), False)
+        if item["kind"] == "tablix":
+            width, h = self.table(item, x, y, scope, record)
+            return width, (h or 0), h is None
+        raise ValueError(item["kind"])
+
+    def border(self, box, container, border):
+        colour = NAMED_COLOURS[border[1] or "Black"]
+        self.strokes += [line + (colour,) for line in border_lines(box, container)]
+
+    def place(self, items, x0, y0, scope, record, container=None):
+        """Places `items` (designed boxes relative to the container's top left at (x0, y0)) by the rules of one page:
+        vertical pushes, and horizontal pushes by the change of width of subreports and of the containers that widen
+        to hold one (each from the items before it on that axis). Returns name -> (left, top, width, height,
+        collapsed) relative to the container."""
+        def rel(item):
+            dx, dy = MARGIN_OF[id(item)]
+            return item["left"] - dx, item["top"] - dy
+        result, lefts = {}, {}
+        for item in sorted(items, key=lambda i: rel(i)[0]):
+            left = rel(item)[0]
+            before = [other for other in items if other is not item and other["name"] in lefts
+                      and rel(other)[0] + designed_width_of(other) <= left + EPSILON]
+            if before:
+                left += (max(lefts[o["name"]][0] + lefts[o["name"]][1] for o in before)
+                         - max(rel(o)[0] + designed_width_of(o) for o in before))
+            width = (self.natural(self.size, item, x0 + left, 0, scope, False)[0]
+                     if item["kind"] in ("subreport", "rectangle", "tablix") else item["width"])
+            lefts[item["name"]] = (left, width)
+        for item in sorted(items, key=lambda i: rel(i)[1]):
+            top = rel(item)[1]
+            above = [other for other in items if other["name"] in result
+                     and rel(other)[1] + designed_height_of(other) <= top + EPSILON]
+            if above:
+                top += (max(result[o["name"]][1] + result[o["name"]][3] for o in above)
+                        - max(rel(o)[1] + designed_height_of(o) for o in above))
+            if item.get("keep") and item["kind"] == "subreport" and self.H is not None:
+                width, height, _ = self.natural(self.size, item, x0 + lefts[item["name"]][0], y0 + top, scope, False)
+                top += self.keep_move(y0 + top, height)
+            width, height, collapsed = self.size(item, x0 + lefts[item["name"]][0], y0 + top, scope, record)
+            result[item["name"]] = (lefts[item["name"]][0], top, width, height, collapsed)
+            if record and item.get("border") and not collapsed:
+                x = x0 + lefts[item["name"]][0]
+                self.border((x, y0 + top, x + width, y0 + top + height), container, item["border"])
+        return result
+
+    def consumed(self, children, moved, height, consume):
+        """The new height of a container `height` high (a subreport's body, a rectangle, a list block) by the rule of
+        `ConsumeContainerWhitespace`."""
+        if not children:
+            return height
+        designed = max(c["top"] - MARGIN_OF[id(c)][1] + designed_height_of(c) for c in children)
+        new = max(moved[c["name"]][1] + moved[c["name"]][3] for c in children)
+        d = new - designed
+        return max(height + min(0, d), new) if consume else height + d
+
+
+MARGIN_OF = {}
+
+
+def sub_items(case):
+    """The parent's body items of a subreport case (children of a rectangle or a list block and the cell subreport are
+    placed by their container) and the parent's body item."""
+    items = subs.DESIGNS[case]["items"]
+    body = next(i for i in items if i["name"] == "Body")
+    top_level = [i for i in items if i["parent"] is None and i["kind"] not in ("body", "section")]
+    return body, top_level
+
+
+def prepare_margins():
+    """Where each design's places start, across and down: the parent's items 20 pt out (the page margin), a rectangle's
+    children at the rectangle's designed corner, a list block's children 20 pt out from the block, a subreport's items
+    at its body's corner (the margin taken off already)."""
+    for design in subs.DESIGNS.values():
+        names = {item["name"]: item for item in design["items"]}
+        for item in design["items"]:
+            parent = item.get("parent")
+            if parent is None or str(parent).endswith("r0c0"):
+                MARGIN_OF[id(item)] = (MARGIN, MARGIN)
+            elif parent in names and names[parent]["kind"] == "rectangle":
+                MARGIN_OF[id(item)] = (names[parent]["left"], names[parent]["top"])
+            else:
+                MARGIN_OF[id(item)] = (0, 0)
+        for inner in design["subreports"].values():
+            for item in inner:
+                MARGIN_OF[id(item)] = (0, 0)
+
+
+MARGIN = ORIGIN
+
+
+def measured_fills(case, page=1):
+    return [record[1:6] for record in shape_records_paged(case) if record[0] == "fill" and record[6] == page]
+
+
+def shape_records_paged(case):
+    result = []
+    with open(os.path.join(MEASURED, case + ".shapes.txt"), encoding="utf-8") as file:
+        for line in file:
+            parts = line.split()
+            result.append((parts[0], *map(float, parts[2:6]), parts[6], int(parts[1])))
+    return result
+
+
+def measured_lines(case):
+    """(page, x, baseline, font, size, text) per line of lines.txt."""
+    result = []
+    with open(os.path.join(MEASURED, case + ".lines.txt"), encoding="utf-8") as file:
+        for line in file:
+            page, x, baseline, font, size, text = line.rstrip("\n").split(" ", 5)
+            result.append((int(page), float(x), float(baseline), font, float(size), text))
+    return result
+
+
+def match_fills(expected, measured):
+    """Pairs expected and measured fills (colour, x0, y0, x1, y1): (matched, missing, extra)."""
+    left = list(measured)
+    missing = []
+    for colour, *box in expected:
+        hit = next((m for m in left if m[4].lower() == colour.lower() and near(m[:4], box, 0.0025)), None)
+        if hit is None:
+            missing.append((colour, *[float(f"{v:.3f}") for v in box]))
+        else:
+            left.remove(hit)
+    return len(expected) - len(missing), missing, left
+
+
+ONE_PAGE_SUBS = [c for c in subs.DESIGNS if not c.startswith("sub-page-")]
+PAGE_SUBS = [c for c in subs.DESIGNS if c.startswith("sub-page-")]
+SUB_STROKES = {}
+SUB_MESSAGES = {}
+
+
+def check_subreport_places():
+    """One page: every fill of every case predicted, and no other fill."""
+    prepare_margins()
+    good = total = 0
+    notes = []
+    for case in ONE_PAGE_SUBS:
+        body, items = sub_items(case)
+        layout_ = SubLayout(case)
+        body_box = (0, 0, body["width"], body["page"][1] - 2 * MARGIN)
+        layout_.place(items, 0, 0, {"parameters": layout_.parameters, "row": None, "report": None}, record=True,
+                      container=body_box)
+        SUB_STROKES[case] = [(x0 + MARGIN, y0 + MARGIN, x1 + MARGIN, y1 + MARGIN, w, colour)
+                             for x0, y0, x1, y1, w, colour in layout_.strokes]
+        SUB_MESSAGES[case] = [((x0 + MARGIN, y0 + MARGIN, x1 + MARGIN, y1 + MARGIN), text)
+                              for (x0, y0, x1, y1), text in layout_.messages]
+        fills = layout_.fills + [(colour, x0, spans[0][0], x1, spans[-1][1])
+                                 for colour, x0, x1, spans in layout_.tables if spans]
+        expected = [(colour, x0 + MARGIN, y0 + MARGIN, x1 + MARGIN, y1 + MARGIN) for colour, x0, y0, x1, y1 in fills]
+        page = body["page"]
+        expected.append((body["colour"], MARGIN, MARGIN, float(f"{page[0] - MARGIN:.3f}"),
+                         float(f"{page[1] - MARGIN:.3f}")))
+        matched, missing, extra = match_fills(expected, [(m[0], m[1], m[2], m[3], m[4]) for m in measured_fills(case)])
+        good += matched
+        total += len(expected) + len(extra)
+        notes += [f"{case}: missing {m}" for m in missing] + [f"{case}: not predicted {e}" for e in extra]
+    report("Subreports: the place and size of every fill of the one-page subreport cases (content at the item's "
+           "corner, the item as large as the subreport's body, pushes down and to the right, rectangles, lists and "
+           "table columns that widen, table rows, list blocks, nesting, the main report's whitespace setting, no "
+           "rows), and no other fill", good, total, notes)
+
+
+def check_subreport_borders():
+    """One page: every stroke of the one-page subreport cases by the border rule (run after check_subreport_places)."""
+    good = total = 0
+    notes = []
+    for case in ONE_PAGE_SUBS:
+        expected = SUB_STROKES[case]
+        with open(os.path.join(MEASURED, case + ".shapes.txt"), encoding="utf-8") as file:
+            strokes = [line.split() for line in file if line.startswith("stroke ")]
+        left = [(tuple(map(float, p[2:6])), p[6], float(p[7])) for p in strokes]
+        for x0, y0, x1, y1, w, colour in expected:
+            hit = next((m for m in left if m[1] == colour and abs(m[2] - w) < EPSILON
+                        and near(m[0], (x0, y0, x1, y1), 0.0025)), None)
+            if hit is None:
+                notes.append(f"{case}: missing stroke {x0:.3f} {y0:.3f} {x1:.3f} {y1:.3f} {w}")
+            else:
+                left.remove(hit)
+                good += 1
+        total += len(expected) + len(left)
+        notes += [f"{case}: stroke not predicted {m}" for m in left]
+    report("Subreports: every stroke of the one-page subreport cases (a subreport's border around its new box, cut "
+           "at its container; the border of a subreport's body cut at that body; in a table the subreport's border on "
+           "the cell; cell borders), and no other stroke", good, total, notes)
+
+
+def check_subreport_messages():
+    """One page: the message in place of a subreport: Helvetica 10 pt, from the item's left on the mil grid, the first
+    baseline MESSAGE_ASCENT below its top, the lines MESSAGE_PITCH apart, the text the message's start, every drawn
+    line's top inside the item's designed box and, when the text is cut, the next line's top outside it; the box is
+    the clip of the text (run after check_subreport_places)."""
+    good = total = 0
+    notes = []
+    for case in ONE_PAGE_SUBS:
+        clips = [tuple(map(float, line.split()[3:7]))
+                 for line in open(os.path.join(MEASURED, case + ".clips.txt"), encoding="utf-8")]
+        drawn = [line for line in measured_lines(case) if line[3] != "Lato"]
+        claimed = []
+        for box, message in SUB_MESSAGES[case]:
+            first = placed(box[1] + MESSAGE_ASCENT)
+            # The lines of this message: at its left, with their baselines on its series first + n x MESSAGE_PITCH (a
+            # line off the series is not claimed and fails below as a text not predicted).
+            def on_series(line):
+                n = math.floor((line[2] - first) / MESSAGE_PITCH + 0.5)
+                return n >= 0 and abs(line[2] - (first + n * MESSAGE_PITCH)) < 0.002
+            mine = sorted((line for line in drawn if same(line[1], placed(box[0])) and on_series(line)),
+                          key=lambda line: line[2])
+            claimed += mine
+            text = "".join(line[5] for line in mine)
+            checks = {
+                "clip": any(near(clip, box) for clip in clips),
+                "font": bool(mine) and all(line[3] == "Helvetica" and line[4] == 10 for line in mine),
+                "baselines": bool(mine) and all(abs(line[2] - (first + n * MESSAGE_PITCH)) < 0.002
+                                                for n, line in enumerate(mine)),
+                "text": bool(text) and message.startswith(text.rstrip()),
+                "inside": all(line[2] - MESSAGE_ASCENT < box[3] for line in mine),
+                "cut": text.rstrip() == message or first + len(mine) * MESSAGE_PITCH - MESSAGE_ASCENT >= box[3] - EPSILON,
+            }
+            total += len(checks)
+            good += sum(checks.values())
+            notes += [f"{case}: message at {box[0]:.3f}, {box[1]:.3f}: {name} fails" for name, ok in checks.items()
+                      if not ok]
+        total += len(drawn) - len(claimed)
+        notes += [f"{case}: text not predicted {line}" for line in drawn if line not in claimed]
+    report("Subreports: the message in place of a subreport (Helvetica 10 pt at the item's corner on the grid, first "
+           "baseline 9.072 below, lines 11.16 apart, the message's text, the lines whose top lies inside the item's "
+           "designed box, clipped to it; in a table cell the cell), and no other text but Lato", good, total, notes)
+
+
+def check_subreport_order():
+    """The fills of `sub-body-order` and `sub-body-zindex` in drawing order: items by ZIndex (none as 0), top, left; a
+    subreport as one item (its body, then its items by the same order) before the next item. A sibling whose top lies
+    between the subreport's top and its items' tops is drawn after all of them."""
+    good = total = 0
+    notes = []
+
+    def order(items):
+        return sorted(items, key=lambda i: (i.get("zindex") or 0, i["top"], i["left"]))
+
+    for case in ("sub-body-order", "sub-body-zindex"):
+        design = subs.DESIGNS[case]
+        expected = []
+        for item in order([i for i in design["items"] if i["parent"] is None and i["kind"] not in ("body",)]):
+            if item["kind"] == "subreport":
+                inner = design["subreports"][item["report"]]
+                expected.append(next(i for i in inner if i["name"] == "Body")["colour"])
+                expected += [i["colour"] for i in order([i for i in inner if i["kind"] == "text"])]
+            else:
+                expected.append(item["colour"])
+        found = [m[4] for m in measured_fills(case)][1:]
+        total += len(expected)
+        if [c.lower() for c in found] == [c.lower() for c in expected]:
+            good += len(expected)
+        else:
+            notes.append(f"{case}: drawn {found}, by the rule {expected}")
+    report("Subreports: drawing order (a subreport as one item among its siblings, by ZIndex, top, left)", good, total,
+           notes)
+
+
+def check_subreport_pages():
+    """Pages: the page count and every fill on every page as far as the body area shows it, the parent's header and
+    footer (their fills and their text's fill) and nothing else outside the body area, and every line drawn."""
+    prepare_margins()
+    good = total = 0
+    lines_good = lines_total = 0
+    notes = []
+    line_notes = []
+    for case in PAGE_SUBS:
+        body, items = sub_items(case)
+        design = {i["name"]: i for i in subs.DESIGNS[case]["items"]}
+        header = design.get("Parent.PageHeader")
+        footer = design.get("Parent.PageFooter")
+        page_w, page_h = body["page"]
+        area_top = MARGIN + (header["height"] if header else 0)
+        area_bottom = page_h - MARGIN - (footer["height"] if footer else 0)
+        H, W = area_bottom - area_top, page_w - 2 * MARGIN
+        layout_ = SubLayout(case, H)
+        moved = layout_.place(items, 0, 0, {"parameters": layout_.parameters, "row": None, "report": None}, True)
+        bottom = max([body["height"]] + [m[1] + m[3] for m in moved.values()])
+        right = max([body["width"]] + [m[0] + m[2] for m in moved.values()])
+        down, across = math.ceil(bottom / H - 1e-9), math.ceil(right / W - 1e-9)
+        with open(os.path.join(MEASURED, case + ".pages.txt"), encoding="utf-8") as file:
+            pages = int(next(line.split()[1] for line in file if line.startswith("pages ")))
+        total += 1
+        if pages == down * across:
+            good += 1
+        else:
+            notes.append(f"{case}: {pages} pages, predicted {down} x {across}")
+        sections = [(s, top) for s, top in ((header, MARGIN), (footer, area_bottom)) if s]
+        own = {c.lower() for s, _ in sections for c in (s["colour"], s["text_colour"])}
+        all_lines = measured_lines(case)
+        for number in range(1, pages + 1):
+            row, column = divmod(number - 1, across)
+            dx, dy = MARGIN - column * W, area_top - row * H
+            expected = [(body["colour"], MARGIN, area_top, page_w - MARGIN, area_bottom)]
+            for colour, x0, y0, x1, y1 in layout_.fills:
+                box = (max(x0 + dx, MARGIN), max(y0 + dy, area_top), min(x1 + dx, page_w - MARGIN),
+                       min(y1 + dy, area_bottom))
+                if box[2] - box[0] > EPSILON and box[3] - box[1] > EPSILON:
+                    expected.append((colour, *box))
+            for colour, x0, x1, spans in layout_.tables:
+                shown = [(max(t + dy, area_top), min(b + dy, area_bottom)) for t, b in spans]
+                shown = [(t, b) for t, b in shown if b - t > EPSILON]
+                box = (max(x0 + dx, MARGIN), min(x1 + dx, page_w - MARGIN))
+                if shown and box[1] - box[0] > EPSILON:
+                    expected.append((colour, box[0], shown[0][0], box[1], shown[-1][1]))
+            for s, top in sections:
+                expected.append((s["colour"], MARGIN, top, page_w - MARGIN, top + s["height"]))
+                expected.append((s["text_colour"], MARGIN + 5, top + 2, MARGIN + 105, top + 2 + LINE_BOTTOM + 2))
+            measured = []
+            for x0, y0, x1, y1, colour in measured_fills(case, number):
+                if colour.lower() in own:
+                    measured.append((x0, y0, x1, y1, colour))
+                    continue
+                # Anything else is drawn in the body area: as far as that area shows it. A fill wholly outside it is
+                # one the rules do not predict.
+                box = (max(x0, MARGIN), max(y0, area_top), min(x1, page_w - MARGIN), min(y1, area_bottom))
+                if box[2] - box[0] > EPSILON and box[3] - box[1] > EPSILON:
+                    measured.append((*box, colour))
+                elif y1 <= area_top + EPSILON or y0 >= area_bottom - EPSILON:
+                    measured.append((x0, y0, x1, y1, colour))
+            matched, missing, extra = match_fills(expected, measured)
+            good += matched
+            total += len(expected) + len(extra)
+            notes += [f"{case} page {number}: missing {m}" for m in missing]
+            notes += [f"{case} page {number}: not predicted {e}" for e in extra]
+            # Lines: a line lies on the page whose body window holds its top; its baseline on the grid of the body
+            # area; across, on every page its box reaches into.
+            wanted = []
+            for text, x, top, box_left, box_right in layout_.lines:
+                local = top + dy
+                if area_top - EPSILON <= local < area_bottom - EPSILON and box_left + dx < page_w - MARGIN \
+                        and box_right + dx > MARGIN:
+                    wanted.append((placed(x + dx), area_top + mil(local + LINE_ASCENT - area_top), text))
+            for s, top in sections:
+                wanted.append((placed(MARGIN + 7), top + mil(4 + LINE_ASCENT), s["text"]))
+            found = [(x, baseline, text) for page, x, baseline, font, size, text in all_lines
+                     if page == number and font == "Lato"]
+            for x, baseline, text in wanted:
+                hit = next((f for f in found if f[2] == text and same(f[0], x) and same(f[1], baseline)), None)
+                lines_total += 1
+                if hit is None:
+                    line_notes.append(f"{case} page {number}: missing line {text!r} at {x:.3f} {baseline:.3f}")
+                else:
+                    found.remove(hit)
+                    lines_good += 1
+            lines_total += len(found)
+            line_notes += [f"{case} page {number}: line not predicted {f}" for f in found]
+    report("Subreports: page count and every fill of the subreport page cases on every page as far as the body area "
+           "shows it (cut, KeepTogether by the content, rows split through the subreport's rows, the row moved whole, "
+           "pages across, the definition's own page ignored), the parent's header and footer on every page, and no "
+           "other fill", good, total, notes)
+    report("Subreports: every line of the subreport page cases on its page (textboxes, table cells, the lines moved "
+           "to a page end, pages across, header and footer), and no other line", lines_good, lines_total, line_notes)
+
+
+def check_subreport_texts():
+    """Parameters and language."""
+    good = total = 0
+    notes = []
+
+    def texts(case):
+        with open(os.path.join(MEASURED, case + ".texts.txt"), encoding="utf-8") as file:
+            return [line.rstrip("\n").split(" ", 3)[3] for line in file]
+
+    def expect(case, wanted, ordered=False):
+        nonlocal good, total
+        found = texts(case)
+        total += len(wanted)
+        if ordered:
+            good += sum(a == b for a, b in zip(found, wanted)) if len(found) == len(wanted) else 0
+            if found != wanted:
+                notes.append(f"{case}: {found}, by the rule {wanted}")
+            return
+        for text in wanted:
+            if text in found:
+                good += 1
+            else:
+                notes.append(f"{case}: no text {text!r}")
+
+    expect("sub-param-values", ["key r2", "key r3", "key r1"])
+    expect("sub-param-default", ["key r2", "r2-1", "r2-2"])
+    expect("sub-nested", ["outer r3", "key r3", "r3-1", "r3-2", "r3-3"])
+    # A subreport's own Language decides its formats; without one it takes the main report's (en-US when the main
+    # report has none), not the thread's (de-CH) nor that of a subreport holding it. Texts top to bottom.
+    main = "nl-NL"
+
+    def language(own):
+        return N2_1234_5[own or main]
+    expect("sub-language", [language(main), language(None), language("en-US")], ordered=True)
+    expect("sub-language-nested", [language(main), language("en-US"), language(None), language(None),
+                                   language(None)], ordered=True)
+    main = "en-US"
+    expect("sub-language-none", [language(None), language(None)], ordered=True)
+    report("Subreports: parameter values (constant, parent's parameter, parent's first row, default, passed down) and "
+           "the language (the subreport's own, else the main report's)", good, total, notes)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if FONT.units != 2000:
@@ -1679,6 +2400,12 @@ def main():
     check_page_lines()
     check_page_clips()
     check_page_images()
+    check_subreport_places()
+    check_subreport_borders()
+    check_subreport_messages()
+    check_subreport_order()
+    check_subreport_pages()
+    check_subreport_texts()
     if failures:
         print("FAILED: " + "; ".join(failures))
         return 1

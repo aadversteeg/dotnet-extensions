@@ -1,0 +1,12 @@
+{
+  "report": "sub-page-tall.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "sub-page-tall.Inner.rdlc",
+      "dataSets": {}
+    }
+  }
+}

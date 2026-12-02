@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Subreport Name="S"><ReportName>Inner</ReportName><Top>0pt</Top><Left>0pt</Left><Height>40pt</Height><Width>200pt</Width><Style /></Subreport>
+<Textbox Name="U"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>U</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>150pt</Top><Left>0pt</Left><Height>20pt</Height><Width>60pt</Width><Style><BackgroundColor>#E0A060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+    </ReportItems>
+    <Height>180pt</Height>
+    <Style><BackgroundColor>#E0A020</BackgroundColor></Style>
+  </Body>
+  <Width>240pt</Width>
+  <Page>
+    <PageHeight>200pt</PageHeight>
+    <PageWidth>300pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+</Report>

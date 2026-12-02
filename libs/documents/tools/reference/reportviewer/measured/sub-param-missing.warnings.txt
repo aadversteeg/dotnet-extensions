@@ -1,0 +1,2 @@
+Warning rsWarningExecutingSubreport Subreport S Warnings occurred while executing the subreport ‘S’.
+Warning rsErrorExecutingSubreport Subreport S An error occurred while executing the subreport 'S' (Instance: 8iS0): One or more parameters were not specified for the subreport, 'S', located at: Values.

@@ -1,0 +1,16 @@
+{
+  "report": "sub-body-border.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Low": {
+      "report": "sub-body-border.Low.rdlc",
+      "dataSets": {}
+    },
+    "High": {
+      "report": "sub-body-border.High.rdlc",
+      "dataSets": {}
+    }
+  }
+}

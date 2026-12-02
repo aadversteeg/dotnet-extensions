@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Textbox Name="I1"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>I1</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>5pt</Top><Left>10pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E020</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="I2"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>="I2 1" &amp; vbCrLf &amp; "I2 2" &amp; vbCrLf &amp; "I2 3"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>30pt</Top><Left>20pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0A0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+    </ReportItems>
+    <Height>60pt</Height>
+    <Style><BackgroundColor>#E0E060</BackgroundColor></Style>
+  </Body>
+  <Width>150pt</Width>
+  <Page>
+    <PageHeader><Height>15pt</Height><PrintOnFirstPage>true</PrintOnFirstPage><PrintOnLastPage>true</PrintOnLastPage><ReportItems><Textbox Name="InnerPageHeaderText"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Inner PageHeader</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>2pt</Top><Left>5pt</Left><Height>12pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0A060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</ReportItems><Style><BackgroundColor>#E0A0A0</BackgroundColor></Style></PageHeader>
+    <PageFooter><Height>15pt</Height><PrintOnFirstPage>true</PrintOnFirstPage><PrintOnLastPage>true</PrintOnLastPage><ReportItems><Textbox Name="InnerPageFooterText"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Inner PageFooter</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>2pt</Top><Left>5pt</Left><Height>12pt</Height><Width>100pt</Width><Style><BackgroundColor>#E060E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</ReportItems><Style><BackgroundColor>#E0A020</BackgroundColor></Style></PageFooter>
+    <PageHeight>300pt</PageHeight>
+    <PageWidth>400pt</PageWidth>
+    <LeftMargin>30pt</LeftMargin>
+    <RightMargin>30pt</RightMargin>
+    <TopMargin>30pt</TopMargin>
+    <BottomMargin>30pt</BottomMargin>
+  </Page>
+</Report>

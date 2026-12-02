@@ -1,0 +1,3 @@
+font Helvetica Type1 WinAnsiEncoding not-embedded whole 0 none
+font ABCDEE+Lato TrueType WinAnsiEncoding embedded subset 249116 Lato
+operators TJ=0 Tc=0 Tw=0 Tz=0 Ts=0
