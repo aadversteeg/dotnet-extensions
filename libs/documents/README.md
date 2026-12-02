@@ -605,11 +605,10 @@ when it is laid out, by the layout (`Documents.Layout.DoesNotFit`, the body bein
 message that says the report needs a second page. Without `TextAlign` a date and a Decimal are right-aligned as a
 number is, a Boolean and a string that holds a number left-aligned (`text-align-general`). Not measured, the engine's
 choice: a hidden column keeps its width and draws its cells empty. How far the engine's pages are
-from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`. No
-case is equal yet: the places of text lines follow other rules than the reference's (line height, the grid of the
-text origins, wrapping). In 108 printing cases only text lines differ; in 35 boxes differ too, nearly all because a
-growing box is as high as its lines by another line height, which moves the boxes under it, and two because a `Fit`
-image is not stretched.
+from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`: of
+393 cases 121 print equal, 16 differ by a listed rule, 39 are open, each with its reason (the drift of boxes under
+each other, where a line may end, a `Fit` image), and 217 are refused, by the reference or by rule until a later job
+(pages, subreports).
 
 ## Limits a caller may need to set
 
