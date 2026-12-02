@@ -2509,17 +2509,29 @@ BREAK_BEFORE_LETTERS = set("$%(+[\\{")
 BREAK_BEFORE_DIGITS = set("([{")
 
 
+# A character Lato lacks (the no-break hyphen) is measured and drawn as Lato's glyph 0, the missing-glyph box.
+_LATO = TTFont(os.path.join(cases.FONTS, "Lato-Regular.ttf"))
+MISSING_GLYPH = _LATO["hmtx"][_LATO.getGlyphOrder()[0]][0]
+
+
+def drawn_width(text, size=10):
+    """The kerned width of `text`; a no-break hyphen takes the advance of glyph 0 (MISSING_GLYPH units)."""
+    parts = text.replace("\t", " ").split("‑")
+    return sum(FONT.width(part, size, True) for part in parts) + (len(parts) - 1) * MISSING_GLYPH * size / FONT.units
+
+
 def expected_break(form, character):
-    """The text of `breaks-<form>` for `character` as texts.txt writes it (lines joined by a backslash and n)."""
+    """The text of `breaks-<form>` for `character` as texts.txt writes it (lines joined by a backslash and n). Where
+    no break place applies the word is cut after the most characters that fit the box (`make-follow-up-cases.py` gives
+    it the width of the text up to two characters after c, plus 0.5)."""
     whole, held = follow.BREAK_FORMS[form](character)
     if form == "space" or character in BREAK_AFTER:
         cut = len(whole) - 4
     elif character in (BREAK_BEFORE_DIGITS if form == "digits" else BREAK_BEFORE_LETTERS):
         cut = 4
-    elif character == "‑":
-        cut = len(held) - 1  # drawn by another font, wider than Lato's hyphen
     else:
-        cut = len(held)
+        inner = follow.text_width(held) + 0.5
+        cut = max(n for n in range(1, len(whole) + 1) if drawn_width(whole[:n]) <= inner)
     # A tab reads back as a space; so does a zero-width space before a space.
     shown = whole.replace("\t", " ")
     if form == "space":
@@ -2600,25 +2612,85 @@ ZERO_HEIGHT_ITEMS = [("A", 0, 0, 20, 3), ("Z1", 130, 20, 0, 1), ("B1", 260, 20, 
                      ("R", 130, 500, 20, 1)]
 
 
+def text_tops(case, names):
+    """The content top of each item, less the padding, from texts.txt. Items drawn over each other share one record
+    whose first line merges their words ("J z71" for J's "J 1" under Z7's "z7"): a name counts for the record when a
+    word of that line starts with it."""
+    tops = {}
+    with open(os.path.join(MEASURED, case + ".texts.txt"), encoding="utf-8") as file:
+        for line in file:
+            parts = line.rstrip("\n").split(" ", 3)
+            for word in parts[3].split("\\n")[0].split(" "):
+                for name in names:
+                    if word.upper().startswith(name.upper()):
+                        tops.setdefault(name, float(parts[2]) - 2)
+    return tops
+
+
 def check_zero_height():
-    """`layout-zero-height` (name, left, top, height, lines as make-follow-up-cases.py designs them): an item counts as
-    above another when its designed bottom lies above the other's top, or at it and the item comes first in the order
-    of top, left and definition; tops by the rule of one page."""
-    order = {name: (top, left, index) for index, (name, left, top, _, _) in enumerate(ZERO_HEIGHT_ITEMS)}
-    new = {}
-    for name, left, top, height, lines_ in sorted(ZERO_HEIGHT_ITEMS, key=lambda i: order[i[0]]):
-        above = [other for other in ZERO_HEIGHT_ITEMS if other[0] in new and (
-            other[2] + other[3] < top or (other[2] + other[3] == top and order[other[0]] < order[name]))]
-        shift = (max(new[o[0]][1] for o in above) - max(o[2] + o[3] for o in above)) if above else 0
-        grown = 4 + 14.184 * lines_ if height == 0 or lines_ > 1 else height
-        new[name] = (top + shift, top + shift + grown)
-    with open(os.path.join(MEASURED, "layout-zero-height.texts.txt"), encoding="utf-8") as file:
-        tops = {line.rstrip("\n").split(" ", 3)[3].split("\\n")[0].split(" ")[0].upper(): float(line.split()[2]) - 2
-                for line in file}
-    # Within the drift of thirteen boxes (13 x 0.0001 mm) and the three decimals.
-    good = sum(abs(tops.get(name, -1) - (ORIGIN + new[name][0])) <= 0.005 for name in new)
+    """`layout-zero-height` and `layout-zero-height-ties` (name, left, top, height, lines as make-follow-up-cases.py
+    designs them): an item counts as above another when its designed bottom lies above the other's top, or at it and
+    the item comes first in the order of top, left and definition; tops by the rule of one page, a box that grows to
+    its text taking DRIFT more (within DRIFT_TOLERANCE)."""
+    good = total = 0
+    notes = []
+    for case, items in (("layout-zero-height", ZERO_HEIGHT_ITEMS), ("layout-zero-height-ties", follow.ZERO_TIES)):
+        order = {name: (top, left, index) for index, (name, left, top, _, _) in enumerate(items)}
+        new = {}
+        for name, left, top, height, lines_ in sorted(items, key=lambda i: order[i[0]]):
+            above = [other for other in items if other[0] in new and (
+                other[2] + other[3] < top or (other[2] + other[3] == top and order[other[0]] < order[name]))]
+            shift = (max(new[o[0]][1] for o in above) - max(o[2] + o[3] for o in above)) if above else 0
+            text = 4 + 14.184 * lines_
+            grown = text + DRIFT if text >= height else height
+            new[name] = (top + shift, top + shift + grown)
+        tops = text_tops(case, list(new))
+        for name in new:
+            total += 1
+            if abs(tops.get(name, -1) - (ORIGIN + new[name][0])) <= DRIFT_TOLERANCE:
+                good += 1
+            else:
+                notes.append(f"{case} {name}: {tops.get(name)} expected {ORIGIN + new[name][0]:.4f}")
     report("Follow-up: an item of no height at the same top counts above an item after it (top, left, definition)",
-           good, len(new))
+           good, total, notes)
+
+
+def soft_hyphen_lines(text, inner):
+    """The lines of `text` in a box of inner width `inner`: a soft hyphen counts as a hyphen, inside a line and at its
+    end; a line ends at the last soft hyphen whose line fits, else after the most characters that fit."""
+    def width(part):
+        return FONT.width(part.replace("­", "-"), 10, True)
+    lines_ = []
+    while width(text) > inner:
+        ends = [i + 1 for i, c in enumerate(text) if c == "­" and width(text[:i + 1]) <= inner]
+        cut = ends[-1] if ends else max(n for n in range(1, len(text)) if width(text[:n]) <= inner)
+        lines_.append(text[:cut])
+        text = text[cut:]
+    return "\n".join(lines_ + [text])
+
+
+def check_soft_hyphen_widths():
+    measured = texts_of("breaks-soft-hyphen-widths")
+    expected = [soft_hyphen_lines(text, inner) for text, inner in follow.SOFT_HYPHEN_WIDTHS]
+    good = sum(got == want for got, want in zip(measured, expected))
+    notes = [f"{want!r}: {got!r}" for got, want in zip(measured, expected) if got != want]
+    report("Follow-up: a soft hyphen counts its hyphen's width, inside a line and at its end (lines of "
+           "`breaks-soft-hyphen-widths`)", good + (len(measured) == len(expected)) - 1, len(expected), notes)
+
+
+def check_null_row():
+    """`text-table-null-row`: a detail row 8 high keeps 8 for an empty string and a null, grows to one line for x;
+    U moves by the table's growth."""
+    rows = [follow.PITCH[10] + 4 if row["Text"] else 8 for row in follow.NULL_ROWS]
+    with open(os.path.join(MEASURED, "text-table-null-row.shapes.txt"), encoding="utf-8") as file:
+        fills = [(float(p[3]), float(p[5])) for p in (line.split() for line in file) if p[0] == "fill"]
+    cells = [(top, bottom) for top, bottom in fills if bottom - top < 30][:len(rows)]
+    under = next(top for top, bottom in fills if bottom - top == 20)
+    good = sum(abs(bottom - top - height) <= EPSILON for (top, bottom), height in zip(cells, rows))
+    good += abs(under - (ORIGIN + 20 + sum(rows) - 8)) <= EPSILON
+    report("Follow-up: an empty string and a null keep a growing cell's row of 8 at 8 (row heights, the box under it)",
+           good, len(rows) + 1)
+
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
@@ -2662,6 +2734,8 @@ def main():
     check_general_alignment()
     check_line_end_fine()
     check_zero_height()
+    check_soft_hyphen_widths()
+    check_null_row()
     if failures:
         print("FAILED: " + "; ".join(failures))
         return 1
