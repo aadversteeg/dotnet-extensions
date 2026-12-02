@@ -156,7 +156,8 @@ public enum PageCounter
 /// <summary>
 /// An image: a replaced element (CSS 2.1 §10.3.2), the only child of a box laid out by
 /// <see cref="LayoutAlgorithmId.Image"/>. Its size comes from <see cref="Width"/> and <see cref="Height"/> and, for
-/// what they leave open, from the image's natural size and aspect ratio.
+/// what they leave open, from the image's natural size and aspect ratio; with both set, <see cref="Fit"/> says whether the
+/// picture keeps its proportions inside them or fills them.
 /// </summary>
 /// <param name="Id">The node id.</param>
 /// <param name="Image">The decoded image.</param>
@@ -169,6 +170,23 @@ public sealed record ImageNode(NodeId Id, ImageData Image, Length? Width, Length
     /// URL), null otherwise. It may be a URL from untrusted input, of any length and with any characters; quote it as
     /// such, never use it to open a file.</summary>
     public string? Name { get; init; }
+
+    /// <summary>How the picture fills a <see cref="Width"/> and a <see cref="Height"/> that are both set: keeping its
+    /// proportions (<see cref="ImageFit.Proportional"/>, the default) or stretched to both (<see cref="ImageFit.Stretch"/>).
+    /// With one of them or neither set it has no effect: the picture keeps its proportions.</summary>
+    public ImageFit Fit { get; init; }
+}
+
+/// <summary>How an image fills a width and a height that are both given (<see cref="ImageNode.Fit"/>).</summary>
+public enum ImageFit
+{
+    /// <summary>The largest size with the picture's proportions that fits inside both, at the top left; the box shrinks
+    /// to the picture (as <c>object-fit: contain</c> with the box shrunk to the image).</summary>
+    Proportional,
+
+    /// <summary>The picture is stretched to the width and the height, each scaled on its own (as CSS sizes a replaced
+    /// element whose width and height are both given, <c>object-fit: fill</c>).</summary>
+    Stretch,
 }
 
 /// <summary>

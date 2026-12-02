@@ -11,9 +11,9 @@ namespace UnitTests.Extensions.Documents.Layout;
 public class ImageLayoutTests
 {
     /// <summary>baseline-rgb.jpg: 40 × 30 pixels = 30 × 22.5 pt (1 px = 0.75 pt), aspect ratio 4:3.</summary>
-    private static Box Image(int id, Length? width = null, Length? height = null, BoxStyle? style = null) =>
+    private static Box Image(int id, Length? width = null, Length? height = null, BoxStyle? style = null, ImageFit fit = ImageFit.Proportional) =>
         new(new NodeId(id), SemanticRole.Figure("A test image"), LayoutAlgorithmId.Image, style ?? BoxStyle.Initial,
-            [new ImageNode(new NodeId(id + 1), TestImages.Load("baseline-rgb.jpg"), width, height, At(0))], At(0));
+            [new ImageNode(new NodeId(id + 1), TestImages.Load("baseline-rgb.jpg"), width, height, At(0)) { Fit = fit }], At(0));
 
     private static Size UsedSize(Box image) =>
         ((BoxFragment)((BoxFragment)Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), Document(image)).Value[0].Root.Fragment).Children[0].Fragment)
@@ -34,6 +34,35 @@ public class ImageLayoutTests
     {
         UsedSize(Image(1, width: 60.Pt(), height: 30.Pt())).Should().Be(new Size(40, 30), "the height limits");
         UsedSize(Image(1, width: 40.Pt(), height: 60.Pt())).Should().Be(new Size(40, 30), "the width limits");
+    }
+
+    [Fact]
+    public void Stretched_with_width_and_height_together_the_image_is_both_and_is_drawn_so()
+    {
+        UsedSize(Image(1, width: 60.Pt(), height: 30.Pt(), fit: ImageFit.Stretch)).Should().Be(new Size(60, 30));
+        UsedSize(Image(1, width: 40.Pt(), height: 60.Pt(), fit: ImageFit.Stretch)).Should().Be(new Size(40, 60));
+
+        var pages = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), Document(Image(1, width: 60.Pt(), height: 30.Pt(), fit: ImageFit.Stretch))).Value;
+        PagePainter.Paint(new DocumentMetadata(null, null), pages).Pages[0].Items.OfType<DrawImage>().Single().Area.Size.Should().Be(new Size(60, 30));
+        ImageLayout.Measure(LayoutEnvironment.Create(TestFonts.Set), Image(1, width: 60.Pt(), height: 30.Pt(), fit: ImageFit.Stretch)).Value.Should().Be(new IntrinsicWidths(60, 60));
+    }
+
+    [Fact]
+    public void A_fit_that_is_no_value_of_the_enum_is_refused_and_a_stretched_image_says_so_in_the_model_text()
+    {
+        var wrong = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), Document(Image(1, width: 60.Pt(), height: 30.Pt(), fit: (ImageFit)7)));
+        wrong.Error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.ImageSize);
+
+        DocumentModelText.Write(Document(Image(1, width: 60.Pt(), height: 30.Pt(), fit: ImageFit.Stretch))).Should().Contain("height=30pt fit=stretch @");
+        DocumentModelText.Write(Document(Image(1, width: 60.Pt(), height: 30.Pt()))).Should().NotContain("fit=");
+    }
+
+    [Fact]
+    public void Stretched_with_one_size_or_none_the_image_keeps_its_aspect_ratio()
+    {
+        UsedSize(Image(1, width: 60.Pt(), fit: ImageFit.Stretch)).Should().Be(new Size(60, 45));
+        UsedSize(Image(1, height: 45.Pt(), fit: ImageFit.Stretch)).Should().Be(new Size(60, 45));
+        UsedSize(Image(1, fit: ImageFit.Stretch)).Should().Be(new Size(30, 22.5));
     }
 
     [Fact]
