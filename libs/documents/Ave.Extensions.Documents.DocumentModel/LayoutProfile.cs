@@ -14,8 +14,8 @@ public sealed record LayoutProfile
     /// <see cref="SplitLineHalves.Exact"/>, <see cref="TableEndOverflow.EndsOnPage"/>, <see cref="BodyClip.None"/>,
     /// <see cref="CellsBesideSlices.GoOn"/>, <see cref="RepeatedHeaderRows.AboveEverySlice"/>,
     /// <see cref="SliceRestEnd.InsideCell"/>, <see cref="CutRowAlignment.RestAlignedInItsPart"/>,
-    /// <see cref="InlineBoxSnapping.Exact"/>, <see cref="MarkerSnapping.Exact"/>, <see cref="InkGapBand.AtText"/> and
-    /// <see cref="LineBreakRules.Standard"/>.</summary>
+    /// <see cref="InlineBoxSnapping.Exact"/>, <see cref="MarkerSnapping.Exact"/>, <see cref="InkGapBand.AtText"/>,
+    /// <see cref="LineBreakRules.Standard"/>, <see cref="TextAdvances.Shaped"/> and <see cref="TextClip.None"/>.</summary>
     public static LayoutProfile Default { get; } = new();
 
     /// <summary>What happens to an image or a line box taller than the page area (<see cref="DocumentModel.MonolithicOverflow"/>).</summary>
@@ -78,6 +78,60 @@ public sealed record LayoutProfile
     /// <summary>Which rules decide where a line may end: the Unicode standard's, or the same with Chromium's departures
     /// (<see cref="DocumentModel.LineBreakRules"/>).</summary>
     public LineBreakRules LineBreakRules { get; init; } = LineBreakRules.Standard;
+
+    /// <summary>Whether text is measured and drawn with the advances it is shaped with, or measured by one rule and drawn by
+    /// another as ReportViewer does (<see cref="DocumentModel.TextAdvances"/>).</summary>
+    public TextAdvances TextAdvances { get; init; } = TextAdvances.Shaped;
+
+    /// <summary>Whether the lines of a box are drawn whole, or clipped to the box's content box with only the lines that
+    /// start inside it (<see cref="DocumentModel.TextClip"/>).</summary>
+    public TextClip TextClip { get; init; } = TextClip.None;
+}
+
+/// <summary>
+/// Whether the lines of a box that holds a paragraph are drawn whole, or only inside the box's content box. The lines take
+/// the same room, and a box grows the same, under both values; only what is drawn of them changes.
+/// </summary>
+public enum TextClip
+{
+    /// <summary>Every line is drawn, also past its box.</summary>
+    None,
+
+    /// <summary>
+    /// As ReportViewer prints it: the lines of a box are drawn under a clip that is the box's content box, the box less
+    /// its padding (the RDL front-end's borders are centred on the box's edges and take no room); in a placed box that does
+    /// not grow (<see cref="Placement.Grows"/> false) a line is drawn only when its top lies inside that content box, and
+    /// is then cut at its bottom; the lines after it are not drawn (<c>tools/reference/reportviewer</c>, README, "Clip"
+    /// and "No <c>CanGrow</c>": case <c>t4-box</c>, content boxes 8, 14, 18 and 26 pt high draw 1, 1, 2 and 2 lines of
+    /// 14.184 pt; case <c>layout-push-no-grow</c>, a box of three lines that does not grow draws its first line). A box
+    /// without lines has no clip. A table cell is clipped too, but it grows with its lines (the row follows its
+    /// paragraph), where ReportViewer keeps a cell without <c>CanGrow</c> at its row's height: not measured by a case the
+    /// reader takes.
+    /// </summary>
+    ContentBox,
+}
+
+/// <summary>
+/// The advances text is measured with (for where a line breaks, how wide it is and where it is aligned) and the advances
+/// its glyphs are drawn with. Under <see cref="Shaped"/> both are the shaper's; the other value is ReportViewer's.
+/// </summary>
+public enum TextAdvances
+{
+    /// <summary>Text is measured and drawn with the advances it is shaped with, kerning included.</summary>
+    Shaped,
+
+    /// <summary>
+    /// As ReportViewer prints it. Measured: a font without a <c>kern</c> table with the shaper's advances, which hold the
+    /// pair adjustments of its GPOS <c>kern</c> feature; a font with a <c>kern</c> table without any kerning, also where it
+    /// has GPOS kerning (measured once, at 10 pt with nine fonts that the reference folder does not keep, so no case of
+    /// the folder repeats it). Drawn: every glyph without kerning, at its advance width in thousandths of an em cut to a
+    /// whole number, the width a PDF font's widths array holds; so a kerned line is drawn wider than it was measured, and a
+    /// right-aligned kerned line runs past its content box (<c>tools/reference/reportviewer</c>, README, "Drawing": in case
+    /// <c>t1-width-14</c> <c>AVAVAV</c> is measured 53.064 pt wide and drawn 56.864 pt wide). The line is placed by its
+    /// measured width; the glyphs after the first are drawn at the advances before them. Where a line holds runs of more
+    /// than one font, each run starts where the measured runs before it end.
+    /// </summary>
+    MeasuredKernedDrawnPlain,
 }
 
 /// <summary>
@@ -488,6 +542,30 @@ public enum LengthRounding
     /// </list>
     /// </summary>
     SixtyFourthPixels,
+
+    /// <summary>
+    /// As ReportViewer places text: on the grid of a thousandth of an inch (0.072 pt) measured from the top left corner of
+    /// the page area (of the header area and of the footer area for their own text), with "to the nearest" a half going
+    /// away from zero. Nothing but text follows the policy; boxes and clips are where layout puts them.
+    /// <list type="number">
+    /// <item>A line's width is its advances summed (<see cref="TextAdvances"/>) to the nearest thousandth (for its alignment,
+    /// the line's own text shaped alone, the space at its end included), and a line keeps
+    /// its last word while the content width to the nearest thousandth is at least that width.</item>
+    /// <item>A line starts at the content left plus: nothing when aligned left; the content width to the nearest
+    /// thousandth less the line's width when aligned right; half the free width (the content width less the line's width)
+    /// to the nearest thousandth when centred.</item>
+    /// <item>The start and the baseline of every line are put on the nearest point of the grid, once the page is known.
+    /// With <see cref="FontMetricRounding.WindowsThousandthInches"/> the baselines of a box's lines are then a whole number
+    /// of thousandths apart and from the content top.</item>
+    /// </list>
+    /// Measured against ReportViewer's print (<c>tools/reference/reportviewer</c>, README, "Places", "Width", "Alignment",
+    /// "Padding" and "Wrapping"): case <c>t4-box</c>, content left at 22, 152, 282 and 412 pt starts the text at 22.016,
+    /// 151.976, 282.008 and 411.968 pt; cases <c>t1-width-*</c>, 210 of 210 starts; <c>t2-wrap-*</c>, 75 of 75
+    /// right-aligned starts; the wrapping rule in 33 of 51 sweeps of <c>t2-wrap-*</c> and <c>t2-wrap-sentences-*</c>. The
+    /// other 18 sweeps, 63 of 162 of <c>t2-size-*</c>, the digits and the sixteen <c>W</c> of <c>t2-glyphs-8-*</c> keep
+    /// their last word in a box narrower than the rule says, by no rule known: listed differences.
+    /// </summary>
+    ThousandthInches,
 }
 
 /// <summary>
@@ -519,6 +597,19 @@ public enum FontMetricRounding
     /// engine does not (docs/architecture.md, "Against Chromium").
     /// </summary>
     WholePixels,
+
+    /// <summary>
+    /// As ReportViewer takes them: a font's 'OS/2' usWinAscent and usWinDescent at its size, each to the nearest thousandth
+    /// of an inch (0.072 pt; a half goes away from zero), no line gap; a line of <c>normal</c> height is the sum of the two,
+    /// and its baseline lies the ascent below its top. Measured against ReportViewer's print
+    /// (<c>tools/reference/reportviewer</c>, README, "Line height", "Growth" and "Mixed sizes"): every baseline of case
+    /// <c>t3-lines</c>, Lato at 8, 9, 10, 12 and 14 pt lines of 11.304, 12.744, 14.184, 16.992 and 19.8 pt, and the boxes
+    /// that grow by them; case <c>t2-wrap-7.5</c> takes each part to the nearest thousandth on its own: two lines 10.584 pt
+    /// apart (116 + 31 thousandths), where the sum to the nearest thousandth would give 10.656. The 'hhea' and typographic
+    /// values play no part. A line height given as a number, a length or a percentage is taken as under
+    /// <see cref="Exact"/>, with these ascent and descent.
+    /// </summary>
+    WindowsThousandthInches,
 }
 
 /// <summary>

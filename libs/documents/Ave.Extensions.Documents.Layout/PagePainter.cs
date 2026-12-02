@@ -17,10 +17,18 @@ public static class PagePainter
     /// <param name="metadata">The document's metadata, passed on unchanged.</param>
     /// <param name="pages">The fragment tree, one entry per page.</param>
     /// <returns>The page document.</returns>
-    public static PageDocument Paint(DocumentMetadata metadata, ValueList<PageFragment> pages)
+    public static PageDocument Paint(DocumentMetadata metadata, ValueList<PageFragment> pages) => Paint(metadata, pages, LayoutProfile.Default);
+
+    /// <summary>Paints every page under the document's profile (<see cref="LayoutProfile.TextClip"/>).</summary>
+    /// <param name="metadata">The document's metadata, passed on unchanged.</param>
+    /// <param name="pages">The fragment tree, one entry per page.</param>
+    /// <param name="profile">The document's profile.</param>
+    /// <returns>The page document.</returns>
+    internal static PageDocument Paint(DocumentMetadata metadata, ValueList<PageFragment> pages, LayoutProfile profile)
     {
         var anchors = new Anchors(Targets(pages));
-        return new(metadata, [.. pages.Select(page => PaintPage(page, anchors))]);
+        var textClip = profile.TextClip == TextClip.ContentBox;
+        return new(metadata, [.. pages.Select(page => PaintPage(page, anchors, textClip))]);
     }
 
     /// <summary>The nodes the links inside the document lead to (<see cref="LinkTarget.Node"/>): the targets of the link
@@ -86,14 +94,14 @@ public static class PagePainter
     /// structure markers. The body is drawn under a clip to its area where the page has one
     /// (<see cref="PageFragment.BodyClip"/>, <see cref="BodyClip.BodyArea"/>); the header and footer areas never are.
     /// </summary>
-    private static Page PaintPage(PageFragment page, Anchors anchors) =>
+    private static Page PaintPage(PageFragment page, Anchors anchors, bool textClip) =>
         new(page.PageSize,
         [
-            .. page.Header is { } header ? Artifact(ArtifactKind.PageHeader, Items(header.Fragment, header.Offset, inArtifact: true, new Sheet(page.PageSize.Width, null, header.Offset), anchors)) : [],
+            .. page.Header is { } header ? Artifact(ArtifactKind.PageHeader, Items(header.Fragment, header.Offset, inArtifact: true, new Sheet(page.PageSize.Width, null, header.Offset) { TextClip = textClip }, anchors)) : [],
             .. page.BodyClip is { } body
-                ? Clipped(body, Items(page.Root.Fragment, page.Root.Offset, inArtifact: false, new Sheet(page.PageSize.Width, body, page.Root.Offset), anchors).Select(item => item is LinkArea link ? link with { Area = Inside(link.Area, body) } : item))
-                : Items(page.Root.Fragment, page.Root.Offset, inArtifact: false, new Sheet(page.PageSize.Width, null, page.Root.Offset), anchors),
-            .. page.Footer is { } footer ? Artifact(ArtifactKind.PageFooter, Items(footer.Fragment, footer.Offset, inArtifact: true, new Sheet(page.PageSize.Width, null, footer.Offset), anchors)) : [],
+                ? Clipped(body, Items(page.Root.Fragment, page.Root.Offset, inArtifact: false, new Sheet(page.PageSize.Width, body, page.Root.Offset) { TextClip = textClip }, anchors).Select(item => item is LinkArea link ? link with { Area = Inside(link.Area, body) } : item))
+                : Items(page.Root.Fragment, page.Root.Offset, inArtifact: false, new Sheet(page.PageSize.Width, null, page.Root.Offset) { TextClip = textClip }, anchors),
+            .. page.Footer is { } footer ? Artifact(ArtifactKind.PageFooter, Items(footer.Fragment, footer.Offset, inArtifact: true, new Sheet(page.PageSize.Width, null, footer.Offset) { TextClip = textClip }, anchors)) : [],
         ]);
 
     /// <summary>
@@ -142,6 +150,9 @@ public static class PagePainter
         /// <summary>True for the boxes inside a table whose backgrounds and borders the table painted first
         /// (<see cref="TableItems"/>): their own walk paints their content only.</summary>
         public bool Hoisted { get; init; }
+
+        /// <summary>True when the lines of a box are drawn inside its content box (<see cref="TextClip.ContentBox"/>).</summary>
+        public bool TextClip { get; init; }
     }
 
     private static bool Overlaps(Rect a, Rect b) =>
@@ -220,7 +231,7 @@ public static class PagePainter
         ImmutableArray<DrawItem> decoration = sheet.Hoisted && !PaintsOwnDecoration(box) ? [] : [.. Background(box, origin), .. Border(box, origin, sheet.Area)];
         if (inArtifact)
         {
-            return [.. decoration, .. Inside(box, origin, inArtifact: true, sheet, anchors)];
+            return [.. decoration, .. WithTextClip(box, origin, sheet, shown => Inside(shown, origin, inArtifact: true, sheet, anchors))];
         }
 
         if (box.IsRepeated || box.Box.Role == SemanticRole.Decorative)
@@ -236,9 +247,42 @@ public static class PagePainter
             new StructureStart(box.Box.Id, box.Box.Role, box.Box.Source) { Span = box.Box.Style.Span, Language = box.Box.Language },
             .. anchors.At(box.Box.Id, origin),
             .. Decoration(decoration, inArtifact: false),
-            .. Inside(box, origin, inArtifact: false, sheet, anchors),
+            .. WithTextClip(box, origin, sheet, shown => Inside(shown, origin, inArtifact: false, sheet, anchors)),
             new StructureEnd(box.Box.Id),
         ];
+    }
+
+    /// <summary>
+    /// THE RULE FOR THE CLIP OF A BOX'S TEXT (<see cref="TextClip.ContentBox"/>, as ReportViewer draws a textbox): a box that
+    /// holds a paragraph with lines draws what is inside it under a clip that is its content box, the box less its padding;
+    /// a placed box that does not grow draws only the lines whose top lies inside that content box (README of the reference,
+    /// "Clip", "No <c>CanGrow</c>"). Every other box, and every box under <see cref="TextClip.None"/>, draws as it is.
+    /// </summary>
+    private static IEnumerable<DrawItem> WithTextClip(BoxFragment box, Point origin, Sheet sheet, Func<BoxFragment, IEnumerable<DrawItem>> inside)
+    {
+        static bool IsParagraph(Fragment fragment) => fragment is BoxFragment { Box.Layout: var layout } paragraph && layout == LayoutAlgorithmId.Inline && paragraph.Children.Any(child => child.Fragment is LineFragment);
+        if (!sheet.TextClip || !box.Children.Any(child => IsParagraph(child.Fragment)))
+        {
+            return inside(box);
+        }
+
+        var padding = box.Box.Style.Padding;
+        var content = new Rect(
+            new Point(origin.X + padding.Left.Points, origin.Y + padding.Top.Points),
+            new Size(Math.Max(0, box.Size.Width - padding.Left.Points - padding.Right.Points), Math.Max(0, box.Size.Height - padding.Top.Points - padding.Bottom.Points)));
+        var shown = box;
+        if (box.Box.Style.Placement is { Grows: false })
+        {
+            var bottom = content.Origin.Y + content.Size.Height;
+            shown = box with
+            {
+                Children = [.. box.Children.Select(child => IsParagraph(child.Fragment) && child.Fragment is BoxFragment paragraph
+                    ? child with { Fragment = paragraph with { Children = [.. paragraph.Children.Where(line => line.Fragment is not LineFragment || origin.Y + child.Offset.Y + line.Offset.Y < bottom - 1e-9)] } }
+                    : child)],
+            };
+        }
+
+        return Clipped(content, inside(shown));
     }
 
     /// <summary>What a box draws after its own background and border: its children in document order, or for a table
