@@ -4,6 +4,7 @@ using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.Documents.Fonts;
 using Ave.Extensions.Documents.Layout;
+using Ave.Extensions.Documents.Pdf;
 using Ave.Extensions.Documents.Rdl;
 using Ave.Extensions.Documents.Rdl.Boxes;
 using Ave.Extensions.Documents.Render.Pdf;
@@ -28,12 +29,12 @@ public class RdlRenderingTests
 
     /// <summary>A report on a page of 300 × 200 pt with margins of 20 pt (a page area of 260 × 160), one dataset
     /// <c>Rows</c> with the field <c>Name</c>.</summary>
-    private static RdlReport Report(string items, double height = 100, double width = 200, string page = "", string body = "", bool consume = true)
+    private static RdlReport Report(string items, double height = 100, double width = 200, string page = "", string body = "", bool consume = true, string language = "")
     {
         var text = $"""
             <?xml version="1.0" encoding="utf-8"?>
             <Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
-              <ConsumeContainerWhitespace>{(consume ? "true" : "false")}</ConsumeContainerWhitespace>
+              <ConsumeContainerWhitespace>{(consume ? "true" : "false")}</ConsumeContainerWhitespace>{(language.Length > 0 ? $"<Language>{language}</Language>" : string.Empty)}
               <DataSources><DataSource Name="Local"><ConnectionProperties><DataProvider>System.Data.DataSet</DataProvider><ConnectString>/* Local Connection */</ConnectString></ConnectionProperties><rd:DataSourceID>00000000-0000-0000-0000-000000000001</rd:DataSourceID></DataSource></DataSources>
               <DataSets><DataSet Name="Rows"><Query><DataSourceName>Local</DataSourceName><CommandText>/* Local Query */</CommandText></Query><Fields><Field Name="Name"><DataField>Name</DataField><rd:TypeName>System.String</rd:TypeName></Field></Fields></DataSet></DataSets>
               <Body>
@@ -313,6 +314,36 @@ public class RdlRenderingTests
         }
 
         images.Should().Contain(box => box.Style.Padding.Left.Points > 0);
+
+        // Fit stretches the picture to that size, FitProportional keeps its proportions (README, Images).
+        var fits = System.Text.RegularExpressions.Regex.Matches(text, "<Sizing>(Fit|FitProportional)</Sizing>").Select(match => match.Groups[1].Value).ToList();
+        images.Select(box => box.Children.OfType<ImageNode>().Single().Fit).Should().Equal(fits.Select(fit => fit == "Fit" ? ImageFit.Stretch : ImageFit.Proportional));
+        fits.Should().Contain("Fit").And.Contain("FitProportional");
+    }
+
+    /// <summary>The caller's title, author and language reach the document (<see cref="RdlRenderOptions.Metadata"/>), so a
+    /// PDF/UA document can be written from a report; without them the PDF/UA rules refuse it for its missing title, as
+    /// they refuse any document without one. The report's own language stays where the caller gives none.</summary>
+    [Fact]
+    public void The_metadata_of_the_options_reaches_the_document_so_a_PDF_UA_file_can_be_written()
+    {
+        var report = Report(Textbox("Hello", "Hello"));
+        var tagged = Pdf with { Profile = PdfProfile.PdfA3a.AndPdfUa1() };
+        var options = Options with { Metadata = new DocumentMetadata("Report title", "Report author") { Language = "en-US" } };
+
+        var pages = RdlRendering.ToPages(report, Rows(), options).Value.Output;
+        (pages.Metadata.Title, pages.Metadata.Author, pages.Metadata.Language).Should().Be(("Report title", "Report author", "en-US"));
+        var pdf = RdlRendering.ToPdf(report, Rows(), options, tagged);
+        pdf.IsSuccess.Should().BeTrue(pdf.IsFailure ? pdf.Error.ToString() : string.Empty);
+        Encoding.Latin1.GetString([.. pdf.Value.Output]).Should().Contain("/Title (Report title)").And.Contain("/Author (Report author)").And.Contain("/Lang (en-US)");
+
+        Parts(RdlRendering.ToPdf(report, Rows(), Options, tagged).Error).Select(error => error.Code).Should().Contain(PdfRenderErrorCodes.Conformance.PdfUa1.MissingTitle);
+        RdlRendering.ToPages(report, Rows(), Options).Value.Output.Metadata.Should().Be(new DocumentMetadata(null, null));
+
+        var dutch = Report(Textbox("Hello", "Hello"), language: "nl-NL");
+        RdlRendering.ToPages(dutch, Rows(), Options with { Metadata = new DocumentMetadata("Titel", null) }).Value.Output.Metadata.Language.Should().Be("nl-NL");
+        RdlRendering.ToPages(dutch, Rows(), options).Value.Output.Metadata.Language.Should().Be("en-US");
+        RdlRendering.ToPdf(dutch, Rows(), Options with { Metadata = new DocumentMetadata("Titel", null) }, tagged).IsSuccess.Should().BeTrue();
     }
 
     /// <summary>A run's colour, weight, style and language reach its text: the language on a span group where it differs
