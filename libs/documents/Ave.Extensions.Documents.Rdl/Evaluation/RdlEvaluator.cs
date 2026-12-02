@@ -636,7 +636,7 @@ internal sealed class RdlEvaluator
 
     /// <summary>The decimal a double equals, all its digits kept (a cast to decimal keeps only 15, so a double equal to a
     /// whole number of 16 or 17 digits would get a key of its own): a whole double through a whole number of any size, any
-    /// other by its shortest round-trip digits, each checked back; null when there is none.</summary>
+    /// other by the shortest digits that read back as the same double, each checked back; null when there is none.</summary>
     private static decimal? DecimalOf(double value)
     {
         if (!double.IsFinite(value) || Math.Abs(value) >= 7.9e28)
