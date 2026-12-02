@@ -2655,14 +2655,17 @@ def check_zero_height():
            good, total, notes)
 
 
+SOFT_HYPHEN = "­"
+
+
 def soft_hyphen_lines(text, inner):
     """The lines of `text` in a box of inner width `inner`: a soft hyphen counts as a hyphen, inside a line and at its
     end; a line ends at the last soft hyphen whose line fits, else after the most characters that fit."""
     def width(part):
-        return FONT.width(part.replace("­", "-"), 10, True)
+        return FONT.width(part.replace(SOFT_HYPHEN, "-"), 10, True)
     lines_ = []
     while width(text) > inner:
-        ends = [i + 1 for i, c in enumerate(text) if c == "­" and width(text[:i + 1]) <= inner]
+        ends = [i + 1 for i, c in enumerate(text) if c == SOFT_HYPHEN and width(text[:i + 1]) <= inner]
         cut = ends[-1] if ends else max(n for n in range(1, len(text)) if width(text[:n]) <= inner)
         lines_.append(text[:cut])
         text = text[cut:]
