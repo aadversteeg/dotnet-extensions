@@ -169,6 +169,18 @@ internal static class InputChecks
                 ((int)profile.GrowthDrift).ToString(System.Globalization.CultureInfo.InvariantCulture), "growth-drift", source);
         }
 
+        if (!Enum.IsDefined(profile.PlacedOverflow))
+        {
+            yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The placed overflow policy must be Refuse or SheetCutIntoPages.",
+                ((int)profile.PlacedOverflow).ToString(System.Globalization.CultureInfo.InvariantCulture), "placed-overflow", source);
+        }
+
+        if (!Enum.IsDefined(profile.PageEndLines))
+        {
+            yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The page end lines policy must be Cut or MovedPastHalfThousandthInch.",
+                ((int)profile.PageEndLines).ToString(System.Globalization.CultureInfo.InvariantCulture), "page-end-lines", source);
+        }
+
         if (!Enum.IsDefined(profile.SplitLineHalves))
         {
             yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The split line halves policy must be Exact or AtLeastOnePixel.",

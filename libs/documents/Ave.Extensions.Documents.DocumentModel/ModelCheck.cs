@@ -568,7 +568,8 @@ public static class ModelCheck
 
     /// <summary>A box that is no child of a placed box (a root, <paramref name="parent"/> null, or a child of another
     /// algorithm): it has no placement (else Input.Invalid.NotApplicable), and its border is centred
-    /// (<see cref="BorderPlacement.CentredCutByContainer"/>) only when it is a table cell, a child of a row.</summary>
+    /// (<see cref="BorderPlacement.CentredCutByContainer"/>) only when it is a table cell, a child of a row, or a placed box
+    /// (without a placement, its border is cut by its own box: a body's on the page area).</summary>
     private static Error? Unplaced(Box box, Box? parent)
     {
         if (box.Style.Placement is { } placement)
@@ -577,7 +578,7 @@ public static class ModelCheck
                 $"{placement.Left} {placement.Top} {placement.Width} {placement.Height}", "placement", box);
         }
 
-        if (box.Style.BorderPlacement != BorderPlacement.Inside && parent?.Style.TableDisplay != TableDisplay.Row && System.Enum.IsDefined(box.Style.BorderPlacement))
+        if (box.Style.BorderPlacement != BorderPlacement.Inside && parent?.Style.TableDisplay != TableDisplay.Row && box.Layout != LayoutAlgorithmId.Placed && System.Enum.IsDefined(box.Style.BorderPlacement))
         {
             return Problem(DocumentErrorCodes.Input.Invalid.NotApplicable, "Only a child of a placed box and a table cell have a border centred on their edge.",
                 box.Style.BorderPlacement.ToString(), "border-placement", box);

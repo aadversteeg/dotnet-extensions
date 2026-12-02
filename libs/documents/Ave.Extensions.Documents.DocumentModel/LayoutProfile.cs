@@ -15,7 +15,8 @@ public sealed record LayoutProfile
     /// <see cref="CellsBesideSlices.GoOn"/>, <see cref="RepeatedHeaderRows.AboveEverySlice"/>,
     /// <see cref="SliceRestEnd.InsideCell"/>, <see cref="CutRowAlignment.RestAlignedInItsPart"/>,
     /// <see cref="InlineBoxSnapping.Exact"/>, <see cref="MarkerSnapping.Exact"/>, <see cref="InkGapBand.AtText"/>,
-    /// <see cref="LineBreakRules.Standard"/>, <see cref="TextAdvances.Shaped"/>, <see cref="TextClip.None"/> and <see cref="GrowthDrift.None"/>.</summary>
+    /// <see cref="LineBreakRules.Standard"/>, <see cref="TextAdvances.Shaped"/>, <see cref="TextClip.None"/>, <see cref="GrowthDrift.None"/>, <see cref="PlacedOverflow.Refuse"/> and
+    /// <see cref="PageEndLines.Cut"/>.</summary>
     public static LayoutProfile Default { get; } = new();
 
     /// <summary>What happens to an image or a line box taller than the page area (<see cref="DocumentModel.MonolithicOverflow"/>).</summary>
@@ -90,6 +91,71 @@ public sealed record LayoutProfile
     /// <summary>Whether a placed box that grows to its content is exactly as high as its content, or a little higher, as
     /// ReportViewer prints it (<see cref="DocumentModel.GrowthDrift"/>).</summary>
     public GrowthDrift GrowthDrift { get; init; } = GrowthDrift.None;
+
+    /// <summary>Whether a placed box taller than its page is refused, or laid out as one sheet that the pages show part by
+    /// part, as ReportViewer prints a report (<see cref="DocumentModel.PlacedOverflow"/>).</summary>
+    public PlacedOverflow PlacedOverflow { get; init; } = PlacedOverflow.Refuse;
+
+    /// <summary>Whether a line of a placed box that a page end cuts stays cut, or starts on the next page
+    /// (<see cref="DocumentModel.PageEndLines"/>).</summary>
+    public PageEndLines PageEndLines { get; init; } = PageEndLines.Cut;
+}
+
+/// <summary>
+/// What a placed box without a placement (the root of a report's body) does when its content needs more than the page:
+/// a placed box does not break as a flow does.
+/// </summary>
+public enum PlacedOverflow
+{
+    /// <summary>The box never breaks: one taller than its room moves to the next page, and at the top of a page it is
+    /// refused (<c>Documents.Layout.DoesNotFit</c>).</summary>
+    Refuse,
+
+    /// <summary>
+    /// As ReportViewer prints a report (<c>tools/reference/reportviewer</c>, README, "How the reference breaks pages"): the
+    /// box is laid out once, as one sheet as high as its content needs, and page n shows the part of it from (n − 1) × H
+    /// to n × H at the top left of the body area, where H is the height of the body area; the box prints on the smallest
+    /// number of pages whose height holds the lowest new bottom of its children (<c>page-free-below</c>,
+    /// <c>page-body-space</c>, <c>page-body-grow-end</c>). Its own background fills the body area on every page and its
+    /// centred border (<see cref="BorderPlacement.CentredCutByContainer"/>) is cut by the body area on every page, all four
+    /// sides on each (<c>page-body-space</c>). The page ends add only these rules to the places of one page:
+    /// <list type="bullet">
+    /// <item>An item that crosses a page end is not moved: it is drawn on every page it reaches, whole, and the body area's
+    /// clip (<see cref="BodyClip.BodyArea"/>) cuts it; a line of text is drawn on the page that holds its top
+    /// (<c>page-free-cross</c>, <c>page-rect-cross</c>, <c>page-rules</c>).</item>
+    /// <item>An item that is kept whole (<see cref="BoxStyle.BreakInside"/> <see cref="BreakInside.Avoid"/>, RDL's
+    /// <c>KeepTogether</c>) and an image, which is kept whole by itself, start at the page end they cross when they are, as
+    /// they would be without page ends, not higher than H; higher, they are cut as any item (<c>page-free-cross-keep</c>,
+    /// <c>page-rect-cross-keep</c>, <c>page-keep-limit-h</c>, <c>-over</c>, <c>page-image-cross</c>,
+    /// <c>page-image-tall</c>).</item>
+    /// <item>What moves or grows at a page end moves the other items by the rule of one page, as growth does
+    /// (<c>page-keep-beside</c>, <c>page-side-cross</c>).</item>
+    /// </list>
+    /// Lines of text that a page end cuts follow <see cref="LayoutProfile.PageEndLines"/>. The pages across of a body
+    /// wider than the page area are not built: the RDL front-end refuses such a body.
+    /// </summary>
+    SheetCutIntoPages,
+}
+
+/// <summary>
+/// What happens to a line of text in a placed box whose bottom passes a page end, under
+/// <see cref="PlacedOverflow.SheetCutIntoPages"/>.
+/// </summary>
+public enum PageEndLines
+{
+    /// <summary>The line stays where it is and is cut by the page end, as every other item.</summary>
+    Cut,
+
+    /// <summary>
+    /// As ReportViewer prints it (<c>tools/reference/reportviewer</c>, README, "Text lines move"): a line whose bottom
+    /// would pass a page end by half a thousandth of an inch (0.036 pt) or more starts at that page end, at the top of the
+    /// next page, and the lines after it follow it; a line passing it by less stays (<c>page-line-end</c>,
+    /// <c>page-line-end-fine</c>: by 0.035 it stays, by 0.036 it moves). A box that grows
+    /// (<see cref="Placement.Grows"/>) grows by the distance its lines moved, and that growth moves the items under it as
+    /// any growth does (<c>page-tall-text</c>: 287.68 + 10.344 = 298.024; <c>page-grow-push</c>); a box that does not grow
+    /// keeps its height while its lines still move (<c>page-no-grow-cut</c>). A line higher than the page is not moved.
+    /// </summary>
+    MovedPastHalfThousandthInch,
 }
 
 /// <summary>
