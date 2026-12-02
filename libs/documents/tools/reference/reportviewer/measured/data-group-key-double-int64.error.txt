@@ -1,0 +1,3 @@
+Microsoft.Reporting.WinForms.LocalProcessingException: An error occurred during local report processing.
+Microsoft.ReportingServices.ReportProcessing.ProcessingAbortedException: An error has occurred during report processing.
+Microsoft.ReportingServices.ReportProcessing.ReportProcessingException: The processing of GroupExpression for the tablix ‘KeyTable’ cannot be performed. Cannot compare data of types System.Int64 and System.Double. Please check the data type returned by the GroupExpression.

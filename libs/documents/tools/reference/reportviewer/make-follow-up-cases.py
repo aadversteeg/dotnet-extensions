@@ -1,5 +1,5 @@
 """Writes the follow-up cases of cases/: the drift of grown boxes (drift-*), where a line may end (breaks-*), and
-smaller questions of text, layout, values and subreports (text-*, layout-*, value-*, sub-*) that the earlier cases
+smaller questions of text, layout, values and subreports (text-*, layout-*, page-*, data-*) that the earlier cases
 left open. One .rdlc (schema 2008/01) and one .json per case.
 
 Usage: python make-follow-up-cases.py [cases folder]
@@ -31,9 +31,8 @@ pt, HEADER, MARGIN = text_cases.pt, text_cases.HEADER, text_cases.MARGIN
 PITCH = {8: 11.304, 10: 14.184, 14: 19.8}
 PADDING = 2
 GAP = 2
-# The PDF writes every place with seven significant digits, measured from the page's bottom: under 10000 pt that is
-# three decimals or more, so every page of these cases stays below it, and each chain ends near the page's bottom,
-# where the last boxes are written with four or five decimals.
+# The PDF writes every place with seven significant digits and at most three decimals, measured from the page's
+# bottom: under 10000 pt that is three decimals, so every page of these cases stays below it.
 PAGE_LIMIT = 9990
 COLOURS = ("#E0A060", "#60A0E0")
 
@@ -115,9 +114,9 @@ def drift_rectangle():
 DRIFT_ROWS = 280
 
 
-def drift_table(list_=False):
-    """A table of one column whose detail row (one line, 18.184) holds Text of two lines, 300 rows; U under it. As a
-    list: the row's cell holds a rectangle with that box at 0, 0 (block 20 high)."""
+def drift_table(list_=False, top=0, lines=2, count=DRIFT_ROWS):
+    """A table of one column at `top` whose detail row (one line, 18.184) holds Text of `lines` lines, `count` rows
+    (280 by default); U under it. As a list: the row's cell holds a rectangle with that box at 0, 0 (block 20 high)."""
     scene = layout.Scene()
     if list_:
         def block(s):
@@ -127,15 +126,15 @@ def drift_table(list_=False):
     else:
         cells = [(18.184, [layout.Cell("=Fields!Text.Value", background="#60A0E0")])]
         row = 18.184
-    table = layout.tablix(scene, "T", 0, 0, (100,), cells, [layout.detail_member("T")], background="#20A060")
-    under = scene.text("U", 0, row + GAP, 100, 18.184, value="u", background="#A020E0", record=False)
-    body = row + GAP + 18.184
-    page = int(DRIFT_ROWS * (row + PITCH[10]) + 2 * MARGIN + 100)
+    table = layout.tablix(scene, "T", 0, top, (100,), cells, [layout.detail_member("T")], background="#20A060")
+    under = scene.text("U", 0, top + row + GAP, 100, 18.184, value="u", background="#A020E0", record=False)
+    body = top + row + GAP + 18.184
+    page = int(top + count * (row + (lines - 1) * PITCH[10]) + 2 * MARGIN + 100)
     return tall_report([table, under], 120, body, page, data=layout.ROW_FIELDS)
 
 
-def drift_table_rows():
-    return [{"Name": f"r{index + 1}", "Text": lines_text(2), "Kind": "k", "Colour": None} for index in range(DRIFT_ROWS)]
+def drift_table_rows(lines=2, count=DRIFT_ROWS):
+    return [{"Name": f"r{index + 1}", "Text": lines_text(lines), "Kind": "k", "Colour": None} for index in range(count)]
 
 
 def drift_page():
@@ -179,7 +178,9 @@ BREAK_FORMS = {
 
 
 def text_width(text, size=10):
-    """The measured width (kerned), a tab counted as a space, the no-break hyphen (not in Lato) as a hyphen."""
+    """The measured width (kerned), a tab counted as a space; the no-break hyphen, which Lato lacks, is sized here as a
+    hyphen (the box widths of the cases rest on that); the reference measures and draws it as Lato's missing-glyph box
+    (glyph 0)."""
     return text_cases.REGULAR.width(text.replace("\t", " ").replace("‑", "-"), size, kerning=True)
 
 
@@ -211,7 +212,7 @@ def long_word_case():
 def break_cases(folder):
     for form in BREAK_FORMS:
         write(folder, f"breaks-{form}", break_case(PUNCTUATION + OTHER_BREAK_CHARACTERS, form))
-        # Lato has no no-break hyphen (U+2011): another font draws it, in a case of its own.
+        # Lato has no no-break hyphen (U+2011): it is drawn as Lato's missing-glyph box (glyph 0), in a case of its own.
         write(folder, f"breaks-{form}-no-break-hyphen", break_case(["‑"], form))
     write(folder, "breaks-long-words", long_word_case())
 
@@ -511,6 +512,177 @@ FAILS = {
 }
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Cases that tell readings apart: chains whose boxes do not grow to fit (designed higher than their text, without
+# `CanGrow`, empty), chains whose order or neighbours differ, tables at another place and with other rows; a soft
+# hyphen at a line end in boxes of several widths; a null in a detail row of 8; items of no height that tie in left;
+# currency strings without a space and number keys whose prints differ.
+
+TELL_COUNT = 200
+
+
+def chain_report(boxes, body_width=120):
+    """`boxes`: (name, left, top, height, value, can grow) in definition order; the page ends 30 pt under the lowest."""
+    items = [text_cases.textbox(name, left, top, 100, height, value, 10, can_grow=grow, background=COLOURS[index % 2])
+             for index, (name, left, top, height, value, grow) in enumerate(boxes)]
+    bottom = max(top + height for _, _, top, height, _, _ in boxes)
+    return tall_report(items, body_width, bottom, int(bottom + 2 * MARGIN + 30))
+
+
+def tell_chain(kind):
+    """TELL_COUNT boxes of 10 pt one under another, GAP apart: `tall` designed 20 high (one line needs 18.184),
+    `fixed` one line without `CanGrow`, `empty` an empty value, `reverse` one line, defined from the lowest up."""
+    height = 20 if kind == "tall" else PITCH[10] + 2 * PADDING
+    value = "" if kind == "empty" else "a"
+    boxes = [(f"C{index}", 0, index * (height + GAP), height, value, kind != "fixed") for index in range(TELL_COUNT)]
+    return chain_report(boxes[::-1] if kind == "reverse" else boxes)
+
+
+BESIDE_COUNT = 60
+
+
+def tell_two_columns():
+    """Column A (TELL_COUNT boxes at left 0, defined first) and column B beside it (BESIDE_COUNT boxes at left 130,
+    defined after A) at the same tops: B ends above most of A."""
+    height = PITCH[10] + 2 * PADDING
+    boxes = [(f"A{index}", 0, index * (height + GAP), height, "a", True) for index in range(TELL_COUNT)]
+    boxes += [(f"B{index}", 130, index * (height + GAP), height, "b", True) for index in range(BESIDE_COUNT)]
+    return chain_report(boxes, body_width=240)
+
+
+# The table rows of the 2048 mm question: a table that starts lower, and rows that grow to three lines.
+TABLE_OFFSET = {"top": 1000, "count": 211}
+TABLE_TALL = {"lines": 3, "count": 160}
+
+# A soft hyphen at a line end: (text, inner width). Lato at 10 pt, kerned: `Extraordinary` 59.33, a hyphen 3.715.
+SOFT_HYPHEN_WIDTHS = [
+    ("Extraordinary­wordlength", 60), ("Extraordinary­wordlength", 61.5),
+    ("Extraordinary­wordlength", 63), ("Extraordinary­wordlength", 64.5),
+    ("Extra­ordinary­wordlength", 64), ("Extra­ordinary­wordlength", 65.5),
+    ("Extra­ordinary­wordlength", 67.5),
+]
+
+
+def soft_hyphen_widths_case():
+    items = [text_cases.textbox(f"W{index}", 0, index * 70, inner + 4, 18.184, text, 10, background=COLOURS[index % 2])
+             for index, (text, inner) in enumerate(SOFT_HYPHEN_WIDTHS)]
+    return text_cases.report(items, 200, len(SOFT_HYPHEN_WIDTHS) * 70)
+
+
+def null_row_case():
+    """A table of one column whose detail row is 8 high, its growing cell holding Text; U under it."""
+    scene = layout.Scene()
+    table = layout.tablix(scene, "T", 0, 0, (100,), [(8, [layout.Cell("=Fields!Text.Value")])],
+                          [layout.detail_member("T")], background="#20A060")
+    under = scene.text("U", 0, 20, 100, value="u", background="#A020E0", record=False)
+    return tall_report([table, under], 120, 40, 300, data=layout.ROW_FIELDS)
+
+
+NULL_ROWS = [{"Name": "r1", "Text": "", "Kind": "k", "Colour": None},
+             {"Name": "r2", "Text": None, "Kind": "k", "Colour": None},
+             {"Name": "r3", "Text": None, "Kind": "k", "Colour": None},
+             {"Name": "r4", "Text": "x", "Kind": "k", "Colour": None},
+             {"Name": "r5", "Text": None, "Kind": "k", "Colour": None}]
+
+# (name, left, top, height, lines) in definition order: J then Z7 at one top and left; Z8, L, Z9 at another.
+ZERO_TIES = [("J", 0, 0, 20, 3), ("Z7", 0, 0, 0, 1), ("K", 0, 30, 20, 1),
+             ("Z8", 0, 200, 0, 1), ("L", 0, 200, 20, 3), ("Z9", 0, 200, 0, 1), ("M", 0, 230, 20, 1)]
+
+
+def zero_ties_case():
+    s = layout.Scene()
+    items = [s.text(name, left, top, height=height, lines=lines, value=(name.lower() if height == 0 else None))
+             for name, left, top, height, lines in ZERO_TIES]
+    return layout.report(items, 600, design=s.design)
+
+
+KIND_FIELDS = {"I": "Int32", "L": "Int64", "Dbl": "Double", "Dec": "Decimal", "Max32": "Int32", "Max64": "Int64",
+               "Name": "String"}
+
+
+def kind_rows(*kinds):
+    """One row per (name, field, value): that field holds the value, the other three key fields are null."""
+    return [dict({"I": None, "L": None, "Dbl": None, "Dec": None, "Max32": 2147483647, "Max64": 9223372036854775807},
+                 Name=name, **{field: value}) for name, field, value in kinds]
+
+
+DECIMAL_ONE, INT32_ONE, INT64_ONE, DOUBLE_ONE = (("decimal", "Dec", "1.0"), ("int32", "I", 1), ("int64", "L", 1),
+                                                 ("double", "Dbl", 1.0))
+KIND_DATA = {
+    # The key per row, printed with the Int32 and the Int64 maximum added.
+    "Kinds": kind_rows(DECIMAL_ONE, INT32_ONE, INT64_ONE, DOUBLE_ONE),
+    # A group on keys of Int32, Int64 and Double, the Int32 first (as `data-guessed-values`): the group prints the
+    # first row's key.
+    "Numbers": kind_rows(INT32_ONE, INT64_ONE, DOUBLE_ONE, ("int32 again", "I", 1)),
+}
+KEY = "Fields!I.Value + Fields!L.Value + Fields!Dbl.Value + Fields!Dec.Value"
+CURRENCY_FIELDS = {"DollarNoSpace": "String", "EuroNoSpace": "String"}
+CURRENCY_DATA = {"Currency": {"fields": CURRENCY_FIELDS, "rows": [{"DollarNoSpace": "$5", "EuroNoSpace": "€5"}]}}
+
+
+def key_group_table(name, data_set, top):
+    group_rows = data.labelled("group", [["First(Name)", "=First(Fields!Name.Value)", "CountRows()", "=CountRows()"],
+                                         ["key", f"={KEY}", "key + Max64", f"={KEY} + Fields!Max64.Value"]])
+    return data.table(name, data_set, top + data.ROW, [], [], [], group=(f"{name}Key", f"={KEY}", group_rows, []))
+
+
+def currency_kinds_case(language):
+    """`"$5" + 7` and `"€5" + 7`; per row of Kinds the key (a Decimal 1.0, an Int32 1, an Int64 1, a Double 1, the
+    other three fields null) and the key plus the Int32 and the Int64 maximum; a group on that key over Numbers."""
+    rows = [Row("$5 + 7", f"={data.first('DollarNoSpace', 'Currency')} + 7"),
+            Row("euro 5 + 7", f"={data.first('EuroNoSpace', 'Currency')} + 7")]
+    items, top = data.column(rows)
+    detail = data.labelled("row", [["Name", "=Fields!Name.Value", "key", f"={KEY}"],
+                                   ["key + Max32", f"={KEY} + Fields!Max32.Value", "key + Max64",
+                                    f"={KEY} + Fields!Max64.Value"]])
+    item, top = data.table("RowTable", "Kinds", top + data.ROW, [], detail, [])
+    items.append(item)
+    item, top = key_group_table("KeyTable", "Numbers", top)
+    items.append(item)
+    return data.report(items, top, {"Currency": (CURRENCY_FIELDS, None), "Kinds": (KIND_FIELDS, None),
+                                    "Numbers": (KIND_FIELDS, None)}, language=language)
+
+
+def decimal_key_case():
+    """A group on the key over Keys alone."""
+    item, top = key_group_table("KeyTable", "Keys", 0)
+    return data.report([item], top, {"Keys": (KIND_FIELDS, None)})
+
+
+# Groups on two rows whose keys are of two number types, in both orders: data-group-key-<first>-<second>.
+KEY_KINDS = {"int32": INT32_ONE, "int64": INT64_ONE, "double": DOUBLE_ONE, "decimal": DECIMAL_ONE}
+KEY_PAIR_CASES = {f"data-group-key-{first}-{second}": kind_rows(KEY_KINDS[first], KEY_KINDS[second])
+                  for first in KEY_KINDS for second in KEY_KINDS if first != second}
+
+
+def telling_cases(folder, fails=None):
+    for kind in ("tall", "fixed", "empty", "reverse"):
+        write(folder, f"drift-{kind}", tell_chain(kind))
+    write(folder, "drift-two-columns", tell_two_columns())
+    write(folder, "drift-table-offset", drift_table(**TABLE_OFFSET),
+          {"Rows": {"fields": layout.ROW_FIELDS, "rows": drift_table_rows(count=TABLE_OFFSET["count"])}})
+    write(folder, "drift-table-tall-rows", drift_table(**TABLE_TALL),
+          {"Rows": {"fields": layout.ROW_FIELDS, "rows": drift_table_rows(**TABLE_TALL)}})
+    write(folder, "breaks-soft-hyphen-widths", soft_hyphen_widths_case())
+    write(folder, "text-table-null-row", null_row_case(), {"Rows": {"fields": layout.ROW_FIELDS, "rows": NULL_ROWS}})
+    write(folder, "layout-zero-height-ties", zero_ties_case())
+    given = dict(CURRENCY_DATA, **{name: {"fields": KIND_FIELDS, "rows": rows} for name, rows in KIND_DATA.items()})
+    for suffix, language in (("", None), ("-report-nl-nl", "nl-NL")):
+        data.write_definition(folder, "data-currency-key-kinds" + suffix, currency_kinds_case(language))
+        data.write_case(folder, "data-currency-key-kinds" + suffix, "data-currency-key-kinds" + suffix,
+                        data_sets=given)
+    for name, rows in KEY_PAIR_CASES.items():
+        data.write_definition(folder, name, decimal_key_case())
+        data.write_case(folder, name, name, data_sets={"Keys": {"fields": KIND_FIELDS, "rows": rows}},
+                        fails=(fails or {}).get(name))
+
+
+# Group keys that the reference cannot compare: the innermost exception's fragment.
+TELLING_FAILS = {f"data-group-key-{a}-{b}": f"Cannot compare data of types System.{kinds[1]} and System.{kinds[0]}."
+                 for a, b, kinds in (("decimal", "double", ("Decimal", "Double")), ("double", "decimal", ("Double", "Decimal")),
+                                     ("double", "int64", ("Double", "Int64")), ("int64", "double", ("Int64", "Double")))}
+
+
 def main():
     folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "cases")
     os.makedirs(folder, exist_ok=True)
@@ -519,6 +691,7 @@ def main():
     text_cases_(folder)
     layout_cases_(folder)
     value_cases(folder, FAILS)
+    telling_cases(folder, TELLING_FAILS)
 
 
 if __name__ == "__main__":

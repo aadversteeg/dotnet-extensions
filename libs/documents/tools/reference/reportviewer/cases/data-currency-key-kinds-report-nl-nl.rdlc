@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <Language>nl-NL</Language>
+  <Body>
+    <ReportItems>
+      <Textbox Name="R0Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>$5 + 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R0Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!DollarNoSpace.Value, "Currency") + 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R1Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>euro 5 + 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>16pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R1Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!EuroNoSpace.Value, "Currency") + 7</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>16pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Tablix Name="RowTable">
+        <TablixBody>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
+          <TablixRows>
+<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
+      <Textbox Name="RowTabler0c0">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>row Name</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="RowTabler0c1">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!Name.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="RowTabler0c2">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>row key</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="RowTabler0c3">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!I.Value + Fields!L.Value + Fields!Dbl.Value + Fields!Dec.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell></TablixCells></TablixRow>
+<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
+      <Textbox Name="RowTabler1c0">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>row key + Max32</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="RowTabler1c1">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!I.Value + Fields!L.Value + Fields!Dbl.Value + Fields!Dec.Value + Fields!Max32.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="RowTabler1c2">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>row key + Max64</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="RowTabler1c3">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!I.Value + Fields!L.Value + Fields!Dbl.Value + Fields!Dec.Value + Fields!Max64.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell></TablixCells></TablixRow>
+          </TablixRows>
+        </TablixBody>
+        <TablixColumnHierarchy><TablixMembers><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember></TablixMembers></TablixColumnHierarchy>
+        <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="RowTableDetails" /><TablixMembers><TablixMember></TablixMember><TablixMember></TablixMember></TablixMembers></TablixMember></TablixMembers></TablixRowHierarchy>
+        <DataSetName>Kinds</DataSetName>
+        <Top>48pt</Top>
+        <Left>0pt</Left>
+        <Height>32pt</Height>
+        <Width>570pt</Width>
+        <Style />
+      </Tablix>
+      <Tablix Name="KeyTable">
+        <TablixBody>
+          <TablixColumns><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn><TablixColumn><Width>195pt</Width></TablixColumn><TablixColumn><Width>90pt</Width></TablixColumn></TablixColumns>
+          <TablixRows>
+<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
+      <Textbox Name="KeyTabler0c0">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group First(Name)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KeyTabler0c1">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!Name.Value)</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KeyTabler0c2">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KeyTabler0c3">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=CountRows()</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell></TablixCells></TablixRow>
+<TablixRow><Height>16pt</Height><TablixCells><TablixCell><CellContents>
+      <Textbox Name="KeyTabler1c0">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group key</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KeyTabler1c1">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!I.Value + Fields!L.Value + Fields!Dbl.Value + Fields!Dec.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KeyTabler1c2">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>group key + Max64</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell><TablixCell><CellContents>
+      <Textbox Name="KeyTabler1c3">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!I.Value + Fields!L.Value + Fields!Dbl.Value + Fields!Dec.Value + Fields!Max64.Value</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+        </CellContents></TablixCell></TablixCells></TablixRow>
+          </TablixRows>
+        </TablixBody>
+        <TablixColumnHierarchy><TablixMembers><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember><TablixMember></TablixMember></TablixMembers></TablixColumnHierarchy>
+        <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="KeyTableKey"><GroupExpressions><GroupExpression>=Fields!I.Value + Fields!L.Value + Fields!Dbl.Value + Fields!Dec.Value</GroupExpression></GroupExpressions></Group><TablixMembers><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember><TablixMember><KeepWithGroup>After</KeepWithGroup></TablixMember></TablixMembers></TablixMember></TablixMembers></TablixRowHierarchy>
+        <DataSetName>Numbers</DataSetName>
+        <Top>96pt</Top>
+        <Left>0pt</Left>
+        <Height>32pt</Height>
+        <Width>570pt</Width>
+        <Style />
+      </Tablix>
+    </ReportItems>
+    <Height>128pt</Height>
+  </Body>
+  <Width>570pt</Width>
+  <Page>
+    <PageHeight>368pt</PageHeight>
+    <PageWidth>610pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+  <DataSources>
+    <DataSource Name="Local">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local Connection */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>00000000-0000-0000-0000-000000000001</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="Currency">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="DollarNoSpace"><DataField>DollarNoSpace</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="EuroNoSpace"><DataField>EuroNoSpace</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+    <DataSet Name="Kinds">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="I"><DataField>I</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="L"><DataField>L</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="Dbl"><DataField>Dbl</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Dec"><DataField>Dec</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Max32"><DataField>Max32</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="Max64"><DataField>Max64</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="Name"><DataField>Name</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+    <DataSet Name="Numbers">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="I"><DataField>I</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="L"><DataField>L</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="Dbl"><DataField>Dbl</DataField><rd:TypeName>System.Double</rd:TypeName></Field>
+        <Field Name="Dec"><DataField>Dec</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+        <Field Name="Max32"><DataField>Max32</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="Max64"><DataField>Max64</DataField><rd:TypeName>System.Int64</rd:TypeName></Field>
+        <Field Name="Name"><DataField>Name</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+</Report>

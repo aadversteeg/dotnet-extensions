@@ -535,6 +535,22 @@ def wide_in_rect_consume_false(c):
     return items, height, dict(options, consume=False)
 
 
+def wide_apart(consume):
+    """R (200 x 110 at 0, 30) holds S (100 x 40 at 10, 10) whose body is 250 wide, Y right of S (120 to 180), Q under S
+    and left of Y (10 to 115), and Z under Q, the rightmost child (10 to 195), right of nothing: S widens by 150, Y moves
+    by 145 (260 less Q's 115) and the children's rightmost edge by 130 (195 to 325). X right of R; B under R."""
+    def case(c):
+        s = c.scene
+
+        def children(at):
+            return (subreport(c, "S", "Inner", 10, 10, 100, 40, wide_inner(250), offset=at)
+                    + s.text("Y", 120, 10, 60, 20, offset=at) + s.text("Q", 10, 55, 105, 20, offset=at)
+                    + s.text("Z", 10, 80, 185, 20, offset=at))
+        items = [s.rectangle("R", 0, 30, 200, 110, children), s.text("X", 220, 40, 60), s.text("B", 0, 150)]
+        return items, 190, ({} if consume else {"consume": False})
+    return case
+
+
 def mixed_cell_inner():
     """The table of `Lines` (columns 100 + 100) and W, right of it from 200 to 260, shown only for the key r2: the
     instances of one column are 200 wide, and 260 for r2."""
@@ -653,6 +669,8 @@ DEFINITIONS = {
     "sub-language-none": language_none,
     "sub-language-nested": language_nested,
     "sub-body-double-border": body_place(plain_inner(60, border=("Solid", "Green")), border=SOLID_BLACK),
+    "sub-wide-rect-apart": wide_apart(True),
+    "sub-wide-rect-apart-consume-false": wide_apart(False),
 }
 
 THREE = "\r\n".join(("a", "b", "c"))

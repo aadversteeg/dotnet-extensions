@@ -1,0 +1,47 @@
+{
+  "report": "text-table-null-row.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": null,
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r3",
+          "Text": null,
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r4",
+          "Text": "x",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r5",
+          "Text": null,
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  }
+}

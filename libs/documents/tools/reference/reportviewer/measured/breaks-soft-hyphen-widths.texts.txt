@@ -1,0 +1,7 @@
+1 22.000 22.000 Extraordinary\n­wordlength
+1 22.000 106.184 Extraordinary\n­wordlength
+1 22.000 190.369 Extraordinary\n­wordlength
+1 22.000 274.553 Extraordinary­\nwordlength
+1 22.000 358.737 Extra­\nordinary­\nwordlength
+1 22.000 457.106 Extra­\nordinary­\nwordlength
+1 22.000 555.474 Extra­ordinary­\nwordlength
