@@ -719,7 +719,8 @@ public static class GreedyLineBreaker
         /// clusters that fit, shaped as the line shows them, and after one cluster when none fits. A place is a cut only
         /// where the character before it lies in a run that breaks anywhere (<see cref="BreakableSegments.LineEndRules.BreaksAnywhere"/>),
         /// with drawn text before it and drawn text or a space after it: no forced break or edge of an inline box on either
-        /// side. So a word whose first character alone is wider than the line keeps that character on the line and the
+        /// side, and no ASCII white space before it. Not measured: a no-break space or other white space outside ASCII is
+        /// drawn text here, so a word is cut beside it as beside any other character. So a word whose first character alone is wider than the line keeps that character on the line and the
         /// space after it starts the next one, where it would hang after a character that fits (<c>t2-digits-8</c>: the
         /// narrowest boxes print <c>1</c>, <c>2</c>, a space, <c>3</c>, <c>4</c> where wider ones print <c>1</c>, <c>2 </c>,
         /// <c>3</c>, <c>4</c>). The line ends at no word break and shows no hyphen. Measured on ReportViewer's print (README of <c>tools/reference/reportviewer</c>,
@@ -780,7 +781,10 @@ public static class GreedyLineBreaker
 
             return Line(start, firstPlace, breaksHere: true).OnSuccessMap(line => (CutLine?)new CutLine(line, firstPlace));
 
-            bool IsDrawn(int offset) => !char.IsWhiteSpace(text[offset])
+            // Not measured: white space outside ASCII (a no-break space, a narrow no-break space, the other spaces of class
+            // Zs) is cut beside like any other character where the line is full; only the ASCII white space and the line
+            // separators are not drawn text.
+            bool IsDrawn(int offset) => text[offset] is not (' ' or '\t' or '\n' or '\v' or '\f' or '\r' or '\u0085' or '\u2028' or '\u2029')
                 && _glyphs[paragraph.FirstEndingAfter(offset)].Glyph.Edge == InlineBoxEdge.None;
         }
 
