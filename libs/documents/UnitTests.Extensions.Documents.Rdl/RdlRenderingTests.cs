@@ -205,6 +205,14 @@ public class RdlRenderingTests
     public void A_value_is_laid_out_by_the_reference_s_line_and_space_rules(string value, string text) =>
         RdlBoxTranslation.Text(value).Should().Be(text);
 
+    private static IEnumerable<TextRun> Runs(IEnumerable<Node> nodes) =>
+        nodes.SelectMany(node => node switch
+        {
+            TextRun run => [run],
+            InlineGroup group => Runs(group.Children),
+            _ => [],
+        });
+
     private static IEnumerable<Box> Boxes(Box box)
     {
         yield return box;
@@ -225,15 +233,18 @@ public class RdlRenderingTests
         var paragraphs = Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).Select(box => box.Style.TextAlign).ToList();
         paragraphs.Should().Equal(TextAlign.Right, TextAlign.Left, TextAlign.Center);
         Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).Should().OnlyContain(box => box.Style.Text!.WhiteSpaceCollapse == WhiteSpaceCollapse.Preserve);
-        Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).SelectMany(box => box.Children.OfType<TextRun>()).Should().OnlyContain(run => run.Style.OverflowWrap == OverflowWrap.Anywhere);
     }
 
     /// <summary>The front-end asks for ReportViewer's text rules and line ends (README of the reference, "What the reference
-    /// does") and keeps every other policy at its default.</summary>
+    /// does") and keeps every other policy at its default; every run, also one in a span of its own language, cuts a word
+    /// wider than its box.</summary>
     [Fact]
     public void The_document_asks_for_ReportViewer_s_text_rules()
     {
-        var profile = Document(Textbox("Text", "Text")).Profile;
+        var document = Document(Textbox("Text", "Text") + Textbox("Two", "Two", top: 30, run: "<FontFamily>Lato</FontFamily><Language>nl-NL</Language>"));
+        var profile = document.Profile;
+        var runs = Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).SelectMany(box => Runs(box.Children)).ToList();
+        runs.Should().HaveCount(2).And.OnlyContain(run => run.Style.OverflowWrap == OverflowWrap.Anywhere);
 
         profile.Should().Be(LayoutProfile.Default with
         {
