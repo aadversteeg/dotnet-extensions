@@ -147,10 +147,10 @@ with its case's numbers in `PlacedLayoutTests`:
   the designed bottom (`layout-push-beside`, `-overlap`); it moves with the lowest new bottom (`layout-push-two-above`)
   and keeps its gap only to the lowest bottom (`layout-push-above-fixed`, `-passed`: B at 104.92 on the page; `overlap-push`);
   moves add up along a chain and an item that does not grow and ends lower takes the growth up (`layout-push-chain-pure`,
-  `layout-push-chain`). The items are taken by their designed tops, then by their designed heights, so an item of no
-  height is above every item that starts at its top whatever the order of the model; of two items of no height at one top,
-  which the sentence makes each above the other, the first in the model is above the second (not measured: the engine's
-  choice). The items above are kept in a heap by their designed bottoms: O(n log n) in the children.
+  `layout-push-chain`). The items are taken by their designed tops, then by their designed lefts, then in the order of
+  the model, and an item of no height is above an item that starts at its top only when it comes first so
+  (`layout-zero-height`: left of it, or at the same left and before it in the model; one right of it, or after it at the
+  same left, is not above it). The items above are kept in a heap by their designed bottoms: O(n log n) in the children.
 - A child laid out by flow, inline or image is as high as its height, or as its content where that is higher and the
   child grows, never lower (`layout-push-no-grow`, `layout-empty-values`). A table (a child laid out by tracks) is as high
   as the rows it prints, also lower than designed (`table-repeat-0`: the item under it moves up by 20 pt), and a placed
