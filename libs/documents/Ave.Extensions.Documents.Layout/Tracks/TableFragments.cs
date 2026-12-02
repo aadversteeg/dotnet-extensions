@@ -134,11 +134,14 @@ internal static class TableFragments
             }
         }
 
+        // Made once per page, so each row finds its cells and their tops without a walk over all rows and cells.
+        var topOf = content.Rows.ToDictionary(placed => placed.Row, placed => placed.Top);
+        var cellsOf = content.Cells.ToLookup(cell => table.Grid.Cells[cell.Cell].Row);
         foreach (var run in runs)
         {
             var top = run[0].Top;
             var height = run[^1].Top + run[^1].Height - top;
-            ValueList<PlacedFragment> rows = [.. run.Select(row => new PlacedFragment(new Point(0, row.Top - top), Row(table, content, row, innerWidth)))];
+            ValueList<PlacedFragment> rows = [.. run.Select(row => new PlacedFragment(new Point(0, row.Top - top), Row(table, topOf, cellsOf[row.Row], row, innerWidth)))];
             yield return new PlacedFragment(
                 new Point(table.GridStart, top),
                 new BoxFragment(table.Grid.Rows[run[0].Row].Group, new Size(innerWidth, height), rows, IsRepeated: run[0].IsRepeated));
@@ -162,13 +165,13 @@ internal static class TableFragments
         return content.Rows.Concat(continued).OrderBy(row => row.Row);
     }
 
-    /// <summary>A row with the cells that start in it; a cell that spans rows reaches below the row's own box.</summary>
-    private static BoxFragment Row(TableGeometry table, TablePage.Content content, TablePage.PlacedRow row, double innerWidth)
+    /// <summary>A row with the cells that start in it (<paramref name="starting"/>, in the page's order); a cell that spans
+    /// rows reaches below the row's own box. <paramref name="topOf"/> holds the top of every row on the page.</summary>
+    private static BoxFragment Row(TableGeometry table, Dictionary<int, double> topOf, IEnumerable<TablePage.PlacedCell> starting, TablePage.PlacedRow row, double innerWidth)
     {
-        var topOf = content.Rows.ToDictionary(placed => placed.Row, placed => placed.Top);
         ValueList<PlacedFragment> cells =
         [
-            .. content.Cells.Where(cell => table.Grid.Cells[cell.Cell].Row == row.Row)
+            .. starting
                 .Select(cell => new PlacedFragment(
                     new Point(table.ColumnX[table.Grid.Cells[cell.Cell].Column] - table.GridStart, topOf[cell.TopRow] - row.Top),
                     cell.Fragment)),
@@ -231,16 +234,31 @@ internal static class TableFragments
     private static IEnumerable<PlacedFragment> VerticalRules(TableGeometry table, ImmutableList<TablePage.PlacedRow> rows, ImmutableList<TablePage.LineAt> lines)
     {
         var halves = table.Environment.Profile.SplitLineHalves;
+        // The first painted line above and below each row, found once per page, not once per row and boundary.
+        var (aboveOf, belowOf) = (new Dictionary<int, TablePage.LineAt>(), new Dictionary<int, TablePage.LineAt>());
+        foreach (var placed in lines.Where(placed => placed.Part != TablePage.LinePart.Unpainted))
+        {
+            if (placed.Below is { } under)
+            {
+                aboveOf.TryAdd(under, placed);
+            }
+
+            if (placed.Above is { } over)
+            {
+                belowOf.TryAdd(over, placed);
+            }
+        }
+
         for (var boundary = 0; boundary <= table.Grid.ColumnCount; boundary++)
         {
             var line = boundary;
             var segments = rows.Select(row =>
             {
                 var side = CollapsedBorders.Vertical(table.Box, table.Grid, row.Row, line);
-                var top = lines.FirstOrDefault(placed => placed.Below == row.Row && placed.Part != TablePage.LinePart.Unpainted) is { } above
+                var top = aboveOf.TryGetValue(row.Row, out var above)
                     ? Top(table, above, line, side, halves)
                     : row.Top;
-                var bottom = lines.FirstOrDefault(placed => placed.Above == row.Row && placed.Part != TablePage.LinePart.Unpainted) is { } below
+                var bottom = belowOf.TryGetValue(row.Row, out var below)
                     ? Bottom(table, below, line, side)
                     : row.Top + row.Height;
                 return (Start: top, End: bottom, Side: side);
