@@ -1,0 +1,165 @@
+{
+  "report": "data-guessed-values.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "More": {
+      "fields": {
+        "D": "DateTime",
+        "Yes": "Boolean",
+        "NullBool": "Boolean",
+        "NullDate": "DateTime",
+        "NullText": "String",
+        "DecMax": "Decimal",
+        "DecHalf": "Decimal",
+        "DecTenth": "Decimal",
+        "TabBefore": "String",
+        "TabAfter": "String",
+        "DollarSpace": "String",
+        "EuroSpace": "String",
+        "HexLower": "String",
+        "HexMax": "String",
+        "HexPast": "String",
+        "HexAll": "String",
+        "HexLong": "String",
+        "DateIso": "String",
+        "DateEn": "String",
+        "DateNl": "String"
+      },
+      "rows": [
+        {
+          "D": "2026-03-15T14:30:05",
+          "Yes": true,
+          "NullBool": null,
+          "NullDate": null,
+          "NullText": null,
+          "DecMax": "79228162514264337593543950335",
+          "DecHalf": "0.5",
+          "DecTenth": "0.1",
+          "TabBefore": "\t12",
+          "TabAfter": "12\t",
+          "DollarSpace": "$ 5",
+          "EuroSpace": "€ 5",
+          "HexLower": "&h1F",
+          "HexMax": "&H7FFFFFFF",
+          "HexPast": "&H80000000",
+          "HexAll": "&HFFFFFFFF",
+          "HexLong": "&H100000000",
+          "DateIso": "2026-03-15 14:30:05",
+          "DateEn": "3/15/2026 2:30:05 PM",
+          "DateNl": "15-3-2026 14:30:05"
+        }
+      ]
+    },
+    "Bigs": {
+      "fields": {
+        "Small": "Int32",
+        "Big": "Int64"
+      },
+      "rows": [
+        {
+          "Small": 1,
+          "Big": 3037000500
+        },
+        {
+          "Small": 2,
+          "Big": 1
+        }
+      ]
+    },
+    "Keys": {
+      "fields": {
+        "I": "Int32",
+        "L": "Int64",
+        "Dbl": "Double",
+        "Name": "String"
+      },
+      "rows": [
+        {
+          "I": 1,
+          "L": null,
+          "Dbl": null,
+          "Name": "int32"
+        },
+        {
+          "I": null,
+          "L": 1,
+          "Dbl": null,
+          "Name": "int64"
+        },
+        {
+          "I": null,
+          "L": null,
+          "Dbl": 1.0,
+          "Name": "double"
+        },
+        {
+          "I": 1,
+          "L": null,
+          "Dbl": null,
+          "Name": "int32 again"
+        }
+      ]
+    },
+    "Lines": {
+      "fields": {
+        "Kind": "String",
+        "Qty": "Int32",
+        "Price": "Decimal",
+        "Weight": "Double",
+        "Big": "Int64",
+        "Code": "Decimal"
+      },
+      "rows": [
+        {
+          "Kind": "b",
+          "Qty": 2,
+          "Price": "1.50",
+          "Weight": 0.25,
+          "Big": 2,
+          "Code": "1"
+        },
+        {
+          "Kind": "a",
+          "Qty": 3,
+          "Price": "2.25",
+          "Weight": 0.5,
+          "Big": 3,
+          "Code": "1.0"
+        },
+        {
+          "Kind": "B",
+          "Qty": 1,
+          "Price": "10",
+          "Weight": 1.25,
+          "Big": 1,
+          "Code": "2"
+        },
+        {
+          "Kind": null,
+          "Qty": 4,
+          "Price": "0.75",
+          "Weight": null,
+          "Big": 4,
+          "Code": "2.00"
+        },
+        {
+          "Kind": "a",
+          "Qty": 5,
+          "Price": null,
+          "Weight": 2.0,
+          "Big": 5,
+          "Code": null
+        },
+        {
+          "Kind": "b",
+          "Qty": 6,
+          "Price": "3.10",
+          "Weight": 0.125,
+          "Big": 6,
+          "Code": "1"
+        }
+      ]
+    }
+  }
+}

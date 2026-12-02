@@ -355,6 +355,162 @@ def layout_cases_(folder):
     write(folder, "page-line-end-fine", line_end_fine_case())
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Values: data cases in the form of make-data-cases.py (label, then the box that prints it, Lato 8 pt).
+
+data = _load("make_data_cases", "make-data-cases.py")
+Row = data.Row
+
+MORE = {
+    "D": ("DateTime", "2026-03-15T14:30:05"), "Yes": ("Boolean", True),
+    "NullBool": ("Boolean", None), "NullDate": ("DateTime", None), "NullText": ("String", None),
+    "DecMax": ("Decimal", data.DEC_MAX), "DecHalf": ("Decimal", "0.5"), "DecTenth": ("Decimal", "0.1"),
+    "TabBefore": ("String", "\t12"), "TabAfter": ("String", "12\t"), "DollarSpace": ("String", "$ 5"),
+    "EuroSpace": ("String", "€ 5"), "HexLower": ("String", "&h1F"), "HexMax": ("String", "&H7FFFFFFF"),
+    "HexPast": ("String", "&H80000000"), "HexAll": ("String", "&HFFFFFFFF"), "HexLong": ("String", "&H100000000"),
+    "DateIso": ("String", "2026-03-15 14:30:05"), "DateEn": ("String", "3/15/2026 2:30:05 PM"),
+    "DateNl": ("String", "15-3-2026 14:30:05"),
+}
+MORE_FIELDS = {name: kind for name, (kind, _) in MORE.items()}
+BIG_FIELDS = {"Small": "Int32", "Big": "Int64"}
+KEY_FIELDS = {"I": "Int32", "L": "Int64", "Dbl": "Double", "Name": "String"}
+VALUE_DATA = {
+    "More": {"fields": MORE_FIELDS, "rows": [{name: value for name, (_, value) in MORE.items()}]},
+    "Bigs": {"fields": BIG_FIELDS, "rows": [{"Small": 1, "Big": 3037000500}, {"Small": 2, "Big": 1}]},
+    "Keys": {"fields": KEY_FIELDS, "rows": [{"I": 1, "L": None, "Dbl": None, "Name": "int32"},
+                                            {"I": None, "L": 1, "Dbl": None, "Name": "int64"},
+                                            {"I": None, "L": None, "Dbl": 1.0, "Name": "double"},
+                                            {"I": 1, "L": None, "Dbl": None, "Name": "int32 again"}]},
+}
+
+
+def m(field):
+    return data.first(field, "More")
+
+
+def value_rows():
+    big = 'Sum(Fields!Big.Value, "Bigs")'
+    both = 'Sum(Fields!Small.Value + Fields!Big.Value, "Bigs")'
+    return [
+        Row("D (14:30:05) = DateIso", f"={m('D')} = {m('DateIso')}"),
+        Row("D = DateEn", f"={m('D')} = {m('DateEn')}"),
+        Row("D = DateNl", f"={m('D')} = {m('DateNl')}"),
+        Row("D = constant 2026-03-15 14:30:05", f'={m("D")} = "2026-03-15 14:30:05"'),
+        Row("NullBool = Yes", f"={m('NullBool')} = {m('Yes')}"),
+        Row("Yes = NullBool", f"={m('Yes')} = {m('NullBool')}"),
+        Row("NullText = Yes", f"={m('NullText')} = {m('Yes')}"),
+        Row("NullDate = D", f"={m('NullDate')} = {m('D')}"),
+        Row("D = NullDate", f"={m('D')} = {m('NullDate')}"),
+        Row("NullText = D", f"={m('NullText')} = {m('D')}"),
+        Row("NullDate = NullDate", f"={m('NullDate')} = {m('NullDate')}"),
+        Row("D + x", f'={m("D")} + "x"'),
+        Row("x + D", f'="x" + {m("D")}'),
+        Row("D + DateIso", f"={m('D')} + {m('DateIso')}"),
+        Row("DecMax / DecHalf (0.5)", f"={m('DecMax')} / {m('DecHalf')}"),
+        Row("DecMax / DecTenth (0.1)", f"={m('DecMax')} / {m('DecTenth')}"),
+        Row("DecMax / DecHalf & |", f"={m('DecMax')} / {m('DecHalf')} & \"|\""),
+        Row("TabBefore (tab 12) + 7", f"={m('TabBefore')} + 7"),
+        Row("TabAfter (12 tab) + 7", f"={m('TabAfter')} + 7"),
+        Row("$ 5 + 7", f"={m('DollarSpace')} + 7"),
+        Row("euro space 5 + 7", f"={m('EuroSpace')} + 7"),
+        Row("&h1F + 7", f"={m('HexLower')} + 7"),
+        Row("&H7FFFFFFF + 7", f"={m('HexMax')} + 7"),
+        Row("&H80000000 + 7", f"={m('HexPast')} + 7"),
+        Row("&HFFFFFFFF + 7", f"={m('HexAll')} + 7"),
+        Row("&H100000000 + 7", f"={m('HexLong')} + 7"),
+        Row("Sum(Big Int64: 3037000500, 1)", f"={big}"),
+        Row("Sum(Big) / 7", f"={big} / 7"),
+        Row("Sum(Big) * Sum(Big)", f"={big} * {big}"),
+        Row("Sum(Small Int32 + Big Int64)", f"={both}"),
+        Row("Sum(Small + Big) / 7", f"={both} / 7"),
+        Row("BackgroundColor null", "x", box_style={"BackgroundColor": f"={m('NullText')}"}),
+        Row("BackgroundColor empty string", "x", box_style={"BackgroundColor": '=""'}),
+        Row("BackgroundColor =Transparent", "x", box_style={"BackgroundColor": '="Transparent"'}),
+        Row("hidden true, abc + 7 inside", '="abc" + 7', hidden="true"),
+        Row("hidden =True, abc * 2 inside", '="abc" * 2', hidden="=True"),
+    ]
+
+
+def value_tables(top):
+    """A group on I + L + Dbl, whose key is an Int32 1, an Int64 1 or a Double 1 per row; two tables over Lines with
+    the filter Kind = b (three of six rows) hidden by CountRows() = 6 and by CountRows() = 3."""
+    items = []
+    group_rows = data.labelled("group", [["First(Name)", "=First(Fields!Name.Value)", "CountRows()", "=CountRows()"]])
+    item, top = data.table("KeyTable", "Keys", top + data.ROW, [], [], [],
+                           group=("ByKey", "=Fields!I.Value + Fields!L.Value + Fields!Dbl.Value", group_rows, []))
+    items.append(item)
+    for name, count in (("HiddenSix", 6), ("HiddenThree", 3)):
+        detail = data.labelled(f"{name} detail", [["Kind", "=Fields!Kind.Value", "CountRows()", "=CountRows()"]])
+        item, top = data.table(name, "Lines", top + data.ROW, [], detail, [], filters=[("=Fields!Kind.Value", "=\"b\"")],
+                               hidden=f"=(CountRows() = {count})")
+        items.append(item)
+    return items, top
+
+
+def value_case(language):
+    items, bottom = data.column(value_rows())
+    tables, bottom = value_tables(bottom)
+    sets = {"More": (MORE_FIELDS, None), "Bigs": (BIG_FIELDS, None), "Keys": (KEY_FIELDS, None),
+            "Lines": (data.LINE_FIELDS, None)}
+    return data.report(items + tables, bottom, sets, language=language)
+
+
+PARAMETER_CASES = {
+    # name: (parameter (name, type, nullable, allow blank, default), value given)
+    "data-parameter-not-nullable-null": (("P", "String", False, False, None), None),
+    "data-parameter-not-blank-empty": (("P", "String", False, False, None), ""),
+    "data-parameter-integer-spaces": (("P", "Integer", False, False, None), " 12 "),
+}
+
+
+def parameter_case(parameter):
+    rows = [Row("[ & P & ]", '="[" & Parameters!P.Value & "]"'), Row("P + 1", "=Parameters!P.Value + 1")]
+    items, bottom = data.column(rows)
+    return data.report(items, bottom, parameters=[parameter])
+
+
+def filter_decimal_case():
+    """A dataset filter of a Decimal field (3, 3.0, 3.5, 4) against an Integer parameter (3)."""
+    rows = [Row("CountRows(Amounts)", '=CountRows("Amounts")'), Row("Sum(A, Amounts)", '=Sum(Fields!A.Value, "Amounts")')]
+    items, bottom = data.column(rows)
+    return data.report(items, bottom, {"Amounts": ({"A": "Decimal"}, [("=Fields!A.Value", "=Parameters!Count.Value")])},
+                       parameters=[("Count", "Integer", False, False, None)])
+
+
+def value_cases(folder, fails=None):
+    fails = fails or {}
+    given = dict(VALUE_DATA, Lines=data.LINE_DATA["Lines"])
+    for suffix, language in (("", None), ("-report-nl-nl", "nl-NL")):
+        data.write_definition(folder, "data-guessed-values" + suffix, value_case(language))
+        data.write_case(folder, "data-guessed-values" + suffix, "data-guessed-values" + suffix, data_sets=given)
+    for name, (parameter, value) in PARAMETER_CASES.items():
+        data.write_definition(folder, name, parameter_case(parameter))
+        data.write_case(folder, name, name, parameters={"P": value}, fails=fails.get(name))
+    data.write_definition(folder, "data-background-transparent", transparent_case())
+    data.write_case(folder, "data-background-transparent", "data-background-transparent",
+                    fails=fails.get("data-background-transparent"))
+    data.write_definition(folder, "data-filter-decimal-integer", filter_decimal_case())
+    data.write_case(folder, "data-filter-decimal-integer", "data-filter-decimal-integer", parameters={"Count": "3"},
+                    data_sets={"Amounts": {"fields": {"A": "Decimal"}, "rows": [{"A": "3"}, {"A": "3.0"}, {"A": "3.5"},
+                                                                                {"A": "4"}]}},
+                    fails=fails.get("data-filter-decimal-integer"))
+
+
+def transparent_case():
+    """The constant BackgroundColor Transparent on a textbox."""
+    items, bottom = data.column([Row("BackgroundColor Transparent", "x", box_style={"BackgroundColor": "Transparent"})])
+    return data.report(items, bottom)
+
+
+# Cases the reference refuses: the innermost exception's fragment.
+REQUIRED = "One or more parameters required to run the report have not been specified."
+FAILS = {
+    "data-parameter-not-nullable-null": REQUIRED,
+    "data-parameter-not-blank-empty": REQUIRED,
+    "data-background-transparent": "which is not a valid BackgroundColor.",
+}
+
+
 def main():
     folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "cases")
     os.makedirs(folder, exist_ok=True)
@@ -362,6 +518,7 @@ def main():
     break_cases(folder)
     text_cases_(folder)
     layout_cases_(folder)
+    value_cases(folder, FAILS)
 
 
 if __name__ == "__main__":

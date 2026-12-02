@@ -1,0 +1,4 @@
+1 22.016 30.944 Lato 7.999 CountRows(Amounts)
+1 583.400 30.944 Lato 7.999 2
+1 22.016 46.928 Lato 7.999 Sum(A, Amounts)
+1 576.848 46.928 Lato 7.999 6.0

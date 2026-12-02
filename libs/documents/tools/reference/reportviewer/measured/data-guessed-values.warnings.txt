@@ -1,0 +1,4 @@
+Warning rsRuntimeErrorInExpression TextRun R2Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R2Value.Paragraphs[0].TextRuns[0]’ contains an error: Conversion from string "15-3-2026 14:30:05" to type 'Date' is not valid.
+Warning rsRuntimeErrorInExpression TextRun R20Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R20Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsInvalidColor Textbox R32Value The value of the BackgroundColor property for the text box ‘R32Value’ is “”, which is not a valid BackgroundColor.
+Warning rsInvalidColor Textbox R33Value The value of the BackgroundColor property for the text box ‘R33Value’ is “Transparent”, which is not a valid BackgroundColor.

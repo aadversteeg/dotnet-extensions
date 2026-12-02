@@ -1,0 +1,28 @@
+{
+  "report": "data-filter-decimal-integer.rdlc",
+  "culture": "en-US",
+  "parameters": {
+    "Count": "3"
+  },
+  "dataSets": {
+    "Amounts": {
+      "fields": {
+        "A": "Decimal"
+      },
+      "rows": [
+        {
+          "A": "3"
+        },
+        {
+          "A": "3.0"
+        },
+        {
+          "A": "3.5"
+        },
+        {
+          "A": "4"
+        }
+      ]
+    }
+  }
+}
