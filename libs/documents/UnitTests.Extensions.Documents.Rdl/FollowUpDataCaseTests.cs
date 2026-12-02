@@ -76,6 +76,38 @@ public class FollowUpDataCaseTests
     }
 
     [Theory]
+    [InlineData("I", "L", null, "1")]
+    [InlineData("L", "I", null, "1")]
+    [InlineData("I", "Dbl", null, "1")]
+    [InlineData("Dbl", "I", null, "1")]
+    [InlineData("I", "Dec", null, "1")]
+    [InlineData("Dec", "I", null, "1.0")]
+    [InlineData("L", "Dec", null, "1")]
+    [InlineData("Dec", "L", null, "1.0")]
+    [InlineData("L", "Dbl", "System.Double and System.Int64", null)]
+    [InlineData("Dbl", "L", "System.Int64 and System.Double", null)]
+    [InlineData("Dbl", "Dec", "System.Decimal and System.Double", null)]
+    [InlineData("Dec", "Dbl", "System.Double and System.Decimal", null)]
+    public void Data_group_key_keys_of_two_number_types_group_or_refuse(string first, string second, string? refused, string? key)
+    {
+        RdlValue One(string field) => field switch { "I" => 1, "L" => 1L, "Dbl" => 1.0, _ => 1.0m };
+        var group = "<Group Name=\"G\"><GroupExpressions><GroupExpression>=Fields!K.Value</GroupExpression></GroupExpressions></Group>";
+        var tablix = $"<Tablix Name=\"T\"><TablixBody><TablixColumns><TablixColumn><Width>1in</Width></TablixColumn></TablixColumns><TablixRows><TablixRow><Height>1in</Height><TablixCells><TablixCell><CellContents><Textbox Name=\"C\"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=Fields!K.Value &amp; \"|\" &amp; CountRows()</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></CellContents></TablixCell></TablixCells></TablixRow></TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy><TablixRowHierarchy><TablixMembers><TablixMember>{group}</TablixMember></TablixMembers></TablixRowHierarchy><DataSetName>K</DataSetName></Tablix>";
+        var data = new RdlData { DataSets = [new RdlDataSet("K", ["K"], [[One(first)], [One(second)]])] };
+        var evaluation = EvaluationTests.Evaluate(Report(tablix, DataSets(DataSet("K", "K"))), data);
+        if (refused is not null)
+        {
+            var problem = evaluation.Result.Error.Parts().Single();
+            problem.Code.Should().Be(RdlErrorCodes.Invalid.Expression);
+            problem.Message.Should().Contain(refused);
+        }
+        else
+        {
+            ReferenceData.Printing(evaluation.Result.Value).Select(box => box.Text).Should().Equal(key + "|2");
+        }
+    }
+
+    [Theory]
     [InlineData("=(CountRows() = 6)", false)]
     [InlineData("=(CountRows() = 3)", true)]
     public void Data_guessed_values_count_rows_in_a_tables_hidden_counts_the_rows_after_its_filter(string hidden, bool hides)

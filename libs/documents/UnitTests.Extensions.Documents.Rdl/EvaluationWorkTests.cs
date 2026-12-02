@@ -26,11 +26,12 @@ public class EvaluationWorkTests
 
     private static readonly RdlValue[] Keys =
     [
-        "b", RdlValue.Null, 5, 1m, 1.0m, true, new DateTime(2026, 3, 15), "B", RdlValue.Null, 5m, 1.0, false, new DateTime(2026, 3, 15), 5L, "é", "É", 2.5,
+        "b", RdlValue.Null, 5, 1m, 1.0m, true, new DateTime(2026, 3, 15), "B", RdlValue.Null, 5m, 2.0, false, new DateTime(2026, 3, 15), 5L, "é", "É", 2.5, 2,
     ];
 
     /// <summary>The rule, written out on its own: nulls together, strings ignoring case letter by letter, numbers by
-    /// value across types, Booleans and dates by value, kinds apart.</summary>
+    /// value across types, Booleans and dates by value, kinds apart. The Doubles meet no Int64 and no Decimal of their
+    /// value, which do not compare (<c>data-group-key-*</c>, held by <see cref="FollowUpDataCaseTests"/>).</summary>
     private static bool Same(RdlValue a, RdlValue b) =>
         (a.Kind, b.Kind) switch
         {

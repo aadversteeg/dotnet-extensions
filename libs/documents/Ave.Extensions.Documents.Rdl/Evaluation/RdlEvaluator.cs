@@ -268,9 +268,10 @@ internal sealed class RdlEvaluator
                 continue;
             }
 
-            // Measured (data-parameter-*): a null for a parameter that is not Nullable and an empty text for a String
-            // parameter that does not AllowBlank are refused; an Integer may have spaces around its digits. Not measured:
-            // the same checks on a default value (here as on a given one); of several default values the first counts.
+            // Measured (data-parameter-*): a null and an empty text for a String parameter that is neither Nullable nor
+            // AllowBlank are refused; an Integer may have spaces around its digits. Not measured: which of the two
+            // properties refuses which (here Nullable the null, AllowBlank the empty text), the same checks on a default
+            // value (here as on a given one); of several default values the first counts.
             if (text is null && parameter.Nullable != true)
             {
                 problems.Add(Problem(RdlErrorCodes.Data.Parameter, $"The parameter '{InputQuote.Of(parameter.Name)}' is null, but it is not Nullable.", parameter.Name, parameter.Position));
@@ -548,12 +549,14 @@ internal sealed class RdlEvaluator
     }
 
     /// <summary>The groups of a table's rows, in the order their keys first appear; keys compare as
-    /// <see cref="SameKey"/>, and every key is found by hash (<see cref="KeyOf"/>), so the work grows with the rows.</summary>
+    /// <see cref="SameKey"/>, and every key is found by hash (<see cref="KeyOf"/>), so the work grows with the rows. A key
+    /// that meets a group's first key of a type it does not compare with ends the evaluation (<see cref="Compares"/>).</summary>
     private List<IReadOnlyList<RdlValue[]>> Groups(List<RdlValue[]> rows, Source source, RdlGroup group)
     {
         var strings = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var others = new Dictionary<(RdlValueKind Kind, object? Value), int>();
         var groups = new List<List<RdlValue[]>>();
+        var firstKeys = new List<RdlValue>();
         foreach (var row in rows)
         {
             RdlValue key;
@@ -574,12 +577,18 @@ internal sealed class RdlEvaluator
                 {
                     index = strings[key.String] = groups.Count;
                     groups.Add([]);
+                    firstKeys.Add(key);
                 }
             }
             else if (!others.TryGetValue(KeyOf(key), out index))
             {
                 index = others[KeyOf(key)] = groups.Count;
                 groups.Add([]);
+                firstKeys.Add(key);
+            }
+            else if (!Compares(key.Kind, firstKeys[index].Kind))
+            {
+                throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The group expression of '{InputQuote.Of(group.Name)}' gives keys of types {TypeName(key.Kind)} and {TypeName(firstKeys[index].Kind)}, which do not compare.", group.GroupExpression!.Text.Trim(), group.GroupExpression.Position));
             }
 
             groups[index].Add(row);
@@ -587,6 +596,17 @@ internal sealed class RdlEvaluator
 
         return [.. groups];
     }
+
+    /// <summary>Whether two group keys of these number types compare (README of the reference, "Values the evaluator
+    /// guesses", <c>data-group-key-*</c>): an Int64 and a Double do not, nor a Double and a Decimal, in either order
+    /// ("Cannot compare data of types System.Int64 and System.Double"); an Int32 compares with every number type, and an
+    /// Int64 with a Decimal. Measured for keys equal as numbers, which are the keys that meet here; not measured: keys
+    /// of those types that differ (here they never meet, each its own group).</summary>
+    private static bool Compares(RdlValueKind a, RdlValueKind b) =>
+        (a, b) is not ((RdlValueKind.Int64, RdlValueKind.Double) or (RdlValueKind.Double, RdlValueKind.Int64)
+            or (RdlValueKind.Double, RdlValueKind.Decimal) or (RdlValueKind.Decimal, RdlValueKind.Double));
+
+    private static string TypeName(RdlValueKind kind) => "System." + kind;
 
     /// <summary>Group keys (README of the reference, "Aggregates, scopes, groups, filters" and "Types at their edges"):
     /// nulls together, strings ignoring case letter by letter (each letter as its upper case: é and É together, ß and SS
