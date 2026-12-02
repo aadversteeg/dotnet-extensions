@@ -1063,7 +1063,7 @@ on one field whose children are static rows).
   the range gives 15 digits (see "Types at their edges").
 - A numeric string with a tab before or after it reads as the number (`"\t12" + 7` and `"12\t" + 7` print `19`); a
   space between the currency sign and the digits is allowed for the language's own sign only (`"$ 5" + 7` prints `12`
-  in en-US and `#Error` in nl-NL, `"€ 5" + 7` the other way round).
+  in en-US and `#Error` in nl-NL, `"€ 5" + 7` prints `#Error` in en-US and `12` in nl-NL).
 - `&h` in lower case reads as `&H` (`"&h1F" + 7` prints `38`); `&H` values are not signed 32-bit: `&H7FFFFFFF`,
   `&H80000000`, `&HFFFFFFFF` and `&H100000000` plus 7 print `2147483654`, `2147483655`, `4294967302` and `4294967303`.
 - `Sum` of an Int64 field inside its range is a Double, as `Sum` of Int32 is: 3037000500 and 1 sum to `3037000501`,
