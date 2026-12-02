@@ -415,7 +415,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         text-align-general | equal | 0
         text-kern-runs | open | boxes 0 text 0.072/0.072 (0.072 0); texts 1 | a kerning pair across two text runs: the reference measures each run on its own, the engine kerns the pair (README, Kerning stops at a text run)
         text-soft-hyphen-inside | open | boxes 0 text 0; texts 1 | a soft hyphen inside a line: the reference prints it as a hyphen, the engine leaves it out
-        text-table-no-grow | open | boxes 24.736/259.728 (0 61.84 0 98.944) text 12.384/24.696 (-0 24.696); fills 8, clips 8, texts 2 | a cell without CanGrow: the reference keeps its row at the designed height and cuts the lines, the engine grows the row
+        text-table-no-grow | equal | 0
         """;
 
     internal sealed record Expected(string State, string Largest, string Reason);

@@ -477,7 +477,8 @@ internal sealed class RdlBoxTranslation
     // ---- Tables ------------------------------------------------------------------------------------------------------
 
     /// <summary>A table: fixed columns as designed, one row per printed row at least its designed height, each cell the
-    /// box of its textbox (its fill, padding, text and centred border, cut by the table's box); a cell holding a
+    /// box of its textbox (its fill, padding, text and centred border, cut by the table's box; a textbox without
+    /// <c>CanGrow</c> holds its text in a box of the row's designed height that does not grow); a cell holding a
     /// rectangle (a list) holds a placed block with that rectangle at its designed size. Its designed height is the sum
     /// of its designed rows; its <c>Width</c> and <c>Height</c> play no part.</summary>
     /// <param name="tablix">The evaluated table.</param>
@@ -538,17 +539,18 @@ internal sealed class RdlBoxTranslation
     }
 
     /// <summary>The least height a printed row can have, as the tracks layout makes it: the larger of its designed height
-    /// and each cell's height, which for a textbox's cell is at least its top and bottom padding (its centred border takes
-    /// no room, <c>CentredBorders</c>; an empty cell is exactly that high) and, where it prints text, one line of its
-    /// paragraph's font more (a line by the profile's metrics: the Windows ascent and descent, each to the nearest
-    /// thousandth of an inch, <see cref="FontMetricRounding.WindowsThousandthInches"/>). A cell grows with its
-    /// text whatever the textbox's <c>CanGrow</c>: the translation gives every cell its paragraph.</summary>
+    /// and each growing cell's height, which for a textbox's cell is at least its top and bottom padding (its centred
+    /// border takes no room, <c>CentredBorders</c>; an empty cell is exactly that high, so a row of 8 whose growing cells
+    /// print nothing stays 8 high, <c>text-table-no-grow</c>) and, where it prints text, one line of its paragraph's font
+    /// more (a line by the profile's metrics: the Windows ascent and descent, each to the nearest thousandth of an inch,
+    /// <see cref="FontMetricRounding.WindowsThousandthInches"/>). A cell whose textbox does not grow is the row's designed
+    /// height whatever its text (<see cref="Cell"/>).</summary>
     private double LeastHeight(RdlEvaluatedTablixRow row)
     {
         var least = row.Definition.Height.Length.Points;
         foreach (var cell in row.Cells)
         {
-            if (cell.Contents is not RdlEvaluatedTextbox { Hiding: RdlHiding.Shown } textbox)
+            if (cell.Contents is not RdlEvaluatedTextbox { Hiding: RdlHiding.Shown, Textbox.CanGrow: true } textbox)
             {
                 continue;
             }
@@ -571,6 +573,11 @@ internal sealed class RdlBoxTranslation
         return least;
     }
 
+    /// <summary>The cell of a printed row. Measured (<c>text-table-no-grow</c>): a textbox without <c>CanGrow</c> leaves
+    /// its row at the designed height and draws its lines by the rule of a textbox without <c>CanGrow</c> (a line whose top
+    /// lies inside the content box, cut there): its text stands in a placed box of the row's designed height that does
+    /// not grow, as an item does. Not measured: in a row that other cells make higher, that box keeps the designed height,
+    /// so its text is cut there and not at the higher cell's edge.</summary>
     private Node Cell(RdlEvaluatedCell cell, int span, double width, Length height)
     {
         var position = cell.Definition.Position;
@@ -582,6 +589,15 @@ internal sealed class RdlBoxTranslation
             case null:
             case { Hiding: not RdlHiding.Shown }:
                 return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, cellStyle, [], At(position));
+            case RdlEvaluatedTextbox { Textbox.CanGrow: not true } fixedText:
+            {
+                var inner = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow,
+                    BoxStyle.Initial with { Placement = new Placement(Length.Zero, Length.Zero, Length.FromPoints(width), height) { Grows = false }, Padding = PaddingOf(fixedText.Definition.Frame.Style) },
+                    Paragraph(fixedText), At(position));
+                return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, Decorated(cellStyle, fixedText) with { Span = new CellSpan(span, 1) },
+                    [new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [inner], At(position))], At(position));
+            }
+
             case RdlEvaluatedTextbox textbox:
                 return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow,
                     Decorated(cellStyle, textbox) with { Padding = PaddingOf(textbox.Definition.Frame.Style), Span = new CellSpan(span, 1) },
