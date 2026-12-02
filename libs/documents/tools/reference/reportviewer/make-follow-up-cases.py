@@ -216,11 +216,152 @@ def break_cases(folder):
     write(folder, "breaks-long-words", long_word_case())
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Text: kerning across text runs, the default alignment of more kinds of value, table cells without growth.
+
+def runs_box(name, top, runs, align="Right", size=14, width=100):
+    """A textbox with one paragraph of text runs (text, weight)."""
+    xml_runs = "".join(
+        f"<TextRun><Value>{layout.xml_text(text)}</Value><Style><FontFamily>Lato</FontFamily>"
+        f"<FontSize>{size}pt</FontSize>{f'<FontWeight>{weight}</FontWeight>' if weight else ''}</Style></TextRun>"
+        for text, weight in runs)
+    return (f'<Textbox Name="{name}"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns>{xml_runs}</TextRuns>'
+            f"<Style><TextAlign>{align}</TextAlign></Style></Paragraph></Paragraphs>"
+            f"{layout.position_xml(0, top, width, 24)}{layout.style_xml(COLOURS[0], padding=2)}</Textbox>\n")
+
+
+KERN_RUNS = [
+    [("A", None), ("V", None)], [("A", None), ("V", "Bold")], [("AV", None)], [("AV", "Bold")],
+    [("A", "Bold"), ("V", None)], [("T", None), ("o", "Bold")], [("To", None)], [("T", None), ("o", None)],
+]
+
+
+def kern_runs_case():
+    items = [runs_box(f"K{index}", index * 30, runs) for index, runs in enumerate(KERN_RUNS)]
+    return text_cases.report(items, 200, len(KERN_RUNS) * 30)
+
+
+VALUE_FIELDS = {"D": "DateTime", "B": "Boolean", "N": "Int32", "S": "String", "M": "Decimal"}
+VALUE_ROW = {"D": "2026-03-15T14:30:05", "B": True, "N": 7, "S": "1234.5", "M": "12.5"}
+ALIGN_VALUES = ["=Fields!D.Value", "=Fields!B.Value", "=Fields!S.Value", '="1234.5"', '=Fields!N.Value & "x"',
+                '=Fields!N.Value & ""', '="12" + 7', "=Fields!M.Value", "=CStr(Fields!N.Value)"]
+
+
+def data_set_xml(name, fields):
+    return layout.data_xml(fields).replace('<DataSet Name="Rows">', f'<DataSet Name="{name}">')
+
+
+def align_case():
+    """`TextAlign` absent: one box 200 wide per value."""
+    scene = layout.Scene()
+    items = [scene.text(f"V{index}", 0, index * 25, 200, value=value, background=COLOURS[index % 2], record=False)
+             for index, value in enumerate(ALIGN_VALUES)]
+    items = [item.replace("Fields!", "First(Fields!").replace(".Value", '.Value, "Values")')
+             if "Fields!" in item else item for item in items]
+    return tall_report(items, 220, len(ALIGN_VALUES) * 25, 400, data=VALUE_FIELDS).replace(
+        '<DataSet Name="Rows">', '<DataSet Name="Values">')
+
+
+def no_grow_cell_case():
+    """A table: a detail row of 20 whose first cell, without `CanGrow`, holds two lines; a header row of 8 whose
+    growing cell holds an empty string; a detail row of 8 per data row (Text: an empty string, a null); U under it."""
+    scene = layout.Scene()
+    table = layout.tablix(scene, "T", 0, 0, (100, 100),
+                          [(8, [layout.Cell(""), layout.Cell("")]),
+                           (20, [layout.Cell("=Fields!Text.Value"), layout.Cell("=Fields!Name.Value")]),
+                           (8, [layout.Cell(""), layout.Cell("=Fields!Kind.Value")])],
+                          [layout.member(), layout.detail_member("T"), layout.member()], background="#20A060")
+    table = table.replace('<Textbox Name="Tr1c0"><CanGrow>true</CanGrow>', '<Textbox Name="Tr1c0">')
+    under = scene.text("U", 0, 60, 200, value="u", background="#A020E0", record=False)
+    return tall_report([table, under], 220, 100, 300, data=layout.ROW_FIELDS)
+
+
+NO_GROW_ROWS = [{"Name": "r1", "Text": "one\r\ntwo", "Kind": "", "Colour": None},
+                {"Name": "r2", "Text": "", "Kind": None, "Colour": None}]
+
+
+def text_cases_(folder):
+    write(folder, "text-kern-runs", kern_runs_case())
+    write(folder, "text-align-general", align_case(), {"Values": {"fields": VALUE_FIELDS, "rows": [VALUE_ROW]}})
+    write(folder, "text-table-no-grow", no_grow_cell_case(),
+          {"Rows": {"fields": layout.ROW_FIELDS, "rows": NO_GROW_ROWS}})
+    write(folder, "text-soft-hyphen-inside", text_cases.report(
+        [text_cases.textbox("W0", 0, 0, 154, 18.184, "Extra­ordinary", 10, background=COLOURS[0])], 200, 40))
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Layout: items of no height, images over a page end, the half mil at a page end.
+
+page_cases = _load("make_page_cases", "make-page-cases.py")
+
+
+def zero_height_case():
+    """A grows from 20 to three lines. Z1 (height 0, grows to one line) at A's designed bottom in another column; B1
+    at the same top as Z1. G (grows to three lines) with Z3 (height 0) at its top in another column, C under G; Z4
+    (height 0) at the top of H (grows) in H's column, K under H. At one top: Q, then Z5 (height 0) left of it in the
+    definition after it; Z6 (height 0) right of R, defined before it."""
+    s = layout.Scene()
+    items = [s.text("A", 0, 0, lines=3), s.text("Z1", 130, 20, height=0, value="z1"), s.text("B1", 260, 20),
+             s.text("G", 0, 150, lines=3), s.text("Z3", 130, 150, height=0, value="z3"), s.text("C", 0, 180),
+             s.text("Z4", 0, 250, height=0, value="z4"), s.text("H", 0, 250, lines=3), s.text("K", 0, 280),
+             s.text("Q", 130, 400), s.text("Z5", 0, 400, height=0, value="z5"),
+             s.text("Z6", 260, 500, height=0, value="z6"), s.text("R", 130, 500)]
+    return layout.report(items, 600, design=s.design)
+
+
+def image_page_case(where):
+    """On the small page (H 160): a picture (Wide, 40 x 20 px) crossing the page end at 140 to 180, `FitProportional`
+    in an image item (80 x 40), in a table cell (80 x 40, row from 140) or in a list block (rectangle 80 x 40); B
+    under it."""
+    s = layout.Scene()
+    image = ('<Image Name="Picture"><Source>Embedded</Source><Value>Wide</Value><Sizing>FitProportional</Sizing>'
+             "{position}<Style /></Image>")
+    if where == "item":
+        items = [s.text("A", 0, 0), image.format(position=layout.position_xml(0, 140, 80, 40)) + "\n"]
+        data = False
+    else:
+        if where == "cell":
+            cells = [(40, [layout.Cell("x"), layout.Cell("=Fields!Name.Value")])]
+        else:
+            def block(scene):
+                return image.format(position=layout.position_xml(0, 0, 80, 40))
+            cells = [(40, [layout.Cell(None, rectangle=block), layout.Cell("=Fields!Name.Value")])]
+        table = layout.tablix(s, "T", 0, 140, (80, 80), cells, [layout.detail_member("T")], background="#20A060")
+        if where == "cell":
+            start = table.index('<Textbox Name="Tr0c0">')
+            end = table.index("</Textbox>", start) + len("</Textbox>")
+            table = table[:start] + image.format(position="") + table[end:]
+        items = [s.text("A", 0, 0), table]
+        data = True
+    items.append(s.text("B", 0, 190))
+    return page_cases.report(s, items, 240, data=data, images=layout.pictures())
+
+
+def line_end_fine_case():
+    """Nine one-line boxes 20 wide side by side whose line bottoms (top + 2 + 14.184) pass the page end (160) by 0.030 to
+    0.040 in steps of 0.002, and by 0.0345, 0.035 and 0.0355."""
+    s = layout.Scene()
+    passes = [0.030 + 0.002 * k for k in range(6)] + [0.0345, 0.035, 0.0355]
+    items = [s.text(chr(97 + k), 20 * k, 160 + passed - 16.184, 20, 20) for k, passed in enumerate(passes)]
+    return page_cases.report(s, items, 200)
+
+
+def layout_cases_(folder):
+    write(folder, "layout-zero-height", zero_height_case())
+    rows_ = {"Rows": {"fields": layout.ROW_FIELDS, "rows": layout.rows(1)}}
+    write(folder, "page-image-proportional-cross", image_page_case("item"))
+    write(folder, "page-image-cell-cross", image_page_case("cell"), rows_)
+    write(folder, "page-image-list-cross", image_page_case("list"), rows_)
+    write(folder, "page-line-end-fine", line_end_fine_case())
+
+
 def main():
     folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "cases")
     os.makedirs(folder, exist_ok=True)
     drift_cases(folder)
     break_cases(folder)
+    text_cases_(folder)
+    layout_cases_(folder)
 
 
 if __name__ == "__main__":

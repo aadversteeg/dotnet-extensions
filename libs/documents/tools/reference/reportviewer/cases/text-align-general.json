@@ -1,0 +1,25 @@
+{
+  "report": "text-align-general.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Values": {
+      "fields": {
+        "D": "DateTime",
+        "B": "Boolean",
+        "N": "Int32",
+        "S": "String",
+        "M": "Decimal"
+      },
+      "rows": [
+        {
+          "D": "2026-03-15T14:30:05",
+          "B": true,
+          "N": 7,
+          "S": "1234.5",
+          "M": "12.5"
+        }
+      ]
+    }
+  }
+}

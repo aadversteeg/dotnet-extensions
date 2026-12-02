@@ -1,0 +1,12 @@
+{
+  "report": "sub-wide-rect-consume-false.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "sub-wide-rect-consume-false.Inner.rdlc",
+      "dataSets": {}
+    }
+  }
+}
