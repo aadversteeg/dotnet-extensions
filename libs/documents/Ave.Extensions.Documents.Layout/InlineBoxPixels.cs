@@ -59,13 +59,16 @@ internal static class InlineBoxPixels
         public List<PlacedFragment> Done { get; } = [];
 
         public bool Changed { get; set; }
+
     }
 
-    /// <summary>The policies the pass follows: which of its three jobs it does.</summary>
+    /// <summary>The policies the pass follows: which of its four jobs it does.</summary>
     /// <param name="Boxes">Inline boxes go on whole pixels (<see cref="InlineBoxSnapping.WholePixels"/>).</param>
     /// <param name="Bullets">Bullets go on whole pixels (<see cref="MarkerSnapping.WholePixels"/>).</param>
     /// <param name="Gaps">Gaps around the ink are cut at the line's unrounded place (<see cref="InkGapBand.AtUnroundedLine"/>).</param>
-    public readonly record struct Policies(bool Boxes, bool Bullets, bool Gaps)
+    /// <param name="Grid">The start and the baseline of every line go on the grid of a thousandth of an inch
+    /// (<see cref="LengthRounding.ThousandthInches"/>, THE RULE FOR A LINE ON THE GRID).</param>
+    public readonly record struct Policies(bool Boxes, bool Bullets, bool Gaps, bool Grid = false)
     {
         /// <summary>The policies of a profile.</summary>
         /// <param name="profile">The document's profile.</param>
@@ -73,23 +76,26 @@ internal static class InlineBoxPixels
         public static Policies Of(LayoutProfile profile) => new(
             profile.InlineBoxSnapping == InlineBoxSnapping.WholePixels,
             profile.MarkerSnapping == MarkerSnapping.WholePixels,
-            profile.InkGapBand == InkGapBand.AtUnroundedLine);
+            profile.InkGapBand == InkGapBand.AtUnroundedLine,
+            profile.LengthRounding == LengthRounding.ThousandthInches);
 
         /// <summary>True when the pass has nothing to do.</summary>
-        public bool None => !Boxes && !Bullets && !Gaps;
+        public bool None => !Boxes && !Bullets && !Gaps && !Grid;
     }
 
     /// <summary>A fragment of a page with every inline box in it on whole pixels of the page, every bullet, and the gaps of
     /// every underline and overline cut at its line's place on the page, each as the policies ask.</summary>
     /// <param name="placed">The fragment, its offset relative to the page's top-left corner.</param>
     /// <param name="policies">What the pass does.</param>
+    /// <param name="grid">Where the grid of a thousandth of an inch starts on the page: the top left corner of the area the
+    /// fragment is drawn in (<see cref="Policies.Grid"/>).</param>
     /// <returns>The fragment with its lines and its bullets rebuilt where they change, the same fragment where nothing
     /// does; or the error of a glyph outline that cannot be decoded.</returns>
-    public static Result<PlacedFragment, Error> Snap(PlacedFragment placed, Policies policies)
+    public static Result<PlacedFragment, Error> Snap(PlacedFragment placed, Policies policies, Point grid = default)
     {
         if (placed.Fragment is LineFragment top)
         {
-            return Line(top, placed.Offset, policies).OnSuccessMap(line => ReferenceEquals(line, top) ? placed : placed with { Fragment = line });
+            return Line(top, placed.Offset, policies, grid).OnSuccessMap(line => ReferenceEquals(line, top) ? placed : placed with { Fragment = line });
         }
 
         // Without recursion: fragments nest as deep as the document's boxes.
@@ -114,7 +120,7 @@ internal static class InlineBoxPixels
                         frame.Changed = true;
                     }
 
-                    var rebuilt = Line(line, at, policies);
+                    var rebuilt = Line(line, at, policies, grid);
                     if (rebuilt.IsFailure)
                     {
                         return Result<PlacedFragment, Error>.Failure(rebuilt.Error);
@@ -220,8 +226,13 @@ internal static class InlineBoxPixels
     /// inside each moved with it (THE RULE FOR AN INLINE BOX ON WHOLE PIXELS), and the gaps of its underlines and overlines
     /// cut again at the line's place on the page (<see cref="InkGapBand.AtUnroundedLine"/>), as the policies ask; the same
     /// line when neither changes it.</summary>
-    private static Result<LineFragment, Error> Line(LineFragment line, Point origin, Policies policies)
+    private static Result<LineFragment, Error> Line(LineFragment line, Point origin, Policies policies, Point grid)
     {
+        if (policies.Grid)
+        {
+            line = OnGrid(line, origin, grid);
+        }
+
         var boxes = policies.Boxes && line.Groups.Any(part => part.Box is not null);
         var rounding = CssPixels.Round(origin.Y) - origin.Y;
         var gaps = policies.Gaps && line.InkCuts.Count > 0;
@@ -252,6 +263,31 @@ internal static class InlineBoxPixels
         }
 
         return Recut(children, groups, line.InkCuts, shifts, rounding).OnSuccessMap(recut => line with { Children = recut.Children, Groups = recut.Groups });
+    }
+
+    /// <summary>
+    /// THE RULE FOR A LINE ON THE GRID (<see cref="LengthRounding.ThousandthInches"/>), as ReportViewer places text: the start
+    /// of every line's first text and its baseline on the nearest point of the grid of a thousandth of an inch that starts at
+    /// the top left corner of the area the line is drawn in; the rest of the line moves with it (case <c>t4-box</c>: content
+    /// left at 22, 152, 282 and 412 pt starts the text at 22.016, 151.976, 282.008 and 411.968 pt). Layout puts the line's
+    /// start in its box and its baseline below the line's top on whole thousandths already (THE RULE FOR A LINE'S START ON
+    /// THE GRID, <see cref="FontMetricRounding.WindowsThousandthInches"/>), so this puts the box's content edge on the grid.
+    /// A line without text stays.
+    /// </summary>
+    private static LineFragment OnGrid(LineFragment line, Point origin, Point grid) =>
+        GridShift(line, origin, grid) is { } by && by != new Point(0, 0) ? line with { Children = [.. line.Children.Select(child => child with { Offset = child.Offset + by })] } : line;
+
+    /// <summary>How far a line at <paramref name="origin"/> moves onto the grid (THE RULE FOR A LINE ON THE GRID), or null
+    /// for a line without text.</summary>
+    private static Point? GridShift(LineFragment line, Point origin, Point grid)
+    {
+        if (line.Children.FirstOrDefault(child => child.Fragment is TextFragment) is not { Fragment: TextFragment text } first)
+        {
+            return null;
+        }
+
+        var (x, baseline) = (origin.X + first.Offset.X, origin.Y + first.Offset.Y + text.Ascent);
+        return new Point(ThousandthInches.OnGrid(x, grid.X) - x, ThousandthInches.OnGrid(baseline, grid.Y) - baseline);
     }
 
     /// <summary>

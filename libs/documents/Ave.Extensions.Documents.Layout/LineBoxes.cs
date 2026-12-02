@@ -140,6 +140,17 @@ internal static class LineBoxes
 
         public static InlineExtent Of(TrueTypeFont font, double fontSize, LineHeight lineHeight, FontMetricRounding rounding)
         {
+            if (rounding == FontMetricRounding.WindowsThousandthInches)
+            {
+                // THE RULE FOR A LINE BY THE WINDOWS METRICS: usWinAscent and usWinDescent each to the nearest thousandth of an
+                // inch on its own, no line gap (FontMetricRounding.WindowsThousandthInches, case t2-wrap-7.5).
+                var (winAscent, winDescent) = ThousandthInches.WindowsAscentDescent(font);
+                var up = ThousandthInches.Nearest(font.Metrics.ToPoints(winAscent, fontSize));
+                var down = ThousandthInches.Nearest(font.Metrics.ToPoints(winDescent, fontSize));
+                var given = lineHeight.HeightFor(fontSize) is { } explicitHeight ? explicitHeight - (up + down) : 0;
+                return new InlineExtent(up, down, given / 2, given - (given / 2));
+            }
+
             var whole = rounding == FontMetricRounding.WholePixels;
             double Metric(int designUnits) =>
                 whole ? CssPixels.Round(font.Metrics.ToPoints(designUnits, fontSize)) : font.Metrics.ToPoints(designUnits, fontSize);
@@ -219,10 +230,24 @@ internal static class LineBoxes
     /// their inline boxes count for the line's height all the same.</param>
     /// <param name="outlines">The glyph outlines decoded for the paragraph, for the gaps a decoration leaves around ink.</param>
     /// <returns>The line fragment with its text fragments, or the error of a glyph outline a decoration cannot read.</returns>
+    /// <param name="advances">The advances the glyphs are drawn with (THE RULE FOR DRAWING WITHOUT KERNING).</param>
+    /// <param name="lengths">Whether the line is placed on the grid of a thousandth of an inch (THE RULE FOR A LINE'S START ON
+    /// THE GRID).</param>
     public static Result<LineFragment, Error> Build(
-        TextLine broken, IReadOnlyList<Item> runs, double width, TextAlign align, bool isLastLine, Strut? strut, FontMetricRounding rounding, InkOutlines outlines, IReadOnlyList<ShapedRun>? empty = null)
+        TextLine broken, IReadOnlyList<Item> runs, double width, TextAlign align, bool isLastLine, Strut? strut, FontMetricRounding rounding, InkOutlines outlines, IReadOnlyList<ShapedRun>? empty = null,
+        LengthRounding lengths = LengthRounding.Exact, TextAdvances advances = TextAdvances.Shaped)
     {
         var (line, offset) = LineJustification.Place(broken, width, align, isLastLine);
+        if (lengths == LengthRounding.ThousandthInches && align is TextAlign.Right or TextAlign.Center)
+        {
+            // THE RULE FOR A LINE'S START ON THE GRID (LengthRounding.ThousandthInches, cases t1-width-*, t2-wrap-*, t4-box):
+            // the line's width measured on its own to the nearest thousandth of an inch (MeasuredAlone); aligned right, the content width to the nearest thousandth less it;
+            // centred, half the free width to the nearest thousandth. The content left is put on the grid with the line once
+            // the page is known (InlineBoxPixels).
+            var measured = ThousandthInches.Nearest(MeasuredAlone(broken, runs, advances));
+            offset = align == TextAlign.Right ? ThousandthInches.Nearest(width) - measured : ThousandthInches.Nearest((width - measured) / 2);
+        }
+
         var pieces = line.Segments
             .Select(segment => (Segment: segment, Run: runs[segment.Run]))
             .Select(piece => (piece.Segment, piece.Run, Extent: piece.Run switch
@@ -292,7 +317,7 @@ internal static class LineBoxes
                 AtomicInline { Fragment: { } fragment } atomic => new PlacedFragment(
                     new Point(x + atomic.Box.Style.Margin.Left.Points, above - (extent!.Above - atomic.Box.Style.Margin.Top.Points)), fragment),
                 ShapedRun run => new PlacedFragment(
-                    new Point(x, above - extent!.Shift - extent.Ascent), new TextFragment(run.Run, run.Font, extent.Ascent, segment.Glyphs, new Size(segment.Width, extent.Ascent + extent.Descent)) { EndsAtWordBreak = at == wordBreakAt }),
+                    new Point(x, above - extent!.Shift - extent.Ascent), new TextFragment(run.Run, run.Font, extent.Ascent, advances == TextAdvances.MeasuredKernedDrawnPlain ? Drawn(segment.Glyphs, run.Font, run.Run.Style.FontSize.Points) : segment.Glyphs, new Size(segment.Width, extent.Ascent + extent.Descent)) { EndsAtWordBreak = at == wordBreakAt }),
                 _ => throw new InvalidOperationException("An atomic inline is placed on a line only once it is laid out."),
             });
             if (item is ShapedRun { Decorations.Count: > 0 } decorated)
@@ -329,6 +354,52 @@ internal static class LineBoxes
 
         return Result<LineFragment, Error>.Success(new LineFragment(new Size(x, above + below), children.ToImmutable()) { Baseline = above, Groups = parts, InkCuts = cuts.ToImmutable() });
     }
+
+    /// <summary>
+    /// THE RULE FOR A LINE MEASURED ON ITS OWN (<see cref="LengthRounding.ThousandthInches"/>): a line's width for its alignment
+    /// is the width of its own text shaped alone, the spaces that hang at its end included (README of the reference,
+    /// "Spaces"): the pairs between its own glyphs count, the pair of its last letter and the space after it too, and none
+    /// with the first glyph of the next line. The paragraph's glyphs do not give that at a soft wrap: the last glyph carries
+    /// its pair with the next line's first, and the line breaker shapes a line's end again without the space after it.
+    /// So each piece of a run on the line is shaped again here, at the run's size; a font with a <c>kern</c> table is taken at
+    /// its glyphs' own advances (<see cref="TextAdvances.MeasuredKernedDrawnPlain"/>). Cases <c>t2-wrap-sentences-*</c>, the
+    /// wrapped right-aligned first lines: <c>Award Vote Yearly </c> at 8 pt is 911 thousandths with the pair of <c>y</c>
+    /// and the space (913 without it), <c>AVAVAV WAVE </c> at 9 pt 891 (886 with its space kerned with the next line's
+    /// <c>A</c>).
+    /// </summary>
+    private static double MeasuredAlone(TextLine line, IReadOnlyList<Item> runs, TextAdvances advances)
+    {
+        var width = 0.0;
+        foreach (var segment in line.Segments)
+        {
+            var text = string.Concat(segment.Glyphs.Where(glyph => !glyph.IsLineBreak).Select(glyph => glyph.Text));
+            if (runs[segment.Run] is not ShapedRun run || text.Length == 0)
+            {
+                width += segment.Width + segment.Glyphs.Sum(glyph => glyph.Overhang);
+                continue;
+            }
+
+            var size = run.Run.Style.FontSize.Points;
+            var shaped = Shaper.Shape(text, run.Font, ShapingSize.Exact(size), ShapingFeatures.Default);
+            width += shaped.IsFailure ? segment.Width + segment.Glyphs.Sum(glyph => glyph.Overhang)
+                : advances == TextAdvances.MeasuredKernedDrawnPlain && run.Font.Layout.Kerning.Subtables.Count > 0
+                    ? shaped.Value.Sum(glyph => run.Font.Metrics.ToPoints(run.Font.AdvanceWidth(glyph.Glyph), size))
+                    : shaped.Value.Sum(glyph => glyph.Advance);
+        }
+
+        return width;
+    }
+
+    /// <summary>
+    /// THE RULE FOR DRAWING WITHOUT KERNING (<see cref="TextAdvances.MeasuredKernedDrawnPlain"/>, as ReportViewer draws a
+    /// line): every glyph at its own advance width in thousandths of an em cut to a whole number, without kerning, so a
+    /// kerned line is drawn wider than it was measured (case <c>t1-width-14</c>: <c>AVAVAV</c> measured 53.064 pt, drawn
+    /// 56.864 pt). A forced break and an invisible character keep their advance.
+    /// </summary>
+    private static ValueList<ShapedGlyph> Drawn(ValueList<ShapedGlyph> glyphs, TrueTypeFont font, double fontSize) =>
+        [.. glyphs.Select(glyph => glyph.IsLineBreak || glyph.IsInvisible || glyph.IsAtomicInline || glyph.Edge != InlineBoxEdge.None
+            ? glyph
+            : glyph with { Advance = Math.Truncate((font.AdvanceWidth(glyph.Glyph) * 1000.0 / font.Metrics.UnitsPerEm) + 1e-9) * fontSize / 1000 })];
 
     /// <summary>
     /// The parts of the inline groups on one line (<see cref="LineGroupPart"/>), built in one pass over the line's pieces:

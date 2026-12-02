@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\ThousandthInches.cs" Link="ThousandthInches.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The tests register small algorithms of their own (WithAlgorithm is internal). -->
     <InternalsVisibleTo Include="UnitTests.Extensions.Documents.Layout" />
   </ItemGroup>
