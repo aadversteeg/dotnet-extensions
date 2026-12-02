@@ -12,7 +12,8 @@ namespace UnitTests.Extensions.Documents.Rdl;
 /// rectangle as its path widened by half its width on every side), as the engine fills rectangles where the reference strokes
 /// lines. Every text line by its text, its start and its baseline: the texts the PDF draws on one baseline are joined
 /// from left to right on each side (the reference draws a line as one text in most cases, not always). Clips where the
-/// engine draws one, images by place and size, and the drawing order where <c>order.txt</c> exists.
+/// engine draws one, images by place and size, and the drawing order of things that overlap (from <c>order.txt</c>,
+/// or the order of <c>shapes.txt</c>).
 /// </summary>
 internal sealed class ReferencePrint
 {
@@ -545,33 +546,54 @@ internal sealed class ReferencePrint
         }
     }
 
-    /// <summary>The items the print draws, in its order, must be drawn by the engine in the same order (the texts of one
-    /// joined line together).</summary>
+    /// <summary>
+    /// The drawing order, compared only between things whose areas overlap: the order of two things that do not overlap
+    /// does not show on a page, and ReportViewer's order of things that tie on its sort key is the order an unstable sort
+    /// leaves them in (<c>drift-tall</c>: .NET's <c>Array.Sort</c> of 200 equal keys gives the print's order exactly), so
+    /// its "then top, then left" holds only for a few items. Of two items the print draws one after the other whose areas
+    /// intersect by more than <see cref="Tolerance"/> both ways (edges that touch do not overlap), the engine must draw the
+    /// first before the second (the texts of one joined line at one place). Areas: a fill or a stroke the rectangle it
+    /// covers, an image its rectangle, a text line from its start to 0.6 em per character further and from one em above
+    /// its baseline to a third of an em below (the print gives no text widths).
+    /// </summary>
     private void CompareOrder(Dictionary<(int Page, int Line), int> shapeAt, Dictionary<int, int> lineAt, Dictionary<int, int> imageAt, List<Difference> differences)
     {
-        var last = 0;
-        var lastText = -1;
+        var items = new List<(Area Area, int Place, string Kind, int Line)>();
         foreach (var (page, kind, line) in Order)
         {
-            int? at = kind switch
+            (Area Area, int Place)? item = kind switch
             {
-                "shape" => shapeAt.TryGetValue((page, line), out var shape) ? shape : null,
-                "text" => lineAt.TryGetValue(line, out var text) ? text : null,
-                "image" => imageAt.TryGetValue(line, out var image) ? image : null,
+                "shape" => shapeAt.TryGetValue((page, line), out var shape) && Shapes.FirstOrDefault(found => found.Area.Page == page && found.Line == line) is { } drawn ? (drawn.Area, shape) : null,
+                "text" => lineAt.TryGetValue(line, out var text) && Texts.FirstOrDefault(found => found.Line == line) is { } written ? (TextArea(written), text) : null,
+                "image" => imageAt.TryGetValue(line, out var image) ? (Images[line - 1], image) : null,
                 _ => null,
             };
-            if (at is not { } place)
+            if (item is { } known)
             {
-                continue;
+                items.Add((known.Area, known.Place, kind, line));
             }
+        }
 
-            if (place < last || (place == last && !(kind == "text" && lastText == place)))
+        for (var j = 1; j < items.Count; j++)
+        {
+            for (var i = 0; i < j; i++)
             {
-                differences.Add(new Difference($"order: {kind} {line} of page {page} drawn before the item the print draws before it", double.PositiveInfinity, "order"));
-                return;
+                var (before, after) = (items[i], items[j]);
+                if (Overlap(before.Area, after.Area) && (after.Place < before.Place || (after.Place == before.Place && !(before.Kind == "text" && after.Kind == "text"))))
+                {
+                    differences.Add(new Difference($"order: {after.Kind} {after.Line} of page {after.Area.Page} drawn before the item the print draws before it", double.PositiveInfinity, "order"));
+                    return;
+                }
             }
-
-            (last, lastText) = (place, kind == "text" ? place : -1);
         }
     }
+
+    private static Area TextArea(Text text)
+    {
+        var size = text.Size > 0 ? text.Size : 10;
+        return new Area(text.Page, text.X, text.Baseline - size, text.X + (text.Value.Length * size * 0.6), text.Baseline + (size / 3));
+    }
+
+    private static bool Overlap(Area a, Area b) =>
+        a.Page == b.Page && Math.Min(a.Right, b.Right) - Math.Max(a.Left, b.Left) > Tolerance && Math.Min(a.Bottom, b.Bottom) - Math.Max(a.Top, b.Top) > Tolerance;
 }

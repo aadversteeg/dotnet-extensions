@@ -64,11 +64,24 @@ public sealed class ReferencePrintTests : IDisposable
     }
 
     [Fact]
-    public void Another_drawing_order_is_a_difference()
+    public void Another_drawing_order_of_two_overlapping_fills_is_a_difference()
     {
-        var print = Print("fill 1 10.000 10.000 50.000 30.000 #008000\nfill 1 60.000 10.000 70.000 30.000 #008000\n", "1 shape 2\n1 shape 1\n");
-        print.Compare(Pages(Fill(60, 10, 70, 30), Fill(10, 10, 50, 30))).Should().BeEmpty();
-        print.Compare(Pages(Fill(10, 10, 50, 30), Fill(60, 10, 70, 30))).Should().ContainSingle().Which.What.Should().StartWith("order");
+        var print = Print("fill 1 10.000 10.000 50.000 30.000 #008000\nfill 1 40.000 10.000 70.000 30.000 #008000\n", "1 shape 2\n1 shape 1\n");
+        print.Compare(Pages(Fill(40, 10, 70, 30), Fill(10, 10, 50, 30))).Should().BeEmpty();
+        print.Compare(Pages(Fill(10, 10, 50, 30), Fill(40, 10, 70, 30))).Should().ContainSingle().Which.What.Should().StartWith("order");
+    }
+
+    /// <summary>The order of two things that do not overlap does not show on a page: two disjoint fills, and two that only
+    /// touch at an edge, drawn in either order are equal.</summary>
+    [Theory]
+    [InlineData(60)]
+    [InlineData(50)]
+    [InlineData(49.995)]
+    public void The_drawing_order_of_two_fills_that_do_not_overlap_is_no_difference(double left)
+    {
+        var print = Print(FormattableString.Invariant($"fill 1 10.000 10.000 50.000 30.000 #008000\nfill 1 {left:0.000} 10.000 70.000 30.000 #008000\n"), "1 shape 2\n1 shape 1\n");
+        print.Compare(Pages(Fill(10, 10, 50, 30), Fill(left, 10, 70, 30))).Should().BeEmpty();
+        print.Compare(Pages(Fill(left, 10, 70, 30), Fill(10, 10, 50, 30))).Should().BeEmpty();
     }
 
     private static PageDocument Rendered(string name)
@@ -95,7 +108,6 @@ public sealed class ReferencePrintTests : IDisposable
     [InlineData("image-sizing", "move the differing fill 3 pt sideways")]
     [InlineData("image-sizing", "draw an image without its padding")]
     [InlineData("overlap-order", "swap two fills")]
-    [InlineData("fill-colours", "swap two fills")]
     [InlineData("fill-colours", "draw a text line bold at 13 pt")]
     [InlineData("border-body", "draw a text line italic")]
     [InlineData("border-body", "draw a text line at 10.5 pt")]
