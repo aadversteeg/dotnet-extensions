@@ -707,7 +707,13 @@ internal sealed partial class RdlReader
             return (true, new RdlColor(trimmed, hex));
         }
 
-        if (RdlColors.SystemColors.Contains(trimmed) || trimmed.Equals("Transparent", StringComparison.OrdinalIgnoreCase)
+        if (element.Name == "BackgroundColor" && trimmed.Equals("Transparent", StringComparison.OrdinalIgnoreCase))
+        {
+            // Measured (data-background-transparent): ReportViewer refuses the report, "#00ffffff" being no valid
+            // BackgroundColor. Not measured: Transparent as another colour (outside the subset below).
+            Problem(RdlErrorCodes.Invalid.Value, $"The colour '{InputQuote.Of(trimmed)}' is not a valid {element.Name}; ReportViewer refuses the report.", trimmed, element.TextPosition, element.Name);
+        }
+        else if (RdlColors.SystemColors.Contains(trimmed) || trimmed.Equals("Transparent", StringComparison.OrdinalIgnoreCase)
             || (trimmed.Length == 9 && trimmed[0] == '#' && trimmed.AsSpan(1).ContainsOnlyHex()))
         {
             Problem(RdlErrorCodes.Unsupported.Value, $"The colour '{InputQuote.Of(trimmed)}' of '{element.Name}' is outside the subset: it takes RDL's named colours with a fixed value and #RRGGBB.", trimmed, element.TextPosition, element.Name);

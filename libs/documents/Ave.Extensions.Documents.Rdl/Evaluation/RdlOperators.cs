@@ -12,6 +12,8 @@ internal sealed class RdlFailure(RdlWarningKind kind, string message) : Exceptio
 
     public static RdlFailure Format() => new(RdlWarningKind.Expression, "Input string was not in a correct format.");
 
+    public static RdlFailure NotADate(string text) => new(RdlWarningKind.Expression, $"Conversion from string \"{text}\" to type 'Date' is not valid.");
+
     public static RdlFailure DivideByZero() => new(RdlWarningKind.Expression, "Attempted to divide by zero.");
 
     public static RdlFailure NotDefined(string operation, RdlValue left, RdlValue right) =>
@@ -29,10 +31,11 @@ internal sealed class RdlFailure(RdlWarningKind kind, string message) : Exceptio
 
 /// <summary>
 /// The operators of the expression subset with Visual Basic's late-bound meaning, by the rules the reference cases
-/// measure (tools/reference/reportviewer/README.md, "Operators and types", "Types at their edges"); what no case
-/// measures is marked "Not measured" where it is decided. A whole number that leaves its range widens
-/// (Int32 to Int64, Int64 to Decimal), <c>/</c> divides as Double unless a Decimal takes part, a null counts as 0 or the
-/// empty string, a string that meets a number is read as a number in the report's language.
+/// measure (tools/reference/reportviewer/README.md, "Operators and types", "Types at their edges", "Values the
+/// evaluator guesses"); what no case measures is marked "Not measured" where it is decided. A whole number that leaves
+/// its range widens (Int32 to Int64, Int64 to Decimal), <c>/</c> divides as Double unless a Decimal takes part, a null
+/// counts as 0 or the empty string, a string that meets a number is read as a number in the report's language, <c>+</c>
+/// of a date and a string joins them.
 /// </summary>
 internal static class RdlOperators
 {
@@ -46,7 +49,11 @@ internal static class RdlOperators
 
     private static RdlValue Arithmetic(RdlBinaryOperator op, RdlValue left, RdlValue right, RdlLanguage language)
     {
-        if (op == RdlBinaryOperator.Add && left.Kind is RdlValueKind.String or RdlValueKind.Null && right.Kind is RdlValueKind.String or RdlValueKind.Null && !(left.IsNull && right.IsNull))
+        // Measured (data-guessed-values): a date and a string join, the date in its default print. Not measured: a date
+        // at midnight (here without its time, as CStr) and a date with a null.
+        if (op == RdlBinaryOperator.Add
+            && ((left.Kind is RdlValueKind.String or RdlValueKind.Null && right.Kind is RdlValueKind.String or RdlValueKind.Null && !(left.IsNull && right.IsNull))
+                || (left.Kind, right.Kind) is (RdlValueKind.DateTime, RdlValueKind.String) or (RdlValueKind.String, RdlValueKind.DateTime)))
         {
             return RdlText.Convert(left, language) + RdlText.Convert(right, language);
         }
@@ -72,8 +79,10 @@ internal static class RdlOperators
             }
             catch (OverflowException)
             {
-                // Not measured: a Decimal quotient past the Decimal range is a Double, as a Decimal product is.
-                return ToDouble(a) / ToDouble(b);
+                // Measured (data-guessed-values): a Decimal quotient past the Decimal range is the quotient of the two as
+                // Singles, which prints seven digits (1.584563E+29). Not measured: that Single in further arithmetic,
+                // here a Double.
+                return RdlValue.Single((float)ToDecimal(a) / (float)ToDecimal(b));
             }
         }
 
@@ -168,8 +177,7 @@ internal static class RdlOperators
 
         if (left.IsNull || right.IsNull)
         {
-            // Measured against 0 and "": a null is the other side's zero. Not measured: against a Boolean (False) and a
-            // date (the smallest date).
+            // Measured against 0, "", a Boolean and a date: a null is the other side's zero (False, the smallest date).
             var value = left.IsNull ? right : left;
             return value.Kind switch
             {
@@ -203,7 +211,7 @@ internal static class RdlOperators
             return other.Kind switch
             {
                 RdlValueKind.DateTime => date.DateTime == other.DateTime,
-                RdlValueKind.String => TryDate(other.String, language, out var read) ? date.DateTime == read : throw RdlFailure.Format(),
+                RdlValueKind.String => TryDate(other.String, language, out var read) ? date.DateTime == read : throw RdlFailure.NotADate(other.String),
                 _ => throw RdlFailure.NotDefined("=", left, right),
             };
         }
@@ -225,8 +233,10 @@ internal static class RdlOperators
             ? ToDouble(a).CompareTo(ToDouble(b))
             : ToDecimal(a).CompareTo(ToDecimal(b));
 
-    /// <summary>A date read from a string in the report's language: <c>yyyy-MM-dd</c> or the language's short date
-    /// (measured); with a time after it (<c>THH:mm:ss</c>, <c> HH:mm:ss</c>, the language's long time) not measured.</summary>
+    /// <summary>A date read from a string in the report's language: <c>yyyy-MM-dd</c> or the language's short date, with
+    /// a time after it: <c> HH:mm:ss</c>, or the language's long time after the short date (measured,
+    /// <c>data-guessed-values</c>: en-US reads <c>3/15/2026 2:30:05 PM</c> and not <c>15-3-2026 14:30:05</c>, nl-NL the
+    /// other way round). Not measured: <c>THH:mm:ss</c>.</summary>
     private static bool TryDate(string text, RdlLanguage language, out DateTime value)
     {
         var trimmed = text.Trim();

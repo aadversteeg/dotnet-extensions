@@ -65,7 +65,11 @@ public readonly record struct RdlValue
 
     internal decimal Decimal => (decimal)_value!;
 
-    internal double Double => (double)_value!;
+    /// <summary>A Double, or the Single a Decimal quotient past the Decimal range gives (Visual Basic divides the two as
+    /// Singles then), which keeps the kind Double and prints with seven digits (<see cref="IsSingle"/>).</summary>
+    internal double Double => _value is float single ? single : (double)_value!;
+
+    internal bool IsSingle => _value is float;
 
     internal DateTime DateTime => (DateTime)_value!;
 
@@ -92,6 +96,8 @@ public readonly record struct RdlValue
     /// <summary>A double.</summary>
     /// <param name="value">The number.</param>
     public static implicit operator RdlValue(double value) => new(RdlValueKind.Double, value);
+
+    internal static RdlValue Single(float value) => new(RdlValueKind.Double, value);
 
     /// <summary>A date and time.</summary>
     /// <param name="value">The date and time.</param>
