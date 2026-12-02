@@ -2175,7 +2175,7 @@ def check_subreport_messages():
             # The lines of this message: at its left, with their baselines on its series first + n x MESSAGE_PITCH (a
             # line off the series is not claimed and fails below as a text not predicted).
             def on_series(line):
-                n = round((line[2] - first) / MESSAGE_PITCH)
+                n = math.floor((line[2] - first) / MESSAGE_PITCH + 0.5)
                 return n >= 0 and abs(line[2] - (first + n * MESSAGE_PITCH)) < 0.002
             mine = sorted((line for line in drawn if same(line[1], placed(box[0])) and on_series(line)),
                           key=lambda line: line[2])

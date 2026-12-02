@@ -823,7 +823,7 @@ every fill and stroke from these rules (class `SubLayout`).
   `ConsumeContainerWhitespace`, not the definition's own: a body of 100 whose box grows to end at 76.552 stays 100 when
   the main report says true, whatever the definition says (`sub-consume-inner-false`), and is 126.552 when the main
   report says false and the definition true (`sub-consume-parent-false`); a body whose lowest box is hidden by an
-  expression is 80 under both (`sub-consume-hidden`, `-hidden-false`). Its width is the body's `Width`, or the right
+  expression is 80 under both settings of the definition (`sub-consume-hidden`, `-hidden-false`). Its width is the body's `Width`, or the right
   edge of its rightmost item when that lies further out. `sub-body-place`: an item of 200 × 80 holding a body of
   150 × 60 is 150 × 60; `sub-body-high`: 150 × 120; `sub-body-grow`: a box of three lines makes the body 76.552 high;
   `sub-body-wide`: 300 wide; `sub-body-across-narrow`: a body with `Width` 100 whose item ends at 120 is 120 wide.
@@ -844,8 +844,9 @@ every fill and stroke from these rules (class `SubLayout`).
   the items right of it by that (`sub-wide-rect`: the body 250 wide in an item of 100 moves Y inside the rectangle from
   140 to 290; the rectangle ends at 350, not 220, and X right of it moves from 240 to 370). A list widens the same way
   (`sub-wide-list`: blocks and list 260 wide, not 200; X from 240 to 300), and a table column holding a subreport
-  widens to the widest body in it, on every row, and moves the columns after it (`sub-wide-cell`: the column 200, not
-  160; the third column from 240 to 280).
+  widens to a body wider than the column, on every row, and moves the columns after it (`sub-wide-cell`: every
+  instance's body is 200 wide in a column of 160; the column is 200 on every row, and the third column moves from 240
+  to 280; bodies of different widths in one column were not tried).
 - A border on the subreport item lies on its new box, by the border rule of "Borders and fills" (`sub-body-border`:
   Sub1, 150 × 60 on the body's left edge, four lines with the cut side at 20.25; Sub2 one rectangle from 210, 60 to
   360, 180, around a body higher than the item). A border on the subreport's body is four lines 0.5 pt wide, 0.25 pt
