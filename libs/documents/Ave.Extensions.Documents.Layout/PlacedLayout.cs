@@ -134,9 +134,9 @@ internal static class PlacedLayout
     /// bottom is not below the other's designed top, wherever it lies across; an item's top is its designed top plus the
     /// lowest new bottom of the items above it less their lowest designed bottom; with none above it stays. So moves add up
     /// along a chain, an item that does not grow and ends lower takes the growth up, and an item can move up. The items are
-    /// taken by their designed tops, then by their designed heights, so an item of no height is above every item that starts
-    /// at its top, whatever their order in the model; of two items of no height at one top, which the sentence makes each
-    /// above the other, the first in the model is above the second (not measured: the engine's choice).
+    /// taken by their designed tops, then by their designed lefts, then in the model's order, and an item of no height is
+    /// above an item that starts at its top only when it comes first so (<c>layout-zero-height</c>: left of it, or at the
+    /// same left and before it in the model; one right of it, or after it at the same left, is not above it).
     /// <list type="bullet">
     /// <item>A shown child is as high as its <see cref="Placement.Height"/>, or as its content where it is higher and the
     /// child <see cref="Placement.Grows"/>; a placed child takes the height of THE RULE FOR A PLACED CONTAINER, and a table
@@ -157,10 +157,10 @@ internal static class PlacedLayout
         var items = new Item[children.Count];
         var waiting = new PriorityQueue<int, (double Bottom, int Order)>();
         var (any, lowestNew, lowestDesigned) = (false, double.NegativeInfinity, double.NegativeInfinity);
-        // By designed top, then height, so an item of no height comes before the items that start where it ends, which it
-        // is above; then by the model's order (not measured: two items of no height at one top, the engine's choice).
+        // By designed top, then left, then the model's order: an item of no height is above the items at its top that come
+        // after it so, and only those (measured, layout-zero-height).
         var order = Enumerable.Range(0, children.Count)
-            .OrderBy(i => children[i].Style.Placement!.Top.Points).ThenBy(i => children[i].Style.Placement!.Height.Points).ThenBy(i => i).ToArray();
+            .OrderBy(i => children[i].Style.Placement!.Top.Points).ThenBy(i => children[i].Style.Placement!.Left.Points).ThenBy(i => i).ToArray();
         for (var rank = 0; rank < order.Length; rank++)
         {
             var index = order[rank];

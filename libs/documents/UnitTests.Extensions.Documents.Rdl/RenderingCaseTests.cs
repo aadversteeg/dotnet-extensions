@@ -196,7 +196,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         layout-rect-hidden-last-consume-false | equal | 0
         layout-rect-nested | equal | 0
         layout-rect-nested-consume-false | equal | 0
-        layout-zero-height | open | boxes 72.732/727.3 (0 181.825 0 181.825) text 36.36/254.592 (0 254.592); fills 9, clips 18, texts 13 | an item of no height counts as above an item at the same top that comes after it in the order of top, left and definition (README, Growing and pushing); the engine does not count it
+        layout-zero-height | equal | 0
         overlap-kinds | open | boxes 42/124 (0 0 0 -40) text 0; images 2, clips 2 | Fit stretches the picture to the box, the image algorithm keeps its proportions; the reference clips each image to its box, the engine does not (image sizing, not built)
         overlap-order | equal | 0
         overlap-push | equal | 0

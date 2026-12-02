@@ -725,34 +725,44 @@ public class PlacedLayoutTests
         glyphs[1].Should().BeLessThan(lines.Min());
     }
 
-    /// <summary>An item of no height at the designed top of another is above it, whatever their order in the model: X
-    /// (no growth, 20 high) and Z (no height, growing to 30) at top 0, Y under X at 20; X moves to 30 and Y to 50 with Z
-    /// before or after X in the model.</summary>
+    /// <summary><c>layout-zero-height</c>: an item of no height at the designed top of another is above it when it comes
+    /// first by left, then by the model's order: X (no growth, 20 high) at left 100 and Z (no height, growing to 30) at
+    /// top 0, Y under X at 20. Z left of X (Z1, Z5), or at X's left and before it in the model (Z4), moves X to 50 and Y to
+    /// 70; Z right of X (Z3, Z6), or at X's left and after it in the model, leaves X, and Y moves by Z's growth only, to 50
+    /// (Z's designed bottom is above Y's top in any case).</summary>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void An_item_of_no_height_is_above_the_items_at_its_top_in_any_model_order(bool zFirst)
+    [InlineData(0, false, true)]
+    [InlineData(0, true, true)]
+    [InlineData(100, true, true)]
+    [InlineData(100, false, false)]
+    [InlineData(200, true, false)]
+    [InlineData(200, false, false)]
+    public void Layout_zero_height_an_item_of_no_height_is_above_the_items_at_its_top_after_it_by_left_then_model_order(double zLeft, bool zFirst, bool above)
     {
         var s = new Scene();
-        var x = s.Text(0, 0, grows: false);
-        var z = s.Text(200, 0, 100, 0, content: 30);
-        var y = s.Text(0, 20, 100, 10, lines: 0);
+        var x = s.Text(100, 0, grows: false);
+        var z = s.Text(zLeft, 0, 100, 0, content: 30);
+        var y = s.Text(100, 20, 100, 10, lines: 0);
         var page = zFirst ? Painted(z, x, y) : Painted(x, z, y);
         ShouldBeAt(page, z, 20, 50);
-        ShouldBeAt(page, x, 50, 70);
-        ShouldBeAt(page, y, 70);
+        ShouldBeAt(page, x, above ? 50 : 20, above ? 70 : 40);
+        ShouldBeAt(page, y, above ? 70 : 50);
     }
 
-    /// <summary>Two items of no height at one top: by the sentence each is above the other; the first in the model is above
-    /// the second (the engine's choice), so the second moves with the first's growth, and the first does not move with the second's.</summary>
-    [Fact]
-    public void Of_two_items_of_no_height_at_one_top_the_first_in_the_model_is_above()
+    /// <summary><c>layout-zero-height</c>: of two items of no height at one top, each above the other by the sentence, the
+    /// one left of the other is above it, at one left the first in the model; the other moves with its growth, and it does
+    /// not move with the other's.</summary>
+    [Theory]
+    [InlineData(0, 200, false)]
+    [InlineData(200, 0, true)]
+    [InlineData(0, 0, false)]
+    public void Layout_zero_height_of_two_items_of_no_height_at_one_top_the_first_by_left_then_model_order_is_above(double firstLeft, double secondLeft, bool secondAbove)
     {
         var s = new Scene();
-        var (first, second) = (s.Text(0, 0, 100, 0, content: 30), s.Text(200, 0, 100, 0, content: 10));
+        var (first, second) = (s.Text(firstLeft, 0, 100, 0, content: 30), s.Text(secondLeft, 0, 100, 0, content: 10));
         var page = Painted(first, second);
-        ShouldBeAt(page, first, 20, 50);
-        ShouldBeAt(page, second, 50, 60);
+        ShouldBeAt(page, first, secondAbove ? 30 : 20, secondAbove ? 60 : 50);
+        ShouldBeAt(page, second, secondAbove ? 20 : 50, secondAbove ? 30 : 60);
     }
 
     /// <summary>A placed container whose children's lowest bottom moves up by more than its height is 0 high, not less: R,
@@ -827,7 +837,8 @@ public class PlacedLayoutTests
 
     /// <summary>
     /// THE RULE FOR PUSHING against the README's sentence written the slow way, on 300 random designs of up to 14 items
-    /// (tops, heights, a fifth of them of no height, growth, both kinds of hiding): each item's top is its designed top plus the lowest new bottom of all
+    /// (tops, lefts in four columns, heights, a fifth of them of no height, growth, both kinds of hiding): each item's top is
+    /// its designed top plus the lowest new bottom of all
     /// items whose designed bottom is not below its designed top less their lowest designed bottom, found by recursion over
     /// every other item; the algorithm takes the items by their tops with a heap.
     /// </summary>
@@ -840,7 +851,7 @@ public class PlacedLayoutTests
             var s = new Scene();
             var count = random.Next(1, 15);
             var specs = Enumerable.Range(0, count).Select(_ => (
-                Left: (double)random.Next(0, 300), Top: random.Next(0, 60) * 2.5, Height: random.Next(5) == 0 ? 0 : random.Next(1, 20) * 2.5,
+                Left: random.Next(0, 4) * 100.0, Top: random.Next(0, 60) * 2.5, Height: random.Next(5) == 0 ? 0 : random.Next(1, 20) * 2.5,
                 Lines: random.Next(0, 6), Grows: random.Next(3) > 0, Hiding: (PlacedHiding)(random.Next(6) switch { 0 => 1, 1 => 2, _ => 0 }))).ToArray();
             var items = specs.Select(spec => s.Text(spec.Left, spec.Top, 50, spec.Height, spec.Lines, spec.Grows, spec.Hiding)).ToArray();
 
@@ -858,10 +869,10 @@ public class PlacedLayoutTests
                     return known;
                 }
 
-                // Of two items of no height at one top, each above the other by the sentence, the first in the model is
-                // above the second (the engine's choice).
+                // An item at the same top is above only when it comes first by left, then in the model
+                // (layout-zero-height); only an item of no height can be so.
                 var above = Enumerable.Range(0, count).Where(j => j != i && specs[j].Top + specs[j].Height <= specs[i].Top
-                    && !(specs[i].Height == 0 && specs[j].Height == 0 && specs[i].Top == specs[j].Top && j > i)).ToList();
+                    && (specs[j].Top < specs[i].Top || specs[j].Left < specs[i].Left || (specs[j].Left == specs[i].Left && j < i))).ToList();
                 var top = above.Count == 0 ? specs[i].Top
                     : specs[i].Top + above.Max(j => TopOf(j) + Height(j)) - above.Max(j => specs[j].Top + specs[j].Height);
                 tops[i] = top;
