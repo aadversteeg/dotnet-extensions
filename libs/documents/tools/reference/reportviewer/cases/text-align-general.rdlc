@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Textbox Name="V0"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!D.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>200pt</Width><Style><BackgroundColor>#E0A060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="V1"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!B.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>25pt</Top><Left>0pt</Left><Height>20pt</Height><Width>200pt</Width><Style><BackgroundColor>#60A0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="V2"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!S.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>50pt</Top><Left>0pt</Left><Height>20pt</Height><Width>200pt</Width><Style><BackgroundColor>#E0A060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="V3"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>="1234.5"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>75pt</Top><Left>0pt</Left><Height>20pt</Height><Width>200pt</Width><Style><BackgroundColor>#60A0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="V4"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!N.Value, "Values") &amp; "x"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>100pt</Top><Left>0pt</Left><Height>20pt</Height><Width>200pt</Width><Style><BackgroundColor>#E0A060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="V5"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!N.Value, "Values") &amp; ""</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>125pt</Top><Left>0pt</Left><Height>20pt</Height><Width>200pt</Width><Style><BackgroundColor>#60A0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="V6"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>="12" + 7</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>150pt</Top><Left>0pt</Left><Height>20pt</Height><Width>200pt</Width><Style><BackgroundColor>#E0A060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="V7"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=First(Fields!M.Value, "Values")</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>175pt</Top><Left>0pt</Left><Height>20pt</Height><Width>200pt</Width><Style><BackgroundColor>#60A0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="V8"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=CStr(First(Fields!N.Value, "Values"))</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>200pt</Top><Left>0pt</Left><Height>20pt</Height><Width>200pt</Width><Style><BackgroundColor>#E0A060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+    </ReportItems>
+    <Height>225pt</Height>
+    <Style><BackgroundColor>#E0E0A0</BackgroundColor></Style>
+  </Body>
+  <Width>220pt</Width>
+  <Page>
+    <PageHeight>400pt</PageHeight>
+    <PageWidth>260pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+  <DataSources>
+    <DataSource Name="Local">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local Connection */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>00000000-0000-0000-0000-000000000001</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="Values">
+      <Query>
+        <DataSourceName>Local</DataSourceName>
+        <CommandText>/* Local Query */</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="D"><DataField>D</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+        <Field Name="B"><DataField>B</DataField><rd:TypeName>System.Boolean</rd:TypeName></Field>
+        <Field Name="N"><DataField>N</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+        <Field Name="S"><DataField>S</DataField><rd:TypeName>System.String</rd:TypeName></Field>
+        <Field Name="M"><DataField>M</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+      </Fields>
+    </DataSet>
+  </DataSets>
+</Report>

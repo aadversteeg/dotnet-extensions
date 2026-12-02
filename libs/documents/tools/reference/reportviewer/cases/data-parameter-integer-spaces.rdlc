@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <Body>
+    <ReportItems>
+      <Textbox Name="R0Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>[ &amp; P &amp; ]</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R0Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>="[" &amp; Parameters!P.Value &amp; "]"</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>0pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R1Label">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>P + 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>16pt</Top>
+        <Left>0pt</Left>
+        <Height>16pt</Height>
+        <Width>230pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+      <Textbox Name="R1Value">
+        <CanGrow>true</CanGrow>
+        <KeepTogether>true</KeepTogether>
+        <Paragraphs><Paragraph><TextRuns><TextRun><Value>=Parameters!P.Value + 1</Value><Style><FontFamily>Lato</FontFamily><FontSize>8pt</FontSize></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+        <Top>16pt</Top>
+        <Left>240pt</Left>
+        <Height>16pt</Height>
+        <Width>330pt</Width>
+        <Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style>
+      </Textbox>
+    </ReportItems>
+    <Height>32pt</Height>
+  </Body>
+  <Width>570pt</Width>
+  <Page>
+    <PageHeight>272pt</PageHeight>
+    <PageWidth>610pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+  <ReportParameters>
+    <ReportParameter Name="P">
+      <DataType>Integer</DataType>
+      <Prompt>P</Prompt>
+    </ReportParameter>
+  </ReportParameters>
+</Report>

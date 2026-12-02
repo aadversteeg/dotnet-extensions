@@ -1,0 +1,39 @@
+{
+  "report": "data-group-key-int64-double.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Keys": {
+      "fields": {
+        "I": "Int32",
+        "L": "Int64",
+        "Dbl": "Double",
+        "Dec": "Decimal",
+        "Max32": "Int32",
+        "Max64": "Int64",
+        "Name": "String"
+      },
+      "rows": [
+        {
+          "I": null,
+          "L": 1,
+          "Dbl": null,
+          "Dec": null,
+          "Max32": 2147483647,
+          "Max64": 9223372036854775807,
+          "Name": "int64"
+        },
+        {
+          "I": null,
+          "L": null,
+          "Dbl": 1.0,
+          "Dec": null,
+          "Max32": 2147483647,
+          "Max64": 9223372036854775807,
+          "Name": "double"
+        }
+      ]
+    }
+  },
+  "fails": "Cannot compare data of types System.Double and System.Int64."
+}

@@ -59,7 +59,7 @@ internal static class RdlText
             RdlValueKind.Int32 => value.Int32.ToString(Invariant),
             RdlValueKind.Int64 => value.Int64.ToString(Invariant),
             RdlValueKind.Decimal => value.Decimal.ToString(Invariant).Replace('.', language.DecimalSeparator),
-            RdlValueKind.Double => Double(value.Double, language),
+            RdlValueKind.Double => Double(value.Double, language, Digits(value)),
             _ => language.ShortDate(value.DateTime) + " " + language.LongTime(value.DateTime),
         };
 
@@ -70,9 +70,14 @@ internal static class RdlText
             ? language.ShortDate(value.DateTime)
             : Default(value, language);
 
-    /// <summary>A double with 15 significant digits, the 15th to the nearest, trailing zeros dropped; scientific
-    /// (<c>1E+20</c>) from an exponent of 15 on and below -5; <c>∞</c>, <c>-∞</c>, <c>NaN</c>.</summary>
-    public static string Double(double value, RdlLanguage language)
+    /// <summary>The significant digits a Double prints with: 15, and 7 for the Single of a Decimal quotient past the
+    /// Decimal range (measured, <c>data-guessed-values</c>: <c>1.584563E+29</c>).</summary>
+    private static int Digits(RdlValue value) => value.IsSingle ? 7 : 15;
+
+    /// <summary>A double with 15 significant digits (or <paramref name="digits"/>), the last to the nearest, trailing
+    /// zeros dropped; scientific (<c>1E+20</c>) from an exponent of that many digits on and below -5; <c>∞</c>, <c>-∞</c>,
+    /// <c>NaN</c>.</summary>
+    public static string Double(double value, RdlLanguage language, int digits = 15)
     {
         if (double.IsNaN(value))
         {
@@ -84,9 +89,9 @@ internal static class RdlText
             return value > 0 ? "∞" : "-∞";
         }
 
-        var (negative, digits, exponent) = Significant(value);
-        digits = digits.TrimEnd('0');
-        if (digits.Length == 0)
+        var (negative, significant, exponent) = Significant(value, digits);
+        significant = significant.TrimEnd('0');
+        if (significant.Length == 0)
         {
             return "0";
         }
@@ -97,12 +102,12 @@ internal static class RdlText
             text.Append('-');
         }
 
-        if (exponent >= 15 || exponent < -5)
+        if (exponent >= digits || exponent < -5)
         {
-            text.Append(digits[0]);
-            if (digits.Length > 1)
+            text.Append(significant[0]);
+            if (significant.Length > 1)
             {
-                text.Append(language.DecimalSeparator).Append(digits, 1, digits.Length - 1);
+                text.Append(language.DecimalSeparator).Append(significant, 1, significant.Length - 1);
             }
 
             text.Append('E').Append(exponent < 0 ? '-' : '+').Append(Math.Abs(exponent).ToString("00", Invariant));
@@ -111,23 +116,24 @@ internal static class RdlText
 
         if (exponent < 0)
         {
-            text.Append('0').Append(language.DecimalSeparator).Append('0', -exponent - 1).Append(digits);
+            text.Append('0').Append(language.DecimalSeparator).Append('0', -exponent - 1).Append(significant);
             return text.ToString();
         }
 
-        if (digits.Length <= exponent + 1)
+        if (significant.Length <= exponent + 1)
         {
-            return text.Append(digits).Append('0', exponent + 1 - digits.Length).ToString();
+            return text.Append(significant).Append('0', exponent + 1 - significant.Length).ToString();
         }
 
-        return text.Append(digits, 0, exponent + 1).Append(language.DecimalSeparator).Append(digits, exponent + 1, digits.Length - exponent - 1).ToString();
+        return text.Append(significant, 0, exponent + 1).Append(language.DecimalSeparator).Append(significant, exponent + 1, significant.Length - exponent - 1).ToString();
     }
 
-    /// <summary>The 15 significant digits of a finite double, the 15th to the nearest from its exact binary value, and the exponent of
-    /// the first digit (the value is the digits with the point after the first, times ten to the exponent).</summary>
-    private static (bool Negative, string Digits, int Exponent) Significant(double value)
+    /// <summary>The 15 significant digits (or <paramref name="count"/>) of a finite double, the last to the nearest from
+    /// its exact binary value, and the exponent of the first digit (the value is the digits with the point after the
+    /// first, times ten to the exponent).</summary>
+    private static (bool Negative, string Digits, int Exponent) Significant(double value, int count = 15)
     {
-        var text = value.ToString("E14", Invariant);
+        var text = value.ToString("E" + (count - 1).ToString(Invariant), Invariant);
         var negative = text[0] == '-';
         if (negative)
         {
@@ -146,7 +152,7 @@ internal static class RdlText
     {
         if (value.Kind == RdlValueKind.Double && !double.IsFinite(value.Double))
         {
-            return Double(value.Double, language);
+            return Double(value.Double, language, Digits(value));
         }
 
         bool negative;
@@ -156,7 +162,8 @@ internal static class RdlText
         {
             case RdlValueKind.Double:
             {
-                var (minus, digits, exponent) = Significant(value.Double);
+                // Not measured: a format on the Single of a Decimal quotient past the range (its seven digits here).
+                var (minus, digits, exponent) = Significant(value.Double, Digits(value));
                 negative = minus;
                 if (exponent >= 0)
                 {
@@ -280,16 +287,18 @@ internal static class RdlText
     }
 
     /// <summary>Reads a string as a number in the report's language, as Visual Basic does when a string meets a number
-    /// (README of the reference, "Types at their edges"): spaces around, a leading <c>+</c> or <c>-</c>, digits with group
-    /// separators, one decimal separator, an exponent; the <c>&amp;H</c> hexadecimal form; the language's currency sign
-    /// before or after the digits (en-US <c>$</c>, nl-NL <c>€</c>: <c>$5</c>, <c>€5</c>, <c>5 €</c>); brackets or a
-    /// trailing minus for a negative number. False when it is none (the empty string included). The number is always a
-    /// Double. Not measured: a tab around the digits (not taken), <c>&amp;h</c> in lower case (taken), spaces after a
-    /// leading currency sign (taken), a currency sign together with a sign or brackets.</summary>
+    /// (README of the reference, "Types at their edges" and "Values the evaluator guesses"): spaces and tabs around, a
+    /// leading <c>+</c> or <c>-</c>, digits with group separators, one decimal separator, an exponent; the <c>&amp;H</c>
+    /// or <c>&amp;h</c> hexadecimal form, unsigned
+    /// (<c>&amp;HFFFFFFFF</c> is 4294967295); the language's own currency sign before or after the digits, spaces between
+    /// them (en-US <c>$</c>, nl-NL <c>€</c>: <c>$5</c>, <c>$ 5</c>, <c>€5</c>, <c>5 €</c>; the other language's sign is no
+    /// number); brackets or a trailing minus for a negative number. False when it is none (the empty string included).
+    /// The number is always a Double. Not measured: a currency sign together with a sign or brackets, other white space
+    /// than spaces and tabs.</summary>
     public static bool TryNumber(string text, RdlLanguage language, out double value)
     {
         value = 0;
-        var span = text.AsSpan().Trim(' ');
+        var span = text.AsSpan().Trim(" \t");
         if (span.Length > 2 && span[0] == '&' && span[1] is 'H' or 'h')
         {
             return TryHex(span[2..], out value);
@@ -385,8 +394,8 @@ internal static class RdlText
         return i == span.Length && double.TryParse(builder.ToString(), NumberStyles.Float, Invariant, out value);
     }
 
-    /// <summary>The digits of the <c>&amp;H</c> form: at most 16 hexadecimal digits, read as a 64-bit whole number (not
-    /// measured past <c>&amp;H10</c>).</summary>
+    /// <summary>The digits of the <c>&amp;H</c> form: at most 16 hexadecimal digits, read as a 64-bit whole number, so
+    /// 8 digits are never negative (measured up to <c>&amp;H100000000</c>; not measured: 16 digits from <c>8</c> on).</summary>
     private static bool TryHex(ReadOnlySpan<char> digits, out double value)
     {
         value = 0;

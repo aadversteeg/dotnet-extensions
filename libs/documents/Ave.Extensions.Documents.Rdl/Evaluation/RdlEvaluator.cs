@@ -268,9 +268,20 @@ internal sealed class RdlEvaluator
                 continue;
             }
 
-            // Not measured: a null for a parameter that is not Nullable and an empty text for one that does not
-            // AllowBlank are taken as given; of several default values the first counts; an Integer may have spaces.
-            if (text is null)
+            // Measured (data-parameter-*): a null and an empty text for a String parameter that is neither Nullable nor
+            // AllowBlank are refused; an Integer may have spaces around its digits (not measured: tabs and other white
+            // space around them, here taken as spaces are). Not measured: which of the two
+            // properties refuses which (here Nullable the null, AllowBlank the empty text), the same checks on a default
+            // value (here as on a given one); of several default values the first counts.
+            if (text is null && parameter.Nullable != true)
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Parameter, $"The parameter '{InputQuote.Of(parameter.Name)}' is null, but it is not Nullable.", parameter.Name, parameter.Position));
+            }
+            else if (text is { Length: 0 } && parameter.DataType == RdlDataType.String && parameter.AllowBlank != true)
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Parameter, $"The parameter '{InputQuote.Of(parameter.Name)}' is empty, but it does not AllowBlank.", parameter.Name, parameter.Position));
+            }
+            else if (text is null)
             {
                 _parameters[parameter.Name] = RdlValue.Null;
             }
@@ -333,8 +344,8 @@ internal sealed class RdlEvaluator
         };
     }
 
-    /// <summary>An item that does not show: kept in its place, nothing of it evaluated (not measured: whether the
-    /// reference warns about a failing expression inside a hidden item).</summary>
+    /// <summary>An item that does not show: kept in its place, nothing of it evaluated, so a failing expression inside it
+    /// gives no warning (measured, <c>data-guessed-values</c>: a textbox hidden by <c>true</c> or <c>=True</c>).</summary>
     private static RdlEvaluatedItem Hidden(RdlReportItem item, RdlHiding hiding) =>
         item switch
         {
@@ -410,8 +421,9 @@ internal sealed class RdlEvaluator
     }
 
     /// <summary>The background: a constant colour, or an expression's text read as a colour of the subset; a text that
-    /// is no colour gives no fill and a warning (measured, "fill-colours"). Not measured: a null (no fill, no warning),
-    /// and a system colour or Transparent from an expression (refused like any text that is no colour of the subset).</summary>
+    /// is no colour gives no fill and a warning (measured, "fill-colours"; <c>data-guessed-values</c>: <c>""</c> and
+    /// <c>Transparent</c> too), a null no fill and no warning. Not measured: a system colour from an expression (here
+    /// like any text that is no colour of the subset).</summary>
     private Color? Background(RdlItemFrame frame, Context context)
     {
         if (frame.Style?.BackgroundColor is not { } property)
@@ -485,8 +497,8 @@ internal sealed class RdlEvaluator
         var rows = source is null ? [] : Filter(source.Rows, source, tablix.Filters, "tablix", tablix.Frame.Name);
         var table = new Context(source, rows);
 
-        // The table's own Hidden counts the table's rows (measured, "=(CountRows() = 0)"); not measured: with a filter on
-        // the table, whether it counts the rows before or after it (here after).
+        // The table's own Hidden counts the table's rows after the table's filter (measured, "=(CountRows() = 0)" and
+        // data-guessed-values).
         var hiding = Hiding(tablix.Frame.Hidden, table, "tablix", tablix.Frame.Name);
         if (hiding != RdlHiding.Shown)
         {
@@ -538,12 +550,14 @@ internal sealed class RdlEvaluator
     }
 
     /// <summary>The groups of a table's rows, in the order their keys first appear; keys compare as
-    /// <see cref="SameKey"/>, and every key is found by hash (<see cref="KeyOf"/>), so the work grows with the rows.</summary>
+    /// <see cref="SameKey"/>, and every key is found by hash (<see cref="KeyOf"/>), so the work grows with the rows. A key
+    /// that meets a group's first key of a type it does not compare with ends the evaluation (<see cref="Compares"/>).</summary>
     private List<IReadOnlyList<RdlValue[]>> Groups(List<RdlValue[]> rows, Source source, RdlGroup group)
     {
         var strings = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         var others = new Dictionary<(RdlValueKind Kind, object? Value), int>();
         var groups = new List<List<RdlValue[]>>();
+        var firstKeys = new List<RdlValue>();
         foreach (var row in rows)
         {
             RdlValue key;
@@ -564,12 +578,18 @@ internal sealed class RdlEvaluator
                 {
                     index = strings[key.String] = groups.Count;
                     groups.Add([]);
+                    firstKeys.Add(key);
                 }
             }
             else if (!others.TryGetValue(KeyOf(key), out index))
             {
                 index = others[KeyOf(key)] = groups.Count;
                 groups.Add([]);
+                firstKeys.Add(key);
+            }
+            else if (!Compares(key.Kind, firstKeys[index].Kind))
+            {
+                throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The group expression of '{InputQuote.Of(group.Name)}' gives keys of types {TypeName(key.Kind)} and {TypeName(firstKeys[index].Kind)}, which do not compare.", group.GroupExpression!.Text.Trim(), group.GroupExpression.Position));
             }
 
             groups[index].Add(row);
@@ -577,6 +597,19 @@ internal sealed class RdlEvaluator
 
         return [.. groups];
     }
+
+    /// <summary>Whether two group keys of these number types compare (README of the reference, "Values the evaluator
+    /// guesses", <c>data-group-key-*</c>): an Int64 and a Double do not, nor a Double and a Decimal, in either order
+    /// ("Cannot compare data of types System.Int64 and System.Double"); an Int32 compares with every number type, and an
+    /// Int64 with a Decimal. Measured for keys equal as numbers, which are the keys that meet here; not measured: keys
+    /// of those types that differ (here they never meet, each its own group), and that the refusal depends on the order of
+    /// the rows (a key meets its group's first key only: Int32 1, Int64 1, Double 1 is one group, Int64 1, Int32 1,
+    /// Double 1 is refused).</summary>
+    private static bool Compares(RdlValueKind a, RdlValueKind b) =>
+        (a, b) is not ((RdlValueKind.Int64, RdlValueKind.Double) or (RdlValueKind.Double, RdlValueKind.Int64)
+            or (RdlValueKind.Double, RdlValueKind.Decimal) or (RdlValueKind.Decimal, RdlValueKind.Double));
+
+    private static string TypeName(RdlValueKind kind) => "System." + kind;
 
     /// <summary>Group keys (README of the reference, "Aggregates, scopes, groups, filters" and "Types at their edges"):
     /// nulls together, strings ignoring case letter by letter (each letter as its upper case: é and É together, ß and SS
@@ -588,8 +621,8 @@ internal sealed class RdlEvaluator
 
     /// <summary>The hash key of a group key that is no string, equal exactly when <see cref="SameKey"/> holds: whole
     /// numbers and decimals by their decimal value (whose hash ignores the scale), a double by the decimal it equals when
-    /// there is one, else by itself. Measured: Decimal 1 and 1.0, 2 and 2.00. Not measured: keys of different number
-    /// types, Booleans and dates (each kind apart from the others).</summary>
+    /// there is one, else by itself. Measured: Decimal 1 and 1.0, 2 and 2.00; Int32 1, Int64 1 and Double 1
+    /// (<c>data-guessed-values</c>). Not measured: Booleans and dates (each kind apart from the others).</summary>
     private static (RdlValueKind Kind, object? Value) KeyOf(RdlValue key) =>
         key.Kind switch
         {
@@ -601,6 +634,9 @@ internal sealed class RdlEvaluator
             _ => (RdlValueKind.String, key.String.ToUpperInvariant()),
         };
 
+    /// <summary>The decimal a double equals, all its digits kept (a cast to decimal keeps only 15, so a double equal to a
+    /// whole number of 16 or 17 digits would get a key of its own): a whole double through a whole number of any size, any
+    /// other by the shortest digits that read back as the same double, each checked back; null when there is none.</summary>
     private static decimal? DecimalOf(double value)
     {
         if (!double.IsFinite(value) || Math.Abs(value) >= 7.9e28)
@@ -608,15 +644,18 @@ internal sealed class RdlEvaluator
             return null;
         }
 
-        var exact = (decimal)value;
+        var exact = Math.Floor(value) == value
+            ? (decimal)new System.Numerics.BigInteger(value)
+            : decimal.TryParse(value.ToString("R", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out var read) ? read : 0m;
         return (double)exact == value ? exact : null;
     }
 
     /// <summary>Rows kept by <c>Equal</c> filters: strings ignoring case letter by letter (a known difference: the
     /// reference ignores case by the language's rules, so its <c>ß</c> keeps <c>SS</c>), Int32 and Int64 against an
-    /// Integer parameter, a null equal only to a null; values of types that do not compare (a constant, which is a
-    /// String, against a number field) end the evaluation. Not measured: a Decimal or Double field against an Integer
-    /// parameter (by value), Booleans and dates (by value).</summary>
+    /// Integer parameter, a Decimal field against an Integer parameter by value (<c>data-filter-decimal-integer</c>: 3
+    /// keeps 3 and 3.0, not 3.5), a null equal only to a null; values of types that do not compare (a constant, which is
+    /// a String, against a number field) end the evaluation. Not measured: a Double field against an Integer parameter
+    /// (by value), Booleans and dates (by value).</summary>
     private List<RdlValue[]> Filter(List<RdlValue[]> rows, Source source, ValueList<RdlFilter> filters, string kind, string name)
     {
         if (filters.IsEmpty)
@@ -761,8 +800,8 @@ internal sealed class RdlEvaluator
 
     /// <summary><c>Sum</c> of the values that are not null (README of the reference, "Aggregates, scopes, groups,
     /// filters" and "Types at their edges"): null for none; strings, Booleans and dates are not numeric data; a Decimal
-    /// does not mix with another type; Int32 values sum to a Double, Int64 values to an Int64 in range (not measured)
-    /// and a Double past it; Decimals keep their scale and fail past their range; Doubles are a Double.</summary>
+    /// does not mix with another type; Decimals keep their scale and fail past their range; every other mix of numbers
+    /// sums to a Double: Int32 values, Int64 values, the two together (measured, <c>data-guessed-values</c>), Doubles.</summary>
     private static RdlValue Sum(List<RdlValue> values)
     {
         if (values.Count == 0)
@@ -799,20 +838,9 @@ internal sealed class RdlEvaluator
             return total;
         }
 
-        if (values.Any(value => value.Kind is RdlValueKind.Double or RdlValueKind.Int32))
-        {
-            // Int32 values, and Doubles mixed with whole numbers (the products of an Int32 and a Double field, a null
-            // Double giving an Int32 0), add as Doubles: measured, "Sum(Qty * Weight)" and data-sum-kinds. Not measured:
-            // Int32 values mixed with Int64 values (from expressions), here a Double too.
-            return values.Sum(RdlOperators.ToDouble);
-        }
-
-        Int128 whole = 0;
-        foreach (var value in values)
-        {
-            whole += RdlOperators.ToInt64(value);
-        }
-
-        return whole >= long.MinValue && whole <= long.MaxValue ? (RdlValue)(long)whole : (RdlValue)(double)whole;
+        // Whole numbers and Doubles add as Doubles: measured, "Sum(Qty * Weight)", data-sum-kinds and
+        // data-guessed-values (Int64 3037000500 and 1 sum to a Double, and so do Int32 and Int64 values together). Not
+        // measured: a Sum over a value that is the seven-digit quotient of Decimals past their range (here a Double).
+        return values.Sum(RdlOperators.ToDouble);
     }
 }

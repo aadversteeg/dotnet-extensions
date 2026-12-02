@@ -75,7 +75,7 @@ public class ValueTests
     }
 
     [Theory]
-    [InlineData("Transparent", "Unsupported.Value")]
+    [InlineData("Transparent", "Invalid.Value")]
     [InlineData("ButtonFace", "Unsupported.Value")]
     [InlineData("MenuHighlight", "Unsupported.Value")]
     [InlineData("#80FF0000", "Unsupported.Value")]

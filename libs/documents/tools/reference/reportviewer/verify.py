@@ -10,6 +10,7 @@ Needs fontTools; the font, the kerning and the case sentences come from make-cas
 import importlib.util
 import math
 import os
+import re
 import sys
 
 from fontTools.ttLib import TTFont
@@ -1803,8 +1804,9 @@ class SubLayout:
         inner_scope = {"parameters": values, "report": report, "row": None}
         moved = self.place(children, x, y, inner_scope, record=False)
         height = self.consumed(children, moved, body["height"], self.consume)
-        # The body widens to hold its items, as a body wider than the page does.
-        width = max([body["width"]] + [m[0] + m[2] for m in moved.values()])
+        # The body widens to hold its items, as a body wider than the page does; an item hidden in this instance does
+        # not count (sub-wide-cell-mixed).
+        width = max([body["width"]] + [m[0] + m[2] for m in moved.values() if not m[4]])
         if record:
             box = (x, y, x + width, y + height)
             if height > EPSILON:
@@ -1936,7 +1938,7 @@ class SubLayout:
         children = [i for i in self.design["items"] if i.get("parent") == item["name"]]
         moved = self.place(children, x, y, scope, record=False)
         height = self.consumed(children, moved, item["height"], self.consume)
-        width = max([item["width"]] + [m[0] + m[2] for m in moved.values()])
+        width = self.widened(children, moved, item["width"], self.consume)
         if record:
             self.fills.append((item["colour"], x, y, x + width, y + height))
             self.place(children, x, y, scope, record=True, container=(x, y, x + width, y + height))
@@ -1947,7 +1949,7 @@ class SubLayout:
     def size(self, item, x, y, scope, record):
         """(width, height, collapsed) of an item placed at (x, y)."""
         if item["kind"] == "text":
-            if str(item.get("hidden") or "").startswith("="):
+            if self.hidden(item, scope):
                 return item["width"], 0, True
             h = max(item["height"], 4 + 14.184 * item["lines"]) if item["can_grow"] else item["height"]
             if item["lines"] == 1:
@@ -2015,6 +2017,28 @@ class SubLayout:
                 x = x0 + lefts[item["name"]][0]
                 self.border((x, y0 + top, x + width, y0 + top + height), container, item["border"])
         return result
+
+    @staticmethod
+    def hidden(item, scope):
+        """Whether a textbox is hidden: every `Hidden` expression of these cases gives true, but
+        `=Not (Parameters!Key.Value = "<key>")`, which shows the box for that key only."""
+        hidden = str(item.get("hidden") or "")
+        match = re.fullmatch(r'=Not \(Parameters!Key\.Value = "([^"]*)"\)', hidden)
+        if match:
+            return (scope.get("parameters") or {}).get("Key") != match.group(1)
+        return hidden.startswith("=")
+
+    def widened(self, children, moved, width, consume):
+        """The new width of a rectangle `width` wide, by the rule of `ConsumeContainerWhitespace` turned on its side:
+        with true its right edge is the further of its designed right edge (moved left when its children moved left)
+        and its rightmost child's; with false it moves by as much as the rightmost right edge of its children moved
+        (sub-wide-rect, sub-wide-rect-consume-false)."""
+        if not children:
+            return width
+        designed = max(c["left"] - MARGIN_OF[id(c)][0] + designed_width_of(c) for c in children)
+        new = max(moved[c["name"]][0] + moved[c["name"]][2] for c in children)
+        d = new - designed
+        return max(width + min(0, d), new) if consume else width + d
 
     def consumed(self, children, moved, height, consume):
         """The new height of a container `height` high (a subreport's body, a rectangle, a list block) by the rule of
@@ -2370,6 +2394,307 @@ def check_subreport_texts():
            "the language (the subreport's own, else the main report's)", good, total, notes)
 
 
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Follow-up cases (make-follow-up-cases.py).
+
+_follow_spec = importlib.util.spec_from_file_location("make_follow_up_cases", os.path.join(HERE, "make-follow-up-cases.py"))
+follow = importlib.util.module_from_spec(_follow_spec)
+_follow_spec.loader.exec_module(follow)
+
+# The drift: a growing textbox whose text needs its designed height or more grows to its text plus 0.0001 mm (DRIFT),
+# so each box it pushes lies that much lower; a box that keeps its designed height adds nothing. Within
+# DRIFT_TOLERANCE: no formula holds every top to 0.001 (see the README).
+DRIFT = 0.0001 * 72 / 25.4
+DRIFT_TOLERANCE = 0.0025
+
+
+def written_offset(case):
+    """How much higher the PDF writes the page than the definition gives it (0.001 on some pages, 0 on others)."""
+    with open(os.path.join(HERE, "cases", case + ".rdlc"), encoding="utf-8") as file:
+        designed = float(re.search(r"<PageHeight>([0-9.]+)pt</PageHeight>", file.read()).group(1))
+    with open(os.path.join(MEASURED, case + ".pages.txt"), encoding="utf-8") as file:
+        written = next(float(line.split()[3]) for line in file if line.startswith("page 1 "))
+    return written - designed
+
+
+def chain_fills(case, left=None):
+    """(page, top, bottom) of every chain box (left edge `left` if given), read in the page-bottom frame: the PDF
+    writes places from the page's bottom, and some pages are written 0.001 higher than designed."""
+    offset = written_offset(case)
+    fills = []
+    with open(os.path.join(MEASURED, case + ".shapes.txt"), encoding="utf-8") as file:
+        for line in file:
+            parts = line.split()
+            if parts[0] == "fill" and parts[6] in ("#e0a060", "#60a0e0") and (
+                    left is None or abs(float(parts[2]) - left) < EPSILON):
+                fills.append((int(parts[1]), float(parts[3]) - offset, float(parts[5]) - offset))
+    return sorted(fills)
+
+
+def chain_expected(boxes):
+    """`boxes`: (designed top, designed height, height of the text, can grow) of one column, from the top. The expected
+    (top, height) of each: its designed top moved by the growth of the boxes above it; a growing box whose text needs
+    its designed height or more takes the text's height plus DRIFT, any other box keeps its designed height."""
+    expected, shift = [], 0.0
+    for top, designed, text, grow in boxes:
+        refit = grow and text >= designed - 1e-9
+        expected.append((top + shift, text if refit else designed))
+        shift += text + DRIFT - designed if refit else 0.0
+    return expected
+
+
+def drift_chains():
+    """(case, left, expected (top, height) per box, page height of the body area or None) of every drift chain."""
+    chains = [(f"drift-{size}-{kind}", size, kind, follow.GAP) for size in (8, 10, 14) for kind in follow.DRIFT_KINDS]
+    chains += [(f"drift-10-{kind}-gap-{gap}".replace(".", "-"), 10, kind, gap) for gap in (0, 10.5)
+               for kind in ("none", "two")]
+    out = []
+    for case, size, kind, gap in chains:
+        count, lines_, _ = follow.chain_plan(size, kind, gap)
+        pitch = follow.PITCH[size]
+        one = pitch + 2 * follow.PADDING
+        out.append((case, None, chain_expected([(index * (one + gap), one, one + (lines_[index] - 1) * pitch, True)
+                                                for index in range(count)]), None))
+    one, two = 18.184, 18.184 + 14.184
+    out.append(("drift-rectangle", None, chain_expected([(index * (one + 2), one, two, True) for index in range(200)]),
+                None))
+    page = [(chain_top + index * (one + 2), one, two, True) for chain_top in (0, 2120) for index in range(60)]
+    out.append(("drift-page", None, chain_expected(page), 2960))
+    # Boxes that keep their designed height: higher than their text, without CanGrow, empty.
+    count = follow.TELL_COUNT
+    out.append(("drift-tall", None, chain_expected([(index * 22, 20, one, True) for index in range(count)]), None))
+    out.append(("drift-fixed", None, chain_expected([(index * (one + 2), one, one, False) for index in range(count)]),
+                None))
+    out.append(("drift-empty", None, chain_expected([(index * (one + 2), one, 4, True) for index in range(count)]),
+                None))
+    # Defined from the lowest up; two columns beside each other (each pushes only its own column).
+    out.append(("drift-reverse", None, chain_expected([(index * (one + 2), one, one, True) for index in range(count)]),
+                None))
+    for left, column in ((0, count), (130, follow.BESIDE_COUNT)):
+        out.append(("drift-two-columns", ORIGIN + left,
+                    chain_expected([(index * (one + 2), one, one, True) for index in range(column)]), None))
+    return out
+
+
+def check_drift():
+    """Every box of every drift chain: the count of boxes, the page of each, its top (within DRIFT_TOLERANCE) and its
+    height (within EPSILON), by `chain_expected`."""
+    good = total = 0
+    notes = []
+    for case, left, expected, area in drift_chains():
+        fills = chain_fills(case, left)
+        total += 1
+        if len(fills) == len(expected):
+            good += 1
+        else:
+            notes.append(f"{case}: {len(fills)} boxes, expected {len(expected)}")
+        for index, ((page, top, bottom), (body_top, height)) in enumerate(zip(fills, expected)):
+            want_page = 1 + int(body_top // area) if area else 1
+            at = top - ORIGIN + (page - 1) * (area or 0)
+            total += 3
+            good += page == want_page
+            good += abs(at - body_top) <= DRIFT_TOLERANCE
+            good += abs(bottom - top - height) <= EPSILON
+            if page != want_page or abs(at - body_top) > DRIFT_TOLERANCE:
+                notes.append(f"{case}: box {index} page {page} top {at:.4f} expected page {want_page} {body_top:.4f}")
+    report("Follow-up: the drift of boxes one under another (0.0001 mm per box above that grows to its text, within "
+           f"{DRIFT_TOLERANCE}; counts, pages and heights exact; in a rectangle, over a page end, boxes that keep their "
+           "height, order of definition, two columns)", good, total, notes[:10])
+
+
+# Where a line may end, per character: after it, before it (other per form), or nowhere (cut between characters).
+BREAK_AFTER = set("!-?|}–—­​\t")
+BREAK_BEFORE_LETTERS = set("$%(+[\\{")
+BREAK_BEFORE_DIGITS = set("([{")
+
+
+# A character Lato lacks (the no-break hyphen) is measured and drawn as Lato's glyph 0, the missing-glyph box.
+_LATO = TTFont(os.path.join(cases.FONTS, "Lato-Regular.ttf"))
+MISSING_GLYPH = _LATO["hmtx"][_LATO.getGlyphOrder()[0]][0]
+
+
+def drawn_width(text, size=10):
+    """The kerned width of `text`; a no-break hyphen takes the advance of glyph 0 (MISSING_GLYPH units)."""
+    parts = text.replace("\t", " ").split("‑")
+    return sum(FONT.width(part, size, True) for part in parts) + (len(parts) - 1) * MISSING_GLYPH * size / FONT.units
+
+
+def expected_break(form, character):
+    """The text of `breaks-<form>` for `character` as texts.txt writes it (lines joined by a backslash and n). Where
+    no break place applies the word is cut after the most characters that fit the box (`make-follow-up-cases.py` gives
+    it the width of the text up to two characters after c, plus 0.5)."""
+    whole, held = follow.BREAK_FORMS[form](character)
+    if form == "space" or character in BREAK_AFTER:
+        cut = len(whole) - 4
+    elif character in (BREAK_BEFORE_DIGITS if form == "digits" else BREAK_BEFORE_LETTERS):
+        cut = 4
+    else:
+        inner = follow.text_width(held) + 0.5
+        cut = max(n for n in range(1, len(whole) + 1) if drawn_width(whole[:n]) <= inner)
+    # A tab reads back as a space; so does a zero-width space before a space.
+    shown = whole.replace("\t", " ")
+    if form == "space":
+        shown = shown.replace("​", " ")
+    return shown[:cut] + "\n" + shown[cut:]
+
+
+def texts_of(case):
+    with open(os.path.join(MEASURED, case + ".texts.txt"), encoding="utf-8") as file:
+        return [line.rstrip("\n").split(" ", 3)[3].replace("\\\\", "\0").replace("\\n", "\n").replace("\0", "\\")
+                for line in file]
+
+
+def check_breaks():
+    good = total = 0
+    notes = []
+    for form in follow.BREAK_FORMS:
+        for case, characters in ((f"breaks-{form}", follow.PUNCTUATION + follow.OTHER_BREAK_CHARACTERS),
+                                 (f"breaks-{form}-no-break-hyphen", ["‑"])):
+            measured = texts_of(case)
+            for index, character in enumerate(characters):
+                total += 1
+                expected = expected_break(form, character)
+                got = measured[index] if index < len(measured) else None
+                if got == expected:
+                    good += 1
+                else:
+                    notes.append(f"{case} {character!r}: {got!r}, expected {expected!r}")
+    report("Follow-up: where a line ends per character (after it, before it, or cut between characters; after the "
+           "space that follows it)", good, total, notes[:10])
+
+
+def check_kern_runs():
+    """A right-aligned line of text runs is as wide as the sum of its runs, each measured on its own (kerned inside the
+    run) to the nearest mil: a pair across two runs is not kerned, also when both runs have the same style."""
+    fonts = {None: FONT, "Bold": cases.Font("Lato-Bold.ttf")}
+    measured = lines("text-kern-runs")
+    good = total = 0
+    notes = []
+    for index, runs in enumerate(follow.KERN_RUNS):
+        w = sum(mil(fonts[weight].width(text, 14, True)) for text, weight in runs)
+        start = right_start(ORIGIN + 2, 96, w)
+        first = min((x for x, baseline, _ in measured if 30 * index + ORIGIN < baseline < 30 * index + ORIGIN + 24),
+                    default=None)
+        total += 1
+        if first is not None and same(first, start):
+            good += 1
+        else:
+            notes.append(f"{runs}: {first} expected {start:.3f}")
+    report("Follow-up: kerning only inside a text run (starts of right-aligned lines of two runs)", good, total, notes)
+
+
+def check_general_alignment():
+    """`TextAlign` absent: a DateTime and a number right; a String (also one that reads as a number, and a join of a
+    number and a string) and a Boolean left."""
+    right = {0, 6, 7}
+    measured = lines("text-align-general")
+    good = 0
+    for index in range(len(follow.ALIGN_VALUES)):
+        x = next(x for x, baseline, _ in measured if 25 * index + ORIGIN < baseline < 25 * index + ORIGIN + 20)
+        good += (x > placed(ORIGIN + 2) + EPSILON) == (index in right)
+    report("Follow-up: General alignment of a DateTime, a Boolean, strings and numbers", good,
+           len(follow.ALIGN_VALUES))
+
+
+def check_line_end_fine():
+    """A line moves to the next page when its bottom passes the page end by half a mil (0.036) or more."""
+    with open(os.path.join(MEASURED, "page-line-end-fine.lines.txt"), encoding="utf-8") as file:
+        pages = {line.split()[5]: int(line.split()[0]) for line in file}
+    passes = [0.030 + 0.002 * k for k in range(6)] + [0.0345, 0.035, 0.0355]
+    good = sum(pages.get(chr(97 + k)) == (2 if passed >= MIL / 2 - 1e-9 else 1) for k, passed in enumerate(passes))
+    report("Follow-up: a line moves at a page end when it passes it by half a mil or more", good, len(passes))
+
+
+ZERO_HEIGHT_ITEMS = [("A", 0, 0, 20, 3), ("Z1", 130, 20, 0, 1), ("B1", 260, 20, 20, 1), ("G", 0, 150, 20, 3),
+                     ("Z3", 130, 150, 0, 1), ("C", 0, 180, 20, 1), ("Z4", 0, 250, 0, 1), ("H", 0, 250, 20, 3),
+                     ("K", 0, 280, 20, 1), ("Q", 130, 400, 20, 1), ("Z5", 0, 400, 0, 1), ("Z6", 260, 500, 0, 1),
+                     ("R", 130, 500, 20, 1)]
+
+
+def text_tops(case, names):
+    """The content top of each item, less the padding, from texts.txt. Items drawn over each other share one record
+    whose first line merges their words ("J z71" for J's "J 1" under Z7's "z7"): a name counts for the record when a
+    word of that line starts with it."""
+    tops = {}
+    with open(os.path.join(MEASURED, case + ".texts.txt"), encoding="utf-8") as file:
+        for line in file:
+            parts = line.rstrip("\n").split(" ", 3)
+            for word in parts[3].split("\\n")[0].split(" "):
+                for name in names:
+                    if word.upper().startswith(name.upper()):
+                        tops.setdefault(name, float(parts[2]) - 2)
+    return tops
+
+
+def check_zero_height():
+    """`layout-zero-height` and `layout-zero-height-ties` (name, left, top, height, lines as make-follow-up-cases.py
+    designs them): an item counts as above another when its designed bottom lies above the other's top, or at it and
+    the item comes first in the order of top, left and definition; tops by the rule of one page, a box that grows to
+    its text taking DRIFT more (within DRIFT_TOLERANCE)."""
+    good = total = 0
+    notes = []
+    for case, items in (("layout-zero-height", ZERO_HEIGHT_ITEMS), ("layout-zero-height-ties", follow.ZERO_TIES)):
+        order = {name: (top, left, index) for index, (name, left, top, _, _) in enumerate(items)}
+        new = {}
+        for name, left, top, height, lines_ in sorted(items, key=lambda i: order[i[0]]):
+            above = [other for other in items if other[0] in new and (
+                other[2] + other[3] < top or (other[2] + other[3] == top and order[other[0]] < order[name]))]
+            shift = (max(new[o[0]][1] for o in above) - max(o[2] + o[3] for o in above)) if above else 0
+            text = 4 + 14.184 * lines_
+            grown = text + DRIFT if text >= height else height
+            new[name] = (top + shift, top + shift + grown)
+        tops = text_tops(case, list(new))
+        for name in new:
+            total += 1
+            if abs(tops.get(name, -1) - (ORIGIN + new[name][0])) <= DRIFT_TOLERANCE:
+                good += 1
+            else:
+                notes.append(f"{case} {name}: {tops.get(name)} expected {ORIGIN + new[name][0]:.4f}")
+    report("Follow-up: an item of no height at the same top counts above an item after it (top, left, definition)",
+           good, total, notes)
+
+
+SOFT_HYPHEN = "­"
+
+
+def soft_hyphen_lines(text, inner):
+    """The lines of `text` in a box of inner width `inner`: a soft hyphen counts as a hyphen, inside a line and at its
+    end; a line ends at the last soft hyphen whose line fits, else after the most characters that fit."""
+    def width(part):
+        return FONT.width(part.replace(SOFT_HYPHEN, "-"), 10, True)
+    lines_ = []
+    while width(text) > inner:
+        ends = [i + 1 for i, c in enumerate(text) if c == SOFT_HYPHEN and width(text[:i + 1]) <= inner]
+        cut = ends[-1] if ends else max(n for n in range(1, len(text)) if width(text[:n]) <= inner)
+        lines_.append(text[:cut])
+        text = text[cut:]
+    return "\n".join(lines_ + [text])
+
+
+def check_soft_hyphen_widths():
+    measured = texts_of("breaks-soft-hyphen-widths")
+    expected = [soft_hyphen_lines(text, inner) for text, inner in follow.SOFT_HYPHEN_WIDTHS]
+    good = sum(got == want for got, want in zip(measured, expected))
+    notes = [f"{want!r}: {got!r}" for got, want in zip(measured, expected) if got != want]
+    report("Follow-up: a soft hyphen counts its hyphen's width, inside a line and at its end (lines of "
+           "`breaks-soft-hyphen-widths`)", good + (len(measured) == len(expected)) - 1, len(expected), notes)
+
+
+def check_null_row():
+    """`text-table-null-row`: a detail row 8 high keeps 8 for an empty string and a null, grows to one line for x;
+    U moves by the table's growth."""
+    rows = [follow.PITCH[10] + 4 if row["Text"] else 8 for row in follow.NULL_ROWS]
+    with open(os.path.join(MEASURED, "text-table-null-row.shapes.txt"), encoding="utf-8") as file:
+        fills = [(float(p[3]), float(p[5])) for p in (line.split() for line in file) if p[0] == "fill"]
+    cells = [(top, bottom) for top, bottom in fills if bottom - top < 30][:len(rows)]
+    under = next(top for top, bottom in fills if bottom - top == 20)
+    good = sum(abs(bottom - top - height) <= EPSILON for (top, bottom), height in zip(cells, rows))
+    good += abs(under - (ORIGIN + 20 + sum(rows) - 8)) <= EPSILON
+    report("Follow-up: an empty string and a null keep a growing cell's row of 8 at 8 (row heights, the box under it)",
+           good, len(rows) + 1)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if FONT.units != 2000:
@@ -2406,6 +2731,14 @@ def main():
     check_subreport_order()
     check_subreport_pages()
     check_subreport_texts()
+    check_drift()
+    check_breaks()
+    check_kern_runs()
+    check_general_alignment()
+    check_line_end_fine()
+    check_zero_height()
+    check_soft_hyphen_widths()
+    check_null_row()
     if failures:
         print("FAILED: " + "; ".join(failures))
         return 1

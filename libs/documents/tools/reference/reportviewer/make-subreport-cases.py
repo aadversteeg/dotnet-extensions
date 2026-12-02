@@ -529,6 +529,38 @@ def wide_cell_inner():
                  header=None, footer=None)
 
 
+def wide_in_rect_consume_false(c):
+    """`sub-wide-rect` with the main report's `ConsumeContainerWhitespace` false."""
+    items, height, options = wide_in_rect(c)
+    return items, height, dict(options, consume=False)
+
+
+def wide_apart(consume):
+    """R (200 x 110 at 0, 30) holds S (100 x 40 at 10, 10) whose body is 250 wide, Y right of S (120 to 180), Q under S
+    and left of Y (10 to 115), and Z under Q, the rightmost child (10 to 195), right of nothing: S widens by 150, Y moves
+    by 145 (260 less Q's 115) and the children's rightmost edge by 130 (195 to 325). X right of R; B under R."""
+    def case(c):
+        s = c.scene
+
+        def children(at):
+            return (subreport(c, "S", "Inner", 10, 10, 100, 40, wide_inner(250), offset=at)
+                    + s.text("Y", 120, 10, 60, 20, offset=at) + s.text("Q", 10, 55, 105, 20, offset=at)
+                    + s.text("Z", 10, 80, 185, 20, offset=at))
+        items = [s.rectangle("R", 0, 30, 200, 110, children), s.text("X", 220, 40, 60), s.text("B", 0, 150)]
+        return items, 190, ({} if consume else {"consume": False})
+    return case
+
+
+def mixed_cell_inner():
+    """The table of `Lines` (columns 100 + 100) and W, right of it from 200 to 260, shown only for the key r2: the
+    instances of one column are 200 wide, and 260 for r2."""
+    def items(s):
+        return [lines_table(s, "T", 0, 0, hidden="=(CountRows() = 0)", columns=(100, 100)),
+                s.text("W", 200, 0, 60, 20, hidden='=Not (Parameters!Key.Value = "r2")')]
+    return Inner(items, 20, 200, data_sets={"Lines": (LINE_FIELDS, KEY_FILTER)}, parameters=KEY_PARAMETER,
+                 header=None, footer=None)
+
+
 def side_table_width(c):
     """T1 (columns 100 + 100, Width 400) with C1 right of its Width; T2 (columns 150 + 150, Width 200) with C2 right
     of its columns: does a table push sideways by its columns against its Width?"""
@@ -631,10 +663,14 @@ DEFINITIONS = {
     "sub-wide-list": wide_in_list,
     "sub-wide-cell": table_rows(columns=(60, 160, 60), inner=wide_cell_inner()),
     "sub-side-table-width": side_table_width,
+    "sub-wide-rect-consume-false": wide_in_rect_consume_false,
+    "sub-wide-cell-mixed": table_rows(columns=(60, 160, 60), inner=mixed_cell_inner()),
     "sub-page-own-small": own_page_small,
     "sub-language-none": language_none,
     "sub-language-nested": language_nested,
     "sub-body-double-border": body_place(plain_inner(60, border=("Solid", "Green")), border=SOLID_BLACK),
+    "sub-wide-rect-apart": wide_apart(True),
+    "sub-wide-rect-apart-consume-false": wide_apart(False),
 }
 
 THREE = "\r\n".join(("a", "b", "c"))
@@ -670,8 +706,9 @@ SUB_DATA.update({
     "sub-nodata-unused": {"Lines": EMPTY},
     "sub-msg-cell": {},
     "sub-wide-cell": {"Lines": {"fields": LINE_FIELDS, "rows": TABLE_LINES}},
+    "sub-wide-cell-mixed": {"Lines": {"fields": LINE_FIELDS, "rows": TABLE_LINES}},
 })
-PARENT_DATA.update({"sub-msg-cell": TABLE_DATA, "sub-wide-cell": TABLE_DATA, "sub-wide-list": ROW_DATA,
+PARENT_DATA.update({"sub-msg-cell": TABLE_DATA, "sub-wide-cell": TABLE_DATA, "sub-wide-cell-mixed": TABLE_DATA, "sub-wide-list": ROW_DATA,
                     "sub-side-table-width": {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(1)}},
                     "sub-page-rows-keep-tall": {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(5)}}})
 PARAMETERS = {"sub-param-values": {"Title": "r3"}}

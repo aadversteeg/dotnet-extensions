@@ -1,0 +1,16 @@
+1 22.016 33.176 Lato 9.999 Extraordinary
+1 22.016 47.360 Lato 9.999 ­wordlength
+1 22.016 117.344 Lato 9.999 Extraordinary
+1 22.016 131.528 Lato 9.999 ­wordlength
+1 22.016 201.512 Lato 9.999 Extraordinary
+1 22.016 215.696 Lato 9.999 ­wordlength
+1 22.016 285.680 Lato 9.999 Extraordinary­
+1 22.016 299.864 Lato 9.999 wordlength
+1 22.016 369.920 Lato 9.999 Extra­
+1 22.016 384.104 Lato 9.999 ordinary­
+1 22.016 398.288 Lato 9.999 wordlength
+1 22.016 468.272 Lato 9.999 Extra­
+1 22.016 482.456 Lato 9.999 ordinary­
+1 22.016 496.640 Lato 9.999 wordlength
+1 22.016 566.624 Lato 9.999 Extra­ordinary­
+1 22.016 580.808 Lato 9.999 wordlength

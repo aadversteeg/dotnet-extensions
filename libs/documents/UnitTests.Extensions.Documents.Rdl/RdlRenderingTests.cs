@@ -405,6 +405,97 @@ public class RdlRenderingTests
         RdlBoxGenerator.Generate(Report(At("14.53")), Many(8), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
     }
 
+    /// <summary>A table whose detail row is 20 pt high (or <paramref name="height"/>), its cell the field Name with a fill,
+    /// growing or not; an item <c>Under</c> 10 pt below the table's designed bottom of one row.</summary>
+    private static RdlReport FixedCellTable(bool grows, string height = "20pt") =>
+        Report(Table(height).Replace("<Style><PaddingLeft>", "<Style><BackgroundColor>#E0E020</BackgroundColor><PaddingLeft>", StringComparison.Ordinal)
+                .Replace("<CanGrow>true</CanGrow>", grows ? "<CanGrow>true</CanGrow>" : string.Empty, StringComparison.Ordinal)
+            + Textbox("Under", "u", top: 10 + 20 + 10));
+
+    /// <summary><c>text-table-no-grow</c>: a cell without <c>CanGrow</c> whose text needs two lines leaves its row at the
+    /// designed 20 pt (the item under the table stays at 40), draws both lines, the second cut by the clip of its content
+    /// box, and a third line not at all; with <c>CanGrow</c> the row grows to the three lines (3 × 14.184 + 4) and moves the
+    /// item under it.</summary>
+    [Fact]
+    public void Text_table_no_grow_a_cell_without_can_grow_keeps_its_row_at_the_designed_height()
+    {
+        var page = RdlRendering.ToPages(FixedCellTable(grows: false), Rows("one\ntwo\nthree"), Options).Value.Output.Pages.Single();
+        var fills = page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().ToList();
+        fills.Single(fill => fill.Color == new Color(0xe0, 0xe0, 0x20)).Area.Should().Be(new Rect(new Point(20, 30), new Size(120, 20)));
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().Select(run => string.Concat(run.Glyphs.Select(glyph => glyph.Text))).Should().Equal("one", "two", "u");
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.ClipStart>().Should().Contain(clip => clip.Area == new Rect(new Point(22, 32), new Size(116, 16)));
+        BoxTop(page, "u").Should().BeApproximately(20 + 40 + 2, 0.05, "a text origin lies on the grid of thousandths of an inch");
+
+        var grown = RdlRendering.ToPages(FixedCellTable(grows: true), Rows("one\ntwo\nthree"), Options).Value.Output.Pages.Single();
+        grown.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xe0, 0x20)).Area.Size.Height.Should().BeApproximately((3 * 14.184) + 4, 0.002);
+        BoxTop(grown, "u").Should().BeGreaterThan(20 + 40 + 2 + 20);
+    }
+
+    /// <summary>Not measured: a cell without <c>CanGrow</c> in a row that another cell makes higher takes the row's
+    /// height, as its fill does: beside a growing cell of three lines (3 × 14.184 + 4 = 46.552 pt) it draws its three
+    /// lines under a clip of the row less its padding (42.552 pt high).</summary>
+    [Fact]
+    public void Not_measured_a_cell_without_can_grow_in_a_row_another_cell_makes_higher_takes_the_row_height()
+    {
+        string Cell(string name, bool grows, string colour) =>
+            $"<TablixCell><CellContents>{Textbox(name, "=Fields!Name.Value", style: $"<BackgroundColor>{colour}</BackgroundColor>").Replace("<Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width>", string.Empty, StringComparison.Ordinal).Replace("<CanGrow>true</CanGrow>", grows ? "<CanGrow>true</CanGrow>" : string.Empty, StringComparison.Ordinal)}</CellContents></TablixCell>";
+        var table = "<Tablix Name=\"Two\"><TablixBody><TablixColumns><TablixColumn><Width>60pt</Width></TablixColumn><TablixColumn><Width>60pt</Width></TablixColumn></TablixColumns><TablixRows>"
+            + $"<TablixRow><Height>20pt</Height><TablixCells>{Cell("Grows", true, "#E0E0A0")}{Cell("Fixed", false, "#E0E020")}</TablixCells></TablixRow>"
+            + "</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>"
+            + "<TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy>"
+            + "<DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>20pt</Height><Width>120pt</Width><Style /></Tablix>";
+        var page = RdlRendering.ToPages(Report(table), Rows("one\ntwo\nthree"), Options).Value.Output.Pages.Single();
+        var fill = page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(item => item.Color == new Color(0xe0, 0xe0, 0x20)).Area;
+        fill.Size.Height.Should().BeApproximately((3 * 14.184) + 4, 0.002);
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.ClipStart>().Should().Contain(clip => clip.Area.Origin.X == fill.Origin.X + 2 && Math.Abs(clip.Area.Size.Height - (fill.Size.Height - 4)) < 0.002);
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().Count(run => string.Concat(run.Glyphs.Select(glyph => glyph.Text)) == "three").Should().Be(2, "both cells draw the third line");
+    }
+
+    /// <summary>A rectangle in a cell (a list block) beside a cell that grows to three lines keeps its designed 60 × 20:
+    /// only the text of a cell without <c>CanGrow</c> takes the row's height.</summary>
+    [Fact]
+    public void A_rectangle_in_a_cell_keeps_its_height_in_a_row_another_cell_makes_higher()
+    {
+        var grows = $"<TablixCell><CellContents>{Textbox("Grows", "=Fields!Name.Value").Replace("<Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width>", string.Empty, StringComparison.Ordinal)}</CellContents></TablixCell>";
+        var block = "<TablixCell><CellContents><Rectangle Name=\"Block\"><ReportItems>" + Textbox("Inside", "b", style: string.Empty) + "</ReportItems><Style><BackgroundColor>#E0E020</BackgroundColor></Style></Rectangle></CellContents></TablixCell>";
+        var table = "<Tablix Name=\"Two\"><TablixBody><TablixColumns><TablixColumn><Width>60pt</Width></TablixColumn><TablixColumn><Width>60pt</Width></TablixColumn></TablixColumns><TablixRows>"
+            + $"<TablixRow><Height>20pt</Height><TablixCells>{grows}{block}</TablixCells></TablixRow>"
+            + "</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>"
+            + "<TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy>"
+            + "<DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>20pt</Height><Width>120pt</Width><Style /></Tablix>";
+        var page = RdlRendering.ToPages(Report(table), Rows("one\ntwo\nthree"), Options);
+        page.IsSuccess.Should().BeTrue(page.IsFailure ? page.Error.ToString() : string.Empty);
+        page.Value.Output.Pages.Single().Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(item => item.Color == new Color(0xe0, 0xe0, 0x20)).Area.Size
+            .Should().Be(new Size(60, 20));
+    }
+
+    /// <summary><c>text-table-no-grow</c>: a row of 8 pt whose growing cells print nothing (an empty string, a null) stays
+    /// 8 pt high: their padding, 4 pt, is less.</summary>
+    [Fact]
+    public void Text_table_no_grow_a_low_row_whose_growing_cells_print_nothing_keeps_its_designed_height()
+    {
+        var page = RdlRendering.ToPages(FixedCellTable(grows: true, height: "8pt"), Rows(string.Empty, null), Options).Value.Output.Pages.Single();
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Where(fill => fill.Color == new Color(0xe0, 0xe0, 0x20)).Select(fill => fill.Area)
+            .Should().Equal(new Rect(new Point(20, 30), new Size(120, 8)), new Rect(new Point(20, 38), new Size(120, 8)));
+    }
+
+    /// <summary>The least row height follows the same rule: a cell without <c>CanGrow</c> is the row's designed height
+    /// whatever its text, so 10 000 rows of 0.001 pt with text are not refused by a line each. Rows of 16 pt with a line of text each: 9 (10 + 144 = 154 pt) print without <c>CanGrow</c>, where with it
+    /// 9 × 18.184 pt pass the page area.</summary>
+    [Fact]
+    public void Text_table_no_grow_the_least_row_height_of_a_cell_without_can_grow_is_its_designed_height()
+    {
+        var options = new RdlBoxOptions { Fonts = Options.Fonts };
+        RdlBoxGenerator.Generate(FixedCellTable(grows: false, height: "0.001pt"), Many(10_000), options).IsSuccess.Should().BeTrue();
+        RdlBoxGenerator.Generate(FixedCellTable(grows: false, height: "16pt"), Many(9), options).IsSuccess.Should().BeTrue();
+        RdlBoxGenerator.Generate(FixedCellTable(grows: true, height: "16pt"), Many(9), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+    }
+
+    /// <summary>The top of the box of the textbox that draws <paramref name="text"/>: the top of its glyph run's line less
+    /// the ascent (Lato 10 pt by the Windows metrics, 11.16 pt) and the padding (2 pt).</summary>
+    private static double BoxTop(Ave.Extensions.Documents.PageModel.Page page, string text) =>
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().Single(run => string.Concat(run.Glyphs.Select(glyph => glyph.Text)) == text).Origin.Y - 11.16;
+
     /// <summary>A page larger than the document model allows is refused at the page size in the definition.</summary>
     [Fact]
     public void A_page_larger_than_the_model_allows_is_refused_at_its_size()

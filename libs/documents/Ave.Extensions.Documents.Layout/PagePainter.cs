@@ -220,6 +220,11 @@ public static class PagePainter
 
     private static IEnumerable<DrawItem> Box(BoxFragment box, Point origin, bool inArtifact, Sheet sheet, Anchors anchors)
     {
+        if (sheet.TextClip && box.Box.Role == SemanticRole.TableCell)
+        {
+            box = WithFixedTextAtCellHeight(box);
+        }
+
         if (box.Box.Role is SemanticRole.ListLabelRole && sheet.BodyClip is { } clip && !Overlaps(new Rect(origin, box.Size), clip))
         {
             // Chromium 159 leaves out a list marker that lies wholly outside the clipped body, text or shape (case li-marker-clip).
@@ -250,6 +255,27 @@ public static class PagePainter
             .. WithTextClip(box, origin, sheet, shown => Inside(shown, origin, inArtifact: false, sheet, anchors)),
             new StructureEnd(box.Box.Id),
         ];
+    }
+
+    /// <summary>A table cell under <see cref="TextClip.ContentBox"/> that holds a placed box of text that does not grow (the
+    /// translation of an RDL textbox without <c>CanGrow</c> in a cell, a flow box; a rectangle or an image in a cell keeps its
+    /// own height): that box takes the cell's height, which is its
+    /// row's, so its clip and the lines it draws follow the row also where another cell makes the row higher than
+    /// designed. Not measured: ReportViewer's cell in such a row (here as a row shares its height); measured only at the
+    /// designed height (<c>text-table-no-grow</c>).</summary>
+    private static BoxFragment WithFixedTextAtCellHeight(BoxFragment cell)
+    {
+        if (cell.Children is not [{ Fragment: BoxFragment { Box: { Layout: var layout, Style.Placement: null } } wrapper } holder] || layout != LayoutAlgorithmId.Placed
+            || wrapper.Children is not [{ Fragment: BoxFragment { Box: { Layout: var inner, Style.Placement: { Grows: false } } } text } placed] || inner != LayoutAlgorithmId.Flow)
+        {
+            return cell;
+        }
+
+        var height = cell.Size.Height - holder.Offset.Y - placed.Offset.Y - cell.Box.Style.Padding.Bottom.Points;
+        return height <= text.Size.Height ? cell : cell with
+        {
+            Children = [holder with { Fragment = wrapper with { Children = [placed with { Fragment = new BoxFragment(text.Box, new Size(text.Size.Width, height), text.Children, text.Border, text.IsRepeated) }] } }],
+        };
     }
 
     /// <summary>

@@ -1,0 +1,8 @@
+{
+  "report": "data-parameter-integer-spaces.rdlc",
+  "culture": "en-US",
+  "parameters": {
+    "P": " 12 "
+  },
+  "dataSets": {}
+}

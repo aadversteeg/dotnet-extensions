@@ -1,0 +1,29 @@
+{
+  "report": "text-table-no-grow.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "one\r\ntwo",
+          "Kind": "",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "",
+          "Kind": null,
+          "Colour": null
+        }
+      ]
+    }
+  }
+}

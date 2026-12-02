@@ -1,0 +1,7 @@
+{
+  "report": "data-background-transparent.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "fails": "which is not a valid BackgroundColor."
+}
