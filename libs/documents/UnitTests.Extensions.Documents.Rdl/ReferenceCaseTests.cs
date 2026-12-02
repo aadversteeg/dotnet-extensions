@@ -33,6 +33,8 @@ public class ReferenceCaseTests
         ["data-lexical-leading.rdlc"] = [("Expression", "=1 + 1"), ("Expression", "=1 + 1"), ("Expression", "=1 + 1")],
         // vbLf and vbCr in the line-break case.
         ["t2-breaks.rdlc"] = [("Function", "vbLf"), ("Function", "vbCr")],
+        // A picture straight in a table cell: the subset takes a textbox or a rectangle there.
+        ["page-image-cell-cross.rdlc"] = [("Element", "Image")],
     };
 
     /// <summary>Every case, but those whose JSON file beside it has a <c>fails</c> key (a fragment of the reference's
