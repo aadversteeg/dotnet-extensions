@@ -64,7 +64,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-decimal-sum-place | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-decimal-sum-rows | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-decimal-sum-rows-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
-        data-edges | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: with lines by the Windows metrics the content grows past the page area, where the reference prints a second page
+        data-edges | open | boxes 377/696 (0 0 0 0) text 0; clips 4, texts 4 | a table over a page end: rows that split through their lines and the table per page are not built yet
         data-field-missing | equal | 0
         data-filter-constant-decimal | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types System.Decimal and System.String); so does the reader
         data-filter-constant-int32 | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types System.Int32 and System.String); so does the reader
@@ -137,7 +137,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-sum-kinds-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-sum-overflow | equal | 0
         data-table-groups | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'ByKind' of Sum names a tablix or a group
-        data-table-groups-subset | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        data-table-groups-subset | open | boxes 16/120 (0 0 0 0) text 0; clips 12, texts 9 | a table over a page end: rows that split through their lines and the table per page are not built yet
         data-table-scopes | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'Scoped' of Sum names a tablix or a group
         data-table-scopes-subset | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-visibility | equal | 0
@@ -160,7 +160,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         drift-empty | equal | 0
         drift-fixed | equal | 0
         drift-list | open | boxes 0.05/5.212 (0 1.704 0 1.755) text 0.073/2.718 (0 0.966); fills 99, clips 100, texts 38 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
-        drift-page | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
+        drift-page | equal | 0
         drift-rectangle | open | boxes 0 text 0.073/0.146 (0 -0.146); texts 2 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 2 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         drift-reverse | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         drift-table | open | boxes 0.162/42.144 (0 -10.527 0 -10.581) text 0.074/21.362 (0 -21.362); fills 249, clips 496, texts 293 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
@@ -223,24 +223,24 @@ public class RenderingCaseTests(ITestOutputHelper output)
         overlap-kinds | open | boxes 42/124 (0 0 0 -40) text 0; images 2, clips 2 | Fit stretches the picture to the box, the image algorithm keeps its proportions; the reference clips each image to its box, the engine does not (image sizing, not built)
         overlap-order | equal | 0
         overlap-push | equal | 0
-        page-body-grow-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-grow-end-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-space | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-space-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-space-items | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-space-items-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
+        page-body-grow-end | equal | 0
+        page-body-grow-end-consume-false | equal | 0
+        page-body-space | equal | 0
+        page-body-space-consume-false | equal | 0
+        page-body-space-items | equal | 0
+        page-body-space-items-consume-false | equal | 0
         page-body-wide-full | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body wider than the page area
         page-body-wide-high | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a body wider than the page area
         page-body-wide-little | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body wider than the page area
-        page-free-below | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-free-below-a4 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-free-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-free-cross-a4 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-free-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-grow-cross | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-grow-cross-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-grow-push | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-grow-second | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
+        page-free-below | equal | 0
+        page-free-below-a4 | equal | 0
+        page-free-cross | equal | 0
+        page-free-cross-a4 | equal | 0
+        page-free-cross-keep | equal | 0
+        page-grow-cross | equal | 0
+        page-grow-cross-keep | equal | 0
+        page-grow-push | equal | 0
+        page-grow-second | equal | 0
         page-hf-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
         page-hf-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
         page-hf-content | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
@@ -255,61 +255,61 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-hf-swap-2 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
         page-hf-swap-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
         page-image-cell-cross | refused | Documents.Rdl.Unsupported.Element | refused by rule, outside the reader's subset: The element 'Image' in 'CellContents'
-        page-image-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-image-list-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-image-proportional-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-image-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-keep-beside | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-keep-limit-h | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
+        page-image-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | an image over a page end: the print clips the image to its box, which the engine does not draw (as image-sizing)
+        page-image-list-cross | open | boxes 40/312 (0 -40 0 -160) text 20.016/20.016 (0 -20.016); fills 7, images 2, clips 5, texts 1 | an image over a page end: the print clips the image to its box, which the engine does not draw (as image-sizing)
+        page-image-proportional-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | an image over a page end: the print clips the image to its box, which the engine does not draw (as image-sizing)
+        page-image-tall | open | boxes 180/400 (0 0 0 -40) text 0; images 2, clips 2 | an image over a page end: the print clips the image to its box, which the engine does not draw (as image-sizing)
+        page-keep-beside | equal | 0
+        page-keep-limit-h | equal | 0
         page-keep-limit-hf-h | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
         page-keep-limit-hf-over | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
-        page-keep-limit-over | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-line-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-line-end-fine | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-list-blocks | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-list-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-list-tall-keep-block | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-list-tall-keep-member | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-moved-beside | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-no-grow-cut | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-below | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-cross-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-grow-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-grow-end-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-tall-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-row-beside | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-rules | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-side-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-side-cut | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-table-footer-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-footer-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-footer-start | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-footer-start-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-group-between | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-group-inside | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-group-split | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-grow | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-both | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-end-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-first | refused | Documents.Rdl.Unsupported.Layout | the reference refuses it (The TablixMember must have the same value set for the KeepWithGroup property); the reader takes it, the engine refuses it by rule until the pages job (content below the page area)
-        page-table-header-second | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-tall-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-keep-details | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-keep-details-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-keep-fits | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-keep-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-rows | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-tall-text | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-tall-text-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-tall-text-long | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-tall-text-low | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-tall-text-low-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-keep-limit-over | equal | 0
+        page-line-end | equal | 0
+        page-line-end-fine | equal | 0
+        page-list-blocks | open | boxes 300/837 (0 -450 0 118) text 0; fills 7, clips 4, texts 6 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-list-tall | open | boxes 240/480 (0 -360 0 120) text 0; fills 3 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-list-tall-keep-block | open | boxes 400/1890 (0 -600 0 120) text 0; fills 11, clips 6, texts 4 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-list-tall-keep-member | open | boxes 400/1407 (0 -600 0 0) text 0; fills 8, clips 4, texts 3 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-moved-beside | equal | 0
+        page-no-grow-cut | equal | 0
+        page-rect-below | equal | 0
+        page-rect-cross | equal | 0
+        page-rect-cross-consume-false | open | boxes 16/40 (0 8 0 32) text 0; fills 1, lines 3 | each page draws a box as far as that page knows it (README, The page and the body), not built: beyond the cut the box is drawn at its final height
+        page-rect-cross-keep | equal | 0
+        page-rect-grow-end | open | boxes 2.896/2.896 (0 0 0 2.896) text 0; fills 1 | each page draws a box as far as that page knows it (README, The page and the body), not built: beyond the cut the box is drawn at its final height
+        page-rect-grow-end-consume-false | open | boxes 2.896/2.896 (0 0 0 2.896) text 0; fills 1 | each page draws a box as far as that page knows it (README, The page and the body), not built: beyond the cut the box is drawn at its final height
+        page-rect-tall | equal | 0
+        page-rect-tall-keep | equal | 0
+        page-row-beside | open | boxes 28/240 (0 -44 0 -28) text 0; fills 7, clips 10, texts 7 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-rules | equal | 0
+        page-side-cross | equal | 0
+        page-side-cut | equal | 0
+        page-table-footer-cross | open | boxes 148/346 (0 -148 0 -32) text 0; fills 4, clips 6, texts 5 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-footer-cross-keep | open | boxes 148/346 (0 -148 0 -32) text 0; fills 4, clips 6, texts 5 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-footer-start | open | boxes 160/180 (0 -160 0 20) text 0; fills 2 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-footer-start-keep | open | boxes 160/180 (0 -160 0 20) text 0; fills 2 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-group-between | open | boxes 300/720 (0 -440 0 280) text 0; fills 3 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-group-inside | open | boxes 320/720 (0 -480 0 240) text 0; fills 3 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-group-split | open | boxes 316/1504 (0 -632 0 24) text 32.04/279.936 (-0 167.904); fills 28, clips 46, texts 25 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-grow | open | boxes 484.344/2194.247 (0 -962.682 0 189.877) text 13.824/41.472 (0 -41.472); fills 27, clips 34, texts 47 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-header-both | open | boxes 180/2110 (0 -500 0 -500) text 0; fills 21, clips 26, texts 19 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-header-cross | open | boxes 150/820 (0 -140 0 -140) text 10.008/20.016 (0 20.016); fills 17, clips 26, texts 15 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-header-end | open | boxes 80/460 (0 -84 0 -8) text 12.024/35.928 (0 35.928); fills 12, clips 20, texts 12 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-header-end-keep | open | boxes 180/1460 (0 -330 0 -330) text 10.008/19.944 (0 19.944); fills 18, clips 24, texts 16 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-header-first | open | printed | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-header-second | open | boxes 140/1080 (0 -320 0 -200) text 9.936/9.936 (0 9.936); fills 17, clips 22, texts 15 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-header-tall | open | boxes 40/262.272 (0 -58.528 0 -27.424) text 0; fills 8, clips 10, texts 21 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-header-tall-keep | open | boxes 185.84/1497.04 (0 -220 0 5.84) text 0; pages 1, fills 16, clips 13, texts 29 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-keep-details | open | boxes 100/160 (0 -60 0 100) text 0; fills 2 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-keep-details-cross | open | boxes 120/720 (0 -180 0 -20) text 10.008/39.96 (0 39.96); fills 17, clips 26, texts 15 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-keep-fits | equal | 0
+        page-table-keep-tall | open | boxes 140/844 (0 -240 0 -4) text 12.024/79.992 (0 64.008); fills 19, clips 34, texts 19 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-rows | open | boxes 280/3442.5 (358.5 -697.75 199.75 42) text 12.024/59.976 (0 59.976); pages 1, fills 19, lines 69, clips 30, order 1, texts 17 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-tall-text | equal | 0
+        page-tall-text-keep | equal | 0
+        page-tall-text-long | open | boxes 7.952/35.69 (0 0 0 11.897) text 0.072/0.072 (0 -0.072); fills 2, clips 4, texts 1 | each page draws a box as far as that page knows it (README, The page and the body), not built: beyond the cut the box is drawn at its final height
+        page-tall-text-low | open | boxes 7.953/28.415 (0 4.073 0 16.196) text 0; fills 4, lines 9, clips 8 | each page draws a box as far as that page knows it (README, The page and the body), not built: beyond the cut the box is drawn at its final height
+        page-tall-text-low-keep | open | boxes 7.953/28.415 (0 4.073 0 16.196) text 0; fills 4, lines 9, clips 8 | each page draws a box as far as that page knows it (README, The page and the body), not built: beyond the cut the box is drawn at its final height
         page-zindex | equal | 0
         page-zindex-negative | refused | Documents.Rdl.Invalid.Value | the reference refuses it (The string '-1' is not a valid UInt32 value); so does the reader
         schema-2008-prints | equal | 0

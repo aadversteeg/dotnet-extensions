@@ -173,8 +173,9 @@ public sealed class ReferencePrintTests : IDisposable
 
                 case "remove a clip":
                 {
-                    // The first clip and its end, which is the first clip end after it (clips of text hold no clip).
-                    var start = items.FindIndex(item => item is ClipStart);
+                    // The first clip inside the body's clip (the page's first) and its end, which is the first clip end
+                    // after it (clips of text hold no clip).
+                    var start = items.FindIndex(items.FindIndex(item => item is ClipStart) + 1, item => item is ClipStart);
                     var end = items.FindIndex(start, item => item is ClipEnd);
                     items.RemoveAt(end);
                     items.RemoveAt(start);
