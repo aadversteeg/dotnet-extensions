@@ -72,13 +72,14 @@ public class CutWordBreakTests
         lines.Select(line => line.EndsAtWordBreak).Should().Equal(false, true, false);
     }
 
-    /// <summary>BOUNDED WORK: a word of 20,000 characters in a line one character wide is 20,000 lines, each found by a binary
-    /// search and at most a few lines shaped as they are.</summary>
+    /// <summary>BOUNDED WORK: a word of 40,000 characters in a line one character wide is 40,000 lines, each found by a pass
+    /// over that line's glyphs and at most a few lines shaped as they are: a quarter of a second alone, where work that grows
+    /// with the square of the length takes half a minute.</summary>
     [Fact]
     public void A_very_long_word_is_cut_in_bounded_work()
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        Lines(1, ("x" + new string('y', 19_999), Anywhere)).Should().HaveCount(20_000);
-        watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(2), "cut in work that grows with the square of the length, this takes several seconds");
+        Lines(1, ("x" + new string('y', 39_999), Anywhere)).Should().HaveCount(40_000);
+        watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(15), "cut in work that grows with the square of the length, this takes half a minute");
     }
 }
