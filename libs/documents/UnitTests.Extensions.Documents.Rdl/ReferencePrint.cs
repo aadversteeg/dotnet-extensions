@@ -79,6 +79,9 @@ internal sealed class ReferencePrint
 
     public List<Area> Clips { get; }
 
+    /// <summary>The level of each of <see cref="Clips"/>: 0 for the body area, 1 and deeper for the items' clips.</summary>
+    public List<int> ClipLevels { get; private init; } = [];
+
     public List<Area> Images { get; }
 
     /// <summary>The drawing order (<c>order.txt</c>; without it, the order of the shapes in <c>shapes.txt</c>).</summary>
@@ -144,6 +147,7 @@ internal sealed class ReferencePrint
         }
 
         var clips = Lines(folder, name, "clips").Select(line => line.Split(' ')).Select(parts => new Area(I(parts[1]), D(parts[3]), D(parts[4]), D(parts[5]), D(parts[6]))).ToList();
+        var clipLevels = Lines(folder, name, "clips").Select(line => I(line.Split(' ')[2])).ToList();
         var images = Lines(folder, name, "images").Select(line => line.Split(' ')).Select(parts => new Area(I(parts[1]), D(parts[2]), D(parts[3]), D(parts[4]), D(parts[5]))).ToList();
         var order = Lines(folder, name, "order").Select(line => line.Split(' ')).Select(parts => (I(parts[0]), parts[1], I(parts[2]))).ToList();
 
@@ -153,7 +157,7 @@ internal sealed class ReferencePrint
             order = [.. shapes.Select(shape => (shape.Area.Page, "shape", shape.Line))];
         }
 
-        return new ReferencePrint(pages, sizes, shapes, texts, clips, images, order);
+        return new ReferencePrint(pages, sizes, shapes, texts, clips, images, order) { ClipLevels = clipLevels };
     }
 
     /// <summary>A difference: what, and by how much (infinity for something one side has and the other has not).</summary>
@@ -516,8 +520,8 @@ internal sealed class ReferencePrint
         return at;
     }
 
-    /// <summary>A clip the engine draws must be one of the print's; the print's textbox clips that the engine does not
-    /// draw are not compared (the clip of text in a box is a later rule).</summary>
+    /// <summary>Clips both ways: a clip the engine draws must be one of the print's, and a clip of the print inside the body
+    /// area must be one the engine draws.</summary>
     private void CompareClips(DrawnItems drawn, List<Difference> differences)
     {
         foreach (var clip in drawn.Clips)
@@ -526,6 +530,17 @@ internal sealed class ReferencePrint
             if (by > Tolerance)
             {
                 differences.Add(new Difference($"engine clip {clip} not in the print", by, "clips"));
+            }
+        }
+
+        // And the other way: every clip of the print inside the body area (level 1 and deeper; level 0 is the body area,
+        // which the engine does not clip) must be one the engine draws.
+        foreach (var clip in Clips.Where((_, index) => ClipLevels[index] > 0))
+        {
+            var by = drawn.Clips.Select(engine => engine.Distance(clip)).DefaultIfEmpty(double.PositiveInfinity).Min();
+            if (by > Tolerance)
+            {
+                differences.Add(new Difference($"print clip {clip} not drawn", by, "clips"));
             }
         }
     }

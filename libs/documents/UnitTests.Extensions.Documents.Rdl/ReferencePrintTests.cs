@@ -85,7 +85,7 @@ public sealed class ReferencePrintTests : IDisposable
 
     /// <summary>Wrong pages made from the engine's own page of an open or an equal case: each changes what the case is held
     /// to, so the case test would fail (a box moved 5 pt or 0.5 pt; an image without its padding; two fills in the other
-    /// order; a text line 0.02 pt sideways, or in another face and size).</summary>
+    /// order; a text line 0.02 pt sideways, or in another face and size; a clip of a box's text left out).</summary>
     [Theory]
     [InlineData("layout-push-gap-37", "move a fill by 5 pt")]
     [InlineData("layout-push-gap-37", "move a fill by 0.5 pt")]
@@ -99,6 +99,9 @@ public sealed class ReferencePrintTests : IDisposable
     [InlineData("fill-colours", "draw a text line bold at 13 pt")]
     [InlineData("border-body", "draw a text line italic")]
     [InlineData("border-body", "draw a text line at 10.5 pt")]
+    [InlineData("layout-push-no-grow", "remove a clip")]
+    [InlineData("t1-width-14", "remove a clip")]
+    [InlineData("table-grow", "remove a clip")]
     public void A_wrong_page_changes_what_a_case_is_held_to(string name, string change)
     {
         var page = Rendered(name);
@@ -138,6 +141,16 @@ public sealed class ReferencePrintTests : IDisposable
                     var at = items.FindIndex(item => item is DrawImage image && image.Area.Origin.X == 25);
                     var image = (DrawImage)items[at];
                     items[at] = image with { Area = new Rect(new Point(20, image.Area.Origin.Y - 5), new Size(image.Area.Size.Width + 10, image.Area.Size.Height + 10)) };
+                    break;
+                }
+
+                case "remove a clip":
+                {
+                    // The first clip and its end, which is the first clip end after it (clips of text hold no clip).
+                    var start = items.FindIndex(item => item is ClipStart);
+                    var end = items.FindIndex(start, item => item is ClipEnd);
+                    items.RemoveAt(end);
+                    items.RemoveAt(start);
                     break;
                 }
 
