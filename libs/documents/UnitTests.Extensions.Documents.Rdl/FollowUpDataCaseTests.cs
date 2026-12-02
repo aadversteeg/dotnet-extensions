@@ -107,6 +107,23 @@ public class FollowUpDataCaseTests
         }
     }
 
+    /// <summary>A double equal to an Int64 or a Decimal of 16 or 17 digits meets it and is refused, as the 1s are: the key
+    /// is the double's exact value, not its first 15 digits.</summary>
+    [Theory]
+    [InlineData(1234567890123456L, false)]
+    [InlineData(1234567890123456L, true)]
+    [InlineData(9007199254740992L, false)]
+    [InlineData(9007199254740992L, true)]
+    [InlineData(12345678901234568L, false)]
+    public void Data_group_key_a_double_of_16_or_17_digits_meets_its_int64_or_decimal(long whole, bool asDecimal)
+    {
+        var group = "<Group Name=\"G\"><GroupExpressions><GroupExpression>=Fields!K.Value</GroupExpression></GroupExpressions></Group>";
+        var tablix = $"<Tablix Name=\"T\"><TablixBody><TablixColumns><TablixColumn><Width>1in</Width></TablixColumn></TablixColumns><TablixRows><TablixRow><Height>1in</Height><TablixCells><TablixCell><CellContents><Textbox Name=\"C\"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=CountRows()</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></CellContents></TablixCell></TablixCells></TablixRow></TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy><TablixRowHierarchy><TablixMembers><TablixMember>{group}</TablixMember></TablixMembers></TablixRowHierarchy><DataSetName>K</DataSetName></Tablix>";
+        RdlValue first = asDecimal ? (decimal)whole : whole;
+        var data = new RdlData { DataSets = [new RdlDataSet("K", ["K"], [[first], [(double)whole]])] };
+        EvaluationTests.Evaluate(Report(tablix, DataSets(DataSet("K", "K"))), data).Result.Error.Parts().Single().Code.Should().Be(RdlErrorCodes.Invalid.Expression);
+    }
+
     [Theory]
     [InlineData("=(CountRows() = 6)", false)]
     [InlineData("=(CountRows() = 3)", true)]

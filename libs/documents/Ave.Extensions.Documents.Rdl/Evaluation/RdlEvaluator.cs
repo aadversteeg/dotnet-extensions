@@ -631,6 +631,9 @@ internal sealed class RdlEvaluator
             _ => (RdlValueKind.String, key.String.ToUpperInvariant()),
         };
 
+    /// <summary>The decimal a double equals, all its digits kept (a cast to decimal keeps only 15, so a double equal to a
+    /// whole number of 16 or 17 digits would get a key of its own): a whole double through a whole number of any size, any
+    /// other by its shortest round-trip digits, each checked back; null when there is none.</summary>
     private static decimal? DecimalOf(double value)
     {
         if (!double.IsFinite(value) || Math.Abs(value) >= 7.9e28)
@@ -638,7 +641,9 @@ internal sealed class RdlEvaluator
             return null;
         }
 
-        var exact = (decimal)value;
+        var exact = Math.Floor(value) == value
+            ? (decimal)new System.Numerics.BigInteger(value)
+            : decimal.TryParse(value.ToString("R", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out var read) ? read : 0m;
         return (double)exact == value ? exact : null;
     }
 
