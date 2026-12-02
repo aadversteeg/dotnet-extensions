@@ -137,7 +137,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-sum-kinds-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-sum-overflow | equal | 0
         data-table-groups | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'ByKind' of Sum names a tablix or a group
-        data-table-groups-subset | open | boxes 16/120 (0 0 0 0) text 0; clips 12, texts 9 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        data-table-groups-subset | open | boxes 8/60 (0 0 0 0) text 2.016/12.096 (-0 -12.096); clips 12, texts 6 | a table over a page end: rows that split through their lines and the table per page are not built yet
         data-table-scopes | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'Scoped' of Sum names a tablix or a group
         data-table-scopes-subset | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-visibility | equal | 0
@@ -256,7 +256,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-hf-swap-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
         page-image-cell-cross | refused | Documents.Rdl.Unsupported.Element | refused by rule, outside the reader's subset: The element 'Image' in 'CellContents'
         page-image-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | an image over a page end: the print clips the image to its box, which the engine does not draw (as image-sizing)
-        page-image-list-cross | open | boxes 40/312 (0 -40 0 -160) text 20.016/20.016 (0 -20.016); fills 7, images 2, clips 5, texts 1 | an image over a page end: the print clips the image to its box, which the engine does not draw (as image-sizing)
+        page-image-list-cross | open | boxes 52/132 (0 0 0 -40) text 0; fills 2, clips 3 | an image over a page end: the print clips the image to its box, which the engine does not draw (as image-sizing)
         page-image-proportional-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | an image over a page end: the print clips the image to its box, which the engine does not draw (as image-sizing)
         page-image-tall | open | boxes 180/400 (0 0 0 -40) text 0; images 2, clips 2 | an image over a page end: the print clips the image to its box, which the engine does not draw (as image-sizing)
         page-keep-beside | equal | 0
@@ -266,10 +266,10 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-keep-limit-over | equal | 0
         page-line-end | equal | 0
         page-line-end-fine | equal | 0
-        page-list-blocks | open | boxes 300/837 (0 -450 0 118) text 0; fills 7, clips 4, texts 6 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-list-tall | open | boxes 240/480 (0 -360 0 120) text 0; fills 3 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-list-tall-keep-block | open | boxes 400/1890 (0 -600 0 120) text 0; fills 11, clips 6, texts 4 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-list-tall-keep-member | open | boxes 400/1407 (0 -600 0 0) text 0; fills 8, clips 4, texts 3 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-list-blocks | equal | 0
+        page-list-tall | equal | 0
+        page-list-tall-keep-block | equal | 0
+        page-list-tall-keep-member | equal | 0
         page-moved-beside | equal | 0
         page-no-grow-cut | equal | 0
         page-rect-below | equal | 0
@@ -280,31 +280,31 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-rect-grow-end-consume-false | open | boxes 2.896/2.896 (0 0 0 2.896) text 0; fills 1 | each page draws a box as far as that page knows it (README, The page and the body), not built: beyond the cut the box is drawn at its final height
         page-rect-tall | equal | 0
         page-rect-tall-keep | equal | 0
-        page-row-beside | open | boxes 28/240 (0 -44 0 -28) text 0; fills 7, clips 10, texts 7 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-row-beside | equal | 0
         page-rules | equal | 0
         page-side-cross | equal | 0
         page-side-cut | equal | 0
-        page-table-footer-cross | open | boxes 148/346 (0 -148 0 -32) text 0; fills 4, clips 6, texts 5 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-footer-cross-keep | open | boxes 148/346 (0 -148 0 -32) text 0; fills 4, clips 6, texts 5 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-footer-start | open | boxes 160/180 (0 -160 0 20) text 0; fills 2 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-footer-start-keep | open | boxes 160/180 (0 -160 0 20) text 0; fills 2 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-group-between | open | boxes 300/720 (0 -440 0 280) text 0; fills 3 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-group-inside | open | boxes 320/720 (0 -480 0 240) text 0; fills 3 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-group-split | open | boxes 316/1504 (0 -632 0 24) text 32.04/279.936 (-0 167.904); fills 28, clips 46, texts 25 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-grow | open | boxes 484.344/2194.247 (0 -962.682 0 189.877) text 13.824/41.472 (0 -41.472); fills 27, clips 34, texts 47 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-header-both | open | boxes 180/2110 (0 -500 0 -500) text 0; fills 21, clips 26, texts 19 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-header-cross | open | boxes 150/820 (0 -140 0 -140) text 10.008/20.016 (0 20.016); fills 17, clips 26, texts 15 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-header-end | open | boxes 80/460 (0 -84 0 -8) text 12.024/35.928 (0 35.928); fills 12, clips 20, texts 12 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-header-end-keep | open | boxes 180/1460 (0 -330 0 -330) text 10.008/19.944 (0 19.944); fills 18, clips 24, texts 16 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-header-first | open | printed | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-header-second | open | boxes 140/1080 (0 -320 0 -200) text 9.936/9.936 (0 9.936); fills 17, clips 22, texts 15 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-header-tall | open | boxes 40/262.272 (0 -58.528 0 -27.424) text 0; fills 8, clips 10, texts 21 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-header-tall-keep | open | boxes 185.84/1497.04 (0 -220 0 5.84) text 0; pages 1, fills 16, clips 13, texts 29 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-keep-details | open | boxes 100/160 (0 -60 0 100) text 0; fills 2 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-keep-details-cross | open | boxes 120/720 (0 -180 0 -20) text 10.008/39.96 (0 39.96); fills 17, clips 26, texts 15 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-footer-cross | equal | 0
+        page-table-footer-cross-keep | equal | 0
+        page-table-footer-start | equal | 0
+        page-table-footer-start-keep | equal | 0
+        page-table-group-between | equal | 0
+        page-table-group-inside | equal | 0
+        page-table-group-split | equal | 0
+        page-table-grow | equal | 0
+        page-table-header-both | equal | 0
+        page-table-header-cross | equal | 0
+        page-table-header-end | equal | 0
+        page-table-header-end-keep | equal | 0
+        page-table-header-first | refused | Documents.Rdl.Invalid.Value | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-header-second | equal | 0
+        page-table-header-tall | equal | 0
+        page-table-header-tall-keep | equal | 0
+        page-table-keep-details | equal | 0
+        page-table-keep-details-cross | equal | 0
         page-table-keep-fits | equal | 0
-        page-table-keep-tall | open | boxes 140/844 (0 -240 0 -4) text 12.024/79.992 (0 64.008); fills 19, clips 34, texts 19 | a table over a page end: rows that split through their lines and the table per page are not built yet
-        page-table-rows | open | boxes 280/3442.5 (358.5 -697.75 199.75 42) text 12.024/59.976 (0 59.976); pages 1, fills 19, lines 69, clips 30, order 1, texts 17 | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-keep-tall | equal | 0
+        page-table-rows | equal | 0
         page-tall-text | equal | 0
         page-tall-text-keep | equal | 0
         page-tall-text-long | open | boxes 7.952/35.69 (0 0 0 11.897) text 0.072/0.072 (0 -0.072); fills 2, clips 4, texts 1 | each page draws a box as far as that page knows it (README, The page and the body), not built: beyond the cut the box is drawn at its final height
