@@ -73,11 +73,11 @@ internal static class PlacedPages
 
                     break;
                 case BoxFragment box:
-                    var bound = OnlyOnPage.TryGetValue(box, out var only);
-                    last = bound ? only is int onPage && onPage == page : Shows(at, box.Size.Height, top, bottom);
+                    var bound = OnlyOnPage.TryGetValue(box, out var pages) ? pages : null;
+                    last = bound is { } range ? page >= range.From && page <= range.To : Shows(at, box.Size.Height, top, bottom);
                     if (last == true)
                     {
-                        yield return child with { Fragment = box with { Children = [.. Window(box.Children, at, ends, page, box.Box.Layout == LayoutAlgorithmId.Placed, bound || (whole && box.Box.Style.TableDisplay != TableDisplay.None))] } };
+                        yield return child with { Fragment = box with { Children = [.. Window(box.Children, at, ends, page, box.Box.Layout == LayoutAlgorithmId.Placed, bound?.Whole == true || (whole && box.Box.Style.TableDisplay != TableDisplay.None))] } };
                     }
 
                     break;
@@ -150,7 +150,11 @@ internal static class PlacedPages
     /// <param name="box">The box as laid out without page ends.</param>
     /// <param name="ends">The page ends of the sheet.</param>
     /// <param name="at">The box's top on the sheet.</param>
-    internal static (BoxFragment Box, double Moved) MoveLines(BoxFragment box, PageEnds ends, double at)
+    internal static (BoxFragment Box, double Moved) MoveLines(BoxFragment box, PageEnds ends, double at) => MoveLines(box, ends, at, null);
+
+    /// <summary><see cref="MoveLines(BoxFragment, PageEnds, double)"/>, each move added to <paramref name="moves"/> with the
+    /// page (from 0) whose end it is at.</summary>
+    internal static (BoxFragment Box, double Moved) MoveLines(BoxFragment box, PageEnds ends, double at, List<(int Page, double Distance)>? moves)
     {
         var moved = 0.0;
         var children = new List<PlacedFragment>(box.Children.Count);
@@ -173,6 +177,7 @@ internal static class PlacedPages
                     if (top + height - end >= HalfThousandthInch - Fitting.TolerancePoints && Fitting.Fits(height, ends.Step))
                     {
                         moved += end - top;
+                        moves?.Add((ends.PageOf(end) - 1, end - top));
                     }
                 }
 
@@ -188,7 +193,7 @@ internal static class PlacedPages
 
     /// <summary>
     /// THE RULE FOR A TABLE OVER PAGE ENDS (the reference's "Tables over a page end"), on a sheet: no row moves to the next
-    /// page by itself; a row that crosses a page end is split as its cells' lines are (<see cref="MoveLines"/>; a cell that
+    /// page by itself; a row that crosses a page end is split as its cells' lines are (<see cref="MoveLines(BoxFragment, PageEnds, double)"/>; a cell that
     /// holds placed items places them on the sheet), and takes the largest growth of its cells: each cell needs the larger
     /// of the row's least height (<see cref="BoxStyle.TableHeight"/>) and its own content, plus the distance its content
     /// moved; the rows under it move by its growth (<c>page-table-rows</c>, <c>page-table-grow</c>). Rows move to a page end
@@ -277,9 +282,9 @@ internal static class PlacedPages
                 y = ends.EndAfter(at + y) - at;
             }
 
-            var row = Row(environment, box, ends, at + y);
+            var (row, byLines) = Row(environment, box, ends, at + y);
             placed.Add((y, row));
-            before.Add(row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height) : row);
+            before.Add(byLines && row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height) : row);
             y += row.Size.Height;
         }
 
@@ -301,7 +306,7 @@ internal static class PlacedPages
             var cut = CentredBorders.WithCellBorders(
                 new BoxFragment(laidOut, new Size(table.Size.Width, partBottom - partTop), [.. Groups(rows, drawn, shown[0], shown[^1] + 1, partTop)], table.Border, table.IsRepeated), laidOut);
             var part = new BoxFragment(table.Box, cut.Size, cut.Children, cut.Border, cut.IsRepeated);
-            OnlyOnPage.AddOrUpdate(part, page);
+            OnlyOnPage.AddOrUpdate(part, new Bound(page, page, true));
             parts.Add((partTop, part));
         }
 
@@ -312,8 +317,46 @@ internal static class PlacedPages
     /// <summary>The parts of a table drawn one per page (<see cref="Table"/>), by its whole fragment.</summary>
     internal static readonly ConditionalWeakTable<BoxFragment, List<(double Top, BoxFragment Part)>> Parts = new();
 
-    /// <summary>The page a part of a table is drawn on, and on no other: a split row lies in the parts of both pages.</summary>
-    private static readonly ConditionalWeakTable<BoxFragment, object> OnlyOnPage = new();
+    /// <summary>The pages a part of an item is drawn on, and on no other (a split row lies in the parts of both pages), and
+    /// whether its rows and cells are drawn whole there.</summary>
+    private static readonly ConditionalWeakTable<BoxFragment, Bound> OnlyOnPage = new();
+
+    private sealed record Bound(int From, int To, bool Whole);
+
+    /// <summary>
+    /// What each page draws of a growing item that crosses a page end, as far as that page knows it (the reference's "The
+    /// page and the body"), which differs only past the cut: a textbox knows the moves of its lines at the page ends down
+    /// to the end of the page it is drawn on, so one cut by two page ends or more is drawn on each page at its height so
+    /// far (<c>page-tall-text-low</c>: 288.944 pt on page 1, then its final height), and one cut once at its final height
+    /// on both (<c>page-tall-text</c>); a rectangle and a table row are drawn on the page they start on at their height
+    /// before the lines in them moved at its end (<c>page-rect-cross-consume-false</c>: 120 pt on page 1, 128 on page 2;
+    /// <c>page-table-rows</c>), on the pages after at their final height; what a kept item's move adds is known there
+    /// (<c>page-image-list-cross</c>: the block is drawn 60 pt high on both pages). Returns the parts of the item, each with the
+    /// pages it is drawn on, or none when every page draws it as it is.
+    /// </summary>
+    /// <param name="fragment">The item as laid out, at its final height.</param>
+    /// <param name="ends">The page ends.</param>
+    /// <param name="at">The item's top on the sheet.</param>
+    /// <param name="heights">The height the item has on each page it reaches, from the first.</param>
+    internal static void AsFarAsKnown(BoxFragment fragment, PageEnds ends, double at, IReadOnlyList<double> heights)
+    {
+        var first = ends.PageOf(at);
+        if (heights.All(height => Math.Abs(height - fragment.Size.Height) <= Fitting.TolerancePoints))
+        {
+            return;
+        }
+
+        var parts = new List<(double Top, BoxFragment Part)>();
+        for (var index = 0; index < heights.Count; index++)
+        {
+            var part = new BoxFragment(fragment.Box, new Size(fragment.Size.Width, heights[index]), fragment.Children, fragment.Border, fragment.IsRepeated);
+            var last = index == heights.Count - 1 ? int.MaxValue : first + index;
+            OnlyOnPage.AddOrUpdate(part, new Bound(first + index, last, false));
+            parts.Add((0, part));
+        }
+
+        Parts.AddOrUpdate(fragment, parts);
+    }
 
     /// <summary>The rows <paramref name="first"/> to <paramref name="end"/> (exclusive) in their row groups, from
     /// <paramref name="top"/>: each run of rows of one group in one group fragment.</summary>
@@ -348,10 +391,11 @@ internal static class PlacedPages
 
     /// <summary>A row at <paramref name="at"/> on the sheet: each cell's lines moved at the page ends, or its placed items
     /// placed on the sheet, and the row as high as its cells then need, every cell as high as the row.</summary>
-    private static BoxFragment Row(LayoutEnvironment environment, BoxFragment row, PageEnds ends, double at)
+    private static (BoxFragment Row, bool ByLines) Row(LayoutEnvironment environment, BoxFragment row, PageEnds ends, double at)
     {
         var least = row.Box.Style.TableHeight?.Points ?? 0;
         var height = row.Size.Height;
+        var byLines = false;
         var cells = new List<PlacedFragment>(row.Children.Count);
         foreach (var child in row.Children)
         {
@@ -362,14 +406,13 @@ internal static class PlacedPages
             }
 
             var own = cell.Children.Select(inside => inside.Offset.Y + inside.Fragment.Size.Height).DefaultIfEmpty(0).Max() + cell.Box.Style.Padding.Bottom.Points;
-            var (moved, distance) = Cell(environment, cell, ends, at + child.Offset.Y);
+            var (moved, distance, lines) = Cell(environment, cell, ends, at + child.Offset.Y);
             height = distance > 0 ? Math.Max(height, Math.Max(least, own) + distance) : height;
+            byLines |= lines && distance > 0;
             cells.Add(child with { Fragment = moved });
         }
 
-        return new BoxFragment(row.Box, new Size(row.Size.Width, height),
-            [.. cells.Select(cell => cell.Fragment is BoxFragment box ? cell with { Fragment = new BoxFragment(box.Box, new Size(box.Size.Width, height), box.Children, box.Border, box.IsRepeated) } : cell)],
-            row.Border, row.IsRepeated);
+        return (Stretched(new BoxFragment(row.Box, row.Size, [.. cells], row.Border, row.IsRepeated), height), byLines);
     }
 
     /// <summary>A row drawn at <paramref name="height"/>, every cell as high.</summary>
@@ -381,7 +424,7 @@ internal static class PlacedPages
     /// <summary>A cell at <paramref name="at"/> on the sheet: a placed box in it (the block of a list, the box of a picture)
     /// places its items on the sheet; otherwise its lines move (<see cref="LayoutProfile.PageEndLines"/>). Returns the cell
     /// and how much more room its content takes.</summary>
-    private static (BoxFragment Cell, double Moved) Cell(LayoutEnvironment environment, BoxFragment cell, PageEnds ends, double at)
+    private static (BoxFragment Cell, double Moved, bool ByLines) Cell(LayoutEnvironment environment, BoxFragment cell, PageEnds ends, double at)
     {
         var children = new List<PlacedFragment>(cell.Children.Count);
         var (grown, placedAgain) = (0.0, false);
@@ -404,10 +447,16 @@ internal static class PlacedPages
 
         if (placedAgain)
         {
-            return (new BoxFragment(cell.Box, new Size(cell.Size.Width, cell.Size.Height + grown), [.. children], cell.Border, cell.IsRepeated), grown);
+            return (new BoxFragment(cell.Box, new Size(cell.Size.Width, cell.Size.Height + grown), [.. children], cell.Border, cell.IsRepeated), grown, false);
         }
 
-        return environment.Profile.PageEndLines == PageEndLines.MovedPastHalfThousandthInch ? MoveLines(cell, ends, at) : (cell, 0);
+        if (environment.Profile.PageEndLines != PageEndLines.MovedPastHalfThousandthInch)
+        {
+            return (cell, 0, false);
+        }
+
+        var (lines, distance) = MoveLines(cell, ends, at);
+        return (lines, distance, true);
     }
 
     private static PlacedFragment Down(PlacedFragment child, double by) =>

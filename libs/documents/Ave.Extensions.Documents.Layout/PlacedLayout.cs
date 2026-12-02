@@ -295,16 +295,47 @@ internal static class PlacedLayout
             var height = child.Layout == LayoutAlgorithmId.Placed || child.Layout == LayoutAlgorithmId.Tracks ? fragment.Size.Height
                 : placement.Grows ? Grown(environment.Profile.GrowthDrift, placement.Height.Points, fragment.Size.Height)
                 : placement.Height.Points;
+            var moves = new List<(int Page, double Distance)>();
             if (ends is not null && environment.Profile.PageEndLines == PageEndLines.MovedPastHalfThousandthInch
                 && child.Layout != LayoutAlgorithmId.Placed && child.Layout != LayoutAlgorithmId.Tracks)
             {
-                var (moved, distance) = PlacedPages.MoveLines(fragment, ends, at);
+                var (moved, distance) = PlacedPages.MoveLines(fragment, ends, at, moves);
                 fragment = moved;
                 height += placement.Grows ? distance : 0;
             }
 
             var laid = new BoxFragment(child, new Size(fragment.Size.Width, height), fragment.Children, fragment.Border, fragment.IsRepeated);
-            return Result<BoxFragment, Error>.Success(ends is not null && child.Layout == LayoutAlgorithmId.Tracks ? PlacedPages.Table(environment, laid, fragment.Box, ends, at) : laid);
+            if (ends is null)
+            {
+                return Result<BoxFragment, Error>.Success(laid);
+            }
+
+            if (child.Layout == LayoutAlgorithmId.Tracks)
+            {
+                return Result<BoxFragment, Error>.Success(PlacedPages.Table(environment, laid, fragment.Box, ends, at));
+            }
+
+            // What each page draws of it (PlacedPages.AsFarAsKnown): a growing textbox its height so far, a rectangle that
+            // crosses a page end its height without the moves of lines on the page it starts on.
+            var pages = ends.PageOf(Math.Max(at, at + height - Fitting.TolerancePoints)) - ends.PageOf(at) + 1;
+            if (pages > 1 && placement.Grows && moves.Count > 0)
+            {
+                var first = ends.PageOf(at);
+                PlacedPages.AsFarAsKnown(laid, ends, at, [.. Enumerable.Range(first, pages).Select(page => height - moves.Where(move => move.Page > page).Sum(move => move.Distance))]);
+            }
+            else if (pages > 1 && child.Layout == LayoutAlgorithmId.Placed && environment.Profile.PageEndLines == PageEndLines.MovedPastHalfThousandthInch)
+            {
+                // Its children placed on the sheet as before, their lines not moved: what is not known yet on that page.
+                var natural = LayOut(environment with { Profile = environment.Profile with { PageEndLines = PageEndLines.Cut } }, child, placement, ends, at);
+                if (natural.IsFailure)
+                {
+                    return natural;
+                }
+
+                PlacedPages.AsFarAsKnown(laid, ends, at, [natural.Value.Size.Height, .. Enumerable.Repeat(height, pages - 1)]);
+            }
+
+            return Result<BoxFragment, Error>.Success(laid);
         });
     }
 
