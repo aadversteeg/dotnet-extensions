@@ -273,15 +273,15 @@ def name_unknown(c):
 
 def language_inner(language):
     def items(s):
-        return [s.text("N", 0, 0, 140, 20, value="=1234.5").replace(
+        return [s.text("N", 0, 0, 140, 20, value="=12345 / 10").replace(
             "<FontFamily>Lato</FontFamily>", "<FontFamily>Lato</FontFamily><Format>n2</Format>")]
     return Inner(items, 20, 150, language=language, header=None, footer=None)
 
 
 def language_case(c):
-    """The parent with Language nl-NL prints 1234.5 with n2; S1's definition has no Language, S2's en-US, S3's
-    de-CH."""
-    own = c.scene.text("P", 0, 0, 140, 20, value="=1234.5").replace(
+    """The parent with Language nl-NL prints 12345 / 10 (1234.5) with n2; S1's definition has no Language, S2's
+    en-US, S3's de-CH."""
+    own = c.scene.text("P", 0, 0, 140, 20, value="=12345 / 10").replace(
         "<FontFamily>Lato</FontFamily>", "<FontFamily>Lato</FontFamily><Format>n2</Format>")
     return [own, subreport(c, "S1", "NoLanguage", 0, 30, 150, 20, language_inner(None)),
             subreport(c, "S2", "English", 0, 60, 150, 20, language_inner("en-US")),

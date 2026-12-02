@@ -4,7 +4,7 @@
   <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
   <Body>
     <ReportItems>
-<Textbox Name="P"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=1234.5</Value><Style><FontFamily>Lato</FontFamily><Format>n2</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>140pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="P"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>=12345 / 10</Value><Style><FontFamily>Lato</FontFamily><Format>n2</Format></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>140pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
 <Subreport Name="S1"><ReportName>NoLanguage</ReportName><Top>30pt</Top><Left>0pt</Left><Height>20pt</Height><Width>150pt</Width><Style /></Subreport>
 <Subreport Name="S2"><ReportName>English</ReportName><Top>60pt</Top><Left>0pt</Left><Height>20pt</Height><Width>150pt</Width><Style /></Subreport>
 <Subreport Name="S3"><ReportName>Swiss</ReportName><Top>90pt</Top><Left>0pt</Left><Height>20pt</Height><Width>150pt</Width><Style /></Subreport>
