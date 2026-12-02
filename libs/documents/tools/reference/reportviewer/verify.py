@@ -1704,6 +1704,8 @@ class SubLayout:
         # A table's own fill: (colour, x0, x1, [(top, bottom) per row]); a page draws it from the top of the first
         # row it shows to the bottom of the last.
         self.tables = []
+        # Border lines (x0, y0, x1, y1, width, colour) by the border rule, each with the box of its container.
+        self.strokes = []
         self.parameters = self.data.get("parameters", {})
 
     # -- data and expressions -----------------------------------------------------------------------------------------
@@ -1777,9 +1779,12 @@ class SubLayout:
         # The body widens to hold its items, as a body wider than the page does.
         width = max([body["width"]] + [m[0] + m[2] for m in moved.values()])
         if record:
+            box = (x, y, x + width, y + height)
             if height > EPSILON:
-                self.fills.append((body["colour"], x, y, x + width, y + height))
-            self.place(children, x, y, inner_scope, record=True)
+                self.fills.append((body["colour"], *box))
+            if body.get("border"):
+                self.border(box, box, body["border"])
+            self.place(children, x, y, inner_scope, record=True, container=box)
         return width, height
 
     def table(self, item, x, y, scope, record):
@@ -1807,6 +1812,9 @@ class SubLayout:
                     left = x
                     for width, cell in zip(columns, item["cells"][0]):
                         self.fills.append((cell["colour"], left, top, left + width, top + h))
+                        if cell.get("border"):
+                            self.border((left, top, left + width, top + h), (x, y, x + sum(columns), y + sum(heights)),
+                                        cell["border"])
                         left += width
                     top += h
             return sum(heights)
@@ -1830,12 +1838,19 @@ class SubLayout:
             self.tables.append((item["colour"], x, x + sum(columns), [(t, t + h) for _, t, h, _ in placed_rows]))
             for index, row_top, h, which in placed_rows:
                 left = x
+                table_box = (x, y, x + sum(columns), top)
                 for column, (width, cell) in enumerate(zip(columns, item["cells"][index])):
+                    cell_box = (left, row_top, left + width, row_top + h)
                     if index == 1 and column == 1:
+                        # The subreport is the cell: its border lies on the cell's box, not on its content.
                         scope_row = {"parameters": scope["parameters"], "row": which, "report": None}
                         self.content(sub, left, row_top, scope_row, record=True)
+                        if sub.get("border"):
+                            self.border(cell_box, table_box, sub["border"])
                     else:
-                        self.fills.append((cell["colour"], left, row_top, left + width, row_top + h))
+                        self.fills.append((cell["colour"], *cell_box))
+                        if cell.get("border"):
+                            self.border(cell_box, table_box, cell["border"])
                     left += width
         return top - y
 
@@ -1881,7 +1896,11 @@ class SubLayout:
             return sum(item["columns"]), (h or 0), h is None
         raise ValueError(item["kind"])
 
-    def place(self, items, x0, y0, scope, record):
+    def border(self, box, container, border):
+        colour = NAMED_COLOURS[border[1] or "Black"]
+        self.strokes += [line + (colour,) for line in border_lines(box, container)]
+
+    def place(self, items, x0, y0, scope, record, container=None):
         """Places `items` (designed boxes relative to the container's top left at (x0, y0)) by the rules of one page:
         horizontal and vertical pushes, each from the items before it on that axis. Returns name -> (left, top, width,
         height, collapsed) relative to the container."""
@@ -1909,6 +1928,9 @@ class SubLayout:
                 top += self.keep_move(y0 + top, height)
             width, height, collapsed = self.size(item, x0 + lefts[item["name"]][0], y0 + top, scope, record)
             result[item["name"]] = (lefts[item["name"]][0], top, width, height, collapsed)
+            if record and item.get("border") and not collapsed:
+                x = x0 + lefts[item["name"]][0]
+                self.border((x, y0 + top, x + width, y0 + top + height), container, item["border"])
         return result
 
     def consumed(self, children, moved, height, consume):
@@ -1991,7 +2013,11 @@ def check_subreport_places():
     for case in ONE_PAGE_SUBS:
         body, items = sub_items(case)
         layout_ = SubLayout(case)
-        layout_.place(items, 0, 0, {"parameters": layout_.parameters, "row": None, "report": None}, record=True)
+        body_box = (0, 0, body["width"], body["page"][1] - 2 * MARGIN)
+        layout_.place(items, 0, 0, {"parameters": layout_.parameters, "row": None, "report": None}, record=True,
+                      container=body_box)
+        SUB_STROKES[case] = [(x0 + MARGIN, y0 + MARGIN, x1 + MARGIN, y1 + MARGIN, w, colour)
+                             for x0, y0, x1, y1, w, colour in layout_.strokes]
         fills = layout_.fills + [(colour, x0, spans[0][0], x1, spans[-1][1])
                                  for colour, x0, x1, spans in layout_.tables if spans]
         expected = [(colour, x0 + MARGIN, y0 + MARGIN, x1 + MARGIN, y1 + MARGIN) for colour, x0, y0, x1, y1 in fills]
@@ -2004,6 +2030,35 @@ def check_subreport_places():
     report("Subreports: the place and size of every fill of the one-page subreport cases (content at the item's "
            "corner, the item as large as the subreport's body, pushes down and to the right, table rows, list blocks, "
            "nesting, no rows), and no other fill", good, total, notes)
+
+
+SUB_STROKES = {}
+
+
+def check_subreport_borders():
+    """One page: every stroke of the one-page subreport cases by the border rule (run after check_subreport_places)."""
+    good = total = 0
+    notes = []
+    for case in ONE_PAGE_SUBS:
+        expected = SUB_STROKES[case]
+        measured = [r for r in shape_records_paged(case) if r[0] == "stroke"]
+        widths = {}
+        with open(os.path.join(MEASURED, case + ".shapes.txt"), encoding="utf-8") as file:
+            strokes = [line.split() for line in file if line.startswith("stroke ")]
+        left = [(tuple(map(float, p[2:6])), p[6], float(p[7])) for p in strokes]
+        for x0, y0, x1, y1, w, colour in expected:
+            hit = next((m for m in left if m[1] == colour and abs(m[2] - w) < EPSILON
+                        and near(m[0], (x0, y0, x1, y1), 0.0025)), None)
+            if hit is None:
+                notes.append(f"{case}: missing stroke {(round(x0, 3), round(y0, 3), round(x1, 3), round(y1, 3), w)}")
+            else:
+                left.remove(hit)
+                good += 1
+        total += len(expected) + len(left)
+        notes += [f"{case}: stroke not predicted {m}" for m in left]
+    report("Subreports: every stroke of the one-page subreport cases (a subreport's border around its new box, cut "
+           "at its container; the border of a subreport's body cut at that body; in a table the subreport's border on "
+           "the cell; cell borders), and no other stroke", good, total, notes)
 
 
 def check_subreport_pages():
@@ -2149,6 +2204,7 @@ def main():
     check_page_clips()
     check_page_images()
     check_subreport_places()
+    check_subreport_borders()
     check_subreport_pages()
     check_subreport_texts()
     if failures:
