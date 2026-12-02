@@ -158,8 +158,12 @@ internal sealed class ReferencePrint
             order = [.. shapes.Select(shape => (shape.Area.Page, "shape", shape.Line))];
         }
 
-        return new ReferencePrint(pages, sizes, shapes, texts, clips, images, order) { ClipLevels = clipLevels };
+        var words = Lines(folder, name, "words").Select(line => line.Split(' ', 6)).Select(parts => new Area(I(parts[0]), D(parts[1]), D(parts[2]), D(parts[3]), D(parts[4]))).ToList();
+        return new ReferencePrint(pages, sizes, shapes, texts, clips, images, order) { ClipLevels = clipLevels, Words = words };
     }
+
+    /// <summary>Every word the print draws, as its box (<c>words.txt</c>); empty where the case has no such file.</summary>
+    public List<Area> Words { get; private init; } = [];
 
     /// <summary>A difference: what, and by how much (infinity for something one side has and the other has not).</summary>
     /// <param name="What">What differs, in words.</param>
@@ -553,18 +557,18 @@ internal sealed class ReferencePrint
     /// its "then top, then left" holds only for a few items. Of two items the print draws one after the other whose areas
     /// intersect by more than <see cref="Tolerance"/> both ways (edges that touch do not overlap), the engine must draw the
     /// first before the second (the texts of one joined line at one place). Areas: a fill or a stroke the rectangle it
-    /// covers, an image its rectangle, a text line from its start to 0.6 em per character further and from one em above
-    /// its baseline to a third of an em below (the print gives no text widths).
+    /// covers, an image its rectangle, a text line the box around its words in <c>words.txt</c> (<see cref="TextArea"/>).
     /// </summary>
     private void CompareOrder(Dictionary<(int Page, int Line), int> shapeAt, Dictionary<int, int> lineAt, Dictionary<int, int> imageAt, List<Difference> differences)
     {
         var items = new List<(Area Area, int Place, string Kind, int Line)>();
+        var words = Words.ToLookup(word => word.Page);
         foreach (var (page, kind, line) in Order)
         {
             (Area Area, int Place)? item = kind switch
             {
                 "shape" => shapeAt.TryGetValue((page, line), out var shape) && Shapes.FirstOrDefault(found => found.Area.Page == page && found.Line == line) is { } drawn ? (drawn.Area, shape) : null,
-                "text" => lineAt.TryGetValue(line, out var text) && Texts.FirstOrDefault(found => found.Line == line) is { } written ? (TextArea(written), text) : null,
+                "text" => lineAt.TryGetValue(line, out var text) && Texts.FirstOrDefault(found => found.Line == line) is { } written ? (TextArea(written, words), text) : null,
                 "image" => imageAt.TryGetValue(line, out var image) ? (Images[line - 1], image) : null,
                 _ => null,
             };
@@ -588,8 +592,19 @@ internal sealed class ReferencePrint
         }
     }
 
-    private static Area TextArea(Text text)
+    /// <summary>The area of a text line: the box around the words of <c>words.txt</c> that stand on its baseline from its
+    /// start up to the start of the next text line on that baseline; where the case has no words for it, an estimate
+    /// from its start to 0.6 em per character further and from one em above its baseline to a third of an em below.</summary>
+    private Area TextArea(Text text, ILookup<int, Area> words)
     {
+        var next = Texts.Where(other => other.Page == text.Page && Math.Abs(other.Baseline - text.Baseline) < Tolerance && other.X > text.X + Tolerance)
+            .Select(other => other.X).DefaultIfEmpty(double.PositiveInfinity).Min();
+        var own = words[text.Page].Where(word => word.Top <= text.Baseline && word.Bottom >= text.Baseline && word.Left >= text.X - Tolerance && word.Left < next - Tolerance).ToList();
+        if (own.Count > 0)
+        {
+            return new Area(text.Page, Math.Min(text.X, own.Min(word => word.Left)), own.Min(word => word.Top), own.Max(word => word.Right), own.Max(word => word.Bottom));
+        }
+
         var size = text.Size > 0 ? text.Size : 10;
         return new Area(text.Page, text.X, text.Baseline - size, text.X + (text.Value.Length * size * 0.6), text.Baseline + (size / 3));
     }

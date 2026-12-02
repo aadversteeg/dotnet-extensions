@@ -1368,8 +1368,8 @@ else the order of `shapes.txt`, which lists the shapes as the page draws them), 
 overlap by more than the tolerance (fills, border lines, text lines, images; edges that only touch do not overlap). The
 order of two things that do not overlap does not show on a page, and ReportViewer's order of things that tie on its sort
 key is the order an unstable sort leaves them in (`drift-tall`: .NET's `Array.Sort` of 200 equal keys gives the print's
-order exactly), so the reference's "then top, then left" holds only for a few items. A text line's area is estimated
-(0.6 em per character, from one em above its baseline to a third below): the print gives no text widths. Text colour is in no measured file: unit
+order exactly), so the reference's "then top, then left" holds only for a few items. A text line's area is the box
+around its words in `words.txt` (an estimate of 0.6 em per character only where a case has no such file). Text colour is in no measured file: unit
 tests hold it. The tolerance is 0.01 pt
 everywhere: the measured files have three decimals and the one-page cases need no other number. Every case is in one
 state of one table in the test (`equal`; `listed` and `open`, each held to the largest and the sum of its box

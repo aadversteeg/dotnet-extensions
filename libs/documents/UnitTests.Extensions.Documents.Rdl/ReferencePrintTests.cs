@@ -71,6 +71,21 @@ public sealed class ReferencePrintTests : IDisposable
         print.Compare(Pages(Fill(10, 10, 50, 30), Fill(40, 10, 70, 30))).Should().ContainSingle().Which.What.Should().StartWith("order");
     }
 
+    /// <summary>A text line's area for the order is the box of its words: a text whose word reaches over a fill (the print
+    /// draws the fill first) drawn before the fill is a difference, though its start and its length in characters lie
+    /// left of the fill.</summary>
+    [Fact]
+    public void A_text_drawn_before_a_fill_its_words_overlap_is_another_order()
+    {
+        File.WriteAllText(Path.Combine(_folder, "c.lines.txt"), "1 10.000 50.000 Lato 9.999 Wide\n");
+        File.WriteAllText(Path.Combine(_folder, "c.words.txt"), "1 10.000 40.000 60.000 53.000 Wide\n");
+        var print = Print("fill 1 40.000 40.000 70.000 55.000 #008000\n", "1 shape 1\n1 text 1\n");
+        var glyphs = Ave.Extensions.Documents.Typesetting.Shaper.Shape("Wide", TestFonts.Regular, 10).Value;
+        var text = new GlyphRun(TestFonts.Regular, 10, Color.Black, new Point(10, 50), [.. glyphs.Select((glyph, index) => new PositionedGlyph(glyph.Glyph, index * 5.0, glyph.Text))]);
+        print.Compare(Pages(Fill(40, 40, 70, 55), text)).Should().BeEmpty();
+        print.Compare(Pages(text, Fill(40, 40, 70, 55))).Should().ContainSingle().Which.What.Should().StartWith("order");
+    }
+
     /// <summary>The order of two things that do not overlap does not show on a page: two disjoint fills, and two that only
     /// touch at an edge, drawn in either order are equal.</summary>
     [Theory]
