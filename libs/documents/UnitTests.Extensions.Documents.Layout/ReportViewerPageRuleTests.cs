@@ -180,4 +180,233 @@ public class ReportViewerPageRuleTests
         var (small, large) = (Seconds(3_000), Seconds(12_000));
         large.Should().BeLessThan(8 * small, "{0} rows took {1:F3} s and {2} rows {3:F3} s", 3_000, small, 12_000, large);
     }
+
+    // The sheet and its pages (README, "The page and the body"). Page 300 × 200 pt, margins 20: H = 160.
+
+    private static readonly LayoutProfile Paged = new() { PlacedOverflow = PlacedOverflow.SheetCutIntoPages, PageEndLines = PageEndLines.MovedPastHalfThousandthInch, BodyClip = BodyClip.BodyArea };
+
+    private static List<Rect> Fill(IReadOnlyList<Page> pages, int page, Box item) => Fills(pages[page - 1], item.Style.Background!.Value);
+
+    /// <summary><c>page-free-below</c>: page n shows the part of the body from (n − 1) × H to n × H at the top of the body
+    /// area: B at 170 prints on page 2 at 10 below the area's top, C at 330 on page 3 at 10, D at 500 on page 4 at 20; four
+    /// pages, each with the body area's clip.</summary>
+    [Fact]
+    public void Page_n_shows_the_part_of_the_sheet_from_n_minus_one_page_heights()
+    {
+        var s = new Scene();
+        var (a, b, c, d) = (s.Text(0, 0), s.Text(0, 170), s.Text(0, 330), s.Text(0, 500));
+        var pages = Painted(Report(Paged, 300, 200, a, b, c, d));
+        pages.Should().HaveCount(4);
+        Fill(pages, 2, b).Single().Origin.Y.Should().BeApproximately(30, Place);
+        Fill(pages, 3, c).Single().Origin.Y.Should().BeApproximately(30, Place);
+        Fill(pages, 4, d).Single().Origin.Y.Should().BeApproximately(40, Place);
+        Fill(pages, 1, b).Should().BeEmpty();
+        pages.Should().OnlyContain(page => page.Items.OfType<ClipStart>().First().Area == new Rect(new Point(20, 20), new Size(260, 160)));
+    }
+
+    /// <summary><c>page-body-space</c>: the body's fill fills the body area on every page and its centred border is four
+    /// lines 0.5 pt wide, 0.25 pt inside the area's edges, the bottom one included, on every page; three pages for a body
+    /// 400 high.</summary>
+    [Fact]
+    public void The_body_s_fill_and_border_are_on_every_page()
+    {
+        var s = new Scene();
+        var fill = new Color(0xe0, 0xe0, 0xa0);
+        var body = s.Rect(0, 0, 260, 400, PlacedGrowth.FillsFreeSpace, s.Text(0, 0));
+        var document = new StyledDocument(new DocumentMetadata("Test", null), new PageStyle(300.Pt(), 200.Pt(), Edges.All(20.Pt())),
+            new Box(new NodeId(1), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial,
+                [new Box(new NodeId(2), SemanticRole.Generic, LayoutAlgorithmId.Placed,
+                    BoxStyle.Initial with { Background = fill, Border = Border.All(new BorderSide(1.Pt(), Color.Black)), BorderPlacement = BorderPlacement.CentredCutByContainer },
+                    [body], Models.At(0))], Models.At(0)))
+        { Profile = Paged };
+        var pages = Painted(document);
+        pages.Should().HaveCount(3);
+        foreach (var page in pages)
+        {
+            Fills(page, fill).Should().Equal(new Rect(new Point(20, 20), new Size(260, 160)));
+            var lines = Fills(page, Color.Black);
+            lines.Should().HaveCount(4);
+            lines.Should().Contain(line => Math.Abs(line.Origin.Y - 179.5) < Place && Math.Abs(line.Size.Height - 0.5) < Place, "the bottom line, 0.25 pt inside the area's bottom edge");
+        }
+    }
+
+    /// <summary><c>page-free-cross</c>: an item that crosses a page end is not moved: X from 140 to 180 is drawn on page 1
+    /// from 160 to 200 on the page and on page 2 from 0 to 40 (the clip cuts it); Y, 10 under X, prints at 30 on page 2.</summary>
+    [Fact]
+    public void An_item_that_crosses_a_page_end_is_drawn_on_both_pages()
+    {
+        var s = new Scene();
+        var (x, y) = (s.Text(0, 140, height: 40, grows: false), s.Text(0, 190, grows: false));
+        var pages = Painted(Report(Paged, 300, 200, x, y));
+        Fill(pages, 1, x).Single().Should().Be(new Rect(new Point(20, 160), new Size(100, 40)));
+        Fill(pages, 2, x).Single().Should().Be(new Rect(new Point(20, 0), new Size(100, 40)));
+        Fill(pages, 2, y).Single().Origin.Y.Should().BeApproximately(50, Place);
+    }
+
+    /// <summary><c>page-free-cross-keep</c>, <c>page-keep-limit-h</c>, <c>-over</c>: an item kept whole that crosses a page
+    /// end and is not higher than H starts at that page end and the items under it move with it (X, 40 high, 140 → 160; Y 190 → 210);
+    /// a box exactly 160 high moves, one 160.5 high does not.</summary>
+    [Theory]
+    [InlineData(40, true)]
+    [InlineData(160, true)]
+    [InlineData(160.5, false)]
+    public void An_item_kept_whole_starts_at_the_page_end_it_crosses_when_it_fits_a_page(double height, bool moves)
+    {
+        var s = new Scene();
+        var x = s.Text(0, 140, height: height, grows: false);
+        x = new Box(x.Id, x.Role, x.Layout, x.Style with { BreakInside = BreakInside.Avoid }, x.Children, x.Source);
+        var y = s.Text(0, 140 + height + 30, grows: false);
+        var pages = Painted(Report(Paged, 300, 200, x, y));
+        var top = pages.Select((page, index) => (index, fills: Fills(page, x.Style.Background!.Value))).First(entry => entry.fills.Count > 0);
+        (top.index, top.fills[0].Origin.Y).Should().Be(moves ? (1, 20.0) : (0, 160.0));
+        var under = pages.SelectMany((page, index) => Fills(page, y.Style.Background!.Value).Select(fill => index * 160 + fill.Origin.Y - 20)).Min();
+        under.Should().BeApproximately(moves ? 160 + height + 30 : 140 + height + 30, Place);
+    }
+
+    /// <summary><c>page-keep-beside</c>: what moves at a page end moves the other items by the rule of one page: B beside the
+    /// kept X (its top above X's designed bottom) stays at 145, C under X's designed bottom in another column moves from 190
+    /// to 210.</summary>
+    [Fact]
+    public void A_move_at_a_page_end_pushes_by_the_rule_of_one_page()
+    {
+        var s = new Scene();
+        var x = s.Text(0, 140, height: 40, grows: false);
+        x = new Box(x.Id, x.Role, x.Layout, x.Style with { BreakInside = BreakInside.Avoid }, x.Children, x.Source);
+        var (b, c) = (s.Text(120, 145, height: 10, grows: false), s.Text(120, 190, grows: false));
+        var pages = Painted(Report(Paged, 300, 200, x, b, c));
+        Fill(pages, 1, b).Single().Origin.Y.Should().BeApproximately(165, Place);
+        Fill(pages, 2, c).Single().Origin.Y.Should().BeApproximately(20 + 50, Place);
+    }
+
+    /// <summary>Under the default profile a placed body taller than its page is refused as before.</summary>
+    [Fact]
+    public void Without_the_sheet_a_placed_body_taller_than_its_page_is_refused()
+    {
+        var s = new Scene();
+        var pages = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), Report(LayoutProfile.Default, 300, 200, s.Text(0, 170)));
+        pages.Error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
+    }
+
+    // Text lines move (README, "Text lines move").
+
+    /// <summary>A box holding one paragraph of <paramref name="count"/> lines (14.184 pt each, Lato 10 pt, unless
+    /// <paramref name="line"/> says otherwise) from 2 pt down (padding 2).</summary>
+    private static BoxFragment Lines(int count, double line = 14.184)
+    {
+        var paragraph = new Box(new NodeId(3), SemanticRole.Paragraph, LayoutAlgorithmId.Inline, BoxStyle.Initial, [], Models.At(0));
+        var box = new Box(new NodeId(4), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial, [paragraph], Models.At(0));
+        var lines = Enumerable.Range(0, count).Select(index => new PlacedFragment(new Point(0, index * line), new LineFragment(new Size(96, line), []))).ToArray();
+        return new BoxFragment(box, new Size(100, 4 + (count * line)), [new PlacedFragment(new Point(2, 2), new BoxFragment(paragraph, new Size(96, count * line), [.. lines]))]);
+    }
+
+    private static List<double> LineTops(BoxFragment box) =>
+        [.. box.Children.SelectMany(paragraph => ((BoxFragment)paragraph.Fragment).Children.Select(line => paragraph.Offset.Y + line.Offset.Y))];
+
+    /// <summary><c>page-line-end-fine</c>: a line whose bottom passes the page end by 0.035 pt stays, by 0.036 pt it starts
+    /// at the page end (the box at 160 − 2 − 14.184 + passing).</summary>
+    [Theory]
+    [InlineData(0.035, false)]
+    [InlineData(0.036, true)]
+    [InlineData(0.04, true)]
+    public void A_line_moves_when_its_bottom_passes_the_page_end_by_half_a_thousandth_of_an_inch(double passing, bool moves)
+    {
+        var at = 160 - 2 - 14.184 + passing;
+        var (box, moved) = PlacedPages.MoveLines(Lines(1), new PageEnds(160, 160), at);
+        moved.Should().BeApproximately(moves ? 160 - (at + 2) : 0, 1e-9);
+        LineTops(box).Single().Should().BeApproximately(moves ? 160 - at : 2, 1e-9);
+        box.Size.Height.Should().BeApproximately(18.184 + moved, 1e-9);
+    }
+
+    /// <summary><c>page-tall-text</c>: 20 lines from 22 pt: the tenth moves by 10.344 to the page end and the lines after it
+    /// follow it; <c>page-tall-text-low</c>: from 102 pt the moves are 1.264 at the first page end and 3.976 at the second.</summary>
+    [Fact]
+    public void The_lines_after_a_moved_line_follow_it_and_each_page_end_moves_its_own_line()
+    {
+        var ends = new PageEnds(160, 160);
+        var (tall, moved) = PlacedPages.MoveLines(Lines(20), ends, 20);
+        moved.Should().BeApproximately(10.344, 1e-6);
+        LineTops(tall)[9].Should().BeApproximately(140, 1e-6);
+        LineTops(tall)[10].Should().BeApproximately(140 + 14.184, 1e-6);
+
+        var moves = new List<(int Page, double Distance)>();
+        PlacedPages.MoveLines(Lines(20), ends, 100, moves);
+        moves.Select(move => move.Page).Should().Equal(0, 1);
+        moves[0].Distance.Should().BeApproximately(1.264, 1e-6);
+        moves[1].Distance.Should().BeApproximately(3.976, 1e-6);
+    }
+
+    /// <summary>A line higher than a page is not moved.</summary>
+    [Fact]
+    public void A_line_higher_than_a_page_stays()
+    {
+        var (_, moved) = PlacedPages.MoveLines(Lines(1, line: 170), new PageEnds(160, 160), 10);
+        moved.Should().Be(0);
+    }
+
+    // Tables over a page end (README, "Tables over a page end"): rows of fixed heights, no text.
+
+    private static Box Row(Scene s, double height, BreakBetween after = BreakBetween.Auto, BreakInside inside = BreakInside.Auto) =>
+        new(s.Next(), SemanticRole.TableRow, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.Row, TableHeight = height.Pt(), BreakAfter = after, BreakInside = inside },
+            [new Box(s.Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Background = s.Colour(), BorderPlacement = BorderPlacement.CentredCutByContainer, TableHeight = height.Pt() }, [], Models.At(0))], Models.At(0));
+
+    private static Box Table(Scene s, double top, params Box[] rows) =>
+        new(s.Next(), SemanticRole.Table, LayoutAlgorithmId.Tracks,
+            BoxStyle.Initial with { Background = s.Colour(), Columns = [(TrackSize)180.Pt()], Placement = new Placement(0.Pt(), top.Pt(), 180.Pt(), rows.Sum(row => row.Style.TableHeight!.Value.Points).Pt()) { Grows = true } },
+            [new Box(s.Next(), SemanticRole.TableBody, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.RowGroup }, [.. rows], Models.At(0))], Models.At(0));
+
+    /// <summary>The top on the sheet (page × 160 + place on the page − 20) of the first fill of a row's cell.</summary>
+    private static double SheetTop(IReadOnlyList<Page> pages, Box row) =>
+        pages.SelectMany((page, index) => Fills(page, ((Box)row.Children[0]).Style.Background!.Value).Select(fill => (index * 160) + fill.Origin.Y - 20)).Max();
+
+    /// <summary><c>page-table-header-end-keep</c>: a header row kept with the next at 130 and a first detail row that crosses
+    /// the page end: together 40 pt, so the header row starts at the page end, the detail row after it.</summary>
+    [Fact]
+    public void A_run_kept_with_the_next_row_starts_at_the_page_end_with_it()
+    {
+        var s = new Scene();
+        var (header, detail) = (Row(s, 20, BreakBetween.Avoid), Row(s, 20));
+        var pages = Painted(Report(Sheets, 300, 200, Table(s, 130, header, detail, Row(s, 20))));
+        SheetTop(pages, header).Should().BeApproximately(160, Place);
+        SheetTop(pages, detail).Should().BeApproximately(180, Place);
+    }
+
+    /// <summary><c>page-table-header-tall-keep</c>: a header row at 100 and a detail row of 145.84, together higher than a
+    /// page: the header row stays, the detail row starts at the page end.</summary>
+    [Fact]
+    public void A_run_too_high_with_its_next_row_stays_and_the_next_row_starts_at_the_page_end()
+    {
+        var s = new Scene();
+        var (header, detail) = (Row(s, 20, BreakBetween.Avoid), Row(s, 145.84));
+        var pages = Painted(Report(Sheets, 300, 200, Table(s, 100, header, detail)));
+        SheetTop(pages, header).Should().BeApproximately(100, Place);
+        SheetTop(pages, detail).Should().BeApproximately(160, Place);
+    }
+
+    /// <summary><c>page-table-keep-details-cross</c>: rows of 20 from 130 kept whole: the second crosses the page end and,
+    /// with the four after it (100 pt), fits a page, so it starts there; the first stays on page 1, and the table's fill on
+    /// page 1 ends below it.</summary>
+    [Fact]
+    public void A_row_kept_whole_starts_at_the_page_end_when_it_and_the_kept_rows_after_it_fit_a_page()
+    {
+        var s = new Scene();
+        var rows = Enumerable.Range(0, 6).Select(_ => Row(s, 20, inside: BreakInside.Avoid)).ToArray();
+        var table = Table(s, 130, rows);
+        var pages = Painted(Report(Sheets, 300, 200, table));
+        SheetTop(pages, rows[0]).Should().BeApproximately(130, Place);
+        SheetTop(pages, rows[1]).Should().BeApproximately(160, Place);
+        Fills(pages[0], table.Style.Background!.Value).Single().Should().Be(new Rect(new Point(20, 150), new Size(180, 20)));
+    }
+
+    /// <summary>A table over pages without a keep: rows of 20 from 130, the second crosses the page end and is cut and drawn
+    /// in the table's part on both pages; each page's part runs from its first to its last row there.</summary>
+    [Fact]
+    public void A_table_is_drawn_in_one_part_per_page()
+    {
+        var s = new Scene();
+        var rows = Enumerable.Range(0, 3).Select(_ => Row(s, 20)).ToArray();
+        var table = Table(s, 130, rows);
+        var pages = Painted(Report(Sheets, 300, 200, table));
+        Fills(pages[0], table.Style.Background!.Value).Single().Should().Be(new Rect(new Point(20, 150), new Size(180, 40)), "rows 130 to 170 show on page 1");
+        Fills(pages[1], table.Style.Background!.Value).Single().Should().Be(new Rect(new Point(20, 10), new Size(180, 40)), "rows 150 to 190 show on page 2");
+    }
 }
