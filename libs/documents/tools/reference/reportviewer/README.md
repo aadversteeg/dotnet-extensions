@@ -172,7 +172,9 @@ the two page cases the reference refuses (their `error.txt`); of the subreport c
 (`warnings.txt`), the lines of the one-page cases (only their mil grid, and the texts named above: parameter values,
 language, messages), the words (`words.txt`), how a message wraps (its line breaks come from the reference's
 Helvetica; the check holds only that the lines read the message's start), and the shapes drawn beyond the cut of the
-body area.
+body area; of the follow-up cases not the rows of `drift-table` and `drift-list`, the lines of `breaks-long-words`
+and `text-soft-hyphen-inside`, `text-table-no-grow`, the `page-image-*-cross` cases, and the data cases (see
+"What the reference prints").
 
 ## What the measured files hold
 
