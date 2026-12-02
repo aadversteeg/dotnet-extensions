@@ -241,12 +241,10 @@ internal static class LineBoxes
         if (lengths == LengthRounding.ThousandthInches && align is TextAlign.Right or TextAlign.Center)
         {
             // THE RULE FOR A LINE'S START ON THE GRID (LengthRounding.ThousandthInches, cases t1-width-*, t2-wrap-*, t4-box):
-            // the line's width to the nearest thousandth of an inch, the spaces that hang at its end included (README, "Spaces":
-            // a trailing space counts in the width a right or centre alignment places; cases t2-wrap-sentences-*, the wrapped
-            // first lines, start left of their box); aligned right, the content width to the nearest thousandth less it;
+            // the line's width measured on its own to the nearest thousandth of an inch (MeasuredAlone); aligned right, the content width to the nearest thousandth less it;
             // centred, half the free width to the nearest thousandth. The content left is put on the grid with the line once
             // the page is known (InlineBoxPixels).
-            var measured = ThousandthInches.Nearest(broken.Width + broken.Segments.Sum(segment => segment.Glyphs.Sum(glyph => glyph.Overhang)));
+            var measured = ThousandthInches.Nearest(MeasuredAlone(broken, runs, advances));
             offset = align == TextAlign.Right ? ThousandthInches.Nearest(width) - measured : ThousandthInches.Nearest((width - measured) / 2);
         }
 
@@ -355,6 +353,41 @@ internal static class LineBoxes
         }
 
         return Result<LineFragment, Error>.Success(new LineFragment(new Size(x, above + below), children.ToImmutable()) { Baseline = above, Groups = parts, InkCuts = cuts.ToImmutable() });
+    }
+
+    /// <summary>
+    /// THE RULE FOR A LINE MEASURED ON ITS OWN (<see cref="LengthRounding.ThousandthInches"/>): a line's width for its alignment
+    /// is the width of its own text shaped alone, the spaces that hang at its end included (README of the reference,
+    /// "Spaces"): the pairs between its own glyphs count, the pair of its last letter and the space after it too, and none
+    /// with the first glyph of the next line. The paragraph's glyphs do not give that at a soft wrap: the last glyph carries
+    /// its pair with the next line's first, and the line breaker shapes a line's end again without the space after it.
+    /// So each piece of a run on the line is shaped again here, at the run's size; a font with a <c>kern</c> table is taken at
+    /// its glyphs' own advances (<see cref="TextAdvances.MeasuredKernedDrawnPlain"/>). Cases <c>t2-wrap-sentences-*</c>, the
+    /// wrapped right-aligned first lines: <c>Award Vote Yearly </c> at 8 pt is 911 thousandths with the pair of <c>y</c>
+    /// and the space (913 without it), <c>AVAVAV WAVE </c> at 9 pt 891 (886 with its space kerned with the next line's
+    /// <c>A</c>).
+    /// </summary>
+    private static double MeasuredAlone(TextLine line, IReadOnlyList<Item> runs, TextAdvances advances)
+    {
+        var width = 0.0;
+        foreach (var segment in line.Segments)
+        {
+            var text = string.Concat(segment.Glyphs.Where(glyph => !glyph.IsLineBreak).Select(glyph => glyph.Text));
+            if (runs[segment.Run] is not ShapedRun run || text.Length == 0)
+            {
+                width += segment.Width + segment.Glyphs.Sum(glyph => glyph.Overhang);
+                continue;
+            }
+
+            var size = run.Run.Style.FontSize.Points;
+            var shaped = Shaper.Shape(text, run.Font, ShapingSize.Exact(size), ShapingFeatures.Default);
+            width += shaped.IsFailure ? segment.Width + segment.Glyphs.Sum(glyph => glyph.Overhang)
+                : advances == TextAdvances.MeasuredKernedDrawnPlain && run.Font.Layout.Kerning.Subtables.Count > 0
+                    ? shaped.Value.Sum(glyph => run.Font.Metrics.ToPoints(run.Font.AdvanceWidth(glyph.Glyph), size))
+                    : shaped.Value.Sum(glyph => glyph.Advance);
+        }
+
+        return width;
     }
 
     /// <summary>
