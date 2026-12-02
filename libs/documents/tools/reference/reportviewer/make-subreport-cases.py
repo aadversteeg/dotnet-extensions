@@ -89,7 +89,8 @@ def define(case, name, inner):
     scene.design.items = []
     colour = scene.design.colour() if inner.background is True else inner.background
     scene.design.add("Body", "body", colour, 0, 0, inner.width, inner.height, border=inner.border,
-                     page=inner.page, margin=inner.margin)
+                     page=inner.page, margin=inner.margin,
+                     defaults={name: default for name, _, _, _, default in (inner.parameters or [])})
     items = inner.items(scene)
     sections = ""
     if inner.header:
@@ -120,7 +121,8 @@ def subreport(case, name, report_name, left, top, width, height, inner=None, par
         define(case, report_name, inner)
     if record:
         case.scene.design.add(name, "subreport", None, offset[0] + left, offset[1] + top, width, height,
-                              report=report_name, border=border, keep=keep, zindex=zindex)
+                              report=report_name, border=border, keep=keep, zindex=zindex,
+                              parameters=list(parameters))
     values = "".join(f'<Parameter Name="{key}"><Value>{xml_text(value)}</Value></Parameter>'
                      for key, value in parameters)
     return (f'<Subreport Name="{name}"><ReportName>{report_name}</ReportName>'
@@ -330,7 +332,8 @@ def table_rows(row_height=30, top=10, keep=False, columns=(60, 160), border=None
         sub = subreport(c, "S", "Lines", None, None, None, None, rows_inner(), keep=keep, border=border,
                         parameters=[("Key", "=Fields!Name.Value")], record=False)
         s.design.items.append(dict(name="S", kind="subreport", report="Lines", cell=("T", 1, 1), keep=keep,
-                                   border=border, parent="T", colour=None))
+                                   border=border, parent="T", colour=None,
+                                   parameters=[("Key", "=Fields!Name.Value")]))
         return [in_cell(xml, "Tr1c1", sub), s.text("U", 0, top + row_height + 50)], top + row_height + 80, {
             "data": {"Rows": (ROW_FIELDS, None)}}
     return build
@@ -362,8 +365,7 @@ def nested(c):
     and U at 0, 50 under it; Inner is `value_inner`. B under S in the parent."""
     def outer_items(s):
         return [s.text("K", 0, 0, 140, 20, value='="outer " & Parameters!Key.Value'),
-                subreport(c, "S", "Values", 20, 25, 150, 20, value_inner(), parameters=[("Key", "=Parameters!Key.Value")],
-                          record=False),
+                subreport(c, "S", "Values", 20, 25, 150, 20, value_inner(), parameters=[("Key", "=Parameters!Key.Value")]),
                 s.text("U", 0, 50, 140, 20)]
     outer = Inner(outer_items, 80, 200, parameters=KEY_PARAMETER, header=None, footer=None)
     return [c.scene.text("A", 0, 0), subreport(c, "S", "Outer", 0, 30, 200, 80, outer, parameters=[("Key", "r3")]),
