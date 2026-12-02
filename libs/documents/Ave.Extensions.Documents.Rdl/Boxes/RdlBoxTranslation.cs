@@ -352,8 +352,8 @@ internal sealed class RdlBoxTranslation
             [.. runs], At(paragraph.Position)) { Language = language }];
     }
 
-    /// <summary><c>TextAlign</c> absent or <c>General</c>: a number is right-aligned and a string left-aligned
-    /// (<c>t4-box</c>); a date is right-aligned too (not measured: RDL's rule for <c>General</c>).</summary>
+    /// <summary><c>TextAlign</c> absent or <c>General</c>: a number or a date is right-aligned, anything else (a string,
+    /// also one that holds a number, a Boolean) left-aligned (measured, <c>t4-box</c>, <c>text-align-general</c>).</summary>
     private static bool IsNumber(RdlValue? value) =>
         value?.Kind is RdlValueKind.Int32 or RdlValueKind.Int64 or RdlValueKind.Decimal or RdlValueKind.Double or RdlValueKind.DateTime;
 

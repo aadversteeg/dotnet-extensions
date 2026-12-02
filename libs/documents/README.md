@@ -526,7 +526,9 @@ filters, `Hidden`, and the formats of the subset in en-US and nl-NL. Values prin
 engine's own tables, never by the caller's or the machine's culture. Before anything is evaluated the data is checked
 against the definition, every problem together: a dataset the report uses that the data lacks, a dataset that names a
 column twice, a row with another number of values than columns, a parameter the report does not declare, a declared
-one without default that the data lacks, an `Integer` parameter that is no whole number. A column the report does not
+one without default that the data lacks, an `Integer` parameter that is no whole number (spaces around its digits are
+allowed), a null for a parameter that is not `Nullable`, an empty text for a String parameter that does not
+`AllowBlank`. A column the report does not
 declare is ignored; a field the report declares and the data lacks is null, with a warning. A value expression that
 fails prints `#Error` with a warning; a `Hidden`, filter or group expression that fails ends the evaluation with an
 error.
@@ -538,11 +540,12 @@ rows before the overflow in the others, the engine `#Error` in every box that us
 (ReportViewer ignores case by the language's rules, so `ß` keeps `SS` and `İ` keeps `i`; the engine ignores case
 letter by letter, as for group keys). The case tests list each of these with both texts. Some choices have no
 reference case yet and are marked "not measured" in the code and the tests (`UnmeasuredChoiceTests`): a date compared
-with a string that holds a time, a null compared with a Boolean or a date, a date joined with `+`, a Decimal quotient
-past the Decimal range, a tab or a space after a leading currency sign in a string read as a number, a `Long` constant
-past its range, `Sum` of Int32 and Int64 values together and of Int64 values inside their range, a null or system colour as background, the parameter checks beyond
-those named above, a Decimal field against an Integer parameter in a filter, a column's `Hidden`, group keys of
-different number types, and what an item hidden or a text run beside a failing one does.
+with a string that holds a `T` before the time, a date at midnight or a null joined to a date with `+`, the Single that
+a Decimal quotient past the Decimal range gives in further arithmetic, sixteen hexadecimal digits from `&H8` on, a
+`Long` constant past its range, a system colour as background from an expression, `Transparent` as another colour than
+the background, the parameter checks on a default value, a Double field against an Integer parameter in a filter, a
+column's `Hidden`, and what a text run beside a failing one does. The choices the follow-up cases measured are tested
+by case (`FollowUpDataCaseTests`).
 
 The codes: `Documents.Rdl.Invalid.Xml`, `.Schema`, `.Value`, `.Reference`, `.Expression` for a file that is not a
 correct report definition (other schema versions, 2005, 2010 and 2016, are `.Schema`; a constant whole-number operation
@@ -599,8 +602,9 @@ designed heights already end below it, and a body background given by an express
 `Documents.Rdl.Unsupported.Layout` at their place; a page larger than the document model allows (14 400 pt) is
 `Documents.Input.Invalid.PageSize` at its size in the definition. Content that only grows past the page area is refused
 when it is laid out, by the layout (`Documents.Layout.DoesNotFit`, the body being one box that does not break), with a
-message that says the report needs a second page. Not measured, the engine's choices: without `TextAlign` a date is
-right-aligned as a number is; a hidden column keeps its width and draws its cells empty. How far the engine's pages are
+message that says the report needs a second page. Without `TextAlign` a date and a Decimal are right-aligned as a
+number is, a Boolean and a string that holds a number left-aligned (`text-align-general`). Not measured, the engine's
+choice: a hidden column keeps its width and draws its cells empty. How far the engine's pages are
 from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`. No
 case is equal yet: the places of text lines follow other rules than the reference's (line height, the grid of the
 text origins, wrapping). In 108 printing cases only text lines differ; in 35 boxes differ too, nearly all because a
