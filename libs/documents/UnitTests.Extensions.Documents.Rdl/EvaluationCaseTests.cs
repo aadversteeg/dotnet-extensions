@@ -29,6 +29,9 @@ public class EvaluationCaseTests
         ["data-filter-constant-int32"] = RdlErrorCodes.Invalid.Expression,
         ["data-filter-constant-int64"] = RdlErrorCodes.Invalid.Expression,
         ["data-filter-constant-decimal"] = RdlErrorCodes.Invalid.Expression,
+        ["data-parameter-not-nullable-null"] = RdlErrorCodes.Data.Parameter,
+        ["data-parameter-not-blank-empty"] = RdlErrorCodes.Data.Parameter,
+        ["data-background-transparent"] = RdlErrorCodes.Invalid.Value,
     };
 
     /// <summary>A known difference: where the reference is odd, the engine fails safely and prints another text. The

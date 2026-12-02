@@ -36,7 +36,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         breaks-long-words | open | boxes 184.396/1671.974 (0 -439.715 0 -539.003) text 224.136/265.752 (0 265.752); fills 9, clips 18, texts 24 | words wider than the box at hyphens and soft hyphens (README, Break places per character) are cut elsewhere; the boxes below move with it
         breaks-space | open | boxes 618.336/3038.461 (0 -723.574 0 -766.126) text 629.496/2187.72 (0 -1420.056); fills 30, clips 60, order 1, texts 62 | a character before a space (README, Break places per character): the engine ends some lines elsewhere; the boxes below move with it
         breaks-space-no-break-hyphen | equal | 0
-        data-background-transparent | refused | Documents.Rdl.Unsupported.Value | the reference refuses it (not a valid BackgroundColor); the reader refuses the colour Transparent by rule
+        data-background-transparent | refused | Documents.Rdl.Invalid.Value | the reference refuses it (not a valid BackgroundColor); so does the reader
         data-body-aggregate | equal | 0
         data-body-field | equal | 0
         data-body-field-two | refused | Documents.Rdl.Invalid.Reference | the reference refuses it (without specifying a dataset aggregate); so does the reader
@@ -111,8 +111,8 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-parameter-integer-spaces | equal | 0
         data-parameter-missing | refused | Documents.Rdl.Data.Parameter | the reference refuses it (have not been specified); so does the reader
         data-parameter-nil-default | equal | 0
-        data-parameter-not-blank-empty | refused | Documents.Rdl.Data.Expression | the reference refuses it (have not been specified): a String parameter that is not AllowBlank given an empty string; the engine refuses it by rule only because P + 1 fails on the empty string
-        data-parameter-not-nullable-null | open | printed | the reference refuses it (have not been specified): a String parameter that is not Nullable given null; the engine prints
+        data-parameter-not-blank-empty | refused | Documents.Rdl.Data.Parameter | the reference refuses it (have not been specified); so does the evaluator
+        data-parameter-not-nullable-null | refused | Documents.Rdl.Data.Parameter | the reference refuses it (have not been specified); so does the evaluator
         data-parameter-undeclared | refused | Documents.Rdl.Data.Parameter | the reference refuses it (that is not defined in this report); so does the reader
         data-parameters | equal | 0
         data-row-hidden-error | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (The Hidden expression for the tablix); so does the reader

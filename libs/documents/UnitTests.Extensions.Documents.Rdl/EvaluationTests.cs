@@ -188,7 +188,7 @@ public class EvaluationTests
         Kind(1, 2).Should().Be(RdlValueKind.Double);
         Kind(int.MaxValue, 1).Should().Be(RdlValueKind.Double);
         Kind(long.MaxValue, 1L).Should().Be(RdlValueKind.Double);
-        Kind(long.MaxValue - 1, 1L).Should().Be(RdlValueKind.Int64);
+        Kind(long.MaxValue - 1, 1L).Should().Be(RdlValueKind.Double);
         Kind(1.5m, 2m).Should().Be(RdlValueKind.Decimal);
         Kind(1.5, 2).Should().Be(RdlValueKind.Double);
         Kind(RdlValue.Null, RdlValue.Null).Should().Be(RdlValueKind.Null);

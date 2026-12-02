@@ -115,7 +115,8 @@ public static class RdlErrorCodes
         public static readonly ErrorCode Row = _ / "Row";
 
         /// <summary>A parameter the report does not declare, or given twice; a declared parameter without a default that
-        /// the caller does not give; a value that is no whole number of 32 bits for an <c>Integer</c> parameter.</summary>
+        /// the caller does not give; a value that is no whole number of 32 bits for an <c>Integer</c> parameter; a null for
+        /// a parameter that is not <c>Nullable</c>, an empty text for a String parameter that does not <c>AllowBlank</c>.</summary>
         public static readonly ErrorCode Parameter = _ / "Parameter";
 
         /// <summary>A value expression that fails on the data (where the reference prints <c>#Error</c>): every failing
