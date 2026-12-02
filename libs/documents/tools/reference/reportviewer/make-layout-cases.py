@@ -29,7 +29,7 @@ pt, HEADER, MARGIN = _text_cases.pt, _text_cases.HEADER, _text_cases.MARGIN
 PAGE_WIDTH = 595.276  # A4: 210 mm
 PAGE_HEIGHT = 841.89  # A4: 297 mm
 BODY_WIDTH = 480
-PRINTABLE_WIDTH = round(PAGE_WIDTH - 2 * MARGIN, 3)  # 555.276
+PRINTABLE_WIDTH = float(f"{PAGE_WIDTH - 2 * MARGIN:.3f}")  # 555.276, to three decimals
 PITCH = 14.184
 PADDING = 2
 
