@@ -85,6 +85,26 @@ public class ReportViewerLineBreakingTests
         ReportViewerLineBreaking.Find("ab -\n(").Should().Equal(new BreakOpportunity(3, false), new BreakOpportunity(5, true), new BreakOpportunity(6, true));
     }
 
+    /// <summary>Not measured: no line ends before the carriage return of a carriage return and line feed, as none ends
+    /// before a line feed (row BEFORE A SPACE, A LINE END OR A MARK).</summary>
+    [Fact]
+    public void Not_measured_no_line_ends_before_the_carriage_return_of_a_carriage_return_and_line_feed()
+    {
+        ReportViewerLineBreaking.Find("ab -\r\n(").Should().Equal(new BreakOpportunity(3, false), new BreakOpportunity(6, true), new BreakOpportunity(7, true));
+        ReportViewerLineBreaking.Find("ab \r\ncd").Should().Equal(new BreakOpportunity(5, true), new BreakOpportunity(7, true));
+    }
+
+    /// <summary>Not measured: a combining mark or a zero width joiner stays with the character before it, also after a
+    /// character after which a line may end.</summary>
+    [Theory]
+    [InlineData("a-\u0301b", new[] { 3 })]
+    [InlineData("a \u0301b", new[] { 3 })]
+    [InlineData("a!\u20DDb", new[] { 3 })]
+    [InlineData("a-\u200Db", new[] { 3 })]
+    [InlineData("e\u0301e\u0301", new int[0])]
+    public void Not_measured_no_line_ends_before_a_combining_mark(string text, int[] expected) =>
+        Breaks(text).Should().Equal(expected);
+
     [Fact]
     public void The_end_of_the_text_is_a_mandatory_break_and_the_start_and_an_empty_text_have_none()
     {

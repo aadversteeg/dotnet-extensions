@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Text;
+using Ave.Extensions.Documents.Typesetting.Unicode;
 
 namespace Ave.Extensions.Documents.Typesetting.LineBreaking;
 
@@ -24,9 +25,12 @@ namespace Ave.Extensions.Documents.Typesetting.LineBreaking;
 /// <item>A LINE FEED: after U+000A LINE FEED the line must end (<c>t2-breaks</c>: <c>vbLf</c>, <c>vbCrLf</c>, a line feed
 /// in the value). A carriage return breaks nothing, alone or before a line feed (<c>t2-breaks</c>: <c>vbCr</c>). Not
 /// measured: U+000B, U+000C, U+0085, U+2028 and U+2029, chosen as a line feed.</item>
-/// <item>BEFORE A SPACE OR A LINE END: before U+0020 SPACE and before a character that ends a line (row 1) a line does not
-/// end: a line ends after the spaces that follow a character, never between the character and its space
-/// (<c>breaks-space</c>: every character with a space after it, the line ends after the space).</item>
+/// <item>BEFORE A SPACE, A LINE END OR A MARK: before U+0020 SPACE and before a character that ends a line (row 1) a line
+/// does not end: a line ends after the spaces that follow a character, never between the character and its space
+/// (<c>breaks-space</c>: every character with a space after it, the line ends after the space). Not measured, and chosen
+/// so: nor before the carriage return of a carriage return and line feed, which ends the line as the line feed does, nor
+/// before a combining mark or a zero width joiner (Line_Break class CM or ZWJ), which stays with the character before
+/// it, and after which the table reads that character, as UAX #14 LB9 keeps it.</item>
 /// <item>AFTER A SPACE: after U+0020 SPACE a line may end (<c>t2-breaks</c>, <c>breaks-space</c>, <c>t2-digits-8</c>: a
 /// space between groups of digits too).</item>
 /// <item>AFTER: after <c>! - ? | }</c>, U+2013 EN DASH, U+2014 EM DASH, U+00AD SOFT HYPHEN, U+200B ZERO WIDTH SPACE and
@@ -73,7 +77,11 @@ public static class ReportViewerLineBreaking
                 opportunities.Add(new BreakOpportunity(offset, mandatory));
             }
 
-            before = rune.Value;
+            if (before < 0 || !IsMark(rune.Value))
+            {
+                // A mark takes the place of the character it follows (not measured; UAX #14 LB9).
+                before = rune.Value;
+            }
             offset += consumed;
         }
 
@@ -93,9 +101,9 @@ public static class ReportViewerLineBreaking
             return true;
         }
 
-        if (after == ' ' || EndsLine(after))
+        if (after is ' ' or '\r' || EndsLine(after) || IsMark(after))
         {
-            // Before a space or a line end.
+            // Before a space, a line end or a combining mark.
             return null;
         }
 
@@ -118,6 +126,9 @@ public static class ReportViewerLineBreaking
     /// <summary>A character after which the line must end: U+000A LINE FEED (measured) and, not measured, the other line
     /// separators of class BK and NL. Not U+000D CARRIAGE RETURN.</summary>
     private static bool EndsLine(int codePoint) => codePoint is '\n' or '\v' or '\f' or 0x0085 or 0x2028 or 0x2029;
+
+    /// <summary>A combining mark or a zero width joiner (Line_Break class CM or ZWJ): no line ends before it (not measured).</summary>
+    private static bool IsMark(int codePoint) => UnicodeProperties.Of(codePoint).Class is LineBreakClass.CM or LineBreakClass.ZWJ;
 
     /// <summary>A character after which a line may end (row AFTER).</summary>
     private static bool IsBreakAfter(int codePoint) =>
