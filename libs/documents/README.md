@@ -596,19 +596,19 @@ fonts). A value expression that fails, where ReportViewer prints `#Error`, fails
 every failing text run as its own part, with the box's name, its place in the file and the reason; a failing
 background colour, image name or subreport parameter fails it too, in its own words (not measured: what ReportViewer
 does there). A field the data lacks and a background colour that is no colour are diagnostics (`Documents.Rdl.Data.Field`,
-`Documents.Rdl.Invalid.Value`). Reports of one page only, for now: a page header or footer, a subreport, a body wider
-than the page less its margins, a body or an item that reaches below the page area, a table whose printed rows at their
-designed heights already end below it, and a body background given by an expression are refused together with
-`Documents.Rdl.Unsupported.Layout` at their place; a page larger than the document model allows (14 400 pt) is
-`Documents.Input.Invalid.PageSize` at its size in the definition. Content that only grows past the page area is refused
-when it is laid out, by the layout (`Documents.Layout.DoesNotFit`, the body being one box that does not break), with a
-message that says the report needs a second page. Without `TextAlign` a date and a Decimal are right-aligned as a
+`Documents.Rdl.Invalid.Value`). A report prints on as many pages as its body needs, as ReportViewer breaks it: the body
+is laid out as one sheet and page n shows its part from (n − 1) to n page heights, lines move at a page end, items kept
+together and pictures start on the next page when they fit there, table rows split through their lines (docs/
+architecture.md, "Against ReportViewer"). A page header or footer, a subreport, a body wider than the page less its
+margins and a body background given by an expression are refused together with `Documents.Rdl.Unsupported.Layout` at
+their place; a page larger than the document model allows (14 400 pt) is `Documents.Input.Invalid.PageSize` at its size
+in the definition. Without `TextAlign` a date and a Decimal are right-aligned as a
 number is, a Boolean and a string that holds a number left-aligned (`text-align-general`). Not measured, the engine's
 choice: a hidden column keeps its width and draws its cells empty. How far the engine's pages are
 from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`: of
-419 cases 127 print equal, 16 differ by a listed rule, 51 are open, each with its reason (the drift of boxes under
-each other, where a line may end, a `Fit` image), and 225 are refused, by the reference or by rule until a later job
-(pages, subreports).
+419 cases 200 print equal, 19 differ by a listed rule, 45 are open, each with its reason (where a line may end, a
+`Fit` image, the clip of a picture, the drift between table rows), and 155 are refused, by the reference or by rule
+until a later job (page header and footer, subreports).
 
 ## Limits a caller may need to set
 
