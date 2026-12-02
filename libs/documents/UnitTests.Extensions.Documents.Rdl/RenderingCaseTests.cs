@@ -251,6 +251,63 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-zindex | equal | 0
         page-zindex-negative | refused | Documents.Rdl.Invalid.Value | the reference refuses it (The string '-1' is not a valid UInt32 value); so does the reader
         schema-2008-prints | equal | 0
+        sub-body-across | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-across-narrow | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-border | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-double-border | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-empty | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-grid | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-grow | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-high | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-inner-border | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-no-rows | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-order | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-place | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-rows | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-wide | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-body-zindex | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-consume-hidden | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-consume-hidden-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-consume-inner-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-consume-parent-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-language | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-language-nested | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-language-none | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-list | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-list-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-msg-cell | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-msg-sizes | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-name-unknown | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-nested | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-nodata-both-empty | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-nodata-first-empty | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-nodata-one-empty | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-nodata-static | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-nodata-unused | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-page-content-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
+        sub-page-content-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
+        sub-page-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
+        sub-page-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
+        sub-page-master | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a page header or footer
+        sub-page-own-small | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
+        sub-page-rows | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-page-rows-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-page-rows-keep-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-page-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-page-tall-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
+        sub-page-tall-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
+        sub-page-tall-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-page-wide | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-param-default | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-param-missing | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-param-undeclared | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-param-values | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-side-table-width | equal | 0
+        sub-table-rows | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-table-rows-border | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-wide-cell | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-wide-list | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
+        sub-wide-rect | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
         t1-width-10 | equal | 0
         t1-width-12 | equal | 0
         t1-width-14 | equal | 0
