@@ -2093,13 +2093,15 @@ def check_subreport_texts():
     expect("sub-param-default", ["key r2", "r2-1", "r2-2"])
     expect("sub-param-undeclared", [])
     expect("sub-nested", ["outer r3", "key r3", "r3-1", "r3-2", "r3-3"])
-    # The subreport's own Language decides its formats; without one it takes the parent's, not the thread's.
-    expect("sub-language", [N2_1234_5["nl-NL"]] * 2 + [N2_1234_5["en-US"], N2_1234_5["de-CH"]])
-    total += 1
-    if [t[3] for t in texts("sub-language")] == ["1.234,50", "1.234,50", "1,234.50", "1’234.50"]:
-        good += 1
-    else:
-        notes.append("sub-language: the four texts in the wrong order or count")
+    # The subreport's own Language decides its formats; without one it takes the parent's (nl-NL), not the thread's
+    # (en-US). The parent's box first, then S1 (no Language), S2 (en-US), S3 (de-CH), top to bottom.
+    parent, own = "nl-NL", {"S1": None, "S2": "en-US", "S3": "de-CH"}
+    wanted = [N2_1234_5[parent]] + [N2_1234_5[own[name] or parent] for name in ("S1", "S2", "S3")]
+    found = [t[3] for t in texts("sub-language")]
+    total += len(wanted)
+    good += sum(a == b for a, b in zip(found, wanted)) if len(found) == len(wanted) else 0
+    if found != wanted:
+        notes.append(f"sub-language: {found}, by the rule {wanted}")
     prepare_margins()
     for case, message in SUB_ERRORS.items():
         item = next(i for i in subs.DESIGNS[case]["items"] if i["kind"] == "subreport")
