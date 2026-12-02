@@ -451,6 +451,24 @@ public class RdlRenderingTests
         page.Items.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().Count(run => string.Concat(run.Glyphs.Select(glyph => glyph.Text)) == "three").Should().Be(2, "both cells draw the third line");
     }
 
+    /// <summary>A rectangle in a cell (a list block) beside a cell that grows to three lines keeps its designed 60 × 20:
+    /// only the text of a cell without <c>CanGrow</c> takes the row's height.</summary>
+    [Fact]
+    public void A_rectangle_in_a_cell_keeps_its_height_in_a_row_another_cell_makes_higher()
+    {
+        var grows = $"<TablixCell><CellContents>{Textbox("Grows", "=Fields!Name.Value").Replace("<Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width>", string.Empty, StringComparison.Ordinal)}</CellContents></TablixCell>";
+        var block = "<TablixCell><CellContents><Rectangle Name=\"Block\"><ReportItems>" + Textbox("Inside", "b", style: string.Empty) + "</ReportItems><Style><BackgroundColor>#E0E020</BackgroundColor></Style></Rectangle></CellContents></TablixCell>";
+        var table = "<Tablix Name=\"Two\"><TablixBody><TablixColumns><TablixColumn><Width>60pt</Width></TablixColumn><TablixColumn><Width>60pt</Width></TablixColumn></TablixColumns><TablixRows>"
+            + $"<TablixRow><Height>20pt</Height><TablixCells>{grows}{block}</TablixCells></TablixRow>"
+            + "</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>"
+            + "<TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy>"
+            + "<DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>20pt</Height><Width>120pt</Width><Style /></Tablix>";
+        var page = RdlRendering.ToPages(Report(table), Rows("one\ntwo\nthree"), Options);
+        page.IsSuccess.Should().BeTrue(page.IsFailure ? page.Error.ToString() : string.Empty);
+        page.Value.Output.Pages.Single().Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(item => item.Color == new Color(0xe0, 0xe0, 0x20)).Area.Size
+            .Should().Be(new Size(60, 20));
+    }
+
     /// <summary><c>text-table-no-grow</c>: a row of 8 pt whose growing cells print nothing (an empty string, a null) stays
     /// 8 pt high: their padding, 4 pt, is less.</summary>
     [Fact]

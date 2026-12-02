@@ -258,14 +258,15 @@ public static class PagePainter
     }
 
     /// <summary>A table cell under <see cref="TextClip.ContentBox"/> that holds a placed box of text that does not grow (the
-    /// translation of an RDL textbox without <c>CanGrow</c> in a cell): that box takes the cell's height, which is its
+    /// translation of an RDL textbox without <c>CanGrow</c> in a cell, a flow box; a rectangle or an image in a cell keeps its
+    /// own height): that box takes the cell's height, which is its
     /// row's, so its clip and the lines it draws follow the row also where another cell makes the row higher than
     /// designed. Not measured: ReportViewer's cell in such a row (here as a row shares its height); measured only at the
     /// designed height (<c>text-table-no-grow</c>).</summary>
     private static BoxFragment WithFixedTextAtCellHeight(BoxFragment cell)
     {
         if (cell.Children is not [{ Fragment: BoxFragment { Box: { Layout: var layout, Style.Placement: null } } wrapper } holder] || layout != LayoutAlgorithmId.Placed
-            || wrapper.Children is not [{ Fragment: BoxFragment { Box.Style.Placement: { Grows: false } } text } placed])
+            || wrapper.Children is not [{ Fragment: BoxFragment { Box: { Layout: var inner, Style.Placement: { Grows: false } } } text } placed] || inner != LayoutAlgorithmId.Flow)
         {
             return cell;
         }
