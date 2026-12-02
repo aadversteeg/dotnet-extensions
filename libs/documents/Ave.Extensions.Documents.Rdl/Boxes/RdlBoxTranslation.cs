@@ -467,6 +467,7 @@ internal sealed class RdlBoxTranslation
         var widths = definition.ColumnWidths.Select(width => width.Length.Points).ToArray();
         var rows = new List<Node>();
         var printed = tablix.Rows.Where(row => row.Hiding == RdlHiding.Shown).ToList();
+        var members = Leaves(definition.RowMembers).ToList();
 
         foreach (var row in printed)
         {
@@ -485,8 +486,19 @@ internal sealed class RdlBoxTranslation
                 column++;
             }
 
+            // The member of the design row: a static member kept with the group after it stays with the next row
+            // (KeepWithGroup After), a detail member kept together keeps its rows whole (KeepTogether): the reference's
+            // "Tables over a page end". KeepWithGroup Before changes nothing in the measured cases.
+            var design = Enumerable.Range(0, definition.Rows.Count).FirstOrDefault(index => ReferenceEquals(definition.Rows[index], row.Definition));
+            var member = design < members.Count ? members[design] : null;
             rows.Add(new Box(Next(), SemanticRole.TableRow, LayoutAlgorithmId.Tracks,
-                BoxStyle.Initial with { TableDisplay = TableDisplay.Row, TableHeight = row.Definition.Height.Length }, [.. cells], At(row.Definition.Position)));
+                BoxStyle.Initial with
+                {
+                    TableDisplay = TableDisplay.Row,
+                    TableHeight = row.Definition.Height.Length,
+                    BreakAfter = member is { Group: null, KeepWithGroup: RdlKeepWithGroup.After } ? BreakBetween.Avoid : BreakBetween.Auto,
+                    BreakInside = member is { Group: not null, KeepTogether: true } ? BreakInside.Avoid : BreakInside.Auto,
+                }, [.. cells], At(row.Definition.Position)));
         }
 
         var body = new Box(Next(), SemanticRole.TableBody, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.RowGroup }, [.. rows], At(definition.Frame.Position));
@@ -498,6 +510,10 @@ internal sealed class RdlBoxTranslation
             },
             [body], At(definition.Frame.Position));
     }
+
+    /// <summary>The leaf members of a row hierarchy in order: one per design row.</summary>
+    private static IEnumerable<RdlTablixMember> Leaves(IEnumerable<RdlTablixMember> members) =>
+        members.SelectMany(member => member.Members.Count > 0 ? Leaves(member.Members) : [member]);
 
     /// <summary>The cell of a printed row. Measured (<c>text-table-no-grow</c>): a textbox without <c>CanGrow</c> leaves
     /// its row at the designed height and draws its lines by the rule of a textbox without <c>CanGrow</c> (a line whose top
@@ -532,7 +548,12 @@ internal sealed class RdlBoxTranslation
             {
                 var placement = new Placement(Length.Zero, Length.Zero, Length.FromPoints(width), height);
                 var block = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
-                    Decorated(BoxStyle.Initial, rectangle) with { Placement = placement, PlacedGrowth = Growth() },
+                    Decorated(BoxStyle.Initial, rectangle) with
+                    {
+                        Placement = placement,
+                        PlacedGrowth = Growth(),
+                        BreakInside = rectangle.Definition.Frame.KeepTogether == true ? BreakInside.Avoid : BreakInside.Auto,
+                    },
                     [.. rectangle.Items.Select(child => Item(child, double.NegativeInfinity))], At(rectangle.Definition.Frame.Position));
                 return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, cellStyle,
                     [new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [block], At(position))], At(position));
