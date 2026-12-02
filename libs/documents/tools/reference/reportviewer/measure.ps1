@@ -59,7 +59,10 @@ foreach ($case in $Cases) {
         else { Remove-Item "$measured.warnings.txt" -ErrorAction Ignore }
     }
 }
-if ($pdfs.Count -gt 0) {
-    python (Join-Path $here 'readback.py') (Join-Path $here 'measured') @pdfs
+# The prints are read back in batches: all paths on one command line pass the length Windows allows for it.
+$batch = 50
+for ($start = 0; $start -lt $pdfs.Count; $start += $batch) {
+    $part = $pdfs[$start..([Math]::Min($start + $batch, $pdfs.Count) - 1)]
+    python (Join-Path $here 'readback.py') (Join-Path $here 'measured') @part
     if ($LASTEXITCODE -ne 0) { throw 'the read-back failed' }
 }
