@@ -155,7 +155,11 @@ instead of a subreport (its font and size, the place of every line, its text, wh
 other text that is not Lato; the drawing order of `sub-body-order` and `sub-body-zindex`; the page count and every
 fill of the subreport page cases on every page as far as the body area shows it, the parent's header and footer and
 the fills of their text, and no fill wholly outside the body area; every line of the subreport page cases on its
-page and no other line; the parameter values and the language of the subreport cases.
+page and no other line; the parameter values and the language of the subreport cases; and of the follow-up cases:
+the top and the height of every box of the drift chains, in a rectangle and over a page end (0.0001 mm per box above,
+within 0.0035), the lines of every `breaks-*` box against the table of break places, the start of every line of
+`text-kern-runs` (runs measured each on its own), the alignment of every value of `text-align-general`, the page of
+every line of `page-line-end-fine`, and the top of every item of `layout-zero-height`.
 
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
 Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
@@ -222,8 +226,9 @@ Points with three decimals, origin top left of the page, pages from 1:
 
 `make-cases.py` writes the text cases and `data-null-decimal`, `make-data-cases.py` the other `data-*` cases,
 `make-layout-cases.py` the layout cases (`layout-*`, `table-*`, `border-*`, `fill-*`, `image-*`, `overlap-*`),
-`make-page-cases.py` the page cases (`page-*`), `make-subreport-cases.py` the subreport cases (`sub-*`); none writes
-`schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
+`make-page-cases.py` the page cases (`page-*`), `make-subreport-cases.py` the subreport cases (`sub-*`),
+`make-follow-up-cases.py` the cases that answer questions the others left (`drift-*`, `breaks-*`, `text-*`,
+`layout-zero-height`, `page-image-*-cross`, `page-line-end-fine`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
 A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
@@ -380,6 +385,19 @@ of the layout cases.
 | `sub-side-table-width` | tables whose `Width` is larger and smaller than the sum of their columns, with an item right of each |
 | `sub-page-own-small` | a subreport whose own page (180 × 100, margins 20) is smaller than its body and than the parent's page |
 | `sub-body-double-border` | a border on the subreport item and one on its body |
+| `drift-<size>-<kind>` (8, 10, 14; `two`, `five`, `none`, `alternate`) | a chain of up to 300 boxes 2 pt apart, each designed one line high, growing to two lines, to five, none growing, every second one growing; the page ends 30 pt under the chain, below 10000 pt |
+| `drift-10-<kind>-gap-<gap>` (`none`, `two`; 0, 10.5) | the same chains with other gaps |
+| `drift-rectangle`, `drift-table`, `drift-list`, `drift-page` | 200 growing boxes in a rectangle; 280 table rows and list blocks of two lines; two chains of 60, the second pushed onto page 2 |
+| `breaks-<form>` (`letters`, `space`, `digits`) | per character (ASCII punctuation, en dash, em dash, soft hyphen, zero-width space, tab): `aaaa` c `bbbb`, `aaaa` c space `bbbb`, `1111` c `2222` in a box that holds the text up to two characters after c |
+| `breaks-<form>-no-break-hyphen` | the same for the no-break hyphen, which Lato lacks |
+| `breaks-long-words` | words wider than the box: plain, with a hyphen, with soft hyphens, after a short word, before one |
+| `text-kern-runs` | right-aligned `AV` and `To` as one run and as two runs, regular and bold |
+| `text-align-general` | no `TextAlign`: a DateTime, a Boolean, a numeric String, joins of a number and a string, `"12" + 7`, a Decimal, `CStr` |
+| `text-table-no-grow`, `text-soft-hyphen-inside` | a cell without `CanGrow` holding two lines; rows of 8 with growing empty cells; a soft hyphen inside a line |
+| `layout-zero-height` | items of no height that grow to one line at the same top as other items, left and right of them, defined before and after them |
+| `page-image-proportional-cross`, `page-image-cell-cross`, `page-image-list-cross` | a `FitProportional` picture crossing the page end as an item, in a table cell and in a list block |
+| `page-line-end-fine` | lines passing the page end by 0.030 to 0.040 in steps of 0.002, and by 0.0345, 0.035 and 0.0355 |
+| `sub-wide-rect-consume-false`, `sub-wide-cell-mixed` | `sub-wide-rect` with the main report's `ConsumeContainerWhitespace` false; subreport instances of different widths in one column |
 | `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal`, `page-zindex-negative` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
@@ -435,6 +453,20 @@ away from zero.
 - Break places: a line breaks after a space and after a hyphen, not after a slash, a comma or a no-break space; a word
   wider than the box is cut between characters, filling each line, and a word that does not fit after other words
   first moves to a new line (`t2-breaks`).
+- Break places per character (`breaks-*`, `verify.py` checks each), in `aaaa` c `bbbb` | `1111` c `2222`: the line
+  ends after `!`, `-`, `?`, `|`, `}`, the en dash, the em dash, the soft hyphen, the zero-width space and the tab, in
+  both; before `(`, `[` and `{` in both, and before `$`, `%`, `+` and `\` between letters only; nowhere at `"`, `#`,
+  `&`, `'`, `)`, `*`, `,`, `.`, `/`, `:`, `;`, `<`, `=`, `>`, `@`, `]`, `^`, `_`, `` ` ``, `~` and the no-break
+  hyphen, nor at `$`, `%`, `+` and `\` between digits: there the word is cut between characters, filling the line.
+  With a space after c the line always ends after the space. A word wider than its box is cut where the line is full;
+  at a hyphen or a soft hyphen inside it the line may end there instead, and a soft hyphen counts its hyphen's width
+  (`breaks-long-words`: `Extra-|ordinaryword|length`, `Extra-|ordinary-|wordlength` in 60 pt where `Extraordinary`
+  alone fits).
+- A soft hyphen prints as a hyphen, at the end of a line and inside one (`breaks-long-words`, `text-soft-hyphen-inside`:
+  `Extra` soft hyphen `ordinary` is drawn 63.094 wide, with the hyphen glyph, where `Extraordinary` is 59.584).
+- Kerning stops at a text run: a line of several runs is as wide as the sum of its runs, each measured on its own
+  (kerned inside the run) to the nearest mil, also when the runs have the same font and style (`text-kern-runs`: `AV`
+  as one run of 14 pt 18.216 wide, as two runs 19.008, the pair's 0.792 not taken).
 - Spaces: spaces stay where they are: two spaces stay two, the spaces at a break stay at the end of the line, leading
   spaces indent, and a trailing space counts in the width that a right or centre alignment places (`t2-breaks`).
 - Line breaks: a line feed and a carriage return with line feed start a new line, both from an expression (`vbLf`,
@@ -455,7 +487,12 @@ away from zero.
   box edge (`t4-box`).
 - Clip: every textbox draws its lines inside a clip that is its content box (the box less its padding) (`t4-box`).
 - `TextAlign` absent (`General`): a number is right-aligned and a string left-aligned (`t4-box`: `=1234.5`, `=42`,
-  `=-7` right, `1234.5` as text left).
+  `=-7` right, `1234.5` as text left). A DateTime and a Decimal are right-aligned, and so is `="12" + 7`; a Boolean,
+  a String field holding `1234.5`, `="1234.5"`, a number joined with a string (`& "x"`, `& ""`) and `CStr` of a number
+  are left-aligned (`text-align-general`).
+- In a table, a cell without `CanGrow` whose text needs two lines leaves its row at the designed height (20) and
+  draws the lines by the rule of a box without `CanGrow` (both, the second cut); a row of 8 whose growing cells hold an
+  empty string or a null stays 8 high (`text-table-no-grow`).
 - No `CanGrow`: a line is drawn when its top lies inside the content box, and is then cut at the content box; the lines
   after it are not drawn (`t4-box`: content heights 8, 14, 18 and 26 pt draw 1, 1, 2 and 2 lines of 14.184 pt).
 - Faces: bold and italic use the Bold and Italic files; bold italic, which has no file, is the Bold font slanted by a
@@ -524,6 +561,21 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
   printable area (x 20.25 and 575.026, y 20.25 and 821.64), each ending on the lines across it: the border rule below
   with every side on the edge of the printable area (`border-body`). So on one page the body's own height does not
   show.
+
+- An item of no height counts as above an item at the same top when it comes first in the order of top, left and
+  definition: it is left of it, or at the same left and defined before it (`layout-zero-height`: Z1 left of B1 at one
+  top moves B1 by its growth, 44.737 in all; Z5, defined after Q but left of it, moves Q; Z4 at H's left, defined
+  before it, moves H; Z3 and Z6, right of G and R, do not move them). `verify.py` predicts every top.
+- The drift: an item under another lies 0.0001 mm (0.000283 pt) lower than the rule says, per item above it in the
+  chain of items that push each other, whether any of them grows or not; the box itself is not higher (`drift-*`:
+  300 boxes that do not grow end 0.085 lower, 0.000284 per box; with growth to two and five lines the last box puts
+  it at 0.000288 to 0.000312 per box; gaps of 0, 2 and 10.5 pt the same; inside a rectangle 0.000291; over a page end
+  it carries on: the second chain on page 2 ends 0.034 lower after 119 boxes). No formula reproduces every top within
+  0.001: 0.0001 mm per box keeps all 8522 tops and heights checked within 0.0035; between
+  table rows and list blocks the drift is 0.000315 per row up to about 5850 pt and then falls by about 0.00003 per
+  row (`drift-table`, `drift-list`: 0.057 at row 180, 0.054 at row 279), as a sum kept in single precision would. The
+  PDF writes each place measured from the page bottom with seven significant digits and at most three decimals, so a
+  page higher than 10000 pt shows places only to 0.01: these cases stay below it.
 
 ### Rectangles and `ConsumeContainerWhitespace`
 
@@ -645,7 +697,7 @@ predicts every fill on every page and every line of the textboxes outside tables
   on pages 2 and 3), a split table row at its height before the move on the page it starts on (`page-table-rows`: 20
   on page 1, 28 on page 2). Its border is drawn with the box, so its top side shows on the first page, its bottom side
   on the last, its other sides on every page, and no line marks the page end (`page-tall-text`).
-- Text lines move. A line of a textbox whose bottom would pass a page end by more than half a mil (0.036) starts at
+- Text lines move. A line of a textbox whose bottom would pass a page end by half a mil (0.036) or more starts at
   that page end, at the top of the next page (no padding there: its baseline is 11.16 below the body area's top at
   10 pt), and the lines after it follow it. A textbox with `CanGrow` grows by the distance its lines moved: its
   height is the larger of its designed height and its lines plus padding, plus that distance (`page-tall-text`: 20
@@ -659,7 +711,8 @@ predicts every fill on every page and every line of the textboxes outside tables
   page end; the bottoms of the lines (top + 2 + 14.184) lie 0.01 before it to 0.1 after it: those up to 0.03 after it
   stay on page 1 (baselines 176.96 and 177.032 on the page), those from 0.04 after it move (baseline 31.16 on page 2,
   the box 14.144 higher). A line's place on the mil grid does not decide it: the box whose line passes by 0.02 has its
-  baseline on the next mil (177.032, so the line ends 0.056 after the page end) and stays.
+  baseline on the next mil (177.032, so the line ends 0.056 after the page end) and stays. `page-line-end-fine`:
+  lines passing it by 0.030 to 0.034, 0.0345, 0.035 and 0.0355 stay, by 0.036 to 0.040 move.
 - A box cut by two page ends or more is a few hundredths of a point off this rule, with no rule known:
   `page-tall-text-low` (T at 100, moved 1.264 and 3.976 by the rule) is 292.888 high, not 292.92;
   `page-tall-text-long` (40 lines, moved 1.976, 3.976 and 3.976 by the rule) shows the box 573.336, 577.344 and
@@ -677,7 +730,11 @@ predicts every fill on every page and every line of the textboxes outside tables
 - An image moves as an item with `KeepTogether` does, without it: an image that crosses a page end and is not higher
   than H starts at that page end and moves the items under it (`page-image-cross`: 80 × 40 from 140 to 160, B from 190
   to 210); one higher than H is cut and drawn on both pages (`page-image-tall`: 180 high from 20, on page 1 from 40 and
-  on page 2 from −120 on the page, B stays at 210).
+  on page 2 from −120 on the page, B stays at 210). `FitProportional` does the same
+  (`page-image-proportional-cross`: the picture, 80 × 40, prints at the top of page 2, B at 210). A table row holding
+  a picture in a cell moves to the page end whole (`page-image-cell-cross`: the row from 140 to 160, nothing of the
+  table on page 1); in a list block the picture moves to the page end inside the block, which grows by that move (the
+  block from 140 to 200, 20 higher, B at 210: `page-image-list-cross`).
 - What moves or grows at a page end moves the other items by the rule of one page, as growth does: an item beside it
   (its top above the item's designed bottom) stays, an item under its designed bottom moves, also in another column.
   `page-side-cross`: Z beside X ends at 140 on page 1, V at 170 prints on page 2 at 10; `page-side-cut`: S1, S2 and S3
@@ -846,7 +903,12 @@ every fill and stroke from these rules (class `SubLayout`).
   (`sub-wide-list`: blocks and list 260 wide, not 200; X from 240 to 300), and a table column holding a subreport
   widens to a body wider than the column, on every row, and moves the columns after it (`sub-wide-cell`: every
   instance's body is 200 wide in a column of 160; the column is 200 on every row, and the third column moves from 240
-  to 280; bodies of different widths in one column were not tried).
+  to 280). Instances of different widths in one column: the column takes the widest, on every row
+  (`sub-wide-cell-mixed`: a body 200 wide whose item W, 200 to 260, shows only for r2; the column is 260 on every row,
+  the bodies 200 but r2's 260; an item hidden in an instance does not widen it). With the main report's
+  `ConsumeContainerWhitespace` false, the rectangle's right edge moves by as much as its rightmost child moved, as its
+  bottom does down the page (`sub-wide-rect-consume-false`: Y moves by 150, the rectangle ends at 370 instead of 350,
+  X moves from 240 to 390).
 - A border on the subreport item lies on its new box, by the border rule of "Borders and fills" (`sub-body-border`:
   Sub1, 150 × 60 on the body's left edge, four lines with the cut side at 20.25; Sub2 one rectangle from 210, 60 to
   360, 180, around a body higher than the item). A border on the subreport's body is four lines 0.5 pt wide, 0.25 pt
