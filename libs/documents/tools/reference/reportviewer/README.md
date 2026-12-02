@@ -228,7 +228,9 @@ Points with three decimals, origin top left of the page, pages from 1:
 `make-layout-cases.py` the layout cases (`layout-*`, `table-*`, `border-*`, `fill-*`, `image-*`, `overlap-*`),
 `make-page-cases.py` the page cases (`page-*`), `make-subreport-cases.py` the subreport cases (`sub-*`),
 `make-follow-up-cases.py` the cases that answer questions the others left (`drift-*`, `breaks-*`, `text-*`,
-`layout-zero-height`, `page-image-*-cross`, `page-line-end-fine`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
+`layout-zero-height`, `page-image-*-cross`, `page-line-end-fine`, and the data cases `data-guessed-values`,
+`data-parameter-not-nullable-null`, `-not-blank-empty`, `-integer-spaces`, `data-filter-decimal-integer`,
+`data-background-transparent`, in the form of `make-data-cases.py`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
 A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
@@ -397,8 +399,11 @@ of the layout cases.
 | `layout-zero-height` | items of no height that grow to one line at the same top as other items, left and right of them, defined before and after them |
 | `page-image-proportional-cross`, `page-image-cell-cross`, `page-image-list-cross` | a `FitProportional` picture crossing the page end as an item, in a table cell and in a list block |
 | `page-line-end-fine` | lines passing the page end by 0.030 to 0.040 in steps of 0.002, and by 0.0345, 0.035 and 0.0355 |
+| `data-guessed-values`, `-report-nl-nl` | a DateTime against strings holding a date and a time; a null against a Boolean and a DateTime; `+` of a DateTime and a string; a Decimal division past the Decimal range; numeric strings with a tab, with a space after the currency sign, `&h`, `&H` past `&H7FFFFFFF`; `Sum` of Int64 and of Int32 + Int64; a background colour that is null, empty or `="Transparent"`; failing expressions in hidden boxes; a group on keys of three number types; tables with a filter hidden by `CountRows()` |
+| `data-parameter-not-nullable-null`, `-not-blank-empty`, `-integer-spaces` | a String parameter, neither `Nullable` nor `AllowBlank`, given null and given empty; an Integer parameter given `" 12 "` |
+| `data-filter-decimal-integer`, `data-background-transparent` | a dataset filter of a Decimal field (3, 3.0, 3.5, 4) against an Integer parameter 3; the constant `BackgroundColor` `Transparent` |
 | `sub-wide-rect-consume-false`, `sub-wide-cell-mixed` | `sub-wide-rect` with the main report's `ConsumeContainerWhitespace` false; subreport instances of different widths in one column |
-| `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal`, `page-zindex-negative` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
+| `data-parameter-not-nullable-null`, `data-parameter-not-blank-empty`, `data-background-transparent`, `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal`, `page-zindex-negative` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
 
@@ -1042,6 +1047,44 @@ box has no record in `texts.txt`. The expressions of these cases stay inside one
 references, `First`, `Sum`, `CountRows`, `CStr`, `& + - * / =`, `Not`, brackets, string and whole-number constants,
 `vbNewLine`, `vbCrLf`; no unary minus; a table has at most one member with a `Group` (the detail group, or one group
 on one field whose children are static rows).
+
+### Values the evaluator guesses (`data-guessed-values`, en-US and `-report-nl-nl`)
+
+- A DateTime against a string that holds a date and a time reads the string in the report language: 14:30:05 on
+  2026-03-15 equals `"2026-03-15 14:30:05"` in both languages, `"3/15/2026 2:30:05 PM"` only in en-US and
+  `"15-3-2026 14:30:05"` only in nl-NL; the other prints `#Error` ("Conversion from string ... to type 'Date' is not
+  valid").
+- A null against a Boolean or a DateTime prints `False`, in either order, a null Boolean, DateTime or String alike
+  (`NullBool = Yes`, `NullDate = D`, `NullText = D`); a null DateTime against itself prints `True`.
+- `+` of a DateTime and a string joins them, the DateTime in its default print of the language (`3/15/2026 2:30:05
+  PMx`, `x3/15/2026 2:30:05 PM`; nl-NL `15-3-2026 14:30:05x`).
+- A Decimal division whose result passes the Decimal range prints a number of seven significant digits:
+  Decimal maximum / 0.5 prints `1.584563E+29`, / 0.1 `7.922816E+29` (nl-NL `1,584563E+29`); a Decimal `*` or `+` past
+  the range gives 15 digits (see "Types at their edges").
+- A numeric string with a tab before or after it reads as the number (`"\t12" + 7` and `"12\t" + 7` print `19`); a
+  space between the currency sign and the digits is allowed for the language's own sign only (`"$ 5" + 7` prints `12`
+  in en-US and `#Error` in nl-NL, `"€ 5" + 7` the other way round).
+- `&h` in lower case reads as `&H` (`"&h1F" + 7` prints `38`); `&H` values are not signed 32-bit: `&H7FFFFFFF`,
+  `&H80000000`, `&HFFFFFFFF` and `&H100000000` plus 7 print `2147483654`, `2147483655`, `4294967302` and `4294967303`.
+- `Sum` of an Int64 field inside its range is a Double, as `Sum` of Int32 is: 3037000500 and 1 sum to `3037000501`,
+  divided by 7 `433857214.428571` (15 digits), times itself `9.22337204307425E+18`; `Sum(Small + Big)` over an Int32
+  and an Int64 field prints `3037000504` and divided by 7 `433857214.857143`, a Double too.
+- A background colour from an expression that gives a null draws no fill and gives no warning; one that gives `""` or
+  `"Transparent"` draws no fill and gives `rsInvalidColor`; the constant `Transparent` makes the definition invalid
+  ("The value of the BackgroundColor property for the text box ... is “#00ffffff”, which is not a valid
+  BackgroundColor.", `data-background-transparent`).
+- A failing expression in a textbox hidden by the constant `true` or by `=True` gives no warning
+  (`warnings.txt` names only the shown boxes).
+- Group keys of different number types that are equal are one group: an Int32 1, an Int64 1 and a Double 1 (the key
+  `=Fields!I.Value + Fields!L.Value + Fields!Dbl.Value` with the other two fields null) print one group of four rows,
+  whose `First(Name)` is the first row's.
+- `CountRows()` in the `Hidden` of a table with a filter counts the rows after the filter: with `Kind = "b"` (three of
+  six rows), `Hidden` `=(CountRows() = 6)` shows the table and `=(CountRows() = 3)` hides it.
+- Parameters (`data-parameter-*`): a String parameter that is not `Nullable` given null, and one that is not
+  `AllowBlank` given an empty string, make the rendering fail ("One or more parameters required to run the report
+  have not been specified."); an Integer parameter given `" 12 "` is 12 (`P + 1` prints `13`).
+- A dataset filter of a Decimal field against an Integer parameter compares by value: 3 keeps 3 and 3.0, not 3.5
+  (`CountRows` `2`, `Sum` `6.0`: `data-filter-decimal-integer`).
 
 ### Language and culture
 
