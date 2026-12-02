@@ -576,8 +576,8 @@ internal sealed class RdlBoxTranslation
     /// <summary>The cell of a printed row. Measured (<c>text-table-no-grow</c>): a textbox without <c>CanGrow</c> leaves
     /// its row at the designed height and draws its lines by the rule of a textbox without <c>CanGrow</c> (a line whose top
     /// lies inside the content box, cut there): its text stands in a placed box of the row's designed height that does
-    /// not grow, as an item does. Not measured: in a row that other cells make higher, that box keeps the designed height,
-    /// so its text is cut there and not at the higher cell's edge.</summary>
+    /// not grow, as an item does. Not measured: in a row that another cell makes higher, the painter gives that box the
+    /// cell's height, the row's (<c>PagePainter</c>), so its clip and its lines follow the row as its fill does.</summary>
     private Node Cell(RdlEvaluatedCell cell, int span, double width, Length height)
     {
         var position = cell.Definition.Position;

@@ -431,6 +431,26 @@ public class RdlRenderingTests
         BoxTop(grown, "u").Should().BeGreaterThan(20 + 40 + 2 + 20);
     }
 
+    /// <summary>Not measured: a cell without <c>CanGrow</c> in a row that another cell makes higher takes the row's
+    /// height, as its fill does: beside a growing cell of three lines (3 × 14.184 + 4 = 46.552 pt) it draws its three
+    /// lines under a clip of the row less its padding (42.552 pt high).</summary>
+    [Fact]
+    public void Not_measured_a_cell_without_can_grow_in_a_row_another_cell_makes_higher_takes_the_row_height()
+    {
+        string Cell(string name, bool grows, string colour) =>
+            $"<TablixCell><CellContents>{Textbox(name, "=Fields!Name.Value", style: $"<BackgroundColor>{colour}</BackgroundColor>").Replace("<Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width>", string.Empty, StringComparison.Ordinal).Replace("<CanGrow>true</CanGrow>", grows ? "<CanGrow>true</CanGrow>" : string.Empty, StringComparison.Ordinal)}</CellContents></TablixCell>";
+        var table = "<Tablix Name=\"Two\"><TablixBody><TablixColumns><TablixColumn><Width>60pt</Width></TablixColumn><TablixColumn><Width>60pt</Width></TablixColumn></TablixColumns><TablixRows>"
+            + $"<TablixRow><Height>20pt</Height><TablixCells>{Cell("Grows", true, "#E0E0A0")}{Cell("Fixed", false, "#E0E020")}</TablixCells></TablixRow>"
+            + "</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>"
+            + "<TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy>"
+            + "<DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>20pt</Height><Width>120pt</Width><Style /></Tablix>";
+        var page = RdlRendering.ToPages(Report(table), Rows("one\ntwo\nthree"), Options).Value.Output.Pages.Single();
+        var fill = page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(item => item.Color == new Color(0xe0, 0xe0, 0x20)).Area;
+        fill.Size.Height.Should().BeApproximately((3 * 14.184) + 4, 0.002);
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.ClipStart>().Should().Contain(clip => clip.Area.Origin.X == fill.Origin.X + 2 && Math.Abs(clip.Area.Size.Height - (fill.Size.Height - 4)) < 0.002);
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().Count(run => string.Concat(run.Glyphs.Select(glyph => glyph.Text)) == "three").Should().Be(2, "both cells draw the third line");
+    }
+
     /// <summary><c>text-table-no-grow</c>: a row of 8 pt whose growing cells print nothing (an empty string, a null) stays
     /// 8 pt high: their padding, 4 pt, is less.</summary>
     [Fact]
