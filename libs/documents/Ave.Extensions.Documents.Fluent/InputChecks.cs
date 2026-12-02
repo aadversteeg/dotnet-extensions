@@ -163,6 +163,12 @@ internal static class InputChecks
                 ((int)profile.TextClip).ToString(System.Globalization.CultureInfo.InvariantCulture), "text-clip", source);
         }
 
+        if (!Enum.IsDefined(profile.GrowthDrift))
+        {
+            yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The growth drift policy must be None or TenThousandthMillimetre.",
+                ((int)profile.GrowthDrift).ToString(System.Globalization.CultureInfo.InvariantCulture), "growth-drift", source);
+        }
+
         if (!Enum.IsDefined(profile.SplitLineHalves))
         {
             yield return Problem(DocumentErrorCodes.Input.Invalid.LayoutProfile, "The split line halves policy must be Exact or AtLeastOnePixel.",

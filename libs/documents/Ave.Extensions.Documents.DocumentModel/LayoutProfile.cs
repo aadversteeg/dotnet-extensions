@@ -15,7 +15,7 @@ public sealed record LayoutProfile
     /// <see cref="CellsBesideSlices.GoOn"/>, <see cref="RepeatedHeaderRows.AboveEverySlice"/>,
     /// <see cref="SliceRestEnd.InsideCell"/>, <see cref="CutRowAlignment.RestAlignedInItsPart"/>,
     /// <see cref="InlineBoxSnapping.Exact"/>, <see cref="MarkerSnapping.Exact"/>, <see cref="InkGapBand.AtText"/>,
-    /// <see cref="LineBreakRules.Standard"/>, <see cref="TextAdvances.Shaped"/> and <see cref="TextClip.None"/>.</summary>
+    /// <see cref="LineBreakRules.Standard"/>, <see cref="TextAdvances.Shaped"/>, <see cref="TextClip.None"/> and <see cref="GrowthDrift.None"/>.</summary>
     public static LayoutProfile Default { get; } = new();
 
     /// <summary>What happens to an image or a line box taller than the page area (<see cref="DocumentModel.MonolithicOverflow"/>).</summary>
@@ -86,6 +86,31 @@ public sealed record LayoutProfile
     /// <summary>Whether the lines of a box are drawn whole, or clipped to the box's content box with only the lines that
     /// start inside it (<see cref="DocumentModel.TextClip"/>).</summary>
     public TextClip TextClip { get; init; } = TextClip.None;
+
+    /// <summary>Whether a placed box that grows to its content is exactly as high as its content, or a little higher, as
+    /// ReportViewer prints it (<see cref="DocumentModel.GrowthDrift"/>).</summary>
+    public GrowthDrift GrowthDrift { get; init; } = GrowthDrift.None;
+}
+
+/// <summary>
+/// How high a placed box that grows (<see cref="Placement.Grows"/>) is when its content needs its designed height or more.
+/// The other boxes keep their designed height under both values.
+/// </summary>
+public enum GrowthDrift
+{
+    /// <summary>As high as its content.</summary>
+    None,
+
+    /// <summary>
+    /// As ReportViewer prints it: a growing box whose content needs its designed height or more is its content plus 0.0001 mm
+    /// (0.000283 pt), so every item it pushes moves by that much more; a box whose content needs less keeps its designed
+    /// height and adds nothing (<c>tools/reference/reportviewer</c>, README, "Growing and pushing", the drift: in a chain
+    /// of boxes designed one line high each lies about 0.0001 mm lower per box above it, cases <c>drift-*</c>; boxes 20 high
+    /// for one line of 18.184 pt do not drift, <c>drift-tall</c>). Only a box laid out by flow, inline or image grows so; a
+    /// placed container and a table take their height from their children and rows. The README finds 0.000283 to 0.000312
+    /// per box in its chains and holds every top to 0.0025 pt with the constant; the constant is all this value adds.
+    /// </summary>
+    TenThousandthMillimetre,
 }
 
 /// <summary>

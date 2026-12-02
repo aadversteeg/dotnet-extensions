@@ -198,6 +198,7 @@ internal sealed class RdlBoxTranslation
         LengthRounding = LengthRounding.ThousandthInches,
         TextAdvances = TextAdvances.MeasuredKernedDrawnPlain,
         TextClip = TextClip.ContentBox,
+        GrowthDrift = GrowthDrift.TenThousandthMillimetre,
     };
 
     /// <summary>A box of no width as high as the page area beside the body, which keeps the body's fill and border on

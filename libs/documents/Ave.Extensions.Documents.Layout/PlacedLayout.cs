@@ -209,10 +209,22 @@ internal static class PlacedLayout
 
             var fragment = placed.Fragment;
             var height = child.Layout == LayoutAlgorithmId.Placed || child.Layout == LayoutAlgorithmId.Tracks ? fragment.Size.Height
-                : placement.Grows ? Math.Max(placement.Height.Points, fragment.Size.Height)
+                : placement.Grows ? Grown(environment.Profile.GrowthDrift, placement.Height.Points, fragment.Size.Height)
                 : placement.Height.Points;
             return Result<BoxFragment, Error>.Success(new BoxFragment(child, new Size(fragment.Size.Width, height), fragment.Children, fragment.Border, fragment.IsRepeated));
         });
+
+    /// <summary>The drift, <see cref="GrowthDrift.TenThousandthMillimetre"/>: 0.0001 mm in points.</summary>
+    internal const double Drift = 0.0001 * 72 / 25.4;
+
+    /// <summary>The height of a child that grows: its designed height, or its content where that is higher; under
+    /// <see cref="GrowthDrift.TenThousandthMillimetre"/> a content that needs its designed height or more is
+    /// <see cref="Drift"/> higher (the reference's drift: <c>drift-*</c>; <c>drift-tall</c>, a box higher than its text, adds
+    /// nothing).</summary>
+    internal static double Grown(GrowthDrift drift, double designed, double content) =>
+        content < designed - Fitting.TolerancePoints ? designed
+        : drift == GrowthDrift.TenThousandthMillimetre ? content + Drift
+        : Math.Max(designed, content);
 
     /// <summary>The children of a placed box, each a box with a placement; an error otherwise (a model
     /// <see cref="ModelCheck"/> refuses before layout; this keeps the algorithm safe when it is called directly).</summary>
