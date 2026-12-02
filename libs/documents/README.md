@@ -606,8 +606,8 @@ message that says the report needs a second page. Without `TextAlign` a date and
 number is, a Boolean and a string that holds a number left-aligned (`text-align-general`). Not measured, the engine's
 choice: a hidden column keeps its width and draws its cells empty. How far the engine's pages are
 from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`: of
-419 cases 123 print equal, 16 differ by a listed rule, 55 are open, each with its reason (the drift of boxes under
-each other, where a line may end, a `Fit` image, the drawing order of boxes that do not overlap), and 225 are refused, by the reference or by rule until a later job
+419 cases 127 print equal, 16 differ by a listed rule, 51 are open, each with its reason (the drift of boxes under
+each other, where a line may end, a `Fit` image), and 225 are refused, by the reference or by rule until a later job
 (pages, subreports).
 
 ## Limits a caller may need to set
