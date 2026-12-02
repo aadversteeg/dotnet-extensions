@@ -22,14 +22,14 @@ public class ReportViewerTextRuleTests
         TextClip = TextClip.ContentBox,
     };
 
-    private static TextStyle Text(double size) =>
-        new TextStyle(TestFonts.Regular.Names.Family, size.Pt(), FontWeight.Regular, Color.Black) { WhiteSpaceCollapse = WhiteSpaceCollapse.Preserve };
+    private static TextStyle Text(double size, LineHeight? lineHeight = null) =>
+        new TextStyle(TestFonts.Regular.Names.Family, size.Pt(), FontWeight.Regular, Color.Black) { WhiteSpaceCollapse = WhiteSpaceCollapse.Preserve, LineHeight = lineHeight ?? LineHeight.Normal.Instance };
 
     /// <summary>One paragraph of <paramref name="text"/> in a box at (<paramref name="left"/>, <paramref name="top"/>) below
     /// the page area's corner, <paramref name="width"/> wide; its lines with their places on the page.</summary>
-    private static List<(LineFragment Line, Point At)> Lines(string text, double size, double left, double top, double width, TextAlign align = TextAlign.Left, LayoutProfile? profile = null)
+    private static List<(LineFragment Line, Point At)> Lines(string text, double size, double left, double top, double width, TextAlign align = TextAlign.Left, LayoutProfile? profile = null, LineHeight? lineHeight = null)
     {
-        var style = Text(size);
+        var style = Text(size, lineHeight);
         var paragraph = new Box(new NodeId(2), SemanticRole.Paragraph, LayoutAlgorithmId.Inline,
             BoxStyle.Initial with { Text = style, TextAlign = align, Margin = new Edges(top.Pt(), 0.Pt(), 0.Pt(), left.Pt()), SpecifiedWidth = new SizeValue.Fixed(width.Pt()) },
             [new TextRun(new NodeId(3), text, style, Models.At(0))], Models.At(0));
@@ -233,5 +233,37 @@ public class ReportViewerTextRuleTests
         var font = TestFonts.Regular;
         font.Layout.Kerning.Subtables.Should().BeEmpty("Lato has no 'kern' table");
         MeasuredWidth(font, "AVAVAV", ReportViewer).Should().BeApproximately(MeasuredWidth(font, "AVAVAV", LayoutProfile.Default), 1e-9);
+    }
+
+    [Theory]
+    // t2-wrap-sentences-9-2: AVAVAV WAVE before AVAVAV at 9 pt, right-aligned in 62.817 pt: the first line measured on its
+    // own is 64.1205 pt, 891 thousandths, so it starts at 22.016 + 62.784 - 64.152 = 20.648 (the print); its space kerned
+    // with the next line's A would give 20.936 + ... = 21.008. t2-wrap-sentences-8-1: Award Vote Yearly before Tower at 8 pt
+    // in 64.716 pt counts the pair of y and the space: 911 thousandths, a start of 21.152 (the print), not 21.008.
+    [InlineData("AVAVAV WAVE AVAVAV", 9, 62.817, 20.648)]
+    [InlineData("Award Vote Yearly Tower", 8, 64.716, 21.152)]
+    public void A_wrapped_right_aligned_line_is_measured_on_its_own_with_the_space_at_its_end(string text, double size, double width, double start)
+    {
+        var lines = Lines(text, size, 2, 2, width, TextAlign.Right);
+
+        lines.Should().HaveCount(2);
+        Origin(lines[0]).Start.Should().BeApproximately(start, 1e-9);
+    }
+
+    [Fact]
+    public void Every_line_s_baseline_lies_on_the_grid_also_where_the_lines_are_not_a_whole_number_of_thousandths_apart()
+    {
+        // README, "Places": the origin of every text lies on the grid. Lines 15 pt apart (208.33 thousandths) each go to the
+        // nearest point of the grid; moved as far as the first line, the second would lie a third of a thousandth off it.
+        var lines = Lines("a\nb\nc\nd", 10, 2, 2, 200, lineHeight: new LineHeight.Fixed(15.Pt()));
+
+        lines.Should().HaveCount(4);
+        foreach (var line in lines)
+        {
+            var units = (Origin(line).Baseline - 20) / 0.072;
+            units.Should().BeApproximately(Math.Round(units), 1e-6, "every baseline lies on the grid");
+        }
+
+        (Origin(lines[1]).Baseline - Origin(lines[0]).Baseline).Should().NotBeApproximately(15, 1e-6);
     }
 }

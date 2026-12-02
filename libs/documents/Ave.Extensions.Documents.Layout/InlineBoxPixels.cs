@@ -60,9 +60,6 @@ internal static class InlineBoxPixels
 
         public bool Changed { get; set; }
 
-        /// <summary>How far the first line among the children moved onto the grid (<see cref="Policies.Grid"/>); the later
-        /// lines of the same paragraph move as far.</summary>
-        public Point? GridShift { get; set; }
     }
 
     /// <summary>The policies the pass follows: which of its four jobs it does.</summary>
@@ -123,20 +120,7 @@ internal static class InlineBoxPixels
                         frame.Changed = true;
                     }
 
-                    if (policies.Grid)
-                    {
-                        // THE RULE FOR A LINE ON THE GRID: the paragraph's first line goes on the grid, its later lines move
-                        // as far, so they stay a whole number of line heights below it.
-                        frame.GridShift ??= GridShift(line, at, grid);
-                        if (frame.GridShift is { } by && by != new Point(0, 0))
-                        {
-                            child = child with { Offset = child.Offset + by };
-                            at += by;
-                            frame.Changed = true;
-                        }
-                    }
-
-                    var rebuilt = Line(line, at, policies with { Grid = false }, grid);
+                    var rebuilt = Line(line, at, policies, grid);
                     if (rebuilt.IsFailure)
                     {
                         return Result<PlacedFragment, Error>.Failure(rebuilt.Error);
@@ -283,7 +267,7 @@ internal static class InlineBoxPixels
 
     /// <summary>
     /// THE RULE FOR A LINE ON THE GRID (<see cref="LengthRounding.ThousandthInches"/>), as ReportViewer places text: the start
-    /// of a line's first text and its baseline on the nearest point of the grid of a thousandth of an inch that starts at
+    /// of every line's first text and its baseline on the nearest point of the grid of a thousandth of an inch that starts at
     /// the top left corner of the area the line is drawn in; the rest of the line moves with it (case <c>t4-box</c>: content
     /// left at 22, 152, 282 and 412 pt starts the text at 22.016, 151.976, 282.008 and 411.968 pt). Layout puts the line's
     /// start in its box and its baseline below the line's top on whole thousandths already (THE RULE FOR A LINE'S START ON
