@@ -198,6 +198,7 @@ internal sealed class RdlBoxTranslation
         LengthRounding = LengthRounding.ThousandthInches,
         TextAdvances = TextAdvances.MeasuredKernedDrawnPlain,
         TextClip = TextClip.ContentBox,
+        LineBreakRules = LineBreakRules.ReportViewer,
     };
 
     /// <summary>A box of no width as high as the page area beside the body, which keeps the body's fill and border on
@@ -396,7 +397,9 @@ internal sealed class RdlBoxTranslation
     }
 
     /// <summary>A run's text style: each property from the run's style, else the paragraph's, else the textbox's, else
-    /// RDL's default (Arial, 10 pt, normal, black). The face must be in the caller's fonts.</summary>
+    /// RDL's default (Arial, 10 pt, normal, black). The face must be in the caller's fonts. Spaces are preserved, and a word
+    /// wider than its box is cut where the line is full (<see cref="OverflowWrap.Anywhere"/>; README of the reference,
+    /// Break places per character).</summary>
     private TextStyle TextStyleOf(RdlTextRun run, RdlStyle? paragraph, RdlStyle? textbox)
     {
         RdlStyle?[] styles = [run.Style, paragraph, textbox];
@@ -410,6 +413,7 @@ internal sealed class RdlBoxTranslation
         return new TextStyle(family, size, weight, color, italic ? CoreFontStyle.Italic : CoreFontStyle.Normal)
         {
             WhiteSpaceCollapse = WhiteSpaceCollapse.Preserve,
+            OverflowWrap = OverflowWrap.Anywhere,
         };
     }
 

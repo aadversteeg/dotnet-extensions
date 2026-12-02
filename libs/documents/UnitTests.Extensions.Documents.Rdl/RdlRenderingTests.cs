@@ -225,10 +225,11 @@ public class RdlRenderingTests
         var paragraphs = Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).Select(box => box.Style.TextAlign).ToList();
         paragraphs.Should().Equal(TextAlign.Right, TextAlign.Left, TextAlign.Center);
         Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).Should().OnlyContain(box => box.Style.Text!.WhiteSpaceCollapse == WhiteSpaceCollapse.Preserve);
+        Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).SelectMany(box => box.Children.OfType<TextRun>()).Should().OnlyContain(run => run.Style.OverflowWrap == OverflowWrap.Anywhere);
     }
 
-    /// <summary>The front-end asks for ReportViewer's text rules (README of the reference, "What the reference does") and keeps
-    /// every other policy at its default.</summary>
+    /// <summary>The front-end asks for ReportViewer's text rules and line ends (README of the reference, "What the reference
+    /// does") and keeps every other policy at its default.</summary>
     [Fact]
     public void The_document_asks_for_ReportViewer_s_text_rules()
     {
@@ -240,6 +241,7 @@ public class RdlRenderingTests
             LengthRounding = LengthRounding.ThousandthInches,
             TextAdvances = TextAdvances.MeasuredKernedDrawnPlain,
             TextClip = TextClip.ContentBox,
+            LineBreakRules = LineBreakRules.ReportViewer,
         });
     }
 
