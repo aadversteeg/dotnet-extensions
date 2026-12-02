@@ -577,6 +577,11 @@ var pdf = RdlReport.Parse(File.ReadAllText("hours.rdlc"), "hours.rdlc")
     .OnSuccessBind(report => RdlRendering.ToPdf(report, data, new RdlRenderOptions { Fonts = fonts }, new PdfRenderOptions(DateTimeOffset.UtcNow)));
 ```
 
+A report has no title or author of its own: give them, with the language where the report names none, in
+`RdlRenderOptions.Metadata` (`new DocumentMetadata("Hours", "Example Ltd") { Language = "en-GB" }`). They become the
+PDF's document information, and with a title and a language a report can be written as PDF/UA
+(`PdfRenderOptions.Profile`).
+
 Each report item becomes a box at its designed place, laid out by the placed algorithm: an item that grows pushes the
 items under it down, by the reference's rules ("How the reference places things" in `tools/reference/reportviewer`).
 A textbox is a box with one paragraph of its runs (family, size, weight, style, colour, language), its padding, fill
@@ -585,8 +590,7 @@ carriage return with line feed start a new line, a lone carriage return is nothi
 as written. A rectangle is a placed box of its own items (`ConsumeContainerWhitespace` decides whether growth first
 fills the free space under its lowest child); a table is a grid of its columns with one row per printed row, each cell
 the box of its textbox; a list's cell holds its rectangle; an image is an embedded PNG in its box less its padding, at
-the largest size with its proportions (`FitProportional`; `Fit`, which stretches the picture, is drawn the same way for
-now). `Hidden` as the constant `true` keeps the item's box without drawing it; `Hidden` by an expression that gives
+the largest size with its proportions (`FitProportional`) or stretched to that box (`Fit`). `Hidden` as the constant `true` keeps the item's box without drawing it; `Hidden` by an expression that gives
 true takes the item's height away. A `Solid` border is centred on the box's edge and cut where it lies on its
 container's edge. The body's fill and border lie on the whole page area.
 
