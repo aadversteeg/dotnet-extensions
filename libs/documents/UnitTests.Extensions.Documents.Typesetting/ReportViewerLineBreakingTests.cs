@@ -13,7 +13,7 @@ public class ReportViewerLineBreakingTests
     public static TheoryData<string> Characters() =>
     [
         .. "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".Select(character => character.ToString()),
-        "–", "—", "­", "​", "\t", "‑",
+        "\u2013", "\u2014", "\u00AD", "\u200B", "\t", "\u2011",
     ];
 
     [Theory]
@@ -60,14 +60,14 @@ public class ReportViewerLineBreakingTests
     [InlineData("after the last of two spaces (t2-breaks)", "ab  cd", new[] { 4 })]
     [InlineData("a space between groups of digits (t2-digits-8)", "1234 5678 9012", new[] { 5, 10 })]
     [InlineData("after a hyphen, not after a slash or a comma (t2-breaks)", "and/or, well-known", new[] { 8, 13 })]
-    [InlineData("not after a no-break space (t2-breaks)", "ab cd", new int[0])]
+    [InlineData("not after a no-break space (t2-breaks)", "ab\u00A0cd", new int[0])]
     [InlineData("a word that holds no place (data-group-key-*)", "9223372036854775807", new int[0])]
-    [InlineData("a soft hyphen inside a word (breaks-soft-hyphen-widths)", "Extra­ordinary­wordlength", new[] { 6, 15 })]
+    [InlineData("a soft hyphen inside a word (breaks-soft-hyphen-widths)", "Extra\u00ADordinary\u00ADwordlength", new[] { 6, 15 })]
     [InlineData("a hyphen inside a word (breaks-long-words)", "Extra-ordinarywordlength", new[] { 6 })]
     [InlineData("a hyphen before a digit, as between digits (breaks-digits)", "x-1", new[] { 2 })]
     [InlineData("before an opening bracket after a closing one (not measured: the BEFORE row)", "a)(b", new[] { 2 })]
     [InlineData("before a dollar sign after punctuation (not measured: read as a letter)", "a.$b", new[] { 2 })]
-    [InlineData("letters of other scripts and other dashes (not measured: nowhere)", "été‒Ω一二", new int[0])]
+    [InlineData("letters of other scripts and other dashes (not measured: nowhere)", "\u00E9t\u00E9\u2012\u03A9\u4E00\u4E8C", new int[0])]
     public void Running_text_breaks_by_the_table(string row, string text, int[] expected)
     {
         _ = row;
@@ -125,7 +125,7 @@ public class ReportViewerLineBreakingTests
     /// <summary>The kind README's "Break places per character" gives each character (as <c>verify.py</c> checks it).</summary>
     private static Place Kind(string character, bool betweenDigits) => character switch
     {
-        "!" or "-" or "?" or "|" or "}" or "–" or "—" or "­" or "​" or "\t" => Place.After,
+        "!" or "-" or "?" or "|" or "}" or "\u2013" or "\u2014" or "\u00AD" or "\u200B" or "\t" => Place.After,
         "(" or "[" or "{" => Place.Before,
         "$" or "%" or "+" or "\\" => betweenDigits ? Place.Nowhere : Place.Before,
         _ => Place.Nowhere,
