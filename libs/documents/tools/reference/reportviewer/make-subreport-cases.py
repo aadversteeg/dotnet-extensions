@@ -280,12 +280,11 @@ def language_inner(language):
 
 def language_case(c):
     """The parent with Language nl-NL prints 12345 / 10 (1234.5) with n2; S1's definition has no Language, S2's
-    en-US, S3's de-CH."""
+    en-US. The thread's culture is de-CH (see CULTURE), so each of the three formats differs."""
     own = c.scene.text("P", 0, 0, 140, 20, value="=12345 / 10").replace(
         "<FontFamily>Lato</FontFamily>", "<FontFamily>Lato</FontFamily><Format>n2</Format>")
     return [own, subreport(c, "S1", "NoLanguage", 0, 30, 150, 20, language_inner(None)),
-            subreport(c, "S2", "English", 0, 60, 150, 20, language_inner("en-US")),
-            subreport(c, "S3", "Swiss", 0, 90, 150, 20, language_inner("de-CH"))], 120, {"language": "nl-NL"}
+            subreport(c, "S2", "English", 0, 60, 150, 20, language_inner("en-US"))], 120, {"language": "nl-NL"}
 
 
 def body_across(width):
@@ -484,7 +483,7 @@ PARENT_DATA = {"sub-param-values": ROW_DATA, "sub-table-rows": TABLE_DATA, "sub-
                "sub-page-rows-keep": {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(5)}}}
 PARAMETERS = {"sub-param-values": {"Title": "r3"}}
 FAILS = {}
-CULTURE = {}
+CULTURE = {"sub-language": "de-CH"}
 
 DESIGNS = {}
 

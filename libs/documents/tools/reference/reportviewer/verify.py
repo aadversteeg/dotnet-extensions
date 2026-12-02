@@ -2149,9 +2149,9 @@ def check_subreport_texts():
     expect("sub-param-undeclared", [])
     expect("sub-nested", ["outer r3", "key r3", "r3-1", "r3-2", "r3-3"])
     # The subreport's own Language decides its formats; without one it takes the parent's (nl-NL), not the thread's
-    # (en-US). The parent's box first, then S1 (no Language), S2 (en-US), S3 (de-CH), top to bottom.
-    parent, own = "nl-NL", {"S1": None, "S2": "en-US", "S3": "de-CH"}
-    wanted = [N2_1234_5[parent]] + [N2_1234_5[own[name] or parent] for name in ("S1", "S2", "S3")]
+    # (de-CH). The parent's box first, then S1 (no Language), S2 (en-US), top to bottom.
+    parent, own = "nl-NL", {"S1": None, "S2": "en-US"}
+    wanted = [N2_1234_5[parent]] + [N2_1234_5[own[name] or parent] for name in ("S1", "S2")]
     found = [t[3] for t in texts("sub-language")]
     total += len(wanted)
     good += sum(a == b for a, b in zip(found, wanted)) if len(found) == len(wanted) else 0
