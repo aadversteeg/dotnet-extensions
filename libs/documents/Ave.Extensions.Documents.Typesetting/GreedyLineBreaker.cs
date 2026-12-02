@@ -193,8 +193,9 @@ public static class GreedyLineBreaker
     /// width stays as it is. The running sum that finds the first piece that no longer fits stays exact; the line it
     /// finds is checked with the rounded widths, and an earlier break is tried when that does not fit (WHERE THE LINE
     /// ENDS). Cases <c>ta-items</c>, <c>ta-items-right</c> and <c>ta-items-fit</c> of <c>tools/reference/chromium</c>.</param>
-    /// <param name="tailoring">Which rules find the places where a line may end: the standard's (the default) or those of
-    /// Chromium's print (<see cref="LineBreaking.ChromiumLineBreaking"/>).</param>
+    /// <param name="tailoring">Which rules find the places where a line may end: the standard's (the default), those of
+    /// Chromium's print (<see cref="LineBreaking.ChromiumLineBreaking"/>) or ReportViewer's table
+    /// (<see cref="LineBreaking.ReportViewerLineBreaking"/>).</param>
     /// <returns>The lines, top to bottom (empty when the paragraph has no visible text), or a shaping error.</returns>
     public static Result<ValueList<TextLine>, Error> BreakLines(
         IReadOnlyList<ValueList<ShapedGlyph>> runs, IReadOnlyList<RunWhiteSpace> modes, double availableWidth, LineShaper reshape, IReadOnlyList<LineEndShaping> atSpace,
@@ -231,6 +232,21 @@ public static class GreedyLineBreaker
                         return Result<ValueList<TextLine>, Error>.Failure(taken.Error);
                     }
 
+                    var cut = shaping.CutIfOverflowing(lineStart, taken.Value, candidates[0], room, textItemStep);
+                    if (cut.IsFailure)
+                    {
+                        return Result<ValueList<TextLine>, Error>.Failure(cut.Error);
+                    }
+
+                    if (cut.Value is { } piece)
+                    {
+                        // THE RULE FOR A CUT WORD: the line ends inside its first word; the rest of that word starts the next.
+                        Add(lines, paragraph.Rules, piece.Glyphs, forced: false, textItemStep, wordBreak: false);
+                        (lineStart, occupied, index) = (piece.Offset, false, paragraph.SegmentAt(piece.Offset));
+                        candidates.Clear();
+                        continue;
+                    }
+
                     Add(lines, paragraph.Rules, taken.Value.Glyphs, forced: false, textItemStep, shaping.EndsAtWordBreak(lineStart, segments[taken.Value.Segment].Start));
                     lineStart = segments[taken.Value.Segment].Start;
                     occupied = false;
@@ -252,6 +268,24 @@ public static class GreedyLineBreaker
                     return Result<ValueList<TextLine>, Error>.Failure(line.Error);
                 }
 
+                // A line before a forced break that is one word too wide for it is cut (THE RULE FOR A CUT WORD).
+                if (!Fitting.Fits(WidthOf(line.Value, textItemStep), room) && (candidates.Count == 0 || candidates[^1] != index))
+                {
+                    var alone = shaping.Cut(lineStart, segment.End, room, textItemStep);
+                    if (alone.IsFailure)
+                    {
+                        return Result<ValueList<TextLine>, Error>.Failure(alone.Error);
+                    }
+
+                    if (alone.Value is { } piece)
+                    {
+                        Add(lines, paragraph.Rules, piece.Glyphs, forced: false, textItemStep, wordBreak: false);
+                        (lineStart, occupied, index) = (piece.Offset, false, paragraph.SegmentAt(piece.Offset));
+                        candidates.Clear();
+                        continue;
+                    }
+                }
+
                 // The line before a forced break, shaped as it is, may not fit where its glyphs in the paragraph did: then it
                 // breaks before one of its pieces, as any other line.
                 if (candidates.Count > 0 && candidates[^1] == index && !Fitting.Fits(WidthOf(line.Value, textItemStep), room))
@@ -260,6 +294,20 @@ public static class GreedyLineBreaker
                     if (taken.IsFailure)
                     {
                         return Result<ValueList<TextLine>, Error>.Failure(taken.Error);
+                    }
+
+                    var cut = shaping.CutIfOverflowing(lineStart, taken.Value, candidates[0], room, textItemStep);
+                    if (cut.IsFailure)
+                    {
+                        return Result<ValueList<TextLine>, Error>.Failure(cut.Error);
+                    }
+
+                    if (cut.Value is { } piece)
+                    {
+                        Add(lines, paragraph.Rules, piece.Glyphs, forced: false, textItemStep, wordBreak: false);
+                        (lineStart, occupied, index) = (piece.Offset, false, paragraph.SegmentAt(piece.Offset));
+                        candidates.Clear();
+                        continue;
                     }
 
                     Add(lines, paragraph.Rules, taken.Value.Glyphs, forced: false, textItemStep, shaping.EndsAtWordBreak(lineStart, segments[taken.Value.Segment].Start));
@@ -288,7 +336,25 @@ public static class GreedyLineBreaker
                 return Result<ValueList<TextLine>, Error>.Failure(last.Error);
             }
 
-            if (candidates.Count == 0 || Fitting.Fits(WidthOf(last.Value, textItemStep), room))
+            var fits = Fitting.Fits(WidthOf(last.Value, textItemStep), room);
+            if (!fits && candidates.Count == 0)
+            {
+                // One word too wide for the line: cut (THE RULE FOR A CUT WORD), or it overflows.
+                var alone = shaping.Cut(lineStart, paragraph.Text.Length, room, textItemStep);
+                if (alone.IsFailure)
+                {
+                    return Result<ValueList<TextLine>, Error>.Failure(alone.Error);
+                }
+
+                if (alone.Value is { } piece)
+                {
+                    Add(lines, paragraph.Rules, piece.Glyphs, forced: false, textItemStep, wordBreak: false);
+                    lineStart = piece.Offset;
+                    continue;
+                }
+            }
+
+            if (candidates.Count == 0 || fits)
             {
                 AddLast(lines, paragraph.Rules, last.Value, textItemStep);
 
@@ -314,6 +380,20 @@ public static class GreedyLineBreaker
             if (taken.IsFailure)
             {
                 return Result<ValueList<TextLine>, Error>.Failure(taken.Error);
+            }
+
+            var cutLast = shaping.CutIfOverflowing(lineStart, taken.Value, candidates[0], room, textItemStep);
+            if (cutLast.IsFailure)
+            {
+                return Result<ValueList<TextLine>, Error>.Failure(cutLast.Error);
+            }
+
+            if (cutLast.Value is { } pieceOfLast)
+            {
+                // The candidates all lie after the cut, inside the rest of the paragraph.
+                Add(lines, paragraph.Rules, pieceOfLast.Glyphs, forced: false, textItemStep, wordBreak: false);
+                lineStart = pieceOfLast.Offset;
+                continue;
             }
 
             Add(lines, paragraph.Rules, taken.Value.Glyphs, forced: false, textItemStep, shaping.EndsAtWordBreak(lineStart, segments[taken.Value.Segment].Start));
@@ -426,6 +506,9 @@ public static class GreedyLineBreaker
 
     /// <summary>The line that is taken, and the segment the next line starts with.</summary>
     private sealed record Taken(List<BreakableSegments.RunGlyph> Glyphs, int Segment);
+
+    /// <summary>The line that ends inside a word (THE RULE FOR A CUT WORD), and the offset in the text the next line starts at.</summary>
+    private sealed record CutLine(List<BreakableSegments.RunGlyph> Glyphs, int Offset);
 
     /// <summary>One line of the paragraph from a start to an end: its glyphs in parts that the paragraph's lookups find in
     /// one step each.</summary>
@@ -569,6 +652,83 @@ public static class GreedyLineBreaker
 
             return Line(start, paragraph.Segments[candidates[0]].Start, breaksHere: true)
                 .OnSuccessMap(line => new Taken(line, candidates[0]));
+        }
+
+        /// <summary>The cut of the line from <paramref name="start"/> when the line <paramref name="taken"/> from it is the one
+        /// before its first candidate (<paramref name="first"/>, the segment after its first word) and does not fit: the line
+        /// has no other place to end (THE RULE FOR A CUT WORD). Null when it fits, ends later, or cannot be cut.</summary>
+        public Result<CutLine?, Error> CutIfOverflowing(int start, Taken taken, int first, double room, double textItemStep)
+        {
+            var end = paragraph.Segments[first].Start;
+            return taken.Segment != first || Fitting.Fits(WidthOf(taken.Glyphs, textItemStep) + PartsOf(start, end, breaksHere: true).UnshownHyphen, room)
+                ? Result<CutLine?, Error>.Success(null)
+                : Cut(start, end, room, textItemStep);
+        }
+
+        /// <summary>
+        /// THE RULE FOR A CUT WORD (<c>overflow-wrap: anywhere</c>, CSS Text 3 §5.5): a line from <paramref name="start"/>
+        /// whose first word, up to <paramref name="end"/>, fits no line, is cut between two glyph clusters: after the most
+        /// clusters that fit, shaped as the line shows them, and after one cluster when none fits. A place is a cut only
+        /// where the character before it lies in a run that breaks anywhere (<see cref="BreakableSegments.LineEndRules.BreaksAnywhere"/>),
+        /// with drawn text before it and drawn text or a space after it: no forced break or edge of an inline box on either
+        /// side. So a word whose first character alone is wider than the line keeps that character on the line and the
+        /// space after it starts the next one, where it would hang after a character that fits (<c>t2-digits-8</c>: the
+        /// narrowest boxes print <c>1</c>, <c>2</c>, a space, <c>3</c>, <c>4</c> where wider ones print <c>1</c>, <c>2 </c>,
+        /// <c>3</c>, <c>4</c>). The line ends at no word break and shows no hyphen. Measured on ReportViewer's print (README of <c>tools/reference/reportviewer</c>,
+        /// Break places per character): cases <c>breaks-letters</c>, <c>breaks-digits</c>, <c>breaks-long-words</c>,
+        /// <c>breaks-soft-hyphen-widths</c>, <c>t2-digits-8</c>. Null when the word has no such place.
+        /// </summary>
+        /// <remarks>BOUNDED WORK: the places in one pass over the word's glyphs, the most that fit by a binary search on
+        /// the paragraph's widths, then at most <see cref="MaxEarlierBreaksTried"/> + 1 lines shaped as they are.</remarks>
+        public Result<CutLine?, Error> Cut(int start, int end, double room, double textItemStep)
+        {
+            var text = paragraph.Text;
+            var places = new List<int>();
+            for (var index = paragraph.FirstEndingAfter(start); index < _glyphs.Length && _glyphs[index].Start < end; index++)
+            {
+                var place = _glyphs[index].Start;
+                if (place > start && (places.Count == 0 || places[^1] != place) && IsDrawn(place - 1) && (IsDrawn(place) || text[place] == ' ')
+                    && paragraph.Rules.BreaksAnywhere(paragraph.RunOf(place - 1)))
+                {
+                    places.Add(place);
+                }
+            }
+
+            if (places.Count == 0)
+            {
+                return Result<CutLine?, Error>.Success(null);
+            }
+
+            var (low, high, most) = (0, places.Count - 1, 0);
+            while (low <= high)
+            {
+                var middle = (low + high) / 2;
+                if (Fitting.Fits(Width(start, places[middle]), room))
+                {
+                    (most, low) = (middle, middle + 1);
+                }
+                else
+                {
+                    high = middle - 1;
+                }
+            }
+
+            for (var (at, tried) = (most, 0); ; at--, tried++)
+            {
+                var line = Line(start, places[at], breaksHere: true);
+                if (line.IsFailure)
+                {
+                    return Result<CutLine?, Error>.Failure(line.Error);
+                }
+
+                if (at == 0 || tried >= MaxEarlierBreaksTried || Fitting.Fits(WidthOf(line.Value, textItemStep), room))
+                {
+                    return Result<CutLine?, Error>.Success(new CutLine(line.Value, places[at]));
+                }
+            }
+
+            bool IsDrawn(int offset) => !char.IsWhiteSpace(text[offset])
+                && _glyphs[paragraph.FirstEndingAfter(offset)].Glyph.Edge == InlineBoxEdge.None;
         }
 
         /// <summary>The glyphs of the line from <paramref name="start"/> to <paramref name="end"/>: its parts, its content
