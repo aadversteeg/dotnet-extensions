@@ -548,7 +548,8 @@ public enum LengthRounding
     /// the page area (of the header area and of the footer area for their own text), with "to the nearest" a half going
     /// away from zero. Nothing but text follows the policy; boxes and clips are where layout puts them.
     /// <list type="number">
-    /// <item>A line's width is its advances summed (<see cref="TextAdvances"/>) to the nearest thousandth, and a line keeps
+    /// <item>A line's width is its advances summed (<see cref="TextAdvances"/>) to the nearest thousandth (for its alignment,
+    /// the line's own text shaped alone, the space at its end included), and a line keeps
     /// its last word while the content width to the nearest thousandth is at least that width.</item>
     /// <item>A line starts at the content left plus: nothing when aligned left; the content width to the nearest
     /// thousandth less the line's width when aligned right; half the free width (the content width less the line's width)
