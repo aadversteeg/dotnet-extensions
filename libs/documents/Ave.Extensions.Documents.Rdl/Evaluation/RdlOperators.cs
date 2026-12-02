@@ -235,8 +235,8 @@ internal static class RdlOperators
 
     /// <summary>A date read from a string in the report's language: <c>yyyy-MM-dd</c> or the language's short date, with
     /// a time after it: <c> HH:mm:ss</c>, or the language's long time after the short date (measured,
-    /// <c>data-guessed-values</c>: en-US reads <c>3/15/2026 2:30:05 PM</c> and not <c>15-3-2026 14:30:05</c>, nl-NL the
-    /// other way round). Not measured: <c>THH:mm:ss</c>.</summary>
+    /// <c>data-guessed-values</c>: en-US reads <c>3/15/2026 2:30:05 PM</c> and not <c>15-3-2026 14:30:05</c>, nl-NL
+    /// reads the second and not the first). Not measured: <c>THH:mm:ss</c>.</summary>
     private static bool TryDate(string text, RdlLanguage language, out DateTime value)
     {
         var trimmed = text.Trim();

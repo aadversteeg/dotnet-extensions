@@ -269,7 +269,8 @@ internal sealed class RdlEvaluator
             }
 
             // Measured (data-parameter-*): a null and an empty text for a String parameter that is neither Nullable nor
-            // AllowBlank are refused; an Integer may have spaces around its digits. Not measured: which of the two
+            // AllowBlank are refused; an Integer may have spaces around its digits (not measured: tabs and other white
+            // space around them, here taken as spaces are). Not measured: which of the two
             // properties refuses which (here Nullable the null, AllowBlank the empty text), the same checks on a default
             // value (here as on a given one); of several default values the first counts.
             if (text is null && parameter.Nullable != true)
@@ -601,7 +602,9 @@ internal sealed class RdlEvaluator
     /// guesses", <c>data-group-key-*</c>): an Int64 and a Double do not, nor a Double and a Decimal, in either order
     /// ("Cannot compare data of types System.Int64 and System.Double"); an Int32 compares with every number type, and an
     /// Int64 with a Decimal. Measured for keys equal as numbers, which are the keys that meet here; not measured: keys
-    /// of those types that differ (here they never meet, each its own group).</summary>
+    /// of those types that differ (here they never meet, each its own group), and that the refusal depends on the order of
+    /// the rows (a key meets its group's first key only: Int32 1, Int64 1, Double 1 is one group, Int64 1, Int32 1,
+    /// Double 1 is refused).</summary>
     private static bool Compares(RdlValueKind a, RdlValueKind b) =>
         (a, b) is not ((RdlValueKind.Int64, RdlValueKind.Double) or (RdlValueKind.Double, RdlValueKind.Int64)
             or (RdlValueKind.Double, RdlValueKind.Decimal) or (RdlValueKind.Decimal, RdlValueKind.Double));
@@ -836,7 +839,8 @@ internal sealed class RdlEvaluator
         }
 
         // Whole numbers and Doubles add as Doubles: measured, "Sum(Qty * Weight)", data-sum-kinds and
-        // data-guessed-values (Int64 3037000500 and 1 sum to a Double, and so do Int32 and Int64 values together).
+        // data-guessed-values (Int64 3037000500 and 1 sum to a Double, and so do Int32 and Int64 values together). Not
+        // measured: a Sum over a value that is the seven-digit quotient of Decimals past their range (here a Double).
         return values.Sum(RdlOperators.ToDouble);
     }
 }

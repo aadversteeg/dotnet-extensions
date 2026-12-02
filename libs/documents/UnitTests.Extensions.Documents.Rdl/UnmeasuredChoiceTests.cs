@@ -56,4 +56,27 @@ public class UnmeasuredChoiceTests
         var text = Report(Textbox("=Parameters!S.Value"), "<ReportParameters><ReportParameter Name=\"S\"><DataType>String</DataType><DefaultValue><Values><Value></Value></Values></DefaultValue></ReportParameter></ReportParameters>");
         EvaluationTests.Evaluate(text, new RdlData()).Result.Error.Parts().Single().Code.Should().Be(RdlErrorCodes.Data.Parameter);
     }
+
+    [Fact]
+    public void Not_measured_a_sum_over_the_seven_digit_quotient_is_a_double() =>
+        Print("=Sum(Fields!Dec.Value / ((Fields!Price.Value - 1) / 2))").Should().Be("1.58456325028529E+29");
+
+    [Fact]
+    public void Not_measured_an_integer_parameter_with_tabs_around_its_digits_is_the_number()
+    {
+        var text = Report(Textbox("=Parameters!P.Value + 1"), "<ReportParameters><ReportParameter Name=\"P\"><DataType>Integer</DataType></ReportParameter></ReportParameters>");
+        ReferenceData.Printing(EvaluationTests.Evaluated(text, new RdlData { Parameters = [new RdlParameter("P", "\t12\t")] })).Single().Text.Should().Be("13");
+    }
+
+    [Theory]
+    [InlineData(new[] { "I", "L", "Dbl" }, false)]
+    [InlineData(new[] { "L", "I", "Dbl" }, true)]
+    public void Not_measured_the_group_key_refusal_depends_on_the_order_of_the_rows(string[] order, bool refused)
+    {
+        RdlValue One(string field) => field switch { "I" => (RdlValue)1, "L" => (RdlValue)1L, _ => (RdlValue)1.0 };
+        var group = "<Group Name=\"G\"><GroupExpressions><GroupExpression>=Fields!K.Value</GroupExpression></GroupExpressions></Group>";
+        var tablix = $"<Tablix Name=\"T\"><TablixBody><TablixColumns><TablixColumn><Width>1in</Width></TablixColumn></TablixColumns><TablixRows><TablixRow><Height>1in</Height><TablixCells><TablixCell><CellContents><Textbox Name=\"C\"><Paragraphs><Paragraph><TextRuns><TextRun><Value>=CountRows()</Value></TextRun></TextRuns></Paragraph></Paragraphs></Textbox></CellContents></TablixCell></TablixCells></TablixRow></TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy><TablixRowHierarchy><TablixMembers><TablixMember>{group}</TablixMember></TablixMembers></TablixRowHierarchy><DataSetName>K</DataSetName></Tablix>";
+        var data = new RdlData { DataSets = [new RdlDataSet("K", ["K"], [.. order.Select(field => (Ave.Extensions.Documents.Core.ValueList<RdlValue>)[One(field)])])] };
+        EvaluationTests.Evaluate(Report(tablix, DataSets(DataSet("K", "K"))), data).Result.IsFailure.Should().Be(refused);
+    }
 }
