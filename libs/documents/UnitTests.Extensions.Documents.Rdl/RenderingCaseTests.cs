@@ -169,7 +169,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         drift-tall | equal | 0
         drift-two-columns | open | boxes 0.114/23.124 (0 -5.779 0 -5.779) text 0.072/8.332 (0 -8.332); fills 184, clips 368, texts 116 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only (each column by its own boxes)
         fill-colours | equal | 0
-        image-sizing | listed | boxes 323/1258.104 (0 0 0 0) text 0; clips 7 | the reference draws each image inside a clip of its box (README, Images), which cuts nothing as the picture fills the box less its padding or lies inside it; the engine draws no clip around an image, and every image is equal
+        image-sizing | listed | boxes 323/1258.104 (0 0 0 0) text 0; clips 7 | every image is equal in place and size; the print draws each image inside a clip, its box less its padding (measured in clips.txt), and every image lies inside its clip, so the clip cuts nothing; the engine draws no clip around an image
         layout-body-end-grow | equal | 0
         layout-body-end-grow-consume-false | equal | 0
         layout-body-end-hidden | equal | 0
@@ -220,7 +220,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         layout-rect-nested-consume-false | equal | 0
         layout-zero-height | equal | 0
         layout-zero-height-ties | equal | 0
-        overlap-kinds | listed | boxes 42/84 (0 0 0 0) text 0; clips 2 | the reference draws each image inside a clip of its box (README, Images), which cuts nothing as the picture fills the box less its padding or lies inside it; the engine draws no clip around an image, and every image is equal
+        overlap-kinds | listed | boxes 42/84 (0 0 0 0) text 0; clips 2 | every image is equal in place and size; the print draws each image inside a clip, its box less its padding (measured in clips.txt), and every image lies inside its clip, so the clip cuts nothing; the engine draws no clip around an image
         overlap-order | equal | 0
         overlap-push | equal | 0
         page-body-grow-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area

@@ -579,8 +579,9 @@ var pdf = RdlReport.Parse(File.ReadAllText("hours.rdlc"), "hours.rdlc")
 
 A report has no title or author of its own: give them, with the language where the report names none, in
 `RdlRenderOptions.Metadata` (`new DocumentMetadata("Hours", "Example Ltd") { Language = "en-GB" }`). They become the
-PDF's document information, and with a title and a language a report can be written as PDF/UA
-(`PdfRenderOptions.Profile`).
+PDF's document information; a language that is not a language tag is refused. With a title and a language a report
+without images can be written as PDF/UA (`PdfRenderOptions.Profile`); the front-end gives an image no alternative text,
+so the PDF/UA rules refuse a report with an image.
 
 Each report item becomes a box at its designed place, laid out by the placed algorithm: an item that grows pushes the
 items under it down, by the reference's rules ("How the reference places things" in `tools/reference/reportviewer`).
