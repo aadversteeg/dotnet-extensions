@@ -790,7 +790,9 @@ breaks by dictionary or by syllable), which is refused today for its glyphs.
 What stays refused: every value of `word-break`, `overflow-wrap` (and `word-wrap`), `line-break` and `hyphens` but the
 initial one. Chromium breaks between any two letters under `word-break: break-all`, `overflow-wrap: anywhere` or
 `break-word` and `line-break: anywhere`, and hyphenates English words by its dictionary under `hyphens: auto` with
-`lang="en"`; the engine has neither.
+`lang="en"`; the engine has no `word-break`, `line-break` or `hyphens: auto`. It has `overflow-wrap: anywhere`
+(`TextStyle.OverflowWrap`, which the RDL front-end uses), but the HTML front-end does not map it yet and refuses the
+property as before.
 
 Documents built in code (the fluent front-end) follow the standard rules (`LineBreakRules.Standard`, the default).
 
