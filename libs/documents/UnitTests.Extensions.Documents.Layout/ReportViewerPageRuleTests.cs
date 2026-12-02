@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.Documents.Layout;
@@ -131,5 +132,52 @@ public class ReportViewerPageRuleTests
         var drift = 0.0001 * 72 / 25.4;
         Fills(page, left[59].Style.Background!.Value).Single().Origin.Y.Should().BeApproximately(20 + (59 * 20.184) + (59 * drift), 1e-6);
         Fills(page, right[199].Style.Background!.Value).Single().Origin.Y.Should().BeApproximately(20 + (199 * 20.184) + (199 * drift), 1e-6);
+    }
+
+    // A long table.
+
+    private static readonly LayoutProfile Sheets = new() { PlacedOverflow = PlacedOverflow.SheetCutIntoPages };
+
+    /// <summary>A placed table of <paramref name="rows"/> rows of 18 pt, one cell each with a centred border, on pages of
+    /// 300 × 200 pt.</summary>
+    private static StyledDocument LongTable(int rows)
+    {
+        var next = 10;
+        Box Cell() => new(new NodeId(next++), SemanticRole.TableCell, LayoutAlgorithmId.Flow,
+            BoxStyle.Initial with { BorderPlacement = BorderPlacement.CentredCutByContainer, Border = Border.All(new BorderSide(1.Pt(), Color.Black)), TableHeight = 18.Pt() }, [], Models.At(0));
+        var body = Enumerable.Range(0, rows).Select(_ => new Box(new NodeId(next++), SemanticRole.TableRow, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.Row, TableHeight = 18.Pt() }, [Cell()], Models.At(0))).ToArray();
+        var table = new Box(new NodeId(next++), SemanticRole.Table, LayoutAlgorithmId.Tracks,
+            BoxStyle.Initial with { Columns = [(TrackSize)100.Pt()], Placement = new Placement(0.Pt(), 0.Pt(), 100.Pt(), 18.Pt()) { Grows = true } },
+            [new Box(new NodeId(next++), SemanticRole.TableBody, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.RowGroup }, [.. body], Models.At(0))], Models.At(0));
+        return Report(Sheets, 300, 200, table);
+    }
+
+    /// <summary>A table over pages costs time linear in its rows: its layout (one grid line's group found without a walk back
+    /// over the group, each row's cells and lines found once per page) and its pages (each page finds the rows and lines
+    /// it shows without a walk over all of them). Four times the rows take less than eight times as long, best of three
+    /// (a quadratic cost takes sixteen times as long: 8,000 rows took 6.4 s and 16,000 rows 26 s before).</summary>
+    [Fact]
+    public void A_table_over_pages_takes_time_linear_in_its_rows()
+    {
+        static double Seconds(int rows)
+        {
+            var document = LongTable(rows);
+            var best = double.PositiveInfinity;
+            for (var run = 0; run < 3; run++)
+            {
+                var watch = Stopwatch.StartNew();
+                var pages = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set) with { MaxPages = 10_000 }, document);
+                watch.Stop();
+                pages.IsSuccess.Should().BeTrue(pages.IsFailure ? pages.Error.ToString() : string.Empty);
+                pages.Value.Count.Should().Be((int)Math.Ceiling(rows * 18 / 160.0 - 1e-9));
+                best = Math.Min(best, watch.Elapsed.TotalSeconds);
+            }
+
+            return best;
+        }
+
+        Seconds(500);
+        var (small, large) = (Seconds(3_000), Seconds(12_000));
+        large.Should().BeLessThan(8 * small, "{0} rows took {1:F3} s and {2} rows {3:F3} s", 3_000, small, 12_000, large);
     }
 }

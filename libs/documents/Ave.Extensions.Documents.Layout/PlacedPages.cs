@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 
@@ -38,22 +39,24 @@ internal static class PlacedPages
     {
         var (top, bottom) = (sheet.Ends.Start(page), sheet.Ends.Start(page + 1));
         var area = new Rect(new Point(0, 0), new Size(sheet.Width, bottom - top));
-        var shown = Window(sheet.Painted, 0, top, bottom).Select(child => child with { Offset = new Point(child.Offset.X, child.Offset.Y - top) });
+        var shown = Window(sheet.Painted, 0, sheet.Ends, page, placed: true).Select(child => child with { Offset = new Point(child.Offset.X, child.Offset.Y - top) });
         var fragment = new BoxFragment(sheet.Box, area.Size, [.. shown, .. PlacedLayout.OwnBorder(sheet.Box, area)]);
         return LayoutResult.Place(fragment, page + 1 < sheet.Pages ? new PlacedBreakToken(page + 1) { Sheet = sheet } : null);
     }
 
-    /// <summary>The fragments that show between <paramref name="top"/> and <paramref name="bottom"/> of the sheet, at any
-    /// depth: a line when its top lies there, any other fragment when some of it does; <paramref name="y"/> is the top of
-    /// the fragments' parent on the sheet. Among the children of a placed box (<paramref name="placed"/>) the lines of a
-    /// child's centred border follow the child: they are drawn on every page that shows the child and on no other, as the
-    /// reference draws a border with its box (<c>page-rect-cross-keep</c>: a box moved to the next page draws no line on
-    /// the page before, though its top line reaches 0.5 pt above the page end).</summary>
-    private static IEnumerable<PlacedFragment> Window(IEnumerable<PlacedFragment> children, double y, double top, double bottom, bool placed = true)
+    /// <summary>The fragments that show on page <paramref name="page"/> of the sheet, at any depth: a line when its top
+    /// lies on it, any other fragment when some of it does; <paramref name="y"/> is the top of the fragments' parent on the
+    /// sheet. Among the children of a placed box (<paramref name="placed"/>) the lines of a child's centred border follow
+    /// the child: they are drawn on every page that shows the child and on no other, as the reference draws a border with
+    /// its box (<c>page-rect-cross-keep</c>: a box moved to the next page draws no line on the page before, though its top
+    /// line reaches 0.5 pt above the page end).</summary>
+    private static IEnumerable<PlacedFragment> Window(ValueList<PlacedFragment> children, double y, PageEnds ends, int page, bool placed)
     {
+        var (top, bottom) = (ends.Start(page), ends.Start(page + 1));
         bool? last = null;
-        foreach (var child in children)
+        foreach (var index in placed ? Enumerable.Range(0, children.Count) : Pages.Of(children, y, ends).On(page))
         {
+            var child = children[index];
             var at = y + child.Offset.Y;
             switch (child.Fragment)
             {
@@ -68,7 +71,7 @@ internal static class PlacedPages
                     last = Shows(at, box.Size.Height, top, bottom);
                     if (last == true)
                     {
-                        yield return child with { Fragment = box with { Children = [.. Window(box.Children, at, top, bottom, box.Box.Layout == LayoutAlgorithmId.Placed)] } };
+                        yield return child with { Fragment = box with { Children = [.. Window(box.Children, at, ends, page, box.Box.Layout == LayoutAlgorithmId.Placed)] } };
                     }
 
                     break;
@@ -84,6 +87,49 @@ internal static class PlacedPages
                     break;
             }
         }
+    }
+
+    /// <summary>
+    /// The pages each child of one fragment reaches, so a page finds its children without a walk over all of them on every
+    /// page (a table's rows and grid lines, a paragraph's lines): each child is listed under every page from the one that
+    /// holds its top to the one that holds its bottom, in the children's own order, the drawing order. The lists cost one
+    /// entry per child and page it reaches, as drawing them does. The children of a placed box are few, and a child's
+    /// border lines follow it: they are walked whole. Made once per list of children and kept with it.
+    /// </summary>
+    private sealed class Pages
+    {
+        private static readonly ConditionalWeakTable<PlacedFragment[], Pages> Made = new();
+        private readonly Dictionary<int, List<int>> _onPage = [];
+        private readonly double _y;
+
+        private Pages(double y) => _y = y;
+
+        public static Pages Of(ValueList<PlacedFragment> children, double y, PageEnds ends)
+        {
+            var items = System.Runtime.InteropServices.ImmutableCollectionsMarshal.AsArray(children.Items)!;
+            if (Made.TryGetValue(items, out var made) && made._y == y)
+            {
+                return made;
+            }
+
+            var pages = new Pages(y);
+            for (var index = 0; index < items.Length; index++)
+            {
+                var top = y + items[index].Offset.Y;
+                var height = items[index].Fragment is LineFragment ? 0 : items[index].Fragment.Size.Height;
+                var last = ends.PageOf(Math.Max(top, top + height - Fitting.TolerancePoints));
+                for (var page = ends.PageOf(top); page <= last; page++)
+                {
+                    (pages._onPage.TryGetValue(page, out var list) ? list : pages._onPage[page] = []).Add(index);
+                }
+            }
+
+            Made.AddOrUpdate(items, pages);
+            return pages;
+        }
+
+        /// <summary>The children that reach page <paramref name="page"/>, in their own order.</summary>
+        public IReadOnlyList<int> On(int page) => _onPage.TryGetValue(page, out var list) ? list : [];
     }
 
     private static bool Shows(double at, double height, double top, double bottom) =>
@@ -148,6 +194,10 @@ internal sealed record PageEnds(double First, double Step)
     /// <summary>The first page end below <paramref name="y"/>; the next one when <paramref name="y"/> is a page end.</summary>
     public double EndAfter(double y) =>
         y < First - Fitting.TolerancePoints ? First : First + ((Math.Floor(((y - First) / Step) + 1e-9) + 1) * Step);
+
+    /// <summary>The page (from 0) that holds <paramref name="y"/>; a page end starts the page after it.</summary>
+    public int PageOf(double y) =>
+        y < First - Fitting.TolerancePoints ? 0 : 1 + (int)Math.Floor(((y - First) / Step) + 1e-9);
 
     /// <summary>True when a part from <paramref name="top"/>, <paramref name="height"/> high, reaches past the page end
     /// below its top.</summary>
