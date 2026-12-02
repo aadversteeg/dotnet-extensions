@@ -131,6 +131,45 @@ public class ReportViewerTextRuleTests
         Origin(line).Start.Should().BeApproximately(362 + (Math.Floor((free / 0.072) + 0.5) * 0.072), 1e-9);
     }
 
+    [Theory]
+    // A box whose content width lies exactly on half a thousandth below the line's width on the grid is, to the nearest
+    // thousandth (a half goes away from zero), as wide as the line: the line keeps its last word; a hair narrower wraps it.
+    [InlineData("The quick brown fox jumps", 10)]
+    [InlineData("Seven wide words cover it", 7.5)]
+    [InlineData("Totals and Values at Year end", 9)]
+    [InlineData("WWWW MMMM", 14)]
+    public void At_a_tie_of_the_wrap_rule_the_content_width_goes_up_and_the_line_keeps_its_last_word(string text, double size)
+    {
+        var one = Lines(text, size, 2, 2, 400)[0];
+        var width = Math.Floor((((TextFragment)one.Line.Children.First(child => child.Fragment is TextFragment).Fragment).Size.Width / 0.072) + 0.5) * 0.072;
+
+        Lines(text, size, 2, 2, width - 0.036).Should().HaveCount(1, "{0} thousandths less a half is {0} to the nearest", Math.Round(width / 0.072));
+        Lines(text, size, 2, 2, width - 0.0361).Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void A_centred_line_off_the_grid_puts_its_content_left_and_its_half_free_width_on_the_grid_apart()
+    {
+        // Content left 362.0432 pt (4,750.6 thousandths from the page area: 4,751 on the grid), AVAVAV at 14 pt measured 737
+        // thousandths in 156 pt: half the free width 51.468 pt is 715 thousandths, 51.48 pt. The start is 362.072 + 51.48;
+        // the sum put on the grid at once would give 413.48.
+        var line = Lines("AVAVAV", 14, 342.0432, 2, 156, TextAlign.Center)[0];
+
+        Origin(line).Start.Should().BeApproximately(362.072 + 51.48, 1e-9);
+    }
+
+    [Fact]
+    public void A_glyph_is_drawn_at_its_advance_in_thousandths_of_an_em_cut_not_to_the_nearest()
+    {
+        // Lato's N is 1,527 of 2,000 units, 763.5 thousandths of an em: drawn at 763 (cut), so NNN at 10 pt is 22.89 pt,
+        // where the nearest thousandth would give 22.92.
+        var line = Lines("NNN", 10, 2, 2, 200)[0];
+        var text = (TextFragment)line.Line.Children.First(child => child.Fragment is TextFragment).Fragment;
+
+        TestFonts.Regular.AdvanceWidth(TestFonts.Regular.GlyphFor(new System.Text.Rune('N')).Value).Should().Be(1527);
+        text.Glyphs.Sum(glyph => glyph.Advance).Should().BeApproximately(3 * 0.763 * 10, 1e-9);
+    }
+
     [Fact]
     public void A_line_keeps_its_last_word_while_the_content_width_to_the_nearest_thousandth_is_at_least_its_width()
     {

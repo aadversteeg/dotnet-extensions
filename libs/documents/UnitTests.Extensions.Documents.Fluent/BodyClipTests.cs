@@ -212,4 +212,17 @@ public class BodyClipTests
         result.Error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.LayoutProfile);
         result.Error.Message.Should().StartWith("The body clip policy must be None or BodyArea.");
     }
+
+    [Fact]
+    public void A_profile_that_names_no_text_advances_or_text_clip_value_is_refused()
+    {
+        var document = Document([Paragraph("a")], title: "Title", language: "en").FontFamily("Lato");
+
+        var advances = DocumentTranslator.ToModel(document with { Profile = document.Profile with { TextAdvances = (TextAdvances)7 } });
+        advances.Error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.LayoutProfile);
+        advances.Error.Message.Should().StartWith("The text advances policy must be Shaped or MeasuredKernedDrawnPlain.");
+        var clip = DocumentTranslator.ToModel(document with { Profile = document.Profile with { TextClip = (TextClip)7 } });
+        clip.Error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.LayoutProfile);
+        clip.Error.Message.Should().StartWith("The text clip policy must be None or ContentBox.");
+    }
 }

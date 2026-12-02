@@ -391,6 +391,20 @@ public class RdlRenderingTests
         RdlBoxGenerator.Generate(Report(Table("0.001pt")), Empty(38), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
     }
 
+    /// <summary>The least row height takes one line as the layout makes it: the Windows ascent and descent at the size, each
+    /// to the nearest thousandth of an inch (Lato 10 pt: 11.16 + 3.024 pt), with the padding, 18.184 pt. Eight rows from
+    /// 14.528 pt end at the page area's bottom, 160 pt, and are taken; from 14.53 pt they end 0.002 pt below it and are
+    /// refused. A descent or ascent not on the grid would move that boundary by eight times its difference.</summary>
+    [Fact]
+    public void The_least_row_height_is_one_line_by_the_Windows_metrics_each_to_the_nearest_thousandth()
+    {
+        var options = new RdlBoxOptions { Fonts = Options.Fonts };
+        string At(string top) => Table("0.001pt").Replace("<Top>10pt</Top>", $"<Top>{top}pt</Top>", StringComparison.Ordinal);
+
+        RdlBoxGenerator.Generate(Report(At("14.528")), Many(8), options).IsSuccess.Should().BeTrue("8 × 18.184 pt end at 160 pt");
+        RdlBoxGenerator.Generate(Report(At("14.53")), Many(8), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+    }
+
     /// <summary>A page larger than the document model allows is refused at the page size in the definition.</summary>
     [Fact]
     public void A_page_larger_than_the_model_allows_is_refused_at_its_size()
