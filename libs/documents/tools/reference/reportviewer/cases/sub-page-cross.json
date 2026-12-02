@@ -1,0 +1,12 @@
+{
+  "report": "sub-page-cross.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "sub-page-cross.Inner.rdlc",
+      "dataSets": {}
+    }
+  }
+}

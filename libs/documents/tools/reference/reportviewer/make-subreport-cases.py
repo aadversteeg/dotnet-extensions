@@ -74,7 +74,7 @@ def section(scene, tag, height, label):
     """A page header or footer `height` high holding one textbox, with a fill of its own."""
     colour = scene.design.colour()
     scene.design.add(f"{label}.{tag}", "section", colour, 0, 0, None, height)
-    text = scene.text(f"{label}{tag}Text", 5, 2, 100, 12, value=tag, record=False)
+    text = scene.text(f"{label}{tag}Text", 5, 2, 100, 12, value=f"{label} {tag}", record=False)
     return (f"    <{tag}><Height>{pt(height)}</Height><PrintOnFirstPage>true</PrintOnFirstPage>"
             f"<PrintOnLastPage>true</PrintOnLastPage><ReportItems>{text}</ReportItems>{style_xml(colour)}</{tag}>\n")
 
@@ -286,6 +286,137 @@ def language_case(c):
             subreport(c, "S3", "Swiss", 0, 90, 150, 20, language_inner("de-CH"))], 120, {"language": "nl-NL"}
 
 
+def body_across(width):
+    """S (200 x 80 at 100, 40) holds a body `width` wide: R1 right of S and above it, R2 right of S beside it, R3 under
+    S overlapping it across, R4 right of S and under it, R5 beside S overlapping it by 10 across, L left of S."""
+    def build(c):
+        s = c.scene
+        return [subreport(c, "S", "Inner", 100, 40, 200, 80, plain_inner(60, width=width, header=None, footer=None)),
+                s.text("R1", 310, 0, 60), s.text("R2", 310, 50, 60), s.text("R3", 250, 130, 60),
+                s.text("R4", 310, 200, 60), s.text("R5", 290, 90, 60), s.text("L", 0, 50, 60)], 240, {}
+    return build
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# A subreport per table row and per list block.
+
+def in_cell(xml, cell_name, sub_xml):
+    """`xml` with the textbox of the cell `cell_name` replaced by `sub_xml`."""
+    start = xml.index(f'<Textbox Name="{cell_name}">')
+    end = xml.index("</Textbox>", start) + len("</Textbox>")
+    return xml[:start] + sub_xml.rstrip("\n") + xml[end:]
+
+
+def rows_inner(border=None):
+    """The table of `Lines` filtered on Key (one detail row of 20, columns 60 and 80), hidden when it has no rows, on a
+    body 150 x 20 with a fill."""
+    def items(s):
+        return [lines_table(s, "T", 0, 0, hidden="=(CountRows() = 0)", border=border)]
+    return Inner(items, 20, 150, data_sets={"Lines": (LINE_FIELDS, KEY_FILTER)}, parameters=KEY_PARAMETER,
+                 header=None, footer=None)
+
+
+def table_rows(row_height=30, top=10, keep=False, columns=(60, 160), border=None):
+    """A table at `top` over `Rows`: a header row (20), a detail row (`row_height`) whose second cell holds the
+    subreport with Key = the row's Name, a footer row (20); cell borders; U under the table."""
+    def build(c):
+        s = c.scene
+        b = SOLID_BLACK
+        xml = tablix(s, "T", 0, top, columns,
+                     [(20, [Cell("H1", border=b), Cell("H2", border=b)]),
+                      (row_height, [Cell("=Fields!Name.Value", border=b), Cell("sub", border=b)]),
+                      (20, [Cell("F1", border=b), Cell("F2", border=b)])],
+                     [layout.member(), layout.detail_member("T"), layout.member()])
+        sub = subreport(c, "S", "Lines", None, None, None, None, rows_inner(), keep=keep, border=border,
+                        parameters=[("Key", "=Fields!Name.Value")], record=False)
+        s.design.items.append(dict(name="S", kind="subreport", report="Lines", cell=("T", 1, 1), keep=keep,
+                                   border=border, parent="T", colour=None))
+        return [in_cell(xml, "Tr1c1", sub), s.text("U", 0, top + row_height + 50)], top + row_height + 80, {
+            "data": {"Rows": (ROW_FIELDS, None)}}
+    return build
+
+
+def list_blocks(consume=True):
+    """A list over `Rows` (one column 300 wide, blocks of 60): the block's rectangle holds N (the Name) at 5, 5, the
+    subreport at 120, 5 (150 x 20, Key = the Name) and M at 120, 30 under it; U under the list."""
+    def build(c):
+        s = c.scene
+
+        def block(scene):
+            scene.design.parents.append("Lr0c0")
+            xml = (scene.text("N", 5, 5, 100, 20, value="=Fields!Name.Value", background="#F0F0F0")
+                   + subreport(c, "S", "Lines", 120, 5, 150, 20, rows_inner(), parameters=[("Key", "=Fields!Name.Value")])
+                   + scene.text("M", 120, 30, 100, 20, value="m", background="#D0D0D0"))
+            scene.design.parents.pop()
+            return xml
+        xml = tablix(s, "L", 0, 10, (300,), [(60, [Cell(None, rectangle=block)])], [layout.detail_member("L")])
+        return [xml, s.text("U", 0, 80)], 110, {"data": {"Rows": (ROW_FIELDS, None)}, "consume": consume}
+    return build
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Nesting.
+
+def nested(c):
+    """S (Outer, Key r2) at 0, 30; Outer prints `outer ` & its Key in K, holds S (Inner, Key = Outer's Key) at 20, 25
+    and U at 0, 50 under it; Inner is `value_inner`. B under S in the parent."""
+    def outer_items(s):
+        return [s.text("K", 0, 0, 140, 20, value='="outer " & Parameters!Key.Value'),
+                subreport(c, "S", "Values", 20, 25, 150, 20, value_inner(), parameters=[("Key", "=Parameters!Key.Value")],
+                          record=False),
+                s.text("U", 0, 50, 140, 20)]
+    outer = Inner(outer_items, 80, 200, parameters=KEY_PARAMETER, header=None, footer=None)
+    return [c.scene.text("A", 0, 0), subreport(c, "S", "Outer", 0, 30, 200, 80, outer, parameters=[("Key", "r3")]),
+            c.scene.text("B", 0, 120)], 160, {}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Pages (the small page: 300 x 200, margins 20, body 240 wide; H = 160, or 105 under a header of 30 and a footer of 25).
+
+def master(c):
+    """The master shape: a header (30) and a footer (25) with fills; the body holds only S (240 x 40) at 0, 0, whose
+    definition has its own page (A4, margins 50), page header and footer, and a table over `Lines` with Key m: 14 rows
+    of 20 with cell borders."""
+    def items(s):
+        return [lines_table(s, "T", 0, 0, border=SOLID_BLACK)]
+    inner = Inner(items, 20, 240, page=A4, margin=50, data_sets={"Lines": (LINE_FIELDS, KEY_FILTER)},
+                  parameters=KEY_PARAMETER, header=20, footer=20)
+    return [subreport(c, "S", "Content", 0, 0, 240, 40, inner, parameters=[("Key", "m")])], 40, {
+        "page": SMALL, "body_width": 240, "header": 30, "footer": 25}
+
+
+def tall_inner(height, step=40):
+    """A body 200 wide and `height` high with a fill and a border, holding a textbox every `step` from 5."""
+    def items(s):
+        return [s.text(f"I{n + 1}", 10, 5 + n * step, 100, 20) for n in range(int((height - 5) // step) + 0)
+                if 5 + n * step + 20 <= height]
+    return Inner(items, height, 200, header=None, footer=None, border=SOLID_BLACK)
+
+
+def page_cross(top, height, keep=False):
+    """A at 0; S (200 x 40) at `top` holding a body `height` high; U 10 under S's designed bottom, V beside S."""
+    def build(c):
+        return [c.scene.text("A", 0, 0, 60),
+                subreport(c, "S", "Inner", 0, top, 200, 40, tall_inner(height), keep=keep),
+                c.scene.text("U", 0, top + 50, 60), c.scene.text("V", 210, top + 10, 30)], top + 50 + 40, {
+            "page": SMALL, "body_width": 240}
+    return build
+
+
+def page_rows(keep=False):
+    """`table_rows` on the small page: rows of 60 (three lines each) from 30; the third row crosses the page end."""
+    def build(c):
+        items, height, options = table_rows(row_height=20, top=10, keep=keep, columns=(60, 160))(c)
+        return items, height, dict(options, page=SMALL, body_width=240)
+    return build
+
+
+def page_wide(c):
+    """S (200 x 40) at 20, 0 holding a body 400 wide: wider than the parent's body (240) and printable width (260)."""
+    return [subreport(c, "S", "Inner", 20, 0, 200, 40, plain_inner(40, width=400, wide=True, header=None, footer=None)),
+            c.scene.text("U", 0, 50, 60)], 80, {"page": SMALL, "body_width": 240}
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # The cases.
 
@@ -310,11 +441,45 @@ DEFINITIONS = {
     "sub-param-undeclared": param_case([("Key", "r1"), ("Extra", "x")], KEY_PARAMETER),
     "sub-name-unknown": name_unknown,
     "sub-language": language_case,
+    "sub-body-no-rows": body_rows("r3"),
+    "sub-body-across": body_across(300),
+    "sub-body-across-narrow": body_across(100),
+    "sub-table-rows": table_rows(),
+    "sub-table-rows-border": table_rows(border=SOLID_BLACK),
+    "sub-list": list_blocks(),
+    "sub-list-consume-false": list_blocks(False),
+    "sub-nested": nested,
+    "sub-page-master": master,
+    "sub-page-cross": page_cross(130, 60),
+    "sub-page-cross-keep": page_cross(130, 60, keep=True),
+    "sub-page-tall": page_cross(20, 245),
+    "sub-page-tall-keep": page_cross(20, 245, keep=True),
+    "sub-page-rows": page_rows(),
+    "sub-page-rows-keep": page_rows(keep=True),
+    "sub-page-wide": page_wide,
 }
 
-# Subreport datasets per case (every subreport of the case gets these; none: no datasets).
-SUB_DATA = {}
-PARENT_DATA = {"sub-param-values": ROW_DATA}
+THREE = "\r\n".join(("a", "b", "c"))
+# Lines per key for the table cases: r1 one row, r2 two, r3 none, r4 one row of three lines.
+TABLE_LINES = lines({"r1": ["one"], "r2": ["two a", "two b"], "r4": [THREE]})
+TABLE_DATA = {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(4)}}
+PAGE_ROW_LINES = lines({f"r{n}": ["x", "y", "z"] for n in range(1, 6)})
+# Subreport datasets per case (every subreport of the case gets these; absent: LINES when it declares a dataset).
+SUB_DATA = {
+    "sub-body-no-rows": {"Lines": {"fields": LINE_FIELDS, "rows": []}},
+    "sub-table-rows": {"Lines": {"fields": LINE_FIELDS, "rows": TABLE_LINES}},
+    "sub-table-rows-border": {"Lines": {"fields": LINE_FIELDS, "rows": TABLE_LINES}},
+    "sub-list": {"Lines": {"fields": LINE_FIELDS, "rows": TABLE_LINES}},
+    "sub-list-consume-false": {"Lines": {"fields": LINE_FIELDS, "rows": TABLE_LINES}},
+    "sub-page-master": {"Lines": {"fields": LINE_FIELDS, "rows": lines({"m": [f"m{n}" for n in range(1, 15)]})}},
+    "sub-page-rows": {"Lines": {"fields": LINE_FIELDS, "rows": PAGE_ROW_LINES}},
+    "sub-page-rows-keep": {"Lines": {"fields": LINE_FIELDS, "rows": PAGE_ROW_LINES}},
+}
+PARENT_DATA = {"sub-param-values": ROW_DATA, "sub-table-rows": TABLE_DATA, "sub-table-rows-border": TABLE_DATA,
+               "sub-list": TABLE_DATA,
+               "sub-list-consume-false": TABLE_DATA,
+               "sub-page-rows": {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(5)}},
+               "sub-page-rows-keep": {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(5)}}}
 PARAMETERS = {"sub-param-values": {"Title": "r3"}}
 FAILS = {}
 CULTURE = {}

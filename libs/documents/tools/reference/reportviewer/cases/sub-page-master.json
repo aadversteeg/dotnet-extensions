@@ -1,0 +1,92 @@
+{
+  "report": "sub-page-master.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Content": {
+      "report": "sub-page-master.Content.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": [
+            {
+              "Key": "m",
+              "Name": "m-1",
+              "Text": "m1"
+            },
+            {
+              "Key": "m",
+              "Name": "m-2",
+              "Text": "m2"
+            },
+            {
+              "Key": "m",
+              "Name": "m-3",
+              "Text": "m3"
+            },
+            {
+              "Key": "m",
+              "Name": "m-4",
+              "Text": "m4"
+            },
+            {
+              "Key": "m",
+              "Name": "m-5",
+              "Text": "m5"
+            },
+            {
+              "Key": "m",
+              "Name": "m-6",
+              "Text": "m6"
+            },
+            {
+              "Key": "m",
+              "Name": "m-7",
+              "Text": "m7"
+            },
+            {
+              "Key": "m",
+              "Name": "m-8",
+              "Text": "m8"
+            },
+            {
+              "Key": "m",
+              "Name": "m-9",
+              "Text": "m9"
+            },
+            {
+              "Key": "m",
+              "Name": "m-10",
+              "Text": "m10"
+            },
+            {
+              "Key": "m",
+              "Name": "m-11",
+              "Text": "m11"
+            },
+            {
+              "Key": "m",
+              "Name": "m-12",
+              "Text": "m12"
+            },
+            {
+              "Key": "m",
+              "Name": "m-13",
+              "Text": "m13"
+            },
+            {
+              "Key": "m",
+              "Name": "m-14",
+              "Text": "m14"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "report": "sub-list.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "t1",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "t2",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r3",
+          "Text": "t3",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r4",
+          "Text": "t4",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  },
+  "subreports": {
+    "Lines": {
+      "report": "sub-list.Lines.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": [
+            {
+              "Key": "r1",
+              "Name": "r1-1",
+              "Text": "one"
+            },
+            {
+              "Key": "r2",
+              "Name": "r2-1",
+              "Text": "two a"
+            },
+            {
+              "Key": "r2",
+              "Name": "r2-2",
+              "Text": "two b"
+            },
+            {
+              "Key": "r4",
+              "Name": "r4-1",
+              "Text": "a\r\nb\r\nc"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
