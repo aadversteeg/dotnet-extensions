@@ -163,6 +163,34 @@ public class ReportViewerLineEndTests
         Texts("Extraordinarywordlength", 60, wrap: TextWrapMode.NoWrap).Should().Equal("Extraordinarywordlength");
     }
 
+    /// <summary><c>breaks-letters</c>: in a box that holds <c>aaaa$bb</c> the line ends before the dollar sign, as the
+    /// reference's table says; Chromium's table and the standard have no place there and would cut the word after
+    /// <c>aaaa$bb</c>. After <c>!</c> the line ends too, where Chromium's table has no place.</summary>
+    [Fact]
+    public void The_layout_reads_ReportViewer_s_table_before_a_dollar_sign_and_after_an_exclamation_mark()
+    {
+        var width = Lines("aaaa$bb", 1000).Single().Size.Width + 0.5;
+        Texts("aaaa$bbbb", width).Should().Equal("aaaa", "$bbbb");
+        Texts("aaaa!bbbb", Lines("aaaa!bb", 1000).Single().Size.Width + 0.5).Should().Equal("aaaa!", "bbbb");
+    }
+
+    /// <summary>A cut never follows ASCII white space: a combining mark after a space stays with it, so a word too wide for
+    /// its box is cut before the space and the mark never starts a line.</summary>
+    [Fact]
+    public void A_cut_never_follows_a_space_so_a_mark_after_it_never_starts_a_line()
+    {
+        var width = Lines("abcd", 1000).Single().Size.Width + 0.5;
+        Texts("abcd \u0301xyz", width).Should().NotContain(line => line.StartsWith('\u0301')).And.HaveElementAt(0, "abcd");
+    }
+
+    /// <summary>Not measured: a no-break space is cut beside like any other character where the line is full.</summary>
+    [Fact]
+    public void Not_measured_a_word_with_a_no_break_space_is_cut_beside_it()
+    {
+        var width = Lines("ab\u00A0c", 1000).Single().Size.Width + 0.2;
+        Texts("ab\u00A0cdefg", width)[0].Should().Be("ab\u00A0c");
+    }
+
     /// <summary>A line feed ends a line inside a cut word; the cut word before it is cut as any other.</summary>
     [Fact]
     public void A_forced_break_after_a_word_wider_than_its_box_ends_the_cut_word()

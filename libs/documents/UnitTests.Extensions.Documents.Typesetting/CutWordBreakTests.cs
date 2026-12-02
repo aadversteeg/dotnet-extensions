@@ -56,6 +56,34 @@ public class CutWordBreakTests
         Lines(0.5, LineBreakTailoring.ReportViewer, ("ab cd", Anywhere with { Collapse = WhiteSpaceCollapse.Preserve })).Should().Equal("a", "b", " ", "c", "d");
     }
 
+    /// <summary>Not measured: a no-break space is cut beside like any other character where the line is full, and so is a
+    /// run of no-break spaces.</summary>
+    [Fact]
+    public void Not_measured_a_word_with_a_no_break_space_is_cut_beside_it_where_the_line_is_full()
+    {
+        Lines(3, LineBreakTailoring.ReportViewer, ("ab\u00A0cdefg", Anywhere)).Should().Equal("ab\u00A0", "cde", "fg");
+        Lines(2, LineBreakTailoring.ReportViewer, ("\u00A0\u00A0\u00A0\u00A0\u00A0", Anywhere)).Should().Equal("\u00A0\u00A0", "\u00A0\u00A0", "\u00A0");
+        Lines(3, LineBreakTailoring.ReportViewer, ("1\u202F234\u202F567", Anywhere)).Should().Equal("1\u202F2", "34\u202F", "567");
+    }
+
+    /// <summary>A cut never follows ASCII white space: a combining mark after a space stays with that space (no line ends
+    /// before a mark), so the word is cut before the space, and the mark does not start a line.</summary>
+    [Fact]
+    public void A_cut_never_follows_an_ascii_space() =>
+        Lines(4, LineBreakTailoring.ReportViewer, ("abcd \u0301xyz", Anywhere with { Collapse = WhiteSpaceCollapse.Preserve })).Should().Equal("abcd", " \u0301", "xyz");
+
+    /// <summary>The breaker reads ReportViewer's table, not Chromium's or the standard's: between letters a line may end
+    /// before <c>$</c> and after <c>!</c> (case <c>breaks-letters</c>), where Chromium's table has neither and the standard
+    /// has no place before <c>$</c>.</summary>
+    [Fact]
+    public void Under_ReportViewer_s_rules_the_breaker_reads_ReportViewer_s_table()
+    {
+        Lines(3, LineBreakTailoring.ReportViewer, ("ab$cdef", Anywhere)).Should().Equal("ab", "$cd", "ef");
+        Lines(3, LineBreakTailoring.Chromium, ("ab$cdef", Anywhere)).Should().Equal("ab$", "cde", "f");
+        Lines(4, LineBreakTailoring.ReportViewer, ("ab!cdef", Anywhere)).Should().Equal("ab!", "cdef");
+        Lines(4, LineBreakTailoring.Chromium, ("ab!cdef", Anywhere)).Should().Equal("ab!c", "def");
+    }
+
     [Fact]
     public void The_run_of_the_character_before_the_cut_decides() =>
         Lines(2, ("abc", Normal), ("def", Anywhere)).Should().Equal("abcd", "ef");
