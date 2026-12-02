@@ -156,10 +156,13 @@ other text that is not Lato; the drawing order of `sub-body-order` and `sub-body
 fill of the subreport page cases on every page as far as the body area shows it, the parent's header and footer and
 the fills of their text, and no fill wholly outside the body area; every line of the subreport page cases on its
 page and no other line; the parameter values and the language of the subreport cases; and of the follow-up cases:
-the top and the height of every box of the drift chains, in a rectangle and over a page end (0.0001 mm per box above,
-within 0.0035), the lines of every `breaks-*` box against the table of break places, the start of every line of
-`text-kern-runs` (runs measured each on its own), the alignment of every value of `text-align-general`, the page of
-every line of `page-line-end-fine`, and the top of every item of `layout-zero-height`.
+the number of boxes of every drift chain and the page, the top and the height of each (0.0001 mm per box above that
+grows to its text, tops within 0.0025, read from the page's bottom), also in a rectangle, over a page end, for boxes
+that keep their height, a chain defined from the lowest box up and two columns side by side; the lines of every
+`breaks-*` box against the table of break places, the cut at the no-break hyphen from the width of Lato's glyph 0,
+and the lines of `breaks-soft-hyphen-widths`; the start of every line of `text-kern-runs` (runs measured each on its
+own), the alignment of every value of `text-align-general`, the row heights of `text-table-null-row`, the page of
+every line of `page-line-end-fine`, and the top of every item of `layout-zero-height` and `layout-zero-height-ties`.
 
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
 Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
@@ -172,7 +175,8 @@ the two page cases the reference refuses (their `error.txt`); of the subreport c
 (`warnings.txt`), the lines of the one-page cases (only their mil grid, and the texts named above: parameter values,
 language, messages), the words (`words.txt`), how a message wraps (its line breaks come from the reference's
 Helvetica; the check holds only that the lines read the message's start), and the shapes drawn beyond the cut of the
-body area; of the follow-up cases not the rows of `drift-table` and `drift-list`, the lines of `breaks-long-words`
+body area; of the follow-up cases not the rows of `drift-table`, `drift-list`, `drift-table-offset` and
+`drift-table-tall-rows` (no rule is known for them), the lines of `breaks-long-words`
 and `text-soft-hyphen-inside`, `text-table-no-grow`, the `page-image-*-cross` cases, and the data cases (see
 "What the reference prints").
 
@@ -230,9 +234,10 @@ Points with three decimals, origin top left of the page, pages from 1:
 `make-layout-cases.py` the layout cases (`layout-*`, `table-*`, `border-*`, `fill-*`, `image-*`, `overlap-*`),
 `make-page-cases.py` the page cases (`page-*`), `make-subreport-cases.py` the subreport cases (`sub-*`),
 `make-follow-up-cases.py` the cases that answer questions the others left (`drift-*`, `breaks-*`, `text-*`,
-`layout-zero-height`, `page-image-*-cross`, `page-line-end-fine`, and the data cases `data-guessed-values`,
-`data-parameter-not-nullable-null`, `-not-blank-empty`, `-integer-spaces`, `data-filter-decimal-integer`,
-`data-background-transparent`, in the form of `make-data-cases.py`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
+`layout-zero-height`, `layout-zero-height-ties`, `page-image-*-cross`, `page-line-end-fine`, and the data cases
+`data-guessed-values`, `data-parameter-not-nullable-null`, `-not-blank-empty`, `-integer-spaces`,
+`data-filter-decimal-integer`, `data-background-transparent`, `data-currency-key-kinds`, `data-group-key-*`, in the
+form of `make-data-cases.py`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
 A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
@@ -393,7 +398,16 @@ of the layout cases.
 | `drift-10-<kind>-gap-<gap>` (`none`, `two`; 0, 10.5) | the same chains with other gaps |
 | `drift-rectangle`, `drift-table`, `drift-list`, `drift-page` | 200 growing boxes in a rectangle; 280 table rows and list blocks of two lines; two chains of 60, the second pushed onto page 2 |
 | `breaks-<form>` (`letters`, `space`, `digits`) | per character (ASCII punctuation, en dash, em dash, soft hyphen, zero-width space, tab): `aaaa` c `bbbb`, `aaaa` c space `bbbb`, `1111` c `2222` in a box that holds the text up to two characters after c |
-| `breaks-<form>-no-break-hyphen` | the same for the no-break hyphen, which Lato lacks |
+| `drift-tall`, `drift-fixed`, `drift-empty` | chains of 200 boxes of 10 pt that keep their designed height: 20 high for one line (18.184), one line without `CanGrow`, an empty value |
+| `drift-reverse`, `drift-two-columns` | a chain of 200 one-line boxes defined from the lowest up; a column of 200 and, beside it and defined after it, a column of 60 at the same tops |
+| `drift-table-offset`, `drift-table-tall-rows` | 211 table rows of two lines in a table that starts at 1000; 160 rows of three lines |
+| `breaks-<form>-no-break-hyphen` | the same for the no-break hyphen, which Lato lacks: drawn as Lato's missing-glyph box (glyph 0, 1063 units wide) |
+| `breaks-soft-hyphen-widths` | `Extraordinary` soft hyphen `wordlength` in inner widths 60, 61.5, 63, 64.5; `Extra` soft hyphen `ordinary` soft hyphen `wordlength` in 64, 65.5, 67.5 |
+| `text-table-null-row` | a detail row 8 high whose growing cell holds an empty string, a null and `x` |
+| `layout-zero-height-ties` | an item of no height at the top and left of a growing item and defined after it; one defined before it and one defined after it at another |
+| `data-currency-key-kinds`, `-report-nl-nl` | `"$5" + 7`, `"€5" + 7`; per row a key that is a Decimal 1.0, an Int32 1, an Int64 1 or a Double 1, plus the Int32 and the Int64 maximum; a group on keys of Int32, Int64 and Double |
+| `data-group-key-<first>-<second>` (`int32`, `int64`, `double`, `decimal`) | a group on two rows whose keys are 1 of two number types, in each order |
+| `sub-wide-rect-apart`, `-consume-false` | `sub-wide-rect` with a child under the subreport left of Y and a rightmost child under both: the subreport widens by 150, Y moves by 145, the children's right edge by 130 |
 | `breaks-long-words` | words wider than the box: plain, with a hyphen, with soft hyphens, after a short word, before one |
 | `text-kern-runs` | right-aligned `AV` and `To` as one run and as two runs, regular and bold |
 | `text-align-general` | no `TextAlign`: a DateTime, a Boolean, a numeric String, joins of a number and a string, `"12" + 7`, a Decimal, `CStr` |
@@ -405,7 +419,7 @@ of the layout cases.
 | `data-parameter-not-nullable-null`, `-not-blank-empty`, `-integer-spaces` | a String parameter, neither `Nullable` nor `AllowBlank`, given null and given empty; an Integer parameter given `" 12 "` |
 | `data-filter-decimal-integer`, `data-background-transparent` | a dataset filter of a Decimal field (3, 3.0, 3.5, 4) against an Integer parameter 3; the constant `BackgroundColor` `Transparent` |
 | `sub-wide-rect-consume-false`, `sub-wide-cell-mixed` | `sub-wide-rect` with the main report's `ConsumeContainerWhitespace` false; subreport instances of different widths in one column |
-| `data-parameter-not-nullable-null`, `data-parameter-not-blank-empty`, `data-background-transparent`, `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal`, `page-zindex-negative` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
+| `data-parameter-not-nullable-null`, `data-parameter-not-blank-empty`, `data-background-transparent`, `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal`, `page-zindex-negative`, `data-group-key-int64-double`, `data-group-key-double-int64`, `data-group-key-double-decimal`, `data-group-key-decimal-double` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
 
@@ -465,10 +479,18 @@ away from zero.
   both; before `(`, `[` and `{` in both, and before `$`, `%`, `+` and `\` between letters only; nowhere at `"`, `#`,
   `&`, `'`, `)`, `*`, `,`, `.`, `/`, `:`, `;`, `<`, `=`, `>`, `@`, `]`, `^`, `_`, `` ` ``, `~` and the no-break
   hyphen, nor at `$`, `%`, `+` and `\` between digits: there the word is cut between characters, filling the line.
-  With a space after c the line always ends after the space. A word wider than its box is cut where the line is full;
-  at a hyphen or a soft hyphen inside it the line may end there instead, and a soft hyphen counts its hyphen's width
-  (`breaks-long-words`: `Extra-|ordinaryword|length`, `Extra-|ordinary-|wordlength` in 60 pt where `Extraordinary`
-  alone fits).
+  With a space after c the line always ends after the space. Lato has no no-break hyphen: the reference measures and
+  draws it as Lato's missing-glyph box (glyph 0, 1063 units: 5.315 pt at 10 pt, where a hyphen is 3.715), so the
+  line holds one character less before the cut (`breaks-*-no-break-hyphen`: `aaaa`, the box, `b`; `verify.py` derives
+  the cut from that width). A word wider than its box is cut where the line is full; at a hyphen or a soft hyphen
+  inside it the line may end there instead (`breaks-long-words`: `Extra-|ordinaryword|length`,
+  `Extra-|ordinary-|wordlength` in 60 pt).
+- A soft hyphen counts as wide as a hyphen, inside a line and at its end: a line ends at a soft hyphen only when the
+  text up to it plus a hyphen fits; else the word is cut, and the soft hyphen starts the next line
+  (`breaks-soft-hyphen-widths`: `Extraordinary` is 59.33 wide, with the hyphen 63.045: at inner widths 60, 61.5 and
+  63 the lines are `Extraordinary` and soft hyphen `wordlength`, at 64.5 `Extraordinary` soft hyphen and
+  `wordlength`; `Extra-ordinary-` needs 66.76: at 64 and 65.5 the line ends at the first soft hyphen, at 67.5 at the
+  second; `verify.py` predicts every line).
 - A soft hyphen prints as a hyphen, at the end of a line and inside one (`breaks-long-words`, `text-soft-hyphen-inside`:
   `Extra` soft hyphen `ordinary` is drawn 63.094 wide, with the hyphen glyph, where `Extraordinary` is 59.584).
 - Kerning stops at a text run: a line of several runs is as wide as the sum of its runs, each measured on its own
@@ -498,8 +520,10 @@ away from zero.
   a String field holding `1234.5`, `="1234.5"`, a number joined with a string (`& "x"`, `& ""`) and `CStr` of a number
   are left-aligned (`text-align-general`).
 - In a table, a cell without `CanGrow` whose text needs two lines leaves its row at the designed height (20) and
-  draws the lines by the rule of a box without `CanGrow` (both, the second cut); a row of 8 whose growing cells hold an
-  empty string or a null stays 8 high (`text-table-no-grow`).
+  draws the lines by the rule of a box without `CanGrow` (both, the second cut); a row of 8 whose growing cells hold
+  an empty string stays 8 high (`text-table-no-grow`, its header row). A detail row of 8 whose growing cell holds an
+  empty string or a null stays 8 high, and one holding `x` grows to 18.184 (`text-table-null-row`: rows 8, 8, 8,
+  18.184, 8; `verify.py` checks them).
 - No `CanGrow`: a line is drawn when its top lies inside the content box, and is then cut at the content box; the lines
   after it are not drawn (`t4-box`: content heights 8, 14, 18 and 26 pt draw 1, 1, 2 and 2 lines of 14.184 pt).
 - Faces: bold and italic use the Bold and Italic files; bold italic, which has no file, is the Bold font slanted by a
@@ -572,17 +596,36 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
 - An item of no height counts as above an item at the same top when it comes first in the order of top, left and
   definition: it is left of it, or at the same left and defined before it (`layout-zero-height`: Z1 left of B1 at one
   top moves B1 by its growth, 44.737 in all; Z5, defined after Q but left of it, moves Q; Z4 at H's left, defined
-  before it, moves H; Z3 and Z6, right of G and R, do not move them). `verify.py` predicts every top.
-- The drift: an item under another lies about 0.0001 mm (0.000283 pt) lower than the rule says, per item above it
-  in the chain of items that push each other, whether any of them grows or not; the box itself is not higher
-  (`drift-*`: 300 boxes that do not grow end 0.085 to 0.086 lower, 0.000284 to 0.000288 per box; boxes that grow to
-  two and five lines 0.000288 to 0.000312 per box; gaps of 0, 2 and 10.5 pt the same; inside a rectangle 0.000291;
-  over a page end it carries on: the second chain on page 2 ends 0.034 lower after 119 boxes). No formula reproduces
-  every top within 0.001: 0.0001 mm per box holds all 8522 tops and heights that `verify.py` checks within 0.0035.
-  Between table rows and list blocks the drift is 0.000315 per row up to about 5850 pt and then falls by about
-  0.00003 per row (`drift-table`, `drift-list`: 0.057 at row 180, 0.054 at row 279); no rule is known for that. The
-  PDF writes each place measured from the page bottom with seven significant digits and at most three decimals, so a
-  page higher than 10000 pt shows places only to 0.01: these cases stay below it.
+  before it, moves H; Z3 and Z6, right of G and R, do not move them). At the same top and left the definition decides,
+  also for an item of no height defined after the other (`layout-zero-height-ties`: Z7, defined after J at J's top
+  and left, does not move J; of Z8, L and Z9 at one top and left, Z8 moves L and Z9 by its 18.184, Z9 does not move
+  L). `verify.py` predicts every top of both cases.
+- The drift: a growing textbox whose text needs its designed height or more grows to its text plus about 0.0001 mm
+  (0.000283 pt), and so moves every item it pushes by that much; a box that keeps its designed height adds nothing.
+  In a chain of boxes designed exactly one line high, each box lies about 0.0001 mm lower per box above it, whether
+  it grows or not (`drift-*`: 300 boxes of one line end 0.085 to 0.086 lower, 0.000284 to 0.000288 per box; boxes
+  that grow to two and five lines 0.000288 to 0.000312 per box; gaps of 0, 2 and 10.5 pt the same; inside a rectangle
+  0.000291; over a page end it carries on: the second chain on page 2 ends 0.034 lower after 119 boxes). Chains of
+  200 boxes that keep their designed height do not drift at all: 20 high for one line of 18.184, one line without
+  `CanGrow`, an empty value (`drift-tall`, `drift-fixed`, `drift-empty`: every top exact). The drift follows the push,
+  not the definition or the neighbours: a chain defined from the lowest box up drifts as one defined from the top
+  (`drift-reverse`: 0.057 after 199 boxes), and a column of 60 beside a column of 200 adds nothing to it
+  (`drift-two-columns`: both 0.0001 mm per box of their own column; the push takes the furthest of the items above,
+  not their sum). Whether the box itself is higher does not show: 0.0003 is below what the PDF writes. No formula
+  reproduces every top within 0.001: 0.0001 mm per box that grows to its text holds all 16443 counts, pages, tops and
+  heights that `verify.py` checks, tops within 0.0025 (the worst is 0.0021).
+- Between table rows the drift is about 0.0001 mm per row (0.000318 for rows of two lines, 0.000283 for rows of
+  three) and has no rule: rows of two lines stop rising at row 179, 2044 mm under the table's top, also when the table
+  starts 1000 pt lower on the page (`drift-table`, `drift-table-offset`: 0.057 at row 179 in both, then down to 0.054
+  and 0.056), so the turn is measured from the table, not from the page; but rows of three lines keep rising past it,
+  to 0.045 at row 159, 2611 mm under the table's top (`drift-table-tall-rows`). A sum in single-precision
+  millimetres, where 0.0001 mm is lost above 2048 mm, would stop every table there: it does not hold. List blocks
+  follow the table rows (`drift-list`).
+- The PDF writes each place measured from the page bottom with seven significant digits and at most three decimals, so
+  a page higher than 10000 pt shows places only to 0.01: these cases stay below it. Some pages are written 0.001
+  higher than designed (6993, 7969, 8250 and the higher pages of these cases; 3000 to 6954, 7588 and 7808 exact), so
+  a place read from the page's top can be 0.001 too low on the page: `verify.py` reads the drift chains from the
+  page's bottom.
 
 ### Rectangles and `ConsumeContainerWhitespace`
 
@@ -913,9 +956,12 @@ every fill and stroke from these rules (class `SubLayout`).
   to 280). Instances of different widths in one column: the column takes the widest, on every row
   (`sub-wide-cell-mixed`: a body 200 wide whose item W, 200 to 260, shows only for r2; the column is 260 on every row,
   the bodies 200 but r2's 260; an item hidden in an instance does not widen it). With the main report's
-  `ConsumeContainerWhitespace` false, the rectangle's right edge moves by as much as its rightmost child moved, as its
-  bottom does down the page (`sub-wide-rect-consume-false`: Y moves by 150, the rectangle ends at 370 instead of 350,
-  X moves from 240 to 390).
+  `ConsumeContainerWhitespace` false, the rectangle's right edge moves by as much as the rightmost right edge of its
+  children moved, as its bottom does down the page (all places on the page: `sub-wide-rect-consume-false`: Y moves by
+  150, the rectangle ends at 370 instead of 350, X moves from 240 to 390; `sub-wide-rect-apart-consume-false`, where
+  the subreport widens by 150, Y moves by 145 and the children's right edge by 130, from 215 to 345: the rectangle ends
+  at 350, its designed 220 plus 130, and X moves from 240 to 370; with true, `sub-wide-rect-apart`, it ends at its
+  rightmost child, 345, and X moves to 365).
 - A border on the subreport item lies on its new box, by the border rule of "Borders and fills" (`sub-body-border`:
   Sub1, 150 × 60 on the body's left edge, four lines with the cut side at 20.25; Sub2 one rectangle from 210, 60 to
   360, 180, around a body higher than the item). A border on the subreport's body is four lines 0.5 pt wide, 0.25 pt
@@ -1048,7 +1094,9 @@ refusal in `measured/<case>.error.txt`. One sentence per rule, with the case tha
 box has no record in `texts.txt`. The expressions of these cases stay inside one subset: field and parameter
 references, `First`, `Sum`, `CountRows`, `CStr`, `& + - * / =`, `Not`, brackets, string and whole-number constants,
 `vbNewLine`, `vbCrLf`; no unary minus; a table has at most one member with a `Group` (the detail group, or one group
-on one field whose children are static rows).
+on one field whose children are static rows). Beyond that subset, `data-guessed-values`, `data-currency-key-kinds`
+and `data-group-key-*` group on a sum of three or four fields, and `data-guessed-values` hides a box by the constant
+`=True`; the engine's reader takes both.
 
 ### Values the evaluator guesses (`data-guessed-values`, en-US and `-report-nl-nl`)
 
@@ -1064,8 +1112,9 @@ on one field whose children are static rows).
   Decimal maximum / 0.5 prints `1.584563E+29`, / 0.1 `7.922816E+29` (nl-NL `1,584563E+29`); a Decimal `*` or `+` past
   the range gives 15 digits (see "Types at their edges").
 - A numeric string with a tab before or after it reads as the number (`"\t12" + 7` and `"12\t" + 7` print `19`); a
-  space between the currency sign and the digits is allowed for the language's own sign only (`"$ 5" + 7` prints `12`
-  in en-US and `#Error` in nl-NL, `"€ 5" + 7` prints `#Error` in en-US and `12` in nl-NL).
+  currency sign before the digits is allowed for the language's own sign only, with or without a space (`"$ 5" + 7`
+  and `"$5" + 7` print `12` in en-US and `#Error` in nl-NL, `"€ 5" + 7` and `"€5" + 7` print `#Error` in en-US and
+  `12` in nl-NL: `data-guessed-values`, `data-currency-key-kinds`).
 - `&h` in lower case reads as `&H` (`"&h1F" + 7` prints `38`); `&H` values are not signed 32-bit: `&H7FFFFFFF`,
   `&H80000000`, `&HFFFFFFFF` and `&H100000000` plus 7 print `2147483654`, `2147483655`, `4294967302` and `4294967303`.
 - `Sum` of an Int64 field inside its range is a Double, as `Sum` of Int32 is: 3037000500 and 1 sum to `3037000501`,
@@ -1077,14 +1126,22 @@ on one field whose children are static rows).
   BackgroundColor.", `data-background-transparent`).
 - A failing expression in a textbox hidden by the constant `true` or by `=True` gives no warning
   (`warnings.txt` names only the shown boxes).
-- Group keys of different number types that are equal are one group: an Int32 1, an Int64 1 and a Double 1 (the key
-  `=Fields!I.Value + Fields!L.Value + Fields!Dbl.Value` with the other two fields null) print one group of four rows,
-  whose `First(Name)` is the first row's.
+- Group keys of different number types that are equal as numbers are one group: an Int32 1, an Int64 1 and a Double
+  1 (the key `=Fields!I.Value + Fields!L.Value + Fields!Dbl.Value` with the other two fields null) print one group of
+  four rows, whose `First(Name)` is the first row's. The keys keep their types, as a print shows: plus the Int64
+  maximum a Double 1 prints `9.22337203685478E+18`, an Int32 1 and an Int64 1 `9223372036854775808`, a Decimal 1.0
+  `9223372036854775808.0`; plus the Int32 maximum the Int32 1 prints `2147483648` (no print tells an Int32 from an
+  Int64: both widen past their range) (`data-currency-key-kinds`). Equal as numbers, not as strings: a Decimal 1.0 and
+  an Int32 1 are one group, and the group prints its first row's key (`data-group-key-decimal-int32`: `1.0`;
+  `-int32-decimal`: `1`). Not every pair of types compares: a group whose keys hold an Int64 and a Double, or a Double
+  and a Decimal, in either order, makes the rendering fail ("Cannot compare data of types System.Int64 and
+  System.Double."); an Int32 with any of the others, and an Int64 with a Decimal, group (`data-group-key-<first>-<second>`).
 - `CountRows()` in the `Hidden` of a table with a filter counts the rows after the filter: with `Kind = "b"` (three of
   six rows), `Hidden` `=(CountRows() = 6)` shows the table and `=(CountRows() = 3)` hides it.
 - Parameters (`data-parameter-*`): a String parameter that is not `Nullable` given null, and one that is not
   `AllowBlank` given an empty string, make the rendering fail ("One or more parameters required to run the report
-  have not been specified."); an Integer parameter given `" 12 "` is 12 (`P + 1` prints `13`).
+  have not been specified."); both parameters are neither `Nullable` nor `AllowBlank`, so the cases do not tell which
+  property refuses. An Integer parameter given `" 12 "` is 12 (`P + 1` prints `13`).
 - A dataset filter of a Decimal field against an Integer parameter compares by value: 3 keeps 3 and 3.0, not 3.5
   (`CountRows` `2`, `Sum` `6.0`: `data-filter-decimal-integer`).
 

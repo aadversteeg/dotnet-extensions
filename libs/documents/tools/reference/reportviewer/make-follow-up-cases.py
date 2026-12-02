@@ -542,11 +542,11 @@ BESIDE_COUNT = 60
 
 
 def tell_two_columns():
-    """Column A (TELL_COUNT boxes at left 0, defined first) and column B beside it (BESIDE_COUNT boxes at left 130,
-    defined after A) at the same tops: B ends above most of A."""
+    """Column L (TELL_COUNT boxes at left 0, defined first) and column R beside it (BESIDE_COUNT boxes at left 130,
+    defined after L) at the same tops: R ends above most of L."""
     height = PITCH[10] + 2 * PADDING
-    boxes = [(f"A{index}", 0, index * (height + GAP), height, "a", True) for index in range(TELL_COUNT)]
-    boxes += [(f"B{index}", 130, index * (height + GAP), height, "b", True) for index in range(BESIDE_COUNT)]
+    boxes = [(f"L{index}", 0, index * (height + GAP), height, "a", True) for index in range(TELL_COUNT)]
+    boxes += [(f"R{index}", 130, index * (height + GAP), height, "b", True) for index in range(BESIDE_COUNT)]
     return chain_report(boxes, body_width=240)
 
 
