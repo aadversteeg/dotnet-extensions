@@ -1350,9 +1350,10 @@ value expresses (cases `t2-breaks`, which the reader refuses, and `t2-digits-8`)
 advance measured to the end of that glyph's outline ("Kerning by font", measured once with a font outside the folder);
 the mixed sizes of one line measured by one font family only (the line is the largest ascent and the largest descent of
 its runs, which is the README's largest line height for one font and differs for fonts of other proportions; no case the
-reader takes shows it). A box top below boxes that grow drifts from the print by a constant per grown box, not yet
-measured apart: about 0.00029 pt per box above it that grows, the same at every size (`t2-wrap-6`: +0.050 pt after 172
-grown boxes); a baseline that the drift carries across half a thousandth goes to the next point of the grid in the long
+reader takes shows it). The drift (the reference's README, "The drift") is not built: a growing textbox whose text
+needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt), and every item it pushes moves
+by that; a box that keeps its designed height adds nothing (`drift-tall`, `drift-fixed`, `drift-empty`), the same at
+every size (`t2-wrap-6`: +0.050 pt after 172 grown boxes); between table rows it has no known rule. A baseline that the drift carries across half a thousandth goes to the next point of the grid in the long
 sweeps (`t2-wrap-6`, `-9`, `-10`: at most 0.076 pt).
 
 **The case test** (`UnitTests.Extensions.Documents.Rdl/RenderingCaseTests.cs`, `ReferencePrint.cs`) renders every case
