@@ -2402,57 +2402,105 @@ _follow_spec = importlib.util.spec_from_file_location("make_follow_up_cases", os
 follow = importlib.util.module_from_spec(_follow_spec)
 _follow_spec.loader.exec_module(follow)
 
-# The drift of a box under another: 0.0001 mm per box above it in the chain (`drift-*`), held within DRIFT_TOLERANCE.
+# The drift: a growing textbox whose text needs its designed height or more grows to its text plus 0.0001 mm (DRIFT),
+# so each box it pushes lies that much lower; a box that keeps its designed height adds nothing. Within
+# DRIFT_TOLERANCE: no formula holds every top to 0.001 (see the README).
 DRIFT = 0.0001 * 72 / 25.4
-DRIFT_TOLERANCE = 0.0035
+DRIFT_TOLERANCE = 0.0025
 
 
-def chain_fills(case):
+def written_offset(case):
+    """How much higher the PDF writes the page than the definition gives it (0.001 on some pages, 0 on others)."""
+    with open(os.path.join(HERE, "cases", case + ".rdlc"), encoding="utf-8") as file:
+        designed = float(re.search(r"<PageHeight>([0-9.]+)pt</PageHeight>", file.read()).group(1))
+    with open(os.path.join(MEASURED, case + ".pages.txt"), encoding="utf-8") as file:
+        written = next(float(line.split()[3]) for line in file if line.startswith("page 1 "))
+    return written - designed
+
+
+def chain_fills(case, left=None):
+    """(page, top, bottom) of every chain box (left edge `left` if given), read in the page-bottom frame: the PDF
+    writes places from the page's bottom, and some pages are written 0.001 higher than designed."""
+    offset = written_offset(case)
     fills = []
     with open(os.path.join(MEASURED, case + ".shapes.txt"), encoding="utf-8") as file:
         for line in file:
             parts = line.split()
-            if parts[0] == "fill" and parts[6] in ("#e0a060", "#60a0e0"):
-                fills.append((int(parts[1]), float(parts[3]), float(parts[5])))
+            if parts[0] == "fill" and parts[6] in ("#e0a060", "#60a0e0") and (
+                    left is None or abs(float(parts[2]) - left) < EPSILON):
+                fills.append((int(parts[1]), float(parts[3]) - offset, float(parts[5]) - offset))
     return sorted(fills)
 
 
-def check_drift():
-    """Every box of a chain lies at its designed top, plus the growth of the boxes above it, plus DRIFT per box above it
-    (within DRIFT_TOLERANCE: no formula holds to 0.001, see the README), and is exactly as high as its lines; also
-    inside a rectangle and over a page end."""
-    good = total = 0
-    notes = []
+def chain_expected(boxes):
+    """`boxes`: (designed top, designed height, height of the text, can grow) of one column, from the top. The expected
+    (top, height) of each: its designed top moved by the growth of the boxes above it; a growing box whose text needs
+    its designed height or more takes the text's height plus DRIFT, any other box keeps its designed height."""
+    expected, shift = [], 0.0
+    for top, designed, text, grow in boxes:
+        refit = grow and text >= designed - 1e-9
+        expected.append((top + shift, text if refit else designed))
+        shift += text + DRIFT - designed if refit else 0.0
+    return expected
+
+
+def drift_chains():
+    """(case, left, expected (top, height) per box, page height of the body area or None) of every drift chain."""
     chains = [(f"drift-{size}-{kind}", size, kind, follow.GAP) for size in (8, 10, 14) for kind in follow.DRIFT_KINDS]
     chains += [(f"drift-10-{kind}-gap-{gap}".replace(".", "-"), 10, kind, gap) for gap in (0, 10.5)
                for kind in ("none", "two")]
+    out = []
     for case, size, kind, gap in chains:
         count, lines_, _ = follow.chain_plan(size, kind, gap)
         pitch = follow.PITCH[size]
         one = pitch + 2 * follow.PADDING
-        fills = chain_fills(case)
+        out.append((case, None, chain_expected([(index * (one + gap), one, one + (lines_[index] - 1) * pitch, True)
+                                                for index in range(count)]), None))
+    one, two = 18.184, 18.184 + 14.184
+    out.append(("drift-rectangle", None, chain_expected([(index * (one + 2), one, two, True) for index in range(200)]),
+                None))
+    page = [(chain_top + index * (one + 2), one, two, True) for chain_top in (0, 2120) for index in range(60)]
+    out.append(("drift-page", None, chain_expected(page), 2960))
+    # Boxes that keep their designed height: higher than their text, without CanGrow, empty.
+    count = follow.TELL_COUNT
+    out.append(("drift-tall", None, chain_expected([(index * 22, 20, one, True) for index in range(count)]), None))
+    out.append(("drift-fixed", None, chain_expected([(index * (one + 2), one, one, False) for index in range(count)]),
+                None))
+    out.append(("drift-empty", None, chain_expected([(index * (one + 2), one, 4, True) for index in range(count)]),
+                None))
+    # Defined from the lowest up; two columns beside each other (each pushes only its own column).
+    out.append(("drift-reverse", None, chain_expected([(index * (one + 2), one, one, True) for index in range(count)]),
+                None))
+    for left, column in ((0, count), (130, follow.BESIDE_COUNT)):
+        out.append(("drift-two-columns", ORIGIN + left,
+                    chain_expected([(index * (one + 2), one, one, True) for index in range(column)]), None))
+    return out
+
+
+def check_drift():
+    """Every box of every drift chain: the count of boxes, the page of each, its top (within DRIFT_TOLERANCE) and its
+    height (within EPSILON), by `chain_expected`."""
+    good = total = 0
+    notes = []
+    for case, left, expected, area in drift_chains():
+        fills = chain_fills(case, left)
         total += 1
-        good += len(fills) == count
-        growth = 0.0
-        for index, (_, top, bottom) in enumerate(fills[:count]):
-            expected = ORIGIN + index * (one + gap) + growth + index * DRIFT
-            height = one + (lines_[index] - 1) * pitch
-            total += 2
-            good += abs(top - expected) <= DRIFT_TOLERANCE
+        if len(fills) == len(expected):
+            good += 1
+        else:
+            notes.append(f"{case}: {len(fills)} boxes, expected {len(expected)}")
+        for index, ((page, top, bottom), (body_top, height)) in enumerate(zip(fills, expected)):
+            want_page = 1 + int(body_top // area) if area else 1
+            at = top - ORIGIN + (page - 1) * (area or 0)
+            total += 3
+            good += page == want_page
+            good += abs(at - body_top) <= DRIFT_TOLERANCE
             good += abs(bottom - top - height) <= EPSILON
-            if abs(top - expected) > DRIFT_TOLERANCE:
-                notes.append(f"{case}: box {index} top {top} expected {expected:.4f}")
-            growth += (lines_[index] - 1) * pitch
-    for index, (_, top, _) in enumerate(chain_fills("drift-rectangle")):
-        total += 1
-        good += abs(top - (ORIGIN + index * (18.184 + 14.184 + 2) + index * DRIFT)) <= DRIFT_TOLERANCE
-    for index, (page, top, _) in enumerate(chain_fills("drift-page")):
-        chain, at = divmod(index, 60)
-        body = (0 if chain == 0 else 2120 + 60 * 14.184) + at * (18.184 + 14.184 + 2) + index * DRIFT
-        total += 1
-        good += abs(top - ORIGIN + (page - 1) * 2960 - body) <= DRIFT_TOLERANCE
-    report("Follow-up: the drift of boxes one under another (0.0001 mm per box above, within 0.0035; heights exact; "
-           "in a rectangle and over a page end)", good, total, notes[:10])
+            if page != want_page or abs(at - body_top) > DRIFT_TOLERANCE:
+                notes.append(f"{case}: box {index} page {page} top {at:.4f} expected page {want_page} {body_top:.4f}")
+    report("Follow-up: the drift of boxes one under another (0.0001 mm per box above that grows to its text, within "
+           f"{DRIFT_TOLERANCE}; counts, pages and heights exact; in a rectangle, over a page end, boxes that keep their "
+           "height, order of definition, two columns)", good, total, notes[:10])
 
 
 # Where a line may end, per character: after it, before it (other per form), or nowhere (cut between characters).
