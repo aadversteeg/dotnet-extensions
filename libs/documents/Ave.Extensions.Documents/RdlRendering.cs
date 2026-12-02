@@ -32,9 +32,12 @@ public sealed record RdlRenderOptions
     public int MaxPages { get; init; } = LayoutEnvironment.DefaultMaxPages;
 
     /// <summary>What the document says about itself (<see cref="StyledDocument.Metadata"/>): its title, author, description
-    /// and attached files, written as the PDF's document information and XMP metadata. A PDF/UA document needs a title
-    /// and a language. The language is this one's, or, where it gives none, the report's <c>Language</c>. The default has
-    /// none of them, so the PDF has the report's language only.</summary>
+    /// and attached files, written as the PDF's document information and XMP metadata. The language is this one's, or,
+    /// where it gives none, the report's <c>Language</c>; a language that is not a language tag such as <c>nl-NL</c> is
+    /// refused (<c>Documents.Input.Invalid.Language</c>), as the other front-ends refuse it. A PDF/UA document needs a
+    /// title and a language, and alternative text for every image: the RDL front-end gives an image none, so only a report
+    /// without images can be written as PDF/UA (one with an image is refused by the PDF/UA rules). The default has none of
+    /// them, so the PDF has the report's language only.</summary>
     public DocumentMetadata Metadata { get; init; } = new(null, null);
 }
 
@@ -71,6 +74,14 @@ public static class RdlRendering
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(options.Metadata);
+        if (options.Metadata.Language is { } language && !LanguageTags.IsWellFormed(language))
+        {
+            return Result<(RdlRendered<PageDocument> Pages, StyledDocument Model), Error>.Failure(
+                new Error(DocumentErrorCodes.Input.Invalid.Language, $"The language is not a language tag such as nl-NL. ({nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.Metadata)})")
+                    .With(ErrorMetadataKeys.Value, language)
+                    .With(ErrorMetadataKeys.Property, "language"));
+        }
+
         return RdlBoxGenerator.Generate(report, data, new RdlBoxOptions { Fonts = options.Fonts })
             .OnSuccessMap(boxes => boxes with { Document = WithMetadata(boxes.Document, options.Metadata) })
             .OnSuccessBind(boxes => DocumentLayout.Run(boxes.Document, LayoutEnvironment.Create(boxes.Fonts) with { MaxPages = options.MaxPages })
