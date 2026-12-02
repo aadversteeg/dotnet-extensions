@@ -71,7 +71,10 @@ The case file (`<case>.json`, UTF-8, beside the definitions it names):
 Parameters are strings or null. Field types are `String`, `Boolean`, `Int32`, `Int64`, `Decimal` (written as a string
 in the invariant culture, so no digit is lost), `Double` and `DateTime` (`yyyy-MM-ddTHH:mm:ss`, a fraction only when
 not zero); every value may be null. `subreports` is keyed by the name in `<ReportName>`, also for subreports of
-subreports.
+subreports. Local mode asks the program for a subreport's data once per instance, after it resolved the instance's
+parameters; the program gives every instance the same datasets, whole, and the subreport's own dataset filter on its
+parameter picks the rows, as real reports do it. A case's subreport definitions lie beside it as
+`<case>.<ReportName>.rdlc`: a `.rdlc` without a `.json` of the same name is a subreport definition, not a case.
 
 A case may also hold `"fails": "<fragment>"`: the reference refuses it (an exception instead of a print). The program
 then counts the case as done only when ReportViewer throws its own processing exception (`LocalProcessingException`)
@@ -143,7 +146,13 @@ number of pages and every fill on every page of the page cases (the body area, t
 print, every item, table cell, list block and table as far as each page shows it), every line drawn and no other
 (page, baseline, box and text of textboxes, table cells, list blocks, header and footer), the outermost clips of
 every page in their order, and every image on every page; on the mil grid, the header and the footer have grids of
-their own.
+their own; and of "How the reference places subreports", each predicted from the designs of the parent and of every
+subreport definition and from the case data (class `SubLayout`): every fill and every stroke of the one-page
+subreport cases and no other (the content at the item's corner, the item as large as the subreport's body, the
+pushes down and to the right, table rows, list blocks, nesting, no rows, the borders), the page count and every fill
+of the subreport page cases on every page as far as the body area shows it, with the parent's header and footer, the
+parameter values and the language of the subreport cases, and the message, its place and its clip where the
+reference prints one instead of a subreport.
 
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
 Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
@@ -151,7 +160,9 @@ Line breaks, Clip, the default alignment of numbers, the width of bold italic, M
 the reference prints" (the other `data-*` cases, `texts.txt`, `warnings.txt`, `error.txt`); of the page cases not
 the strokes, the drawing order, the clips of single items, `page-zindex`, the shapes drawn beyond the cut of the
 body area (what a page draws of a box past its edges: see "An item that crosses a page end"), and the messages of
-the two page cases the reference refuses (their `error.txt`).
+the two page cases the reference refuses (their `error.txt`); of the subreport cases not the drawing order, the
+clips but those of a message, the strokes of the page cases, the warnings (`warnings.txt`), and the texts but the
+parameter values, the language and the messages.
 
 ## What the measured files hold
 
@@ -205,7 +216,8 @@ Points with three decimals, origin top left of the page, pages from 1:
 
 `make-cases.py` writes the text cases and `data-null-decimal`, `make-data-cases.py` the other `data-*` cases,
 `make-layout-cases.py` the layout cases (`layout-*`, `table-*`, `border-*`, `fill-*`, `image-*`, `overlap-*`),
-`make-page-cases.py` the page cases (`page-*`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
+`make-page-cases.py` the page cases (`page-*`), `make-subreport-cases.py` the subreport cases (`sub-*`); none writes
+`schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
 A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
@@ -226,6 +238,15 @@ nulls; `Kinds`: one row of values at the edges of their types, of strings and of
 per case for `Sum`, groups and filters). Every column of a dataset has one type, so one column cannot hold an Int32 in
 some rows and a Decimal or Double in others. Only field and parameter references, `First`, `Sum`, `CountRows`, `CStr`, the operators `& + - * / =` and
 `Not`, brackets, string and whole-number constants, `vbNewLine` and `vbCrLf` are used.
+
+A subreport case is a parent definition and one definition per subreport (`<case>.<ReportName>.rdlc`), named in
+the case file under `subreports`. The parent prints on A4 with a body 480 pt wide (one page), or the `sub-page-*`
+cases on the small page of the page cases. As in the layout cases every item has a background colour of its own,
+and so has the body of every subreport definition; a subreport item itself has no fill (only a border, in some
+cases). Each subreport definition has a page of its own (400 × 300 pt with margins of 30, A4 with margins of 50 in
+`sub-page-master`), some a page header and footer of their own, each with a fill and a text that names it. A
+subreport's dataset is `Lines` (Key, Name, Text), filtered with `Equal` on its parameter `Key`; the parent's is `Rows`
+of the layout cases.
 
 | Case | Shows |
 |---|---|
@@ -327,6 +348,21 @@ some rows and a Decimal or Double in others. Only field and parameter references
 | `page-hf-none-<n>` (1, 2, 3), `page-hf-first-only-1`, `page-hf-last-only-1` | `PrintOnFirstPage` and `PrintOnLastPage` false on one, two and three pages; true for one of them on one page |
 | `page-hf-content` | a growing box, a box passing the bottom and a rectangle with an image in the header; a box passing the footer's bottom |
 | `page-zindex` | overlapping boxes with `ZIndex` 0, 1 and without |
+| `sub-body-place`, `-high`, `-grow`, `-wide` | a subreport (item 200 × 80) whose body is 150 × 60, 150 × 120, 150 × 60 with a box growing to three lines, 300 × 60; items beside it, under it, right of it; its own page, margins, page header and footer |
+| `sub-body-inner-border`, `sub-body-border` | a border on the subreport's body; a border on the subreport item, content lower and higher than the item |
+| `sub-body-across`, `-narrow` | a subreport whose body is 300 and 100 wide in an item 200 wide; items right of it above, beside and under it, one under it overlapping it across, one beside it overlapping it by 10 across |
+| `sub-body-zindex`, `sub-body-grid` | boxes overlapping a subreport's content, by top and by `ZIndex`; a subreport at 100.05, 40.03 holding a box at 10.02, 5.01 |
+| `sub-body-rows`, `sub-body-empty`, `sub-body-no-rows` | a subreport whose table (hidden by `=(CountRows() = 0)`) shows three rows, none after its filter, and none because its dataset has no rows |
+| `sub-param-values`, `sub-param-default` | `Key` as a constant, the parent's parameter, the first Name of the parent's dataset; not given, with a default |
+| `sub-param-missing`, `sub-param-undeclared`, `sub-name-unknown` | `Key` declared without a default and not given; a parameter given that the subreport does not declare; a `ReportName` the case does not give |
+| `sub-language` | the parent with `Language` nl-NL; subreports without `Language`, with en-US and with de-CH, each printing 1234.5 with `n2` |
+| `sub-table-rows`, `-border` | a table whose detail row (30 high) holds the subreport in its second cell, `Key` from the row: one, two, no and one three-line row per instance; with a border on the subreport |
+| `sub-list`, `-consume-false` | a list whose block (60 high) holds a box, the subreport and a box under the subreport |
+| `sub-nested` | a subreport holding a subreport that gets its parent's `Key` |
+| `sub-page-master` | the master shape: a parent with page header and footer whose body holds only a subreport with a table of 14 rows |
+| `sub-page-cross`, `-keep`, `sub-page-tall`, `-keep` | a subreport whose body (60 high, and 245, higher than a page) crosses the page end, with and without `KeepTogether`; an item under it and one beside it |
+| `sub-page-rows`, `-keep` | a subreport per table row (three rows each) over two page ends, with and without `KeepTogether` on the subreport |
+| `sub-page-wide` | a subreport whose body (400) is wider than the parent's body (240) and printable width (260) |
 | `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal`, `page-zindex-negative` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
@@ -750,6 +786,127 @@ predicts every fill on every page and every line of the textboxes outside tables
 - Header and footer have a fixed height, their content is cut, and their height is kept on a page that does not print
   them, as documented; on a report of one page the header follows only `PrintOnFirstPage` and the footer only
   `PrintOnLastPage`.
+
+## How the reference places subreports
+
+Read from the subreport cases (`sub-*`): their fills, strokes, texts and pages, as for layout and pages. "The
+subreport's body" is the `Body` of the subreport's own definition, with the `Width` of that definition. `verify.py`
+predicts every fill and stroke from these rules (class `SubLayout`).
+
+### A subreport in the body
+
+- Only the subreport's body prints, at the subreport item's top left corner: its items at their places on it, its
+  fill and its border. Its own page size, margins, page header and page footer play no part (`sub-body-place`: the
+  body, 150 × 60, with its fill at 120, 60, the item's corner; the definition's page of 400 × 300 with margins of 30,
+  and its header and footer with fills, print nothing).
+- The item takes the size of the subreport's body, larger or smaller than designed. Its height is the body's height
+  after the body's own items grew and pushed (the body follows the rule of a rectangle with the definition's
+  `ConsumeContainerWhitespace`); its width is the body's `Width`, or the right edge of its rightmost item when that
+  lies further out. `sub-body-place`: an item of 200 × 80 holding a body of 150 × 60 is 150 × 60; `sub-body-high`:
+  150 × 120; `sub-body-grow`: a box of three lines makes the body 76.552 high; `sub-body-wide`: 300 wide;
+  `sub-body-across-narrow`: a body with `Width` 100 whose item ends at 120 is 120 wide.
+- That size moves the items under the subreport by the rule of one page, up as well as down (`sub-body-place`: B from
+  150 to 130, 20 up; `sub-body-high`: to 190; `sub-body-grow`: to 146.552). It moves the items right of it by the
+  same rule turned on its side: an item moves right by the rightmost new right edge of the items that end left of it
+  (their designed right edge not right of its designed left edge, at any height) less their rightmost designed right
+  edge (`sub-body-place`: C and D from 340 to 290, 50 left; `sub-body-wide`: to 440; `sub-body-across`: the body
+  100 wider moves R1 to R4 from 330 to 420, 90, because R3, which does not move, also ends at 330; R1 lies wholly
+  above the subreport and moves too; `sub-body-across-narrow`: they stay, R3 holds them). An item whose left edge lies
+  left of the subreport's designed right edge does not move across (R5, overlapping it by 10; `sub-body-border`: Sub2
+  moves from 260 to 210 because Sub1 is 50 narrower).
+- A border on the subreport item lies on its new box, by the border rule of "Borders and fills" (`sub-body-border`:
+  Sub1, 150 × 60 on the body's left edge, four lines with the cut side at 20.25; Sub2 one rectangle from 210, 60 to 360,
+  180, around a body higher than the item). A border on the subreport's body is four lines 0.5 pt wide, 0.25 pt
+  inside that body's edges: the body is the box that cuts them (`sub-body-inner-border`: 120.25, 60.25, 269.75,
+  119.75).
+- The subreport is drawn as one item among its siblings, by `ZIndex`, top and left: its body and items, then its own
+  border (`sub-body-zindex`: X1 at 30 is drawn before the subreport at 40, X2 at 70 after it and over it; with
+  `ZIndex` 2 against 1 the subreport is drawn after X3, though it lies higher; `sub-body-border`, `order.txt`).
+- The text inside a subreport lies on the mil grid of the parent's body, not of the subreport's corner
+  (`sub-body-grid`: a box at 130.07 starts its text at 132.104, 1557 mils from the body's left at 20; from the
+  subreport's corner at 120.05 the grid would give 132.074).
+- A subreport whose table is hidden by `=(CountRows() = 0)`, because its filter leaves no row, is as high as its body
+  then is: a body of 40 holding a table of 20 is 20 high, and B moves 20 up (`sub-body-empty`; with three rows the body
+  grows to 60, `sub-body-rows`). A subreport whose datasets have no rows at all prints nothing, not even its body, and
+  takes no height: it is a box of no height at its top, as an item hidden by an expression (`sub-body-no-rows`: B
+  moves 40 up).
+
+### Parameters, messages, language
+
+- A parameter takes a constant, the parent's parameter and the parent's first row (`sub-param-values`: `key r2`,
+  `key r3`, `key r1`, each with the rows of its key: 2, 3 and 1); a parameter the parent does not give takes the
+  subreport's default (`sub-param-default`: `r2`). The subreport's dataset filter on it picks the rows of each instance.
+- When the reference cannot print a subreport it prints a message in its place, in Helvetica 10 pt (not embedded),
+  from the item's top left corner without padding, lines 11.16 apart, clipped to the item's designed box; the item
+  keeps its designed size, so B does not move. A declared parameter without a default that the parent does not give:
+  "One or more parameters were not specified for the subreport, 'S', located at: Values." (`sub-param-missing`); a
+  parameter the parent gives that the subreport does not declare: "Error: Subreport could not be shown."
+  (`sub-param-undeclared`); a `ReportName` without a definition: "The subreport 'S' could not be found at the
+  specified location Nowhere. Please verify that the subreport has been published and that the name is correct."
+  (`sub-name-unknown`). The print does not fail: the warnings `rsErrorExecutingSubreport` and
+  `rsWarningExecutingSubreport` say why (`warnings.txt`).
+- A subreport whose definition has no `Language` formats with the parent's, not with the thread's culture; one with a
+  `Language` of its own uses that (`sub-language`: thread de-CH, parent nl-NL; 1234.5 with `n2` prints `1.234,50` in
+  the parent and in the subreport without `Language`, `1,234.50` in the one with en-US).
+
+### Table rows and list blocks
+
+- In a table cell the subreport's body prints at the cell's top left at its own width (150 in a cell 160 wide), and
+  the row is as high as the larger of its designed height and that body: rows of 30 whose instances hold one, two, no
+  and one three-line row are 30, 40, 30 and 46.552 high, and every cell of the row takes that height
+  (`sub-table-rows`). An empty instance (no row after its filter) prints nothing. A border on the subreport in a cell
+  lies on the cell's box, not on the body, and follows the border rule with the table's box
+  (`sub-table-rows-border`: 80 to 240, the right side at 239.75).
+- In a list block the subreport is a child of the block's rectangle like any other: it pushes the child under it, and
+  the block follows `ConsumeContainerWhitespace` (`sub-list`: M moves by 20 under an instance 40 high; blocks 60, 70,
+  60 and 76.552 high; `-consume-false`: 60, 80, 60 and 86.552). An empty instance moves nothing up, because N, beside
+  it, ends as low as the subreport's designed bottom.
+- A subreport holding a table prints one table row per data row of its key (`sub-table-rows`, `sub-param-values`).
+
+### Nesting
+
+- A subreport inside a subreport follows the same rules, one level inside the other: Outer at 0, 30 holds Inner at
+  20, 25, whose body of a label and three rows (80 high) pushes U in Outer by 60, so Outer is 130 high and B under it
+  moves by 50; Inner gets Outer's `Key` through `=Parameters!Key.Value` (`sub-nested`).
+
+### Over pages
+
+- Only the parent's page counts: its size, margins, header and footer, on every page (`sub-page-master`: a parent with
+  a header of 30 and a footer of 25, so H = 105, whose body holds only a subreport with a table of 14 rows: 3 pages,
+  the parent's header and footer on each, the rows in the body area of each page; the subreport's A4 page, margins of
+  50, header and footer print nothing). The table inside the subreport breaks as a table in the body does: a row that
+  crosses a page end moves its line there and grows (row 6 by 3, row 11 by 5).
+- A subreport in the body that crosses a page end is cut as a rectangle is: it is drawn on both pages and its items
+  follow the page rules (`sub-page-cross`: the body from 130 to 190 on pages 1 and 2; `sub-page-tall`: a body of 245,
+  higher than a page: its box at 145 moves its line by 13 to the page end, grows and pushes the boxes under it; the
+  body stays 245, as its free space takes the growth). With `KeepTogether` a subreport not higher than H starts at the
+  page end and the items under it move with it (`sub-page-cross-keep`: to 160, U from 200 to 230); a higher one is cut
+  as without it (`sub-page-tall-keep`).
+- Subreports per table row: an instance that crosses a page end is split through its own rows, each row moving its
+  line as a table row does (`sub-page-rows`: the third instance from 150; its first row grows by 8, so the instance
+  is 68 high). With `KeepTogether` on the subreport, the row whose instance crosses a page end moves whole to it, the
+  other cells with it, when the instance is not higher than H (`sub-page-rows-keep`: the third row from 150 to 160,
+  the fifth from 280 to 320); the table's fill on a page ends at the last row it shows there.
+- A subreport wider than the parent's body widens the body, and the pages go across as for a wide body
+  (`sub-page-wide`: a body 400 wide at 20 in a parent body of 240: two pages across, the second showing it from −220).
+
+### Where this is not what Microsoft's documentation says
+
+- "Only the body of the subreport is rendered": yes. But the definition's `Width`, which the RDL specification lists
+  among the report properties that do not apply to a subreport, does apply: it is the subreport's width, unless an
+  item lies further right.
+- "Subreports can grow to the size of the body": they also shrink to it, in both directions, and the items under them
+  and right of them move up and left by the difference (not documented).
+- "Each item moves to the right to maintain the minimum distance from items that end to the left of it": only from the
+  rightmost of them, as down the page (`sub-body-across`: 90, not 100).
+- A subreport in a cell: the specification gives it the cell's height; the row grows to the subreport's body instead,
+  and the body keeps its own width.
+- "Failure to process a subreport results in a text box ... 'Error: Subreport could not be shown'": only for a
+  parameter the subreport does not declare; a missing parameter and a missing definition print messages of their own.
+- No rows: without a `NoRowsMessage` (outside the subset) a subreport whose datasets have no rows prints nothing and
+  takes no height; a filter that leaves no row is not "no rows" for this.
+- Language: the documentation says that without `Language` the machine's locale is used; a subreport without one uses
+  its parent's.
 
 ## What the reference prints
 
