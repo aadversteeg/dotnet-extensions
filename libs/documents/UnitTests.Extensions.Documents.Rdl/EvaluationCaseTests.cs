@@ -181,12 +181,31 @@ public class EvaluationCaseTests
         readError.Should().BeNull(readError?.Message);
         evaluation!.Result.IsSuccess.Should().BeTrue(evaluation.Result.IsFailure ? string.Join(" | ", evaluation.Result.Error.Parts().Select(part => $"{part.Code} {part.Message}")) : string.Empty);
         var texts = WithKnownDifferences(name, evaluation.Result.Value);
-        texts.Should().Equal(WithoutWraps(ReferenceData.MeasuredTexts(name), texts));
+        var measured = ReferenceData.MeasuredTexts(name);
+        texts.Should().Equal(Wrapping.Contains(name) ? WithoutWraps(measured, texts) : measured);
+    }
+
+    /// <summary>The cases whose print wraps a value wider than its box: a key plus the Int64 maximum, 19 digits, in a
+    /// column of 90 pt, is cut between characters (<c>922337203685477580</c>, <c>8</c>); the wrap is the layout's work,
+    /// not the value's. Only these cases are compared without the print's wraps; everywhere else a line break counts.</summary>
+    private static readonly HashSet<string> Wrapping = new(StringComparer.Ordinal)
+    {
+        "data-group-key-int32-int64", "data-group-key-int64-int32", "data-group-key-int32-double", "data-group-key-double-int32",
+        "data-group-key-int32-decimal", "data-group-key-decimal-int32", "data-group-key-int64-decimal", "data-group-key-decimal-int64",
+        "data-currency-key-kinds", "data-currency-key-kinds-report-nl-nl",
+    };
+
+    [Fact]
+    public void Only_the_cases_that_wrap_a_value_are_compared_without_the_print_s_wraps()
+    {
+        Wrapping.Should().BeSubsetOf(Names());
+        WithoutWraps(["a\\nb"], ["ab"]).Should().Equal("ab");
+        WithoutWraps(["a\\nb"], ["a\\nb"]).Should().Equal("a\\nb");
+        WithoutWraps(["ab"], ["a\\nb"]).Should().Equal(["ab"], "a break the print lacks is not a wrap of the print");
     }
 
     /// <summary>The measured texts with the lines the print wraps taken out where the engine's text is the same without
-    /// them: a value wider than its box (<c>data-group-key-*</c>, <c>data-currency-key-kinds</c>: 19 digits in 175 pt)
-    /// wraps in the print, which is the layout's work, not the value's; a line break of the value itself is kept.</summary>
+    /// them (<see cref="Wrapping"/>).</summary>
     internal static List<string> WithoutWraps(List<string> measured, List<string> engine) =>
         measured.Count != engine.Count ? measured : [.. measured.Select((text, i) =>
             text != engine[i] && text.Replace("\\n", string.Empty, StringComparison.Ordinal) == engine[i].Replace("\\n", string.Empty, StringComparison.Ordinal)
