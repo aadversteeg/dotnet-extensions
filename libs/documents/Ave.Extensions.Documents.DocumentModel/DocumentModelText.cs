@@ -118,6 +118,7 @@ public static class DocumentModelText
         + (style.LineHeight is LineHeight.Normal ? string.Empty : $" line-height={style.LineHeight}")
         + (style.WhiteSpaceCollapse == WhiteSpaceCollapse.Collapse ? string.Empty : $" white-space-collapse={Kebab(style.WhiteSpaceCollapse)}")
         + (style.TextWrapMode == TextWrapMode.Wrap ? string.Empty : $" text-wrap-mode={Kebab(style.TextWrapMode).Replace("-", string.Empty, StringComparison.Ordinal)}")
+        + (style.OverflowWrap == OverflowWrap.Normal ? string.Empty : $" overflow-wrap={Kebab(style.OverflowWrap)}")
         + string.Concat(style.Decorations.Select(decoration =>
             $" text-decoration=({Kebab(decoration.Line)} {decoration.Color} {decoration.FontFamily} {decoration.FontSize} w{decoration.FontWeight}{(decoration.FontStyle == FontStyle.Italic ? " italic" : string.Empty)})"))
         + (style.DecorationSkipInk == TextDecorationSkipInk.Auto ? string.Empty : $" text-decoration-skip-ink={Kebab(style.DecorationSkipInk)}");

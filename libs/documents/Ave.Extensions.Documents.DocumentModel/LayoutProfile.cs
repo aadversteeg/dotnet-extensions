@@ -136,8 +136,8 @@ public enum TextAdvances
 
 /// <summary>
 /// Which rules decide where a line of text may end (a soft wrap opportunity, CSS Text 3 §5). Mandatory breaks, the
-/// white-space properties, atomic inlines and soft hyphens act the same under both values; only the places between two
-/// characters where a line may end differ.
+/// white-space properties and atomic inlines act the same under every value, and soft hyphens under the first two; the
+/// places between two characters where a line may end differ.
 /// </summary>
 public enum LineBreakRules
 {
@@ -170,6 +170,21 @@ public enum LineBreakRules
     /// while every line is equal (case <c>lb-line-start-width</c>: 3.89 pt).
     /// </summary>
     Chromium,
+
+    /// <summary>
+    /// As ReportViewer prints it: a table of its own, not the standard with changes
+    /// (<c>Typesetting.LineBreaking.ReportViewerLineBreaking</c>, where each row names its measured cases). In words: a
+    /// line may end after a space (after the last of several), after <c>! - ? | }</c>, an en dash, an em dash, a soft
+    /// hyphen, a zero-width space and a tab, and before <c>( [ {</c>; before <c>$ % + \</c> only after a character that
+    /// is not a digit; never between a character and the space after it, and nowhere else: not after a slash, a comma or
+    /// a no-break space. A line feed ends a line, a lone carriage return breaks nothing. A soft hyphen is drawn as its
+    /// hyphen wherever it stands, at a line's end and inside a line, and counts that hyphen's width (README of
+    /// <c>tools/reference/reportviewer</c>, Break places per character: cases <c>breaks-soft-hyphen-widths</c>,
+    /// <c>text-soft-hyphen-inside</c>). Characters outside the measured set (other scripts, other dashes and spaces) are no
+    /// place to end a line: not measured. With <see cref="TextStyle.OverflowWrap"/> <see cref="Core.OverflowWrap.Anywhere"/> a
+    /// word wider than its box is cut between characters as the reference cuts it.
+    /// </summary>
+    ReportViewer,
 }
 
 /// <summary>
