@@ -1,0 +1,21 @@
+{
+  "report": "sub-nodata-static.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "sub-nodata-static.Inner.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": []
+        }
+      }
+    }
+  }
+}

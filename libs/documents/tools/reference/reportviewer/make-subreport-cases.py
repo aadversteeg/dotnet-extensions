@@ -89,7 +89,7 @@ def define(case, name, inner):
     scene.design.items = []
     colour = scene.design.colour() if inner.background is True else inner.background
     scene.design.add("Body", "body", colour, 0, 0, inner.width, inner.height, border=inner.border,
-                     page=inner.page, margin=inner.margin,
+                     page=inner.page, margin=inner.margin, consume=inner.consume, language=inner.language,
                      defaults={name: default for name, _, _, _, default in (inner.parameters or [])})
     items = inner.items(scene)
     sections = ""
@@ -131,13 +131,14 @@ def subreport(case, name, report_name, left, top, width, height, inner=None, par
             + f"{position_xml(left, top, width, height)}{zindex_xml(zindex)}{style_xml(None, border)}</Subreport>\n")
 
 
-def lines_table(scene, name, left, top, hidden=None, columns=(60, 80), border=None):
-    """A table over `Lines` (header row, detail row Name | Text, rows 20 high)."""
+def lines_table(scene, name, left, top, hidden=None, columns=(60, 80), border=None, data_set="Lines"):
+    """A table over `data_set` (fields of `Lines`): one detail row Name | Text, 20 high."""
     cell = (lambda value: Cell(value, border=border)) if border else Cell
     xml = tablix(scene, name, left, top, columns,
                  [(20, [cell("=Fields!Name.Value"), cell("=Fields!Text.Value")])],
                  [layout.detail_member(name)], hidden=hidden)
-    return xml.replace("<DataSetName>Rows</DataSetName>", "<DataSetName>Lines</DataSetName>")
+    scene.design.items[-1]["data_set"] = data_set
+    return xml.replace("<DataSetName>Rows</DataSetName>", f"<DataSetName>{data_set}</DataSetName>")
 
 
 def lines(spec):
@@ -317,20 +318,26 @@ def rows_inner(border=None):
                  header=None, footer=None)
 
 
-def table_rows(row_height=30, top=10, keep=False, columns=(60, 160), border=None):
+def table_rows(row_height=30, top=10, keep=False, columns=(60, 160), border=None, report_name="Lines",
+               inner=None):
     """A table at `top` over `Rows`: a header row (20), a detail row (`row_height`) whose second cell holds the
     subreport with Key = the row's Name, a footer row (20); cell borders; U under the table."""
     def build(c):
         s = c.scene
         b = SOLID_BLACK
+        extra = len(columns) - 2
         xml = tablix(s, "T", 0, top, columns,
-                     [(20, [Cell("H1", border=b), Cell("H2", border=b)]),
-                      (row_height, [Cell("=Fields!Name.Value", border=b), Cell("sub", border=b)]),
-                      (20, [Cell("F1", border=b), Cell("F2", border=b)])],
+                     [(20, [Cell("H1", border=b), Cell("H2", border=b)] + [Cell(f"H{3 + n}", border=b)
+                                                                          for n in range(extra)]),
+                      (row_height, [Cell("=Fields!Name.Value", border=b), Cell("sub", border=b)]
+                       + [Cell(f"d{3 + n}", border=b) for n in range(extra)]),
+                      (20, [Cell("F1", border=b), Cell("F2", border=b)] + [Cell(f"F{3 + n}", border=b)
+                                                                          for n in range(extra)])],
                      [layout.member(), layout.detail_member("T"), layout.member()])
-        sub = subreport(c, "S", "Lines", None, None, None, None, rows_inner(), keep=keep, border=border,
+        given = (rows_inner() if inner is None else inner) if report_name == "Lines" or inner else None
+        sub = subreport(c, "S", report_name, None, None, None, None, given, keep=keep, border=border,
                         parameters=[("Key", "=Fields!Name.Value")], record=False)
-        s.design.items.append(dict(name="S", kind="subreport", report="Lines", cell=("T", 1, 1), keep=keep,
+        s.design.items.append(dict(name="S", kind="subreport", report=report_name, cell=("T", 1, 1), keep=keep,
                                    border=border, parent="T", colour=None,
                                    parameters=[("Key", "=Fields!Name.Value")]))
         return [in_cell(xml, "Tr1c1", sub), s.text("U", 0, top + row_height + 50)], top + row_height + 80, {
@@ -394,12 +401,12 @@ def tall_inner(height, step=40):
     return Inner(items, height, 200, header=None, footer=None, border=SOLID_BLACK)
 
 
-def page_cross(top, height, keep=False):
-    """A at 0; S (200 x 40) at `top` holding a body `height` high; U 10 under S's designed bottom, V beside S."""
+def page_cross(top, height, keep=False, item=40):
+    """A at 0; S (200 x `item`) at `top` holding a body `height` high; U 10 under S's designed bottom, V beside S."""
     def build(c):
         return [c.scene.text("A", 0, 0, 60),
-                subreport(c, "S", "Inner", 0, top, 200, 40, tall_inner(height), keep=keep),
-                c.scene.text("U", 0, top + 50, 60), c.scene.text("V", 210, top + 10, 30)], top + 50 + 40, {
+                subreport(c, "S", "Inner", 0, top, 200, item, tall_inner(height), keep=keep),
+                c.scene.text("U", 0, top + item + 10, 60), c.scene.text("V", 210, top + 10, 30)], top + item + 50, {
             "page": SMALL, "body_width": 240}
     return build
 
@@ -416,6 +423,148 @@ def page_wide(c):
     """S (200 x 40) at 20, 0 holding a body 400 wide: wider than the parent's body (240) and printable width (260)."""
     return [subreport(c, "S", "Inner", 20, 0, 200, 40, plain_inner(40, width=400, wide=True, header=None, footer=None)),
             c.scene.text("U", 0, 50, 60)], 80, {"page": SMALL, "body_width": 240}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Second set: whose ConsumeContainerWhitespace, KeepTogether limits, no rows, drawing order, messages, widening,
+# language, borders.
+
+def consume_inner(consume, hidden=False):
+    """A body 100 high with `ConsumeContainerWhitespace` `consume`: I1 at 5; I2 at 30 growing to three lines (to
+    76.552), free space under it; with `hidden` instead I2 of one line and I3 at 70, the lowest item, hidden by an
+    expression."""
+    def items(s):
+        if hidden:
+            return [s.text("I1", 10, 5), s.text("I2", 10, 30), s.text("I3", 10, 70, hidden="=(1 = 1)")]
+        return [s.text("I1", 10, 5), s.text("I2", 10, 30, lines=3)]
+    return Inner(items, 100, 150, header=None, footer=None, consume=consume)
+
+
+def consume_case(inner_consume, parent_consume, hidden=False):
+    """S (200 x 100) at 0, 30 holding `consume_inner`; B under it; the parent's own setting `parent_consume`."""
+    def build(c):
+        return [c.scene.text("A", 0, 0),
+                subreport(c, "S", "Inner", 0, 30, 200, 100, consume_inner(inner_consume, hidden)),
+                c.scene.text("B", 0, 140)], 200, {"consume": parent_consume}
+    return build
+
+
+def two_sets_inner(kind):
+    """`two`: tables over Lines (at 0) and Extra (at 25), each hidden when it has no rows; `static`: a textbox X at 0
+    and the table over Lines at 25; `unused`: Lines declared, only a textbox X. A body 150 x 50."""
+    def items(s):
+        if kind == "two":
+            return [lines_table(s, "T", 0, 0, hidden="=(CountRows() = 0)"),
+                    lines_table(s, "E", 0, 25, hidden="=(CountRows() = 0)", data_set="Extra")]
+        if kind == "static":
+            return [s.text("X", 0, 0, 140, 20, value="static"), lines_table(s, "T", 0, 25, hidden="=(CountRows() = 0)")]
+        return [s.text("X", 0, 0, 140, 20, value="static")]
+    sets = {"Lines": (LINE_FIELDS, KEY_FILTER)}
+    if kind == "two":
+        sets["Extra"] = (LINE_FIELDS, KEY_FILTER)
+    return Inner(items, 50, 150, data_sets=sets, parameters=KEY_PARAMETER, header=None, footer=None)
+
+
+def no_data(kind):
+    """S (200 x 50) at 0, 30 holding `two_sets_inner(kind)` with Key r1; B under it."""
+    def build(c):
+        return [c.scene.text("A", 0, 0), subreport(c, "S", "Inner", 0, 30, 200, 50, two_sets_inner(kind),
+                                                   parameters=[("Key", "r1")]),
+                c.scene.text("B", 0, 90)], 140, {}
+    return build
+
+
+def body_order(c):
+    """S1 (Sub1, 200 x 100 at 100, 40) whose body holds I1 at 0, 40 (on the page at 80); X1 left of it at 0, 60,
+    between the subreport's top and I1's; the same with ZIndex 1 on X2 against Sub2 without."""
+    def items(s):
+        return [s.text("I1", 0, 40)]
+    inner = Inner(items, 100, 150, header=None, footer=None)
+    return [subreport(c, "Sub1", "Inner", 100, 40, 200, 100, inner), c.scene.text("X1", 0, 60, 80),
+            subreport(c, "Sub2", "Inner", 100, 160, 200, 100), c.scene.text("X2", 0, 180, 80, zindex=1)], 280, {}
+
+
+def msg_sizes(c):
+    """Two subreports without a definition: Sub1 120 x 20 (smaller than its message), Sub2 300 x 100 (larger than the
+    message and than any body); B under both."""
+    return [subreport(c, "Sub1", "Nowhere", 0, 30, 120, 20), subreport(c, "Sub2", "Elsewhere", 150, 30, 300, 100),
+            c.scene.text("B", 0, 140)], 180, {}
+
+
+def wide_inner(width):
+    return plain_inner(40, width=width, wide=True, header=None, footer=None)
+
+
+def wide_in_rect(c):
+    """R (200 x 60 at 0, 30) holds S (100 x 40 at 10, 10) whose body is 250 wide, and Y right of S inside R; X right of
+    R; B under R."""
+    s = c.scene
+
+    def children(at):
+        return (subreport(c, "S", "Inner", 10, 10, 100, 40, wide_inner(250), offset=at)
+                + s.text("Y", 120, 10, 60, 20, offset=at))
+    return [s.rectangle("R", 0, 30, 200, 60, children), s.text("X", 220, 40, 60), s.text("B", 0, 100)], 140, {}
+
+
+def wide_in_list(c):
+    """A list (one column 200) whose block holds S (100 x 20 at 10, 5) with a body 250 wide; X right of the list."""
+    s = c.scene
+
+    def block(scene):
+        scene.design.parents.append("Lr0c0")
+        xml = subreport(c, "S", "Inner", 10, 5, 100, 20, wide_inner(250))
+        scene.design.parents.pop()
+        return xml
+    xml = tablix(s, "L", 0, 10, (200,), [(50, [Cell(None, rectangle=block)])], [layout.detail_member("L")])
+    return [xml, s.text("X", 220, 10, 60), s.text("B", 0, 140)], 180, {"data": {"Rows": (ROW_FIELDS, None)}}
+
+
+def wide_cell_inner():
+    def items(s):
+        return [lines_table(s, "T", 0, 0, hidden="=(CountRows() = 0)", columns=(100, 100))]
+    return Inner(items, 20, 200, data_sets={"Lines": (LINE_FIELDS, KEY_FILTER)}, parameters=KEY_PARAMETER,
+                 header=None, footer=None)
+
+
+def side_table_width(c):
+    """T1 (columns 100 + 100, Width 400) with C1 right of its Width; T2 (columns 150 + 150, Width 200) with C2 right
+    of its columns: does a table push sideways by its columns against its Width?"""
+    s = c.scene
+    t1 = tablix(s, "T1", 0, 0, (100, 100), [(20, [Cell("a"), Cell("b")])], [layout.member()], width=400)
+    t2 = tablix(s, "T2", 0, 100, (150, 150), [(20, [Cell("c"), Cell("d")])], [layout.member()], width=200)
+    return [t1, s.text("C1", 420, 0, 50), t2, s.text("C2", 320, 100, 50)], 160, {
+        "data": {"Rows": (ROW_FIELDS, None)}}
+
+
+def own_page_small(c):
+    """S (200 x 40) at 0, 0 on the small page (H 160) holding a body 150 x 140 whose own page (180 x 100, margins
+    20: 140 x 60 printable) is smaller than the parent's: I1 to I4 every 30 from 5."""
+    def items(s):
+        return [s.text(f"I{n + 1}", 10, 5 + 30 * n, 100, 20) for n in range(4)]
+    inner = Inner(items, 140, 150, page=(180, 100), margin=20, header=None, footer=None)
+    return [subreport(c, "S", "Inner", 0, 0, 200, 40, inner), c.scene.text("U", 0, 150, 60)], 180, {
+        "page": SMALL, "body_width": 240}
+
+
+def n2_box(s, name, top):
+    return s.text(name, 0, top, 140, 20, value="=12345 / 10").replace(
+        "<FontFamily>Lato</FontFamily>", "<FontFamily>Lato</FontFamily><Format>n2</Format>")
+
+
+def language_none(c):
+    """The parent and its subreport both without Language, under the thread de-CH."""
+    return [n2_box(c.scene, "P", 0), subreport(c, "Sub1", "NoLanguage", 0, 30, 150, 20, language_inner(None))], 60, {}
+
+
+def language_nested(c):
+    """The parent nl-NL; Sub1 (OuterEnglish, en-US) and Sub2 (OuterPlain, no Language) each print n2 and hold Inner
+    (no Language), which prints n2 too; the thread de-CH."""
+    def outer(language):
+        def items(s):
+            return [n2_box(s, "N", 0), subreport(c, "S", "Plain", 0, 25, 150, 20, language_inner(None))]
+        return Inner(items, 45, 150, language=language, header=None, footer=None)
+    return [n2_box(c.scene, "P", 0), subreport(c, "Sub1", "OuterEnglish", 0, 30, 150, 45, outer("en-US")),
+            subreport(c, "Sub2", "OuterPlain", 0, 90, 150, 45, outer(None))], 150, {"language": "nl-NL"}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -458,6 +607,30 @@ DEFINITIONS = {
     "sub-page-rows": page_rows(),
     "sub-page-rows-keep": page_rows(keep=True),
     "sub-page-wide": page_wide,
+    "sub-consume-inner-false": consume_case(False, True),
+    "sub-consume-parent-false": consume_case(True, False),
+    "sub-consume-hidden-false": consume_case(False, True, hidden=True),
+    "sub-consume-hidden": consume_case(True, True, hidden=True),
+    "sub-page-tall-cross": page_cross(130, 245),
+    "sub-page-tall-cross-keep": page_cross(130, 245, keep=True),
+    "sub-page-content-cross": page_cross(100, 80, item=20),
+    "sub-page-content-cross-keep": page_cross(100, 80, keep=True, item=20),
+    "sub-page-rows-keep-tall": page_rows(keep=True),
+    "sub-nodata-one-empty": no_data("two"),
+    "sub-nodata-both-empty": no_data("two"),
+    "sub-nodata-static": no_data("static"),
+    "sub-nodata-unused": no_data("unused"),
+    "sub-body-order": body_order,
+    "sub-msg-sizes": msg_sizes,
+    "sub-msg-cell": table_rows(report_name="Missing"),
+    "sub-wide-rect": wide_in_rect,
+    "sub-wide-list": wide_in_list,
+    "sub-wide-cell": table_rows(columns=(60, 160, 60), inner=wide_cell_inner()),
+    "sub-side-table-width": side_table_width,
+    "sub-page-own-small": own_page_small,
+    "sub-language-none": language_none,
+    "sub-language-nested": language_nested,
+    "sub-body-double-border": body_place(plain_inner(60, border=("Solid", "Green")), border=SOLID_BLACK),
 }
 
 THREE = "\r\n".join(("a", "b", "c"))
@@ -481,9 +654,24 @@ PARENT_DATA = {"sub-param-values": ROW_DATA, "sub-table-rows": TABLE_DATA, "sub-
                "sub-list-consume-false": TABLE_DATA,
                "sub-page-rows": {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(5)}},
                "sub-page-rows-keep": {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(5)}}}
+EMPTY = {"fields": LINE_FIELDS, "rows": []}
+R1 = {"fields": LINE_FIELDS, "rows": lines({"r1": ["one"]})}
+SUB_DATA.update({
+    "sub-page-rows-keep-tall": {"Lines": {"fields": LINE_FIELDS, "rows": lines(
+        {"r1": ["x"], "r2": ["x"], "r3": [f"t{n}" for n in range(1, 11)], "r4": ["x"], "r5": ["x"]})}},
+    "sub-nodata-one-empty": {"Lines": R1, "Extra": EMPTY},
+    "sub-nodata-both-empty": {"Lines": EMPTY, "Extra": EMPTY},
+    "sub-nodata-static": {"Lines": EMPTY},
+    "sub-nodata-unused": {"Lines": EMPTY},
+    "sub-msg-cell": {},
+    "sub-wide-cell": {"Lines": {"fields": LINE_FIELDS, "rows": TABLE_LINES}},
+})
+PARENT_DATA.update({"sub-msg-cell": TABLE_DATA, "sub-wide-cell": TABLE_DATA, "sub-wide-list": ROW_DATA,
+                    "sub-side-table-width": {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(1)}},
+                    "sub-page-rows-keep-tall": {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(5)}}})
 PARAMETERS = {"sub-param-values": {"Title": "r3"}}
 FAILS = {}
-CULTURE = {"sub-language": "de-CH"}
+CULTURE = {"sub-language": "de-CH", "sub-language-none": "de-CH", "sub-language-nested": "de-CH"}
 
 DESIGNS = {}
 

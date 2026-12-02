@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Textbox Name="A"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>A</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Subreport Name="S"><ReportName>Inner</ReportName><Top>40pt</Top><Left>100pt</Left><Height>80pt</Height><Width>200pt</Width><Style><Border><Color>Black</Color><Style>Solid</Style></Border></Style></Subreport>
+<Textbox Name="B"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>B</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>130pt</Top><Left>100pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E060A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="C"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>C</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>40pt</Top><Left>320pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E06060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="D"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>D</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>130pt</Top><Left>320pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E06020</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+    </ReportItems>
+    <Height>200pt</Height>
+    <Style><BackgroundColor>#E020E0</BackgroundColor></Style>
+  </Body>
+  <Width>480pt</Width>
+  <Page>
+    <PageHeight>841.89pt</PageHeight>
+    <PageWidth>595.276pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+</Report>

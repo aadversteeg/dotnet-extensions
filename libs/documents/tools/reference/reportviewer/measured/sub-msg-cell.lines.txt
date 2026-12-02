@@ -1,0 +1,21 @@
+1 22.016 43.184 Lato 9.999 H1
+1 81.992 43.184 Lato 9.999 H2
+1 22.016 63.128 Lato 9.999 r1
+1 79.976 59.096 Helvetica 10.000 The subreport 'S' could not be 
+1 79.976 70.256 Helvetica 10.000 found at the specified location 
+1 79.976 81.416 Helvetica 10.000 Missing. Please verify that the subr
+1 22.016 93.152 Lato 9.999 r2
+1 79.976 89.048 Helvetica 10.000 The subreport 'S' could not be 
+1 79.976 100.208 Helvetica 10.000 found at the specified location 
+1 79.976 111.368 Helvetica 10.000 Missing. Please verify that the subr
+1 22.016 123.176 Lato 9.999 r3
+1 79.976 119.072 Helvetica 10.000 The subreport 'S' could not be 
+1 79.976 130.232 Helvetica 10.000 found at the specified location 
+1 79.976 141.392 Helvetica 10.000 Missing. Please verify that the subr
+1 22.016 153.128 Lato 9.999 r4
+1 79.976 149.096 Helvetica 10.000 The subreport 'S' could not be 
+1 79.976 160.256 Helvetica 10.000 found at the specified location 
+1 79.976 171.416 Helvetica 10.000 Missing. Please verify that the subr
+1 22.016 183.152 Lato 9.999 F1
+1 81.992 183.152 Lato 9.999 F2
+1 22.016 213.176 Lato 9.999 U
