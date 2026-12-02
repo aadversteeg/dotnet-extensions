@@ -191,19 +191,19 @@ def body_place(inner, border=None):
 
 
 def body_border(c):
-    """Two subreports with a border: S1 holds content lower than the item (60 in 80), S2 higher (120 in 80); B1, B2
+    """Two subreports with a border: Sub1 holds content lower than the item (60 in 80), Sub2 higher (120 in 80); B1, B2
     under them."""
-    return [subreport(c, "S1", "Low", 0, 40, 200, 80, plain_inner(60), border=SOLID_BLACK),
-            subreport(c, "S2", "High", 240, 40, 200, 80, plain_inner(120), border=SOLID_BLACK),
+    return [subreport(c, "Sub1", "Low", 0, 40, 200, 80, plain_inner(60), border=SOLID_BLACK),
+            subreport(c, "Sub2", "High", 240, 40, 200, 80, plain_inner(120), border=SOLID_BLACK),
             c.scene.text("B1", 0, 130), c.scene.text("B2", 240, 130)], 200, {}
 
 
 def body_zindex(c):
-    """Boxes overlapping a subreport's content: X1 above S1 (drawn first by its top), X2 below S1's top; S2 with
+    """Boxes overlapping a subreport's content: X1 above Sub1 (drawn first by its top), X2 below Sub1's top; Sub2 with
     ZIndex 2 under X3 with ZIndex 1."""
-    return [subreport(c, "S1", "Inner", 40, 40, 200, 60, plain_inner(60)), c.scene.text("X1", 0, 30, 100, 40),
+    return [subreport(c, "Sub1", "Inner", 40, 40, 200, 60, plain_inner(60)), c.scene.text("X1", 0, 30, 100, 40),
             c.scene.text("X2", 150, 70, 100, 40),
-            subreport(c, "S2", "Inner", 40, 140, 200, 60, zindex=2), c.scene.text("X3", 0, 150, 100, 40, zindex=1)], \
+            subreport(c, "Sub2", "Inner", 40, 140, 200, 60, zindex=2), c.scene.text("X3", 0, 150, 100, 40, zindex=1)], \
         220, {}
 
 
@@ -250,9 +250,9 @@ def param_values(c):
     """Three instances of one subreport: Key the constant r2, the parent's parameter Title (r3), and the first Name of
     the parent's dataset (r1)."""
     inner = value_inner()
-    return [subreport(c, "S1", "Values", 0, 0, 150, 60, inner, parameters=[("Key", "r2")]),
-            subreport(c, "S2", "Values", 160, 0, 150, 60, parameters=[("Key", "=Parameters!Title.Value")]),
-            subreport(c, "S3", "Values", 320, 0, 150, 60,
+    return [subreport(c, "Sub1", "Values", 0, 0, 150, 60, inner, parameters=[("Key", "r2")]),
+            subreport(c, "Sub2", "Values", 160, 0, 150, 60, parameters=[("Key", "=Parameters!Title.Value")]),
+            subreport(c, "Sub3", "Values", 320, 0, 150, 60,
                       parameters=[("Key", '=First(Fields!Name.Value, "Rows")')])], 100, {
         "data": {"Rows": (ROW_FIELDS, None)}, "parameters": TITLE}
 
@@ -279,12 +279,12 @@ def language_inner(language):
 
 
 def language_case(c):
-    """The parent with Language nl-NL prints 12345 / 10 (1234.5) with n2; S1's definition has no Language, S2's
+    """The parent with Language nl-NL prints 12345 / 10 (1234.5) with n2; Sub1's definition has no Language, Sub2's
     en-US. The thread's culture is de-CH (see CULTURE), so each of the three formats differs."""
     own = c.scene.text("P", 0, 0, 140, 20, value="=12345 / 10").replace(
         "<FontFamily>Lato</FontFamily>", "<FontFamily>Lato</FontFamily><Format>n2</Format>")
-    return [own, subreport(c, "S1", "NoLanguage", 0, 30, 150, 20, language_inner(None)),
-            subreport(c, "S2", "English", 0, 60, 150, 20, language_inner("en-US"))], 120, {"language": "nl-NL"}
+    return [own, subreport(c, "Sub1", "NoLanguage", 0, 30, 150, 20, language_inner(None)),
+            subreport(c, "Sub2", "English", 0, 60, 150, 20, language_inner("en-US"))], 120, {"language": "nl-NL"}
 
 
 def body_across(width):

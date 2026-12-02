@@ -3,8 +3,8 @@
   <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
   <Body>
     <ReportItems>
-<Subreport Name="S1"><ReportName>Low</ReportName><Top>40pt</Top><Left>0pt</Left><Height>80pt</Height><Width>200pt</Width><Style><Border><Color>Black</Color><Style>Solid</Style></Border></Style></Subreport>
-<Subreport Name="S2"><ReportName>High</ReportName><Top>40pt</Top><Left>240pt</Left><Height>80pt</Height><Width>200pt</Width><Style><Border><Color>Black</Color><Style>Solid</Style></Border></Style></Subreport>
+<Subreport Name="Sub1"><ReportName>Low</ReportName><Top>40pt</Top><Left>0pt</Left><Height>80pt</Height><Width>200pt</Width><Style><Border><Color>Black</Color><Style>Solid</Style></Border></Style></Subreport>
+<Subreport Name="Sub2"><ReportName>High</ReportName><Top>40pt</Top><Left>240pt</Left><Height>80pt</Height><Width>200pt</Width><Style><Border><Color>Black</Color><Style>Solid</Style></Border></Style></Subreport>
 <Textbox Name="B1"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>B1</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>130pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E02020</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
 <Textbox Name="B2"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>B2</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>130pt</Top><Left>240pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#A0E0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
     </ReportItems>

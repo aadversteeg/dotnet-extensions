@@ -1995,7 +1995,7 @@ def match_fills(expected, measured):
     for colour, *box in expected:
         hit = next((m for m in left if m[4].lower() == colour.lower() and near(m[:4], box, 0.0025)), None)
         if hit is None:
-            missing.append((colour, *[round(v, 3) for v in box]))
+            missing.append((colour, *[float(f"{v:.3f}") for v in box]))
         else:
             left.remove(hit)
     return len(expected) - len(missing), missing, left
@@ -2022,7 +2022,7 @@ def check_subreport_places():
                                  for colour, x0, x1, spans in layout_.tables if spans]
         expected = [(colour, x0 + MARGIN, y0 + MARGIN, x1 + MARGIN, y1 + MARGIN) for colour, x0, y0, x1, y1 in fills]
         page = body["page"]
-        expected.append((body["colour"], MARGIN, MARGIN, round(page[0] - MARGIN, 3), round(page[1] - MARGIN, 3)))
+        expected.append((body["colour"], MARGIN, MARGIN, float(f"{page[0] - MARGIN:.3f}"), float(f"{page[1] - MARGIN:.3f}")))
         matched, missing, extra = match_fills(expected, [(m[0], m[1], m[2], m[3], m[4]) for m in measured_fills(case)])
         good += matched
         total += len(expected) + len(extra)
@@ -2050,7 +2050,7 @@ def check_subreport_borders():
             hit = next((m for m in left if m[1] == colour and abs(m[2] - w) < EPSILON
                         and near(m[0], (x0, y0, x1, y1), 0.0025)), None)
             if hit is None:
-                notes.append(f"{case}: missing stroke {(round(x0, 3), round(y0, 3), round(x1, 3), round(y1, 3), w)}")
+                notes.append(f"{case}: missing stroke {x0:.3f} {y0:.3f} {x1:.3f} {y1:.3f} {w}")
             else:
                 left.remove(hit)
                 good += 1
@@ -2149,9 +2149,9 @@ def check_subreport_texts():
     expect("sub-param-undeclared", [])
     expect("sub-nested", ["outer r3", "key r3", "r3-1", "r3-2", "r3-3"])
     # The subreport's own Language decides its formats; without one it takes the parent's (nl-NL), not the thread's
-    # (de-CH). The parent's box first, then S1 (no Language), S2 (en-US), top to bottom.
-    parent, own = "nl-NL", {"S1": None, "S2": "en-US"}
-    wanted = [N2_1234_5[parent]] + [N2_1234_5[own[name] or parent] for name in ("S1", "S2")]
+    # (de-CH). The parent's box first, then Sub1 (no Language), Sub2 (en-US), top to bottom.
+    parent, own = "nl-NL", {"Sub1": None, "Sub2": "en-US"}
+    wanted = [N2_1234_5[parent]] + [N2_1234_5[own[name] or parent] for name in ("Sub1", "Sub2")]
     found = [t[3] for t in texts("sub-language")]
     total += len(wanted)
     good += sum(a == b for a, b in zip(found, wanted)) if len(found) == len(wanted) else 0
