@@ -336,6 +336,19 @@ public class RdlRenderingTests
         var pdf = RdlRendering.ToPdf(report, Rows(), options, tagged);
         pdf.IsSuccess.Should().BeTrue(pdf.IsFailure ? pdf.Error.ToString() : string.Empty);
         Encoding.Latin1.GetString([.. pdf.Value.Output]).Should().Contain("/Title (Report title)").And.Contain("/Author (Report author)").And.Contain("/Lang (en-US)");
+        using (var read = UglyToad.PdfPig.PdfDocument.Open(pdf.Value.Output.ToArray()))
+        {
+            (read.Information.Title, read.Information.Author).Should().Be(("Report title", "Report author"));
+            read.TryGetXmpMetadata(out var xmp).Should().BeTrue();
+            var xml = xmp!.GetXDocument();
+            var dc = System.Xml.Linq.XNamespace.Get("http://purl.org/dc/elements/1.1/");
+            var rdf = System.Xml.Linq.XNamespace.Get("http://www.w3.org/1999/02/22-rdf-syntax-ns#");
+            var pdfua = System.Xml.Linq.XNamespace.Get("http://www.aiim.org/pdfua/ns/id/");
+            xml.Descendants(dc + "title").Single().Descendants(rdf + "li").Select(li => li.Value).Should().Equal("Report title");
+            xml.Descendants(dc + "creator").Single().Descendants(rdf + "li").Select(li => li.Value).Should().Equal("Report author");
+            xml.Descendants(dc + "language").Single().Descendants(rdf + "li").Select(li => li.Value).Should().Equal("en-US");
+            PdfUaPart(xml, pdfua).Should().Be("1");
+        }
 
         Parts(RdlRendering.ToPdf(report, Rows(), Options, tagged).Error).Select(error => error.Code).Should().Contain(PdfRenderErrorCodes.Conformance.PdfUa1.MissingTitle);
         RdlRendering.ToPages(report, Rows(), Options).Value.Output.Metadata.Should().Be(new DocumentMetadata(null, null));
@@ -344,6 +357,74 @@ public class RdlRenderingTests
         RdlRendering.ToPages(dutch, Rows(), Options with { Metadata = new DocumentMetadata("Titel", null) }).Value.Output.Metadata.Language.Should().Be("nl-NL");
         RdlRendering.ToPages(dutch, Rows(), options).Value.Output.Metadata.Language.Should().Be("en-US");
         RdlRendering.ToPdf(dutch, Rows(), Options with { Metadata = new DocumentMetadata("Titel", null) }, tagged).IsSuccess.Should().BeTrue();
+    }
+
+    /// <summary>The PDF/UA part the XMP metadata declares (<c>pdfuaid:part</c>), as an element or an attribute.</summary>
+    private static string? PdfUaPart(System.Xml.Linq.XDocument xml, System.Xml.Linq.XNamespace pdfua) =>
+        xml.Descendants(pdfua + "part").Select(part => part.Value).FirstOrDefault()
+        ?? xml.Descendants().Select(element => element.Attribute(pdfua + "part")?.Value).FirstOrDefault(value => value is not null);
+
+    /// <summary>A report of text with a title and a language from the options, written tagged: veraPDF passes PDF/A-3a and
+    /// PDF/UA-1.</summary>
+    [DockerTheory]
+    [Trait("Category", "Reference")]
+    [InlineData("3a")]
+    [InlineData("ua1")]
+    public void A_report_with_the_metadata_of_the_options_passes_veraPDF(string flavour)
+    {
+        var options = Options with { Metadata = new DocumentMetadata("Report title", "Report author") { Language = "en-US" } };
+        var pdf = RdlRendering.ToPdf(Report(Textbox("Hello", "Hello")), Rows(), options, Pdf with { Profile = PdfProfile.PdfA3a.AndPdfUa1() });
+        var folder = System.IO.Directory.CreateTempSubdirectory("ave-extensions-documents-rdl-metadata-").FullName;
+        try
+        {
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, "report.pdf"), [.. pdf.Value.Output]);
+
+            var results = VeraPdf.Validate(folder, flavour);
+
+            results.Should().ContainSingle().Which.IsCompliant.Should().BeTrue(VeraPdf.Describe(results));
+        }
+        finally
+        {
+            System.IO.Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>A LIMIT: the front-end gives an image no alternative text, so a report with an image is refused by the PDF/UA
+    /// rules, with a title and a language too (<c>image-sizing</c>: one refusal per image).</summary>
+    [Fact]
+    public void A_report_with_an_image_cannot_be_written_as_PDF_UA_as_its_images_have_no_alternative_text()
+    {
+        var text = System.IO.File.ReadAllText(System.IO.Path.Combine(ReferenceCaseTests.CasesFolder, "image-sizing.rdlc"));
+        var report = RdlReport.Parse(text, "image-sizing.rdlc").Value;
+        var options = Options with { Metadata = new DocumentMetadata("Images", null) { Language = "en-US" } };
+
+        var refused = RdlRendering.ToPdf(report, new RdlData(), options, Pdf with { Profile = PdfProfile.PdfA3a.AndPdfUa1() });
+
+        refused.IsFailure.Should().BeTrue();
+        var codes = Parts(refused.Error).Select(error => error.Code).ToList();
+        codes.Should().NotBeEmpty().And.OnlyContain(code => code == PdfRenderErrorCodes.Conformance.PdfUa1.FigureWithoutAlternativeText);
+        codes.Should().HaveCount(System.Text.RegularExpressions.Regex.Matches(text, "<Image ").Count);
+        RdlRendering.ToPdf(report, new RdlData(), options, Pdf).IsSuccess.Should().BeTrue("an untagged PDF needs no alternative text");
+    }
+
+    /// <summary>The caller's language is a language tag, checked as the other front-ends check it, also for a PDF that is not
+    /// tagged; the report's own language is checked by the reader.</summary>
+    [Theory]
+    [InlineData("not a tag!")]
+    [InlineData("")]
+    [InlineData("en_US")]
+    public void A_language_in_the_options_that_is_not_a_language_tag_is_refused(string language)
+    {
+        var options = Options with { Metadata = new DocumentMetadata("Title", null) { Language = language } };
+        var report = Report(Textbox("Hello", "Hello"));
+
+        var refused = RdlRendering.ToPdf(report, Rows(), options, Pdf);
+
+        refused.Error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Language);
+        Metadata(refused.Error, ErrorMetadataKeys.Value).Should().Be(language);
+        refused.Error.Message.Should().Contain("RdlRenderOptions.Metadata");
+        RdlRendering.ToPages(report, Rows(), options).Error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Language);
+        RdlRendering.ToPdf(report, Rows(), options with { Metadata = options.Metadata with { Language = "nl-NL" } }, Pdf).IsSuccess.Should().BeTrue();
     }
 
     /// <summary>A run's colour, weight, style and language reach its text: the language on a span group where it differs
