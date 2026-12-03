@@ -54,7 +54,7 @@ public static class ModelCheck
                 inset.ToString(), "body-clip-inset", null);
         }
 
-        foreach (var area in new[] { page.Template.Header, page.Template.Footer, page.FirstPage?.Header, page.FirstPage?.Footer })
+        foreach (var area in Areas(page))
         {
             if (area?.Height is { } height && !IsPositiveAndBounded(height))
             {
@@ -66,6 +66,11 @@ public static class ModelCheck
                 return Problem(DocumentErrorCodes.Input.Invalid.Length, "How far a header or footer starts in the page margin must be 0 or more and at most the left margin.",
                     area.StartInMargin.ToString(), "start-in-margin", area.Content);
             }
+        }
+
+        if (LastOrOnlyPage(page) is { } lastOrOnly)
+        {
+            return lastOrOnly;
         }
 
         // A page whose header and footer leave no body at all is layout's to refuse (it names the page); here only an inset
@@ -81,11 +86,57 @@ public static class ModelCheck
         return null;
     }
 
+    /// <summary>The header and footer areas of every template of the page, absent ones as null.</summary>
+    private static PageArea?[] Areas(PageStyle page) =>
+    [
+        page.Template.Header, page.Template.Footer, page.FirstPage?.Header, page.FirstPage?.Footer,
+        page.LastPage?.Header, page.LastPage?.Footer, page.OnlyPage?.Header, page.OnlyPage?.Footer,
+    ];
+
+    /// <summary>
+    /// The last-page and only-page templates (<see cref="PageStyle.LastPage"/>, <see cref="PageStyle.OnlyPage"/>): which page
+    /// is the last is known only once the body is laid out, so such a template may not give that page another body
+    /// height than the template the page would have without it. Its header and footer, and those of the template it
+    /// stands in for (<see cref="PageStyle.Template"/> for the last page, the first page's for the only page), must each be
+    /// absent or of fixed height, and take the same height in both (an absent area takes none). The page count then never
+    /// depends on these templates.
+    /// </summary>
+    private static Error? LastOrOnlyPage(PageStyle page)
+    {
+        foreach (var (name, template, otherwise) in new[] { ("last-page", page.LastPage, page.Template), ("only-page", page.OnlyPage, page.TemplateFor(1)) })
+        {
+            if (template is null)
+            {
+                continue;
+            }
+
+            foreach (var (side, area, other) in new[] { ("header", template.Header, otherwise.Header), ("footer", template.Footer, otherwise.Footer) })
+            {
+                if (area is { Height: null } || other is { Height: null })
+                {
+                    return Problem(DocumentErrorCodes.Input.Invalid.Length,
+                        $"The {name} template's {side} and the {side} of the template it stands in for must each have a fixed height: which page is the last is known only once the body is laid out, so their heights must be known before.",
+                        "auto", "height", (area is { Height: null } ? area : other)!.Content);
+                }
+
+                var (height, otherHeight) = (area?.Height?.Points ?? 0, other?.Height?.Points ?? 0);
+                if (height != otherHeight)
+                {
+                    return Problem(DocumentErrorCodes.Input.Invalid.Length,
+                        $"The {name} template's {side} is {Points(height)} pt high and the {side} of the template it stands in for {Points(otherHeight)} pt: they must be as high, as the page's body height may not depend on whether the page is the last.",
+                        Points(height), "height", area?.Content ?? other?.Content);
+                }
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>The smallest height of the body's area on any page: the page area's height less the fixed heights of the
     /// header and footer of each template; an area that takes the height of its content counts as 0 here, as its height
     /// is known only once it is laid out.</summary>
     private static double BodyHeight(PageStyle page) =>
-        new[] { page.Template, page.FirstPage }.OfType<PageTemplate>()
+        new[] { page.Template, page.FirstPage, page.LastPage, page.OnlyPage }.OfType<PageTemplate>()
             .Min(template => page.AreaHeight.Points - (template.Header?.Height?.Points ?? 0) - (template.Footer?.Height?.Points ?? 0));
 
     private static string Points(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
@@ -110,7 +161,7 @@ public static class ModelCheck
         var pending = new Stack<(Node Node, int Depth, Place Place, bool Measured, int Lists, bool InLink, bool InBox)>();
         var tableSlots = new TableSlots.DocumentSlots();
         pending.Push((document.Root, 0, Place.Other, false, 0, false, false));
-        foreach (var area in new[] { document.Page.Template.Header, document.Page.Template.Footer, document.Page.FirstPage?.Header, document.Page.FirstPage?.Footer })
+        foreach (var area in Areas(document.Page))
         {
             if (area is not null)
             {
@@ -233,7 +284,7 @@ public static class ModelCheck
         var targets = new HashSet<NodeId>();
         var links = new List<(InlineGroup Link, NodeId Target)>();
         var pending = new Stack<(Node Node, bool IsBody)>();
-        foreach (var area in new[] { document.Page.Template.Header, document.Page.Template.Footer, document.Page.FirstPage?.Header, document.Page.FirstPage?.Footer })
+        foreach (var area in Areas(document.Page))
         {
             if (area is not null)
             {

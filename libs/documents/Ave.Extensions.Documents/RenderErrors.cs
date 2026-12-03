@@ -70,7 +70,7 @@ internal static class RenderErrors
         }
 
         var pending = new Stack<Node>();
-        foreach (var template in new[] { document.Page.FirstPage, document.Page.Template })
+        foreach (var template in new[] { document.Page.OnlyPage, document.Page.LastPage, document.Page.FirstPage, document.Page.Template })
         {
             foreach (var area in new[] { template?.Footer, template?.Header })
             {
