@@ -409,4 +409,133 @@ public class ReportViewerPageRuleTests
         Fills(pages[0], table.Style.Background!.Value).Single().Should().Be(new Rect(new Point(20, 150), new Size(180, 40)), "rows 130 to 170 show on page 1");
         Fills(pages[1], table.Style.Background!.Value).Single().Should().Be(new Rect(new Point(20, 10), new Size(180, 40)), "rows 150 to 190 show on page 2");
     }
+
+    // Kept cells, counted work and the rules the case table showed first.
+
+    private static Box KeptCellRow(Scene s, double height)
+    {
+        var row = Row(s, height);
+        var cell = (Box)row.Children[0];
+        return row with { Children = [cell with { Style = cell.Style with { BreakInside = BreakInside.Avoid } }] };
+    }
+
+    /// <summary>A row with a cell kept whole (a cell's textbox with <c>KeepTogether</c>, shown by <c>data-edges</c> and
+    /// <c>data-table-groups-subset</c>, not measured apart) that crosses a page end starts at it when it fits a page: rows
+    /// of 20 from 130, the second (150 to 170) moves to 160; one higher than a page splits as any row.</summary>
+    [Theory]
+    [InlineData(20, 160)]
+    [InlineData(170, 150)]
+    public void A_row_with_a_kept_cell_moves_whole_when_it_fits_a_page(double height, double top)
+    {
+        var s = new Scene();
+        var (first, kept) = (Row(s, 20), KeptCellRow(s, height));
+        var pages = Painted(Report(Sheets, 300, 200, Table(s, 130, first, kept, Row(s, 20))));
+        SheetTop(pages, first).Should().BeApproximately(130, Place);
+        pages.SelectMany((page, index) => Fills(page, ((Box)kept.Children[0]).Style.Background!.Value).Select(fill => (index * 160) + fill.Origin.Y - 20)).Min().Should().BeApproximately(top, Place);
+    }
+
+    /// <summary><c>page-table-keep-details-cross</c>, the other branch: a row kept whole that crosses a page end stays and
+    /// splits when it and the kept rows after it are higher than a page (ten rows of 20 from 130: the second and the eight
+    /// after it are 180 pt).</summary>
+    [Fact]
+    public void A_kept_row_whose_kept_rows_after_it_pass_a_page_stays()
+    {
+        var s = new Scene();
+        var rows = Enumerable.Range(0, 10).Select(_ => Row(s, 20, inside: BreakInside.Avoid)).ToArray();
+        var pages = Painted(Report(Sheets, 300, 200, Table(s, 130, rows)));
+        Fills(pages[0], ((Box)rows[1].Children[0]).Style.Background!.Value).Single().Origin.Y.Should().BeApproximately(170, Place);
+    }
+
+    /// <summary>Each page of a table touches only the rows it shows and the first one past them: 3,000 rows of 18 pt over
+    /// 338 pages visit fewer than two rows per row and two per page (pages × rows before).</summary>
+    [Fact]
+    public void Each_page_of_a_table_touches_only_the_rows_it_shows()
+    {
+        PlacedPages.RowsVisited = 0;
+        var pages = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set) with { MaxPages = 10_000 }, LongTable(3_000));
+        pages.IsSuccess.Should().BeTrue();
+        PlacedPages.RowsVisited.Should().BeLessThan((2 * 3_000) + (2 * pages.Value.Count));
+    }
+
+    /// <summary>Each page of a sheet finds the fragments it shows without a walk over all of them: a box holding 6,000
+    /// blocks of 10 pt over 375 pages visits fewer than two fragments per fragment and ten per page.</summary>
+    [Fact]
+    public void Each_page_of_a_sheet_walks_only_the_fragments_it_shows()
+    {
+        var s = new Scene();
+        var blocks = Enumerable.Range(0, 6_000).Select(_ => new Box(s.Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial with { SpecifiedHeight = 10.Pt(), Background = Color.Black }, [], Models.At(0)));
+        var tall = new Box(s.Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, s.Style(0, 0, 100, 20, true), [.. blocks], Models.At(0));
+        PlacedPages.ChildrenVisited = 0;
+        var pages = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set) with { MaxPages = 10_000 }, Report(Sheets, 300, 200, tall));
+        pages.IsSuccess.Should().BeTrue(pages.IsFailure ? pages.Error.ToString() : string.Empty);
+        pages.Value.Count.Should().Be(375);
+        PlacedPages.ChildrenVisited.Should().BeLessThan((2 * 6_000) + (10 * pages.Value.Count));
+    }
+
+    /// <summary><c>page-image-cross</c>: an image is kept whole by itself: 80 × 40 from 140 starts at the page end, B from
+    /// 190 to 210.</summary>
+    [Fact]
+    public void An_image_that_crosses_a_page_end_starts_at_it()
+    {
+        var s = new Scene();
+        var image = new Box(s.Next(), SemanticRole.Figure("A test image"), LayoutAlgorithmId.Image, s.Style(0, 140, 80, 40, false),
+            [new ImageNode(s.Next(), TestImages.Load("baseline-rgb.jpg"), 80.Pt(), 40.Pt(), Models.At(0))], Models.At(0));
+        var b = s.Text(0, 190, grows: false);
+        var pages = Painted(Report(Paged, 300, 200, image, b));
+        Fill(pages, 1, image).Should().BeEmpty();
+        Fill(pages, 2, image).Single().Origin.Y.Should().BeApproximately(20, Place);
+        Fill(pages, 2, b).Single().Origin.Y.Should().BeApproximately(70, Place);
+    }
+
+    /// <summary><c>page-rect-cross-keep</c>: a box's border is drawn with the box: a kept box moved to page 2 draws no line on
+    /// page 1, though its top line reaches 0.5 pt above the page end; on page 2 its four lines.</summary>
+    [Fact]
+    public void A_box_s_border_lines_are_drawn_on_the_pages_of_the_box()
+    {
+        var s = new Scene();
+        var x = s.Text(0, 140, height: 40, grows: false);
+        x = x with { Style = x.Style with { BreakInside = BreakInside.Avoid, Border = Border.All(new BorderSide(1.Pt(), Color.Black)), BorderPlacement = BorderPlacement.CentredCutByContainer } };
+        var pages = Painted(Report(Paged, 300, 200, x));
+        Fills(pages[0], Color.Black).Should().BeEmpty();
+        Fills(pages[1], Color.Black).Should().HaveCount(4);
+    }
+
+    /// <summary>A textbox of real lines (Lato 10 pt by the Windows metrics, 14.184 pt a line, padding 2) in a box 20 pt wide,
+    /// one word a line.</summary>
+    private static Box Words(Scene s, double top, int words, bool grows, double height = 20) =>
+        new(s.Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, s.Style(0, top, 40, height, grows) with { Padding = Edges.All(2.Pt()) },
+            [Models.Paragraph(9000 + s.Next().Value, Models.Words(words))], Models.At(0));
+
+    private static readonly LayoutProfile PagedText = Paged with { FontMetricRounding = FontMetricRounding.WindowsThousandthInches };
+
+    /// <summary><c>page-tall-text</c>: T at 20, twenty lines from 22 pt: the tenth moves by 10.344 pt and T grows by it to
+    /// 298.024 pt, drawn at that height on both pages; U at 50 under it moves to 328.024. <c>page-no-grow-cut</c>: the same
+    /// box without growing keeps its 20 pt and U stays.</summary>
+    [Theory]
+    [InlineData(true, 298.024, 328.024)]
+    [InlineData(false, 20, 50)]
+    public void A_growing_box_grows_by_the_distance_its_lines_moved(bool grows, double height, double under)
+    {
+        var s = new Scene();
+        var (t, u) = (Words(s, 20, 20, grows), s.Text(60, 50, grows: false));
+        var pages = Painted(Report(PagedText, 300, 200, t, u));
+        double SheetBottom(Box item) => pages.SelectMany((page, index) => Fills(page, item.Style.Background!.Value).Select(fill => (index * 160) + fill.Origin.Y + fill.Size.Height - 20)).Max();
+        double SheetTopOf(Box item) => pages.SelectMany((page, index) => Fills(page, item.Style.Background!.Value).Select(fill => (index * 160) + fill.Origin.Y - 20)).Min();
+        (SheetBottom(t) - 20).Should().BeApproximately(height, 0.002);
+        Fill(pages, 1, t).Single().Size.Height.Should().BeApproximately(height, 0.002, "a box cut once is drawn at its final height on every page");
+        SheetTopOf(u).Should().BeApproximately(under, 0.002);
+    }
+
+    /// <summary><c>page-tall-text-low</c>: a box at 100 cut by two page ends is drawn on page 1 at its height so far, the
+    /// first move only (1.264 pt), and on the later pages at its height with both moves (3.976 more).</summary>
+    [Fact]
+    public void A_box_cut_twice_is_drawn_at_its_height_so_far()
+    {
+        var s = new Scene();
+        var t = Words(s, 100, 20, true);
+        var pages = Painted(Report(PagedText, 300, 200, t));
+        var full = 4 + (20 * 14.184);
+        Fill(pages, 1, t).Single().Size.Height.Should().BeApproximately(full + 1.264, 0.002);
+        Fill(pages, 2, t).Single().Size.Height.Should().BeApproximately(full + 1.264 + 3.976, 0.002);
+    }
 }
