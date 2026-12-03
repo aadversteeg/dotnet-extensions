@@ -274,6 +274,7 @@ internal static class PlacedPages
         var tops = new List<double>(rows.Count);
         var before = new List<BoxFragment>(rows.Count);
         var (y, held, heldEnd) = (rows[0].Group.Offset.Y + rows[0].Row.Offset.Y, -1, 0.0);
+        var clipsText = environment.Profile.TextClip == TextClip.ContentBox;
         var overhangs = new HashSet<int>();
         // The drift between rows (GrowthDrift.TenThousandthMillimetre): each row adds its height and 0.0001 mm when its
         // text needs its designed height or more. The rows are drawn at their tops as a sum in single-precision
@@ -329,7 +330,7 @@ internal static class PlacedPages
             var (row, byLines) = Row(environment, box, ends, at + y);
             placed.Add((drift ? Drifted(at, origin, sum) : y, row));
             tops.Add(y);
-            before.Add(byLines && row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height) : row);
+            before.Add(byLines && row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height, clipsText) : row);
             if (ends.IsStart(at + y) && Overhangs(row.Size.Height, ends))
             {
                 overhangs.Add(index);
@@ -524,14 +525,20 @@ internal static class PlacedPages
             cells.Add(child with { Fragment = moved });
         }
 
-        return (Stretched(new BoxFragment(row.Box, row.Size, [.. cells], row.Border, row.IsRepeated), height), byLines);
+        return (Stretched(new BoxFragment(row.Box, row.Size, [.. cells], row.Border, row.IsRepeated), height, environment.Profile.TextClip == TextClip.ContentBox), byLines);
     }
 
-    /// <summary>A row drawn at <paramref name="height"/>, every cell as high.</summary>
-    private static BoxFragment Stretched(BoxFragment row, double height) =>
+    /// <summary>A row drawn at <paramref name="height"/>, every cell as high; under <see cref="TextClip.ContentBox"/> the
+    /// placed box of text that does not grow and the rectangle in a cell as high as their cell
+    /// (<see cref="PagePainter.AtCellHeight"/>), so a page after the row's start shows them where the row reaches it
+    /// (<c>page-cell-grown</c>: both drawn on page 2 down to the bottom of the row, the text box with its two lines that
+    /// moved there).</summary>
+    private static BoxFragment Stretched(BoxFragment row, double height, bool clipsText) =>
         new(row.Box, new Size(row.Size.Width, height),
-            [.. row.Children.Select(cell => cell.Fragment is BoxFragment box ? cell with { Fragment = new BoxFragment(box.Box, new Size(box.Size.Width, height), box.Children, box.Border, box.IsRepeated) } : cell)],
+            [.. row.Children.Select(cell => cell.Fragment is BoxFragment box ? cell with { Fragment = AtHeight(new BoxFragment(box.Box, new Size(box.Size.Width, height), box.Children, box.Border, box.IsRepeated), clipsText) } : cell)],
             row.Border, row.IsRepeated);
+
+    private static BoxFragment AtHeight(BoxFragment cell, bool clipsText) => clipsText && cell.Box.Role == SemanticRole.TableCell ? PagePainter.AtCellHeight(cell) : cell;
 
     /// <summary>A cell at <paramref name="at"/> on the sheet: a placed box in it (the block of a list, the box of a picture)
     /// places its items on the sheet; otherwise its lines move (<see cref="LayoutProfile.PageEndLines"/>). Returns the cell

@@ -241,7 +241,7 @@ public static class PagePainter
     {
         if (sheet.TextClip && box.Box.Role == SemanticRole.TableCell)
         {
-            box = WithFixedTextAtCellHeight(box);
+            box = AtCellHeight(box);
         }
 
         if (box.Box.Role is SemanticRole.ListLabelRole && sheet.BodyClip is { } clip && !Overlaps(new Rect(origin, box.Size), clip))
@@ -283,7 +283,7 @@ public static class PagePainter
     /// "Tables (one page)": <c>table-cell-grown</c>, a cell of six lines in a row designed 20 and grown to 46.552 is clipped
     /// at 42.552 and draws three lines; the rectangle's fill is 46.552 high, its box keeps its own place). An image in a
     /// cell keeps its own height (not measured).</summary>
-    private static BoxFragment WithFixedTextAtCellHeight(BoxFragment cell)
+    internal static BoxFragment AtCellHeight(BoxFragment cell)
     {
         if (cell.Children is not [{ Fragment: BoxFragment { Box: { Layout: var layout, Style.Placement: null } } wrapper } holder] || layout != LayoutAlgorithmId.Placed
             || wrapper.Children.Count == 0 || wrapper.Children[0] is not { Fragment: BoxFragment { Box: { Layout: var inner, Style.Placement: { } placement } } text } placed)
@@ -297,8 +297,10 @@ public static class PagePainter
             return cell;
         }
 
-        var height = cell.Size.Height - holder.Offset.Y - placed.Offset.Y - cell.Box.Style.Padding.Bottom.Points;
-        if (height <= text.Size.Height)
+        // Never lower than designed; lower than it is now where a row split over a page end is drawn on its first page at
+        // its height before the split (PlacedPages).
+        var height = Math.Max(placement.Height.Points, cell.Size.Height - holder.Offset.Y - placed.Offset.Y - cell.Box.Style.Padding.Bottom.Points);
+        if (Math.Abs(height - text.Size.Height) <= Fitting.TolerancePoints)
         {
             return cell;
         }
