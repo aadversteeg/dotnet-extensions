@@ -8,7 +8,8 @@ Usage: python make-table-page-cases.py [cases folder]
 The helpers come from make-layout-cases.py (items with a background, tables, lists, rectangles), make-page-cases.py
 (the small page of 300 x 200 pt with margins of 20, so the body height on a page is 160) and make-follow-up-cases.py
 (tall pages for the drift). Every box has a background of its own, so its box reads back as a fill (`shapes.txt`).
-`DESIGNS` keeps, per case with a page header or footer, its sections, for verify.py.
+`DESIGNS` keeps, per case with a page header or footer (and per kept rectangle of `LIMIT_CASES`), its items, for
+verify.py.
 """
 
 import importlib.util
@@ -531,6 +532,10 @@ def main():
 
 for _name, _rdlc in hf_definitions():
     pass
+for _name, _build in LIMIT_CASES.items():
+    _scene = Scene()
+    _build(_scene)
+    DESIGNS[_name] = _scene.design.items
 
 if __name__ == "__main__":
     main()
