@@ -2879,12 +2879,15 @@ def check_cell_keep():
     for case, (h, top, height) in sorted(rectangles.items()):
         header = 30 if h == 105 else 0
         fills = fills_by_page(case, element_colour(case, "R", "Rectangle"))
+        # It moves whole to the top of page 2, or it stays: drawn from its top on page 1 and, H higher, on page 2
+        # (each piece drawn at the full height and cut at the page).
         if keep_moves(top, height, True, h):
             expected = [(2, ORIGIN + header, ORIGIN + header + height)]
         else:
-            expected = [(1, ORIGIN + header + top, None)]
-        ok = len(fills) >= 1 and fills[0][0] == expected[0][0] and close(fills[0][1], expected[0][1]) and (
-            expected[0][2] is None or (len(fills) == 1 and close(fills[0][2], expected[0][2])))
+            expected = [(page, ORIGIN + header + top - shift, ORIGIN + header + top - shift + height)
+                        for page, shift in ((1, 0), (2, h))]
+        ok = len(fills) == len(expected) and all(
+            page == want[0] and close(t, want[1]) and close(b, want[2]) for (page, t, b), want in zip(fills, expected))
         expect(ok, f"{case}: R {fills[:2]}, expected {expected}")
     report("Table and page: KeepTogether on a cell's textbox moves its row (a header, detail or group row) to the page "
            "end when the row's box as laid out crosses it and is not higher than H plus 0.01 mm; the row after it "
