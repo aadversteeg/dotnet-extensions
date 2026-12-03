@@ -277,24 +277,37 @@ public static class PagePainter
     }
 
     /// <summary>A table cell under <see cref="TextClip.ContentBox"/> that holds a placed box of text that does not grow (the
-    /// translation of an RDL textbox without <c>CanGrow</c> in a cell, a flow box; a rectangle or an image in a cell keeps its
-    /// own height): that box takes the cell's height, which is its
-    /// row's, so its clip and the lines it draws follow the row also where another cell makes the row higher than
-    /// designed. Not measured: ReportViewer's cell in such a row (here as a row shares its height); measured only at the
-    /// designed height (<c>text-table-no-grow</c>).</summary>
+    /// translation of an RDL textbox without <c>CanGrow</c> in a cell, a flow box) or a placed box with a placement (a
+    /// rectangle in a cell): that box takes the cell's height, which is its row's, so its fill, its border, its clip and
+    /// the lines it draws follow the row also where another cell makes the row higher than designed (the reference's
+    /// "Tables (one page)": <c>table-cell-grown</c>, a cell of six lines in a row designed 20 and grown to 46.552 is clipped
+    /// at 42.552 and draws three lines; the rectangle's fill is 46.552 high, its box keeps its own place). An image in a
+    /// cell keeps its own height (not measured).</summary>
     private static BoxFragment WithFixedTextAtCellHeight(BoxFragment cell)
     {
         if (cell.Children is not [{ Fragment: BoxFragment { Box: { Layout: var layout, Style.Placement: null } } wrapper } holder] || layout != LayoutAlgorithmId.Placed
-            || wrapper.Children is not [{ Fragment: BoxFragment { Box: { Layout: var inner, Style.Placement: { Grows: false } } } text } placed] || inner != LayoutAlgorithmId.Flow)
+            || wrapper.Children.Count == 0 || wrapper.Children[0] is not { Fragment: BoxFragment { Box: { Layout: var inner, Style.Placement: { } placement } } text } placed)
+        {
+            return cell;
+        }
+
+        var rules = wrapper.Children.Skip(1).ToList();
+        if (!((inner == LayoutAlgorithmId.Flow && !placement.Grows && rules.Count == 0) || (inner == LayoutAlgorithmId.Placed && rules.All(rule => rule.Fragment is RuleFragment))))
         {
             return cell;
         }
 
         var height = cell.Size.Height - holder.Offset.Y - placed.Offset.Y - cell.Box.Style.Padding.Bottom.Points;
-        return height <= text.Size.Height ? cell : cell with
+        if (height <= text.Size.Height)
         {
-            Children = [holder with { Fragment = wrapper with { Children = [placed with { Fragment = new BoxFragment(text.Box, new Size(text.Size.Width, height), text.Children, text.Border, text.IsRepeated) }] } }],
-        };
+            return cell;
+        }
+
+        var size = new Size(text.Size.Width, height);
+        var container = new Rect(new Point(0, 0), new Size(wrapper.Size.Width, Math.Max(wrapper.Size.Height, placed.Offset.Y + height)));
+        PlacedFragment[] lines = rules.Count == 0 ? [] : [.. CentredBorders.Lines(text.Box.Style.Border, new Rect(placed.Offset, size), container)];
+        var holds = new BoxFragment(wrapper.Box, container.Size, [placed with { Fragment = new BoxFragment(text.Box, size, text.Children, text.Border, text.IsRepeated) }, .. lines], wrapper.Border, wrapper.IsRepeated);
+        return cell with { Children = [holder with { Fragment = holds }] };
     }
 
     /// <summary>
