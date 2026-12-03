@@ -268,8 +268,9 @@ def order_case(count, form):
 DRIFT_ROWS = 280
 
 
-def drift_rows_table(columns, row, top=0, count=DRIFT_ROWS, filler=None, page=None):
-    """A table at `top` whose detail row is `row` high with the cells `columns` (values); U under it."""
+def drift_rows_table(columns, row, page, top=0, filler=None):
+    """A table at `top` whose detail row is `row` high with the cells `columns` (values); U under it; pages `page`
+    high (under 10000, see make-follow-up-cases.py)."""
     scene = Scene()
     cells = [Cell(value, background=colour) for value, colour in zip(columns, ("#60A0E0", "#E0A060", "#A060E0"))]
     table = tablix(scene, "T", 0, top, (100,) * len(columns), [(row, cells)], [layout.detail_member("T")],
@@ -277,7 +278,6 @@ def drift_rows_table(columns, row, top=0, count=DRIFT_ROWS, filler=None, page=No
     under = scene.text("U", 0, top + row + 2, 100, 18.184, value="u", background="#A020E0", record=False)
     items = ([filler] if filler else []) + [table, under]
     body = top + row + 2 + 18.184
-    page = page or int(top + count * 50 + 140)
     return follow.tall_report(items, 100 * len(columns) + 20, body, page, data=ROW_FIELDS)
 
 
@@ -288,20 +288,21 @@ def drift_data(texts, count=DRIFT_ROWS):
 def drift_cases(folder):
     two = lambda index: follow.lines_text(2)
     # Rows designed 20 holding one line (18.184): no cell grows.
-    write(folder, "drift-table-fixed-rows", drift_rows_table(["=Fields!Name.Value"], 20), drift_data(two))
-    # Two cells: one line (keeps the designed 18.184) and Text of two lines (grows).
-    write(folder, "drift-table-one-grows", drift_rows_table(["=Fields!Name.Value", "=Fields!Text.Value"], 18.184),
+    write(folder, "drift-table-fixed-rows", drift_rows_table(["=Fields!Name.Value"], 20, 5800),
           drift_data(two))
-    # Rows of two and three lines in turn.
-    write(folder, "drift-table-mixed-rows", drift_rows_table(["=Fields!Text.Value"], 18.184),
-          drift_data(lambda index: follow.lines_text(2 if index % 2 == 0 else 3)))
-    # Rows designed 40 holding two lines (32.368): no cell grows, rows higher than their text.
-    write(folder, "drift-table-tall-fixed", drift_rows_table(["=Fields!Text.Value"], 40), drift_data(two))
+    # Two cells: one line (keeps the designed 18.184) and Text of two lines (grows).
+    write(folder, "drift-table-one-grows", drift_rows_table(["=Fields!Name.Value", "=Fields!Text.Value"], 18.184, 9300),
+          drift_data(two))
+    # Rows of two and three lines in turn (240 rows).
+    write(folder, "drift-table-mixed-rows", drift_rows_table(["=Fields!Text.Value"], 18.184, 9700),
+          drift_data(lambda index: follow.lines_text(2 if index % 2 == 0 else 3), 240))
+    # Rows designed 40 holding two lines (32.368): no cell grows, rows higher than their text (240 rows).
+    write(folder, "drift-table-tall-fixed", drift_rows_table(["=Fields!Text.Value"], 40, 9800), drift_data(two, 240))
     # The table starts on page 2: pages of 5000 (body height 4960), the table at 4960 under a box at the top.
     scene = Scene()
     filler = scene.text("A", 0, 0, 100, 18.184, value="a", background="#E06020", record=False)
     write(folder, "drift-table-page-2",
-          drift_rows_table(["=Fields!Text.Value"], 18.184, top=4960, count=150, filler=filler, page=5000),
+          drift_rows_table(["=Fields!Text.Value"], 18.184, 5000, top=4960, filler=filler),
           drift_data(two, 150))
 
 
@@ -356,8 +357,18 @@ def hf_push(scene):
     return paged.report(scene, [scene.text("P1", 0, 0), scene.text("P2", 0, 80)], 100, header=header, footer=footer)
 
 
+def hf_push_partial(scene):
+    """A header of 40: Grows (from 0, two lines: 32.368) pushes Under (designed 22 to 38) to 34.368, so that it crosses
+    the header's bottom. One page."""
+    def head(s):
+        return s.text("Grows", 0, 0, 80, 20, lines=2) + s.text("Under", 0, 22, 80, 16, value="under")
+    header = paged.Section(40, items=head, background="#C0C0C0")
+    return paged.report(scene, [scene.text("P1", 0, 0)], 40, header=header)
+
+
 HF_CASES = {"page-hf-missing-1": hf_missing(1), "page-hf-missing-3": hf_missing(3), "page-hf-keep": hf_keep,
-            "page-hf-push": hf_push}
+            "page-hf-push": hf_push,
+            "page-hf-push-partial": hf_push_partial}
 
 
 def hf_definitions():
