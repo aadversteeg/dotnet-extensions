@@ -26,9 +26,11 @@ internal static class PlacedPages
     /// (<see cref="PageEndLines.MovedPastHalfThousandthInch"/>).</summary>
     internal const double HalfThousandthInch = 0.036;
 
-    /// <summary>0.01 mm in points: an item kept whole moves to the page end it crosses when it is not higher than a page plus
-    /// this much (the reference's "KeepTogether true on a textbox": 160.028 pt moves on a page of 160, 160.029 does not;
-    /// <c>page-keep-limit-rect-*</c>, <c>page-cell-keep-limit-*</c>).</summary>
+    /// <summary>0.01 mm in points: an item or a row kept whole moves to the page end it crosses when it is not higher than a
+    /// page plus this much (the reference's "KeepTogether true on a textbox": 160.028 pt moves on a page of 160, 160.029 does
+    /// not; <c>page-keep-limit-rect-*</c>, <c>page-cell-keep-limit-*</c>). Measured at one page height only: a tolerance
+    /// relative to the page (H × 1.00018) fits the cases as well, and the rule is being measured apart. Every keep test of
+    /// the sheet takes it from here (<see cref="KeepFits"/>).</summary>
     internal const double KeepAllowance = 0.01 * 72 / 25.4;
 
     /// <summary>True when an item or a run of rows <paramref name="height"/> high fits a page as far as keeping it whole goes:
