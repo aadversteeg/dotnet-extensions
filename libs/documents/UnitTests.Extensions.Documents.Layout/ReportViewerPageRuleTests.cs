@@ -750,8 +750,8 @@ public class ReportViewerPageRuleTests
             .Should().BeApproximately(166.552, Place);
     }
 
-    private static Box TextCell(Scene s, int words, BreakInside inside = BreakInside.Auto) =>
-        new(s.Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Background = s.Colour(), BorderPlacement = BorderPlacement.CentredCutByContainer, Padding = Edges.All(2.Pt()), BreakInside = inside },
+    private static Box TextCell(Scene s, int words, BreakInside inside = BreakInside.Auto, double padding = 2) =>
+        new(s.Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Background = s.Colour(), BorderPlacement = BorderPlacement.CentredCutByContainer, Padding = Edges.All(padding.Pt()), BreakInside = inside },
             [Models.Paragraph(9000 + s.Next().Value, Models.Words(words))], Models.At(0));
 
     private static Box TextRow(Scene s, double height, params Box[] cells) =>
@@ -942,5 +942,52 @@ public class ReportViewerPageRuleTests
         var pages = Painted(Report(Paged, 300, 200, x));
         Fill(pages, page, x).Single().Origin.Y.Should().BeApproximately(20, Place);
         pages.Take(page - 1).Where(earlier => Fills(earlier, x.Style.Background!.Value).Count > 0).Should().BeEmpty();
+    }
+
+    /// <summary>A kept item that moved to a page end and passes the next one by no more than the allowance ends the sheet
+    /// at that page end: a kept growing textbox of three lines (46.552 pt and its drift of 0.00028) on a page area of
+    /// 46.552 moves to page 2 and the report has two pages; a kept box of H + 0.02 the same. An item under it is pushed by
+    /// its full height (<c>page-keep-limit-rect-028</c>): it starts at the next page end, 0.00028 below it, on page 3.</summary>
+    [Theory]
+    [InlineData(false, false, 2)]
+    [InlineData(false, true, 3)]
+    [InlineData(true, false, 2)]
+    public void A_kept_item_that_passes_the_next_page_end_by_the_allowance_adds_no_page(bool fixedBox, bool under, int count)
+    {
+        var s = new Scene();
+        var kept = fixedBox ? s.Text(0, 30, height: 46.552 + 0.02, grows: false) : Words(s, 30, 3, grows: true);
+        kept = kept with { Style = kept.Style with { BreakInside = BreakInside.Avoid } };
+        Box[] items = [kept];
+        Box? box = null;
+        if (under)
+        {
+            box = s.Text(0, 50, grows: false);
+            items = [kept, box];
+        }
+
+        var profile = PagedText with { GrowthDrift = GrowthDrift.TenThousandthMillimetre };
+        var pages = Painted(Report(profile, 300, 86.552, items));
+        pages.Should().HaveCount(count);
+        Fill(pages, 2, kept).Single().Origin.Y.Should().BeApproximately(20, Place);
+        if (box is not null)
+        {
+            Fill(pages, 3, box).Single().Origin.Y.Should().BeApproximately(20, Place);
+        }
+    }
+
+    /// <summary>Not measured: rows that fill their pages exactly. Line moves follow the drawn, drifted top of a row, while
+    /// row moves and the page count do not, so after about 128 grown rows the drift carries a line past the page end and
+    /// the report gets a page more: rows of one line without padding (14.184 pt), eight to a page, print 128 rows on 17
+    /// pages and 200 on 26 (16 and 25 without the drift). The reference case for it is not made yet.</summary>
+    [Theory]
+    [InlineData(64, 8)]
+    [InlineData(128, 17)]
+    [InlineData(200, 26)]
+    public void Not_measured_rows_that_fill_their_pages_exactly_get_a_page_more_from_the_drift(int rows, int count)
+    {
+        var s = new Scene();
+        var profile = PagedText with { GrowthDrift = GrowthDrift.TenThousandthMillimetre };
+        var table = TextTable(s, 0, [40], [.. Enumerable.Range(0, rows).Select(_ => TextRow(s, 14.184, TextCell(s, 1, padding: 0)))]);
+        Painted(Report(profile, 300, (8 * 14.184) + 40, table)).Should().HaveCount(count);
     }
 }
