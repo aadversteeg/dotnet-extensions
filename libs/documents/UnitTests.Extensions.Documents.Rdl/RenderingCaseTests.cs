@@ -164,7 +164,12 @@ public class RenderingCaseTests(ITestOutputHelper output)
         drift-rectangle | open | boxes 0 text 0.073/0.146 (0 -0.146); texts 2 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 2 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         drift-reverse | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         drift-table | open | boxes 0.162/42.144 (0 -10.527 0 -10.581) text 0.074/21.362 (0 -21.362); fills 249, clips 496, texts 293 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
+        drift-table-fixed-rows | open | boxes 0 text 0.072/0.36 (0 0.36); texts 5 | the drift between table rows (README, Between table rows: a single-precision sum in millimetres from the table's top, 0.0001 mm per row that grows to its text) is not built; the rows below move with it
+        drift-table-mixed-rows | open | boxes 0.138/31.389 (0 -7.831 0 -7.888) text 0.074/19.774 (0 -19.774); fills 212, clips 422, texts 271 | the drift between table rows (README, Between table rows: a single-precision sum in millimetres from the table's top, 0.0001 mm per row that grows to its text) is not built; the rows below move with it
         drift-table-offset | open | boxes 0.122/27.062 (0 -6.754 0 -6.81) text 0.074/13.34 (0 -13.34); fills 181, clips 360, texts 183 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
+        drift-table-one-grows | open | boxes 0.162/83.902 (0 -20.971 0 -21.025) text 0.074/32.007 (-0 -32.007); fills 496, clips 990, texts 439 | the drift between table rows (README, Between table rows: a single-precision sum in millimetres from the table's top, 0.0001 mm per row that grows to its text) is not built; the rows below move with it
+        drift-table-page-2 | open | boxes 0.093/13.125 (0 -3.281 0 -3.328) text 0.073/6.771 (0 -6.771); fills 116, clips 228, texts 94 | the drift between table rows (README, Between table rows: a single-precision sum in millimetres from the table's top, 0.0001 mm per row that grows to its text) is not built; the rows below move with it
+        drift-table-tall-fixed | open | boxes 0.028/2.87 (0 0.715 0 0.729) text 0.071/2.982 (0 2.982); fills 61, clips 120, texts 42 | the drift between table rows (README, Between table rows: a single-precision sum in millimetres from the table's top, 0.0001 mm per row that grows to its text) is not built; the rows below move with it
         drift-table-tall-rows | open | boxes 0.092/13.855 (0 -3.451 0 -3.496) text 0.073/10.705 (0 -10.705); fills 128, clips 254, texts 148 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
         drift-tall | equal | 0
         drift-two-columns | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
@@ -220,6 +225,42 @@ public class RenderingCaseTests(ITestOutputHelper output)
         layout-rect-nested-consume-false | equal | 0
         layout-zero-height | equal | 0
         layout-zero-height-ties | equal | 0
+        order-many-16-left | equal | 0
+        order-many-16-left-reverse | equal | 0
+        order-many-16-mixed | equal | 0
+        order-many-16-mixed-zindex | equal | 0
+        order-many-16-tie | equal | 0
+        order-many-16-top | equal | 0
+        order-many-16-top-reverse | equal | 0
+        order-many-16-zindex-reverse | equal | 0
+        order-many-16-zindex-tie | equal | 0
+        order-many-17-left | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-17-left-reverse | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-17-mixed | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-17-mixed-zindex | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-17-tie | equal | 0
+        order-many-17-top | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-17-top-reverse | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-17-zindex-reverse | equal | 0
+        order-many-17-zindex-tie | equal | 0
+        order-many-200-left | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-200-left-reverse | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-200-mixed | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-200-mixed-zindex | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-200-tie | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-200-top | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-200-top-reverse | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-200-zindex-reverse | equal | 0
+        order-many-200-zindex-tie | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-40-left | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-40-left-reverse | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-40-mixed | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-40-mixed-zindex | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-40-tie | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-40-top | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-40-top-reverse | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
+        order-many-40-zindex-reverse | equal | 0
+        order-many-40-zindex-tie | open | boxes 0 text 0; order 1 | past 16 items the reference draws in the order two introspective sorts leave, by top and left, then by ZIndex (README, Drawing order); the engine draws by ZIndex, top and left
         overlap-kinds | listed | boxes 42/84 (0 0 0 0) text 0; clips 2 | every image is equal in place and size; the print draws each image inside a clip, its box less its padding (measured in clips.txt), and every image lies inside its clip, so the clip cuts nothing; the engine draws no clip around an image
         overlap-order | equal | 0
         overlap-push | equal | 0
@@ -232,6 +273,40 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-body-wide-full | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-wide-high | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-wide-little | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-cell-grown | open | boxes 80.552/166.92 (0 60.368 0 -6.183) text 0; fills 3, clips 1, texts 14 | a rectangle in a cell beside a growing cell follows the row's height in the reference (README, Tables (one page)); the engine keeps the rectangle's own height, and over the page end draws its part of the row and the lines beside it otherwise
+        page-cell-keep-all | equal | 0
+        page-cell-keep-box | equal | 0
+        page-cell-keep-box-none | equal | 0
+        page-cell-keep-group | equal | 0
+        page-cell-keep-group-none | equal | 0
+        page-cell-keep-growth | equal | 0
+        page-cell-keep-header | open | boxes 214.736/2031.826 (0 542.92 0 340.599) text 0; pages 1, fills 18, clips 16, texts 31 | KeepWithGroup After does not move the row after the run to a later page end than the one its run crosses (README, KeepTogether on the textbox of a cell); the engine moves the ten-line row to the next page end, where the reference splits or cuts it
+        page-cell-keep-header-after | open | boxes 287.632/2762.36 (0 719.078 0 553.237) text 143.856/1582.416 (0 1582.416); pages 1, fills 18, clips 17, texts 42 | KeepWithGroup After does not move the row after the run to a later page end than the one its run crosses (README, KeepTogether on the textbox of a cell); the engine moves the ten-line row to the next page end, where the reference splits or cuts it
+        page-cell-keep-header-alone | equal | 0
+        page-cell-keep-limit-01 | open | boxes 160.01/2098.02 (0 -279.95 0 68.05) text 0; fills 18, clips 14, texts 9 | KeepTogether moves an item up to the body height on a page plus 0.01 mm (README, KeepTogether true on a textbox); the engine's limit is the body height itself, so it splits or cuts what the reference moves
+        page-cell-keep-limit-02 | open | boxes 160.02/2098.04 (0 -279.9 0 68.1) text 0; fills 18, clips 14, texts 9 | KeepTogether moves an item up to the body height on a page plus 0.01 mm (README, KeepTogether true on a textbox); the engine's limit is the body height itself, so it splits or cuts what the reference moves
+        page-cell-keep-limit-025 | open | boxes 160.025/2098.05 (0 -279.875 0 68.125) text 0; fills 18, clips 14, texts 9 | KeepTogether moves an item up to the body height on a page plus 0.01 mm (README, KeepTogether true on a textbox); the engine's limit is the body height itself, so it splits or cuts what the reference moves
+        page-cell-keep-limit-027 | open | boxes 160.027/2098.054 (0 -279.865 0 68.135) text 0; fills 18, clips 14, texts 9 | KeepTogether moves an item up to the body height on a page plus 0.01 mm (README, KeepTogether true on a textbox); the engine's limit is the body height itself, so it splits or cuts what the reference moves
+        page-cell-keep-limit-028 | open | boxes 160.028/2098.056 (0 -279.86 0 68.14) text 0; fills 18, clips 14, texts 9 | KeepTogether moves an item up to the body height on a page plus 0.01 mm (README, KeepTogether true on a textbox); the engine's limit is the body height itself, so it splits or cuts what the reference moves
+        page-cell-keep-limit-029 | equal | 0
+        page-cell-keep-limit-03 | equal | 0
+        page-cell-keep-limit-035 | equal | 0
+        page-cell-keep-limit-036 | equal | 0
+        page-cell-keep-limit-04 | equal | 0
+        page-cell-keep-limit-05 | equal | 0
+        page-cell-keep-limit-1 | equal | 0
+        page-cell-keep-limit-25 | equal | 0
+        page-cell-keep-limit-h | equal | 0
+        page-cell-keep-limit-over | equal | 0
+        page-cell-keep-lines-eleven | open | boxes 160.024/236.024 (0 -30 0 154.024) text 2.016/24.192 (0 -24.192); fills 6, clips 4, texts 12 | KeepTogether moves an item up to the body height on a page plus 0.01 mm (README, KeepTogether true on a textbox); the engine's limit is the body height itself, so it splits or cuts what the reference moves
+        page-cell-keep-lines-ten | equal | 0
+        page-cell-keep-list | equal | 0
+        page-cell-keep-list-none | open | boxes 20.737/86.394 (0 10.368 0 55.289) text 10.368/10.368 (0 10.368); fills 5, clips 2, texts 1 | the growth of a textbox at a page end inside a rectangle in a list block does not reach the rectangle nor the block in the reference (README, KeepTogether on the textbox of a cell); the engine grows both, and the item under the list moves
+        page-cell-keep-none | equal | 0
+        page-cell-keep-one | equal | 0
+        page-cell-keep-other | equal | 0
+        page-cell-keep-other-short | equal | 0
+        page-cell-keep-tall | open | boxes 3.976/27.832 (0 0 0 11.928) text 0; fills 3, clips 4 | a row cut by two page ends: the reference draws it on the middle page at its height before the second move (README, An item that crosses a page end); the engine at its final height
         page-free-below | equal | 0
         page-free-below-a4 | equal | 0
         page-free-cross | equal | 0
@@ -246,10 +321,15 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-hf-content | listed | boxes 73/146 (0 0 0 0) text 0; clips 2 | the header and footer are equal, the grown box cut at the header with its third line not drawn; the print draws the picture in the header's rectangle inside a clip, its box (measured in clips.txt), which cuts nothing; the engine draws no clip around an image (as image-sizing)
         page-hf-first-only-1 | equal | 0
         page-hf-flow | equal | 0
+        page-hf-keep | equal | 0
         page-hf-last-only-1 | equal | 0
+        page-hf-missing-1 | equal | 0
+        page-hf-missing-3 | equal | 0
         page-hf-none-1 | equal | 0
         page-hf-none-2 | equal | 0
         page-hf-none-3 | equal | 0
+        page-hf-push | open | boxes 0 text 0; fills 4 | an item pushed below the bottom of a header or footer is left out by the reference (README, Page header and footer); the engine draws it, cut
+        page-hf-push-partial | equal | 0
         page-hf-split-2 | equal | 0
         page-hf-split-3 | equal | 0
         page-hf-swap-2 | equal | 0
@@ -264,6 +344,14 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-keep-limit-hf-h | equal | 0
         page-keep-limit-hf-over | equal | 0
         page-keep-limit-over | equal | 0
+        page-keep-limit-rect-02 | open | boxes 162/762 (0 -300 0 -300) text 0; pages 1, fills 5, lines 8, clips 2, texts 2 | KeepTogether moves an item up to the body height on a page plus 0.01 mm (README, KeepTogether true on a textbox); the engine's limit is the body height itself, so it splits or cuts what the reference moves
+        page-keep-limit-rect-025 | open | boxes 162/762 (0 -300 0 -300) text 0; pages 1, fills 5, lines 8, clips 2, texts 2 | KeepTogether moves an item up to the body height on a page plus 0.01 mm (README, KeepTogether true on a textbox); the engine's limit is the body height itself, so it splits or cuts what the reference moves
+        page-keep-limit-rect-028 | open | boxes 162/762 (0 -300 0 -300) text 0; pages 1, fills 5, lines 8, clips 2, texts 2 | KeepTogether moves an item up to the body height on a page plus 0.01 mm (README, KeepTogether true on a textbox); the engine's limit is the body height itself, so it splits or cuts what the reference moves
+        page-keep-limit-rect-029 | equal | 0
+        page-keep-limit-rect-03 | equal | 0
+        page-keep-limit-rect-035 | equal | 0
+        page-keep-limit-rect-036 | equal | 0
+        page-keep-limit-rect-04 | equal | 0
         page-line-end | equal | 0
         page-line-end-fine | equal | 0
         page-list-blocks | equal | 0
@@ -424,6 +512,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         t5-faces | refused | Documents.Font.NotFound | refused by rule: no bold italic face, none is synthesised (the reference slants the bold face)
         table-borders | equal | 0
         table-borders-plain | equal | 0
+        table-cell-grown | open | boxes 26.368/26.368 (0 0 0 -26.368) text 0; fills 1 | a rectangle in a cell beside a growing cell follows the row's height in the reference (README, Tables (one page)); the engine keeps the rectangle's own height, and over the page end draws its part of the row and the lines beside it otherwise
         table-geometry | equal | 0
         table-geometry-small | equal | 0
         table-group | equal | 0
