@@ -71,7 +71,7 @@ internal static class PlacedPages
     /// reference draws the cells and their borders of a split row as far as the page knows them, past the page end
     /// (<c>page-table-rows</c>), and not the items of a list's block that lie wholly on another page
     /// (<c>page-list-tall</c>).</summary>
-    private static IEnumerable<PlacedFragment> Window(ValueList<PlacedFragment> children, double y, PageEnds ends, int page, bool placed, bool whole = false)
+    private static IEnumerable<PlacedFragment> Window(ValueList<PlacedFragment> children, double y, PageEnds ends, int page, bool placed, bool whole = false, bool deep = false)
     {
         var (top, bottom) = whole ? (double.NegativeInfinity, double.PositiveInfinity) : (ends.Start(page), ends.Start(page + 1));
         var (lineTop, lineBottom) = (ends.Start(page), ends.Start(page + 1));
@@ -84,7 +84,7 @@ internal static class PlacedPages
             switch (child.Fragment)
             {
                 case LineFragment:
-                    if (at >= lineTop - Fitting.TolerancePoints && at < lineBottom - Fitting.TolerancePoints)
+                    if (deep || (at >= lineTop - Fitting.TolerancePoints && at < lineBottom - Fitting.TolerancePoints))
                     {
                         yield return child;
                     }
@@ -95,7 +95,8 @@ internal static class PlacedPages
                     last = bound is { } range ? page >= range.From && page <= range.To : Shows(at, box.Size.Height, top, bottom);
                     if (last == true)
                     {
-                        yield return child with { Fragment = box with { Children = [.. Window(box.Children, at, ends, page, box.Box.Layout == LayoutAlgorithmId.Placed, bound?.Whole == true || (whole && box.Box.Style.TableDisplay != TableDisplay.None))] } };
+                        var all = deep || bound?.Deep == true;
+                        yield return child with { Fragment = box with { Children = [.. Window(box.Children, at, ends, page, box.Box.Layout == LayoutAlgorithmId.Placed, all || bound?.Whole == true || (whole && box.Box.Style.TableDisplay != TableDisplay.None), all)] } };
                     }
 
                     break;
@@ -273,6 +274,7 @@ internal static class PlacedPages
         var placed = new List<(double Top, BoxFragment Row)>(rows.Count);
         var tops = new List<double>(rows.Count);
         var heights = new List<Func<int, double>>(rows.Count);
+        var cutRows = new List<bool>(rows.Count);
         var before = new List<BoxFragment>(rows.Count);
         var (y, held, heldEnd) = (rows[0].Group.Offset.Y + rows[0].Row.Offset.Y, -1, 0.0);
         var clipsText = environment.Profile.TextClip == TextClip.ContentBox;
@@ -330,6 +332,7 @@ internal static class PlacedPages
 
             var (row, byLines, heightOn) = Row(environment, box, ends, at + y);
             heights.Add(heightOn);
+            cutRows.Add(!byLines && LineCrosses(row, ends, at + y));
             placed.Add((drift ? Drifted(at, origin, sum) : y, row));
             tops.Add(y);
             before.Add(byLines && row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height, clipsText) : row);
@@ -383,6 +386,18 @@ internal static class PlacedPages
             (double Top, BoxFragment Row) Drawn(int index)
             {
                 var (from, to) = (ends.PageOf(at + tops[index]), ends.PageOf(Math.Max(at + tops[index], at + tops[index] + placed[index].Row.Size.Height - Fitting.TolerancePoints)));
+                if (shownPage != from && cutRows[index])
+                {
+                    // A row whose line passes a page end without moving (by less than half a thousandth of an inch) is
+                    // drawn whole, every line of it, on the page after it (page-cell-keep-header-after: the ten-line
+                    // row's last line passes 320 by 0.024, and page 3 draws the row with all its lines, outside the body
+                    // area); a row cut only by its box or padding draws there no line (page-cell-keep-box-none). Shown by
+                    // that one case: no case has a split row with such a line at a later page end.
+                    var whole = placed[index].Row with { };
+                    OnlyOnPage.AddOrUpdate(whole, new Bound(shownPage, shownPage, true) { Deep = true });
+                    return (placed[index].Top, whole);
+                }
+
                 return shownPage == from ? (placed[index].Top, before[index])
                     : shownPage < to && heights[index](shownPage) < placed[index].Row.Size.Height - Fitting.TolerancePoints ? (placed[index].Top, Stretched(placed[index].Row, heights[index](shownPage), clipsText))
                     : placed[index];
@@ -417,7 +432,11 @@ internal static class PlacedPages
     /// whether its rows and cells are drawn whole there.</summary>
     private static readonly ConditionalWeakTable<BoxFragment, Bound> OnlyOnPage = new();
 
-    private sealed record Bound(int From, int To, bool Whole);
+    private sealed record Bound(int From, int To, bool Whole)
+    {
+        /// <summary>True when everything in it is drawn on its pages, every line included, wherever it lies.</summary>
+        public bool Deep { get; init; }
+    }
 
     /// <summary>
     /// What each page draws of a growing item that crosses a page end, as far as that page knows it (the reference's "The
@@ -477,6 +496,19 @@ internal static class PlacedPages
                     group.Border, group.IsRepeated));
             index = run;
         }
+    }
+
+    /// <summary>True when a line in a cell of the row at <paramref name="at"/> on the sheet passes the page end below its
+    /// top.</summary>
+    private static bool LineCrosses(BoxFragment row, PageEnds ends, double at)
+    {
+        bool Crosses(BoxFragment box, double y) => box.Children.Any(child => child.Fragment switch
+        {
+            LineFragment line => ends.Crosses(y + child.Offset.Y, line.Size.Height),
+            BoxFragment inner => Crosses(inner, y + child.Offset.Y),
+            _ => false,
+        });
+        return Crosses(row, at);
     }
 
     /// <summary>Millimetres in a point.</summary>
