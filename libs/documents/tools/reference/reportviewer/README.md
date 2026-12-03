@@ -753,10 +753,12 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
   sorted the same way), then an introspective sort of that result by `ZIndex` (absent counts as 0). The second sort
   keeps no order among items of equal `ZIndex`, so past 16 items the order by top and left is lost even when no item
   has a `ZIndex`: of 17 boxes at lefts 0 to 16 the boxes are drawn in the order of their lefts 0, 14, 13, 12, 11, 10,
-  9, 15, 8, 6, 5, 4, 3, 2, 1, 7, 16, whatever their order in the definition, and the box at left 1 lies under the one
-  at left 14 (`order-many-*`: 36 cases of 16, 17, 40 and 200 boxes, all as the two sorts give them; 17 boxes at one
-  place are drawn in definition order, as both sorts leave it so; `verify.py` checks every case). So the visible
-  order of overlapping items does go against top and left past 16 items; it never goes against `ZIndex`. a rectangle draws its fill, its children, then its border; the body
+  9, 15, 8, 6, 5, 4, 3, 2, 1, 7, 16, whatever their order in the definition, so the box at left 14, drawn third, lies
+  under the box at left 1, drawn sixteenth (`order-many-*`: 36 cases of 16, 17, 40 and 200 boxes, all as the two
+  sorts give them; 17 boxes at one place are drawn in definition order, as both sorts leave it so; `verify.py` checks
+  every case). So the visible
+  order of overlapping items does go against top and left past 16 items; it never goes against `ZIndex`.
+- A box draws its fill, its text, then its border; a rectangle draws its fill, its children, then its border; the body
   is drawn first (`border-solid`, `order.txt`).
 - A table draws each cell's fill and text, cell by cell, then the borders of all cells, then its own border
   (`table-borders`, `order.txt`).
