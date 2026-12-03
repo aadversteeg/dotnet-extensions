@@ -64,7 +64,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-decimal-sum-place | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-decimal-sum-rows | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-decimal-sum-rows-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
-        data-edges | open | boxes 377/696 (0 0 0 0) text 0; clips 4, texts 4 | a table cell without CanGrow whose line passes a page end: the print draws the line at the top of page 2, the engine moves it there but keeps the cell at its row's height and so draws no line (no case shows the rule for such a cell; one case, nothing fitted)
+        data-edges | equal | 0
         data-field-missing | equal | 0
         data-filter-constant-decimal | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types System.Decimal and System.String); so does the reader
         data-filter-constant-int32 | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types System.Int32 and System.String); so does the reader
@@ -137,7 +137,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-sum-kinds-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-sum-overflow | equal | 0
         data-table-groups | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'ByKind' of Sum names a tablix or a group
-        data-table-groups-subset | open | boxes 8/60 (0 0 0 0) text 2.016/12.096 (-0 -12.096); clips 12, texts 6 | rows over a page end: the lines of the rows at the top of page 2 lie 2.016 pt higher than the print's, at the place of a row's padding; cause not found
+        data-table-groups-subset | equal | 0
         data-table-scopes | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'Scoped' of Sum names a tablix or a group
         data-table-scopes-subset | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-visibility | equal | 0
@@ -258,7 +258,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-image-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | the print clips a picture to its box on the page that draws it, which the engine does not draw (the image algorithm, as image-sizing); the places are equal
         page-image-list-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | as page-image-cross: the print's clip of the picture in the list's block is not drawn; the places are equal
         page-image-proportional-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | as page-image-cross: the print's clip of the picture is not drawn; the places are equal
-        page-image-tall | open | boxes 180/400 (0 0 0 -40) text 0; images 2, clips 2 | a picture higher than a page: the engine draws the picture 160 pt high, the page's height, where the print draws 180 (the image algorithm, not part of this job), and the print's clip of the picture is not drawn
+        page-image-tall | open | boxes 180/400 (0 0 0 -40) text 0; images 2, clips 2 | a picture higher than a page, 20 x 40 px in a box of 80 x 180 pt with Fit: the engine keeps its proportions (80 x 160 pt), where the print stretches it to the box (the stretched fit is not built here); the print's clip of the picture is not drawn either
         page-keep-beside | equal | 0
         page-keep-limit-h | equal | 0
         page-keep-limit-hf-h | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
