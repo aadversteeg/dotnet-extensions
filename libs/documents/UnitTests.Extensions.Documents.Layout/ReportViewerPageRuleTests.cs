@@ -927,4 +927,20 @@ public class ReportViewerPageRuleTests
 
         Painted(Report(profile, 300, (200 * 18.184) + 0.02 + 40, items)).Should().ContainSingle();
     }
+
+    /// <summary>A kept item a little higher than a page (160.02, inside the allowance) that starts at a page top stays
+    /// there: moving it to the next page end gains nothing (at the body's top it prints on page 1, at 160 on page 2). Not
+    /// measured: its 0.02 past the next page end, which it did not move to, is cut there on a page of its own.</summary>
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(160, 2)]
+    public void A_kept_item_a_little_higher_than_a_page_that_starts_at_a_page_top_stays(double top, int page)
+    {
+        var s = new Scene();
+        var x = s.Text(0, top, height: 160.02, grows: false);
+        x = x with { Style = x.Style with { BreakInside = BreakInside.Avoid } };
+        var pages = Painted(Report(Paged, 300, 200, x));
+        Fill(pages, page, x).Single().Origin.Y.Should().BeApproximately(20, Place);
+        pages.Take(page - 1).Where(earlier => Fills(earlier, x.Style.Background!.Value).Count > 0).Should().BeEmpty();
+    }
 }
