@@ -333,7 +333,7 @@ public class RdlRenderingTests
             + Textbox("Shown", "c", top: 60, more: "<Visibility><Hidden>=False</Hidden></Visibility>").Replace("<CanGrow>true</CanGrow>", string.Empty, StringComparison.Ordinal));
         var placed = Boxes(document.Root).Where(box => box.Style.Placement is { Width.Points: 100 }).Select(box => box.Style).ToList();
         placed.Select(style => style.Placement!.Hiding).Should().Equal(PlacedHiding.KeepsBox, PlacedHiding.NoHeight, PlacedHiding.Shown);
-        placed.Select(style => style.Placement!.Order).Should().Equal(3, 0, 0);
+        placed.Select(style => style.Placement!.Order).Should().Equal(2, 0, 1);
         placed[2].Placement!.Grows.Should().BeFalse();
         placed[2].Padding.Should().Be(Edges.All(2.Pt()));
         placed[2].BorderPlacement.Should().Be(BorderPlacement.CentredCutByContainer);
@@ -561,12 +561,18 @@ public class RdlRenderingTests
     }
 
     /// <summary>A row takes one line as the layout makes it: the Windows ascent and descent at the size, each to the nearest
-    /// thousandth of an inch (Lato 10 pt: 11.16 + 3.024 pt), with the padding, 18.184 pt. Eight rows from 14.528 pt end at
-    /// the page area's bottom, 160 pt, on one page; from 14.53 pt they end 0.002 pt below it and need a second page.</summary>
+    /// thousandth of an inch (Lato 10 pt: 11.16 + 3.024 pt), with the padding, 18.184 pt: seven rows from the body's top
+    /// push the item under the table by 7 × 18.184 pt and the drift of seven rows that need their height (7 × 0.0001 mm).
+    /// Eight rows from 14.528 pt end at the page area's bottom, 160 pt, on one page (pages are counted without the drift);
+    /// from 14.53 pt they end 0.002 pt below it and need a second page.</summary>
     [Fact]
     public void A_row_is_one_line_by_the_Windows_metrics_each_to_the_nearest_thousandth()
     {
         string At(string top) => Table("0.001pt").Replace("<Top>10pt</Top>", $"<Top>{top}pt</Top>", StringComparison.Ordinal);
+        var under = Textbox("Under", "u", top: 0.001 + 2, style: "<BackgroundColor>#E0A020</BackgroundColor>");
+        var page = RdlRendering.ToPages(Report(At("0") + under), Many(7), Options).Value.Output.Pages.Single();
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xa0, 0x20)).Area.Origin.Y
+            .Should().BeApproximately(20 + (7 * 18.184) + 2 + (7 * 0.0001 * 72 / 25.4), 0.0005);
         RdlRendering.ToPages(Report(At("14.528")), Many(8), Options).Value.Output.Pages.Should().ContainSingle("8 × 18.184 pt end at 160 pt");
         RdlRendering.ToPages(Report(At("14.53")), Many(8), Options).Value.Output.Pages.Should().HaveCount(2);
     }
@@ -597,11 +603,11 @@ public class RdlRenderingTests
         BoxTop(grown, "u").Should().BeGreaterThan(20 + 40 + 2 + 20);
     }
 
-    /// <summary>Not measured: a cell without <c>CanGrow</c> in a row that another cell makes higher takes the row's
-    /// height, as its fill does: beside a growing cell of three lines (3 × 14.184 + 4 = 46.552 pt) it draws its three
+    /// <summary><c>table-cell-grown</c>: a cell without <c>CanGrow</c> in a row that another cell makes higher takes the
+    /// row's height, as its fill does: beside a growing cell of three lines (3 × 14.184 + 4 = 46.552 pt) it draws its three
     /// lines under a clip of the row less its padding (42.552 pt high).</summary>
     [Fact]
-    public void Not_measured_a_cell_without_can_grow_in_a_row_another_cell_makes_higher_takes_the_row_height()
+    public void Table_cell_grown_a_cell_without_can_grow_in_a_row_another_cell_makes_higher_takes_the_row_height()
     {
         string Cell(string name, bool grows, string colour) =>
             $"<TablixCell><CellContents>{Textbox(name, "=Fields!Name.Value", style: $"<BackgroundColor>{colour}</BackgroundColor>").Replace("<Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width>", string.Empty, StringComparison.Ordinal).Replace("<CanGrow>true</CanGrow>", grows ? "<CanGrow>true</CanGrow>" : string.Empty, StringComparison.Ordinal)}</CellContents></TablixCell>";
@@ -617,10 +623,10 @@ public class RdlRenderingTests
         page.Items.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().Count(run => string.Concat(run.Glyphs.Select(glyph => glyph.Text)) == "three").Should().Be(2, "both cells draw the third line");
     }
 
-    /// <summary>A rectangle in a cell (a list block) beside a cell that grows to three lines keeps its designed 60 × 20:
-    /// only the text of a cell without <c>CanGrow</c> takes the row's height.</summary>
+    /// <summary><c>table-cell-grown</c>: a rectangle in a cell (a list block) beside a cell that grows to three lines takes
+    /// the row's height, 60 × 46.552, as the reference draws it to the bottom of the row.</summary>
     [Fact]
-    public void A_rectangle_in_a_cell_keeps_its_height_in_a_row_another_cell_makes_higher()
+    public void Table_cell_grown_a_rectangle_in_a_cell_takes_the_height_of_a_row_another_cell_makes_higher()
     {
         var grows = $"<TablixCell><CellContents>{Textbox("Grows", "=Fields!Name.Value").Replace("<Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width>", string.Empty, StringComparison.Ordinal)}</CellContents></TablixCell>";
         var block = "<TablixCell><CellContents><Rectangle Name=\"Block\"><ReportItems>" + Textbox("Inside", "b", style: string.Empty) + "</ReportItems><Style><BackgroundColor>#E0E020</BackgroundColor></Style></Rectangle></CellContents></TablixCell>";
@@ -631,8 +637,9 @@ public class RdlRenderingTests
             + "<DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>20pt</Height><Width>120pt</Width><Style /></Tablix>";
         var page = RdlRendering.ToPages(Report(table), Rows("one\ntwo\nthree"), Options);
         page.IsSuccess.Should().BeTrue(page.IsFailure ? page.Error.ToString() : string.Empty);
-        page.Value.Output.Pages.Single().Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(item => item.Color == new Color(0xe0, 0xe0, 0x20)).Area.Size
-            .Should().Be(new Size(60, 20));
+        var size = page.Value.Output.Pages.Single().Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(item => item.Color == new Color(0xe0, 0xe0, 0x20)).Area.Size;
+        size.Width.Should().Be(60);
+        size.Height.Should().BeApproximately((3 * 14.184) + 4, 0.002);
     }
 
     /// <summary><c>text-table-no-grow</c>: a row of 8 pt whose growing cells print nothing (an empty string, a null) stays

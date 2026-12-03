@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Textbox Name="P1"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>P1</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+    </ReportItems>
+    <Height>40pt</Height>
+    <Style><BackgroundColor>#E0E060</BackgroundColor></Style>
+  </Body>
+  <Width>240pt</Width>
+  <Page>
+    <PageHeader><Height>40pt</Height><PrintOnFirstPage>true</PrintOnFirstPage><PrintOnLastPage>true</PrintOnLastPage><ReportItems><Textbox Name="Grows"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>="Grows 1" &amp; vbCrLf &amp; "Grows 2"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>80pt</Width><Style><BackgroundColor>#E0E020</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="Under"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>under</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>27.632pt</Top><Left>0pt</Left><Height>16pt</Height><Width>80pt</Width><Style><BackgroundColor>#E0A0E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</ReportItems><Style><BackgroundColor>#C0C0C0</BackgroundColor></Style></PageHeader>
+    <PageFooter><Height>40pt</Height><PrintOnFirstPage>true</PrintOnFirstPage><PrintOnLastPage>true</PrintOnLastPage><ReportItems><Textbox Name="FootGrows"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>="FootGrows 1" &amp; vbCrLf &amp; "FootGrows 2"</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>0pt</Top><Left>0pt</Left><Height>20pt</Height><Width>80pt</Width><Style><BackgroundColor>#E0A0A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="FootUnder"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>foot</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>27.632pt</Top><Left>0pt</Left><Height>16pt</Height><Width>80pt</Width><Style><BackgroundColor>#E0A060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</ReportItems><Style><BackgroundColor>#909090</BackgroundColor></Style></PageFooter>
+    <PageHeight>200pt</PageHeight>
+    <PageWidth>300pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+</Report>

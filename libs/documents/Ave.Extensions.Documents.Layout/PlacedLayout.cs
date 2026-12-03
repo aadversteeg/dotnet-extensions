@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.ErrorPaths;
@@ -93,7 +94,10 @@ internal static class PlacedLayout
     /// without a placement whose children are placed by the rules of one page, without page ends and without a limit on
     /// their height, in a fragment as large as the area, whatever they need. The box's own centred border and its
     /// children's are cut by the area, as a body's are by the body area; what passes the area is drawn and clipped by the
-    /// page (<see cref="PagePainter"/>).
+    /// page (<see cref="PagePainter"/>). An item whose top, after the pushing, does not lie more than
+    /// <see cref="PlacedPages.KeepAllowance"/> above the area's bottom is left out (the reference's "Page header and
+    /// footer": in an area of 40 an item pushed to 39.97 is drawn, cut at 40, one pushed to 39.9725, 40 or 48.552 is not,
+    /// header and footer alike: <c>page-hf-push</c>, <c>-partial</c>, <c>-edge</c>, <c>-at</c>, <c>-to-*</c>).
     /// </summary>
     /// <param name="environment">The fonts, algorithms and current page.</param>
     /// <param name="box">The area's content.</param>
@@ -103,7 +107,8 @@ internal static class PlacedLayout
         LayChildren(environment, box, area.Width, null, 0).OnSuccessMap(laid =>
         {
             var rect = new Rect(new Point(0, 0), area);
-            return new BoxFragment(box, area, [.. Painted(laid.Items, laid.Origin, rect), .. OwnBorder(box, rect)]);
+            var shown = laid.Items.Where(item => laid.Origin.Y + item.Top < area.Height - PlacedPages.KeepAllowance).ToList();
+            return new BoxFragment(box, area, [.. Painted(shown, laid.Origin, rect), .. OwnBorder(box, rect)]);
         });
 
     /// <summary>The children of a placed box placed (on one sheet over the page ends <paramref name="ends"/>, the box's top
@@ -116,11 +121,20 @@ internal static class PlacedLayout
         var bottomInset = SlicedBox.BottomInset(style);
         return Children(box).OnSuccessBind(children => Place(environment, children, ends, top + origin.Y).OnSuccessMap(items =>
         {
-            var lowest = items.Count == 0 ? 0 : items.Max(item => item.NewBottom);
-            var height = style.Placement is { } own
-                ? ContainerHeight(own.Height.Points, style.PlacedGrowth, items, origin.Y + bottomInset)
-                : origin.Y + Math.Max(0, lowest) + bottomInset;
-            return new Laid(items, origin, height);
+            double HeightOf(IReadOnlyList<Item> placed)
+            {
+                var lowest = placed.Count == 0 ? 0 : placed.Max(item => item.NewBottom);
+                return style.Placement is { } own
+                    ? ContainerHeight(own.Height.Points, style.PlacedGrowth, placed, origin.Y + bottomInset)
+                    : origin.Y + Math.Max(0, lowest) + bottomInset;
+            }
+
+            // The drift of table rows its height carries (DriftCarried): the same height without it.
+            var height = HeightOf(items);
+            var carried = items.Any(item => item.Carried > 0 || item.Overhang > 0)
+                ? height - HeightOf([.. items.Select(item => item with { NewBottom = item.NewBottom - item.Carried - item.Overhang })])
+                : 0;
+            return new Laid(items, origin, height, Math.Max(0, carried));
         }));
     }
 
@@ -224,6 +238,7 @@ internal static class PlacedLayout
         var items = new Item[children.Count];
         var waiting = new PriorityQueue<int, (double Bottom, int Order)>();
         var (any, lowestNew, lowestDesigned) = (false, double.NegativeInfinity, double.NegativeInfinity);
+        var lowestPlain = double.NegativeInfinity;
         // By designed top, then left, then the model's order: an item of no height is above the items at its top that come
         // after it so, and only those (measured, layout-zero-height).
         var order = Enumerable.Range(0, children.Count)
@@ -238,14 +253,17 @@ internal static class PlacedLayout
             {
                 waiting.Dequeue();
                 (any, lowestNew, lowestDesigned) = (true, Math.Max(lowestNew, items[above].NewBottom), Math.Max(lowestDesigned, items[above].DesignedBottom));
+                lowestPlain = Math.Max(lowestPlain, items[above].NewBottom - items[above].Carried);
             }
 
             var top = any ? designedTop + (lowestNew - lowestDesigned) : designedTop;
+            // The drift of table rows that the items above carry into this top (DriftCarried).
+            var carriedTop = any ? Math.Max(0, lowestNew - lowestPlain) : 0;
             var designedBottom = designedTop + placement.Height.Points;
             if (placement.Hiding != PlacedHiding.Shown)
             {
                 var kept = placement.Hiding == PlacedHiding.KeepsBox ? placement.Height.Points : 0;
-                items[index] = new Item(child, placement, index, top, top + kept, designedBottom, null);
+                items[index] = new Item(child, placement, index, top, top + kept, designedBottom, null) { Carried = carriedTop };
             }
             else
             {
@@ -255,7 +273,15 @@ internal static class PlacedLayout
                     return Result<IReadOnlyList<Item>, Error>.Failure(laid.Error);
                 }
 
-                items[index] = new Item(child, placement, index, laid.Value.Top, laid.Value.Top + laid.Value.Fragment.Size.Height, designedBottom, laid.Value.Fragment);
+                // In a list's block the growth of a textbox by the moves of its lines stays in the textbox
+                // (PageEnds.LinesMoveAlone).
+                var alone = ends is { LinesMoveAlone: true } && MovedAlone.TryGetValue(laid.Value.Fragment, out var distance) ? distance.Value : 0;
+                var own = DriftCarried.TryGetValue(laid.Value.Fragment, out var drift) ? drift.Value : 0;
+                items[index] = new Item(child, placement, index, laid.Value.Top, laid.Value.Top + laid.Value.Fragment.Size.Height - alone, designedBottom, laid.Value.Fragment)
+                {
+                    Carried = (laid.Value.Top > top + Fitting.TolerancePoints ? 0 : carriedTop) + own,
+                    Overhang = Overhang.TryGetValue(laid.Value.Fragment, out var over) ? over.Value : 0,
+                };
             }
 
             waiting.Enqueue(index, (designedBottom, rank));
@@ -266,9 +292,12 @@ internal static class PlacedLayout
 
     /// <summary>One shown child at the top <see cref="Place"/> gives it, on one sheet over the page ends when they are given:
     /// a child kept whole (<see cref="BreakInside.Avoid"/>) and an image start at the page end they cross when they are, as
-    /// they would be without page ends, not higher than a page (<see cref="PlacedOverflow.SheetCutIntoPages"/>).</summary>
+    /// they would be without page ends, not higher than a page plus <see cref="PlacedPages.KeepAllowance"/>
+    /// (<see cref="PlacedOverflow.SheetCutIntoPages"/>); one that moved so and passes the next page end by that allowance is
+    /// drawn on its own page only (<c>page-keep-limit-rect-028</c>).</summary>
     private static Result<(double Top, BoxFragment Fragment), Error> LayOutAt(LayoutEnvironment environment, Box child, Placement placement, PageEnds? ends, double offset, double top)
     {
+        var moved = false;
         if (ends is not null && (child.Style.BreakInside == BreakInside.Avoid || child.Layout == LayoutAlgorithmId.Image))
         {
             var natural = LayOut(environment, child, placement, null, 0);
@@ -278,13 +307,22 @@ internal static class PlacedLayout
             }
 
             var height = natural.Value.Size.Height;
-            if (Fitting.Fits(height, ends.Step) && ends.Crosses(offset + top, height))
+            if (PlacedPages.KeepFits(height, ends) && ends.Crosses(offset + top, height) && !ends.IsStart(offset + top))
             {
-                top = ends.EndAfter(offset + top) - offset;
+                (top, moved) = (ends.EndAfter(offset + top) - offset, true);
             }
         }
 
-        return LayOut(environment, child, placement, ends, offset + top).OnSuccessMap(fragment => (top, fragment));
+        return LayOut(environment, child, placement, ends, offset + top).OnSuccessMap(fragment =>
+        {
+            if (moved && PlacedPages.Overhangs(fragment.Size.Height, ends!) && !PlacedPages.Parts.TryGetValue(fragment, out _))
+            {
+                PlacedPages.OnPageOnly(fragment, ends!.PageOf(offset + top));
+                Overhang.AddOrUpdate(fragment, new StrongBox<double>(fragment.Size.Height - ends.Step));
+            }
+
+            return (top, fragment);
+        });
     }
 
     /// <summary>One shown child at the width of its place, with unlimited height, without its centred border (which takes no
@@ -299,7 +337,13 @@ internal static class PlacedLayout
             ? LayChildren(environment, unbordered, placement.Width.Points, ends, at).OnSuccessBind(laid =>
             {
                 var container = new Rect(new Point(0, 0), new Size(placement.Width.Points, laid.Height));
-                return LayoutResult.Place(new BoxFragment(unbordered, new Size(placement.Width.Points, laid.Height), [.. Painted(laid.Items, laid.Origin, container)], unbordered.Style.Border), null);
+                var inner = new BoxFragment(unbordered, new Size(placement.Width.Points, laid.Height), [.. Painted(laid.Items, laid.Origin, container)], unbordered.Style.Border);
+                if (laid.Carried > 0)
+                {
+                    DriftCarried.AddOrUpdate(inner, new StrongBox<double>(laid.Carried));
+                }
+
+                return LayoutResult.Place(inner, null);
             })
             : environment.Layout(unbordered, space, null);
         return result.OnSuccessBind(result =>
@@ -323,6 +367,14 @@ internal static class PlacedLayout
             }
 
             var laid = new BoxFragment(child, new Size(fragment.Size.Width, height), fragment.Children, fragment.Border, fragment.IsRepeated);
+            if (DriftCarried.TryGetValue(fragment, out var carried))
+            {
+                DriftCarried.AddOrUpdate(laid, carried);
+            }
+            if (ends is { LinesMoveAlone: true } && placement.Grows && moves.Count > 0)
+            {
+                MovedAlone.AddOrUpdate(laid, new StrongBox<double>(moves.Sum(move => move.Distance)));
+            }
             if (ends is null)
             {
                 return Result<BoxFragment, Error>.Success(laid);
@@ -361,7 +413,7 @@ internal static class PlacedLayout
     /// top at <paramref name="at"/>; null when it fails (its first layout succeeded, so it keeps that one).</summary>
     internal static BoxFragment? LaidOnSheet(LayoutEnvironment environment, Box box, double width, PageEnds ends, double at)
     {
-        var laid = LayChildren(environment, box, width, ends, at);
+        var laid = LayChildren(environment, box, width, ends with { LinesMoveAlone = true }, at);
         if (laid.IsFailure)
         {
             return null;
@@ -370,6 +422,23 @@ internal static class PlacedLayout
         var container = new Rect(new Point(0, 0), new Size(width, laid.Value.Height));
         return new BoxFragment(box, new Size(width, laid.Value.Height), [.. Painted(laid.Value.Items, laid.Value.Origin, container)], box.Style.Border);
     }
+
+    /// <summary>The drift of table rows (<see cref="GrowthDrift.TenThousandthMillimetre"/>) a fragment's height carries: its
+    /// own rows' (<see cref="PlacedPages.Table"/>) and what the items above it pushed into it. It pushes what lies under it,
+    /// but the pages of a sheet are counted without it, as its row moves are found without it (a table of 104 rows that
+    /// need their height on pages of 8 rows prints on 13 pages). Not measured: its lines move from the drawn, drifted top
+    /// of each row, so in rows that fill their pages exactly the drift carries a line past a page end after about 128
+    /// grown rows, and the report gets a page more.</summary>
+    internal static readonly ConditionalWeakTable<BoxFragment, StrongBox<double>> DriftCarried = new();
+
+    /// <summary>How far a kept item that moved to a page end passes the next one (<see cref="PlacedPages.Overhangs"/>, up to
+    /// <see cref="PlacedPages.KeepAllowance"/>): drawn on its own page only, it ends the sheet at that page end, so as the
+    /// last item it adds no page (a kept textbox of three lines, 46.552 pt and its drift, on a page of 46.552).</summary>
+    private static readonly ConditionalWeakTable<BoxFragment, StrongBox<double>> Overhang = new();
+
+    /// <summary>How much a textbox in a list's block grew by the moves of its lines at page ends, which does not reach its
+    /// container (<see cref="PageEnds.LinesMoveAlone"/>).</summary>
+    private static readonly ConditionalWeakTable<BoxFragment, StrongBox<double>> MovedAlone = new();
 
     /// <summary>The drift, <see cref="GrowthDrift.TenThousandthMillimetre"/>: 0.0001 mm in points.</summary>
     internal const double Drift = 0.0001 * 72 / 25.4;
@@ -403,8 +472,16 @@ internal static class PlacedLayout
 
     /// <summary>A child as placed: its top and new bottom in the content box, its designed bottom, and its fragment (null
     /// for a hidden child).</summary>
-    internal sealed record Item(Box Child, Placement Placement, int Index, double Top, double NewBottom, double DesignedBottom, BoxFragment? Fragment);
+    internal sealed record Item(Box Child, Placement Placement, int Index, double Top, double NewBottom, double DesignedBottom, BoxFragment? Fragment)
+    {
+        /// <summary>The drift of table rows that its new bottom carries (<see cref="DriftCarried"/>).</summary>
+        public double Carried { get; init; }
+
+        /// <summary>How far it passes the page end after the one it moved to (<see cref="Overhang"/>); it pushes the items
+        /// under it, unlike <see cref="Carried"/> it is not handed on to them.</summary>
+        public double Overhang { get; init; }
+    }
 
     /// <summary>The children of a placed box as placed, the corner of its content box, and its height.</summary>
-    internal sealed record Laid(IReadOnlyList<Item> Items, Point Origin, double Height);
+    internal sealed record Laid(IReadOnlyList<Item> Items, Point Origin, double Height, double Carried = 0);
 }

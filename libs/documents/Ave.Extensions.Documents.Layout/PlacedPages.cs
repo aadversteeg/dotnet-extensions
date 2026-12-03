@@ -26,10 +26,33 @@ internal static class PlacedPages
     /// (<see cref="PageEndLines.MovedPastHalfThousandthInch"/>).</summary>
     internal const double HalfThousandthInch = 0.036;
 
+    /// <summary>0.01 mm in points: an item or a row kept whole moves to the page end it crosses when it is not higher than a
+    /// page plus this much (the reference's "KeepTogether true on a textbox": 160.028 pt moves on a page of 160, 160.029 does
+    /// not; <c>page-keep-limit-rect-*</c>, <c>page-cell-keep-limit-*</c>). A fixed allowance, the same at every page
+    /// height: H + 0.028 moves and H + 0.0285 does not at H = 105, 160 and 800 (<c>page-keep-limit-hf-*</c>,
+    /// <c>page-keep-limit-tall-*</c>), which rules out a tolerance relative to H and 0.0004 inch; whether exactly H + 0.01 mm
+    /// moves is not shown. Every keep test of the sheet takes it from here (<see cref="KeepFits"/>), and so does the cut of
+    /// a pushed item in a page header or footer (<see cref="PlacedLayout.InArea"/>).</summary>
+    internal const double KeepAllowance = 0.01 * 72 / 25.4;
+
+    /// <summary>True when an item or a run of rows <paramref name="height"/> high fits a page as far as keeping it whole goes:
+    /// not higher than a page plus <see cref="KeepAllowance"/>.</summary>
+    internal static bool KeepFits(double height, PageEnds ends) => Fitting.Fits(height, ends.Step + KeepAllowance);
+
+    /// <summary>True when an item <paramref name="height"/> high that starts at a page end passes the next page end by no
+    /// more than <see cref="KeepAllowance"/>: it is drawn on its own page only, and the row after it starts at that next
+    /// page end (<c>page-cell-keep-lines-eleven</c>, <c>page-cell-keep-limit-028</c>). Measured for kept rows that moved
+    /// there; the table applies it to every row that starts at a page end, kept or not (not measured: no case has such a
+    /// row unkept); a placed item only when it moved there.</summary>
+    internal static bool Overhangs(double height, PageEnds ends) => height > ends.Step + Fitting.TolerancePoints && KeepFits(height, ends);
+
+    /// <summary>Draws <paramref name="fragment"/> on page <paramref name="page"/> only.</summary>
+    internal static void OnPageOnly(BoxFragment fragment, int page) => OnlyOnPage.AddOrUpdate(fragment, new Bound(page, page, false));
+
     /// <summary>The sheet of a placed box: its children placed over the page ends, as drawn, and the number of pages.</summary>
     internal static PlacedSheet Sheet(Box box, PlacedLayout.Laid laid, double width, PageEnds ends)
     {
-        var pages = ends.PagesFor(laid.Height);
+        var pages = ends.PagesFor(laid.Height - laid.Carried);
         var container = new Rect(new Point(0, 0), new Size(width, Math.Max(laid.Height, ends.Start(pages))));
         return new PlacedSheet(box, [.. PlacedLayout.Painted(laid.Items, laid.Origin, container)], width, ends, pages);
     }
@@ -54,7 +77,7 @@ internal static class PlacedPages
     /// reference draws the cells and their borders of a split row as far as the page knows them, past the page end
     /// (<c>page-table-rows</c>), and not the items of a list's block that lie wholly on another page
     /// (<c>page-list-tall</c>).</summary>
-    private static IEnumerable<PlacedFragment> Window(ValueList<PlacedFragment> children, double y, PageEnds ends, int page, bool placed, bool whole = false)
+    private static IEnumerable<PlacedFragment> Window(ValueList<PlacedFragment> children, double y, PageEnds ends, int page, bool placed, bool whole = false, bool deep = false)
     {
         var (top, bottom) = whole ? (double.NegativeInfinity, double.PositiveInfinity) : (ends.Start(page), ends.Start(page + 1));
         var (lineTop, lineBottom) = (ends.Start(page), ends.Start(page + 1));
@@ -67,7 +90,7 @@ internal static class PlacedPages
             switch (child.Fragment)
             {
                 case LineFragment:
-                    if (at >= lineTop - Fitting.TolerancePoints && at < lineBottom - Fitting.TolerancePoints)
+                    if (deep || (at >= lineTop - Fitting.TolerancePoints && at < lineBottom - Fitting.TolerancePoints))
                     {
                         yield return child;
                     }
@@ -78,7 +101,8 @@ internal static class PlacedPages
                     last = bound is { } range ? page >= range.From && page <= range.To : Shows(at, box.Size.Height, top, bottom);
                     if (last == true)
                     {
-                        yield return child with { Fragment = box with { Children = [.. Window(box.Children, at, ends, page, box.Box.Layout == LayoutAlgorithmId.Placed, bound?.Whole == true || (whole && box.Box.Style.TableDisplay != TableDisplay.None))] } };
+                        var all = deep || bound?.Deep == true;
+                        yield return child with { Fragment = box with { Children = [.. Window(box.Children, at, ends, page, box.Box.Layout == LayoutAlgorithmId.Placed, all || bound?.Whole == true || (whole && box.Box.Style.TableDisplay != TableDisplay.None), all)] } };
                     }
 
                     break;
@@ -210,15 +234,26 @@ internal static class PlacedPages
     /// <item>A run of rows kept with the next (<see cref="BoxStyle.BreakAfter"/> <see cref="BreakBetween.Avoid"/>, RDL's
     /// <c>KeepWithGroup</c> <c>After</c>) and the row after it, as they would lie without page ends, cross a page end: the
     /// run starts at it when together they are not higher than a page; higher, the run stays and the row after it starts at
-    /// that page end when it crosses one and is not higher than a page (<c>page-table-header-*</c>).</item>
+    /// that page end when it crosses that same page end and is not higher than a page (<c>page-table-header-*</c>), not at
+    /// a later one it crosses after the run split or moved (<c>page-cell-keep-header</c>, <c>-header-after</c>).</item>
     /// <item>A row kept whole (<see cref="BoxStyle.BreakInside"/> <see cref="BreakInside.Avoid"/>, RDL's <c>KeepTogether</c>
     /// on the detail member) that crosses a page end starts at it when it and the later rows kept so are together not
     /// higher than a page (<c>page-table-keep-details-cross</c>, <c>page-list-tall-keep-member</c>).</item>
-    /// <item>A row with a cell kept whole (a cell's textbox with <c>KeepTogether</c>: shown by <c>data-edges</c> and
-    /// <c>data-table-groups-subset</c>, not measured apart) or holding a placed item kept whole (a list's block with
-    /// <c>KeepTogether</c>, <c>page-list-tall-keep-block</c>) starts at the page end it crosses when it is not higher than a
-    /// page; higher, it splits as any row (<see cref="KeepsRowWhole"/>).</item>
+    /// <item>A row with a cell kept whole (a cell's textbox with <c>KeepTogether</c>) or holding a placed item kept whole (a
+    /// list's block with <c>KeepTogether</c>, <c>page-list-tall-keep-block</c>) starts at the page end its box, as laid out
+    /// without page ends, crosses when it is not higher than a page; higher, it splits as any row
+    /// (<see cref="KeepsRowWhole"/>). The box decides, not the kept cell's lines: whichever cell is kept, whether its lines
+    /// cross or not (<c>page-cell-keep-one</c>, <c>-other</c>, <c>-other-short</c>, <c>-box</c>, <c>-growth</c>); a header
+    /// row and a group header row alike (<c>page-cell-keep-header-alone</c>, <c>-group</c>).</item>
     /// </list>
+    /// "Not higher than a page" is not higher than a page plus <see cref="KeepAllowance"/> for every one of them; a row that
+    /// starts at a page end and passes the next one by no more than that is drawn on its page only, and the row after it
+    /// starts at that next page end (<c>page-cell-keep-lines-eleven</c>: measured for kept rows that moved there, not for
+    /// unkept rows); a row that starts at a page end does not move.
+    /// Under <see cref="GrowthDrift.TenThousandthMillimetre"/> the rows are drawn at their tops as a sum in
+    /// single-precision millimetres from the table's top, each row adding its height and 0.0001 mm when its text needs its
+    /// designed height or more, and the table pushes what lies under it by the same sum in double precision (the
+    /// reference's "Between table rows": <c>drift-table-*</c>, <c>drift-list</c>).
     /// The header rows are not repeated. The table is drawn in one part per page it reaches: the rows that show on that
     /// page, the part's box from the top of the first of them to the bottom of the last, which is where the table's own
     /// background and border and its cells' borders are drawn (<c>page-table-rows</c>: at a split row the outer sides fall
@@ -254,11 +289,24 @@ internal static class PlacedPages
         }
 
         var placed = new List<(double Top, BoxFragment Row)>(rows.Count);
+        var tops = new List<double>(rows.Count);
+        var heights = new List<Func<int, double>>(rows.Count);
+        var cutRows = new List<bool>(rows.Count);
         var before = new List<BoxFragment>(rows.Count);
-        var (y, held) = (rows[0].Group.Offset.Y + rows[0].Row.Offset.Y, -1);
+        var (y, held, heldEnd) = (rows[0].Group.Offset.Y + rows[0].Row.Offset.Y, -1, 0.0);
+        var clipsText = environment.Profile.TextClip == TextClip.ContentBox;
+        var overhangs = new HashSet<int>();
+        // The drift between rows (GrowthDrift.TenThousandthMillimetre): each row adds its height and 0.0001 mm when its
+        // text needs its designed height or more. The rows are drawn at their tops as a sum in single-precision
+        // millimetres from the top of the first row (or of the last row that moved to a page end); the table's own
+        // height, which pushes what lies under it, is the same sum in double precision (y plus extra). Not measured: the
+        // page ends are found without the drift (y), as before it, so that it never carries a row across one.
+        var drift = environment.Profile.GrowthDrift == GrowthDrift.TenThousandthMillimetre;
+        var (origin, sum, extra) = (y, 0f, 0.0);
         for (var index = 0; index < rows.Count; index++)
         {
             var box = rows[index].Box;
+            var was = y;
             if (KeptWithNext(index) && !(index > 0 && KeptWithNext(index - 1)))
             {
                 var last = index;
@@ -272,34 +320,59 @@ internal static class PlacedPages
                     var together = natural[index..(last + 2)].Sum();
                     if (ends.Crosses(at + y, together))
                     {
-                        if (Fitting.Fits(together, ends.Step))
+                        if (KeepFits(together, ends))
                         {
                             y = ends.EndAfter(at + y) - at;
                         }
-                        else if (Fitting.Fits(natural[last + 1], ends.Step))
+                        else if (KeepFits(natural[last + 1], ends))
                         {
-                            held = last + 1;
+                            (held, heldEnd) = (last + 1, ends.EndAfter(at + y));
                         }
                     }
                 }
             }
 
-            var crosses = ends.Crosses(at + y, natural[index]);
-            if (crosses && (held == index
-                || (box.Box.Style.BreakInside == BreakInside.Avoid && Fitting.Fits(keptRest[index], ends.Step))
-                || (KeepsRowWhole(box) && Fitting.Fits(natural[index], ends.Step))))
+            // The row after a run kept with it moves only to the page end the run crosses (page-cell-keep-header,
+            // -header-after: not to the next one, which it crosses after the run was split or moved).
+            var crosses = ends.Crosses(at + y, natural[index]) && !ends.IsStart(at + y);
+            if (crosses && ((held == index && Math.Abs(ends.EndAfter(at + y) - heldEnd) <= Fitting.TolerancePoints)
+                || (box.Box.Style.BreakInside == BreakInside.Avoid && KeepFits(keptRest[index], ends))
+                || (KeepsRowWhole(box) && KeepFits(natural[index], ends))))
             {
                 y = ends.EndAfter(at + y) - at;
             }
 
-            var (row, byLines) = Row(environment, box, ends, at + y);
-            placed.Add((y, row));
-            before.Add(byLines && row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height) : row);
-            y += row.Size.Height;
+            if (y != was)
+            {
+                (origin, sum, extra) = (y, 0f, 0.0);
+            }
+
+            // The row's lines move at the page ends from the top it is drawn at, so a line moved to a page end is drawn
+            // there, whatever drift the table's own top carries.
+            var drawnTop = drift ? Drifted(at, origin, sum) : y;
+            var (row, byLines, heightOn) = Row(environment, box, ends, at + drawnTop);
+            heights.Add(heightOn);
+            cutRows.Add(!byLines && LineCrosses(row, ends, at + drawnTop));
+            placed.Add((drawnTop, row));
+            tops.Add(y);
+            before.Add(byLines && row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height, clipsText) : row);
+            if (ends.IsStart(at + y) && Overhangs(row.Size.Height, ends))
+            {
+                overhangs.Add(index);
+                y = ends.EndAfter(at + y) - at;
+                (origin, sum, extra) = (y, 0f, 0.0);
+            }
+            else
+            {
+                var needs = drift && NeedsDesignedHeight(box);
+                sum += (float)((row.Size.Height * MillimetresPerPoint) + (needs ? 0.0001 : 0));
+                extra += needs ? PlacedLayout.Drift : 0;
+                y += row.Size.Height;
+            }
         }
 
-        var top = placed[0].Top;
-        var whole = new BoxFragment(table.Box, new Size(table.Size.Width, y), [.. Groups(rows, index => placed[index], 0, rows.Count, 0)], table.Border, table.IsRepeated);
+        var top = tops[0];
+        var whole = new BoxFragment(table.Box, new Size(table.Size.Width, y + extra), [.. Groups(rows, index => placed[index], 0, rows.Count, 0)], table.Border, table.IsRepeated);
         var parts = new List<(double Top, BoxFragment Part)>();
 
         // The rows lie in top order and the pages follow each other, so each page starts where the rows of the page before
@@ -308,17 +381,17 @@ internal static class PlacedPages
         for (var page = ends.PageOf(at + top); page <= ends.PageOf(Math.Max(at + top, at + y - Fitting.TolerancePoints)); page++)
         {
             var (start, end) = (ends.Start(page) - at, ends.Start(page + 1) - at);
-            while (next < rows.Count && placed[next].Top + placed[next].Row.Size.Height <= start + Fitting.TolerancePoints)
+            while (next < rows.Count && tops[next] + placed[next].Row.Size.Height <= start + Fitting.TolerancePoints)
             {
                 RowsVisited++;
                 next++;
             }
 
             var (first, last) = (-1, -1);
-            for (var index = next; index < rows.Count && placed[index].Top < end - Fitting.TolerancePoints; index++)
+            for (var index = next; index < rows.Count && tops[index] < end - Fitting.TolerancePoints; index++)
             {
                 RowsVisited++;
-                if (Shows(placed[index].Top, placed[index].Row.Size.Height, start, end))
+                if (Shows(tops[index], placed[index].Row.Size.Height, start, end) && !(overhangs.Contains(index) && ends.PageOf(at + tops[index]) != page))
                 {
                     (first, last) = (first < 0 ? index : first, index);
                 }
@@ -330,7 +403,26 @@ internal static class PlacedPages
             }
 
             var shownPage = page;
-            (double Top, BoxFragment Row) Drawn(int index) => ends.PageOf(at + placed[index].Top) == shownPage ? (placed[index].Top, before[index]) : placed[index];
+            (double Top, BoxFragment Row) Drawn(int index)
+            {
+                var (from, to) = (ends.PageOf(at + tops[index]), ends.PageOf(Math.Max(at + tops[index], at + tops[index] + placed[index].Row.Size.Height - Fitting.TolerancePoints)));
+                if (shownPage != from && cutRows[index])
+                {
+                    // A row whose line passes a page end without moving (by less than half a thousandth of an inch) is
+                    // drawn whole, every line of it, on the page after it (page-cell-keep-header-after: the ten-line
+                    // row's last line passes 320 by 0.024, and page 3 draws the row with all its lines, outside the body
+                    // area); a row cut only by its box or padding draws there no line (page-cell-keep-box-none). Shown by
+                    // that one case: no case has a split row with such a line at a later page end.
+                    var whole = placed[index].Row with { };
+                    OnlyOnPage.AddOrUpdate(whole, new Bound(shownPage, shownPage, true) { Deep = true });
+                    return (placed[index].Top, whole);
+                }
+
+                return shownPage == from ? (placed[index].Top, before[index])
+                    : shownPage < to && heights[index](shownPage) < placed[index].Row.Size.Height - Fitting.TolerancePoints ? (placed[index].Top, Stretched(placed[index].Row, heights[index](shownPage), clipsText))
+                    : placed[index];
+            }
+
             var partTop = Drawn(first).Top;
             var partBottom = Drawn(last).Top + Drawn(last).Row.Size.Height;
             var cut = CentredBorders.WithCellBorders(
@@ -341,6 +433,11 @@ internal static class PlacedPages
         }
 
         Parts.AddOrUpdate(whole, parts);
+        if (extra > 0)
+        {
+            PlacedLayout.DriftCarried.AddOrUpdate(whole, new StrongBox<double>(extra));
+        }
+
         return whole;
     }
 
@@ -360,7 +457,11 @@ internal static class PlacedPages
     /// whether its rows and cells are drawn whole there.</summary>
     private static readonly ConditionalWeakTable<BoxFragment, Bound> OnlyOnPage = new();
 
-    private sealed record Bound(int From, int To, bool Whole);
+    private sealed record Bound(int From, int To, bool Whole)
+    {
+        /// <summary>True when everything in it is drawn on its pages, every line included, wherever it lies.</summary>
+        public bool Deep { get; init; }
+    }
 
     /// <summary>
     /// What each page draws of a growing item that crosses a page end, as far as that page knows it (the reference's "The
@@ -422,11 +523,47 @@ internal static class PlacedPages
         }
     }
 
+    /// <summary>True when a line in a cell of the row at <paramref name="at"/> on the sheet passes the page end below its
+    /// top.</summary>
+    private static bool LineCrosses(BoxFragment row, PageEnds ends, double at)
+    {
+        bool Crosses(BoxFragment box, double y) => box.Children.Any(child => child.Fragment switch
+        {
+            LineFragment line => ends.Crosses(y + child.Offset.Y, line.Size.Height),
+            BoxFragment inner => Crosses(inner, y + child.Offset.Y),
+            _ => false,
+        });
+        return Crosses(row, at);
+    }
+
+    /// <summary>Millimetres in a point.</summary>
+    private const double MillimetresPerPoint = 25.4 / 72;
+
+    /// <summary>The top at which a row is drawn: <paramref name="sum"/> single-precision millimetres below
+    /// <paramref name="origin"/>, its place on the sheet to the ten-thousandth of a point, so the rounding of a
+    /// single-precision number of millimetres (some hundred-thousandths of a point after a few rows) does not put a line
+    /// that moved to a page end on the page before it.</summary>
+    private static double Drifted(double at, double origin, float sum) => Math.Round(at + origin + (sum / MillimetresPerPoint), 4) - at;
+
+
+    /// <summary>True when the text of a cell of the row needs the row's least height (<see cref="BoxStyle.TableHeight"/>)
+    /// or more, within <see cref="Fitting.TolerancePoints"/>, so a row of exactly its text counts (<c>drift-table-exact-rows</c>:
+    /// rows designed 18.184 holding one line, whose 4 + 14.184 comes out just under 18.184 in floating point): such a row
+    /// adds 0.0001 mm to the drift (<see cref="GrowthDrift.TenThousandthMillimetre"/>). A cell that
+    /// holds a placed box (a list's block, a textbox without <c>CanGrow</c>, a picture) does not count: the boxes in a
+    /// block carry their own drift.</summary>
+    private static bool NeedsDesignedHeight(BoxFragment row)
+    {
+        var least = row.Box.Style.TableHeight?.Points ?? 0;
+        return row.Children.Any(cell => cell.Fragment is BoxFragment { Children: var inside } box
+            && inside.Count > 0 && inside.All(child => child.Fragment is BoxFragment { Box.Layout: var layout } && layout == LayoutAlgorithmId.Inline)
+            && inside.Max(child => child.Offset.Y + child.Fragment.Size.Height) + box.Box.Style.Padding.Bottom.Points >= least - Fitting.TolerancePoints);
+    }
+
     /// <summary>True when a cell of the row is kept whole (<see cref="BoxStyle.BreakInside"/> <see cref="BreakInside.Avoid"/>:
-    /// a cell's textbox with <c>KeepTogether</c>, shown by <c>data-edges</c> and <c>data-table-groups-subset</c>, not
-    /// measured apart) or holds a placed item kept whole (a list's block with <c>KeepTogether</c>,
-    /// <c>page-list-tall-keep-block</c>). One kept cell keeps the whole row: a row moves only whole. Not measured: a row of
-    /// which only some cells are kept.</summary>
+    /// a cell's textbox with <c>KeepTogether</c>) or holds a placed item kept whole (a list's block with
+    /// <c>KeepTogether</c>, <c>page-list-tall-keep-block</c>). One kept cell keeps the whole row, whichever it is: a row
+    /// moves only whole (<c>page-cell-keep-one</c>, <c>-all</c>, <c>-other</c>).</summary>
     private static bool KeepsRowWhole(BoxFragment row) =>
         row.Children.Any(cell => cell.Fragment is BoxFragment { Children: var inside } cellBox
             && (cellBox.Box.Style.BreakInside == BreakInside.Avoid || inside.Any(child => child.Fragment is BoxFragment { Box: { Layout: var layout } wrapper } && layout == LayoutAlgorithmId.Placed
@@ -434,8 +571,9 @@ internal static class PlacedPages
 
     /// <summary>A row at <paramref name="at"/> on the sheet: each cell's lines moved at the page ends, or its placed items
     /// placed on the sheet, and the row as high as its cells then need, every cell as high as the row.</summary>
-    private static (BoxFragment Row, bool ByLines) Row(LayoutEnvironment environment, BoxFragment row, PageEnds ends, double at)
+    private static (BoxFragment Row, bool ByLines, Func<int, double> HeightOn) Row(LayoutEnvironment environment, BoxFragment row, PageEnds ends, double at)
     {
+        var known = new List<(double Base, List<(int Page, double Distance)> Moves)>();
         var least = row.Box.Style.TableHeight?.Points ?? 0;
         var height = row.Size.Height;
         var byLines = false;
@@ -449,25 +587,40 @@ internal static class PlacedPages
             }
 
             var own = cell.Children.Select(inside => inside.Offset.Y + inside.Fragment.Size.Height).DefaultIfEmpty(0).Max() + cell.Box.Style.Padding.Bottom.Points;
-            var (moved, distance, lines) = Cell(environment, cell, ends, at + child.Offset.Y);
+            var moves = new List<(int Page, double Distance)>();
+            var (moved, distance, lines) = Cell(environment, cell, ends, at + child.Offset.Y, moves);
+            if (distance > 0)
+            {
+                known.Add((Math.Max(least, own), moves));
+            }
+
             height = distance > 0 ? Math.Max(height, Math.Max(least, own) + distance) : height;
             byLines |= lines && distance > 0;
             cells.Add(child with { Fragment = moved });
         }
 
-        return (Stretched(new BoxFragment(row.Box, row.Size, [.. cells], row.Border, row.IsRepeated), height), byLines);
+        // On page p the row is as high as the moves of its lines at the ends of the pages before p make it (the moves at
+        // its own page's end and later are not known there).
+        double HeightOn(int page) => Math.Max(row.Size.Height, known.Select(cell => cell.Base + cell.Moves.Where(move => move.Page < page).Sum(move => move.Distance)).DefaultIfEmpty(0).Max());
+        return (Stretched(new BoxFragment(row.Box, row.Size, [.. cells], row.Border, row.IsRepeated), height, environment.Profile.TextClip == TextClip.ContentBox), byLines, HeightOn);
     }
 
-    /// <summary>A row drawn at <paramref name="height"/>, every cell as high.</summary>
-    private static BoxFragment Stretched(BoxFragment row, double height) =>
+    /// <summary>A row drawn at <paramref name="height"/>, every cell as high; under <see cref="TextClip.ContentBox"/> the
+    /// placed box of text that does not grow and the rectangle in a cell as high as their cell
+    /// (<see cref="PagePainter.AtCellHeight"/>), so a page after the row's start shows them where the row reaches it
+    /// (<c>page-cell-grown</c>: both drawn on page 2 down to the bottom of the row, the text box with its two lines that
+    /// moved there).</summary>
+    private static BoxFragment Stretched(BoxFragment row, double height, bool clipsText) =>
         new(row.Box, new Size(row.Size.Width, height),
-            [.. row.Children.Select(cell => cell.Fragment is BoxFragment box ? cell with { Fragment = new BoxFragment(box.Box, new Size(box.Size.Width, height), box.Children, box.Border, box.IsRepeated) } : cell)],
+            [.. row.Children.Select(cell => cell.Fragment is BoxFragment box ? cell with { Fragment = AtHeight(new BoxFragment(box.Box, new Size(box.Size.Width, height), box.Children, box.Border, box.IsRepeated), clipsText) } : cell)],
             row.Border, row.IsRepeated);
+
+    private static BoxFragment AtHeight(BoxFragment cell, bool clipsText) => clipsText && cell.Box.Role == SemanticRole.TableCell ? PagePainter.AtCellHeight(cell) : cell;
 
     /// <summary>A cell at <paramref name="at"/> on the sheet: a placed box in it (the block of a list, the box of a picture)
     /// places its items on the sheet; otherwise its lines move (<see cref="LayoutProfile.PageEndLines"/>). Returns the cell
     /// and how much more room its content takes.</summary>
-    private static (BoxFragment Cell, double Moved, bool ByLines) Cell(LayoutEnvironment environment, BoxFragment cell, PageEnds ends, double at)
+    private static (BoxFragment Cell, double Moved, bool ByLines) Cell(LayoutEnvironment environment, BoxFragment cell, PageEnds ends, double at, List<(int Page, double Distance)> moves)
     {
         var children = new List<PlacedFragment>(cell.Children.Count);
         var (grown, placedAgain) = (0.0, false);
@@ -498,7 +651,7 @@ internal static class PlacedPages
             return (cell, 0, false);
         }
 
-        var (lines, distance) = MoveLines(cell, ends, at);
+        var (lines, distance) = MoveLines(cell, ends, at, moves);
         return (lines, distance, true);
     }
 
@@ -510,12 +663,24 @@ internal static class PlacedPages
 /// <paramref name="Step"/>.</summary>
 internal sealed record PageEnds(double First, double Step)
 {
+    /// <summary>True inside a list's block laid out on the sheet (<see cref="PlacedLayout.LaidOnSheet"/>): a textbox there
+    /// grows by the moves of its lines at the page ends, but that growth reaches neither its rectangle nor the block nor
+    /// what lies under the list (<c>page-cell-keep-list-none</c>: the textbox grows to 60.368, the rectangle ends at
+    /// 176.552 and the block at 180 as without a page end); a kept item's move there does reach them
+    /// (<c>page-cell-keep-list</c>).</summary>
+    public bool LinesMoveAlone { get; init; }
+
     /// <summary>The top of page <paramref name="page"/> (from 0) on the sheet: 0, then the page ends.</summary>
     public double Start(int page) => page == 0 ? 0 : First + ((page - 1) * Step);
 
     /// <summary>The first page end below <paramref name="y"/>; the next one when <paramref name="y"/> is a page end.</summary>
     public double EndAfter(double y) =>
         y < First - Fitting.TolerancePoints ? First : First + ((Math.Floor(((y - First) / Step) + 1e-9) + 1) * Step);
+
+    /// <summary>True when <paramref name="y"/> is the top of a page: moving what starts there to the next page end gains
+    /// nothing, so it stays (<c>page-cell-keep-limit-028</c>: a kept row 160.028 high right under another stays at the top
+    /// of its page).</summary>
+    public bool IsStart(double y) => Math.Abs(Start(PageOf(y)) - y) <= Fitting.TolerancePoints;
 
     /// <summary>The page (from 0) that holds <paramref name="y"/>; a page end starts the page after it.</summary>
     public int PageOf(double y) =>
@@ -525,7 +690,9 @@ internal sealed record PageEnds(double First, double Step)
     /// below its top.</summary>
     public bool Crosses(double top, double height) => top + height > EndAfter(top) + Fitting.TolerancePoints;
 
-    /// <summary>The number of pages a sheet <paramref name="height"/> high takes: the smallest whose last end holds it.</summary>
+    /// <summary>The number of pages a sheet <paramref name="height"/> high takes: the smallest whose last end holds it.
+    /// The drift of table rows is not in that height (<see cref="PlacedLayout.DriftCarried"/>), nor the overhang of a kept
+    /// item drawn on its own page only.</summary>
     public int PagesFor(double height) =>
         height <= First + Fitting.TolerancePoints ? 1 : 1 + (int)Math.Ceiling(((height - First) / Step) - 1e-9);
 }

@@ -1,0 +1,29 @@
+{
+  "report": "page-cell-grown.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "line 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6",
+          "Kind": "one\r\ntwo\r\nthree",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "line 1\r\nline 2\r\nline 3\r\nline 4\r\nline 5\r\nline 6",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  }
+}

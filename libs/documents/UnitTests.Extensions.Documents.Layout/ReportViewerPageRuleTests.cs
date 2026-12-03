@@ -243,12 +243,15 @@ public class ReportViewerPageRuleTests
         Fill(pages, 2, y).Single().Origin.Y.Should().BeApproximately(50, Place);
     }
 
-    /// <summary><c>page-free-cross-keep</c>, <c>page-keep-limit-h</c>, <c>-over</c>: an item kept whole that crosses a page
-    /// end and is not higher than H starts at that page end and the items under it move with it (X, 40 high, 140 → 160; Y 190 → 210);
-    /// a box exactly 160 high moves, one 160.5 high does not.</summary>
+    /// <summary><c>page-free-cross-keep</c>, <c>page-keep-limit-h</c>, <c>-over</c>, <c>page-keep-limit-rect-*</c>: an item
+    /// kept whole that crosses a page end and is not higher than H plus 0.01 mm (0.028 pt) starts at that page end and the
+    /// items under it move with it (X, 40 high, 140 → 160; Y 190 → 210); boxes 160 and 160.028 high move, 160.029 and
+    /// 160.5 do not.</summary>
     [Theory]
     [InlineData(40, true)]
     [InlineData(160, true)]
+    [InlineData(160.028, true)]
+    [InlineData(160.029, false)]
     [InlineData(160.5, false)]
     public void An_item_kept_whole_starts_at_the_page_end_it_crosses_when_it_fits_a_page(double height, bool moves)
     {
@@ -695,5 +698,296 @@ public class ReportViewerPageRuleTests
         Fill(pages, 2, b).Single().Origin.Y.Should().BeApproximately(78, Place);
         pages.Select(page => Fills(page, FillOf(header)).Count).Should().Equal(0, 1, 0);
         pages.Select(page => page.Items.OfType<ClipStart>().First().Area).Should().OnlyContain(area => area == new Rect(new Point(20, 50), new Size(260, 105)));
+    }
+
+    // The table and page cases (README: "KeepTogether on the textbox of a cell", the limit H plus 0.01 mm, cells in a grown
+    // row, "Between table rows", "Page header and footer").
+
+    /// <summary><c>page-keep-limit-rect-028</c>: a kept box 160.028 high that moved to the page end passes the next page end
+    /// by 0.028: it is drawn on its own page only, and Y under it moves by its full height (to 330.028 on the sheet).</summary>
+    [Fact]
+    public void A_kept_item_that_passes_the_next_page_end_by_the_allowance_is_drawn_on_its_page_only()
+    {
+        var s = new Scene();
+        var x = s.Text(0, 100, height: 160.028, grows: false);
+        x = x with { Style = x.Style with { BreakInside = BreakInside.Avoid } };
+        var y = s.Text(0, 270.028, grows: false);
+        var pages = Painted(Report(Paged, 300, 200, x, y));
+        Fill(pages, 2, x).Single().Origin.Y.Should().BeApproximately(20, Place);
+        Fill(pages, 3, x).Should().BeEmpty("the 0.028 past the page end is not drawn on page 3");
+        Fill(pages, 3, y).Single().Origin.Y.Should().BeApproximately(20 + 10.028, Place);
+    }
+
+    private static Box KeptRow(Scene s, double height) => Row(s, height) with { Children = [((Box)Row(s, height).Children[0]) with { Style = ((Box)Row(s, height).Children[0]).Style with { BreakInside = BreakInside.Avoid, Background = s.Colour() } }] };
+
+    /// <summary><c>page-cell-keep-limit-*</c>: a row with a kept cell at 120 moves to the page end up to 160.028 high and
+    /// splits from 160.029; <c>page-cell-keep-limit-028</c>: two such rows of 160.028 lie at the tops of pages 2 and 3 (the
+    /// second does not move again from a page top), and the row after them starts at the top of page 4, not 0.028 below it.</summary>
+    [Theory]
+    [InlineData(160.028, 160, 320, 480)]
+    [InlineData(160.029, 120, 280.029, 440.058)]
+    public void A_row_with_a_kept_cell_moves_up_to_a_page_plus_the_allowance_and_its_overhang_does_not_push(double height, double first, double second, double after)
+    {
+        var s = new Scene();
+        var (one, two, three) = (KeptRow(s, height), KeptRow(s, height), Row(s, 20));
+        var pages = Painted(Report(Sheets, 300, 200, Table(s, 120, one, two, three)));
+        double Top(Box row) => pages.SelectMany((page, index) => Fills(page, ((Box)row.Children[0]).Style.Background!.Value).Select(fill => (index * 160) + fill.Origin.Y - 20)).Min();
+        Top(one).Should().BeApproximately(first, Place);
+        Top(two).Should().BeApproximately(second, Place);
+        Top(three).Should().BeApproximately(after, Place);
+    }
+
+    /// <summary><c>page-cell-keep-header</c>, <c>-header-after</c>: a run kept with the next row whose next row is too high
+    /// for a page with it: the next row moves only to the page end the run crosses, not to a later one it crosses after the
+    /// run split (a header row of 46.552 from 120, a detail row of 158 from 166.552 crossing 320 stays).</summary>
+    [Fact]
+    public void The_row_after_a_run_moves_only_to_the_page_end_the_run_crosses()
+    {
+        var s = new Scene();
+        var (header, detail) = (Row(s, 46.552, BreakBetween.Avoid), Row(s, 158));
+        var pages = Painted(Report(Sheets, 300, 200, Table(s, 120, header, detail)));
+        pages.SelectMany((page, index) => Fills(page, ((Box)detail.Children[0]).Style.Background!.Value).Select(fill => (index * 160) + fill.Origin.Y - 20)).Min()
+            .Should().BeApproximately(166.552, Place);
+    }
+
+    private static Box TextCell(Scene s, int words, BreakInside inside = BreakInside.Auto, double padding = 2) =>
+        new(s.Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Background = s.Colour(), BorderPlacement = BorderPlacement.CentredCutByContainer, Padding = Edges.All(padding.Pt()), BreakInside = inside },
+            [Models.Paragraph(9000 + s.Next().Value, Models.Words(words))], Models.At(0));
+
+    private static Box TextRow(Scene s, double height, params Box[] cells) =>
+        new(s.Next(), SemanticRole.TableRow, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.Row, TableHeight = height.Pt() }, [.. cells], Models.At(0));
+
+    private static Box TextTable(Scene s, double top, double[] columns, params Box[] rows) =>
+        new(s.Next(), SemanticRole.Table, LayoutAlgorithmId.Tracks,
+            BoxStyle.Initial with { Columns = [.. columns.Select(width => (TrackSize)width.Pt())], Placement = new Placement(0.Pt(), top.Pt(), columns.Sum().Pt(), rows.Sum(row => row.Style.TableHeight!.Value.Points).Pt()) { Grows = true } },
+            [new Box(s.Next(), SemanticRole.TableBody, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.RowGroup }, [.. rows], Models.At(0))], Models.At(0));
+
+    private static readonly LayoutProfile PagedCells = PagedText with { TextClip = TextClip.ContentBox };
+
+    /// <summary><c>table-cell-grown</c>, <c>page-cell-grown</c>: a rectangle in a cell beside a cell that makes the row
+    /// higher takes the row's height, on one page (20 → 46.552) and, over a page end, on the page after too (a row from 130
+    /// whose rectangle, 20 high as designed, lies wholly on page 1, is drawn on page 2 down to the row's bottom).</summary>
+    [Theory]
+    [InlineData(20, 1)]
+    [InlineData(130, 2)]
+    public void A_rectangle_in_a_cell_takes_the_height_of_its_grown_row(double top, int pagesWithIt)
+    {
+        var s = new Scene();
+        var block = s.Rect(0, 0, 40, 20, PlacedGrowth.GrowsWithChildren);
+        var holder = new Box(s.Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [block], Models.At(0));
+        var rectangleCell = new Box(s.Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, BoxStyle.Initial with { BorderPlacement = BorderPlacement.CentredCutByContainer }, [holder], Models.At(0));
+        var row = TextRow(s, 20, TextCell(s, 3), rectangleCell);
+        var pages = Painted(Report(PagedCells, 300, 200, TextTable(s, top, [40, 40], row)));
+        var fills = pages.Select(page => Fills(page, block.Style.Background!.Value)).ToList();
+        fills.Count(list => list.Count > 0).Should().Be(pagesWithIt);
+        fills[0].Single().Size.Height.Should().BeApproximately(Grown(3), Place, "the row's height before any split: three lines");
+    }
+
+    /// <summary><c>page-cell-keep-tall</c>: a row cut by two page ends is drawn on the middle page at its height before the
+    /// move at that page's end: fifteen lines from 150 move 8 at 160 and 3.976 at 320, so page 2 draws the row 3.976 lower
+    /// than page 3.</summary>
+    [Fact]
+    public void A_row_cut_by_two_page_ends_is_drawn_on_the_middle_page_at_its_height_so_far()
+    {
+        var s = new Scene();
+        var cell = TextCell(s, 15);
+        var pages = Painted(Report(PagedText, 300, 200, TextTable(s, 150, [40], TextRow(s, 20, cell))));
+        var colour = cell.Style.Background!.Value;
+        (Fills(pages[2], colour).Single().Size.Height - Fills(pages[1], colour).Single().Size.Height).Should().BeApproximately(3.976, Place);
+    }
+
+    /// <summary><c>page-cell-keep-header-after</c>: a row whose last line passes the page end by 0.024 pt (three lines from
+    /// 117.472), too little to move, is drawn on the next page with all its lines (outside the body area); a row of which no line passes the page
+    /// end draws no line there (<c>page-cell-keep-box-none</c>).</summary>
+    [Theory]
+    [InlineData(115.472, 3)]
+    [InlineData(100, 0)]
+    public void A_row_whose_line_passes_a_page_end_unmoved_is_drawn_with_all_its_lines_on_the_next_page(double top, int lines)
+    {
+        var s = new Scene();
+        var pages = Painted(Report(PagedText, 300, 200, TextTable(s, top, [40], TextRow(s, 70, TextCell(s, 3)))));
+        pages.Should().HaveCount(2, "the row reaches past the page end");
+        pages[1].Items.OfType<GlyphRun>().Should().HaveCount(lines);
+    }
+
+    /// <summary><c>page-cell-keep-list-none</c>: in a list's block (a cell holding a placed box) a textbox grows by the
+    /// moves of its lines at a page end, but its rectangle does not: a rectangle of 60 from 120 holding a textbox of three
+    /// lines at 10 grows by the text's 26.552 only, while the textbox, whose second line moves by 13.816, is 60.368 high.</summary>
+    [Fact]
+    public void In_a_list_s_block_the_growth_by_moved_lines_stays_in_the_textbox()
+    {
+        var s = new Scene();
+        var text = Words(s, 10, 3, grows: true);
+        var rectangle = s.Rect(0, 0, 40, 60, PlacedGrowth.GrowsWithChildren, text);
+        var holder = new Box(s.Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [rectangle], Models.At(0));
+        var cell = new Box(s.Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, BoxStyle.Initial with { BorderPlacement = BorderPlacement.CentredCutByContainer }, [holder], Models.At(0));
+        var pages = Painted(Report(PagedText, 300, 200, TextTable(s, 120, [40], TextRow(s, 60, cell))));
+        double Height(Box item) => pages.SelectMany((page, index) => Fills(page, item.Style.Background!.Value).Select(fill => (index * 160) + fill.Origin.Y + fill.Size.Height - 20)).Max()
+            - pages.SelectMany((page, index) => Fills(page, item.Style.Background!.Value).Select(fill => (index * 160) + fill.Origin.Y - 20)).Min();
+        Height(text).Should().BeApproximately(Grown(3) + 13.816, Place);
+        Height(rectangle).Should().BeApproximately(60 + Grown(3) - 20, Place);
+    }
+
+    /// <summary><c>page-hf-push</c>, <c>-partial</c>, <c>-to-*</c>: an item pushed by a growing item in a header of 40 is
+    /// drawn, cut, when its new top lies more than 0.01 mm (0.0283 pt) above the header's bottom (two lines push by 12.368:
+    /// from 22 to 34.368, from 27.602 to 39.97) and left out otherwise (to 39.9725; three lines: to 48.552).</summary>
+    [Theory]
+    [InlineData(2, 22, 1)]
+    [InlineData(2, 27.602, 1)]
+    [InlineData(2, 27.6045, 0)]
+    [InlineData(3, 22, 0)]
+    public void An_item_pushed_to_a_header_s_bottom_or_below_is_left_out(int lines, double top, int drawn)
+    {
+        var s = new Scene();
+        var under = s.Text(10, top, grows: false);
+        var header = Section(s, 40, Words(s, 0, lines, grows: true), under);
+        var page = PaintedUnder(WithSections(Report(Sections, 300, 200, s.Text(0, 0)), header, Empty(s, 25))).Single();
+        Fills(page, under.Style.Background!.Value).Should().HaveCount(drawn);
+    }
+
+    /// <summary><c>drift-table-*</c>: under the drift the rows of a table are drawn at their tops as a sum in single-precision
+    /// millimetres from the table's top, each row adding its height and 0.0001 mm when its text needs its designed height
+    /// (one line in rows of 18.184: every row); the item under the table moves by the same sum in double precision.
+    /// Without the drift the rows lie at multiples of their height.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Table_rows_are_drawn_at_a_single_precision_sum_of_millimetres(bool drifting)
+    {
+        var s = new Scene();
+        var cells = Enumerable.Range(0, 300).Select(_ => TextCell(s, 1)).ToArray();
+        var under = s.Text(0, (300 * 18.184) + 2, grows: false);
+        var profile = PagedText with { GrowthDrift = drifting ? GrowthDrift.TenThousandthMillimetre : GrowthDrift.None };
+        var page = Painted(Report(profile, 300, 9000, TextTable(s, 0, [40], [.. cells.Select(cell => TextRow(s, 18.184, cell))]), under)).Single();
+        var millimetre = 25.4 / 72;
+        var (sum, exact) = (0f, 0.0);
+        for (var index = 0; index < cells.Length; index++)
+        {
+            Fills(page, cells[index].Style.Background!.Value).Single().Origin.Y.Should().BeApproximately(20 + (drifting ? sum / millimetre : index * 18.184), 0.0002, $"row {index}");
+            sum += (float)((18.184 * millimetre) + (drifting ? 0.0001 : 0));
+            exact += 18.184 + (drifting ? 0.0001 / millimetre : 0);
+        }
+
+        Fills(page, under.Style.Background!.Value).Single().Origin.Y.Should().BeApproximately(20 + exact + 2, 0.0002);
+    }
+
+    /// <summary>A table pushed by growing textboxes above it carries their drift (0.000283 pt each); its rows are drawn and
+    /// their lines moved at one position, so a line moved to a page end is drawn on the page after it, inside the body
+    /// area (the third job's reproduction: four textboxes of two lines at 0, 22, 44 and 66, then a table at 89 whose row
+    /// holds three lines: line 1 moves to the page end and prints at the top of page 2; a chain of twelve the same).</summary>
+    [Theory]
+    [InlineData(4)]
+    [InlineData(12)]
+    public void A_drifted_table_draws_its_moved_lines_on_the_page_they_moved_to(int boxes)
+    {
+        var s = new Scene();
+        var items = Enumerable.Range(0, boxes).Select(index => Words(s, index * 22, 2, grows: true)).ToList();
+        var designedTop = (boxes * 22) + 1;
+        var cell = TextCell(s, 3);
+        items.Add(TextTable(s, designedTop, [40], TextRow(s, 20, cell)));
+        var profile = PagedText with { GrowthDrift = GrowthDrift.TenThousandthMillimetre };
+        var pages = Painted(Report(profile, 300, 200, [.. items]));
+        pages.SelectMany(page => page.Items.OfType<GlyphRun>()).Should().HaveCount((boxes * 2) + 3, "every line is drawn once");
+        foreach (var page in pages)
+        {
+            page.Items.OfType<GlyphRun>().Should().OnlyContain(run => run.Origin.Y > 20 && run.Origin.Y < 180, "a line lies inside the body area of its page");
+        }
+    }
+
+    /// <summary>Pages are counted without the drift of table rows, as their page ends are found: 104 and 200 rows of
+    /// 18.184 pt that need their height, on pages that hold 8 (H = 145.472), print on 13 and 25 pages, though their drift
+    /// (0.0294 and 0.0566 pt) passes the last page end.</summary>
+    [Theory]
+    [InlineData(104, 13)]
+    [InlineData(200, 25)]
+    public void The_drift_of_table_rows_adds_no_page(int rows, int count)
+    {
+        var s = new Scene();
+        var profile = PagedText with { GrowthDrift = GrowthDrift.TenThousandthMillimetre };
+        var table = TextTable(s, 0, [40], [.. Enumerable.Range(0, rows).Select(_ => TextRow(s, 18.184, TextCell(s, 1)))]);
+        Painted(Report(profile, 300, 185.472, table)).Should().HaveCount(count);
+    }
+
+    /// <summary>A sheet that ends 0.02 pt before the end of a tall page without the drift prints on that page alone: 200
+    /// rows, and 199 rows with a box of 18.184 under the table, which the drift of the rows pushes 0.056 pt down, 0.036
+    /// past the page end (no page for that sliver).</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_sheet_that_ends_before_a_page_end_without_the_drift_takes_no_page_more(bool under)
+    {
+        var s = new Scene();
+        var profile = PagedText with { GrowthDrift = GrowthDrift.TenThousandthMillimetre };
+        var rows = under ? 199 : 200;
+        Box[] items = [TextTable(s, 0, [40], [.. Enumerable.Range(0, rows).Select(_ => TextRow(s, 18.184, TextCell(s, 1)))])];
+        if (under)
+        {
+            items = [.. items, s.Text(0, 199 * 18.184, height: 18.184, grows: false)];
+        }
+
+        Painted(Report(profile, 300, (200 * 18.184) + 0.02 + 40, items)).Should().ContainSingle();
+    }
+
+    /// <summary>A kept item a little higher than a page (160.02, inside the allowance) that starts at a page top stays
+    /// there: moving it to the next page end gains nothing (at the body's top it prints on page 1, at 160 on page 2). Not
+    /// measured: its 0.02 past the next page end, which it did not move to, is cut there on a page of its own.</summary>
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(160, 2)]
+    public void A_kept_item_a_little_higher_than_a_page_that_starts_at_a_page_top_stays(double top, int page)
+    {
+        var s = new Scene();
+        var x = s.Text(0, top, height: 160.02, grows: false);
+        x = x with { Style = x.Style with { BreakInside = BreakInside.Avoid } };
+        var pages = Painted(Report(Paged, 300, 200, x));
+        Fill(pages, page, x).Single().Origin.Y.Should().BeApproximately(20, Place);
+        pages.Take(page - 1).Where(earlier => Fills(earlier, x.Style.Background!.Value).Count > 0).Should().BeEmpty();
+    }
+
+    /// <summary>A kept item that moved to a page end and passes the next one by no more than the allowance ends the sheet
+    /// at that page end: a kept growing textbox of three lines (46.552 pt and its drift of 0.00028) on a page area of
+    /// 46.552 moves to page 2 and the report has two pages; a kept box of H + 0.02 the same. An item under it is pushed by
+    /// its full height (<c>page-keep-limit-rect-028</c>): it starts at the next page end, 0.00028 below it, on page 3.</summary>
+    [Theory]
+    [InlineData(false, false, 2)]
+    [InlineData(false, true, 3)]
+    [InlineData(true, false, 2)]
+    public void A_kept_item_that_passes_the_next_page_end_by_the_allowance_adds_no_page(bool fixedBox, bool under, int count)
+    {
+        var s = new Scene();
+        var kept = fixedBox ? s.Text(0, 30, height: 46.552 + 0.02, grows: false) : Words(s, 30, 3, grows: true);
+        kept = kept with { Style = kept.Style with { BreakInside = BreakInside.Avoid } };
+        Box[] items = [kept];
+        Box? box = null;
+        if (under)
+        {
+            box = s.Text(0, 50, grows: false);
+            items = [kept, box];
+        }
+
+        var profile = PagedText with { GrowthDrift = GrowthDrift.TenThousandthMillimetre };
+        var pages = Painted(Report(profile, 300, 86.552, items));
+        pages.Should().HaveCount(count);
+        Fill(pages, 2, kept).Single().Origin.Y.Should().BeApproximately(20, Place);
+        if (box is not null)
+        {
+            Fill(pages, 3, box).Single().Origin.Y.Should().BeApproximately(20, Place);
+        }
+    }
+
+    /// <summary>Not measured: rows that fill their pages exactly. Line moves follow the drawn, drifted top of a row, while
+    /// row moves and the page count do not, so after about 128 grown rows the drift carries a line past the page end and
+    /// the report gets a page more: rows of one line without padding (14.184 pt), eight to a page, print 128 rows on 17
+    /// pages and 200 on 26 (16 and 25 without the drift). The reference case for it is not made yet.</summary>
+    [Theory]
+    [InlineData(64, 8)]
+    [InlineData(128, 17)]
+    [InlineData(200, 26)]
+    public void Not_measured_rows_that_fill_their_pages_exactly_get_a_page_more_from_the_drift(int rows, int count)
+    {
+        var s = new Scene();
+        var profile = PagedText with { GrowthDrift = GrowthDrift.TenThousandthMillimetre };
+        var table = TextTable(s, 0, [40], [.. Enumerable.Range(0, rows).Select(_ => TextRow(s, 14.184, TextCell(s, 1, padding: 0)))]);
+        Painted(Report(profile, 300, (8 * 14.184) + 40, table)).Should().HaveCount(count);
     }
 }

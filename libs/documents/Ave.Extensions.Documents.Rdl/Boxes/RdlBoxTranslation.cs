@@ -148,7 +148,7 @@ internal sealed class RdlBoxTranslation
                 Placement = new Placement(Length.Zero, Length.Zero, _report.Width.Length, body.Height.Length) { Order = int.MinValue },
                 PlacedGrowth = growth,
             },
-            [.. evaluated.Body.Select(item => Item(item, 0))], At(body.Position));
+            Items(evaluated.Body, 0), At(body.Position));
         var area = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
             BoxStyle.Initial with
             {
@@ -184,7 +184,7 @@ internal sealed class RdlBoxTranslation
                 Border = BorderOf(style),
                 BorderPlacement = BorderPlacement.CentredCutByContainer,
             },
-            [.. items.Select(item => Item(item, 0))], At(section.Position));
+            Items(items, 0), At(section.Position));
         var empty = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [], At(section.Position));
         var height = section.Height.Length;
         return (section, new PageArea(content, height), new PageArea(empty, height));
@@ -246,10 +246,53 @@ internal sealed class RdlBoxTranslation
 
     // ---- Items -------------------------------------------------------------------------------------------------------
 
+    /// <summary>The items of one container, each with its place in the drawing order as its <see cref="Placement.Order"/>
+    /// (<see cref="DrawingOrder"/>).</summary>
+    /// <param name="items">The evaluated items in definition order.</param>
+    /// <param name="offset">The designed top of their container below the body's top.</param>
+    private ValueList<Node> Items(IReadOnlyList<RdlEvaluatedItem> items, double offset)
+    {
+        var order = DrawingOrder([.. items.Select(item => item.Definition.Frame)]);
+        var ranks = new int[order.Length];
+        for (var rank = 0; rank < order.Length; rank++)
+        {
+            ranks[order[rank]] = rank;
+        }
+
+        return [.. items.Select((item, index) => Item(item, offset, ranks[index]))];
+    }
+
+    /// <summary>
+    /// The order in which the reference draws the items of one container (README of the reference, "Drawing order"),
+    /// as their indexes in definition order: two sorts after each other, the first of the items in definition order by
+    /// their top, then their left, the second of that result by their <c>ZIndex</c> (absent counts as 0). Both are the
+    /// introspective sort of .NET's array sort, which keeps no order among equal keys past 16 items: up to 16 items it
+    /// sorts by insertion and so gives the order by <c>ZIndex</c>, top, left and definition; past 16 the order of top and
+    /// left is lost even when no item has a <c>ZIndex</c>, and so it is in the reference (<c>order-many-*</c>: 36 cases of
+    /// 16 to 200 boxes, every one drawn as these two sorts leave it, on .NET Framework 4.8 and on .NET 10 alike). The sort is
+    /// that algorithm written out in the engine (<see cref="IntrospectiveSort"/>), so a later runtime that sorts otherwise
+    /// does not change the order. The same holds inside a rectangle
+    /// (<c>order-many-17-left-rect</c>, <c>-40-mixed-rect</c>) and for items of mixed kinds (<c>order-many-20-kinds</c>), and
+    /// tops are compared finer than 0.0001 mm (<c>order-many-17-step-*</c>: tops 0.01 pt, 0.001 pt and 0.0001 mm apart
+    /// sort by top): the designed values are compared as they are, in points.
+    /// </summary>
+    /// <param name="frames">The items' frames in definition order.</param>
+    /// <returns>The indexes of the items in the order they are drawn.</returns>
+    internal static int[] DrawingOrder(IReadOnlyList<RdlItemFrame> frames)
+    {
+        var order = Enumerable.Range(0, frames.Count).ToArray();
+        static double Top(RdlItemFrame frame) => frame.Top?.Length.Points ?? 0;
+        static double Left(RdlItemFrame frame) => frame.Left?.Length.Points ?? 0;
+        IntrospectiveSort.Sort(order, (a, b) => Top(frames[a]) != Top(frames[b]) ? Top(frames[a]).CompareTo(Top(frames[b])) : Left(frames[a]).CompareTo(Left(frames[b])));
+        IntrospectiveSort.Sort(order, (a, b) => (frames[a].ZIndex ?? 0).CompareTo(frames[b].ZIndex ?? 0));
+        return order;
+    }
+
     /// <summary>An item.</summary>
     /// <param name="item">The evaluated item.</param>
     /// <param name="offset">The designed top of its container below the body's top.</param>
-    private Node Item(RdlEvaluatedItem item, double offset)
+    /// <param name="order">Its place in the drawing order of its container (<see cref="DrawingOrder"/>).</param>
+    private Node Item(RdlEvaluatedItem item, double offset, int order)
     {
         var frame = item.Definition.Frame;
         var placement = new Placement(
@@ -258,7 +301,7 @@ internal sealed class RdlBoxTranslation
             frame.Width?.Length ?? Length.Zero,
             frame.Height?.Length ?? Length.Zero)
         {
-            Order = frame.ZIndex ?? 0,
+            Order = order,
             Hiding = item.Hiding switch
             {
                 RdlHiding.Constant => PlacedHiding.KeepsBox,
@@ -280,7 +323,7 @@ internal sealed class RdlBoxTranslation
                     Paragraph(textbox), At(frame.Position));
             case RdlEvaluatedRectangle rectangle:
                 return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, style with { PlacedGrowth = Growth() },
-                    [.. rectangle.Items.Select(child => Item(child, offset + (frame.Top?.Length.Points ?? 0)))], At(frame.Position));
+                    Items(rectangle.Items, offset + (frame.Top?.Length.Points ?? 0)), At(frame.Position));
             case RdlEvaluatedImage image:
                 return Image(image, style with { Padding = PaddingOf(frame.Style) });
             case RdlEvaluatedTablix tablix:
@@ -566,9 +609,8 @@ internal sealed class RdlBoxTranslation
             [body], At(definition.Frame.Position));
     }
 
-    /// <summary>A cell's textbox with <c>KeepTogether</c> keeps its cell whole, so its row moves whole to the page end it
-    /// crosses (shown by <c>data-edges</c> and <c>data-table-groups-subset</c>, whose textboxes all have it, as the report
-    /// designer writes by default; not measured apart).</summary>
+    /// <summary>A cell's textbox with <c>KeepTogether</c> keeps its cell whole, so its row moves whole to the page end its
+    /// box crosses (the reference's "KeepTogether on the textbox of a cell": <c>page-cell-keep-*</c>).</summary>
     private static BreakInside KeptWhole(RdlEvaluatedItem item) => item.Definition.Frame.KeepTogether == true ? BreakInside.Avoid : BreakInside.Auto;
 
     /// <summary>The leaf members of a row hierarchy in order: one per design row.</summary>
@@ -578,8 +620,9 @@ internal sealed class RdlBoxTranslation
     /// <summary>The cell of a printed row. Measured (<c>text-table-no-grow</c>): a textbox without <c>CanGrow</c> leaves
     /// its row at the designed height and draws its lines by the rule of a textbox without <c>CanGrow</c> (a line whose top
     /// lies inside the content box, cut there): its text stands in a placed box of the row's designed height that does
-    /// not grow, as an item does. Not measured: in a row that another cell makes higher, the painter gives that box the
-    /// cell's height, the row's (<c>PagePainter</c>), so its clip and its lines follow the row as its fill does.</summary>
+    /// not grow, as an item does. In a row that another cell makes higher that box takes the cell's height, the row's, so
+    /// its clip and its lines follow the row as its fill does, and so does a rectangle in a cell (<c>table-cell-grown</c>,
+    /// <c>page-cell-grown</c>).</summary>
     private Node Cell(RdlEvaluatedCell cell, int span, double width, Length height)
     {
         var position = cell.Definition.Position;
@@ -614,7 +657,7 @@ internal sealed class RdlBoxTranslation
                         PlacedGrowth = Growth(),
                         BreakInside = rectangle.Definition.Frame.KeepTogether == true ? BreakInside.Avoid : BreakInside.Auto,
                     },
-                    [.. rectangle.Items.Select(child => Item(child, double.NegativeInfinity))], At(rectangle.Definition.Frame.Position));
+                    Items(rectangle.Items, double.NegativeInfinity), At(rectangle.Definition.Frame.Position));
                 return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, cellStyle,
                     [new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [block], At(position))], At(position));
             }

@@ -162,7 +162,16 @@ that keep their height, a chain defined from the lowest box up and two columns s
 `breaks-*` box against the table of break places, the cut at the no-break hyphen from the width of Lato's glyph 0,
 and the lines of `breaks-soft-hyphen-widths`; the start of every line of `text-kern-runs` (runs measured each on its
 own), the alignment of every value of `text-align-general`, the row heights of `text-table-null-row`, the page of
-every line of `page-line-end-fine`, and the top of every item of `layout-zero-height` and `layout-zero-height-ties`.
+every line of `page-line-end-fine`, and the top of every item of `layout-zero-height` and `layout-zero-height-ties`; of
+the table and page cases where the row of a kept cell (or a kept textbox in a list block, or a kept rectangle at H of
+105, 160 and 800) starts on page 2, the height of a moved row, every cell of the crossing row on every page, where the
+row after it starts, the growth of the list case's rectangle and the box under it, the page count and the first detail
+row's page of the header cases; the boxes, clips and lines of a cell without `CanGrow` in a grown row (at the page end
+the lines on each page); the drawing order of every `order-many-*` case against the two sorts; every row top of the nine
+tables and lists of "Between table rows" against the model (within 0.0021) and of the rows of 20 holding one line
+(within 0.004); the pages of a header and footer without their two settings, the places of kept items in a header and a
+footer, and whether a pushed item in a header or footer is drawn, where, whether its text line is, and the section's
+cut.
 
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
 Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
@@ -175,10 +184,13 @@ the two page cases the reference refuses (their `error.txt`); of the subreport c
 (`warnings.txt`), the lines of the one-page cases (only their mil grid, and the texts named above: parameter values,
 language, messages), the words (`words.txt`), how a message wraps (its line breaks come from the reference's
 Helvetica; the check holds only that the lines read the message's start), and the shapes drawn beyond the cut of the
-body area; of the follow-up cases not the rows of `drift-table`, `drift-list`, `drift-table-offset` and
-`drift-table-tall-rows` (no rule is known for them), the lines of `breaks-long-words`
-and `text-soft-hyphen-inside`, `text-table-no-grow`, the `page-image-*-cross` cases, and the data cases (see
-"What the reference prints").
+body area; of the table and page cases not the strokes, the fills of rows other than the crossing row and the row after
+it, the height on page 2 of a row that splits (54.552 for three lines, the moved line included), the lines of the
+kept-row, order and drift cases (only their mil grid), the clips but those of a grown-row cell and of a section, where a
+pushed item's text line is drawn (only whether it is), the texts, and of the row drift only the bound, not the printed
+digits (the model gives 768 of 2,121 of them); of the follow-up cases not the lines of `breaks-long-words` and
+`text-soft-hyphen-inside`, `text-table-no-grow`, the `page-image-*-cross` cases, and the data cases (see "What the
+reference prints").
 
 ## What the measured files hold
 
@@ -237,7 +249,10 @@ Points with three decimals, origin top left of the page, pages from 1:
 `layout-zero-height`, `layout-zero-height-ties`, `page-image-*-cross`, `page-line-end-fine`, and the data cases
 `data-guessed-values`, `data-parameter-not-nullable-null`, `-not-blank-empty`, `-integer-spaces`,
 `data-filter-decimal-integer`, `data-background-transparent`, `data-currency-key-kinds`, `data-group-key-*`, in the
-form of `make-data-cases.py`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
+form of `make-data-cases.py`), `make-table-page-cases.py` the table and page cases that follow the page cases
+(`page-cell-*`, `page-keep-limit-rect-*`, `page-keep-limit-hf-0*`, `page-keep-limit-tall-*`, `table-cell-grown`,
+`order-many-*`, `drift-table-*` but `-offset` and `-tall-rows`, `page-hf-missing-*`, `page-hf-keep`, `page-hf-push*`);
+none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
 A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
@@ -419,6 +434,23 @@ of the layout cases.
 | `data-parameter-not-nullable-null`, `-not-blank-empty`, `-integer-spaces` | a String parameter, neither `Nullable` nor `AllowBlank`, given null and given empty; an Integer parameter given `" 12 "` |
 | `data-filter-decimal-integer`, `data-background-transparent` | a dataset filter of a Decimal field (3, 3.0, 3.5, 4) against an Integer parameter 3; the constant `BackgroundColor` `Transparent` |
 | `sub-wide-rect-consume-false`, `sub-wide-cell-mixed` | `sub-wide-rect` with the main report's `ConsumeContainerWhitespace` false; subreport instances of different widths in one column |
+| `page-cell-keep-none`, `-one`, `-all`, `-other`, `-other-short` | a table at 110 whose detail row r2 (three lines, from 150) crosses the page end: no cell kept, the text cell kept, both kept, the one-line cell kept; r2 from 140 with five lines, so that only the other cell's lines cross |
+| `page-cell-keep-growth`, `-box`, `-box-none`, `-tall` | a kept row designed 140 to 160 that crosses only when grown; rows 40 high from 130 whose lines end before the page end, kept and not; a kept row of fifteen lines |
+| `page-cell-keep-limit-h`, `-over`, `-limit-<n>`, `-lines-ten`, `-lines-eleven` | kept rows from 120 designed 160, 160.5 and 160.01 to 160.25 high; kept rows of ten and eleven lines (145.84, 160.024) from 150 |
+| `page-keep-limit-rect-<n>` | a kept rectangle (as `page-keep-limit-h`) 160.02 to 160.04 high |
+| `page-cell-keep-header`, `-header-after`, `-header-alone` | a header row of three lines from 120 with `KeepWithGroup` `After` and a kept cell, with `After` only, with the kept cell only; a first detail row of ten lines |
+| `page-cell-keep-group`, `-group-none` | a group header row of three lines crossing the page end, its cell kept and not |
+| `page-cell-keep-list`, `-list-none` | a list block holding a rectangle holding a growing textbox that crosses the page end, kept and not |
+| `page-cell-keep-pushed`, `-pushed-none` | a row designed 120 to 140 pushed across the page end by the three lines of the row above it, kept and not |
+| `page-cell-keep-header-fits`, `-header-run`, `-header-run-alone` | a kept header row of three lines with `After` and a first detail row of one line: from 120 (it crosses), from 100 (only the detail row crosses), from 100 without `After` |
+| `page-cell-keep-limit-0285`, `page-keep-limit-rect-0285`, `page-keep-limit-hf-<n>`, `page-keep-limit-tall-<n>` | a kept row and a kept rectangle 160.0285 high; kept rectangles 105.018 to 105.029 high under a header of 30 and a footer of 25; kept rectangles 800.028 to 800.15 high on a page 840 high |
+| `table-cell-grown`, `page-cell-grown` | a row designed 20: a cell without `CanGrow` of six lines with a border, a cell growing to three lines, a rectangle cell with a box, a cell without `CanGrow` of one line; on one page and across the page end |
+| `order-many-<n>-<form>` (16, 17, 40, 200; `tie`, `left`, `left-reverse`, `top`, `top-reverse`, `zindex-tie`, `zindex-reverse`, `mixed`, `mixed-zindex`) | n overlapping boxes 40 × 20, each with a colour of its own: at one place, at lefts or tops one apart in and against the definition order, all with `ZIndex` 1, with `ZIndex` against the definition order, at a few tops and lefts with many ties, the same with `ZIndex` absent, 1 or 2 |
+| `order-many-17-left-rect`, `-40-mixed-rect`, `-20-kinds`, `-17-step-<n>` | `-17-left` and `-40-mixed` inside a rectangle; 20 items at lefts one apart, in turn a textbox, an empty rectangle and a rectangle holding a textbox; 17 boxes whose tops lie 0.01 pt, 0.001 pt or 0.0001 mm apart, at lefts against that order |
+| `drift-table-exact-rows` | 280 rows designed 18.184 holding one line, exactly their text |
+| `drift-table-fixed-rows`, `-one-grows`, `-mixed-rows`, `-tall-fixed`, `-page-2` | 280 rows designed 20 holding one line; a cell of one line beside a cell of two; 240 rows of two and three lines in turn; 240 rows designed 40 holding two lines; 150 rows of two lines in a table that starts at the top of page 2 |
+| `page-hf-missing-1`, `-3`, `page-hf-keep`, `page-hf-push`, `-partial` | a header and a footer without `PrintOnFirstPage` and `PrintOnLastPage` on one and three pages; `KeepTogether` on items in a header and a footer that pass their bottom; an item in a header and in a footer pushed past their bottom by a growing item, and one pushed across it |
+| `page-hf-push-at`, `-edge`, `-to-<header>-<footer>` | a header and a footer of 40 whose item a growing item pushes by 12.368: to 40 in both; to 39.999 in the header and 34.368 in the footer; to the new tops of the name (36 and 38 up to 39.98 and 39.985) |
 | `data-parameter-not-nullable-null`, `data-parameter-not-blank-empty`, `data-background-transparent`, `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal`, `page-zindex-negative`, `data-group-key-int64-double`, `data-group-key-double-int64`, `data-group-key-double-decimal`, `data-group-key-decimal-double` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
@@ -614,13 +646,34 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
   not their sum). Whether the box itself is higher does not show: 0.0003 is below what the PDF writes. No formula
   reproduces every top within 0.001: 0.0001 mm per box that grows to its text holds all 16443 counts, pages, tops and
   heights that `verify.py` checks, tops within 0.0025 (the worst is 0.0021).
-- Between table rows the drift is about 0.0001 mm per row (0.000318 for rows of two lines, 0.000283 for rows of
-  three) and has no rule: rows of two lines stop rising at row 179, 2044 mm under the table's top, also when the table
-  starts 1000 pt lower on the page (`drift-table`, `drift-table-offset`: 0.057 at row 179 in both, then down to 0.054
-  and 0.056), so the turn is measured from the table, not from the page; but rows of three lines keep rising past it,
-  to 0.045 at row 159, 2611 mm under the table's top (`drift-table-tall-rows`). A sum in single-precision
-  millimetres, where 0.0001 mm is lost above 2048 mm, would stop every table there: it does not hold. List blocks
-  follow the table rows (`drift-list`).
+- Between table rows a model puts every row top within 0.0021 pt for the tables whose rows grow; it is a model, not a
+  law: each row adds its height in millimetres as a single-precision number, plus 0.0001 mm when its text needs its
+  designed height or more, and the sum, from the table's top, is kept as a single-precision number. What the cases pin,
+  each with what its alternative misses by: single precision (a sum in double precision misses by 0.025), millimetres
+  (the same sum in points misses by 0.020), from the table's top (from the page's or the body's top misses by 0.012 in
+  `drift-table-offset`), and the 0.0001 mm only on rows that grow (on no row the model misses by 0.062 on the first
+  eight tables and by 0.090 with `drift-table-exact-rows`, on every row by 0.111). What they do not pin: the constant
+  (about 0.974 to 1.053 times 0.0001 mm stay within the bound; at 0.971 and below `drift-table-exact-rows` misses by
+  0.0148, at 0.972 `drift-table-mixed-rows` by 0.0027, from 1.054 to 1.115 `drift-table-exact-rows` by 0.0021 to
+  0.0025; and 1.05 gives more of the printed digits), whether the 0.0001 is added before or after the step is made
+  single precision, and whether the row height itself is single precision. The model gives the printed digits of only
+  768 of the 2,121 tops of the nine first tables and lists, and its misses lean one way (the print about 0.0007 lower
+  on tables whose rows grow). Rows of exactly their text add the 0.0001 mm too, so "or more" holds: rows designed
+  18.184 holding one line drift 0.094 after 279 rows, 0.000337 pt per row from the end point, 0.000330 fitted over rows
+  0 to 178 and 0.000348 over all 280 (`drift-table-exact-rows`: within 0.0011 with the 0.0001 mm, 0.090 off without
+  it). Fitted by least squares over rows 0 to 178, rows of two lines drift 0.000319 pt per row (0.000315 from
+  the end point) and stop rising at row 179, 2044 mm under the table's top, where the steps of a single-precision
+  millimetre number turn coarse (`drift-table`, `drift-table-offset`, `drift-table-one-grows`: a cell of one line beside
+  the growing one changes nothing; `drift-list`: list blocks the same); rows of three lines keep rising past it (0.045
+  at row 159, `drift-table-tall-rows`), and the model gives that too; rows of two and three lines in turn drift 0.000286
+  pt per row (`drift-table-mixed-rows`). Rows of 40 holding two lines add nothing and drift down by 0.014 after 239
+  rows, as the model's single-precision steps give (it gives 0.0149, `drift-table-tall-fixed`). A table that starts on page 2
+  drifts from its own top as one on page 1 (`drift-table-page-2`: 0.031 at row 100, as `drift-table`). `verify.py`
+  checks every top of these nine within 0.0021 (the worst is 0.0020).
+- Rows of 20 holding one line are not explained (`drift-table-fixed-rows`): measured against row 0 they first drift up,
+  0.002 at row 72 and 0.001 at row 100, then down, 0.001 at row 150 and 0.006 at row 279; the model's steps drift down
+  all the way, 0.0012, 0.0023, 0.0040 and 0.009. `verify.py` checks these rows apart, within 0.004 (the worst is
+  0.0038).
 - The PDF writes each place measured from the page bottom with seven significant digits and at most three decimals, so
   a page higher than 10000 pt shows places only to 0.01: these cases stay below it. Some pages are written 0.001
   higher than designed (6993, 7969, 8250 and the higher pages of these cases; 3000 to 6954, 7588 and 7808 exact), so
@@ -662,6 +715,15 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
 - A row is as high as its designed height or as its tallest cell, whichever is higher: a detail row of 18 holding one
   line (18.184) is 18.184 high; a row with a cell of three lines is 46.552 high, and every cell of the row is that high
   (`table-geometry`, `table-grow`, `table-spans`).
+- A cell without `CanGrow` in a row that another cell makes higher is as high as the row: its fill, its border and its
+  clip (the row less the padding) follow the row's real height, not the designed one, and it draws the lines whose top
+  lies inside that clip (`table-cell-grown`: in a row designed 20 and grown to 46.552 the cell of six lines draws
+  three, clipped at 42.552, where its designed height would allow two; in the second row, 20.184 high, its clip of
+  16.184 draws line 2, whose top lies inside it and whose bottom does not; `verify.py` checks it). A rectangle in a cell
+  beside a growing cell follows the row too: its fill is 46.552 high, its box keeps its own place. At a page end the
+  same holds with the row's growth there (`page-cell-grown`: the row grows to 60.368, the cell draws its first line on
+  page 1 and two on page 2; line 4 starts at the clip's bottom and is not drawn; `verify.py` counts the lines on each
+  page).
 - The detail row repeats once per data row; with no rows a table prints its header and footer rows only, and the item
   under it moves up by the detail row's height (`table-repeat-0`: 20 pt up; `-1`: as designed; `-4`: 60 pt down).
 - A cell spanning n columns is as wide as those n columns (`table-spans`: 100, 150, 250).
@@ -715,6 +777,21 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
   textbox, a rectangle (drawn with its children before the next item), a table (with its cells) and an image, at one
   top, are drawn from left to right against their definition order, and with `ZIndex` 1 to 4 against their lefts by
   `ZIndex` (`overlap-kinds`, `order.txt`).
+- That holds for up to 16 items in one container. The order of more is reproduced exactly by two sorts after each other:
+  an introspective sort of the items in definition order by top, then left (an insertion sort when there are 16 or
+  fewer, else a quicksort partition on the median of the first, middle and last item, with the parts sorted the same
+  way), then an introspective sort of that result by `ZIndex` (absent counts as 0). The second sort keeps no order among
+  items of equal `ZIndex`, so past 16 items the order by top and left is lost even when no item has a `ZIndex`: of 17
+  boxes at lefts 0 to 16 the boxes are drawn in the order of their lefts 0, 14, 13, 12, 11, 10, 9, 15, 8, 6, 5, 4, 3, 2,
+  1, 7, 16, whatever their order in the definition, so the box at left 14, drawn second, lies under the box at left 1,
+  drawn fifteenth (`order-many-*`: 36 cases of 16, 17, 40 and 200 boxes, all as the two sorts give them; 17 boxes at one
+  place are drawn in definition order, as both sorts leave it so; `verify.py` checks every case). So the visible order
+  of overlapping items does go against top and left past 16 items; it never goes against `ZIndex`. The same holds inside
+  a rectangle (`order-many-17-left-rect`: the order of 17 above; `order-many-40-mixed-rect`) and for items of mixed
+  kinds (`order-many-20-kinds`: textboxes, empty rectangles and rectangles holding a textbox, at lefts 0 to 19, drawn in
+  the order of 20 boxes, each rectangle with its child before the next item). Tops are compared finer than 0.0001 mm: 17
+  boxes whose tops lie 0.01 pt, 0.001 pt or 0.0001 mm apart, at lefts against that order, are sorted by top, not by left
+  (`order-many-17-step-*`).
 - A box draws its fill, its text, then its border; a rectangle draws its fill, its children, then its border; the body
   is drawn first (`border-solid`, `order.txt`).
 - A table draws each cell's fill and text, cell by cell, then the borders of all cells, then its own border
@@ -772,11 +849,17 @@ predicts every fill on every page and every line of the textboxes outside tables
   end and, as it would be without page ends, is not higher than H starts at that page end; the items under it move with
   it (`page-free-cross-keep`: X from 140 to 160, Y from 190 to 210, so Z, 300 to 320, lands at the top of page 3;
   `page-grow-cross-keep`: the box of five lines; `page-rect-cross-keep`: R from 100 to 160, its children with it, U from
-  230 to 290; `page-table-keep-fits`; `page-list-tall-keep-block`: blocks 2 and 3 to 160 and 320). An item higher than
-  H is cut as without it (`page-tall-text-keep`, `-low-keep`, `page-rect-tall-keep`, `page-table-keep-tall`: the same
-  prints as without `KeepTogether`). The limit is H itself: a rectangle exactly 160 high moves, one 160.5 high does
-  not (`page-keep-limit-h`, `-over`); under a header of 30 and a footer of 25, 105 moves and 105.5 does not
-  (`page-keep-limit-hf-h`, `-hf-over`).
+  230 to 290; `page-table-keep-fits`; `page-list-tall-keep-block`: blocks 2 and 3 to 160 and 320). An item higher than H
+  is cut as without it (`page-tall-text-keep`, `-low-keep`, `page-rect-tall-keep`, `page-table-keep-tall`: the same
+  prints as without `KeepTogether`). The limit is H plus a fixed allowance between 0.028 and 0.0285 pt, the same at
+  every H; 0.01 mm (0.0283 pt) fits it: a rectangle exactly 160 high moves, one 160.5 high does not
+  (`page-keep-limit-h`, `-over`); 160.02, 160.025 and 160.028 move, 160.0285, 160.029 and more do not
+  (`page-keep-limit-rect-*`); under a header of 30 and a footer of 25 (H = 105) 105, 105.018, 105.019, 105.02, 105.025
+  and 105.028 move, 105.0285, 105.029 and 105.5 do not (`page-keep-limit-hf-*`); on a page 840 high (H = 800) 800.028
+  moves, 800.0285, 800.029, 800.1, 800.14 and 800.15 do not (`page-keep-limit-tall-*`). So the allowance is not 0.0004
+  inch (0.0288 pt: 160.0285 would move) and not relative to H (H × 1.00018, which fits at 160, would refuse 105.028 and
+  move 800.1 and 800.14). Whether exactly H + 0.01 mm moves is not shown. The same limit holds for a row, below;
+  `verify.py` checks both, the rectangles at the three heights.
 - An image moves as an item with `KeepTogether` does, without it: an image that crosses a page end and is not higher
   than H starts at that page end and moves the items under it (`page-image-cross`: 80 × 40 from 140 to 160, B from 190
   to 210); one higher than H is cut and drawn on both pages (`page-image-tall`: 180 high from 20, on page 1 from 40 and
@@ -859,6 +942,39 @@ predicts every fill on every page and every line of the textboxes outside tables
 - `KeepWithGroup` `Before` on the footer row changes nothing in these cases: a footer row alone at the top of the next
   page stays alone (`page-table-footer-start`, `-keep`: the detail rows end at 160), and a footer row that crosses the
   page end splits (`page-table-footer-cross`, `-keep`).
+- `KeepTogether` on the textbox of a cell keeps its row whole: when the row's box, as laid out without page ends (grown,
+  and pushed by what lies above it), crosses a page end and is not higher than H plus 0.01 mm, the whole row starts at
+  that page end, all its cells with it, and the rows under it follow; else it splits as without `KeepTogether`. The test
+  is the row's box, not the kept cell's lines: it does not matter which cell is kept, whether its lines cross or whether
+  any line crosses (`page-cell-keep-one`, `-all`, `-other`: r2 from 150 to 196.552 moves to 160 and is 46.552 high,
+  without `KeepTogether` it splits and is 54.552 high, `page-cell-keep-none`; `-other-short`: the kept cell's line ends
+  at 156.184, only the other cell's lines cross, the row moves; `-box`: a row of 40 from 130 whose lines end at 148.184
+  moves to 160, without `KeepTogether` it is cut and drawn on both pages, `-box-none`; `-growth`: a row designed 140 to
+  160 that crosses only when grown to three lines moves; `-pushed`: r2, designed 120 to 140 and pushed to 146.552 by the
+  three lines of the row above it, moves to 160, without `KeepTogether` it splits, `-pushed-none`). The limit is that of
+  other items: rows of 160, 160.01 to 160.028 and of eleven lines (160.024) move, rows of 160.0285, 160.029 and more
+  stay and split (`page-cell-keep-limit-*`, `-lines-eleven`); a row of fifteen lines splits as without
+  (`page-cell-keep-tall`). It is the same for a header row and a group header row (`page-cell-keep-header-alone`: the
+  header row of three lines from 120 moves to 160; `page-cell-keep-group`: the third group's header row from 150 moves
+  to 160), and for a header row with `KeepWithGroup` `After` whose run with the next row is higher than H: the kept cell
+  still moves the header row, the next row then follows it and splits (`page-cell-keep-header`), where `After` alone
+  leaves the header row to split (`page-cell-keep-header-after`). In both the run of the header row and the next row
+  (ten lines, 145.84) is higher than H, so `After` moves nothing at either page end: the next row splits at 320 from
+  206.553, or is cut there from 176.185 (its last line passes 320 by less than half a mil); both print three pages. When
+  the run fits, `After` acts beside the kept cell: a kept header row of three lines from 120, which crosses, moves to
+  160 with the next row (`page-cell-keep-header-fits`), and one from 100, which ends at 146.552, moves to 160 as well,
+  because its run with the next row (one line) crosses (`page-cell-keep-header-run`); without `After` that header row
+  stays and the next row splits (`page-cell-keep-header-run-alone`). A run that fits ends before the second page end
+  after such a move, so what `After` does at a second page end is not shown. A row that moved to the page end with the
+  0.024 over H of eleven lines does not push the next row: it starts at the next page end, not 0.024 below it
+  (`page-cell-keep-lines-eleven`, `-limit-028`). A kept textbox in a rectangle in a list block moves alone to the page
+  end inside its rectangle, which grows by that move, and the block with it, as an image does there
+  (`page-cell-keep-list`: the textbox from 130 to 160, the block from 120 to 206.552). Without `KeepTogether` its lines
+  move and it grows by 13.816 to 60.368, but that growth does not reach its rectangle nor the block: the rectangle ends
+  at 176.552 and the block at 180 as without a page end, the textbox is drawn past them, and U under the list does not
+  move (`page-cell-keep-list-none`). `verify.py` checks where every crossing row or textbox starts on page 2, the
+  height of a moved row, every cell of the row, where the row after it starts, the list's rectangle and U, and the
+  pages of the header cases.
 - `KeepTogether` on the detail member: when a detail row crosses a page end and it and the detail rows after it are
   together not higher than H, it starts at that page end (`page-table-keep-details-cross`: rows of 20 from 130, the
   second row from 150 to 160 and the four after it with it, the first stays on page 1; `page-list-tall-keep-member`:
@@ -889,6 +1005,19 @@ predicts every fill on every page and every line of the textboxes outside tables
   prints. The header's and footer's own fill fills them; their border follows the border rule with their own box
   as the container: four lines 0.5 pt wide, 0.25 pt inside the edges. The mil grid of their text starts at their own
   top left corner (`page-hf-1`: the footer's baseline at 170.192, 15.192 below its top).
+- Without `PrintOnFirstPage` and `PrintOnLastPage` a header and a footer print as with both false, as the RDL
+  specification gives them: on the page between of three, on no page of one (`page-hf-missing-3`, `-1`).
+- `KeepTogether` on an item in a header or a footer changes nothing: an item passing their bottom stays and is cut, a
+  growing one grows and is cut (`page-hf-keep`, the same as `page-hf-content`).
+- An item that a growing item in a header or a footer pushes is drawn, cut at their bottom, when its new top lies more
+  than about 0.028 above that bottom, and left out otherwise; 0.01 mm (0.0283), the allowance of `KeepTogether`, fits.
+  In sections of 40, pushed to 34.368, 36, 38, 39, 39.5, 39.9, 39.93, 39.95, 39.96 and 39.97 it is drawn, to 39.9725,
+  39.975, 39.98, 39.985, 39.99, 39.999, 40 and 48.552 it is not (`page-hf-push-partial`, `-edge`, `-to-*`, `-at`,
+  `page-hf-push`; the new top includes the 0.0003 that a grown box adds). The header's cases alone put the cut between
+  0.027 and 0.050 above the bottom, the footer's alone between 0.025 and 0.030; one cut fits both, and the two together
+  put it between 0.027 and 0.030. Its text line is drawn only when the line's top,
+  under the padding, lies above the bottom: pushed to 36 its line shows, pushed to 38 only its fill does (`verify.py`
+  checks these and the two before).
 - Each page draws the body first, then the footer, then the header, each with its items before its own border
   (`page-hf-1`, `page-hf-3`, `order.txt`).
 

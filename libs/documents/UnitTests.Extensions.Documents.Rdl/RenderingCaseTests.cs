@@ -159,13 +159,19 @@ public class RenderingCaseTests(ITestOutputHelper output)
         drift-8-two | open | boxes 0 text 0.073/0.145 (0 -0.145); texts 2 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 2 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         drift-empty | equal | 0
         drift-fixed | equal | 0
-        drift-list | open | boxes 0.05/5.212 (0 1.704 0 1.755) text 0.073/2.718 (0 0.966); fills 99, clips 100, texts 38 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
+        drift-list | equal | 0
         drift-page | equal | 0
         drift-rectangle | open | boxes 0 text 0.073/0.146 (0 -0.146); texts 2 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 2 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         drift-reverse | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
-        drift-table | open | boxes 0.162/42.144 (0 -10.527 0 -10.581) text 0.074/21.362 (0 -21.362); fills 249, clips 496, texts 293 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
-        drift-table-offset | open | boxes 0.122/27.062 (0 -6.754 0 -6.81) text 0.074/13.34 (0 -13.34); fills 181, clips 360, texts 183 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
-        drift-table-tall-rows | open | boxes 0.092/13.855 (0 -3.451 0 -3.496) text 0.073/10.705 (0 -10.705); fills 128, clips 254, texts 148 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
+        drift-table | equal | 0
+        drift-table-exact-rows | equal | 0
+        drift-table-fixed-rows | open | boxes 0 text 0.072/0.648 (0 -0.648); texts 9 | rows that keep their designed height do not follow the single-precision sum (README, Between table rows): the print's tops first rise, then fall, where the sum falls steadily, so every row lies within 0.004 but 9 baselines go to the other point of the mil grid (0.072 pt); nothing is fitted to it
+        drift-table-mixed-rows | equal | 0
+        drift-table-offset | open | boxes 0 text 0.073/0.073 (0 -0.073); texts 1 | every row as the single-precision sum gives it (README, Between table rows); the item under the table, moved by the same sum in double precision, lies within the tolerance, but its baseline goes to the other point of the mil grid (0.073 pt)
+        drift-table-one-grows | equal | 0
+        drift-table-page-2 | equal | 0
+        drift-table-tall-fixed | equal | 0
+        drift-table-tall-rows | equal | 0
         drift-tall | equal | 0
         drift-two-columns | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         fill-colours | equal | 0
@@ -220,6 +226,48 @@ public class RenderingCaseTests(ITestOutputHelper output)
         layout-rect-nested-consume-false | equal | 0
         layout-zero-height | equal | 0
         layout-zero-height-ties | equal | 0
+        order-many-16-left | equal | 0
+        order-many-16-left-reverse | equal | 0
+        order-many-16-mixed | equal | 0
+        order-many-16-mixed-zindex | equal | 0
+        order-many-16-tie | equal | 0
+        order-many-16-top | equal | 0
+        order-many-16-top-reverse | equal | 0
+        order-many-16-zindex-reverse | equal | 0
+        order-many-16-zindex-tie | equal | 0
+        order-many-17-left | equal | 0
+        order-many-17-left-rect | equal | 0
+        order-many-17-left-reverse | equal | 0
+        order-many-17-mixed | equal | 0
+        order-many-17-mixed-zindex | equal | 0
+        order-many-17-step-00001mm | equal | 0
+        order-many-17-step-0001pt | equal | 0
+        order-many-17-step-001pt | equal | 0
+        order-many-17-tie | equal | 0
+        order-many-17-top | equal | 0
+        order-many-17-top-reverse | equal | 0
+        order-many-17-zindex-reverse | equal | 0
+        order-many-17-zindex-tie | equal | 0
+        order-many-20-kinds | equal | 0
+        order-many-200-left | equal | 0
+        order-many-200-left-reverse | equal | 0
+        order-many-200-mixed | equal | 0
+        order-many-200-mixed-zindex | equal | 0
+        order-many-200-tie | equal | 0
+        order-many-200-top | equal | 0
+        order-many-200-top-reverse | equal | 0
+        order-many-200-zindex-reverse | equal | 0
+        order-many-200-zindex-tie | equal | 0
+        order-many-40-left | equal | 0
+        order-many-40-left-reverse | equal | 0
+        order-many-40-mixed | equal | 0
+        order-many-40-mixed-rect | equal | 0
+        order-many-40-mixed-zindex | equal | 0
+        order-many-40-tie | equal | 0
+        order-many-40-top | equal | 0
+        order-many-40-top-reverse | equal | 0
+        order-many-40-zindex-reverse | equal | 0
+        order-many-40-zindex-tie | equal | 0
         overlap-kinds | listed | boxes 42/84 (0 0 0 0) text 0; clips 2 | every image is equal in place and size; the print draws each image inside a clip, its box less its padding (measured in clips.txt), and every image lies inside its clip, so the clip cuts nothing; the engine draws no clip around an image
         overlap-order | equal | 0
         overlap-push | equal | 0
@@ -232,6 +280,46 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-body-wide-full | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-wide-high | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-wide-little | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-cell-grown | equal | 0
+        page-cell-keep-all | equal | 0
+        page-cell-keep-box | equal | 0
+        page-cell-keep-box-none | equal | 0
+        page-cell-keep-group | equal | 0
+        page-cell-keep-group-none | equal | 0
+        page-cell-keep-growth | equal | 0
+        page-cell-keep-header | equal | 0
+        page-cell-keep-header-after | equal | 0
+        page-cell-keep-header-alone | equal | 0
+        page-cell-keep-header-fits | equal | 0
+        page-cell-keep-header-run | equal | 0
+        page-cell-keep-header-run-alone | equal | 0
+        page-cell-keep-limit-01 | equal | 0
+        page-cell-keep-limit-02 | equal | 0
+        page-cell-keep-limit-025 | equal | 0
+        page-cell-keep-limit-027 | equal | 0
+        page-cell-keep-limit-028 | equal | 0
+        page-cell-keep-limit-0285 | equal | 0
+        page-cell-keep-limit-029 | equal | 0
+        page-cell-keep-limit-03 | equal | 0
+        page-cell-keep-limit-035 | equal | 0
+        page-cell-keep-limit-036 | equal | 0
+        page-cell-keep-limit-04 | equal | 0
+        page-cell-keep-limit-05 | equal | 0
+        page-cell-keep-limit-1 | equal | 0
+        page-cell-keep-limit-25 | equal | 0
+        page-cell-keep-limit-h | equal | 0
+        page-cell-keep-limit-over | equal | 0
+        page-cell-keep-lines-eleven | equal | 0
+        page-cell-keep-lines-ten | equal | 0
+        page-cell-keep-list | equal | 0
+        page-cell-keep-list-none | equal | 0
+        page-cell-keep-none | equal | 0
+        page-cell-keep-one | equal | 0
+        page-cell-keep-other | equal | 0
+        page-cell-keep-other-short | equal | 0
+        page-cell-keep-pushed | equal | 0
+        page-cell-keep-pushed-none | equal | 0
+        page-cell-keep-tall | equal | 0
         page-free-below | equal | 0
         page-free-below-a4 | equal | 0
         page-free-cross | equal | 0
@@ -246,10 +334,24 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-hf-content | listed | boxes 73/146 (0 0 0 0) text 0; clips 2 | the header and footer are equal, the grown box cut at the header with its third line not drawn; the print draws the picture in the header's rectangle inside a clip, its box (measured in clips.txt), which cuts nothing; the engine draws no clip around an image (as image-sizing)
         page-hf-first-only-1 | equal | 0
         page-hf-flow | equal | 0
+        page-hf-keep | equal | 0
         page-hf-last-only-1 | equal | 0
+        page-hf-missing-1 | equal | 0
+        page-hf-missing-3 | equal | 0
         page-hf-none-1 | equal | 0
         page-hf-none-2 | equal | 0
         page-hf-none-3 | equal | 0
+        page-hf-push | equal | 0
+        page-hf-push-at | equal | 0
+        page-hf-push-edge | equal | 0
+        page-hf-push-partial | equal | 0
+        page-hf-push-to-36-38 | equal | 0
+        page-hf-push-to-39-395 | equal | 0
+        page-hf-push-to-399-3999 | equal | 0
+        page-hf-push-to-3993-3996 | equal | 0
+        page-hf-push-to-3995-3997 | equal | 0
+        page-hf-push-to-39972-39975 | equal | 0
+        page-hf-push-to-3998-39985 | equal | 0
         page-hf-split-2 | equal | 0
         page-hf-split-3 | equal | 0
         page-hf-swap-2 | equal | 0
@@ -261,9 +363,31 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-image-tall | open | boxes 180/360 (0 0 0 0) text 0; clips 2 | as page-image-cross: a picture higher than a page, stretched to its box of 80 x 180 pt and cut on both pages at the places of the print; only the print's clip of the picture is not drawn
         page-keep-beside | equal | 0
         page-keep-limit-h | equal | 0
+        page-keep-limit-hf-018 | equal | 0
+        page-keep-limit-hf-019 | equal | 0
+        page-keep-limit-hf-02 | equal | 0
+        page-keep-limit-hf-025 | equal | 0
+        page-keep-limit-hf-028 | equal | 0
+        page-keep-limit-hf-0285 | equal | 0
+        page-keep-limit-hf-029 | equal | 0
         page-keep-limit-hf-h | equal | 0
         page-keep-limit-hf-over | equal | 0
         page-keep-limit-over | equal | 0
+        page-keep-limit-rect-02 | equal | 0
+        page-keep-limit-rect-025 | equal | 0
+        page-keep-limit-rect-028 | equal | 0
+        page-keep-limit-rect-0285 | equal | 0
+        page-keep-limit-rect-029 | equal | 0
+        page-keep-limit-rect-03 | equal | 0
+        page-keep-limit-rect-035 | equal | 0
+        page-keep-limit-rect-036 | equal | 0
+        page-keep-limit-rect-04 | equal | 0
+        page-keep-limit-tall-028 | equal | 0
+        page-keep-limit-tall-0285 | equal | 0
+        page-keep-limit-tall-029 | equal | 0
+        page-keep-limit-tall-1 | equal | 0
+        page-keep-limit-tall-14 | equal | 0
+        page-keep-limit-tall-15 | equal | 0
         page-line-end | equal | 0
         page-line-end-fine | equal | 0
         page-list-blocks | equal | 0
@@ -424,6 +548,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         t5-faces | refused | Documents.Font.NotFound | refused by rule: no bold italic face, none is synthesised (the reference slants the bold face)
         table-borders | equal | 0
         table-borders-plain | equal | 0
+        table-cell-grown | equal | 0
         table-geometry | equal | 0
         table-geometry-small | equal | 0
         table-group | equal | 0
