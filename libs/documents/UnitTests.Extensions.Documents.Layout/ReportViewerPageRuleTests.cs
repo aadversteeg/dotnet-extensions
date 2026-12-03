@@ -538,4 +538,137 @@ public class ReportViewerPageRuleTests
         Fill(pages, 1, t).Single().Size.Height.Should().BeApproximately(full + 1.264, 0.002);
         Fill(pages, 2, t).Single().Size.Height.Should().BeApproximately(full + 1.264 + 3.976, 0.002);
     }
+
+    // Page header and footer (README, "Page header and footer"): a header of 30 and a footer of 25 on the page of the page
+    // cases, so the body area is 50 to 155 and H = 105.
+
+    private static readonly LayoutProfile Sections = PagedText with
+    {
+        LengthRounding = LengthRounding.ThousandthInches,
+        PageAreaOverflow = PageAreaOverflow.CutAtAreaEdge,
+        PageAreaPaintOrder = PageAreaPaintOrder.BodyFooterHeader,
+    };
+
+    private static readonly Border Green = Border.All(new BorderSide(1.Pt(), new Color(0, 0x80, 0)));
+
+    /// <summary>A header or footer area of the given height: a placed box with a fill and a green border, its items.</summary>
+    private static PageArea Section(Scene s, double height, params Box[] items) =>
+        new(new Box(s.Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
+            BoxStyle.Initial with { Background = s.Colour(), Border = Green, BorderPlacement = BorderPlacement.CentredCutByContainer }, [.. items], Models.At(0)), height.Pt());
+
+    private static PageArea Empty(Scene s, double height) => new(new Box(s.Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [], Models.At(0)), height.Pt());
+
+    private static StyledDocument WithSections(StyledDocument report, PageArea header, PageArea footer, PageTemplate? first = null, PageTemplate? last = null, PageTemplate? only = null) =>
+        report with { Page = report.Page with { Template = new PageTemplate(header, footer), FirstPage = first, LastPage = last, OnlyPage = only } };
+
+    private static IReadOnlyList<Page> PaintedUnder(StyledDocument document)
+    {
+        var pages = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), document);
+        pages.IsSuccess.Should().BeTrue(pages.IsFailure ? pages.Error.ToString() : string.Empty);
+        return PagePainter.Paint(document.Metadata, pages.Value, document.Profile!).Pages;
+    }
+
+    private static Color FillOf(PageArea area) => area.Content.Style.Background!.Value;
+
+    /// <summary><c>page-hf-3</c>, <c>page-hf-flow</c>: the header lies at the top margin (20 to 50), the footer ends at the
+    /// bottom margin (155 to 180), the body area lies between them on every page and H = 105: an item at 133 prints on page 2
+    /// at 28 below the area's top; on a last page the body does not fill, the footer still lies at the bottom
+    /// (<c>page-hf-1</c>).</summary>
+    [Fact]
+    public void The_body_area_lies_between_header_and_footer_on_every_page()
+    {
+        var s = new Scene();
+        var (a, b, c) = (s.Text(0, 0), s.Text(0, 133), s.Text(0, 230));
+        var (header, footer) = (Section(s, 30), Section(s, 25));
+        var pages = PaintedUnder(WithSections(Report(Sections, 300, 200, a, b, c), header, footer));
+        pages.Should().HaveCount(3, "the sheet's lowest bottom is 250: three pages of 105");
+        Fill(pages, 2, b).Single().Origin.Y.Should().BeApproximately(50 + 28, Place);
+        Fill(pages, 3, c).Single().Origin.Y.Should().BeApproximately(50 + 20, Place);
+        foreach (var page in pages)
+        {
+            Fills(page, FillOf(header)).Should().Equal(new Rect(new Point(20, 20), new Size(260, 30)));
+            Fills(page, FillOf(footer)).Should().Equal(new Rect(new Point(20, 155), new Size(260, 25)));
+        }
+    }
+
+    /// <summary><c>page-hf-1</c>: each page draws the body first, then the footer, then the header, each under a clip to its
+    /// own area (the body area 20,50–280,155, the footer 20,155–280,180, the header 20,20–280,50); the header's and the
+    /// footer's border is four lines 0.5 pt wide, 0.25 pt inside their edges, drawn after their items.</summary>
+    [Fact]
+    public void Each_page_draws_the_body_then_the_footer_then_the_header_each_under_its_own_clip()
+    {
+        var s = new Scene();
+        var (header, footer) = (Section(s, 30, s.Text(10, 5, width: 150)), Section(s, 25, s.Text(10, 2, width: 150)));
+        var page = PaintedUnder(WithSections(Report(Sections, 300, 200, s.Text(0, 0)), header, footer)).Single();
+        var areas = new[] { new Rect(new Point(20, 50), new Size(260, 105)), new Rect(new Point(20, 155), new Size(260, 25)), new Rect(new Point(20, 20), new Size(260, 30)) };
+        page.Items.OfType<ClipStart>().Select(clip => clip.Area).Where(areas.Contains).Should().Equal(areas);
+        var items = page.Items.ToList();
+        int IndexOf(Color colour) => items.FindIndex(item => item is FillRectangle fill && fill.Color == colour);
+        IndexOf(FillOf(footer)).Should().BeGreaterThan(IndexOf(page.Items.OfType<FillRectangle>().First().Color));
+        IndexOf(FillOf(header)).Should().BeGreaterThan(IndexOf(FillOf(footer)));
+        var lines = Fills(page, Green.Top.Color);
+        lines.Should().HaveCount(8);
+        lines.Should().Contain(new Rect(new Point(20.25, 49.5), new Size(259.5, 0.5)), "the header's bottom line, 0.25 pt inside its edge (the print's stroke from 20.25 to 279.75 at 49.75)");
+        lines.Should().Contain(new Rect(new Point(20.25, 155), new Size(259.5, 0.5)), "the footer's top line (the print's stroke at 155.25)");
+        var headerItem = header.Content.Children.OfType<Box>().Single().Style.Background!.Value;
+        items.FindLastIndex(item => item is FillRectangle fill && fill.Color == Green.Top.Color).Should().BeGreaterThan(IndexOf(headerItem), "the border after the items");
+    }
+
+    /// <summary><c>page-hf-content</c>: a box of three lines that grows in a header of 30 grows to 46.552 pt and is cut at the
+    /// header's bottom (50): the header keeps its height, the body does not move, and the third line, whose top lies below
+    /// the header, is not drawn.</summary>
+    [Fact]
+    public void Content_past_a_fixed_header_is_cut_at_its_edge_and_does_not_move_the_body()
+    {
+        var s = new Scene();
+        var grows = Words(s, 0, 3, grows: true);
+        var body = s.Text(0, 0);
+        var header = Section(s, 30, grows);
+        var page = PaintedUnder(WithSections(Report(Sections, 300, 200, body), header, Empty(s, 25))).Single();
+        var box = Fills(page, grows.Style.Background!.Value).Single();
+        box.Origin.Y.Should().BeApproximately(20, Place);
+        box.Size.Height.Should().BeApproximately(Grown(3), Place, "the box grows as in a body: 46.552");
+        Fills(page, body.Style.Background!.Value).Single().Origin.Y.Should().BeApproximately(50, Place, "the body stays under the header's 30");
+        var items = page.Items.ToList();
+        var clip = items.FindIndex(item => item is ClipStart { Area: var area } && area == new Rect(new Point(20, 20), new Size(260, 30)));
+        clip.Should().BeLessThan(items.FindIndex(item => item is FillRectangle fill && fill.Color == grows.Style.Background!.Value), "the box is drawn under the header's clip");
+        page.Items.OfType<GlyphRun>().Should().HaveCount(2, "two lines start inside the header; the third starts at 50.368, below it");
+    }
+
+    /// <summary>Without the policy, the same content is refused: an area never cuts its content.</summary>
+    [Fact]
+    public void Without_the_cut_content_past_a_fixed_header_is_refused()
+    {
+        var s = new Scene();
+        var document = WithSections(Report(Sections with { PageAreaOverflow = PageAreaOverflow.Refuse }, 300, 200, s.Text(0, 0)), Section(s, 30, Words(s, 0, 3, grows: true)), Empty(s, 25));
+        Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), document).Error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
+    }
+
+    /// <summary><c>page-hf-1</c>: the mil grid of an area's text starts at its own top left corner: a box at 2 in the footer
+    /// (top 155) with padding 2 has its baseline at 170.192, 15.192 below the footer's top.</summary>
+    [Fact]
+    public void An_area_s_text_lies_on_a_grid_from_its_own_corner()
+    {
+        var s = new Scene();
+        var footer = Section(s, 25, Words(s, 2, 1, grows: true));
+        var page = PaintedUnder(WithSections(Report(Sections, 300, 200, s.Text(0, 0)), Empty(s, 30), footer)).Single();
+        page.Items.OfType<GlyphRun>().Single().Origin.Y.Should().BeApproximately(170.192, 0.0005);
+    }
+
+    /// <summary><c>page-hf-none-3</c>, <c>page-hf-split-3</c>: an area that does not print on a page keeps its height there:
+    /// the body area is 50 to 155 on every page, and the header prints on the pages its templates give it (here the first
+    /// and last page show none).</summary>
+    [Fact]
+    public void An_area_that_does_not_print_keeps_its_height()
+    {
+        var s = new Scene();
+        var b = s.Text(0, 133);
+        var (header, footer) = (Section(s, 30), Section(s, 25));
+        var none = new PageTemplate(Empty(s, 30), Empty(s, 25));
+        var pages = PaintedUnder(WithSections(Report(Sections, 300, 200, s.Text(0, 0), b, s.Text(0, 230)), header, footer, first: none, last: none, only: none));
+        pages.Should().HaveCount(3);
+        Fill(pages, 2, b).Single().Origin.Y.Should().BeApproximately(78, Place);
+        pages.Select(page => Fills(page, FillOf(header)).Count).Should().Equal(0, 1, 0);
+        pages.Select(page => page.Items.OfType<ClipStart>().First().Area).Should().OnlyContain(area => area == new Rect(new Point(20, 50), new Size(260, 105)));
+    }
 }
