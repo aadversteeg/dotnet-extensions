@@ -1,5 +1,7 @@
+using System.IO;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.Rdl.Boxes;
+using Ave.Extensions.Documents.Rdl;
 using Ave.Extensions.Documents.Rdl.Model;
 
 namespace UnitTests.Extensions.Documents.Rdl;
@@ -14,7 +16,7 @@ public class DrawingOrderTests
     public void Up_to_sixteen_items_are_drawn_by_zindex_top_left_and_definition()
     {
         var random = new Random(16);
-        for (var round = 0; round < 200; round++)
+        for (var attempt = 0; attempt < 200; attempt++)
         {
             var count = random.Next(1, 17);
             var frames = Enumerable.Range(0, count).Select(index => Frame(random.Next(4), random.Next(4), random.Next(3) == 0 ? null : random.Next(3))).ToList();
@@ -43,28 +45,95 @@ public class DrawingOrderTests
     public void Seventeen_boxes_at_one_place_are_drawn_in_definition_order() =>
         RdlBoxTranslation.DrawingOrder([.. Enumerable.Range(0, 17).Select(_ => Frame(5, 5, null))]).Should().Equal(Enumerable.Range(0, 17));
 
-    /// <summary>.NET's own array sort, which the translation calls, gives the order of the introspective sort as the
-    /// reference's <c>verify.py</c> writes it out (insertion up to 16, a partition on the median of three past it), for
-    /// many sizes and ties; this test fails when a later .NET sorts otherwise.</summary>
+    /// <summary>The engine's sort (<see cref="IntrospectiveSort"/>) leaves equal keys in the order the runtime's
+    /// <see cref="Array.Sort{T}(T[], Comparison{T})"/> leaves them, for many sizes and ties, for sorted, reversed and
+    /// equal keys, and past the depth limit (a sequence that drives the partition into its heap sort); a runtime that
+    /// sorts otherwise fails this test, where an application on it keeps the engine's order.</summary>
     [Fact]
-    public void The_order_is_that_of_the_introspective_sort_written_out()
+    public void The_engine_s_sort_leaves_ties_as_the_runtime_s_array_sort_does()
     {
         var random = new Random(17);
-        foreach (var count in new[] { 17, 18, 31, 40, 64, 200, 500 })
+        foreach (var count in new[] { 2, 3, 16, 17, 18, 31, 40, 64, 200, 500, 2000 })
         {
-            for (var round = 0; round < 20; round++)
+            for (var attempt = 0; attempt < 20; attempt++)
             {
                 var spread = 1 + random.Next(count);
-                var frames = Enumerable.Range(0, count).Select(index => Frame(random.Next(spread), random.Next(spread), random.Next(4) == 0 ? random.Next(3) : null)).ToList();
-                var byPlace = Introspective([.. Enumerable.Range(0, count)], (a, b) =>
-                {
-                    var top = frames[a].Top!.Length.Points.CompareTo(frames[b].Top!.Length.Points);
-                    return top != 0 ? top : frames[a].Left!.Length.Points.CompareTo(frames[b].Left!.Length.Points);
-                });
-                var expected = Introspective(byPlace, (a, b) => (frames[a].ZIndex ?? 0).CompareTo(frames[b].ZIndex ?? 0));
-                RdlBoxTranslation.DrawingOrder(frames).Should().Equal(expected, $"{count} items, round {round}");
+                var keys = Enumerable.Range(0, count).Select(_ => random.Next(spread)).ToArray();
+                SameAsRuntime(keys, $"{count} items, spread {spread}, attempt {attempt}");
+            }
+
+            SameAsRuntime([.. Enumerable.Range(0, count)], $"{count} sorted");
+            SameAsRuntime([.. Enumerable.Range(0, count).Reverse()], $"{count} reversed");
+            SameAsRuntime([.. Enumerable.Repeat(1, count)], $"{count} equal");
+            SameAsRuntime([.. Enumerable.Range(0, count).Select(index => index % 3)], $"{count} in turn");
+        }
+
+        IntrospectiveSort.HeapSorts = 0;
+        SameAsRuntime(Adversary(2000), "an adversary of 2,000 items with ties in pairs");
+        IntrospectiveSort.HeapSorts.Should().BeGreaterThan(0, "the adversary drives the sort past its depth limit");
+    }
+
+    /// <summary>On the drawing-order cases of the reference (<c>order-many-*</c>), the engine's two sorts leave the items in
+    /// the order the runtime's two sorts leave them.</summary>
+    [Fact]
+    public void On_the_order_cases_the_engine_s_sorts_give_the_runtime_s_order()
+    {
+        var cases = Directory.GetFiles(ReferenceCaseTests.CasesFolder, "order-many-*.rdlc");
+        cases.Should().HaveCountGreaterThan(30);
+        foreach (var path in cases)
+        {
+            var report = RdlReport.Parse(File.ReadAllBytes(path), Path.GetFileName(path)).Value;
+            var containers = new List<IReadOnlyList<RdlItemFrame>>();
+            containers.Add([.. report.Body.ReportItems.Select(item => item.Frame)]);
+            containers.AddRange(report.Body.ReportItems.OfType<RdlRectangle>().Select(rectangle => (IReadOnlyList<RdlItemFrame>)[.. rectangle.ReportItems.Select(item => item.Frame)]));
+            foreach (var frames in containers)
+            {
+                var order = Enumerable.Range(0, frames.Count).ToArray();
+                static double Top(RdlItemFrame frame) => frame.Top?.Length.Points ?? 0;
+                static double Left(RdlItemFrame frame) => frame.Left?.Length.Points ?? 0;
+                Array.Sort(order, (a, b) => Top(frames[a]) != Top(frames[b]) ? Top(frames[a]).CompareTo(Top(frames[b])) : Left(frames[a]).CompareTo(Left(frames[b])));
+                Array.Sort(order, (a, b) => (frames[a].ZIndex ?? 0).CompareTo(frames[b].ZIndex ?? 0));
+                RdlBoxTranslation.DrawingOrder(frames).Should().Equal(order, Path.GetFileName(path));
             }
         }
+    }
+
+    /// <summary>Indexes sorted by their keys, by the engine's sort and by the runtime's, give the same sequence.</summary>
+    private static void SameAsRuntime(int[] keys, string because)
+    {
+        var (engine, runtime) = (Enumerable.Range(0, keys.Length).ToArray(), Enumerable.Range(0, keys.Length).ToArray());
+        IntrospectiveSort.Sort(engine, (a, b) => keys[a].CompareTo(keys[b]));
+        Array.Sort(runtime, (a, b) => keys[a].CompareTo(keys[b]));
+        engine.Should().Equal(runtime, because);
+    }
+
+    /// <summary>McIlroy's adversary for quicksort ("A killer adversary for quicksort", 1999), run against the engine's sort,
+    /// then halved so that keys tie in pairs: an input that sends the partitions down to the depth limit.</summary>
+    private static int[] Adversary(int count)
+    {
+        var gas = count;
+        var values = Enumerable.Repeat(gas, count).ToArray();
+        var (solid, candidate) = (0, 0);
+        var indexes = Enumerable.Range(0, count).ToArray();
+        IntrospectiveSort.Sort(indexes, (x, y) =>
+        {
+            if (values[x] == gas && values[y] == gas)
+            {
+                values[x == candidate ? x : y] = solid++;
+            }
+
+            if (values[x] == gas)
+            {
+                candidate = x;
+            }
+            else if (values[y] == gas)
+            {
+                candidate = y;
+            }
+
+            return values[x].CompareTo(values[y]);
+        });
+        return [.. values.Select(value => (value == gas ? solid++ : value) / 2)];
     }
 
     private static RdlItemFrame Frame(double top, double left, int? zIndex)
@@ -72,103 +141,5 @@ public class DrawingOrderTests
         var position = new TextPosition(1, 1);
         return new RdlItemFrame("I", position, new RdlSize($"{top}pt", Length.FromPoints(top), position), new RdlSize($"{left}pt", Length.FromPoints(left), position),
             new RdlSize("20pt", Length.FromPoints(20), position), new RdlSize("40pt", Length.FromPoints(40), position), zIndex, null, null, null);
-    }
-
-    /// <summary>The introspective sort as the reference's <c>verify.py</c> holds it (<c>introspective_sort</c>), without its heap
-    /// sort past a depth of 2 log2(n), which these items never reach.</summary>
-    private static int[] Introspective(int[] items, Comparison<int> compare)
-    {
-        var keys = (int[])items.Clone();
-        void SwapIfGreater(int a, int b)
-        {
-            if (a != b && compare(keys[a], keys[b]) > 0)
-            {
-                (keys[a], keys[b]) = (keys[b], keys[a]);
-            }
-        }
-
-        void Insertion(int lo, int hi)
-        {
-            for (var i = lo; i < hi; i++)
-            {
-                var (j, t) = (i, keys[i + 1]);
-                while (j >= lo && compare(t, keys[j]) < 0)
-                {
-                    keys[j + 1] = keys[j];
-                    j--;
-                }
-
-                keys[j + 1] = t;
-            }
-        }
-
-        int Partition(int lo, int hi)
-        {
-            var middle = lo + ((hi - lo) >> 1);
-            SwapIfGreater(lo, middle);
-            SwapIfGreater(lo, hi);
-            SwapIfGreater(middle, hi);
-            var pivot = keys[middle];
-            (keys[middle], keys[hi - 1]) = (keys[hi - 1], keys[middle]);
-            var (left, right) = (lo, hi - 1);
-            while (left < right)
-            {
-                while (compare(keys[++left], pivot) < 0)
-                {
-                }
-
-                while (compare(pivot, keys[--right]) < 0)
-                {
-                }
-
-                if (left >= right)
-                {
-                    break;
-                }
-
-                (keys[left], keys[right]) = (keys[right], keys[left]);
-            }
-
-            (keys[left], keys[hi - 1]) = (keys[hi - 1], keys[left]);
-            return left;
-        }
-
-        void Sort(int lo, int hi)
-        {
-            while (hi > lo)
-            {
-                var size = hi - lo + 1;
-                if (size <= 16)
-                {
-                    if (size == 2)
-                    {
-                        SwapIfGreater(lo, hi);
-                    }
-                    else if (size == 3)
-                    {
-                        SwapIfGreater(lo, hi - 1);
-                        SwapIfGreater(lo, hi);
-                        SwapIfGreater(hi - 1, hi);
-                    }
-                    else if (size > 3)
-                    {
-                        Insertion(lo, hi);
-                    }
-
-                    return;
-                }
-
-                var p = Partition(lo, hi);
-                Sort(p + 1, hi);
-                hi = p - 1;
-            }
-        }
-
-        if (keys.Length >= 2)
-        {
-            Sort(0, keys.Length - 1);
-        }
-
-        return keys;
     }
 }
