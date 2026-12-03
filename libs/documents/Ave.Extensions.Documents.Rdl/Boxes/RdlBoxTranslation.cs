@@ -126,16 +126,7 @@ internal sealed class RdlBoxTranslation
             }
         }
 
-        if (page?.PageHeader is { } header)
-        {
-            Refuse("PageHeader", "The report has a page header; page headers and footers are not laid out yet.", header.Position);
-        }
-
-        if (page?.PageFooter is { } footer)
-        {
-            Refuse("PageFooter", "The report has a page footer; page headers and footers are not laid out yet.", footer.Position);
-        }
-
+        pageStyle = Sections(pageStyle, Section(page?.PageHeader, evaluated.PageHeader, "PageHeader"), Section(page?.PageFooter, evaluated.PageFooter, "PageFooter"));
         var body = _report.Body;
         var bodyWidth = _report.Width.Length.Points;
         if (bodyWidth > areaWidth + Tolerance)
@@ -170,6 +161,63 @@ internal sealed class RdlBoxTranslation
         return new StyledDocument(new DocumentMetadata(null, null) { Language = language }, pageStyle, root) { Profile = Profile };
     }
 
+    /// <summary>A page header or footer: the area where it prints and the area where it does not, both of its height (the
+    /// reference keeps the height on a page that does not print it, <c>page-hf-none-*</c>); null without one. Its items
+    /// lie at their places from its top left corner, on its own fill and inside its border, which it cuts.</summary>
+    private (RdlPageSection Section, PageArea Printed, PageArea Empty)? Section(RdlPageSection? section, ValueList<RdlEvaluatedItem> items, string name)
+    {
+        if (section is null)
+        {
+            return null;
+        }
+
+        var style = section.Style;
+        if (style?.BackgroundColor is { IsExpression: true } expression)
+        {
+            Refuse(name, $"The {(name == "PageHeader" ? "page header" : "page footer")}'s background colour is an expression; only a constant colour is laid out on it.", expression.Position);
+        }
+
+        var content = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
+            BoxStyle.Initial with
+            {
+                Background = style?.BackgroundColor is { IsExpression: false } fill ? fill.Value.Value : null,
+                Border = BorderOf(style),
+                BorderPlacement = BorderPlacement.CentredCutByContainer,
+            },
+            [.. items.Select(item => Item(item, 0))], At(section.Position));
+        var empty = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [], At(section.Position));
+        var height = section.Height.Length;
+        return (section, new PageArea(content, height), new PageArea(empty, height));
+    }
+
+    /// <summary>
+    /// The page templates of a report with a page header or footer (the reference's "Page header and footer"): on the pages
+    /// between the first and the last both print; on the first page of a longer report each prints by its own
+    /// <c>PrintOnFirstPage</c>, on its last page by its own <c>PrintOnLastPage</c>; on a report of one page the header
+    /// follows only <c>PrintOnFirstPage</c> and the footer only <c>PrintOnLastPage</c> (<c>page-hf-split-*</c>,
+    /// <c>page-hf-swap-*</c>, <c>page-hf-first-only-1</c>, <c>page-hf-last-only-1</c>, <c>page-hf-none-*</c>). Where one
+    /// does not print, its area stays, empty. A setting that is absent counts as false (not measured: every reference case
+    /// sets both).
+    /// </summary>
+    private static PageStyle Sections(PageStyle page, (RdlPageSection Section, PageArea Printed, PageArea Empty)? header, (RdlPageSection Section, PageArea Printed, PageArea Empty)? footer)
+    {
+        if (header is null && footer is null)
+        {
+            return page;
+        }
+
+        static PageArea? On((RdlPageSection Section, PageArea Printed, PageArea Empty)? area, Func<RdlPageSection, bool?> setting) =>
+            area is { } given ? (setting(given.Section) == true ? given.Printed : given.Empty) : null;
+
+        return page with
+        {
+            Template = new PageTemplate(header?.Printed, footer?.Printed),
+            FirstPage = new PageTemplate(On(header, section => section.PrintOnFirstPage), On(footer, section => section.PrintOnFirstPage)),
+            LastPage = new PageTemplate(On(header, section => section.PrintOnLastPage), On(footer, section => section.PrintOnLastPage)),
+            OnlyPage = new PageTemplate(On(header, section => section.PrintOnFirstPage), On(footer, section => section.PrintOnLastPage)),
+        };
+    }
+
     /// <summary>ReportViewer's text rules, which the RDL front-end follows (README.md of the reference, "What the reference
     /// does"); every other policy keeps its default.</summary>
     internal static LayoutProfile Profile { get; } = new()
@@ -182,6 +230,8 @@ internal sealed class RdlBoxTranslation
         PlacedOverflow = PlacedOverflow.SheetCutIntoPages,
         PageEndLines = PageEndLines.MovedPastHalfThousandthInch,
         BodyClip = BodyClip.BodyArea,
+        PageAreaOverflow = PageAreaOverflow.CutAtAreaEdge,
+        PageAreaPaintOrder = PageAreaPaintOrder.BodyFooterHeader,
     };
 
     /// <summary>Places are compared to a thousandth of a point: the precision the definition's sizes are read to.</summary>
