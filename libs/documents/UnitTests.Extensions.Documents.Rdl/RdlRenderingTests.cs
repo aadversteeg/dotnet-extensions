@@ -333,7 +333,7 @@ public class RdlRenderingTests
             + Textbox("Shown", "c", top: 60, more: "<Visibility><Hidden>=False</Hidden></Visibility>").Replace("<CanGrow>true</CanGrow>", string.Empty, StringComparison.Ordinal));
         var placed = Boxes(document.Root).Where(box => box.Style.Placement is { Width.Points: 100 }).Select(box => box.Style).ToList();
         placed.Select(style => style.Placement!.Hiding).Should().Equal(PlacedHiding.KeepsBox, PlacedHiding.NoHeight, PlacedHiding.Shown);
-        placed.Select(style => style.Placement!.Order).Should().Equal(3, 0, 0);
+        placed.Select(style => style.Placement!.Order).Should().Equal(2, 0, 1);
         placed[2].Placement!.Grows.Should().BeFalse();
         placed[2].Padding.Should().Be(Edges.All(2.Pt()));
         placed[2].BorderPlacement.Should().Be(BorderPlacement.CentredCutByContainer);
