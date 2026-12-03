@@ -187,8 +187,8 @@ public class ReportViewerLineEndTests
     [Fact]
     public void Not_measured_a_word_with_a_no_break_space_is_cut_beside_it()
     {
-        var width = Lines("ab\u00A0c", 1000).Single().Size.Width + 0.2;
-        Texts("ab\u00A0cdefg", width)[0].Should().Be("ab\u00A0c");
+        var width = Lines("ab\u00A0", 1000).Single().Size.Width + 0.2;
+        Texts("ab\u00A0cdefg", width)[0].Should().Be("ab\u00A0");
     }
 
     /// <summary>A line feed ends a line inside a cut word; the cut word before it is cut as any other.</summary>
