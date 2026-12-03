@@ -28,7 +28,7 @@ public class RdlRenderingTests
 
     /// <summary>A report on a page of 300 × 200 pt with margins of 20 pt (a page area of 260 × 160), one dataset
     /// <c>Rows</c> with the field <c>Name</c>.</summary>
-    private static RdlReport Report(string items, double height = 100, double width = 200, string page = "", string body = "", bool consume = true)
+    private static RdlReport Report(string items, double height = 100, double width = 200, string page = "", string body = "", bool consume = true, double pageHeight = 200)
     {
         var text = $"""
             <?xml version="1.0" encoding="utf-8"?>
@@ -46,7 +46,7 @@ public class RdlRenderingTests
               <Width>{width}pt</Width>
               <Page>
                 {page}
-                <PageHeight>200pt</PageHeight>
+                <PageHeight>{pageHeight.ToString(System.Globalization.CultureInfo.InvariantCulture)}pt</PageHeight>
                 <PageWidth>300pt</PageWidth>
                 <LeftMargin>20pt</LeftMargin>
                 <RightMargin>20pt</RightMargin>
@@ -493,5 +493,20 @@ public class RdlRenderingTests
         var error = RdlBoxGenerator.Generate(report, Rows("abc"), new RdlBoxOptions { Fonts = Options.Fonts }).Error;
         error.Code.Should().Be(RdlErrorCodes.Data.Expression);
         error.Message.Should().NotContain("#Error").And.Contain("Box");
+    }
+
+    /// <summary>A refusal at the page limit or of a length keeps the layout's words: a report prints over pages, so nothing
+    /// says it needs a second page. A page area 0.001 pt high meets the page limit; an item 20,000 pt high is longer than
+    /// the model allows.</summary>
+    [Fact]
+    public void A_refusal_of_a_report_says_nothing_of_a_second_page()
+    {
+        var limit = RdlRendering.ToPages(Report(Textbox("A", "a"), pageHeight: 40.001), Rows(), Options with { MaxPages = 50 }).Error;
+        limit.Code.Should().Be(LayoutErrorCodes.TooManyPages);
+        limit.Message.Should().NotContain("second page").And.Contain("RdlRenderOptions.MaxPages");
+
+        var tall = RdlRendering.ToPages(Report(Textbox("Tall", "a").Replace("<Height>20pt</Height>", "<Height>20000pt</Height>", StringComparison.Ordinal)), Rows(), Options).Error;
+        tall.Message.Should().NotContain("second page");
+        tall.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Length);
     }
 }
