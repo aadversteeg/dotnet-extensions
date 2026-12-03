@@ -41,7 +41,9 @@ internal static class PlacedPages
 
     /// <summary>True when an item <paramref name="height"/> high that starts at a page end passes the next page end by no
     /// more than <see cref="KeepAllowance"/>: it is drawn on its own page only, and the row after it starts at that next
-    /// page end (<c>page-cell-keep-lines-eleven</c>, <c>page-cell-keep-limit-028</c>).</summary>
+    /// page end (<c>page-cell-keep-lines-eleven</c>, <c>page-cell-keep-limit-028</c>). Measured for kept rows that moved
+    /// there; the table applies it to every row that starts at a page end, kept or not (not measured: no case has such a
+    /// row unkept); a placed item only when it moved there.</summary>
     internal static bool Overhangs(double height, PageEnds ends) => height > ends.Step + Fitting.TolerancePoints && KeepFits(height, ends);
 
     /// <summary>Draws <paramref name="fragment"/> on page <paramref name="page"/> only.</summary>
@@ -245,8 +247,9 @@ internal static class PlacedPages
     /// row and a group header row alike (<c>page-cell-keep-header-alone</c>, <c>-group</c>).</item>
     /// </list>
     /// "Not higher than a page" is not higher than a page plus <see cref="KeepAllowance"/> for every one of them; a row that
-    /// moved to a page end and passes the next one by no more than that is drawn on its page only, and the row after it
-    /// starts at that next page end (<c>page-cell-keep-lines-eleven</c>); a row that starts at a page end does not move.
+    /// starts at a page end and passes the next one by no more than that is drawn on its page only, and the row after it
+    /// starts at that next page end (<c>page-cell-keep-lines-eleven</c>: measured for kept rows that moved there, not for
+    /// unkept rows); a row that starts at a page end does not move.
     /// Under <see cref="GrowthDrift.TenThousandthMillimetre"/> the rows are drawn at their tops as a sum in
     /// single-precision millimetres from the table's top, each row adding its height and 0.0001 mm when its text needs its
     /// designed height or more, and the table pushes what lies under it by the same sum in double precision (the
