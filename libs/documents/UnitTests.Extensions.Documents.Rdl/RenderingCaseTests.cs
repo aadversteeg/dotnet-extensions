@@ -169,7 +169,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         drift-tall | equal | 0
         drift-two-columns | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         fill-colours | equal | 0
-        image-sizing | open | boxes 323/1328.104 (0 0 -70 0) text 0; images 2, clips 7 | Fit stretches the picture to the box, the image algorithm keeps its proportions; the reference clips each image to its box, the engine does not (image sizing, not built)
+        image-sizing | listed | boxes 323/1258.104 (0 0 0 0) text 0; clips 7 | every image is equal in place and size; the print draws each image inside a clip, its box less its padding (measured in clips.txt), and every image lies inside its clip, so the clip cuts nothing; the engine draws no clip around an image
         layout-body-end-grow | equal | 0
         layout-body-end-grow-consume-false | equal | 0
         layout-body-end-hidden | equal | 0
@@ -220,7 +220,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         layout-rect-nested-consume-false | equal | 0
         layout-zero-height | equal | 0
         layout-zero-height-ties | equal | 0
-        overlap-kinds | open | boxes 42/124 (0 0 0 -40) text 0; images 2, clips 2 | Fit stretches the picture to the box, the image algorithm keeps its proportions; the reference clips each image to its box, the engine does not (image sizing, not built)
+        overlap-kinds | listed | boxes 42/84 (0 0 0 0) text 0; clips 2 | every image is equal in place and size; the print draws each image inside a clip, its box less its padding (measured in clips.txt), and every image lies inside its clip, so the clip cuts nothing; the engine draws no clip around an image
         overlap-order | equal | 0
         overlap-push | equal | 0
         page-body-grow-end | equal | 0

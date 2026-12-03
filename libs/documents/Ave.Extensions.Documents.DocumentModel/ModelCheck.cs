@@ -954,9 +954,15 @@ public static class ModelCheck
                 .With(ErrorMetadataKeys.Offset, offset)
             : null;
 
-    /// <summary>An image's width and height, when set, are positive and at most <see cref="ModelLimits.MaxLength"/>.</summary>
+    /// <summary>An image's width and height, when set, are positive and at most <see cref="ModelLimits.MaxLength"/>; its fit
+    /// is one of <see cref="ImageFit"/>.</summary>
     private static Error? ImageSize(ImageNode image)
     {
+        if (!System.Enum.IsDefined(image.Fit))
+        {
+            return Problem(DocumentErrorCodes.Input.Invalid.ImageSize, "An image's fit is proportional or stretch.", image.Fit.ToString(), "fit", image);
+        }
+
         foreach (var (value, name) in new[] { (image.Width, "width"), (image.Height, "height") })
         {
             if (value is { } length && !IsPositiveAndBounded(length))

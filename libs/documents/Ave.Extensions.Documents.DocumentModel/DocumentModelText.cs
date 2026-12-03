@@ -133,6 +133,7 @@ public static class DocumentModelText
         $"image {image.Id} {image.Image.Describe()}"
         + (image.Width is { } width ? $" width={width}" : string.Empty)
         + (image.Height is { } height ? $" height={height}" : string.Empty)
+        + (image.Fit == ImageFit.Proportional ? string.Empty : $" fit={image.Fit.ToString().ToLowerInvariant()}")
         + $" @{image.Source}";
 
     private static string Attribute(string name, string? value) =>
