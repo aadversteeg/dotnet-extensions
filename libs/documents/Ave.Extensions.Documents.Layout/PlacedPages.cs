@@ -344,10 +344,13 @@ internal static class PlacedPages
                 (origin, sum, extra) = (y, 0f, 0.0);
             }
 
-            var (row, byLines, heightOn) = Row(environment, box, ends, at + y);
+            // The row's lines move at the page ends from the top it is drawn at, so a line moved to a page end is drawn
+            // there, whatever drift the table's own top carries.
+            var drawnTop = drift ? Drifted(at, origin, sum) : y;
+            var (row, byLines, heightOn) = Row(environment, box, ends, at + drawnTop);
             heights.Add(heightOn);
-            cutRows.Add(!byLines && LineCrosses(row, ends, at + y));
-            placed.Add((drift ? Drifted(at, origin, sum) : y, row));
+            cutRows.Add(!byLines && LineCrosses(row, ends, at + drawnTop));
+            placed.Add((drawnTop, row));
             tops.Add(y);
             before.Add(byLines && row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height, clipsText) : row);
             if (ends.IsStart(at + y) && Overhangs(row.Size.Height, ends))

@@ -870,4 +870,27 @@ public class ReportViewerPageRuleTests
 
         Fills(page, under.Style.Background!.Value).Single().Origin.Y.Should().BeApproximately(20 + exact + 2, 0.0002);
     }
+
+    /// <summary>A table pushed by growing textboxes above it carries their drift (0.000283 pt each); its rows are drawn and
+    /// their lines moved at one position, so a line moved to a page end is drawn on the page after it, inside the body
+    /// area (the third job's reproduction: four textboxes of two lines at 0, 22, 44 and 66, then a table at 89 whose row
+    /// holds three lines: line 1 moves to the page end and prints at the top of page 2; a chain of twelve the same).</summary>
+    [Theory]
+    [InlineData(4)]
+    [InlineData(12)]
+    public void A_drifted_table_draws_its_moved_lines_on_the_page_they_moved_to(int boxes)
+    {
+        var s = new Scene();
+        var items = Enumerable.Range(0, boxes).Select(index => Words(s, index * 22, 2, grows: true)).ToList();
+        var designedTop = (boxes * 22) + 1;
+        var cell = TextCell(s, 3);
+        items.Add(TextTable(s, designedTop, [40], TextRow(s, 20, cell)));
+        var profile = PagedText with { GrowthDrift = GrowthDrift.TenThousandthMillimetre };
+        var pages = Painted(Report(profile, 300, 200, [.. items]));
+        pages.SelectMany(page => page.Items.OfType<GlyphRun>()).Should().HaveCount((boxes * 2) + 3, "every line is drawn once");
+        foreach (var page in pages)
+        {
+            page.Items.OfType<GlyphRun>().Should().OnlyContain(run => run.Origin.Y > 20 && run.Origin.Y < 180, "a line lies inside the body area of its page");
+        }
+    }
 }
