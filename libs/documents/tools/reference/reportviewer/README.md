@@ -916,12 +916,18 @@ predicts every fill on every page and every line of the textboxes outside tables
   header row of three lines from 120 moves to 160; `page-cell-keep-group`: the third group's header row from 150
   moves to 160), and for a header row with `KeepWithGroup` `After` whose run with the next row is higher than H: the
   kept cell still moves the header row, the next row then follows it and splits (`page-cell-keep-header`), where
-  `After` alone leaves the header row to split (`page-cell-keep-header-after`). A row that moved to the page end with
+  `After` alone leaves the header row to split (`page-cell-keep-header-after`). In both the row after the header row
+  (ten lines, 145.84) then crosses the next page end, at 320, and `After` does not move it to that page end, as it
+  would at the page end its run crosses: from 206.553 it splits at 320, from 176.185 it is cut there (its last line
+  passes 320 by less than half a mil). A row that moved to the page end with
   the 0.024 over H of eleven lines does not push the next row: it starts at the next page end, not 0.024 below it
   (`page-cell-keep-lines-eleven`, `-limit-028`). A kept textbox in a rectangle in a list block moves alone to the page
   end inside its rectangle, which grows by that move, and the block with it, as an image does there
-  (`page-cell-keep-list`: the textbox from 130 to 160, the block from 120 to 206.552; `-list-none`: its lines move and
-  it grows to 60.368). `verify.py` checks where every crossing row or textbox starts on page 2.
+  (`page-cell-keep-list`: the textbox from 130 to 160, the block from 120 to 206.552). Without `KeepTogether` its
+  lines move and it grows by 13.816 to 60.368, but that growth does not reach its rectangle nor the block: the
+  rectangle ends at 176.552 and the block at 180 as without a page end, the textbox is drawn past them, and U under
+  the list does not move (`page-cell-keep-list-none`). `verify.py` checks where every crossing row or textbox starts
+  on page 2.
 - `KeepTogether` on the detail member: when a detail row crosses a page end and it and the detail rows after it are
   together not higher than H, it starts at that page end (`page-table-keep-details-cross`: rows of 20 from 130, the
   second row from 150 to 160 and the four after it with it, the first stays on page 1; `page-list-tall-keep-member`:
