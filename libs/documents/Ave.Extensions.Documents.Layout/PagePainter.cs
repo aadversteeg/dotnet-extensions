@@ -27,8 +27,7 @@ public static class PagePainter
     internal static PageDocument Paint(DocumentMetadata metadata, ValueList<PageFragment> pages, LayoutProfile profile)
     {
         var anchors = new Anchors(Targets(pages));
-        var textClip = profile.TextClip == TextClip.ContentBox;
-        return new(metadata, [.. pages.Select(page => PaintPage(page, anchors, textClip))]);
+        return new(metadata, [.. pages.Select(page => PaintPage(page, anchors, profile))]);
     }
 
     /// <summary>The nodes the links inside the document lead to (<see cref="LinkTarget.Node"/>): the targets of the link
@@ -89,20 +88,36 @@ public static class PagePainter
     }
 
     /// <summary>
-    /// A page: header area, body, footer area. The areas repeat on every page; in tagged PDF they are pagination
+    /// A page: header area, body, footer area, in that order, or the body, the footer and the header as the profile says
+    /// (<see cref="LayoutProfile.PageAreaPaintOrder"/>). The areas repeat on every page; in tagged PDF they are pagination
     /// artifacts (ISO 32000-1 §14.8.2.2.2: "running heads and folios"), so they are painted as artifacts, without
     /// structure markers. The body is drawn under a clip to its area where the page has one
-    /// (<see cref="PageFragment.BodyClip"/>, <see cref="BodyClip.BodyArea"/>); the header and footer areas never are.
+    /// (<see cref="PageFragment.BodyClip"/>, <see cref="BodyClip.BodyArea"/>); a header or footer area only where the
+    /// profile cuts its content at its edge (<see cref="PageAreaOverflow.CutAtAreaEdge"/>), under a clip to the area.
     /// </summary>
-    private static Page PaintPage(PageFragment page, Anchors anchors, bool textClip) =>
-        new(page.PageSize,
-        [
-            .. page.Header is { } header ? Artifact(ArtifactKind.PageHeader, Items(header.Fragment, header.Offset, inArtifact: true, new Sheet(page.PageSize.Width, null, header.Offset) { TextClip = textClip }, anchors)) : [],
-            .. page.BodyClip is { } body
-                ? Clipped(body, Items(page.Root.Fragment, page.Root.Offset, inArtifact: false, new Sheet(page.PageSize.Width, body, page.Root.Offset) { TextClip = textClip }, anchors).Select(item => item is LinkArea link ? link with { Area = Inside(link.Area, body) } : item))
-                : Items(page.Root.Fragment, page.Root.Offset, inArtifact: false, new Sheet(page.PageSize.Width, null, page.Root.Offset) { TextClip = textClip }, anchors),
-            .. page.Footer is { } footer ? Artifact(ArtifactKind.PageFooter, Items(footer.Fragment, footer.Offset, inArtifact: true, new Sheet(page.PageSize.Width, null, footer.Offset) { TextClip = textClip }, anchors)) : [],
-        ]);
+    private static Page PaintPage(PageFragment page, Anchors anchors, LayoutProfile profile)
+    {
+        var textClip = profile.TextClip == TextClip.ContentBox;
+        var header = page.Header is { } top ? Area(ArtifactKind.PageHeader, top, page.PageSize.Width, textClip, profile, anchors) : [];
+        var body = page.BodyClip is { } clip
+            ? Clipped(clip, Items(page.Root.Fragment, page.Root.Offset, inArtifact: false, new Sheet(page.PageSize.Width, clip, page.Root.Offset) { TextClip = textClip }, anchors).Select(item => item is LinkArea link ? link with { Area = Inside(link.Area, clip) } : item))
+            : Items(page.Root.Fragment, page.Root.Offset, inArtifact: false, new Sheet(page.PageSize.Width, null, page.Root.Offset) { TextClip = textClip }, anchors);
+        var footer = page.Footer is { } bottom ? Area(ArtifactKind.PageFooter, bottom, page.PageSize.Width, textClip, profile, anchors) : [];
+        return profile.PageAreaPaintOrder == PageAreaPaintOrder.BodyFooterHeader
+            ? new(page.PageSize, [.. body, .. footer, .. header])
+            : new(page.PageSize, [.. header, .. body, .. footer]);
+    }
+
+    /// <summary>A header or footer area as an artifact; where the profile cuts its content, under a clip to the area and
+    /// without the lines whose top lies at or below its bottom edge (the reference's <c>page-hf-content</c>: the third line
+    /// of a box grown past a header is not drawn).</summary>
+    private static IEnumerable<DrawItem> Area(ArtifactKind kind, PlacedFragment area, double pageWidth, bool textClip, LayoutProfile profile, Anchors anchors)
+    {
+        var cut = area.Fragment is BoxFragment box && PageAreas.IsCut(profile, box.Box);
+        var sheet = new Sheet(pageWidth, null, area.Offset) { TextClip = textClip, LinesEnd = cut ? area.Offset.Y + area.Fragment.Size.Height : null };
+        var items = Artifact(kind, Items(area.Fragment, area.Offset, inArtifact: true, sheet, anchors));
+        return cut ? Clipped(new Rect(area.Offset, area.Fragment.Size), items) : items;
+    }
 
     /// <summary>
     /// Walks the tree depth-first, in document order. For each box: its background and border, then a structure
@@ -131,7 +146,7 @@ public static class PagePainter
     private static IEnumerable<DrawItem> Items(Fragment fragment, Point origin, bool inArtifact, Sheet sheet, Anchors anchors) => fragment switch
     {
         BoxFragment box => Box(box, origin, inArtifact, sheet, anchors),
-        LineFragment line => Line(line, origin, inArtifact, sheet with { Hoisted = false }, anchors),
+        LineFragment line => sheet.LinesEnd is { } end && !(origin.Y < end - 1e-9) ? [] : Line(line, origin, inArtifact, sheet with { Hoisted = false }, anchors),
         TextFragment text => Glyphs(text, origin) is { Glyphs.Count: > 0 } run ? [run] : [],
         ImageFragment image => [new DrawImage(new Rect(origin, image.Size), image.Image.Image)],
         MarkerFragment marker => Bullet(marker, origin),
@@ -153,6 +168,10 @@ public static class PagePainter
 
         /// <summary>True when the lines of a box are drawn inside its content box (<see cref="TextClip.ContentBox"/>).</summary>
         public bool TextClip { get; init; }
+
+        /// <summary>Where a header or footer cut at its edge ends on the page (<see cref="PageAreaOverflow.CutAtAreaEdge"/>):
+        /// a line whose top lies there or below is not drawn; null elsewhere.</summary>
+        public double? LinesEnd { get; init; }
     }
 
     private static bool Overlaps(Rect a, Rect b) =>

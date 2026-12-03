@@ -10,7 +10,8 @@ namespace Ave.Extensions.Documents.Layout;
 /// page-margin box (CSS Paged Media 3 §5: content laid out in a box of its own on every page), as the root of its own
 /// block formatting context (the engine's choice; the section does not say), as wide as the page area, with the same
 /// algorithms as the body — so it may hold tables, images and page counters. It never breaks: an area that does not
-/// fit on its page is <c>Documents.Layout.DoesNotFit</c>.
+/// fit on its page is <c>Documents.Layout.DoesNotFit</c>, unless the profile cuts its content at its edge
+/// (<see cref="PageAreaOverflow.CutAtAreaEdge"/>).
 /// </summary>
 internal static class PageAreas
 {
@@ -35,6 +36,22 @@ internal static class PageAreas
         LayOut(environment, template.Header, width, height).OnSuccessBind(header =>
             LayOut(environment, template.Footer, width, height).OnSuccessMap(footer => (header, footer)));
 
+    /// <summary>The fixed height of an area whose content is cut at its edge (<see cref="PageAreaOverflow.CutAtAreaEdge"/>:
+    /// a fixed height and a placed box without a placement as its content), or null for an area laid out as any other.</summary>
+    /// <param name="profile">The document's profile.</param>
+    /// <param name="area">The area.</param>
+    /// <returns>The height, or null.</returns>
+    internal static double? Cuts(LayoutProfile profile, PageArea area) =>
+        area.Height is { } height && IsCut(profile, area.Content) ? height.Points : null;
+
+    /// <summary>Whether an area's content is cut at its edge under the profile (<see cref="PageAreaOverflow.CutAtAreaEdge"/>):
+    /// a placed box without a placement.</summary>
+    /// <param name="profile">The document's profile.</param>
+    /// <param name="content">The area's content.</param>
+    /// <returns>True when cut.</returns>
+    internal static bool IsCut(LayoutProfile profile, Box content) =>
+        profile.PageAreaOverflow == PageAreaOverflow.CutAtAreaEdge && content.Layout == LayoutAlgorithmId.Placed && content.Style.Placement is null;
+
     /// <summary>
     /// One area: its content is placed with its top margin inside the area (a new formatting context keeps its
     /// margins, CSS 2.1 §8.3.1) and may use the whole page area, or the fixed height when one is set. An area that
@@ -51,6 +68,14 @@ internal static class PageAreas
         var available = area.Height?.Points ?? pageAreaHeight;
         var margin = content.Style.Margin;
         var start = area.StartInMargin.Points;
+        if (Cuts(environment.Profile, area) is { } fixedArea)
+        {
+            // Laid out by the rules of one page in the area less its margins, whatever its content needs: the area keeps its
+            // height and the page clips what passes it (PageAreaOverflow.CutAtAreaEdge).
+            var size = new Size(width + start - margin.Left.Points - margin.Right.Points, fixedArea - margin.Top.Points - margin.Bottom.Points);
+            return PlacedLayout.InArea(environment, content, size).OnSuccessMap(fragment =>
+                new Area(new PlacedFragment(new Point(margin.Left.Points - start, margin.Top.Points), fragment), fixedArea));
+        }
         return InFlowChild.Place(environment, content, width + start, margin.Top.Points, available, available, isAtPageStart: true, resume: null, isPageRoot: true)
             .OnSuccessBind(placement =>
             {

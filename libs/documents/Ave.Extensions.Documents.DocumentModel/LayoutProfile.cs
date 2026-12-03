@@ -15,8 +15,8 @@ public sealed record LayoutProfile
     /// <see cref="CellsBesideSlices.GoOn"/>, <see cref="RepeatedHeaderRows.AboveEverySlice"/>,
     /// <see cref="SliceRestEnd.InsideCell"/>, <see cref="CutRowAlignment.RestAlignedInItsPart"/>,
     /// <see cref="InlineBoxSnapping.Exact"/>, <see cref="MarkerSnapping.Exact"/>, <see cref="InkGapBand.AtText"/>,
-    /// <see cref="LineBreakRules.Standard"/>, <see cref="TextAdvances.Shaped"/>, <see cref="TextClip.None"/>, <see cref="GrowthDrift.None"/>, <see cref="PlacedOverflow.Refuse"/> and
-    /// <see cref="PageEndLines.Cut"/>.</summary>
+    /// <see cref="LineBreakRules.Standard"/>, <see cref="TextAdvances.Shaped"/>, <see cref="TextClip.None"/>, <see cref="GrowthDrift.None"/>, <see cref="PlacedOverflow.Refuse"/>,
+    /// <see cref="PageEndLines.Cut"/>, <see cref="PageAreaOverflow.Refuse"/> and <see cref="PageAreaPaintOrder.HeaderBodyFooter"/>.</summary>
     public static LayoutProfile Default { get; } = new();
 
     /// <summary>What happens to an image or a line box taller than the page area (<see cref="DocumentModel.MonolithicOverflow"/>).</summary>
@@ -99,6 +99,14 @@ public sealed record LayoutProfile
     /// <summary>Whether a line of a placed box that a page end cuts stays cut, or starts on the next page
     /// (<see cref="DocumentModel.PageEndLines"/>).</summary>
     public PageEndLines PageEndLines { get; init; } = PageEndLines.Cut;
+
+    /// <summary>Whether a page header or footer whose content passes its fixed height is refused, or cut at its edge
+    /// (<see cref="DocumentModel.PageAreaOverflow"/>).</summary>
+    public PageAreaOverflow PageAreaOverflow { get; init; } = PageAreaOverflow.Refuse;
+
+    /// <summary>Whether a page draws its header, body and footer in that order, or the body first, then the footer, then
+    /// the header (<see cref="DocumentModel.PageAreaPaintOrder"/>).</summary>
+    public PageAreaPaintOrder PageAreaPaintOrder { get; init; } = PageAreaPaintOrder.HeaderBodyFooter;
 }
 
 /// <summary>
@@ -156,6 +164,42 @@ public enum PageEndLines
     /// keeps its height while its lines still move (<c>page-no-grow-cut</c>). A line higher than the page is not moved.
     /// </summary>
     MovedPastHalfThousandthInch,
+}
+
+/// <summary>
+/// What happens to the content of a page header or footer of fixed height (<see cref="PageArea.Height"/>) that needs more
+/// than that height.
+/// </summary>
+public enum PageAreaOverflow
+{
+    /// <summary>The content is refused (<c>Documents.Layout.DoesNotFit</c>): an area never cuts its content.</summary>
+    Refuse,
+
+    /// <summary>
+    /// As ReportViewer prints a report's page header and footer (<c>tools/reference/reportviewer</c>, README, "Page header
+    /// and footer"): the content of an area of fixed height whose content is a placed box (<c>LayoutAlgorithmId.Placed</c>)
+    /// is laid out by the rules of one page, its items growing and pushing as in a body, and the area keeps its height:
+    /// what passes its edge is cut there, and the body does not move (<c>page-hf-content</c>: a box of three lines in a
+    /// header of 30 grows to 46.552 and shows two lines). The area's own background fills it and its centred border
+    /// (<see cref="BorderPlacement.CentredCutByContainer"/>) is cut by it, and its items' centred borders by it too, as a
+    /// body's are (<c>page-hf-1</c>). Each area is drawn under a clip to its own box, the area, and a line of text whose top
+    /// lies at or below the area's bottom edge is not drawn (<c>page-hf-content</c>). Another content, or an
+    /// area that takes the height of its content, is laid out as under <see cref="Refuse"/>.
+    /// </summary>
+    CutAtAreaEdge,
+}
+
+/// <summary>
+/// The order in which a page draws its body and its header and footer areas.
+/// </summary>
+public enum PageAreaPaintOrder
+{
+    /// <summary>The header, then the body, then the footer: the order of the page from top to bottom.</summary>
+    HeaderBodyFooter,
+
+    /// <summary>The body first, then the footer, then the header, as ReportViewer draws a page (<c>tools/reference/reportviewer</c>,
+    /// README, "Page header and footer": <c>page-hf-1</c>, <c>page-hf-3</c>, their drawing order and clips).</summary>
+    BodyFooterHeader,
 }
 
 /// <summary>
@@ -462,7 +506,8 @@ public enum CellsBesideSlices
 /// front-end lays out the top and bottom page-margin boxes as the header and footer areas of a page without top and
 /// bottom margins, so there the body's area is the CSS page area.) Layout places the body inside that area; what passes
 /// its edge is drawn all the same, such as the grid line below a table row placed whole at the top of a page
-/// (<see cref="TableEndOverflow"/>). The header and footer areas are never clipped.
+/// (<see cref="TableEndOverflow"/>). The header and footer areas are not clipped by this policy (but see
+/// <see cref="PageAreaOverflow.CutAtAreaEdge"/>).
 /// </summary>
 public enum BodyClip
 {

@@ -88,6 +88,24 @@ internal static class PlacedLayout
         });
     }
 
+    /// <summary>
+    /// The content of a page header or footer cut at its edge (<see cref="PageAreaOverflow.CutAtAreaEdge"/>): a placed box
+    /// without a placement whose children are placed by the rules of one page, without page ends and without a limit on
+    /// their height, in a fragment as large as the area, whatever they need. The box's own centred border and its
+    /// children's are cut by the area, as a body's are by the body area; what passes the area is drawn and clipped by the
+    /// page (<see cref="PagePainter"/>).
+    /// </summary>
+    /// <param name="environment">The fonts, algorithms and current page.</param>
+    /// <param name="box">The area's content.</param>
+    /// <param name="area">The size of the area.</param>
+    /// <returns>The fragment, or an error.</returns>
+    internal static Result<BoxFragment, Error> InArea(LayoutEnvironment environment, Box box, Size area) =>
+        LayChildren(environment, box, area.Width, null, 0).OnSuccessMap(laid =>
+        {
+            var rect = new Rect(new Point(0, 0), area);
+            return new BoxFragment(box, area, [.. Painted(laid.Items, laid.Origin, rect), .. OwnBorder(box, rect)]);
+        });
+
     /// <summary>The children of a placed box placed (on one sheet over the page ends <paramref name="ends"/>, the box's top
     /// at <paramref name="top"/> on that sheet, when they are given), and its height.</summary>
     private static Result<Laid, Error> LayChildren(LayoutEnvironment environment, Box box, double width, PageEnds? ends, double top)
