@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.ErrorPaths;
@@ -255,7 +256,10 @@ internal static class PlacedLayout
                     return Result<IReadOnlyList<Item>, Error>.Failure(laid.Error);
                 }
 
-                items[index] = new Item(child, placement, index, laid.Value.Top, laid.Value.Top + laid.Value.Fragment.Size.Height, designedBottom, laid.Value.Fragment);
+                // In a list's block the growth of a textbox by the moves of its lines stays in the textbox
+                // (PageEnds.LinesMoveAlone).
+                var alone = ends is { LinesMoveAlone: true } && MovedAlone.TryGetValue(laid.Value.Fragment, out var distance) ? distance.Value : 0;
+                items[index] = new Item(child, placement, index, laid.Value.Top, laid.Value.Top + laid.Value.Fragment.Size.Height - alone, designedBottom, laid.Value.Fragment);
             }
 
             waiting.Enqueue(index, (designedBottom, rank));
@@ -266,9 +270,12 @@ internal static class PlacedLayout
 
     /// <summary>One shown child at the top <see cref="Place"/> gives it, on one sheet over the page ends when they are given:
     /// a child kept whole (<see cref="BreakInside.Avoid"/>) and an image start at the page end they cross when they are, as
-    /// they would be without page ends, not higher than a page (<see cref="PlacedOverflow.SheetCutIntoPages"/>).</summary>
+    /// they would be without page ends, not higher than a page plus <see cref="PlacedPages.KeepAllowance"/>
+    /// (<see cref="PlacedOverflow.SheetCutIntoPages"/>); one that moved so and passes the next page end by that allowance is
+    /// drawn on its own page only (<c>page-keep-limit-rect-028</c>).</summary>
     private static Result<(double Top, BoxFragment Fragment), Error> LayOutAt(LayoutEnvironment environment, Box child, Placement placement, PageEnds? ends, double offset, double top)
     {
+        var moved = false;
         if (ends is not null && (child.Style.BreakInside == BreakInside.Avoid || child.Layout == LayoutAlgorithmId.Image))
         {
             var natural = LayOut(environment, child, placement, null, 0);
@@ -278,13 +285,21 @@ internal static class PlacedLayout
             }
 
             var height = natural.Value.Size.Height;
-            if (Fitting.Fits(height, ends.Step) && ends.Crosses(offset + top, height))
+            if (PlacedPages.KeepFits(height, ends) && ends.Crosses(offset + top, height) && !ends.IsStart(offset + top))
             {
-                top = ends.EndAfter(offset + top) - offset;
+                (top, moved) = (ends.EndAfter(offset + top) - offset, true);
             }
         }
 
-        return LayOut(environment, child, placement, ends, offset + top).OnSuccessMap(fragment => (top, fragment));
+        return LayOut(environment, child, placement, ends, offset + top).OnSuccessMap(fragment =>
+        {
+            if (moved && PlacedPages.Overhangs(fragment.Size.Height, ends!) && !PlacedPages.Parts.TryGetValue(fragment, out _))
+            {
+                PlacedPages.OnPageOnly(fragment, ends!.PageOf(offset + top));
+            }
+
+            return (top, fragment);
+        });
     }
 
     /// <summary>One shown child at the width of its place, with unlimited height, without its centred border (which takes no
@@ -323,6 +338,10 @@ internal static class PlacedLayout
             }
 
             var laid = new BoxFragment(child, new Size(fragment.Size.Width, height), fragment.Children, fragment.Border, fragment.IsRepeated);
+            if (ends is { LinesMoveAlone: true } && placement.Grows && moves.Count > 0)
+            {
+                MovedAlone.AddOrUpdate(laid, new StrongBox<double>(moves.Sum(move => move.Distance)));
+            }
             if (ends is null)
             {
                 return Result<BoxFragment, Error>.Success(laid);
@@ -361,7 +380,7 @@ internal static class PlacedLayout
     /// top at <paramref name="at"/>; null when it fails (its first layout succeeded, so it keeps that one).</summary>
     internal static BoxFragment? LaidOnSheet(LayoutEnvironment environment, Box box, double width, PageEnds ends, double at)
     {
-        var laid = LayChildren(environment, box, width, ends, at);
+        var laid = LayChildren(environment, box, width, ends with { LinesMoveAlone = true }, at);
         if (laid.IsFailure)
         {
             return null;
@@ -370,6 +389,10 @@ internal static class PlacedLayout
         var container = new Rect(new Point(0, 0), new Size(width, laid.Value.Height));
         return new BoxFragment(box, new Size(width, laid.Value.Height), [.. Painted(laid.Value.Items, laid.Value.Origin, container)], box.Style.Border);
     }
+
+    /// <summary>How much a textbox in a list's block grew by the moves of its lines at page ends, which does not reach its
+    /// container (<see cref="PageEnds.LinesMoveAlone"/>).</summary>
+    private static readonly ConditionalWeakTable<BoxFragment, StrongBox<double>> MovedAlone = new();
 
     /// <summary>The drift, <see cref="GrowthDrift.TenThousandthMillimetre"/>: 0.0001 mm in points.</summary>
     internal const double Drift = 0.0001 * 72 / 25.4;
