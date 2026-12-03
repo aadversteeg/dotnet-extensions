@@ -511,6 +511,11 @@ internal sealed class RdlBoxTranslation
             [body], At(definition.Frame.Position));
     }
 
+    /// <summary>A cell's textbox with <c>KeepTogether</c> keeps its cell whole, so its row moves whole to the page end it
+    /// crosses (shown by <c>data-edges</c> and <c>data-table-groups-subset</c>, whose textboxes all have it, as the report
+    /// designer writes by default; not measured apart).</summary>
+    private static BreakInside KeptWhole(RdlEvaluatedItem item) => item.Definition.Frame.KeepTogether == true ? BreakInside.Avoid : BreakInside.Auto;
+
     /// <summary>The leaf members of a row hierarchy in order: one per design row.</summary>
     private static IEnumerable<RdlTablixMember> Leaves(IEnumerable<RdlTablixMember> members) =>
         members.SelectMany(member => member.Members.Count > 0 ? Leaves(member.Members) : [member]);
@@ -536,13 +541,13 @@ internal sealed class RdlBoxTranslation
                 var inner = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow,
                     BoxStyle.Initial with { Placement = new Placement(Length.Zero, Length.Zero, Length.FromPoints(width), height) { Grows = false }, Padding = PaddingOf(fixedText.Definition.Frame.Style) },
                     Paragraph(fixedText), At(position));
-                return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, Decorated(cellStyle, fixedText) with { Span = new CellSpan(span, 1) },
+                return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, Decorated(cellStyle, fixedText) with { Span = new CellSpan(span, 1), BreakInside = KeptWhole(fixedText) },
                     [new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [inner], At(position))], At(position));
             }
 
             case RdlEvaluatedTextbox textbox:
                 return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow,
-                    Decorated(cellStyle, textbox) with { Padding = PaddingOf(textbox.Definition.Frame.Style), Span = new CellSpan(span, 1) },
+                    Decorated(cellStyle, textbox) with { Padding = PaddingOf(textbox.Definition.Frame.Style), Span = new CellSpan(span, 1), BreakInside = KeptWhole(textbox) },
                     Paragraph(textbox), At(position));
             case RdlEvaluatedRectangle rectangle:
             {
