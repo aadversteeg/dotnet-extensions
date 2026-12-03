@@ -282,6 +282,7 @@ public class PageTemplateTests
     [Theory]
     [InlineData(3, true, false, false, new[] { "First" })]
     [InlineData(3, false, false, false, new[] { "Every" })]
+    [InlineData(3, true, false, true, new[] { "First" })]
     [InlineData(8, true, false, true, new[] { "First", "Last" })]
     [InlineData(8, false, false, true, new[] { "Every", "Last" })]
     [InlineData(13, true, false, false, new[] { "First", "Every", "Every" })]
