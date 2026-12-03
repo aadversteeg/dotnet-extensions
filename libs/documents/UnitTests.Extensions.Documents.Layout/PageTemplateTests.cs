@@ -334,6 +334,7 @@ public class PageTemplateTests
     [InlineData("last-missing")]
     [InlineData("last-measured")]
     [InlineData("template-measured")]
+    [InlineData("both-measured")]
     [InlineData("only-other-height")]
     [InlineData("only-against-template")]
     public void A_last_or_only_page_template_that_could_change_the_body_height_is_refused(string what)
@@ -346,6 +347,7 @@ public class PageTemplateTests
             "last-missing" => page with { LastPage = new PageTemplate(Header(60, "Last"), Header(70, "Foot")) },
             "last-measured" => page with { LastPage = new PageTemplate(Header(60, "Last") with { Height = null }, null) },
             "template-measured" => page with { Template = new PageTemplate(Header(50, "Every") with { Height = null }, null), LastPage = Last },
+            "both-measured" => page with { Template = new PageTemplate(Header(50, "Every") with { Height = null }, null), LastPage = new PageTemplate(Header(60, "Last") with { Height = null }, null) },
             "only-other-height" => page with { FirstPage = First, OnlyPage = new PageTemplate(Header(80, "Only") with { Height = 13.Pt() }, null) },
             _ => page with { OnlyPage = new PageTemplate(null, null) },
         };
@@ -354,6 +356,7 @@ public class PageTemplateTests
 
         error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Length);
         error.Message.Should().Contain(what.StartsWith("only", StringComparison.Ordinal) ? "only-page" : "last-page");
+        error.Message.Should().Contain(what.EndsWith("measured", StringComparison.Ordinal) ? "must each have a fixed height" : "they must be as high");
     }
 
     [Fact]
