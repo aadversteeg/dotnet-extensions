@@ -66,7 +66,7 @@ public static class RdlRendering
         ArgumentNullException.ThrowIfNull(options);
         return RdlBoxGenerator.Generate(report, data, new RdlBoxOptions { Fonts = options.Fonts })
             .OnSuccessBind(boxes => DocumentLayout.Run(boxes.Document, LayoutEnvironment.Create(boxes.Fonts) with { MaxPages = options.MaxPages })
-                .MapError(error => RenderErrors.SecondPage(RenderErrors.PageLimit(error, $"{nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.MaxPages)}"), boxes.Document))
+                .MapError(error => RenderErrors.PageLimit(error, $"{nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.MaxPages)}"))
                 .OnSuccessMap(pages => (new RdlRendered<PageDocument>(pages, boxes.Diagnostics), boxes.Document)));
     }
 
