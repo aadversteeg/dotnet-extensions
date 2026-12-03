@@ -337,6 +337,7 @@ public class PageTemplateTests
     [InlineData("both-measured")]
     [InlineData("only-other-height")]
     [InlineData("only-against-template")]
+    [InlineData("only-against-first")]
     public void A_last_or_only_page_template_that_could_change_the_body_height_is_refused(string what)
     {
         var document = Document(Paragraph(1, "Body"));
@@ -349,6 +350,7 @@ public class PageTemplateTests
             "template-measured" => page with { Template = new PageTemplate(Header(50, "Every") with { Height = null }, null), LastPage = Last },
             "both-measured" => page with { Template = new PageTemplate(Header(50, "Every") with { Height = null }, null), LastPage = new PageTemplate(Header(60, "Last") with { Height = null }, null) },
             "only-other-height" => page with { FirstPage = First, OnlyPage = new PageTemplate(Header(80, "Only") with { Height = 13.Pt() }, null) },
+            "only-against-first" => page with { FirstPage = new PageTemplate(Header(60, "First") with { Height = 20.Pt() }, null), OnlyPage = Only },
             _ => page with { OnlyPage = new PageTemplate(null, null) },
         };
 
@@ -357,6 +359,20 @@ public class PageTemplateTests
         error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Length);
         error.Message.Should().Contain(what.StartsWith("only", StringComparison.Ordinal) ? "only-page" : "last-page");
         error.Message.Should().Contain(what.EndsWith("measured", StringComparison.Ordinal) ? "must each have a fixed height" : "they must be as high");
+    }
+
+    /// <summary>The only-page template stands in for the first page's: it must take the first page's heights, not those
+    /// of the template of every page.</summary>
+    [Fact]
+    public void An_only_page_template_as_high_as_the_first_page_s_is_accepted_where_the_others_differ()
+    {
+        var first = new PageTemplate(Header(60, "First") with { Height = 20.Pt() }, null);
+        var only = new PageTemplate(Header(80, "Only") with { Height = 20.Pt() }, null);
+
+        var pages = Paginate(WithAll(Document(Paragraph(1, Words(3), Narrow)), first, null, only)).Value;
+
+        pages.Select(page => TextOf(page.Header!.Fragment)).Should().Equal("Only");
+        pages[0].Root.Offset.Y.Should().Be(10 + 20);
     }
 
     [Fact]
