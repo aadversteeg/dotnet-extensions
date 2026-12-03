@@ -2819,7 +2819,7 @@ def check_grown_row_cells():
                          for p, t, b in fills_by_page(case, colour))
                 good += ok
                 if not ok:
-                    notes.append(f"{case} page {page}: no fill {colour} around the clip {top}..{bottom}")
+                    notes.append(f"{case} page {page}: no fill {colour} on the clip {top}..{bottom}")
             total += 1
             good += any(p == page and abs(t - (top - 2)) <= EPSILON for p, t, _ in rows_)
         if case == "table-cell-grown":
@@ -2837,7 +2837,7 @@ def check_grown_row_cells():
 
 
 def introspective_sort(items, key):
-    """The order an introspective sort leaves: insertion sort for 16 items or fewer, else a partition around the
+    """The order an introspective sort leaves: insertion sort for 16 items or fewer, else a partition on the
     median of the first, middle and last item (quicksort), heapsort past a depth of 2 log2(n)."""
     keys = list(items)
 
