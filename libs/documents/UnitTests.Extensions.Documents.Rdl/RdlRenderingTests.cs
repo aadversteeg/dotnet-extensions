@@ -4,6 +4,7 @@ using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.Documents.Fonts;
 using Ave.Extensions.Documents.Layout;
+using Ave.Extensions.Documents.PageModel;
 using Ave.Extensions.Documents.Pdf;
 using Ave.Extensions.Documents.Rdl;
 using Ave.Extensions.Documents.Rdl.Boxes;
@@ -152,6 +153,81 @@ public class RdlRenderingTests
         parts.Should().OnlyContain(part => Metadata(part, ErrorMetadataKeys.SourceFile) == "test.rdlc");
         RdlBoxGenerator.Generate(report, Rows(), new RdlBoxOptions { Fonts = new FontSet([TestFonts.Regular, TestFonts.Italic]) }).Error.Parts()
             .Should().ContainSingle().Which.Message.Should().Contain("Arial");
+    }
+
+    /// <summary>A page header or footer of the given height, its two settings (absent when null), its fill, one textbox.</summary>
+    private static string Section(string element, double height, bool? first, bool? last, string fill = "#C0C0C0", string name = "") =>
+        $"<{element}><Height>{height.ToString(System.Globalization.CultureInfo.InvariantCulture)}pt</Height>"
+        + (first is { } f ? $"<PrintOnFirstPage>{(f ? "true" : "false")}</PrintOnFirstPage>" : string.Empty)
+        + (last is { } l ? $"<PrintOnLastPage>{(l ? "true" : "false")}</PrintOnLastPage>" : string.Empty)
+        + $"<ReportItems>{Textbox(name.Length > 0 ? name : element + "Text", "t")}</ReportItems><Style><BackgroundColor>{fill}</BackgroundColor></Style></{element}>";
+
+    private static StyledDocument DocumentOf(RdlReport report) =>
+        RdlBoxGenerator.Generate(report, Rows(), new RdlBoxOptions { Fonts = Options.Fonts }).Value.Document;
+
+    private static bool Prints(PageArea? area) => area is { Content.Children.Count: > 0 };
+
+    /// <summary>The reference's "Page header and footer": on the pages between both print (Template); on the first page of a
+    /// longer report each by its own PrintOnFirstPage, on the last by its own PrintOnLastPage; on a report of one page the
+    /// header by PrintOnFirstPage and the footer by PrintOnLastPage; where one does not print its area stays, empty, at its
+    /// height; an absent setting counts as false.</summary>
+    [Theory]
+    [InlineData(true, false, false, true)]
+    [InlineData(false, true, true, false)]
+    [InlineData(false, false, false, false)]
+    [InlineData(true, true, true, true)]
+    [InlineData(null, null, null, null)]
+    public void The_print_settings_of_header_and_footer_give_the_four_page_templates(bool? headerFirst, bool? headerLast, bool? footerFirst, bool? footerLast)
+    {
+        var page = DocumentOf(Report(Textbox("A", "a"), page: Section("PageHeader", 30, headerFirst, headerLast) + Section("PageFooter", 25, footerFirst, footerLast, "#909090"))).Page;
+
+        (Prints(page.Template.Header), Prints(page.Template.Footer)).Should().Be((true, true));
+        (Prints(page.FirstPage!.Header), Prints(page.FirstPage.Footer)).Should().Be((headerFirst == true, footerFirst == true));
+        (Prints(page.LastPage!.Header), Prints(page.LastPage.Footer)).Should().Be((headerLast == true, footerLast == true));
+        (Prints(page.OnlyPage!.Header), Prints(page.OnlyPage.Footer)).Should().Be((headerFirst == true, footerLast == true));
+        new[] { page.Template, page.FirstPage, page.LastPage, page.OnlyPage }.Should().OnlyContain(template => template.Header!.Height == 30.Pt() && template.Footer!.Height == 25.Pt());
+    }
+
+    [Fact]
+    public void A_report_without_header_and_footer_keeps_one_template()
+    {
+        var page = DocumentOf(Report(Textbox("A", "a"))).Page;
+
+        page.Template.Should().Be(PageTemplate.Empty);
+        (page.FirstPage, page.LastPage, page.OnlyPage).Should().Be(((PageTemplate?)null, (PageTemplate?)null, (PageTemplate?)null));
+    }
+
+    [Fact]
+    public void A_header_alone_gives_templates_without_a_footer()
+    {
+        var page = DocumentOf(Report(Textbox("A", "a"), page: Section("PageHeader", 30, true, false))).Page;
+
+        new[] { page.Template, page.FirstPage!, page.LastPage!, page.OnlyPage! }.Should().OnlyContain(template => template.Footer == null && template.Header!.Height == 30.Pt());
+        Prints(page.LastPage!.Header).Should().BeFalse();
+    }
+
+    /// <summary><c>page-hf-split-3</c> rendered: the header on page 1 and 2, the footer on pages 2 and 3, the body area 50 to
+    /// 155 on every page.</summary>
+    [Fact]
+    public void A_report_of_three_pages_prints_header_and_footer_by_their_settings()
+    {
+        var report = Report(Textbox("A", "a") + Textbox("B", "b", top: 230), height: 260, page: Section("PageHeader", 30, true, false) + Section("PageFooter", 25, false, true, "#909090"));
+        var pages = RdlRendering.ToPages(report, Rows(), Options).Value.Output.Pages;
+
+        pages.Should().HaveCount(3);
+        pages.Select(page => page.Items.OfType<FillRectangle>().Count(fill => fill.Color == new Color(0xC0, 0xC0, 0xC0))).Should().Equal(1, 1, 0);
+        pages.Select(page => page.Items.OfType<FillRectangle>().Count(fill => fill.Color == new Color(0x90, 0x90, 0x90))).Should().Equal(0, 1, 1);
+        pages.Should().OnlyContain(page => page.Items.OfType<ClipStart>().First().Area == new Rect(new Point(20, 50), new Size(260, 105)));
+    }
+
+    [Fact]
+    public void A_header_whose_background_is_an_expression_is_refused()
+    {
+        var section = "<PageHeader><Height>30pt</Height><Style><BackgroundColor>=\"Red\"</BackgroundColor></Style></PageHeader>";
+        var parts = Parts(RdlBoxGenerator.Generate(Report(Textbox("A", "a"), page: section), Rows(), new RdlBoxOptions { Fonts = Options.Fonts }).Error);
+
+        parts.Should().ContainSingle().Which.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+        Metadata(parts[0], ErrorMetadataKeys.Value).Should().Be("PageHeader");
     }
 
     [Fact]
