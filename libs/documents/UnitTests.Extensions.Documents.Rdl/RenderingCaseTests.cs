@@ -258,7 +258,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-image-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | the print clips a picture to its box on the page that draws it, which the engine does not draw (the image algorithm, as image-sizing); the places are equal
         page-image-list-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | as page-image-cross: the print's clip of the picture in the list's block is not drawn; the places are equal
         page-image-proportional-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | as page-image-cross: the print's clip of the picture is not drawn; the places are equal
-        page-image-tall | open | boxes 180/400 (0 0 0 -40) text 0; images 2, clips 2 | a picture higher than a page, 20 x 40 px in a box of 80 x 180 pt with Fit: the engine keeps its proportions (80 x 160 pt), where the print stretches it to the box (the stretched fit is not built here); the print's clip of the picture is not drawn either
+        page-image-tall | open | boxes 180/360 (0 0 0 0) text 0; clips 2 | as page-image-cross: a picture higher than a page, stretched to its box of 80 x 180 pt and cut on both pages at the places of the print; only the print's clip of the picture is not drawn
         page-keep-beside | equal | 0
         page-keep-limit-h | equal | 0
         page-keep-limit-hf-h | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
