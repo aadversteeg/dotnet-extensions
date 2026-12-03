@@ -272,6 +272,7 @@ internal static class PlacedPages
 
         var placed = new List<(double Top, BoxFragment Row)>(rows.Count);
         var tops = new List<double>(rows.Count);
+        var heights = new List<Func<int, double>>(rows.Count);
         var before = new List<BoxFragment>(rows.Count);
         var (y, held, heldEnd) = (rows[0].Group.Offset.Y + rows[0].Row.Offset.Y, -1, 0.0);
         var clipsText = environment.Profile.TextClip == TextClip.ContentBox;
@@ -327,7 +328,8 @@ internal static class PlacedPages
                 (origin, sum, extra) = (y, 0f, 0.0);
             }
 
-            var (row, byLines) = Row(environment, box, ends, at + y);
+            var (row, byLines, heightOn) = Row(environment, box, ends, at + y);
+            heights.Add(heightOn);
             placed.Add((drift ? Drifted(at, origin, sum) : y, row));
             tops.Add(y);
             before.Add(byLines && row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height, clipsText) : row);
@@ -378,7 +380,14 @@ internal static class PlacedPages
             }
 
             var shownPage = page;
-            (double Top, BoxFragment Row) Drawn(int index) => ends.PageOf(at + tops[index]) == shownPage ? (placed[index].Top, before[index]) : placed[index];
+            (double Top, BoxFragment Row) Drawn(int index)
+            {
+                var (from, to) = (ends.PageOf(at + tops[index]), ends.PageOf(Math.Max(at + tops[index], at + tops[index] + placed[index].Row.Size.Height - Fitting.TolerancePoints)));
+                return shownPage == from ? (placed[index].Top, before[index])
+                    : shownPage < to && heights[index](shownPage) < placed[index].Row.Size.Height - Fitting.TolerancePoints ? (placed[index].Top, Stretched(placed[index].Row, heights[index](shownPage), clipsText))
+                    : placed[index];
+            }
+
             var partTop = Drawn(first).Top;
             var partBottom = Drawn(last).Top + Drawn(last).Row.Size.Height;
             var cut = CentredBorders.WithCellBorders(
@@ -504,8 +513,9 @@ internal static class PlacedPages
 
     /// <summary>A row at <paramref name="at"/> on the sheet: each cell's lines moved at the page ends, or its placed items
     /// placed on the sheet, and the row as high as its cells then need, every cell as high as the row.</summary>
-    private static (BoxFragment Row, bool ByLines) Row(LayoutEnvironment environment, BoxFragment row, PageEnds ends, double at)
+    private static (BoxFragment Row, bool ByLines, Func<int, double> HeightOn) Row(LayoutEnvironment environment, BoxFragment row, PageEnds ends, double at)
     {
+        var known = new List<(double Base, List<(int Page, double Distance)> Moves)>();
         var least = row.Box.Style.TableHeight?.Points ?? 0;
         var height = row.Size.Height;
         var byLines = false;
@@ -519,13 +529,22 @@ internal static class PlacedPages
             }
 
             var own = cell.Children.Select(inside => inside.Offset.Y + inside.Fragment.Size.Height).DefaultIfEmpty(0).Max() + cell.Box.Style.Padding.Bottom.Points;
-            var (moved, distance, lines) = Cell(environment, cell, ends, at + child.Offset.Y);
+            var moves = new List<(int Page, double Distance)>();
+            var (moved, distance, lines) = Cell(environment, cell, ends, at + child.Offset.Y, moves);
+            if (distance > 0)
+            {
+                known.Add((Math.Max(least, own), moves));
+            }
+
             height = distance > 0 ? Math.Max(height, Math.Max(least, own) + distance) : height;
             byLines |= lines && distance > 0;
             cells.Add(child with { Fragment = moved });
         }
 
-        return (Stretched(new BoxFragment(row.Box, row.Size, [.. cells], row.Border, row.IsRepeated), height, environment.Profile.TextClip == TextClip.ContentBox), byLines);
+        // On page p the row is as high as the moves of its lines at the ends of the pages before p make it (the moves at
+        // its own page's end and later are not known there).
+        double HeightOn(int page) => Math.Max(row.Size.Height, known.Select(cell => cell.Base + cell.Moves.Where(move => move.Page < page).Sum(move => move.Distance)).DefaultIfEmpty(0).Max());
+        return (Stretched(new BoxFragment(row.Box, row.Size, [.. cells], row.Border, row.IsRepeated), height, environment.Profile.TextClip == TextClip.ContentBox), byLines, HeightOn);
     }
 
     /// <summary>A row drawn at <paramref name="height"/>, every cell as high; under <see cref="TextClip.ContentBox"/> the
@@ -543,7 +562,7 @@ internal static class PlacedPages
     /// <summary>A cell at <paramref name="at"/> on the sheet: a placed box in it (the block of a list, the box of a picture)
     /// places its items on the sheet; otherwise its lines move (<see cref="LayoutProfile.PageEndLines"/>). Returns the cell
     /// and how much more room its content takes.</summary>
-    private static (BoxFragment Cell, double Moved, bool ByLines) Cell(LayoutEnvironment environment, BoxFragment cell, PageEnds ends, double at)
+    private static (BoxFragment Cell, double Moved, bool ByLines) Cell(LayoutEnvironment environment, BoxFragment cell, PageEnds ends, double at, List<(int Page, double Distance)> moves)
     {
         var children = new List<PlacedFragment>(cell.Children.Count);
         var (grown, placedAgain) = (0.0, false);
@@ -574,7 +593,7 @@ internal static class PlacedPages
             return (cell, 0, false);
         }
 
-        var (lines, distance) = MoveLines(cell, ends, at);
+        var (lines, distance) = MoveLines(cell, ends, at, moves);
         return (lines, distance, true);
     }
 
