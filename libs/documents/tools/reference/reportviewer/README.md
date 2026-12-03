@@ -651,14 +651,17 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
   designed height or more, and the sum, from the table's top, is kept as a single-precision number. What the cases pin,
   each with what its alternative misses by: single precision (a sum in double precision misses by 0.025), millimetres
   (the same sum in points misses by 0.020), from the table's top (from the page's or the body's top misses by 0.012 in
-  `drift-table-offset`), and the 0.0001 mm only on rows that grow (on no row the model misses by 0.062, on every row by
-  0.111). What they do not pin: the constant (0.95 to 1.1 times 0.0001 mm all stay within the bound, and 1.05 to 1.1
-  gives more of the printed digits), whether the 0.0001 is added before or after the step is made single precision, and
-  whether the row height itself is single precision. The model gives the printed digits of only 768 of the 2,121 tops of
-  the nine first tables and lists, and its misses lean one way (the print about 0.0007 lower on tables whose rows grow).
-  Rows of exactly their text add the 0.0001 mm too, so "or more" holds: rows designed 18.184 holding one line drift
-  0.094 after 279 rows, 0.000330 pt per row (`drift-table-exact-rows`: within 0.0011 with the 0.0001 mm, 0.090 off
-  without it). Fitted by least squares over rows 0 to 178, rows of two lines drift 0.000319 pt per row (0.000315 from
+  `drift-table-offset`), and the 0.0001 mm only on rows that grow (on no row the model misses by 0.062 on the first
+  eight tables and by 0.090 with `drift-table-exact-rows`, on every row by 0.111). What they do not pin: the constant
+  (about 0.974 to 1.053 times 0.0001 mm stay within the bound; at 0.971 and below `drift-table-exact-rows` misses by
+  0.0148, at 0.972 `drift-table-mixed-rows` by 0.0027, from 1.054 to 1.115 `drift-table-exact-rows` by 0.0021 to
+  0.0025; and 1.05 gives more of the printed digits), whether the 0.0001 is added before or after the step is made
+  single precision, and whether the row height itself is single precision. The model gives the printed digits of only
+  768 of the 2,121 tops of the nine first tables and lists, and its misses lean one way (the print about 0.0007 lower
+  on tables whose rows grow). Rows of exactly their text add the 0.0001 mm too, so "or more" holds: rows designed
+  18.184 holding one line drift 0.094 after 279 rows, 0.000337 pt per row from the end point, 0.000330 fitted over rows
+  0 to 178 and 0.000348 over all 280 (`drift-table-exact-rows`: within 0.0011 with the 0.0001 mm, 0.090 off without
+  it). Fitted by least squares over rows 0 to 178, rows of two lines drift 0.000319 pt per row (0.000315 from
   the end point) and stop rising at row 179, 2044 mm under the table's top, where the steps of a single-precision
   millimetre number turn coarse (`drift-table`, `drift-table-offset`, `drift-table-one-grows`: a cell of one line beside
   the growing one changes nothing; `drift-list`: list blocks the same); rows of three lines keep rising past it (0.045
@@ -780,8 +783,8 @@ designed by". Growth: three lines make a box 26.552 pt higher than its designed 
   way), then an introspective sort of that result by `ZIndex` (absent counts as 0). The second sort keeps no order among
   items of equal `ZIndex`, so past 16 items the order by top and left is lost even when no item has a `ZIndex`: of 17
   boxes at lefts 0 to 16 the boxes are drawn in the order of their lefts 0, 14, 13, 12, 11, 10, 9, 15, 8, 6, 5, 4, 3, 2,
-  1, 7, 16, whatever their order in the definition, so the box at left 14, drawn third, lies under the box at left 1,
-  drawn sixteenth (`order-many-*`: 36 cases of 16, 17, 40 and 200 boxes, all as the two sorts give them; 17 boxes at one
+  1, 7, 16, whatever their order in the definition, so the box at left 14, drawn second, lies under the box at left 1,
+  drawn fifteenth (`order-many-*`: 36 cases of 16, 17, 40 and 200 boxes, all as the two sorts give them; 17 boxes at one
   place are drawn in definition order, as both sorts leave it so; `verify.py` checks every case). So the visible order
   of overlapping items does go against top and left past 16 items; it never goes against `ZIndex`. The same holds inside
   a rectangle (`order-many-17-left-rect`: the order of 17 above; `order-many-40-mixed-rect`) and for items of mixed
@@ -1009,9 +1012,10 @@ predicts every fill on every page and every line of the textboxes outside tables
 - An item that a growing item in a header or a footer pushes is drawn, cut at their bottom, when its new top lies more
   than about 0.028 above that bottom, and left out otherwise; 0.01 mm (0.0283), the allowance of `KeepTogether`, fits.
   In sections of 40, pushed to 34.368, 36, 38, 39, 39.5, 39.9, 39.93, 39.95, 39.96 and 39.97 it is drawn, to 39.9725,
-  39.975, 39.98, 39.985, 39.99, 39.999, 40 and 48.552 it is not, the header and the footer alike
-  (`page-hf-push-partial`, `-edge`, `-to-*`, `-at`, `page-hf-push`; the new top includes the 0.0003 that a grown box
-  adds, so the cut lies between 0.027 and 0.030 above the bottom). Its text line is drawn only when the line's top,
+  39.975, 39.98, 39.985, 39.99, 39.999, 40 and 48.552 it is not (`page-hf-push-partial`, `-edge`, `-to-*`, `-at`,
+  `page-hf-push`; the new top includes the 0.0003 that a grown box adds). The header's cases alone put the cut between
+  0.027 and 0.050 above the bottom, the footer's alone between 0.025 and 0.030; one cut fits both, and the two together
+  put it between 0.027 and 0.030. Its text line is drawn only when the line's top,
   under the padding, lies above the bottom: pushed to 36 its line shows, pushed to 38 only its fill does (`verify.py`
   checks these and the two before).
 - Each page draws the body first, then the footer, then the header, each with its items before its own border
