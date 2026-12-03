@@ -8,9 +8,11 @@ Needs fontTools; the font, the kerning and the case sentences come from make-cas
 """
 
 import importlib.util
+import json
 import math
 import os
 import re
+import struct
 import sys
 
 from fontTools.ttLib import TTFont
@@ -130,6 +132,11 @@ _sub_spec = importlib.util.spec_from_file_location("make_subreport_cases", os.pa
 subs = importlib.util.module_from_spec(_sub_spec)
 _sub_spec.loader.exec_module(subs)
 
+_table_pages_spec = importlib.util.spec_from_file_location("make_table_page_cases",
+                                                           os.path.join(HERE, "make-table-page-cases.py"))
+table_pages = importlib.util.module_from_spec(_table_pages_spec)
+_table_pages_spec.loader.exec_module(table_pages)
+
 
 def mil(value):
     """To the nearest mil (1/1000 in), ties away from zero."""
@@ -236,12 +243,18 @@ def grid_top(case, baseline):
         design = dict(design, PageHeader=design.get("Parent.PageHeader"), PageFooter=design.get("Parent.PageFooter"))
     elif case in paged.cases():
         design = {item["name"]: item for item in paged.DESIGNS[paged.cases()[case][0]]}
+    elif case in table_pages.DESIGNS:
+        design = {item["name"]: item for item in table_pages.DESIGNS[case]}
     else:
         return ORIGIN
     page_height = design["Body"]["page"][1]
     header = design["PageHeader"]["height"] if design.get("PageHeader") else 0
     footer = design["PageFooter"]["height"] if design.get("PageFooter") else 0
     if header and baseline < ORIGIN + header:
+        return ORIGIN
+    if header and case in table_pages.DESIGNS and baseline < ORIGIN + header + FIRST_BASELINE_10 + 2:
+        # A line of a header item that grew past the header's bottom (page-hf-push): above the first baseline a box
+        # at the body area's top can have, it is the header's.
         return ORIGIN
     if footer and baseline >= page_height - ORIGIN - footer:
         return page_height - ORIGIN - footer
@@ -2695,6 +2708,337 @@ def check_null_row():
            good, len(rows) + 1)
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Table and page cases (make-table-page-cases.py).
+
+# KeepTogether on an item: the limit is the body height on a page plus 0.01 mm.
+KEEP_ALLOWANCE = 0.01 * 72 / 25.4
+SMALL_H = 160
+# The first baseline of Lato 10 pt below the top of the content box, as placed (padding 2 on the body grid).
+FIRST_BASELINE_10 = 11.176
+
+
+def element_colour(case, name, tag="Textbox"):
+    """The background colour (lower case) of the element `tag` named `name` in the case's definition; for a rectangle
+    its own, after its items."""
+    with open(os.path.join(HERE, "cases", case + ".rdlc"), encoding="utf-8") as file:
+        text = file.read()
+    element = re.search(rf'<{tag} Name="{name}">((?:(?!</{tag}>).)*)</{tag}>', text, re.S).group(1)
+    if tag == "Rectangle" and "</ReportItems>" in element:
+        element = element.rsplit("</ReportItems>", 1)[1]
+    return re.search(r"<BackgroundColor>(#[0-9A-Fa-f]{6})</BackgroundColor>", element).group(1).lower()
+
+
+def fills_by_page(case, colour):
+    return [(int(p[1]), float(p[3]), float(p[5])) for p in
+            (line.split() for line in open(os.path.join(MEASURED, case + ".shapes.txt"), encoding="utf-8"))
+            if p[0] == "fill" and p[6] == colour]
+
+
+def cell_keep_cases():
+    """case -> (textbox of the item that crosses the first page end, its top on the body, its height as laid out
+    without page ends, whether it or a cell of its row is kept)."""
+    grown = layout.grown
+    cases_ = {}
+    for name, kept in (("none", False), ("one", True), ("all", True), ("other", True)):
+        cases_[f"page-cell-keep-{name}"] = ("Tr1c0", 150, grown(3), kept)
+    cases_["page-cell-keep-other-short"] = ("Tr1c0", 140, grown(5), True)
+    cases_["page-cell-keep-growth"] = ("Tr1c0", 140, grown(3), True)
+    cases_["page-cell-keep-box"] = ("Tr1c0", 130, 40, True)
+    cases_["page-cell-keep-box-none"] = ("Tr1c0", 130, 40, False)
+    cases_["page-cell-keep-tall"] = ("Tr1c0", 150, grown(15), True)
+    cases_["page-cell-keep-lines-ten"] = ("Tr1c0", 150, grown(10), True)
+    cases_["page-cell-keep-lines-eleven"] = ("Tr1c0", 150, grown(11), True)
+    cases_["page-cell-keep-limit-h"] = ("Tr1c0", 120, 160, True)
+    cases_["page-cell-keep-limit-over"] = ("Tr1c0", 120, 160.5, True)
+    for extra in ("01", "02", "025", "027", "028", "029", "03", "035", "036", "04", "05", "1", "25"):
+        cases_[f"page-cell-keep-limit-{extra}"] = ("Tr1c0", 120, 160 + float("0." + extra), True)
+    for name, kept in (("header", True), ("header-alone", True), ("header-after", False)):
+        cases_[f"page-cell-keep-{name}"] = ("Tr0c0", 120, grown(3), kept)
+    cases_["page-cell-keep-group"] = ("Tr1c0", 150, grown(3), True)
+    cases_["page-cell-keep-group-none"] = ("Tr1c0", 150, grown(3), False)
+    cases_["page-cell-keep-list"] = ("Kept", 130, grown(3), True)
+    cases_["page-cell-keep-list-none"] = ("Kept", 130, grown(3), False)
+    return cases_
+
+
+def keep_moves(top, height, kept, h=SMALL_H):
+    """KeepTogether moves an item (a kept textbox, or the row of a kept cell) to the page end when its box as laid out
+    without page ends crosses the page end and it is not higher than the body height on a page plus 0.01 mm."""
+    return kept and top < h < top + height and height <= h + KEEP_ALLOWANCE
+
+
+def check_cell_keep():
+    good = total = 0
+    notes = []
+    for case, (textbox, top, height, kept) in cell_keep_cases().items():
+        colour = element_colour(case, textbox)
+        tops = [t for page, t, _ in fills_by_page(case, colour) if page == 2]
+        expected = ORIGIN if keep_moves(top, height, kept) else ORIGIN + top - SMALL_H
+        total += 1
+        if tops and abs(min(tops) - expected) <= EPSILON:
+            good += 1
+        else:
+            notes.append(f"{case}: {textbox} on page 2 from {min(tops) if tops else None}, expected {expected:.3f}")
+    rectangle_cases = [c for c in os.listdir(os.path.join(HERE, "cases")) if c.startswith("page-keep-limit-rect-")]
+    for file in sorted(rectangle_cases):
+        case = file[:-len(".json")] if file.endswith(".json") else None
+        if not case:
+            continue
+        height = 160 + float("0." + case.rsplit("-", 1)[1])
+        tops = [t for page, t, _ in fills_by_page(case, element_colour(case, "R", "Rectangle")) if page == 2]
+        expected = ORIGIN if keep_moves(100, height, True) else ORIGIN + 100 - SMALL_H
+        total += 1
+        if tops and abs(min(tops) - expected) <= EPSILON:
+            good += 1
+        else:
+            notes.append(f"{case}: R on page 2 from {min(tops) if tops else None}, expected {expected:.3f}")
+    report("Table and page: KeepTogether on a cell's textbox moves its row (a header, detail or group row) to the page "
+           "end when the row's box as laid out crosses it and is not higher than a page plus 0.01 mm; a kept textbox "
+           "in a list block moves alone; the same limit for a kept rectangle (the crossing item's top on page 2)",
+           good, total, notes)
+
+
+def check_grown_row_cells():
+    """A cell without CanGrow in a row that another cell makes higher: its fill, its clip (less padding 2) and the
+    other cells' fills, the rectangle cell's included, are the row's box; it draws the lines whose top lies inside
+    its clip."""
+    good = total = 0
+    notes = []
+    for case in ("table-cell-grown", "page-cell-grown"):
+        colours = [element_colour(case, "Tr0c0"), element_colour(case, "Tr0c1"),
+                   element_colour(case, "Tr0c2", "Rectangle"), element_colour(case, "Tr0c3")]
+        clips = [(int(p[1]), float(p[4]), float(p[6])) for p in
+                 (line.split() for line in open(os.path.join(MEASURED, case + ".clips.txt"), encoding="utf-8"))
+                 if p[2] == "1" and float(p[3]) == 22.0 and float(p[5]) == 78.0]
+        rows_ = {(page, top, bottom) for colour in colours[1:2] for page, top, bottom in fills_by_page(case, colour)}
+        for page, top, bottom in clips:
+            for colour in colours:
+                total += 1
+                ok = any(p == page and abs(t - (top - 2)) <= EPSILON and abs(b - (bottom + 2)) <= EPSILON
+                         for p, t, b in fills_by_page(case, colour))
+                good += ok
+                if not ok:
+                    notes.append(f"{case} page {page}: no fill {colour} around the clip {top}..{bottom}")
+            total += 1
+            good += any(p == page and abs(t - (top - 2)) <= EPSILON for p, t, _ in rows_)
+        if case == "table-cell-grown":
+            drawn = [baseline for x, baseline, text in lines(case) if abs(x - 22.016) <= EPSILON and text == "line "]
+            for page, top, bottom in clips:
+                expected = sum(1 for k in range(6) if k * layout.PITCH < bottom - top - EPSILON)
+                count = sum(1 for baseline in drawn if top - 0.1 <= baseline - FIRST_BASELINE_10 < bottom)
+                total += 1
+                good += count == expected
+                if count != expected:
+                    notes.append(f"{case}: {count} lines drawn in the clip {top}..{bottom}, expected {expected}")
+    report("Table and page: a cell without CanGrow in a grown row has the row's height (fill, clip less padding; the "
+           "other cells and the rectangle cell too) and draws the lines whose top lies inside its clip", good, total,
+           notes)
+
+
+def introspective_sort(items, key):
+    """The order an introspective sort leaves: insertion sort for 16 items or fewer, else a partition around the
+    median of the first, middle and last item (quicksort), heapsort past a depth of 2 log2(n)."""
+    keys = list(items)
+
+    def compare(a, b):
+        return (key(a) > key(b)) - (key(a) < key(b))
+
+    def swap_if_greater(a, b):
+        if a != b and compare(keys[a], keys[b]) > 0:
+            keys[a], keys[b] = keys[b], keys[a]
+
+    def insertion(lo, hi):
+        for i in range(lo, hi):
+            j, t = i, keys[i + 1]
+            while j >= lo and compare(t, keys[j]) < 0:
+                keys[j + 1] = keys[j]
+                j -= 1
+            keys[j + 1] = t
+
+    def heapsort(lo, hi):
+        n = hi - lo + 1
+
+        def down(i, size):
+            d = keys[lo + i - 1]
+            while i <= size // 2:
+                child = 2 * i
+                if child < size and compare(keys[lo + child - 1], keys[lo + child]) < 0:
+                    child += 1
+                if not compare(d, keys[lo + child - 1]) < 0:
+                    break
+                keys[lo + i - 1] = keys[lo + child - 1]
+                i = child
+            keys[lo + i - 1] = d
+        for i in range(n // 2, 0, -1):
+            down(i, n)
+        for i in range(n, 1, -1):
+            keys[lo], keys[lo + i - 1] = keys[lo + i - 1], keys[lo]
+            down(1, i - 1)
+
+    def partition(lo, hi):
+        middle = lo + ((hi - lo) >> 1)
+        swap_if_greater(lo, middle)
+        swap_if_greater(lo, hi)
+        swap_if_greater(middle, hi)
+        pivot = keys[middle]
+        keys[middle], keys[hi - 1] = keys[hi - 1], keys[middle]
+        left, right = lo, hi - 1
+        while left < right:
+            left += 1
+            while compare(keys[left], pivot) < 0:
+                left += 1
+            right -= 1
+            while compare(pivot, keys[right]) < 0:
+                right -= 1
+            if left >= right:
+                break
+            keys[left], keys[right] = keys[right], keys[left]
+        keys[left], keys[hi - 1] = keys[hi - 1], keys[left]
+        return left
+
+    def sort(lo, hi, depth):
+        while hi > lo:
+            size = hi - lo + 1
+            if size <= 16:
+                if size == 2:
+                    swap_if_greater(lo, hi)
+                elif size == 3:
+                    swap_if_greater(lo, hi - 1)
+                    swap_if_greater(lo, hi)
+                    swap_if_greater(hi - 1, hi)
+                elif size > 3:
+                    insertion(lo, hi)
+                return
+            if depth == 0:
+                heapsort(lo, hi)
+                return
+            depth -= 1
+            p = partition(lo, hi)
+            sort(p + 1, hi, depth)
+            hi = p - 1
+
+    if len(keys) >= 2:
+        sort(0, len(keys) - 1, 2 * int(math.log2(len(keys))))
+    return keys
+
+
+def drawing_order(places):
+    """The drawing order of items (left, top, ZIndex) in definition order: an introspective sort by top, then left,
+    and of that order a second introspective sort by ZIndex (absent counts as 0)."""
+    by_place = introspective_sort(range(len(places)), lambda i: (places[i][1], places[i][0]))
+    return introspective_sort(by_place, lambda i: places[i][2] or 0)
+
+
+def check_order_many():
+    good = total = 0
+    notes = []
+    for count in table_pages.ORDER_COUNTS:
+        for form in table_pages.ORDER_FORMS:
+            case = f"order-many-{count}-{form}"
+            places = table_pages.order_places(count, form)
+            colours = {table_pages.order_colour(index).lower(): index for index in range(count)}
+            measured = [colours[p[6]] for p in
+                        (line.split() for line in open(os.path.join(MEASURED, case + ".shapes.txt"), encoding="utf-8"))
+                        if p[0] == "fill" and p[6] in colours]
+            total += 1
+            if measured == drawing_order(places):
+                good += 1
+            else:
+                notes.append(f"{case}: drawn {measured[:20]}...")
+    report("Table and page: drawing order of 16 to 200 items (an introspective sort by top and left, then one by "
+           "ZIndex; past 16 items equal keys and even different tops or lefts leave their order)", good, total, notes)
+
+
+# The table row drift: tops summed in single precision millimetres from the table's top, each row's height in single
+# precision millimetres, plus 0.0001 mm for a row whose text needs its designed height or more. Within
+# TABLE_DRIFT_TOLERANCE (the worst is 0.0038).
+TABLE_DRIFT_CASES = ("drift-table", "drift-list", "drift-table-offset", "drift-table-tall-rows",
+                     "drift-table-fixed-rows", "drift-table-one-grows", "drift-table-mixed-rows",
+                     "drift-table-tall-fixed", "drift-table-page-2")
+TABLE_DRIFT_TOLERANCE = 0.004
+
+
+def single(value):
+    """`value` as a single-precision number."""
+    return struct.unpack("f", struct.pack("f", value))[0]
+
+
+def table_drift_rows(case):
+    """(height, grows) per row from the case's data and its designed row (the list's block)."""
+    with open(os.path.join(HERE, "cases", case + ".rdlc"), encoding="utf-8") as file:
+        row_xml = re.search(r"<TablixRow>.*?</TablixRow>", file.read(), re.S).group(0)
+    designed = float(re.search(r"<Height>([0-9.]+)pt</Height>", row_xml).group(1))
+    fields = re.findall(r"=Fields!(\w+)\.Value", row_xml)
+    with open(os.path.join(HERE, "cases", case + ".json"), encoding="utf-8") as file:
+        data = json.load(file)["dataSets"]["Rows"]["rows"]
+    result = []
+    for row in data:
+        text = layout.grown(max(row[field].count("\r\n") + 1 for field in fields))
+        result.append((max(designed, text), text >= designed))
+    return result
+
+
+def check_table_drift():
+    good = total = 0
+    worst = 0.0
+    millimetre = 25.4 / 72
+    for case in TABLE_DRIFT_CASES:
+        offset = written_offset(case)
+        tops = [float(p[3]) - offset for p in
+                (line.split() for line in open(os.path.join(MEASURED, case + ".shapes.txt"), encoding="utf-8"))
+                if p[0] == "fill" and p[6] == "#60a0e0"]
+        rows_ = table_drift_rows(case)
+        total += 1 + len(tops)
+        good += len(tops) == len(rows_)
+        sum_ = single(0.0)
+        for (height, grows), top in zip(rows_, tops):
+            expected = tops[0] + sum_ / millimetre
+            worst = max(worst, abs(top - expected))
+            good += abs(top - expected) <= TABLE_DRIFT_TOLERANCE
+            step = single(height * millimetre + (0.0001 if grows else 0.0))
+            sum_ = single(sum_ + step)
+    report("Table and page: the drift between table rows and list blocks (single-precision millimetres from the "
+           f"table's top, 0.0001 mm per row that grows to its text; worst {worst:.4f}, within "
+           f"{TABLE_DRIFT_TOLERANCE})", good, total)
+
+
+def check_sections():
+    """Header and footer without PrintOnFirstPage and PrintOnLastPage: on the pages between only. KeepTogether in a
+    section moves nothing. An item pushed in a section is drawn when its new top lies above the section's bottom."""
+    good = total = 0
+    notes = []
+    for case, pages in (("page-hf-missing-1", set()), ("page-hf-missing-3", {2})):
+        for colour in ("#c0c0c0", "#909090"):
+            total += 1
+            printed = {page for page, _, _ in fills_by_page(case, colour)}
+            good += printed == pages
+            if printed != pages:
+                notes.append(f"{case}: {colour} on pages {sorted(printed)}, expected {sorted(pages)}")
+    for name, top, bottom in (("Passes", 30, 60), ("Grows", 20, 20 + layout.grown(3)), ("FootPasses", 160, 190)):
+        colour = element_colour("page-hf-keep", name)
+        for page in (1, 2):
+            total += 1
+            good += any(p == page and abs(t - top) <= EPSILON and abs(b - bottom) <= EPSILON
+                        for p, t, b in fills_by_page("page-hf-keep", colour))
+    for case, section_top, height, lines_, under in (("page-hf-push", ORIGIN, 40, 3, "Under"),
+                                                     ("page-hf-push", 140, 40, 3, "FootUnder"),
+                                                     ("page-hf-push-partial", ORIGIN, 40, 2, "Under")):
+        new_top = 22 + layout.grown(lines_) - 20
+        found = [(p, t) for p, t, _ in fills_by_page(case, element_colour(case, under))]
+        expected = [(page, section_top + new_top) for page in sorted({p for p, _, _ in fills_by_page(case, "#c0c0c0")})
+                    ] if new_top < height else []
+        total += 1
+        ok = len(found) == len(expected) and all(p == q and abs(t - u) <= EPSILON
+                                                 for (p, t), (q, u) in zip(found, expected))
+        good += ok
+        if not ok:
+            notes.append(f"{case} {under}: {found}, expected {expected}")
+    report("Table and page: header and footer without PrintOnFirstPage and PrintOnLastPage print on the pages "
+           "between only; KeepTogether in them moves nothing; an item pushed in them is drawn only when its new top "
+           "lies above their bottom", good, total, notes)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if FONT.units != 2000:
@@ -2739,6 +3083,11 @@ def main():
     check_zero_height()
     check_soft_hyphen_widths()
     check_null_row()
+    check_cell_keep()
+    check_grown_row_cells()
+    check_order_many()
+    check_table_drift()
+    check_sections()
     if failures:
         print("FAILED: " + "; ".join(failures))
         return 1
