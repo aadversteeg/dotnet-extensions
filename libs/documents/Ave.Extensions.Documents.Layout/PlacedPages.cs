@@ -275,9 +275,17 @@ internal static class PlacedPages
         var before = new List<BoxFragment>(rows.Count);
         var (y, held, heldEnd) = (rows[0].Group.Offset.Y + rows[0].Row.Offset.Y, -1, 0.0);
         var overhangs = new HashSet<int>();
+        // The drift between rows (GrowthDrift.TenThousandthMillimetre): each row adds its height and 0.0001 mm when its
+        // text needs its designed height or more. The rows are drawn at their tops as a sum in single-precision
+        // millimetres from the top of the first row (or of the last row that moved to a page end); the table's own
+        // height, which pushes what lies under it, is the same sum in double precision (y plus extra). Not measured: the
+        // page ends are found without the drift (y), as before it, so that it never carries a row across one.
+        var drift = environment.Profile.GrowthDrift == GrowthDrift.TenThousandthMillimetre;
+        var (origin, sum, extra) = (y, 0f, 0.0);
         for (var index = 0; index < rows.Count; index++)
         {
             var box = rows[index].Box;
+            var was = y;
             if (KeptWithNext(index) && !(index > 0 && KeptWithNext(index - 1)))
             {
                 var last = index;
@@ -313,23 +321,32 @@ internal static class PlacedPages
                 y = ends.EndAfter(at + y) - at;
             }
 
+            if (y != was)
+            {
+                (origin, sum, extra) = (y, 0f, 0.0);
+            }
+
             var (row, byLines) = Row(environment, box, ends, at + y);
-            placed.Add((y, row));
+            placed.Add((drift ? Drifted(at, origin, sum) : y, row));
             tops.Add(y);
             before.Add(byLines && row.Size.Height > box.Size.Height ? Stretched(row, box.Size.Height) : row);
             if (ends.IsStart(at + y) && Overhangs(row.Size.Height, ends))
             {
                 overhangs.Add(index);
                 y = ends.EndAfter(at + y) - at;
+                (origin, sum, extra) = (y, 0f, 0.0);
             }
             else
             {
+                var needs = drift && NeedsDesignedHeight(box);
+                sum += (float)((row.Size.Height * MillimetresPerPoint) + (needs ? 0.0001 : 0));
+                extra += needs ? PlacedLayout.Drift : 0;
                 y += row.Size.Height;
             }
         }
 
         var top = tops[0];
-        var whole = new BoxFragment(table.Box, new Size(table.Size.Width, y), [.. Groups(rows, index => placed[index], 0, rows.Count, 0)], table.Border, table.IsRepeated);
+        var whole = new BoxFragment(table.Box, new Size(table.Size.Width, y + extra), [.. Groups(rows, index => placed[index], 0, rows.Count, 0)], table.Border, table.IsRepeated);
         var parts = new List<(double Top, BoxFragment Part)>();
 
         // The rows lie in top order and the pages follow each other, so each page starts where the rows of the page before
@@ -450,6 +467,28 @@ internal static class PlacedPages
                     group.Border, group.IsRepeated));
             index = run;
         }
+    }
+
+    /// <summary>Millimetres in a point.</summary>
+    private const double MillimetresPerPoint = 25.4 / 72;
+
+    /// <summary>The top at which a row is drawn: <paramref name="sum"/> single-precision millimetres below
+    /// <paramref name="origin"/>, its place on the sheet to the ten-thousandth of a point, so the rounding of a
+    /// single-precision number of millimetres (some hundred-thousandths of a point after a few rows) does not put a line
+    /// that moved to a page end on the page before it.</summary>
+    private static double Drifted(double at, double origin, float sum) => Math.Round(at + origin + (sum / MillimetresPerPoint), 4) - at;
+
+
+    /// <summary>True when the text of a cell of the row needs the row's least height (<see cref="BoxStyle.TableHeight"/>)
+    /// or more: such a row adds 0.0001 mm to the drift (<see cref="GrowthDrift.TenThousandthMillimetre"/>). A cell that
+    /// holds a placed box (a list's block, a textbox without <c>CanGrow</c>, a picture) does not count: the boxes in a
+    /// block carry their own drift.</summary>
+    private static bool NeedsDesignedHeight(BoxFragment row)
+    {
+        var least = row.Box.Style.TableHeight?.Points ?? 0;
+        return row.Children.Any(cell => cell.Fragment is BoxFragment { Children: var inside } box
+            && inside.Count > 0 && inside.All(child => child.Fragment is BoxFragment { Box.Layout: var layout } && layout == LayoutAlgorithmId.Inline)
+            && inside.Max(child => child.Offset.Y + child.Fragment.Size.Height) + box.Box.Style.Padding.Bottom.Points >= least - Fitting.TolerancePoints);
     }
 
     /// <summary>True when a cell of the row is kept whole (<see cref="BoxStyle.BreakInside"/> <see cref="BreakInside.Avoid"/>:
