@@ -691,7 +691,8 @@ internal sealed record PageEnds(double First, double Step)
     public bool Crosses(double top, double height) => top + height > EndAfter(top) + Fitting.TolerancePoints;
 
     /// <summary>The number of pages a sheet <paramref name="height"/> high takes: the smallest whose last end holds it.
-    /// The drift of table rows is not in that height (<see cref="PlacedLayout.DriftCarried"/>).</summary>
+    /// The drift of table rows is not in that height (<see cref="PlacedLayout.DriftCarried"/>), nor the overhang of a kept
+    /// item drawn on its own page only.</summary>
     public int PagesFor(double height) =>
         height <= First + Fitting.TolerancePoints ? 1 : 1 + (int)Math.Ceiling(((height - First) / Step) - 1e-9);
 }

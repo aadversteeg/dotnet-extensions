@@ -131,7 +131,9 @@ internal static class PlacedLayout
 
             // The drift of table rows its height carries (DriftCarried): the same height without it.
             var height = HeightOf(items);
-            var carried = items.Any(item => item.Carried > 0) ? height - HeightOf([.. items.Select(item => item with { NewBottom = item.NewBottom - item.Carried })]) : 0;
+            var carried = items.Any(item => item.Carried > 0 || item.Overhang > 0)
+                ? height - HeightOf([.. items.Select(item => item with { NewBottom = item.NewBottom - item.Carried - item.Overhang })])
+                : 0;
             return new Laid(items, origin, height, Math.Max(0, carried));
         }));
     }
@@ -278,6 +280,7 @@ internal static class PlacedLayout
                 items[index] = new Item(child, placement, index, laid.Value.Top, laid.Value.Top + laid.Value.Fragment.Size.Height - alone, designedBottom, laid.Value.Fragment)
                 {
                     Carried = (laid.Value.Top > top + Fitting.TolerancePoints ? 0 : carriedTop) + own,
+                    Overhang = Overhang.TryGetValue(laid.Value.Fragment, out var over) ? over.Value : 0,
                 };
             }
 
@@ -315,6 +318,7 @@ internal static class PlacedLayout
             if (moved && PlacedPages.Overhangs(fragment.Size.Height, ends!) && !PlacedPages.Parts.TryGetValue(fragment, out _))
             {
                 PlacedPages.OnPageOnly(fragment, ends!.PageOf(offset + top));
+                Overhang.AddOrUpdate(fragment, new StrongBox<double>(fragment.Size.Height - ends.Step));
             }
 
             return (top, fragment);
@@ -421,9 +425,16 @@ internal static class PlacedLayout
 
     /// <summary>The drift of table rows (<see cref="GrowthDrift.TenThousandthMillimetre"/>) a fragment's height carries: its
     /// own rows' (<see cref="PlacedPages.Table"/>) and what the items above it pushed into it. It pushes what lies under it,
-    /// but the pages of a sheet are counted without it, as its page ends are found without it, so the drift never adds
-    /// a page (a table of 104 rows that need their height on pages of 8 rows prints on 13 pages).</summary>
+    /// but the pages of a sheet are counted without it, as its row moves are found without it (a table of 104 rows that
+    /// need their height on pages of 8 rows prints on 13 pages). Not measured: its lines move from the drawn, drifted top
+    /// of each row, so in rows that fill their pages exactly the drift carries a line past a page end after about 128
+    /// grown rows, and the report gets a page more.</summary>
     internal static readonly ConditionalWeakTable<BoxFragment, StrongBox<double>> DriftCarried = new();
+
+    /// <summary>How far a kept item that moved to a page end passes the next one (<see cref="PlacedPages.Overhangs"/>, up to
+    /// <see cref="PlacedPages.KeepAllowance"/>): drawn on its own page only, it ends the sheet at that page end, so as the
+    /// last item it adds no page (a kept textbox of three lines, 46.552 pt and its drift, on a page of 46.552).</summary>
+    private static readonly ConditionalWeakTable<BoxFragment, StrongBox<double>> Overhang = new();
 
     /// <summary>How much a textbox in a list's block grew by the moves of its lines at page ends, which does not reach its
     /// container (<see cref="PageEnds.LinesMoveAlone"/>).</summary>
@@ -465,6 +476,10 @@ internal static class PlacedLayout
     {
         /// <summary>The drift of table rows that its new bottom carries (<see cref="DriftCarried"/>).</summary>
         public double Carried { get; init; }
+
+        /// <summary>How far it passes the page end after the one it moved to (<see cref="Overhang"/>); it pushes the items
+        /// under it, unlike <see cref="Carried"/> it is not handed on to them.</summary>
+        public double Overhang { get; init; }
     }
 
     /// <summary>The children of a placed box as placed, the corner of its content box, and its height.</summary>
