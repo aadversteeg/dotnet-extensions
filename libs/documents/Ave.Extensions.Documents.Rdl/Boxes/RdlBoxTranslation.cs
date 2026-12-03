@@ -196,8 +196,9 @@ internal sealed class RdlBoxTranslation
     /// <c>PrintOnFirstPage</c>, on its last page by its own <c>PrintOnLastPage</c>; on a report of one page the header
     /// follows only <c>PrintOnFirstPage</c> and the footer only <c>PrintOnLastPage</c> (<c>page-hf-split-*</c>,
     /// <c>page-hf-swap-*</c>, <c>page-hf-first-only-1</c>, <c>page-hf-last-only-1</c>, <c>page-hf-none-*</c>). Where one
-    /// does not print, its area stays, empty. A setting that is absent counts as false (not measured: every reference case
-    /// sets both).
+    /// does not print, its area stays, empty. A setting that is absent counts as false, as the RDL specification says
+    /// ([MS-RDL] 2.9.3, 2.9.4: "If this element is not present, its value is interpreted as false"; not measured: every
+    /// reference case sets both).
     /// </summary>
     private static PageStyle Sections(PageStyle page, (RdlPageSection Section, PageArea Printed, PageArea Empty)? header, (RdlPageSection Section, PageArea Printed, PageArea Empty)? footer)
     {
