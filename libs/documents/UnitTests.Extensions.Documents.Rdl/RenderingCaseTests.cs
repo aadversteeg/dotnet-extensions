@@ -164,6 +164,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         drift-rectangle | open | boxes 0 text 0.073/0.146 (0 -0.146); texts 2 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 2 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         drift-reverse | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         drift-table | equal | 0
+        drift-table-exact-rows | equal | 0
         drift-table-fixed-rows | open | boxes 0 text 0.072/0.648 (0 -0.648); texts 9 | rows that keep their designed height do not follow the single-precision sum (README, Between table rows): the print's tops first rise, then fall, where the sum falls steadily, so every row lies within 0.004 but 9 baselines go to the other point of the mil grid (0.072 pt); nothing is fitted to it
         drift-table-mixed-rows | equal | 0
         drift-table-offset | open | boxes 0 text 0.073/0.073 (0 -0.073); texts 1 | every row as the single-precision sum gives it (README, Between table rows); the item under the table, moved by the same sum in double precision, lies within the tolerance, but its baseline goes to the other point of the mil grid (0.073 pt)
@@ -235,14 +236,19 @@ public class RenderingCaseTests(ITestOutputHelper output)
         order-many-16-zindex-reverse | equal | 0
         order-many-16-zindex-tie | equal | 0
         order-many-17-left | equal | 0
+        order-many-17-left-rect | equal | 0
         order-many-17-left-reverse | equal | 0
         order-many-17-mixed | equal | 0
         order-many-17-mixed-zindex | equal | 0
+        order-many-17-step-00001mm | equal | 0
+        order-many-17-step-0001pt | equal | 0
+        order-many-17-step-001pt | equal | 0
         order-many-17-tie | equal | 0
         order-many-17-top | equal | 0
         order-many-17-top-reverse | equal | 0
         order-many-17-zindex-reverse | equal | 0
         order-many-17-zindex-tie | equal | 0
+        order-many-20-kinds | equal | 0
         order-many-200-left | equal | 0
         order-many-200-left-reverse | equal | 0
         order-many-200-mixed | equal | 0
@@ -255,6 +261,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         order-many-40-left | equal | 0
         order-many-40-left-reverse | equal | 0
         order-many-40-mixed | equal | 0
+        order-many-40-mixed-rect | equal | 0
         order-many-40-mixed-zindex | equal | 0
         order-many-40-tie | equal | 0
         order-many-40-top | equal | 0
@@ -283,11 +290,15 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-cell-keep-header | equal | 0
         page-cell-keep-header-after | equal | 0
         page-cell-keep-header-alone | equal | 0
+        page-cell-keep-header-fits | equal | 0
+        page-cell-keep-header-run | equal | 0
+        page-cell-keep-header-run-alone | equal | 0
         page-cell-keep-limit-01 | equal | 0
         page-cell-keep-limit-02 | equal | 0
         page-cell-keep-limit-025 | equal | 0
         page-cell-keep-limit-027 | equal | 0
         page-cell-keep-limit-028 | equal | 0
+        page-cell-keep-limit-0285 | equal | 0
         page-cell-keep-limit-029 | equal | 0
         page-cell-keep-limit-03 | equal | 0
         page-cell-keep-limit-035 | equal | 0
@@ -306,6 +317,8 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-cell-keep-one | equal | 0
         page-cell-keep-other | equal | 0
         page-cell-keep-other-short | equal | 0
+        page-cell-keep-pushed | equal | 0
+        page-cell-keep-pushed-none | equal | 0
         page-cell-keep-tall | equal | 0
         page-free-below | equal | 0
         page-free-below-a4 | equal | 0
@@ -329,7 +342,16 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-hf-none-2 | equal | 0
         page-hf-none-3 | equal | 0
         page-hf-push | equal | 0
+        page-hf-push-at | equal | 0
+        page-hf-push-edge | equal | 0
         page-hf-push-partial | equal | 0
+        page-hf-push-to-36-38 | equal | 0
+        page-hf-push-to-39-395 | equal | 0
+        page-hf-push-to-399-3999 | equal | 0
+        page-hf-push-to-3993-3996 | equal | 0
+        page-hf-push-to-3995-3997 | equal | 0
+        page-hf-push-to-39972-39975 | equal | 0
+        page-hf-push-to-3998-39985 | equal | 0
         page-hf-split-2 | equal | 0
         page-hf-split-3 | equal | 0
         page-hf-swap-2 | equal | 0
@@ -341,17 +363,31 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-image-tall | open | boxes 180/360 (0 0 0 0) text 0; clips 2 | as page-image-cross: a picture higher than a page, stretched to its box of 80 x 180 pt and cut on both pages at the places of the print; only the print's clip of the picture is not drawn
         page-keep-beside | equal | 0
         page-keep-limit-h | equal | 0
+        page-keep-limit-hf-018 | equal | 0
+        page-keep-limit-hf-019 | equal | 0
+        page-keep-limit-hf-02 | equal | 0
+        page-keep-limit-hf-025 | equal | 0
+        page-keep-limit-hf-028 | equal | 0
+        page-keep-limit-hf-0285 | equal | 0
+        page-keep-limit-hf-029 | equal | 0
         page-keep-limit-hf-h | equal | 0
         page-keep-limit-hf-over | equal | 0
         page-keep-limit-over | equal | 0
         page-keep-limit-rect-02 | equal | 0
         page-keep-limit-rect-025 | equal | 0
         page-keep-limit-rect-028 | equal | 0
+        page-keep-limit-rect-0285 | equal | 0
         page-keep-limit-rect-029 | equal | 0
         page-keep-limit-rect-03 | equal | 0
         page-keep-limit-rect-035 | equal | 0
         page-keep-limit-rect-036 | equal | 0
         page-keep-limit-rect-04 | equal | 0
+        page-keep-limit-tall-028 | equal | 0
+        page-keep-limit-tall-0285 | equal | 0
+        page-keep-limit-tall-029 | equal | 0
+        page-keep-limit-tall-1 | equal | 0
+        page-keep-limit-tall-14 | equal | 0
+        page-keep-limit-tall-15 | equal | 0
         page-line-end | equal | 0
         page-line-end-fine | equal | 0
         page-list-blocks | equal | 0
