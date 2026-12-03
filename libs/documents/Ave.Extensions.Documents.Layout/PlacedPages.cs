@@ -230,15 +230,25 @@ internal static class PlacedPages
     /// <item>A run of rows kept with the next (<see cref="BoxStyle.BreakAfter"/> <see cref="BreakBetween.Avoid"/>, RDL's
     /// <c>KeepWithGroup</c> <c>After</c>) and the row after it, as they would lie without page ends, cross a page end: the
     /// run starts at it when together they are not higher than a page; higher, the run stays and the row after it starts at
-    /// that page end when it crosses one and is not higher than a page (<c>page-table-header-*</c>).</item>
+    /// that page end when it crosses that same page end and is not higher than a page (<c>page-table-header-*</c>), not at
+    /// a later one it crosses after the run split or moved (<c>page-cell-keep-header</c>, <c>-header-after</c>).</item>
     /// <item>A row kept whole (<see cref="BoxStyle.BreakInside"/> <see cref="BreakInside.Avoid"/>, RDL's <c>KeepTogether</c>
     /// on the detail member) that crosses a page end starts at it when it and the later rows kept so are together not
     /// higher than a page (<c>page-table-keep-details-cross</c>, <c>page-list-tall-keep-member</c>).</item>
-    /// <item>A row with a cell kept whole (a cell's textbox with <c>KeepTogether</c>: shown by <c>data-edges</c> and
-    /// <c>data-table-groups-subset</c>, not measured apart) or holding a placed item kept whole (a list's block with
-    /// <c>KeepTogether</c>, <c>page-list-tall-keep-block</c>) starts at the page end it crosses when it is not higher than a
-    /// page; higher, it splits as any row (<see cref="KeepsRowWhole"/>).</item>
+    /// <item>A row with a cell kept whole (a cell's textbox with <c>KeepTogether</c>) or holding a placed item kept whole (a
+    /// list's block with <c>KeepTogether</c>, <c>page-list-tall-keep-block</c>) starts at the page end its box, as laid out
+    /// without page ends, crosses when it is not higher than a page; higher, it splits as any row
+    /// (<see cref="KeepsRowWhole"/>). The box decides, not the kept cell's lines: whichever cell is kept, whether its lines
+    /// cross or not (<c>page-cell-keep-one</c>, <c>-other</c>, <c>-other-short</c>, <c>-box</c>, <c>-growth</c>); a header
+    /// row and a group header row alike (<c>page-cell-keep-header-alone</c>, <c>-group</c>).</item>
     /// </list>
+    /// "Not higher than a page" is not higher than a page plus <see cref="KeepAllowance"/> for every one of them; a row that
+    /// moved to a page end and passes the next one by no more than that is drawn on its page only, and the row after it
+    /// starts at that next page end (<c>page-cell-keep-lines-eleven</c>); a row that starts at a page end does not move.
+    /// Under <see cref="GrowthDrift.TenThousandthMillimetre"/> the rows are drawn at their tops as a sum in
+    /// single-precision millimetres from the table's top, each row adding its height and 0.0001 mm when its text needs its
+    /// designed height or more, and the table pushes what lies under it by the same sum in double precision (the
+    /// reference's "Between table rows": <c>drift-table-*</c>, <c>drift-list</c>).
     /// The header rows are not repeated. The table is drawn in one part per page it reaches: the rows that show on that
     /// page, the part's box from the top of the first of them to the bottom of the last, which is where the table's own
     /// background and border and its cells' borders are drawn (<c>page-table-rows</c>: at a split row the outer sides fall
@@ -536,10 +546,9 @@ internal static class PlacedPages
     }
 
     /// <summary>True when a cell of the row is kept whole (<see cref="BoxStyle.BreakInside"/> <see cref="BreakInside.Avoid"/>:
-    /// a cell's textbox with <c>KeepTogether</c>, shown by <c>data-edges</c> and <c>data-table-groups-subset</c>, not
-    /// measured apart) or holds a placed item kept whole (a list's block with <c>KeepTogether</c>,
-    /// <c>page-list-tall-keep-block</c>). One kept cell keeps the whole row: a row moves only whole. Not measured: a row of
-    /// which only some cells are kept.</summary>
+    /// a cell's textbox with <c>KeepTogether</c>) or holds a placed item kept whole (a list's block with
+    /// <c>KeepTogether</c>, <c>page-list-tall-keep-block</c>). One kept cell keeps the whole row, whichever it is: a row
+    /// moves only whole (<c>page-cell-keep-one</c>, <c>-all</c>, <c>-other</c>).</summary>
     private static bool KeepsRowWhole(BoxFragment row) =>
         row.Children.Any(cell => cell.Fragment is BoxFragment { Children: var inside } cellBox
             && (cellBox.Box.Style.BreakInside == BreakInside.Avoid || inside.Any(child => child.Fragment is BoxFragment { Box: { Layout: var layout } wrapper } && layout == LayoutAlgorithmId.Placed
@@ -666,9 +675,16 @@ internal sealed record PageEnds(double First, double Step)
     /// below its top.</summary>
     public bool Crosses(double top, double height) => top + height > EndAfter(top) + Fitting.TolerancePoints;
 
-    /// <summary>The number of pages a sheet <paramref name="height"/> high takes: the smallest whose last end holds it.</summary>
-    public int PagesFor(double height) =>
-        height <= First + Fitting.TolerancePoints ? 1 : 1 + (int)Math.Ceiling(((height - First) / Step) - 1e-9);
+    /// <summary>The number of pages a sheet <paramref name="height"/> high takes: the smallest whose last end holds it, or
+    /// passes it by no more than <see cref="PlacedPages.KeepAllowance"/>, as a page holds an item kept whole, so the drift of
+    /// table rows (<see cref="GrowthDrift.TenThousandthMillimetre"/>, 0.00028 pt a row) adds no page to a sheet that ends
+    /// at a page end (eight rows of 18.184 pt from 14.528 print on one page of 160). Not measured for the sheet's end: what
+    /// passes the last page end by that little is cut there; no case lays anything there.</summary>
+    public int PagesFor(double height)
+    {
+        var held = height - PlacedPages.KeepAllowance;
+        return held <= First + Fitting.TolerancePoints ? 1 : 1 + (int)Math.Ceiling(((held - First) / Step) - 1e-9);
+    }
 }
 
 /// <summary>A placed box laid out as one sheet: its fragments as drawn, on the sheet, its width, its page ends and the
