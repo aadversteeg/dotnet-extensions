@@ -607,9 +607,8 @@ internal sealed class RdlBoxTranslation
             [body], At(definition.Frame.Position));
     }
 
-    /// <summary>A cell's textbox with <c>KeepTogether</c> keeps its cell whole, so its row moves whole to the page end it
-    /// crosses (shown by <c>data-edges</c> and <c>data-table-groups-subset</c>, whose textboxes all have it, as the report
-    /// designer writes by default; not measured apart).</summary>
+    /// <summary>A cell's textbox with <c>KeepTogether</c> keeps its cell whole, so its row moves whole to the page end its
+    /// box crosses (the reference's "KeepTogether on the textbox of a cell": <c>page-cell-keep-*</c>).</summary>
     private static BreakInside KeptWhole(RdlEvaluatedItem item) => item.Definition.Frame.KeepTogether == true ? BreakInside.Avoid : BreakInside.Auto;
 
     /// <summary>The leaf members of a row hierarchy in order: one per design row.</summary>
@@ -619,8 +618,9 @@ internal sealed class RdlBoxTranslation
     /// <summary>The cell of a printed row. Measured (<c>text-table-no-grow</c>): a textbox without <c>CanGrow</c> leaves
     /// its row at the designed height and draws its lines by the rule of a textbox without <c>CanGrow</c> (a line whose top
     /// lies inside the content box, cut there): its text stands in a placed box of the row's designed height that does
-    /// not grow, as an item does. Not measured: in a row that another cell makes higher, the painter gives that box the
-    /// cell's height, the row's (<c>PagePainter</c>), so its clip and its lines follow the row as its fill does.</summary>
+    /// not grow, as an item does. In a row that another cell makes higher that box takes the cell's height, the row's, so
+    /// its clip and its lines follow the row as its fill does, and so does a rectangle in a cell (<c>table-cell-grown</c>,
+    /// <c>page-cell-grown</c>).</summary>
     private Node Cell(RdlEvaluatedCell cell, int span, double width, Length height)
     {
         var position = cell.Definition.Position;
