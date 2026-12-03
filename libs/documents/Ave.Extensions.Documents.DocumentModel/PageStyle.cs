@@ -12,12 +12,29 @@ namespace Ave.Extensions.Documents.DocumentModel;
 /// <param name="Margins">The page margins.</param>
 public sealed record PageStyle(Length Width, Length Height, Edges Margins)
 {
-    /// <summary>The template of every page, unless <see cref="FirstPage"/> overrides it for page 1.</summary>
+    /// <summary>The template of every page, unless <see cref="FirstPage"/>, <see cref="LastPage"/> or <see cref="OnlyPage"/>
+    /// overrides it.</summary>
     public PageTemplate Template { get; init; } = PageTemplate.Empty;
 
     /// <summary>The template of the first page (CSS Paged Media 3 §4.2.2, the <c>:first</c> page pseudo-class), or null
-    /// when page 1 uses <see cref="Template"/>.</summary>
+    /// when page 1 uses <see cref="Template"/>. A document of one page uses it too, unless <see cref="OnlyPage"/> is set.</summary>
     public PageTemplate? FirstPage { get; init; }
+
+    /// <summary>
+    /// The template of the last page of a document of two pages or more, or null when that page uses
+    /// <see cref="Template"/>. Which page is the last is known only once the body is laid out, so the header and footer of
+    /// this template must take the height they take on the pages without it: the model check refuses a last-page
+    /// template whose header or footer heights are not fixed, or differ from those of <see cref="Template"/>; with them,
+    /// the template cannot change the number of pages.
+    /// </summary>
+    public PageTemplate? LastPage { get; init; }
+
+    /// <summary>
+    /// The template of the page of a document of one page, or null when that page uses <see cref="FirstPage"/> (or
+    /// <see cref="Template"/> without it). As for <see cref="LastPage"/>, its header and footer heights must be fixed and
+    /// those of the first page's template, so that it cannot change the number of pages.
+    /// </summary>
+    public PageTemplate? OnlyPage { get; init; }
 
     /// <summary>
     /// How much smaller than the body's area the clip of <see cref="BodyClip.BodyArea"/> is: <see cref="Size.Width"/> at
@@ -40,10 +57,24 @@ public sealed record PageStyle(Length Width, Length Height, Edges Margins)
     /// <summary>The height of the page area: height minus top and bottom margin.</summary>
     public Length AreaHeight => Height - Margins.Vertical;
 
-    /// <summary>The template of a page: <see cref="FirstPage"/> for page 1 when set, else <see cref="Template"/>.</summary>
+    /// <summary>The template of a page that is not known to be the last: <see cref="FirstPage"/> for page 1 when set, else
+    /// <see cref="Template"/>.</summary>
     /// <param name="pageNumber">The page number, from 1.</param>
     /// <returns>The template.</returns>
     public PageTemplate TemplateFor(int pageNumber) => pageNumber == 1 && FirstPage is { } first ? first : Template;
+
+    /// <summary>The template of a page, knowing whether it is the last page: on a document of one page
+    /// <see cref="OnlyPage"/>, on the last page of a longer one <see cref="LastPage"/>, each when set; otherwise as
+    /// <see cref="TemplateFor(int)"/>.</summary>
+    /// <param name="pageNumber">The page number, from 1.</param>
+    /// <param name="isLastPage">Whether the page is the document's last.</param>
+    /// <returns>The template.</returns>
+    public PageTemplate TemplateFor(int pageNumber, bool isLastPage) => (pageNumber, isLastPage) switch
+    {
+        (1, true) when OnlyPage is { } only => only,
+        ( > 1, true) when LastPage is { } last => last,
+        _ => TemplateFor(pageNumber),
+    };
 }
 
 /// <summary>
@@ -66,7 +97,8 @@ public sealed record PageTemplate(PageArea? Header, PageArea? Footer)
 /// <param name="Content">The area's content: a box laid out as the root of its own block formatting context, as wide
 /// as the page area. It may contain page counters.</param>
 /// <param name="Height">A fixed height for the area, or null to take the height of the content (including its
-/// margins). Content taller than a fixed height is an error, never clipped.</param>
+/// margins). Content taller than a fixed height is an error, never clipped, unless the profile cuts it
+/// (<see cref="LayoutProfile.PageAreaOverflow"/>).</param>
 public sealed record PageArea(Box Content, Length? Height)
 {
     /// <summary>

@@ -241,19 +241,19 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-grow-cross-keep | equal | 0
         page-grow-push | equal | 0
         page-grow-second | equal | 0
-        page-hf-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-content | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-first-only-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-flow | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-last-only-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-none-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-none-2 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-none-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-split-2 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-split-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-swap-2 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-hf-swap-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-1 | equal | 0
+        page-hf-3 | equal | 0
+        page-hf-content | listed | boxes 73/146 (0 0 0 0) text 0; clips 2 | the header and footer are equal, the grown box cut at the header with its third line not drawn; the print draws the picture in the header's rectangle inside a clip, its box (measured in clips.txt), which cuts nothing; the engine draws no clip around an image (as image-sizing)
+        page-hf-first-only-1 | equal | 0
+        page-hf-flow | equal | 0
+        page-hf-last-only-1 | equal | 0
+        page-hf-none-1 | equal | 0
+        page-hf-none-2 | equal | 0
+        page-hf-none-3 | equal | 0
+        page-hf-split-2 | equal | 0
+        page-hf-split-3 | equal | 0
+        page-hf-swap-2 | equal | 0
+        page-hf-swap-3 | equal | 0
         page-image-cell-cross | refused | Documents.Rdl.Unsupported.Element | refused by rule, outside the reader's subset: The element 'Image' in 'CellContents'
         page-image-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | the print clips a picture to its box on the page that draws it, which the engine does not draw (the image algorithm, as image-sizing); the places are equal
         page-image-list-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | as page-image-cross: the print's clip of the picture in the list's block is not drawn; the places are equal
@@ -261,8 +261,8 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-image-tall | open | boxes 180/360 (0 0 0 0) text 0; clips 2 | as page-image-cross: a picture higher than a page, stretched to its box of 80 x 180 pt and cut on both pages at the places of the print; only the print's clip of the picture is not drawn
         page-keep-beside | equal | 0
         page-keep-limit-h | equal | 0
-        page-keep-limit-hf-h | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
-        page-keep-limit-hf-over | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-keep-limit-hf-h | equal | 0
+        page-keep-limit-hf-over | equal | 0
         page-keep-limit-over | equal | 0
         page-line-end | equal | 0
         page-line-end-fine | equal | 0
@@ -350,7 +350,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         sub-page-content-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
         sub-page-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
         sub-page-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
-        sub-page-master | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a page header or footer
+        sub-page-master | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport (its page header and footer are laid out)
         sub-page-own-small | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports and pages jobs: a subreport, a body higher than the page area
         sub-page-rows | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport
         sub-page-rows-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the subreports job: a subreport

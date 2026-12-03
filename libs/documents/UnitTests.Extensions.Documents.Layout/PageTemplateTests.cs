@@ -252,4 +252,136 @@ public class PageTemplateTests
     private static int CurrentLine([System.Runtime.CompilerServices.CallerLineNumber] int line = 0) => line;
 
     private sealed record FlipToken(int Pages) : BreakToken;
+
+    // The templates of the first, the last and the only page (PageStyle.LastPage, OnlyPage). Every header is 12 pt high, so
+    // the body area is 68 pt: five lines a page.
+
+    private static PageArea Header(int id, string text) => new(Area(id, Line(id + 1, Text(id + 2, text))), 12.Pt());
+
+    private static StyledDocument WithAll(StyledDocument document, PageTemplate? first, PageTemplate? last, PageTemplate? only) =>
+        document with { Page = document.Page with { Template = new PageTemplate(Header(50, "Every"), null), FirstPage = first, LastPage = last, OnlyPage = only } };
+
+    private static readonly PageTemplate First = new(Header(60, "First"), null);
+    private static readonly PageTemplate Last = new(Header(70, "Last"), null);
+    private static readonly PageTemplate Only = new(Header(80, "Only"), null);
+
+    [Theory]
+    [InlineData(3, new[] { "Only" })]
+    [InlineData(8, new[] { "First", "Last" })]
+    [InlineData(13, new[] { "First", "Every", "Last" })]
+    [InlineData(18, new[] { "First", "Every", "Every", "Last" })]
+    public void Each_page_gets_the_template_of_its_place_in_the_document(int words, string[] headers)
+    {
+        var pages = Paginate(WithAll(Document(Paragraph(1, Words(words), Narrow)), First, Last, Only)).Value;
+
+        pages.Select(page => TextOf(page.Header!.Fragment)).Should().Equal(headers);
+        pages.Select(LinesIn).Sum().Should().Be(words);
+        pages.Should().OnlyContain(page => page.Root.Offset.Y == 10 + 12, "every header takes 12 pt");
+    }
+
+    [Theory]
+    [InlineData(3, true, false, false, new[] { "First" })]
+    [InlineData(3, false, false, false, new[] { "Every" })]
+    [InlineData(3, true, false, true, new[] { "First" })]
+    [InlineData(8, true, false, true, new[] { "First", "Last" })]
+    [InlineData(8, false, false, true, new[] { "Every", "Last" })]
+    [InlineData(13, true, false, false, new[] { "First", "Every", "Every" })]
+    [InlineData(13, false, true, true, new[] { "Every", "Every", "Last" })]
+    public void A_template_that_is_not_set_falls_back_as_the_first_page_s_does(int words, bool first, bool only, bool last, string[] headers)
+    {
+        // Without OnlyPage a document of one page takes FirstPage, without both Template; without LastPage the last page
+        // takes Template; OnlyPage and LastPage play no part on the pages they do not name.
+        var pages = Paginate(WithAll(Document(Paragraph(1, Words(words), Narrow)), first ? First : null, last ? Last : null, only ? Only : null)).Value;
+
+        pages.Select(page => TextOf(page.Header!.Fragment)).Should().Equal(headers);
+    }
+
+    [Fact]
+    public void Template_for_a_page_knows_the_last_one()
+    {
+        var page = new PageStyle(200.Pt(), 100.Pt(), Edges.All(10.Pt())) { Template = PageTemplate.Empty, FirstPage = First, LastPage = Last, OnlyPage = Only };
+
+        page.TemplateFor(1, isLastPage: true).Should().BeSameAs(Only);
+        page.TemplateFor(1, isLastPage: false).Should().BeSameAs(First);
+        page.TemplateFor(2, isLastPage: true).Should().BeSameAs(Last);
+        page.TemplateFor(2, isLastPage: false).Should().BeSameAs(PageTemplate.Empty);
+        page.TemplateFor(1).Should().BeSameAs(First, "the template of a page not known to be the last is as before");
+        page.TemplateFor(5).Should().BeSameAs(PageTemplate.Empty);
+        (page with { OnlyPage = null }).TemplateFor(1, isLastPage: true).Should().BeSameAs(First);
+        (page with { OnlyPage = null, FirstPage = null }).TemplateFor(1, isLastPage: true).Should().BeSameAs(PageTemplate.Empty);
+        (page with { LastPage = null }).TemplateFor(3, isLastPage: true).Should().BeSameAs(PageTemplate.Empty);
+    }
+
+    [Fact]
+    public void A_page_count_in_the_last_page_s_footer_shows_the_real_count_and_lays_the_body_out_once()
+    {
+        var plain = new PageArea(Area(90, Line(91, Text(92, "Page"))), 20.Pt());
+        var count = new PageArea(Area(95, Line(96, Text(97, "of "), Counter(98, PageCounter.PageCount))), 20.Pt());
+        var document = Document(Paragraph(1, Words(13), Narrow));
+        document = document with { Page = document.Page with { Template = new PageTemplate(null, plain), LastPage = new PageTemplate(null, count) } };
+
+        var pagination = Paginator.Paginated(LayoutEnvironment.Create(TestFonts.Set), document).Value;
+
+        pagination.Pages.Select(page => TextOf(page.Footer!.Fragment)).Should().Equal("Page", "Page", "of 3");
+        pagination.BodyPasses.Should().Be(1, "the count shows only in a footer of fixed height");
+    }
+
+    /// <summary>Which page is the last is known only once its body is laid out, so the model check refuses a last-page or
+    /// only-page template that could give that page another body height: an area of another height, an area where the
+    /// other template has none, an area that takes the height of its content.</summary>
+    [Theory]
+    [InlineData("last-other-height")]
+    [InlineData("last-missing")]
+    [InlineData("last-measured")]
+    [InlineData("template-measured")]
+    [InlineData("both-measured")]
+    [InlineData("only-other-height")]
+    [InlineData("only-against-template")]
+    [InlineData("only-against-first")]
+    public void A_last_or_only_page_template_that_could_change_the_body_height_is_refused(string what)
+    {
+        var document = Document(Paragraph(1, "Body"));
+        var page = document.Page with { Template = new PageTemplate(Header(50, "Every"), null) };
+        page = what switch
+        {
+            "last-other-height" => page with { LastPage = new PageTemplate(Header(60, "Last") with { Height = 24.Pt() }, null) },
+            "last-missing" => page with { LastPage = new PageTemplate(Header(60, "Last"), Header(70, "Foot")) },
+            "last-measured" => page with { LastPage = new PageTemplate(Header(60, "Last") with { Height = null }, null) },
+            "template-measured" => page with { Template = new PageTemplate(Header(50, "Every") with { Height = null }, null), LastPage = Last },
+            "both-measured" => page with { Template = new PageTemplate(Header(50, "Every") with { Height = null }, null), LastPage = new PageTemplate(Header(60, "Last") with { Height = null }, null) },
+            "only-other-height" => page with { FirstPage = First, OnlyPage = new PageTemplate(Header(80, "Only") with { Height = 13.Pt() }, null) },
+            "only-against-first" => page with { FirstPage = new PageTemplate(Header(60, "First") with { Height = 20.Pt() }, null), OnlyPage = Only },
+            _ => page with { OnlyPage = new PageTemplate(null, null) },
+        };
+
+        var error = Paginate(document with { Page = page }).Error;
+
+        error.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Length);
+        error.Message.Should().Contain(what.StartsWith("only", StringComparison.Ordinal) ? "only-page" : "last-page");
+        error.Message.Should().Contain(what.EndsWith("measured", StringComparison.Ordinal) ? "must each have a fixed height" : "they must be as high");
+    }
+
+    /// <summary>The only-page template stands in for the first page's: it must take the first page's heights, not those
+    /// of the template of every page.</summary>
+    [Fact]
+    public void An_only_page_template_as_high_as_the_first_page_s_is_accepted_where_the_others_differ()
+    {
+        var first = new PageTemplate(Header(60, "First") with { Height = 20.Pt() }, null);
+        var only = new PageTemplate(Header(80, "Only") with { Height = 20.Pt() }, null);
+
+        var pages = Paginate(WithAll(Document(Paragraph(1, Words(3), Narrow)), first, null, only)).Value;
+
+        pages.Select(page => TextOf(page.Header!.Fragment)).Should().Equal("Only");
+        pages[0].Root.Offset.Y.Should().Be(10 + 20);
+    }
+
+    [Fact]
+    public void A_last_page_template_of_the_same_heights_is_accepted_and_leaves_the_pages_as_they_are()
+    {
+        var body = Document(Paragraph(1, Words(13), Narrow));
+        var without = Paginate(WithAll(body, null, null, null)).Value;
+        var with = Paginate(WithAll(body, First, Last, Only)).Value;
+
+        with.Select(page => page.Root).Should().Equal(without.Select(page => page.Root));
+    }
 }

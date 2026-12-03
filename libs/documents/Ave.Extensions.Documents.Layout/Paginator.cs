@@ -107,7 +107,7 @@ public static class Paginator
     /// <param name="document">The document.</param>
     /// <returns>The references, in that order.</returns>
     internal static IEnumerable<CounterRun> PageCountReferences(StyledDocument document) =>
-        new[] { document.Page.FirstPage, document.Page.Template }
+        new[] { document.Page.FirstPage, document.Page.Template, document.Page.LastPage, document.Page.OnlyPage }
             .SelectMany(template => new[] { template?.Header, template?.Footer })
             .Select(area => area?.Content)
             .OfType<Box>()
@@ -128,7 +128,11 @@ public static class Paginator
     /// One layout pass: every page with the given page count. Each page is the page style's size. Its page area (the
     /// page minus its margins, CSS Paged Media 3 §3: "The content area of a page box is called the page area") holds, from the top, the template's header area, the body and
     /// the footer area. The areas are laid out first (they may show the page number), and the root box goes in the
-    /// height they leave, as the root of the block formatting context, with its own margins inside.
+    /// height they leave, as the root of the block formatting context, with its own margins inside. The areas come from
+    /// the template of a page not known to be the last (<see cref="PageStyle.TemplateFor(int)"/>); the page whose body
+    /// leaves no continuation is the last, and its areas are laid out again from its own template
+    /// (<see cref="PageStyle.TemplateFor(int, bool)"/>) when that is another one. Their heights are those the body was laid
+    /// out in (the model check), so the last page's template never changes the number of pages.
     /// </summary>
     /// <remarks>An algorithm that reports NoRoom at the start of a page, or returns the token it was given, broke the
     /// layout contract: <see cref="LayoutErrorCodes.EngineDefect"/>, a defect of the engine, never an answer for a
@@ -202,6 +206,25 @@ public static class Paginator
                 return Result<Pass, Error>.Failure(LayoutErrors.EngineDefect(document.Root, "made no progress: it returned the break token it was given"));
             }
 
+            // The last page is known here, once its body is laid out: the page without a continuation. Its own template
+            // (PageStyle.LastPage, OnlyPage) replaces the areas laid out above; the model check holds its header and footer
+            // to the fixed heights of the template it stands in for, so the body laid out in that height stays as it is.
+            if (placement.Continuation is null && page.TemplateFor(number, isLastPage: true) is var last && !ReferenceEquals(last, template))
+            {
+                var lastAreas = PageAreas.LayOut(onPage, last, areaWidth, areaHeight);
+                if (lastAreas.IsFailure)
+                {
+                    return Result<Pass, Error>.Failure(lastAreas.Error);
+                }
+
+                if (lastAreas.Value.Header.Height != header.Height || lastAreas.Value.Footer.Height != footer.Height)
+                {
+                    return Result<Pass, Error>.Failure(LayoutErrors.EngineDefect(document.Root, "gave the last page's header or footer another height than the page's body was laid out in"));
+                }
+
+                (header, footer) = lastAreas.Value;
+            }
+
             // The limit per document on slices (MonolithicSlices.MaxSlicesPerDocument); without slicing there are none.
             slices += counts ? MonolithicSlices.Count(placement.Fragment.Fragment) : 0;
             if (slices > MonolithicSlices.MaxSlicesPerDocument)
@@ -262,7 +285,7 @@ public static class Paginator
         for (var index = 0; index < pass.Pages.Count; index++)
         {
             var number = index + 1;
-            var areas = PageAreas.LayOut(environment.OnPage(new PageContext(number, pageCount)), page.TemplateFor(number), areaWidth, areaHeight);
+            var areas = PageAreas.LayOut(environment.OnPage(new PageContext(number, pageCount)), page.TemplateFor(number, isLastPage: number == pass.Pages.Count), areaWidth, areaHeight);
             if (areas.IsFailure || areas.Value.Header.Height != pass.AreaHeights[index].Header || areas.Value.Footer.Height != pass.AreaHeights[index].Footer)
             {
                 return null;
