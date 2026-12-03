@@ -644,6 +644,31 @@ public class ReportViewerPageRuleTests
         Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), document).Error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
     }
 
+    /// <summary>Under the cut, content whose margins leave it less than no room in its area is refused as without the cut
+    /// (a header of 10 whose content has margins of 20); margins that fill the area exactly leave content of no height,
+    /// and nothing of a negative size reaches the page.</summary>
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(5, false)]
+    [InlineData(4, false)]
+    public void Under_the_cut_margins_larger_than_the_area_are_refused(double margin, bool refused)
+    {
+        var s = new Scene();
+        var header = Section(s, 10, s.Text(0, 0));
+        header = header with { Content = header.Content with { Style = header.Content.Style with { Margin = new Edges(margin.Pt(), 0.Pt(), margin.Pt(), 0.Pt()) } } };
+        var document = WithSections(Report(Sections, 300, 200, s.Text(0, 0)), header, Empty(s, 25));
+        var pages = Paginator.Paginate(LayoutEnvironment.Create(TestFonts.Set), document);
+        if (refused)
+        {
+            pages.Error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
+            return;
+        }
+
+        var page = PagePainter.Paint(document.Metadata, pages.Value, document.Profile!).Pages.Single();
+        page.Items.OfType<ClipStart>().Should().OnlyContain(clip => clip.Area.Size.Width >= 0 && clip.Area.Size.Height >= 0);
+        page.Items.OfType<FillRectangle>().Should().OnlyContain(fill => fill.Area.Size.Width >= 0 && fill.Area.Size.Height >= 0);
+    }
+
     /// <summary><c>page-hf-1</c>: the mil grid of an area's text starts at its own top left corner: a box at 2 in the footer
     /// (top 155) with padding 2 has its baseline at 170.192, 15.192 below the footer's top.</summary>
     [Fact]

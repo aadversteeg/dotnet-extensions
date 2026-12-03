@@ -73,6 +73,13 @@ internal static class PageAreas
             // Laid out by the rules of one page in the area less its margins, whatever its content needs: the area keeps its
             // height and the page clips what passes it (PageAreaOverflow.CutAtAreaEdge).
             var size = new Size(width + start - margin.Left.Points - margin.Right.Points, fixedArea - margin.Top.Points - margin.Bottom.Points);
+            if (!(size.Width >= 0 && size.Height >= 0))
+            {
+                // Margins that leave the content less than no room: refused as under PageAreaOverflow.Refuse, never a box
+                // or a clip of negative size.
+                return Result<Area, Error>.Failure(LayoutErrors.AreaDoesNotFit(content, fixedArea));
+            }
+
             return PlacedLayout.InArea(environment, content, size).OnSuccessMap(fragment =>
                 new Area(new PlacedFragment(new Point(margin.Left.Points - start, margin.Top.Points), fragment), fixedArea));
         }

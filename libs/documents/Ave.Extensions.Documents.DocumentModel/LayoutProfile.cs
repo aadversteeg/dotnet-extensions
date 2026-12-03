@@ -183,7 +183,8 @@ public enum PageAreaOverflow
     /// header of 30 grows to 46.552 and shows two lines). The area's own background fills it and its centred border
     /// (<see cref="BorderPlacement.CentredCutByContainer"/>) is cut by it, and its items' centred borders by it too, as a
     /// body's are (<c>page-hf-1</c>). Each area is drawn under a clip to its own box, the area, and a line of text whose top
-    /// lies at or below the area's bottom edge is not drawn (<c>page-hf-content</c>). Another content, or an
+    /// lies at or below the area's bottom edge is not drawn (<c>page-hf-content</c>). Content whose margins leave it less
+    /// than no room in the area is refused as under <see cref="Refuse"/>. Another content, or an
     /// area that takes the height of its content, is laid out as under <see cref="Refuse"/>.
     /// </summary>
     CutAtAreaEdge,
