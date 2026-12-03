@@ -270,9 +270,10 @@ internal sealed class RdlBoxTranslation
     /// sorts by insertion and so gives the order by <c>ZIndex</c>, top, left and definition; past 16 the order of top and
     /// left is lost even when no item has a <c>ZIndex</c>, and so it is in the reference (<c>order-many-*</c>: 36 cases of
     /// 16 to 200 boxes, every one drawn as these two sorts leave it, on .NET Framework 4.8 and on .NET 10 alike). The sort is
-    /// .NET's own (<see cref="Array.Sort{T}(T[], Comparison{T})"/>), not a copy of it. Not measured: the unit and precision
-    /// in which the reference compares tops and lefts (every top and left of the cases is a whole point); the designed
-    /// values are compared as they are, in points.
+    /// .NET's own (<see cref="Array.Sort{T}(T[], Comparison{T})"/>), not a copy of it. The same holds inside a rectangle
+    /// (<c>order-many-17-left-rect</c>, <c>-40-mixed-rect</c>) and for items of mixed kinds (<c>order-many-20-kinds</c>), and
+    /// tops are compared finer than 0.0001 mm (<c>order-many-17-step-*</c>: tops 0.01 pt, 0.001 pt and 0.0001 mm apart
+    /// sort by top): the designed values are compared as they are, in points.
     /// </summary>
     /// <param name="frames">The items' frames in definition order.</param>
     /// <returns>The indexes of the items in the order they are drawn.</returns>

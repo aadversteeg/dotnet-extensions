@@ -28,9 +28,11 @@ internal static class PlacedPages
 
     /// <summary>0.01 mm in points: an item or a row kept whole moves to the page end it crosses when it is not higher than a
     /// page plus this much (the reference's "KeepTogether true on a textbox": 160.028 pt moves on a page of 160, 160.029 does
-    /// not; <c>page-keep-limit-rect-*</c>, <c>page-cell-keep-limit-*</c>). Measured at one page height only: a tolerance
-    /// relative to the page (H × 1.00018) fits the cases as well, and the rule is being measured apart. Every keep test of
-    /// the sheet takes it from here (<see cref="KeepFits"/>).</summary>
+    /// not; <c>page-keep-limit-rect-*</c>, <c>page-cell-keep-limit-*</c>). A fixed allowance, the same at every page
+    /// height: H + 0.028 moves and H + 0.0285 does not at H = 105, 160 and 800 (<c>page-keep-limit-hf-*</c>,
+    /// <c>page-keep-limit-tall-*</c>), which rules out a tolerance relative to H and 0.0004 inch; whether exactly H + 0.01 mm
+    /// moves is not shown. Every keep test of the sheet takes it from here (<see cref="KeepFits"/>), and so does the cut of
+    /// a pushed item in a page header or footer (<see cref="PlacedLayout.InArea"/>).</summary>
     internal const double KeepAllowance = 0.01 * 72 / 25.4;
 
     /// <summary>True when an item or a run of rows <paramref name="height"/> high fits a page as far as keeping it whole goes:
@@ -534,7 +536,9 @@ internal static class PlacedPages
 
 
     /// <summary>True when the text of a cell of the row needs the row's least height (<see cref="BoxStyle.TableHeight"/>)
-    /// or more: such a row adds 0.0001 mm to the drift (<see cref="GrowthDrift.TenThousandthMillimetre"/>). A cell that
+    /// or more, within <see cref="Fitting.TolerancePoints"/>, so a row of exactly its text counts (<c>drift-table-exact-rows</c>:
+    /// rows designed 18.184 holding one line, whose 4 + 14.184 comes out just under 18.184 in floating point): such a row
+    /// adds 0.0001 mm to the drift (<see cref="GrowthDrift.TenThousandthMillimetre"/>). A cell that
     /// holds a placed box (a list's block, a textbox without <c>CanGrow</c>, a picture) does not count: the boxes in a
     /// block carry their own drift.</summary>
     private static bool NeedsDesignedHeight(BoxFragment row)

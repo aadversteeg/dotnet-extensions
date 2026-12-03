@@ -615,7 +615,7 @@ in the definition. Without `TextAlign` a date and a Decimal are right-aligned as
 number is, a Boolean and a string that holds a number left-aligned (`text-align-general`). Not measured, the engine's
 choice: a hidden column keeps its width and draws its cells empty. How far the engine's pages are
 from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`: of
-508 cases 307 print equal, 22 differ by a listed rule, 39 are open, each with its reason (where a line may end, a
+544 cases 343 print equal, 22 differ by a listed rule, 39 are open, each with its reason (where a line may end, a
 `Fit` image, the clip of a picture, a baseline on the other point of the grid where the drift wobbles, table rows that
 keep their height), and 140 are refused, by the reference or by rule until a later job (subreports).
 
