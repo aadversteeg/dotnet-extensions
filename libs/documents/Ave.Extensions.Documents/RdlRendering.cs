@@ -85,7 +85,7 @@ public static class RdlRendering
         return RdlBoxGenerator.Generate(report, data, new RdlBoxOptions { Fonts = options.Fonts })
             .OnSuccessMap(boxes => boxes with { Document = WithMetadata(boxes.Document, options.Metadata) })
             .OnSuccessBind(boxes => DocumentLayout.Run(boxes.Document, LayoutEnvironment.Create(boxes.Fonts) with { MaxPages = options.MaxPages })
-                .MapError(error => RenderErrors.SecondPage(RenderErrors.PageLimit(error, $"{nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.MaxPages)}"), boxes.Document))
+                .MapError(error => RenderErrors.PageLimit(error, $"{nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.MaxPages)}"))
                 .OnSuccessMap(pages => (new RdlRendered<PageDocument>(pages, boxes.Diagnostics), boxes.Document)));
     }
 

@@ -165,17 +165,10 @@ internal static class CollapsedBorders
 
     private static IEnumerable<Edge> Nothing => [];
 
-    /// <summary>The index of a row's group, as the index of the group's first row: groups in table order.</summary>
-    private static int GroupIndex(TableGrid grid, int row)
-    {
-        var first = row;
-        while (first > 0 && !grid.Rows[first].IsFirstOfGroup)
-        {
-            first--;
-        }
-
-        return first;
-    }
+    /// <summary>The index of a row's group, as the index of the group's first row: groups in table order. Made with the
+    /// grid, so a table's lines cost one lookup per row, not a walk back over the group (linear, not quadratic, in the
+    /// rows of a group).</summary>
+    private static int GroupIndex(TableGrid grid, int row) => grid.Rows[row].GroupStart;
 
     /// <summary>
     /// A resolved line segment with the box it comes from: the border that won the segment's conflict, where it comes

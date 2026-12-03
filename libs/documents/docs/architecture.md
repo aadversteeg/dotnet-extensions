@@ -173,9 +173,24 @@ with its case's numbers in `PlacedLayoutTests`:
   measured, the engine's choice: the designed top and left decide, not the places after pushing; an order of 0 is drawn as
   an item without a `ZIndex` and a negative order before it (the reference tried neither, and refuses a negative `ZIndex`
   in the definition; the model takes any order).
-- The box never breaks in this version: one taller than its room moves to the next page and at the top of a page is
-  `Documents.Layout.DoesNotFit` (`LayoutResult.NothingFits`), under every `MonolithicOverflow`; a child holding a forced
-  page break is `Documents.Layout.InvalidContent`.
+- The box never breaks under `PlacedOverflow.Refuse` (the initial value): one taller than its room moves to the next page
+  and at the top of a page is `Documents.Layout.DoesNotFit` (`LayoutResult.NothingFits`), under every `MonolithicOverflow`;
+  a child holding a forced page break is `Documents.Layout.InvalidContent`. Under `PlacedOverflow.SheetCutIntoPages` a
+  placed box without a placement is laid out once as one sheet and shown part by part (THE RULE FOR A SHEET OVER PAGES,
+  `Layout/PlacedPages.cs`, the reference's "How the reference breaks pages"): page n shows the part from the (n − 1)th
+  page end to the nth, the first page end at the room it has on its first page, every next one a page lower
+  (`ConstraintSpace.FragmentainerBlockSize`); it prints on the smallest number of pages whose ends hold its height, its
+  background fills each page's part and its centred border is cut by it on every page. The page ends add only these rules
+  to the places of one page: an item that crosses one is drawn whole on every page it reaches and the body's clip
+  (`BodyClip.BodyArea`) cuts it, a line of text on the page that holds its top; an item kept whole (`BreakInside.Avoid`)
+  and an image start at the page end they cross when they are not higher than a page, as they would be without page ends;
+  lines move by `PageEndLines`; a table splits its rows through their cells' lines, moves rows only by its keep rules and
+  is drawn in one part per page (THE RULE FOR A TABLE OVER PAGE ENDS); what moves or grows pushes by THE RULE FOR PUSHING;
+  each page draws a growing item as far as it knows it (`AsFarAsKnown`). The children of a placed box are drawn whole on
+  every page that shows them, a child's centred border with it. Bounded work: the sheet is laid out once; each page finds
+  the fragments it shows in lists made once per list of children, one entry per child and page it reaches, and each part
+  of a table touches only the rows its page shows, so a table of n rows over pages costs time linear in n
+  (`ReportViewerPageRuleTests` count the rows and the fragments each page visits; 16,000 rows took 26 s before).
 
 THE RULE FOR A CENTRED BORDER (`Layout/CentredBorders.cs`, `BorderPlacement.CentredCutByContainer`, on a child of a placed
 box and on a table cell): the border lies centred on the box's edge and takes no room (the content box is the box less its
@@ -229,6 +244,9 @@ policies today:
 | cells beside slices: where the other cells of a table row go on, on a page that goes on with the slices of a piece in one of its cells | `GoOn` (from the top of the page, beside the slice); `Below` (Chromium: below the slice the page shows, so a page wholly covered by a slice shows nothing of them) | `Tracks/TableSegments.cs` (`BelowSlices`, `Measure`, `Slice`) | Chromium's print (cases `a4-image-beside-lines`, `a4-slice2-beside-lines`, `a4-slice-near-end-beside-lines`); CSS Fragmentation 3 §4.4 leaves sliced monolithic content to the user agent |
 | text advances: the advances text is measured and drawn with | `Shaped`; `MeasuredKernedDrawnPlain` (ReportViewer: a font with a `kern` table measured without kerning, one without with its GPOS `kern` pairs; every glyph drawn without kerning at its advance in whole thousandths of an em) | `Layout/InlineLayout.cs` (`MeasuredAdvances`), `LineBoxes.cs` (`Drawn`) | ReportViewer's print, `tools/reference/reportviewer` README "Width", "Kerning by font", "Drawing" (case `t1-width-14`); the kerning by font was measured once outside the folder's cases |
 | text clip: what a box draws of its lines | `None`; `ContentBox` (ReportViewer: the lines under a clip that is the box's content box; a placed box that does not grow draws only the lines whose top lies inside it) | `Layout/PagePainter.cs` (`WithTextClip`) | ReportViewer's print, `tools/reference/reportviewer` README "Clip", "No `CanGrow`" (cases `t4-box`, `layout-push-no-grow`) |
+| growth drift: how high a growing placed box is when its content needs its designed height or more | `None`; `TenThousandthMillimetre` (ReportViewer: its content plus 0.0001 mm, so every item it pushes moves that much more; a box that keeps its designed height adds nothing) | `Layout/PlacedLayout.cs` (`Grown`) | ReportViewer's print, `tools/reference/reportviewer` README "Growing and pushing", the drift (cases `drift-*`, `drift-tall`) |
+| placed overflow: a placed body taller than its page | `Refuse` (`Documents.Layout.DoesNotFit`); `SheetCutIntoPages` (ReportViewer: one sheet, page n its part from (n − 1) × H to n × H, items cut and drawn on every page they reach, kept items and images moved to the page end, table rows split, as THE RULE FOR A SHEET OVER PAGES says) | `Layout/PlacedLayout.cs`, `PlacedPages.cs` | ReportViewer's print, `tools/reference/reportviewer` README "How the reference breaks pages" (cases `page-*`) |
+| page end lines: a line of a placed box whose bottom passes a page end | `Cut`; `MovedPastHalfThousandthInch` (ReportViewer: a line passing by 0.036 pt or more starts at the page end, the lines after it follow, a growing box grows by the distance) | `Layout/PlacedPages.cs` (`MoveLines`) | ReportViewer's print, README "Text lines move" (cases `page-line-end`, `page-line-end-fine`, `page-tall-text`) |
 
 The whole algorithms and the other rules:
 
@@ -1317,7 +1335,7 @@ The translation, from the outside in:
 | Part | Boxes | Rule |
 | --- | --- | --- |
 | the page | `PageStyle` from `PageWidth`, `PageHeight` and the margins (absent: US Letter, no margins) | RDL defaults |
-| the body | a flow root holding the page area, a placed box without a placement; in it one placed child as large as the page area with the body's fill and its centred border (cut on all four sides by the page area), holding the body: a placed child from the top left of the page area, the report's `Width` wide and the body's `Height` high, growing by `ConsumeContainerWhitespace`, and beside it a box of no width as high as the page area, which keeps the fill on the whole page area when an item hidden by an expression moves the body's lowest bottom up | the reference's "How the reference places things": the body's fill and border on the printable area, drawn first and last; the body's own edges cut the items' borders on the left, top and right |
+| the body | a flow root holding the page area, a placed box without a placement with the body's fill and its centred border, which the page area cuts on all four sides on every page (THE RULE FOR A SHEET OVER PAGES), holding the body: a placed child from the top left of the page area, the report's `Width` wide and the body's `Height` high, growing by `ConsumeContainerWhitespace` | the reference's "How the reference places things" and "The page and the body": the body's fill and border on the printable area of every page, drawn first and last; the body's own edges cut the items' borders on the left, top and right; the number of pages from the body's new bottom |
 | a textbox | a flow box with its placement (`Grows` from `CanGrow`, `Order` from `ZIndex`, the hiding: constant `true` → `KeepsBox`, an expression that gives true → `NoHeight`), its padding, fill and centred border, holding one paragraph (an inline box) of its runs | text style per property from the run's style, else the paragraph's, else the textbox's, else Arial 10 pt, normal, black; `TextAlign` absent: a number right, else left (`t4-box`), a date right too (not measured: RDL's rule for `General`); a line feed and CR LF break, a lone CR is nothing, a tab is a space, spaces stay and those at a line's end hang (`WhiteSpaceCollapse.Preserve`); a run's own language on a span group |
 | a rectangle | a placed box with its placement, fill and centred border; `PlacedGrowth` from `ConsumeContainerWhitespace` | THE RULE FOR A PLACED CONTAINER |
 | a table | a tracks box with its placement (its width the sum of its columns, its designed height the sum of its designed rows), fixed columns, one row group with one row per printed row (`TableHeight` the designed row height), each cell the box of its textbox with a centred border (`Span` from `ColSpan`), a textbox without `CanGrow` holding its text in a placed box of the row's designed height that does not grow (`text-table-no-grow`: the row keeps its height, the lines are drawn by the rule of a box that does not grow; not measured: in a row that another cell makes higher, the painter gives that box the cell's height, so its clip and lines follow the row as its fill does); a hidden column keeps its width and its cells are empty (not measured); a table whose printed rows, each at the least height it can have (its designed height, and the padding of every cell whose textbox grows and one line of its font where it prints text; a row of 8 whose growing cells print nothing stays 8 high, `text-table-no-grow`), end below the page area is refused before its rows are translated; a list's cell holds a placed box without a placement that holds the rectangle as a placed child at the cell's designed size | the reference's "Tables (one page)" |
@@ -1328,17 +1346,17 @@ text run, where ReportViewer prints `#Error`; a failing background colour, image
 own words: what ReportViewer does there is not measured, and a failing value expression is an error); a family or face the fonts do not have (`Documents.Font.NotFound`, at
 the first run that needs it, Arial where a run names none; nothing is substituted); and until pages, headers, footers
 and subreports are laid out (`Documents.Rdl.Unsupported.Layout`): a page header or footer, a subreport, a body wider
-than the page area, a body or an item that reaches below it, a table whose printed rows do, a body background given by
+than the page area (by decision: the reference prints it on pages across, `page-body-wide-*`), a body background given by
 an expression; a page larger than the model allows (`Documents.Input.Invalid.PageSize`, at its size in the
-definition). The body is one placed box, which does not break: content that grows past the page area is refused by the
-layout (`Documents.Layout.DoesNotFit`), and `RdlRendering` puts the report's words in front of its message (the report
-needs a second page, which this version does not print yet; `RenderErrors.SecondPage`), as it names its own option for
-the page limit. The evaluator's other warnings
+definition); a static member that keeps with the group beyond one that does not (`Documents.Rdl.Invalid.Value`, as the
+reference refuses it, `page-table-header-first`). A body, an item or a table that reaches below the page area goes on on
+the next pages. The evaluator's other warnings
 are diagnostics: a field the data lacks (`Documents.Rdl.Data.Field`), a background colour that is no colour
 (`Documents.Rdl.Invalid.Value`).
 
-**Against ReportViewer.** The RDL front-end sets four profile values for the reference's text rules
-(`tools/reference/reportviewer/README.md`, "What the reference does"); every other policy keeps its default:
+**Against ReportViewer.** The RDL front-end sets eight profile values for the reference's text and page rules
+(`tools/reference/reportviewer/README.md`, "What the reference does", "How the reference breaks pages"), and
+`BoxStyle.BreakInside` and `BreakAfter` for `KeepTogether` and `KeepWithGroup`; every other policy keeps its default:
 
 | Rule | Value | Cases | Not covered |
 | --- | --- | --- | --- |
@@ -1348,6 +1366,11 @@ are diagnostics: a field the data lacks (`Documents.Rdl.Data.Field`), a backgrou
 | Kerning by font: a font with a `kern` table is measured without kerning, one without with its GPOS `kern` pairs | `TextAdvances.MeasuredKernedDrawnPlain` | measured once with nine fonts outside the folder's cases; Lato has no `kern` table | No case of the folder shows a font with a `kern` table |
 | Drawing: every glyph without kerning at its advance in thousandths of an em cut to a whole number | `TextAdvances.MeasuredKernedDrawnPlain` | `t1-width-14` (`AVAVAV` measured 53.064 pt, drawn wider) | The print's words (`words.txt`) are not compared: the engine forms ligatures such as `ti` (Lato: 1,232 units against 717 + 480), and the print's word widths follow neither its plain advances nor the ligature (`IntNegative` at 8 pt: 40.978 pt printed, 41.163 pt by the advances at the written size), so the rule is held by the start of each line and by layout tests |
 | Clip, No `CanGrow`: the lines of a box drawn under a clip that is its content box; in a box that does not grow only the lines whose top lies inside it | `TextClip.ContentBox` | `layout-push-no-grow`, `text-table-no-grow` (a table cell); every textbox's clip in `clips.txt` | |
+| The drift: a growing textbox whose text needs its designed height or more is 0.0001 mm higher, and moves what it pushes by that | `GrowthDrift.TenThousandthMillimetre` | `drift-*` (16 chains within the tolerance on every box), `t2-wrap-6`, `-7.5`, `-9`, `-10`, `t2-size-14.0`, `t2-glyphs-8-1`, `-8-4`, `t2-wrap-sentences-9-1`, `-9-2` | The print's drift wobbles from 0.000283 to 0.000312 per box: 1 to 5 baselines of the long chains go to the other point of the grid (0.072 pt, open); table rows and list blocks drift by no rule (`drift-table*`, `drift-list`, open) |
+| The page and the body: page n shows the body from (n − 1) × H to n × H, cut by the body area; the number of pages from the body's new bottom; the body's fill and border on every page; an item that crosses a page end drawn whole on both pages; each page draws a growing item as far as it knows it | `PlacedOverflow.SheetCutIntoPages`, `BodyClip.BodyArea` | `page-free-*`, `page-body-*`, `page-rules`, `page-side-*`, `page-rect-*`, `drift-page` | A box cut by two page ends or more is a few hundredths off the rule by no known rule (`page-tall-text-low`, `-long`: listed); the body wider than the page area is refused by decision |
+| Text lines move: a line passing a page end by 0.036 pt or more starts at the page end; a growing box grows by the distance and pushes; one that does not grow keeps its height | `PageEndLines.MovedPastHalfThousandthInch` | `page-line-end`, `page-line-end-fine`, `page-tall-text`, `page-grow-*`, `page-no-grow-cut`, `page-moved-beside` | A table cell without `CanGrow` whose line moves (`data-edges`: the print draws the line on page 2, the engine keeps the cell's height; open) |
+| Staying whole: an item with `KeepTogether`, and an image by itself, that crosses a page end and is not higher than H starts at it | `BoxStyle.BreakInside` `Avoid`; `PlacedOverflow.SheetCutIntoPages` | `page-free-cross-keep`, `page-grow-cross-keep`, `page-rect-cross-keep`, `page-keep-*`, `page-table-keep-*`, `page-image-cross` | The print clips a picture to its box, which the image algorithm does not draw (`page-image-*`, open) |
+| Tables over a page end: a row splits through its cells' lines and takes their largest growth; the header row is not repeated; the table's fill and border per page; `KeepWithGroup` `After` (both branches), `KeepTogether` on the detail member and on a list's block; a row with a cell whose textbox has `KeepTogether` moves whole to the page end it crosses when it fits a page | `PlacedOverflow.SheetCutIntoPages`; rows' `BreakAfter` and `BreakInside`, cells' `BreakInside` | `page-table-*`, `page-list-*`, `page-row-beside`; the kept cell is shown by `data-edges` and `data-table-groups-subset` (every textbox there has `KeepTogether`, as the report designer writes by default), not measured apart | `KeepWithGroup` `Before` changes nothing (as measured); a run whose row after it is higher than H is not measured; a row of which only some cells are kept moves whole (not measured), one higher than a page splits |
 
 Not covered beside the table: a report with an image cannot be written as PDF/UA, as the front-end gives an image no
 alternative text (the PDF/UA rules refuse it, `FigureWithoutAlternativeText`); a report of text alone can, with a title
@@ -1359,11 +1382,7 @@ value expresses (cases `t2-breaks`, which the reader refuses, and `t2-digits-8`)
 advance measured to the end of that glyph's outline ("Kerning by font", measured once with a font outside the folder);
 the mixed sizes of one line measured by one font family only (the line is the largest ascent and the largest descent of
 its runs, which is the README's largest line height for one font and differs for fonts of other proportions; no case the
-reader takes shows it). The drift (the reference's README, "The drift") is not built: a growing textbox whose text
-needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt), and every item it pushes moves
-by that; a box that keeps its designed height adds nothing (`drift-tall`, `drift-fixed`, `drift-empty`), the same at
-every size (`t2-wrap-6`: +0.050 pt after 172 grown boxes); between table rows it has no known rule. A baseline that the drift carries across half a thousandth goes to the next point of the grid in the long
-sweeps (`t2-wrap-6`, `-9`, `-10`: at most 0.076 pt).
+reader takes shows it).
 
 **The case test** (`UnitTests.Extensions.Documents.Rdl/RenderingCaseTests.cs`, `ReferencePrint.cs`) renders every case
 of `tools/reference/reportviewer/cases` with the family's Lato and compares the page model with the measured files:

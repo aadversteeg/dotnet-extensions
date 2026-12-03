@@ -38,7 +38,12 @@ internal sealed record TableGrid(
     /// <param name="Group">Its row group.</param>
     /// <param name="IsFirstOfGroup">True for the group's first row.</param>
     /// <param name="IsLastOfGroup">True for the group's last row.</param>
-    public sealed record Row(Box Box, Box Group, bool IsFirstOfGroup, bool IsLastOfGroup);
+    public sealed record Row(Box Box, Box Group, bool IsFirstOfGroup, bool IsLastOfGroup)
+    {
+        /// <summary>The index of the first row of the row's group: the group's place among the groups, in table order,
+        /// known without a walk back over the group's rows.</summary>
+        public int GroupStart { get; init; }
+    }
 
     /// <summary>One cell and the slots it covers.</summary>
     /// <param name="Box">The cell box.</param>
@@ -150,7 +155,13 @@ internal sealed record TableGrid(
             });
         }
 
-        var rows = groupRows.SelectMany((rows, group) => rows.Select((row, index) => new Row(row, groups[group], index == 0, index == rows.Length - 1))).ToImmutableArray();
+        var starts = new int[groupRows.Length];
+        for (var group = 1; group < groupRows.Length; group++)
+        {
+            starts[group] = starts[group - 1] + groupRows[group - 1].Length;
+        }
+
+        var rows = groupRows.SelectMany((rows, group) => rows.Select((row, index) => new Row(row, groups[group], index == 0, index == rows.Length - 1) { GroupStart = starts[group] })).ToImmutableArray();
         var flatCells = cellBoxes.SelectMany(cells => cells).ToImmutableArray();
         var cells = grid.Cells.Select((placement, index) => new Cell(flatCells[index], placement.Row, placement.Column, placement.Span.Rows, placement.Span.Columns)).ToImmutableArray();
         var headerRows = groups.FirstOrDefault()?.Style.TableDisplay == TableDisplay.HeaderGroup ? groupRows[0].Length : 0;

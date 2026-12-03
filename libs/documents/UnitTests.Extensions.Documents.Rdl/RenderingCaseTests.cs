@@ -29,13 +29,13 @@ public class RenderingCaseTests(ITestOutputHelper output)
         border-rect-edges | equal | 0
         border-rect-edges-plain | equal | 0
         border-solid | equal | 0
-        breaks-digits | open | boxes 2370.326/21044.149 (0 -8382.941 -0 -8780.093) text 382.968/1048.536 (0 -1022.328); fills 36, clips 72, texts 72 | where a line may end per character between digits (README, Break places per character) is not built; the boxes below move with it; line ends and the cut of a word are a later job
-        breaks-digits-no-break-hyphen | open | boxes 14.184/42.552 (0 0 0 -14.184) text 0; fills 1, clips 2, texts 2 | the no-break hyphen, which Lato lacks: the reference draws it with another font, wider, and cuts the word after it; the engine keeps the line whole; line ends and the cut of a word are a later job
-        breaks-letters | open | boxes 2370.326/19085.653 (0 -7730.477 0 -8099.261) text 771.336/2417.328 (0 -2417.328); fills 36, clips 72, texts 74 | where a line may end per character (README, Break places per character) is not built: the engine breaks or cuts other characters than the reference, and the boxes below move with it; line ends and the cut of a word are a later job
-        breaks-letters-no-break-hyphen | open | boxes 14.184/42.552 (0 0 0 -14.184) text 0; fills 1, clips 2, texts 2 | the no-break hyphen, which Lato lacks: the reference draws it with another font, wider, and cuts the word after it; the engine keeps the line whole; line ends and the cut of a word are a later job
-        breaks-long-words | open | boxes 184.396/1671.974 (0 -439.715 0 -539.003) text 224.136/265.752 (0 265.752); fills 9, clips 18, texts 24 | words wider than the box at hyphens and soft hyphens (README, Break places per character) are cut elsewhere; the boxes below move with it; line ends and the cut of a word are a later job
-        breaks-soft-hyphen-widths | open | boxes 56.74/255.332 (0 -42.557 0 -70.925) text 69.984/125.784 (0 125.784); fills 3, clips 6, texts 14 | a soft hyphen counts as wide as a hyphen where a line may end (README, Break places per character): the engine ends the lines elsewhere and the boxes below move; line ends and the cut of a word are a later job
-        breaks-space | open | boxes 618.336/3038.461 (0 -723.574 0 -766.126) text 629.496/2187.72 (0 -1420.056); fills 30, clips 60, texts 62 | a character before a space (README, Break places per character): the engine ends some lines elsewhere; the boxes below move with it; line ends and the cut of a word are a later job
+        breaks-digits | open | boxes 2370.325/21043.964 (0 -8382.752 -0 -8779.894) text 382.968/1048.536 (0 -1022.328); fills 36, clips 72, texts 72 | where a line may end per character between digits (README, Break places per character) is not built; the boxes below move with it; line ends and the cut of a word are a later job
+        breaks-digits-no-break-hyphen | open | boxes 14.184/42.551 (0 0 0 -14.184) text 0; fills 1, clips 2, texts 2 | the no-break hyphen, which Lato lacks: the reference draws it with another font, wider, and cuts the word after it; the engine keeps the line whole; line ends and the cut of a word are a later job
+        breaks-letters | open | boxes 2370.325/19085.283 (0 -7730.288 0 -8099.062) text 771.336/2417.328 (0 -2417.328); fills 36, clips 72, texts 74 | where a line may end per character (README, Break places per character) is not built: the engine breaks or cuts other characters than the reference, and the boxes below move with it; line ends and the cut of a word are a later job
+        breaks-letters-no-break-hyphen | open | boxes 14.184/42.551 (0 0 0 -14.184) text 0; fills 1, clips 2, texts 2 | the no-break hyphen, which Lato lacks: the reference draws it with another font, wider, and cuts the word after it; the engine keeps the line whole; line ends and the cut of a word are a later job
+        breaks-long-words | open | boxes 184.391/1671.959 (0 -439.705 0 -538.99) text 224.136/265.752 (0 265.752); fills 9, clips 18, texts 24 | words wider than the box at hyphens and soft hyphens (README, Break places per character) are cut elsewhere; the boxes below move with it; line ends and the cut of a word are a later job
+        breaks-soft-hyphen-widths | open | boxes 56.736/255.313 (0 -42.553 0 -70.92) text 69.984/125.784 (0 125.784); fills 3, clips 6, texts 14 | a soft hyphen counts as wide as a hyphen where a line may end (README, Break places per character): the engine ends the lines elsewhere and the boxes below move; line ends and the cut of a word are a later job
+        breaks-space | open | boxes 618.32/3038.172 (0 -723.391 0 -765.935) text 629.496/2187.72 (0 -1419.768); fills 30, clips 60, texts 62 | a character before a space (README, Break places per character): the engine ends some lines elsewhere; the boxes below move with it; line ends and the cut of a word are a later job
         breaks-space-no-break-hyphen | equal | 0
         data-background-transparent | refused | Documents.Rdl.Invalid.Value | the reference refuses it (not a valid BackgroundColor); so does the reader
         data-body-aggregate | equal | 0
@@ -64,7 +64,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-decimal-sum-place | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-decimal-sum-rows | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-decimal-sum-rows-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
-        data-edges | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: with lines by the Windows metrics the content grows past the page area, where the reference prints a second page
+        data-edges | equal | 0
         data-field-missing | equal | 0
         data-filter-constant-decimal | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types System.Decimal and System.String); so does the reader
         data-filter-constant-int32 | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types System.Int32 and System.String); so does the reader
@@ -137,37 +137,37 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-sum-kinds-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-sum-overflow | equal | 0
         data-table-groups | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'ByKind' of Sum names a tablix or a group
-        data-table-groups-subset | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        data-table-groups-subset | equal | 0
         data-table-scopes | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The scope 'Scoped' of Sum names a tablix or a group
         data-table-scopes-subset | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-visibility | equal | 0
-        drift-10-alternate | open | boxes 0.172/51.356 (0 -12.837 0 -12.837) text 0.146/23.078 (0 -23.078); fills 267, clips 534, texts 301 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-10-five | open | boxes 0.074/9.093 (0 -2.271 0 -2.272) text 0.074/17.496 (0 -17.496); fills 94, clips 188, texts 240 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-10-none | open | boxes 0.17/50.416 (0 -12.598 0 -12.598) text 0.145/15.278 (0 -15.278); fills 262, clips 524, texts 201 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-10-none-gap-0 | open | boxes 0.172/50.406 (0 -12.595 0 -12.595) text 0.144/12.82 (0 -12.82); fills 262, clips 524, texts 174 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-10-none-gap-10-5 | open | boxes 0.172/51.113 (0 -12.774 0 -12.775) text 0.145/12.101 (0 -12.101); fills 263, clips 526, texts 164 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-10-two | open | boxes 0.168/47.491 (0 -11.869 0 -11.874) text 0.146/28.751 (0 -28.751); fills 255, clips 510, texts 378 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-10-two-gap-0 | open | boxes 0.174/51.556 (0 -12.891 0 -12.895) text 0.146/25.982 (0 -25.982); fills 267, clips 534, texts 348 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-10-two-gap-10-5 | open | boxes 0.134/30.419 (0 -7.604 0 -7.607) text 0.074/14.18 (0 -14.18); fills 198, clips 396, texts 194 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-14-alternate | open | boxes 0.16/43.905 (0 -10.975 0 -10.966) text 0.146/19.75 (0 -19.75); fills 246, clips 492, texts 267 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-14-five | open | boxes 0.058/4.871 (0 -1.218 0 -1.217) text 0.074/9.88 (0 -9.88); fills 63, clips 126, texts 135 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-14-none | open | boxes 0.172/50.664 (0 -12.661 0 -12.661) text 0.145/15.231 (0 -15.231); fills 264, clips 528, texts 200 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-14-two | open | boxes 0.126/27.004 (0 -6.747 0 -6.743) text 0.074/17.324 (0 -17.324); fills 188, clips 376, texts 238 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-8-alternate | open | boxes 0.172/50.504 (0 -12.622 0 -12.622) text 0.145/22.862 (0 -22.862); fills 264, clips 528, texts 301 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-8-five | open | boxes 0.094/14.206 (0 -3.548 0 -3.548) text 0.074/24.774 (0 -24.774); fills 126, clips 252, texts 340 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-8-none | open | boxes 0.17/50.256 (0 -12.561 0 -12.561) text 0.145/15.266 (0 -15.266); fills 263, clips 526, texts 201 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-8-two | open | boxes 0.172/51.432 (0 -12.854 0 -12.854) text 0.145/30.858 (0 -30.858); fills 268, clips 536, texts 402 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
+        drift-10-alternate | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-10-five | open | boxes 0 text 0.072/0.36 (0 -0.36); texts 5 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 5 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-10-none | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-10-none-gap-0 | open | boxes 0 text 0.072/0.144 (0 -0.144); texts 2 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 2 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-10-none-gap-10-5 | equal | 0
+        drift-10-two | open | boxes 0 text 0.073/0.292 (0 -0.292); texts 4 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 4 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-10-two-gap-0 | open | boxes 0 text 0.074/0.294 (0 -0.294); texts 4 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 4 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-10-two-gap-10-5 | equal | 0
+        drift-14-alternate | open | boxes 0 text 0.073/0.073 (0 -0.073); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-14-five | open | boxes 0 text 0.072/0.36 (0 -0.36); texts 5 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 5 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-14-none | equal | 0
+        drift-14-two | open | boxes 0 text 0.073/0.289 (0 -0.289); texts 4 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 4 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-8-alternate | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-8-five | open | boxes 0 text 0.073/0.361 (0 -0.361); texts 5 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 5 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-8-none | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-8-two | open | boxes 0 text 0.073/0.145 (0 -0.145); texts 2 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 2 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         drift-empty | equal | 0
         drift-fixed | equal | 0
-        drift-list | open | boxes 0.162/63.038 (0 -20.971 0 -21.031) text 0.074/21.366 (0 -21.366); fills 496, clips 496, texts 293 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
-        drift-page | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        drift-rectangle | open | boxes 0.118/22.932 (0 -5.722 0 -5.78) text 0.074/14.776 (0 -14.776); fills 169, clips 336, texts 203 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only
-        drift-reverse | open | boxes 0.114/21.91 (0 -5.476 0 -5.476) text 0.072/7.261 (0 -7.261); fills 162, clips 324, texts 101 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only (defined from the lowest box up, it drifts as from the top)
+        drift-list | open | boxes 0.05/5.212 (0 1.704 0 1.755) text 0.073/2.718 (0 0.966); fills 99, clips 100, texts 38 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
+        drift-page | equal | 0
+        drift-rectangle | open | boxes 0 text 0.073/0.146 (0 -0.146); texts 2 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 2 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
+        drift-reverse | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         drift-table | open | boxes 0.162/42.144 (0 -10.527 0 -10.581) text 0.074/21.362 (0 -21.362); fills 249, clips 496, texts 293 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
         drift-table-offset | open | boxes 0.122/27.062 (0 -6.754 0 -6.81) text 0.074/13.34 (0 -13.34); fills 181, clips 360, texts 183 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
         drift-table-tall-rows | open | boxes 0.092/13.855 (0 -3.451 0 -3.496) text 0.073/10.705 (0 -10.705); fills 128, clips 254, texts 148 | the drift between table rows (README, The drift): about 0.0001 mm per row, by no known rule (rows of two lines stop rising at row 179 under the table top, rows of three do not); not built
         drift-tall | equal | 0
-        drift-two-columns | open | boxes 0.114/23.124 (0 -5.779 0 -5.779) text 0.072/8.332 (0 -8.332); fills 184, clips 368, texts 116 | the drift (README, The drift), not built: each box designed one line high grows to its text plus about 0.0001 mm (0.000283 pt), and every box it pushes moves by that; the engine grows it to its text only (each column by its own boxes)
+        drift-two-columns | open | boxes 0 text 0.072/0.072 (0 -0.072); texts 1 | the drift as the README gives it (GrowthDrift, 0.0001 mm per grown box): every box within the tolerance; 1 baseline(s) whose top lies near half a thousandth of an inch go to the other point of the grid by one thousandth (0.072 pt): the print's drift wobbles between 0.000283 and 0.000312 per box (README), which no constant follows
         fill-colours | equal | 0
         image-sizing | listed | boxes 323/1258.104 (0 0 0 0) text 0; clips 7 | every image is equal in place and size; the print draws each image inside a clip, its box less its padding (measured in clips.txt), and every image lies inside its clip, so the clip cuts nothing; the engine draws no clip around an image
         layout-body-end-grow | equal | 0
@@ -223,93 +223,93 @@ public class RenderingCaseTests(ITestOutputHelper output)
         overlap-kinds | listed | boxes 42/84 (0 0 0 0) text 0; clips 2 | every image is equal in place and size; the print draws each image inside a clip, its box less its padding (measured in clips.txt), and every image lies inside its clip, so the clip cuts nothing; the engine draws no clip around an image
         overlap-order | equal | 0
         overlap-push | equal | 0
-        page-body-grow-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-grow-end-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-space | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-space-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-space-items | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-space-items-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-body-wide-full | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body wider than the page area
-        page-body-wide-high | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a body wider than the page area
-        page-body-wide-little | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body wider than the page area
-        page-free-below | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-free-below-a4 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-free-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-free-cross-a4 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-free-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-grow-cross | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-grow-cross-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-grow-push | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-grow-second | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-hf-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
-        page-hf-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
-        page-hf-content | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
-        page-hf-first-only-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
-        page-hf-flow | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
-        page-hf-last-only-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
-        page-hf-none-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
-        page-hf-none-2 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
-        page-hf-none-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
-        page-hf-split-2 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
-        page-hf-split-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
-        page-hf-swap-2 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer
-        page-hf-swap-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
+        page-body-grow-end | equal | 0
+        page-body-grow-end-consume-false | equal | 0
+        page-body-space | equal | 0
+        page-body-space-consume-false | equal | 0
+        page-body-space-items | equal | 0
+        page-body-space-items-consume-false | equal | 0
+        page-body-wide-full | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-wide-high | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-wide-little | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-free-below | equal | 0
+        page-free-below-a4 | equal | 0
+        page-free-cross | equal | 0
+        page-free-cross-a4 | equal | 0
+        page-free-cross-keep | equal | 0
+        page-grow-cross | equal | 0
+        page-grow-cross-keep | equal | 0
+        page-grow-push | equal | 0
+        page-grow-second | equal | 0
+        page-hf-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-content | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-first-only-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-flow | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-last-only-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-none-1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-none-2 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-none-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-split-2 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-split-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-swap-2 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-hf-swap-3 | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
         page-image-cell-cross | refused | Documents.Rdl.Unsupported.Element | refused by rule, outside the reader's subset: The element 'Image' in 'CellContents'
-        page-image-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-image-list-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-image-proportional-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-image-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-keep-beside | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-keep-limit-h | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-keep-limit-hf-h | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
-        page-keep-limit-hf-over | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a page header or footer, a body higher than the page area
-        page-keep-limit-over | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-line-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-line-end-fine | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-list-blocks | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-list-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-list-tall-keep-block | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-list-tall-keep-member | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-moved-beside | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-no-grow-cut | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-below | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-cross-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-grow-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-grow-end-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-rect-tall-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-row-beside | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-rules | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-side-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-side-cut | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area
-        page-table-footer-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-footer-cross-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-footer-start | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-footer-start-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-group-between | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-group-inside | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-group-split | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-grow | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-both | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-end | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-end-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-first | refused | Documents.Rdl.Unsupported.Layout | the reference refuses it (The TablixMember must have the same value set for the KeepWithGroup property); the reader takes it, the engine refuses it by rule until the pages job (content below the page area)
-        page-table-header-second | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-header-tall-keep | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-keep-details | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-keep-details-cross | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-keep-fits | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-keep-tall | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-table-rows | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the pages job: a body higher than the page area, a table whose printed rows end below the page area
-        page-tall-text | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-tall-text-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-tall-text-long | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-tall-text-low | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
-        page-tall-text-low-keep | refused | Documents.Layout.DoesNotFit | refused by rule until the pages job: content that grows past the page area (the body does not break)
+        page-image-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | the print clips a picture to its box on the page that draws it, which the engine does not draw (the image algorithm, as image-sizing); the places are equal
+        page-image-list-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | as page-image-cross: the print's clip of the picture in the list's block is not drawn; the places are equal
+        page-image-proportional-cross | open | boxes 52/52 (0 0 0 0) text 0; clips 1 | as page-image-cross: the print's clip of the picture is not drawn; the places are equal
+        page-image-tall | open | boxes 180/360 (0 0 0 0) text 0; clips 2 | as page-image-cross: a picture higher than a page, stretched to its box of 80 x 180 pt and cut on both pages at the places of the print; only the print's clip of the picture is not drawn
+        page-keep-beside | equal | 0
+        page-keep-limit-h | equal | 0
+        page-keep-limit-hf-h | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-keep-limit-hf-over | refused | Documents.Rdl.Unsupported.Layout | refused by rule until the page header and footer job: a page header or footer
+        page-keep-limit-over | equal | 0
+        page-line-end | equal | 0
+        page-line-end-fine | equal | 0
+        page-list-blocks | equal | 0
+        page-list-tall | equal | 0
+        page-list-tall-keep-block | equal | 0
+        page-list-tall-keep-member | equal | 0
+        page-moved-beside | equal | 0
+        page-no-grow-cut | equal | 0
+        page-rect-below | equal | 0
+        page-rect-cross | equal | 0
+        page-rect-cross-consume-false | equal | 0
+        page-rect-cross-keep | equal | 0
+        page-rect-grow-end | equal | 0
+        page-rect-grow-end-consume-false | equal | 0
+        page-rect-tall | equal | 0
+        page-rect-tall-keep | equal | 0
+        page-row-beside | equal | 0
+        page-rules | equal | 0
+        page-side-cross | equal | 0
+        page-side-cut | equal | 0
+        page-table-footer-cross | equal | 0
+        page-table-footer-cross-keep | equal | 0
+        page-table-footer-start | equal | 0
+        page-table-footer-start-keep | equal | 0
+        page-table-group-between | equal | 0
+        page-table-group-inside | equal | 0
+        page-table-group-split | equal | 0
+        page-table-grow | equal | 0
+        page-table-header-both | equal | 0
+        page-table-header-cross | equal | 0
+        page-table-header-end | equal | 0
+        page-table-header-end-keep | equal | 0
+        page-table-header-first | refused | Documents.Rdl.Invalid.Value | a table over a page end: rows that split through their lines and the table per page are not built yet
+        page-table-header-second | equal | 0
+        page-table-header-tall | equal | 0
+        page-table-header-tall-keep | equal | 0
+        page-table-keep-details | equal | 0
+        page-table-keep-details-cross | equal | 0
+        page-table-keep-fits | equal | 0
+        page-table-keep-tall | equal | 0
+        page-table-rows | equal | 0
+        page-tall-text | equal | 0
+        page-tall-text-keep | equal | 0
+        page-tall-text-long | listed | boxes 0.032/0.095 (0 0 0 -0.032) text 0.072/0.072 (0 -0.072); fills 1, clips 2, texts 1 | a box cut by three page ends: the print counts the second and third moves 4.008 and 3.952 where the rule gives 3.976 each (README), so the box and the item under it are 0.032 off; no known rule
+        page-tall-text-low | listed | boxes 0.065/0.581 (0 0.097 0 0.291) text 0; fills 3, lines 6, clips 6 | a box cut by two page ends: the print is a few hundredths of a point off the line rule by no known rule (README, The page and the body: 292.888 where the rule gives 292.92); the engine follows the rule, every line where the print has it
+        page-tall-text-low-keep | listed | boxes 0.065/0.581 (0 0.097 0 0.291) text 0; fills 3, lines 6, clips 6 | as page-tall-text-low (KeepTogether on a box higher than a page changes nothing): 292.888 where the rule gives 292.92
         page-zindex | equal | 0
         page-zindex-negative | refused | Documents.Rdl.Invalid.Value | the reference refuses it (The string '-1' is not a valid UInt32 value); so does the reader
         schema-2008-prints | equal | 0
@@ -380,13 +380,13 @@ public class RenderingCaseTests(ITestOutputHelper output)
         t1-width-8 | equal | 0
         t1-width-9 | equal | 0
         t2-breaks | refused | Documents.Rdl.Unsupported.Function | refused by rule, outside the reader's subset: The function or name 'vbLf' is outside the expression subset
-        t2-digits-8 | open | boxes 2622.57/90108.264 (0 0 0 0) text 1703.664/45272.649 (0 -45272.649); clips 244, texts 558 | a group of digits wider than its box is cut between digits in the reference, where the line breaker has no break place inside a word (no profile value expresses it); digits also keep their last group in narrower boxes (listed rule)
+        t2-digits-8 | open | boxes 2622.528/90105.402 (0 0 0 0) text 1703.664/45270.641 (0 -45270.641); clips 188, texts 548 | a group of digits wider than its box is cut between digits in the reference, where the line breaker has no break place inside a word (no profile value expresses it); digits also keep their last group in narrower boxes (listed rule)
         t2-glyph-path | equal | 0
-        t2-glyphs-8-1 | open | boxes 0.043/7.978 (0 0 0 0) text 0.073/9.976 (0 -9.976); clips 304, texts 138 | the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-glyphs-8-2 | listed | boxes 31.781/1086.506 (0 0 0 0) text 447.048/3203.807 (0 2367.957); clips 304, texts 171 | the reference keeps the word in a narrower box; no rule known: two groups of sixteen W (and eight W, which wrap half a thousandth early) (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-glyphs-8-3 | listed | boxes 10.653/1990.42 (0 0 0 0) text 640.081/4500.423 (0 292.687); clips 304, texts 224 | every box has the lines of the print, but at an exact tie of the wrap rule (box S85, 'iiii iiii', content width 241.5 thousandths) the reference makes the box two lines high and draws one line in it, so every box below is one line lower; no rule known; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-glyphs-8-4 | open | boxes 0.043/7.978 (0 0 0 0) text 0.073/9.976 (0 -9.976); clips 304, texts 138 | the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-glyphs-8-5 | listed | boxes 954.701/24884.113 (0 0 0 0) text 1008.719/24840.419 (0 24723.055); clips 306, texts 289 | the reference keeps the word in a narrower box; no rule known: the digits 00 00, 0000 0000, 00000000 00000000 and 32 digits (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
+        t2-glyphs-8-1 | equal | 0
+        t2-glyphs-8-2 | listed | boxes 31.825/1079.779 (0 0 0 0) text 447.12/3198.749 (0 2377.911); clips 110, texts 93 | the reference keeps the word in a narrower box; no rule known: two groups of sixteen W (and eight W, which wrap half a thousandth early) (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
+        t2-glyphs-8-3 | listed | boxes 10.61/1984.755 (0 0 0 0) text 640.009/4496.963 (0 303.347); clips 198, texts 175 | every box has the lines of the print, but at an exact tie of the wrap rule (box S85, 'iiii iiii', content width 241.5 thousandths) the reference makes the box two lines high and draws one line in it, so every box below is one line lower; no rule known; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
+        t2-glyphs-8-4 | equal | 0
+        t2-glyphs-8-5 | listed | boxes 954.746/24885.575 (0 0 0 0) text 1008.791/24842.362 (0 24726.728); clips 306, texts 279 | the reference keeps the word in a narrower box; no rule known: the digits 00 00, 0000 0000, 00000000 00000000 and 32 digits (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
         t2-size-10.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-10.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-11.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
@@ -395,7 +395,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         t2-size-12.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-13.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-13.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
-        t2-size-14.0 | open | boxes 0.02/1.36 (0 0 0 0) text 0.073/2.882 (0 -2.882); clips 92, texts 40 | the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
+        t2-size-14.0 | equal | 0
         t2-size-6.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-6.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-7.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
@@ -404,21 +404,21 @@ public class RenderingCaseTests(ITestOutputHelper output)
         t2-size-8.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-9.0 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-size-9.5 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
-        t2-wrap-10 | open | boxes 0.025/4.31 (0 0 0 0) text 0.076/10.184 (0 -10.184); clips 232, texts 144 | the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
+        t2-wrap-10 | equal | 0
         t2-wrap-12 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
         t2-wrap-14 | refused | Documents.Input.Invalid.PageSize | refused by rule: the page is higher than the document model allows (14400 pt), at the page size of the definition
-        t2-wrap-6 | open | boxes 0.051/11.16 (0 0 0 0) text 0.073/12.871 (0 -12.871); clips 362, texts 178 | the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-wrap-7 | listed | boxes 365.469/6402.21 (0 0 0 0) text 1696.32/57080.917 (0 54864.687); clips 352, texts 315 | the reference keeps the word in a narrower box; no rule known: all three sentences at 7 pt (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-wrap-7.5 | open | boxes 0.051/11.076 (0 0 0 0) text 0.074/9.466 (0 -9.466); clips 362, texts 130 | the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-wrap-8 | listed | boxes 222.75/4221.825 (0 0 0 0) text 1050.625/42195.375 (0 41863.639); clips 328, texts 232 | the reference keeps the word in a narrower box; no rule known: all three sentences at 8 pt (verify.py); the boxes below move with it, their clips too
-        t2-wrap-8.5 | listed | boxes 259.809/3829.956 (0 0 0 0) text 608.039/26623.33 (0 26622.182); clips 352, texts 295 | the reference keeps the word in a narrower box; no rule known: all three sentences at 8.5 pt (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-wrap-9 | open | boxes 0.023/3.916 (0 0 0 0) text 0.074/3.973 (0 -3.973); clips 222, texts 56 | the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-wrap-sentences-8-1 | listed | boxes 243.955/3687.065 (0 0 0 0) text 1052.424/44952.199 (0 44802.101); clips 258, texts 240 | the reference keeps the word in a narrower box; no rule known: 'a b c d e g h k', 'minimum unknown' (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-wrap-sentences-8-2 | listed | boxes 742.546/12025.614 (0 0 0 0) text 998.279/52287.775 (0 52286.029); clips 254, texts 233 | the reference keeps the word in a narrower box; no rule known: 'AVAVAV WAVE AVAVAV', '1234 5678 9012 3456', 'Order 2026 08 15 sum 99', 'nnnn mmmm uuuu' (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-wrap-sentences-8-3 | listed | boxes 20.487/3339.899 (0 0 0 0) text 110.519/3787.017 (0 -1253.241); clips 294, texts 262 | the reference keeps the word in a narrower box; no rule known: 'WWWW MMMM' (verify.py); the boxes below move with it, their clips too
-        t2-wrap-sentences-9-1 | open | boxes 0.034/4.73 (0 0 0 0) text 0.073/5.189 (0 -5.189); clips 208, texts 72 | the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-wrap-sentences-9-2 | open | boxes 0.034/4.644 (0 0 0 0) text 0.073/5.201 (0 -5.201); clips 206, texts 72 | the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-wrap-sentences-9-3 | listed | boxes 83.128/3159.742 (0 0 0 0) text 799.991/12323.57 (0 9658.258); clips 294, texts 264 | the reference keeps the word in a narrower box; no rule known: 'Wave To Ty Yo Va', 'WWWW MMMM' (verify.py); the boxes below move with it, their clips too
+        t2-wrap-6 | equal | 0
+        t2-wrap-7 | listed | boxes 365.518/6403.96 (0 0 0 0) text 1696.392/57083.365 (0 54872.319); clips 346, texts 307 | the reference keeps the word in a narrower box; no rule known: all three sentences at 7 pt (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
+        t2-wrap-7.5 | equal | 0
+        t2-wrap-8 | listed | boxes 222.775/4222.521 (0 0 0 0) text 1050.697/42195.879 (0 41868.751); clips 328, texts 232 | the reference keeps the word in a narrower box; no rule known: all three sentences at 8 pt (verify.py); the boxes below move with it, their clips too
+        t2-wrap-8.5 | listed | boxes 259.859/3836.776 (0 0 0 0) text 608.039/26630.82 (0 26630.82); clips 322, texts 287 | the reference keeps the word in a narrower box; no rule known: all three sentences at 8.5 pt (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
+        t2-wrap-9 | equal | 0
+        t2-wrap-sentences-8-1 | listed | boxes 243.99/3689.42 (0 0 0 0) text 1052.496/44960.834 (0 44815.066); clips 258, texts 232 | the reference keeps the word in a narrower box; no rule known: 'a b c d e g h k', 'minimum unknown' (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
+        t2-wrap-sentences-8-2 | listed | boxes 742.579/12026.834 (0 0 0 0) text 998.351/52289.206 (0 52289.206); clips 254, texts 221 | the reference keeps the word in a narrower box; no rule known: 'AVAVAV WAVE AVAVAV', '1234 5678 9012 3456', 'Order 2026 08 15 sum 99', 'nnnn mmmm uuuu' (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
+        t2-wrap-sentences-8-3 | listed | boxes 20.52/3335.014 (0 0 0 0) text 110.519/3777.081 (0 -1242.297); clips 294, texts 262 | the reference keeps the word in a narrower box; no rule known: 'WWWW MMMM' (verify.py); the boxes below move with it, their clips too
+        t2-wrap-sentences-9-1 | equal | 0
+        t2-wrap-sentences-9-2 | equal | 0
+        t2-wrap-sentences-9-3 | listed | boxes 83.162/3156.573 (0 0 0 0) text 799.991/12323.786 (0 9663.082); clips 294, texts 264 | the reference keeps the word in a narrower box; no rule known: 'Wave To Ty Yo Va', 'WWWW MMMM' (verify.py); the boxes below move with it, their clips too
         t3-lines | equal | 0
         t4-box | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The literal '1234.5' is outside the expression subset: it takes whole numbers in decimal digits only
         t5-faces | refused | Documents.Font.NotFound | refused by rule: no bold italic face, none is synthesised (the reference slants the bold face)

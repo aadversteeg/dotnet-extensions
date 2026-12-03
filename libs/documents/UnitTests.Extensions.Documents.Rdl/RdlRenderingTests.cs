@@ -29,7 +29,7 @@ public class RdlRenderingTests
 
     /// <summary>A report on a page of 300 × 200 pt with margins of 20 pt (a page area of 260 × 160), one dataset
     /// <c>Rows</c> with the field <c>Name</c>.</summary>
-    private static RdlReport Report(string items, double height = 100, double width = 200, string page = "", string body = "", bool consume = true, string language = "")
+    private static RdlReport Report(string items, double height = 100, double width = 200, string page = "", string body = "", bool consume = true, string language = "", double pageHeight = 200)
     {
         var text = $"""
             <?xml version="1.0" encoding="utf-8"?>
@@ -47,7 +47,7 @@ public class RdlRenderingTests
               <Width>{width}pt</Width>
               <Page>
                 {page}
-                <PageHeight>200pt</PageHeight>
+                <PageHeight>{pageHeight.ToString(System.Globalization.CultureInfo.InvariantCulture)}pt</PageHeight>
                 <PageWidth>300pt</PageWidth>
                 <LeftMargin>20pt</LeftMargin>
                 <RightMargin>20pt</RightMargin>
@@ -168,21 +168,19 @@ public class RdlRenderingTests
         parts.Should().OnlyContain(part => Metadata(part, ErrorMetadataKeys.SourceLine).Length > 0);
     }
 
-    /// <summary>Content that needs a second page is refused: a body higher than the page area or an item below it by the
-    /// box generation, growth past it by the layout (the body does not break); content that ends on the page area's
-    /// bottom prints.</summary>
+    /// <summary>Content that needs a second page prints on as many pages as the body needs (the reference's "The page and
+    /// the body"): a body higher than the page area, an item below it, growth past it; content that ends on the page
+    /// area's bottom prints on one page.</summary>
     [Fact]
-    public void Content_that_needs_a_second_page_is_refused()
+    public void Content_that_needs_a_second_page_prints_on_it()
     {
-        Parts(RdlBoxGenerator.Generate(Report(Textbox("A", "a"), height: 161), Rows(), new RdlBoxOptions { Fonts = Options.Fonts }).Error)
-            .Should().ContainSingle().Which.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
-        Parts(RdlBoxGenerator.Generate(Report(Textbox("Low", "a", top: 141)), Rows(), new RdlBoxOptions { Fonts = Options.Fonts }).Error)
-            .Should().ContainSingle().Which.Message.Should().Contain("'Low'");
-        RdlRendering.ToPages(Report(Textbox("Low", "a", top: 140), height: 160), Rows(), Options).IsSuccess.Should().BeTrue();
+        int Pages(RdlReport report) => RdlRendering.ToPages(report, Rows(), Options).Value.Output.Pages.Count;
+        Pages(Report(Textbox("A", "a"), height: 161)).Should().Be(2);
+        Pages(Report(Textbox("Low", "a", top: 141))).Should().Be(2);
+        Pages(Report(Textbox("Low", "a", top: 140), height: 160)).Should().Be(1);
 
         var lines = string.Join("&#10;", Enumerable.Range(1, 15).Select(line => $"line {line}"));
-        var grown = RdlRendering.ToPages(Report(Textbox("Grows", lines, top: 100)), Rows(), Options);
-        grown.Error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
+        Pages(Report(Textbox("Grows", lines, top: 100))).Should().Be(2);
     }
 
     [Fact]
@@ -240,6 +238,10 @@ public class RdlRenderingTests
             LengthRounding = LengthRounding.ThousandthInches,
             TextAdvances = TextAdvances.MeasuredKernedDrawnPlain,
             TextClip = TextClip.ContentBox,
+            GrowthDrift = GrowthDrift.TenThousandthMillimetre,
+            PlacedOverflow = PlacedOverflow.SheetCutIntoPages,
+            PageEndLines = PageEndLines.MovedPastHalfThousandthInch,
+            BodyClip = BodyClip.BodyArea,
         });
     }
 
@@ -459,62 +461,36 @@ public class RdlRenderingTests
 
     private static RdlData Many(int rows) => Rows([.. Enumerable.Range(0, rows).Select(row => "r" + row.ToString(System.Globalization.CultureInfo.InvariantCulture))]);
 
-    /// <summary>A table whose printed rows at their designed heights end below the page area is refused at once, before
-    /// its rows are translated or laid out: 7 rows of 20 pt from 10 pt end at 150 in a page area of 160 and print, 8 do
-    /// not; 1000 and 4000 rows are refused with no row translated.</summary>
+    /// <summary>A table whose printed rows end below the page area goes on on the next page: 7 rows of 20 pt from 10 pt
+    /// end at 150 in a page area of 160 and print on one page, 8 on two.</summary>
     [Fact]
-    public void A_table_whose_rows_pass_the_page_area_is_refused_before_its_rows_are_translated()
+    public void A_table_whose_rows_pass_the_page_area_goes_on_on_the_next_page()
     {
-        var options = new RdlBoxOptions { Fonts = Options.Fonts };
         RdlBoxTranslation.RowsTranslated = 0;
-        RdlBoxGenerator.Generate(Report(Table()), Many(7), options).IsSuccess.Should().BeTrue();
+        RdlRendering.ToPages(Report(Table()), Many(7), Options).Value.Output.Pages.Should().ContainSingle();
         RdlBoxTranslation.RowsTranslated.Should().Be(7);
-        var refused = RdlBoxGenerator.Generate(Report(Table()), Many(8), options).Error;
-        refused.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
-        Metadata(refused, ErrorMetadataKeys.Value).Should().Be("Long");
-        refused.Message.Should().Contain("8 rows");
-        foreach (var rows in new[] { 1_000, 4_000 })
-        {
-            RdlBoxTranslation.RowsTranslated = 0;
-            RdlBoxGenerator.Generate(Report(Table()), Many(rows), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
-            RdlBoxTranslation.RowsTranslated.Should().Be(0, "a refused table of {0} rows translates none", rows);
-        }
+        RdlRendering.ToPages(Report(Table()), Many(8), Options).Value.Output.Pages.Should().HaveCount(2);
     }
 
-    /// <summary>A row is counted at the least height it can have, as the layout makes it, not only its designed one: rows
-    /// of 0.001 pt whose cell has 2 pt of padding top and bottom are 4 pt high when the cell is empty, and one line of
-    /// Lato 10 pt more when it prints text. 10 000 such rows, with text or without, are refused at once, with no row
-    /// translated; 37 empty ones (10 + 37 × 4 = 158 pt) print in a page area of 160 pt, 38 do not.</summary>
+    /// <summary>The page limit bounds the pages of a long table, after one layout of its rows: 10 000 rows of 0.001 pt
+    /// whose cells print a line each (18.184 pt) need 1137 pages and are refused by the limit of 100.</summary>
     [Fact]
-    public void A_table_of_tiny_rows_is_refused_by_their_least_height()
+    public void A_long_table_of_tiny_rows_meets_the_page_limit()
     {
-        var options = new RdlBoxOptions { Fonts = Options.Fonts };
-        static RdlData Empty(int rows) => Rows([.. Enumerable.Repeat<string?>(null, rows)]);
-        foreach (var data in new[] { Many(10_000), Empty(10_000) })
-        {
-            RdlBoxTranslation.RowsTranslated = 0;
-            RdlBoxGenerator.Generate(Report(Table("0.001pt")), data, options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
-            RdlBoxTranslation.RowsTranslated.Should().Be(0);
-        }
-
-        RdlBoxTranslation.RowsTranslated = 0;
-        RdlRendering.ToPages(Report(Table("0.001pt")), Empty(37), Options).IsSuccess.Should().BeTrue();
-        RdlBoxTranslation.RowsTranslated.Should().Be(37);
-        RdlBoxGenerator.Generate(Report(Table("0.001pt")), Empty(38), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+        var error = RdlRendering.ToPages(Report(Table("0.001pt")), Many(10_000), Options with { MaxPages = 100 }).Error;
+        error.Code.Should().Be(LayoutErrorCodes.TooManyPages);
+        error.Message.Should().Contain("RdlRenderOptions.MaxPages");
     }
 
-    /// <summary>The least row height takes one line as the layout makes it: the Windows ascent and descent at the size, each
-    /// to the nearest thousandth of an inch (Lato 10 pt: 11.16 + 3.024 pt), with the padding, 18.184 pt. Eight rows from
-    /// 14.528 pt end at the page area's bottom, 160 pt, and are taken; from 14.53 pt they end 0.002 pt below it and are
-    /// refused. A descent or ascent not on the grid would move that boundary by eight times its difference.</summary>
+    /// <summary>A row takes one line as the layout makes it: the Windows ascent and descent at the size, each to the nearest
+    /// thousandth of an inch (Lato 10 pt: 11.16 + 3.024 pt), with the padding, 18.184 pt. Eight rows from 14.528 pt end at
+    /// the page area's bottom, 160 pt, on one page; from 14.53 pt they end 0.002 pt below it and need a second page.</summary>
     [Fact]
-    public void The_least_row_height_is_one_line_by_the_Windows_metrics_each_to_the_nearest_thousandth()
+    public void A_row_is_one_line_by_the_Windows_metrics_each_to_the_nearest_thousandth()
     {
-        var options = new RdlBoxOptions { Fonts = Options.Fonts };
         string At(string top) => Table("0.001pt").Replace("<Top>10pt</Top>", $"<Top>{top}pt</Top>", StringComparison.Ordinal);
-
-        RdlBoxGenerator.Generate(Report(At("14.528")), Many(8), options).IsSuccess.Should().BeTrue("8 × 18.184 pt end at 160 pt");
-        RdlBoxGenerator.Generate(Report(At("14.53")), Many(8), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+        RdlRendering.ToPages(Report(At("14.528")), Many(8), Options).Value.Output.Pages.Should().ContainSingle("8 × 18.184 pt end at 160 pt");
+        RdlRendering.ToPages(Report(At("14.53")), Many(8), Options).Value.Output.Pages.Should().HaveCount(2);
     }
 
     /// <summary>A table whose detail row is 20 pt high (or <paramref name="height"/>), its cell the field Name with a fill,
@@ -591,16 +567,16 @@ public class RdlRenderingTests
             .Should().Equal(new Rect(new Point(20, 30), new Size(120, 8)), new Rect(new Point(20, 38), new Size(120, 8)));
     }
 
-    /// <summary>The least row height follows the same rule: a cell without <c>CanGrow</c> is the row's designed height
-    /// whatever its text, so 10 000 rows of 0.001 pt with text are not refused by a line each. Rows of 16 pt with a line of text each: 9 (10 + 144 = 154 pt) print without <c>CanGrow</c>, where with it
-    /// 9 × 18.184 pt pass the page area.</summary>
+    /// <summary>A cell without <c>CanGrow</c> is the row's designed height whatever its text: rows of 16 pt with a line of
+    /// text each: 9 (10 + 144 = 154 pt) print on one page without <c>CanGrow</c>, where with it 9 × 18.184 pt pass the page
+    /// area and need a second page.</summary>
     [Fact]
-    public void Text_table_no_grow_the_least_row_height_of_a_cell_without_can_grow_is_its_designed_height()
+    public void Text_table_no_grow_a_row_of_a_cell_without_can_grow_is_its_designed_height()
     {
-        var options = new RdlBoxOptions { Fonts = Options.Fonts };
-        RdlBoxGenerator.Generate(FixedCellTable(grows: false, height: "0.001pt"), Many(10_000), options).IsSuccess.Should().BeTrue();
-        RdlBoxGenerator.Generate(FixedCellTable(grows: false, height: "16pt"), Many(9), options).IsSuccess.Should().BeTrue();
-        RdlBoxGenerator.Generate(FixedCellTable(grows: true, height: "16pt"), Many(9), options).Error.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+        var table = Table("16pt");
+        table.Should().Contain("<CanGrow>true</CanGrow>");
+        RdlRendering.ToPages(Report(table.Replace("<CanGrow>true</CanGrow>", string.Empty, StringComparison.Ordinal)), Many(9), Options).Value.Output.Pages.Should().ContainSingle();
+        RdlRendering.ToPages(Report(table), Many(9), Options).Value.Output.Pages.Should().HaveCount(2);
     }
 
     /// <summary>The top of the box of the textbox that draws <paramref name="text"/>: the top of its glyph run's line less
@@ -631,13 +607,18 @@ public class RdlRenderingTests
         error.Message.Should().NotContain("#Error").And.Contain("Box");
     }
 
-    /// <summary>Content that grows past the page area keeps the layout's code, with a message in a report's words.</summary>
+    /// <summary>A refusal at the page limit or of a length keeps the layout's words: a report prints over pages, so nothing
+    /// says it needs a second page. A page area 0.001 pt high meets the page limit; an item 20,000 pt high is longer than
+    /// the model allows.</summary>
     [Fact]
-    public void Content_that_grows_past_the_page_area_says_that_the_report_needs_a_second_page()
+    public void A_refusal_of_a_report_says_nothing_of_a_second_page()
     {
-        var lines = string.Join("&#10;", Enumerable.Range(1, 15).Select(line => $"line {line}"));
-        var error = RdlRendering.ToPages(Report(Textbox("Grows", lines, top: 100)), Rows(), Options).Error;
-        error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
-        error.Message.Should().StartWith("The report needs a second page, which this version does not print yet");
+        var limit = RdlRendering.ToPages(Report(Textbox("A", "a"), pageHeight: 40.001), Rows(), Options with { MaxPages = 50 }).Error;
+        limit.Code.Should().Be(LayoutErrorCodes.TooManyPages);
+        limit.Message.Should().NotContain("second page").And.Contain("RdlRenderOptions.MaxPages");
+
+        var tall = RdlRendering.ToPages(Report(Textbox("Tall", "a").Replace("<Height>20pt</Height>", "<Height>20000pt</Height>", StringComparison.Ordinal)), Rows(), Options).Error;
+        tall.Message.Should().NotContain("second page");
+        tall.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Length);
     }
 }
