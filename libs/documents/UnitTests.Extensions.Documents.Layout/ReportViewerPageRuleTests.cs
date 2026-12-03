@@ -828,16 +828,18 @@ public class ReportViewerPageRuleTests
         Height(rectangle).Should().BeApproximately(60 + Grown(3) - 20, Place);
     }
 
-    /// <summary><c>page-hf-push</c>, <c>-partial</c>: an item pushed by a growing item in a header of 40 is drawn, cut, when
-    /// its new top lies above the header's bottom (two lines: from 22 to 34.368) and left out when it lies at or below it
-    /// (three lines: 48.552).</summary>
+    /// <summary><c>page-hf-push</c>, <c>-partial</c>, <c>-to-*</c>: an item pushed by a growing item in a header of 40 is
+    /// drawn, cut, when its new top lies more than 0.01 mm (0.0283 pt) above the header's bottom (two lines push by 12.368:
+    /// from 22 to 34.368, from 27.602 to 39.97) and left out otherwise (to 39.9725; three lines: to 48.552).</summary>
     [Theory]
-    [InlineData(2, 1)]
-    [InlineData(3, 0)]
-    public void An_item_pushed_to_a_header_s_bottom_or_below_is_left_out(int lines, int drawn)
+    [InlineData(2, 22, 1)]
+    [InlineData(2, 27.602, 1)]
+    [InlineData(2, 27.6045, 0)]
+    [InlineData(3, 22, 0)]
+    public void An_item_pushed_to_a_header_s_bottom_or_below_is_left_out(int lines, double top, int drawn)
     {
         var s = new Scene();
-        var under = s.Text(10, 22, grows: false);
+        var under = s.Text(10, top, grows: false);
         var header = Section(s, 40, Words(s, 0, lines, grows: true), under);
         var page = PaintedUnder(WithSections(Report(Sections, 300, 200, s.Text(0, 0)), header, Empty(s, 25))).Single();
         Fills(page, under.Style.Background!.Value).Should().HaveCount(drawn);

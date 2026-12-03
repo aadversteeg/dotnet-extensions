@@ -94,9 +94,10 @@ internal static class PlacedLayout
     /// without a placement whose children are placed by the rules of one page, without page ends and without a limit on
     /// their height, in a fragment as large as the area, whatever they need. The box's own centred border and its
     /// children's are cut by the area, as a body's are by the body area; what passes the area is drawn and clipped by the
-    /// page (<see cref="PagePainter"/>). An item whose top, after the pushing, lies at or below the area's bottom is left
-    /// out (the reference's "Page header and footer": <c>page-hf-push</c>, an item pushed to 48.552 in a header of 40 is not
-    /// drawn at all; <c>page-hf-push-partial</c>, one pushed to 34.368 is drawn, cut at 40).
+    /// page (<see cref="PagePainter"/>). An item whose top, after the pushing, does not lie more than
+    /// <see cref="PlacedPages.KeepAllowance"/> above the area's bottom is left out (the reference's "Page header and
+    /// footer": in an area of 40 an item pushed to 39.97 is drawn, cut at 40, one pushed to 39.9725, 40 or 48.552 is not,
+    /// header and footer alike: <c>page-hf-push</c>, <c>-partial</c>, <c>-edge</c>, <c>-at</c>, <c>-to-*</c>).
     /// </summary>
     /// <param name="environment">The fonts, algorithms and current page.</param>
     /// <param name="box">The area's content.</param>
@@ -106,7 +107,7 @@ internal static class PlacedLayout
         LayChildren(environment, box, area.Width, null, 0).OnSuccessMap(laid =>
         {
             var rect = new Rect(new Point(0, 0), area);
-            var shown = laid.Items.Where(item => laid.Origin.Y + item.Top < area.Height - Fitting.TolerancePoints).ToList();
+            var shown = laid.Items.Where(item => laid.Origin.Y + item.Top < area.Height - PlacedPages.KeepAllowance).ToList();
             return new BoxFragment(box, area, [.. Painted(shown, laid.Origin, rect), .. OwnBorder(box, rect)]);
         });
 
