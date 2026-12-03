@@ -922,7 +922,7 @@ public class ReportViewerPageRuleTests
         Box[] items = [TextTable(s, 0, [40], [.. Enumerable.Range(0, rows).Select(_ => TextRow(s, 18.184, TextCell(s, 1)))])];
         if (under)
         {
-            items = [.. items, s.Text(0, 18.184, height: 18.184, grows: false)];
+            items = [.. items, s.Text(0, 199 * 18.184, height: 18.184, grows: false)];
         }
 
         Painted(Report(profile, 300, (200 * 18.184) + 0.02 + 40, items)).Should().ContainSingle();
