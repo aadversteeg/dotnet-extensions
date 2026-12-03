@@ -121,11 +121,18 @@ internal static class PlacedLayout
         var bottomInset = SlicedBox.BottomInset(style);
         return Children(box).OnSuccessBind(children => Place(environment, children, ends, top + origin.Y).OnSuccessMap(items =>
         {
-            var lowest = items.Count == 0 ? 0 : items.Max(item => item.NewBottom);
-            var height = style.Placement is { } own
-                ? ContainerHeight(own.Height.Points, style.PlacedGrowth, items, origin.Y + bottomInset)
-                : origin.Y + Math.Max(0, lowest) + bottomInset;
-            return new Laid(items, origin, height);
+            double HeightOf(IReadOnlyList<Item> placed)
+            {
+                var lowest = placed.Count == 0 ? 0 : placed.Max(item => item.NewBottom);
+                return style.Placement is { } own
+                    ? ContainerHeight(own.Height.Points, style.PlacedGrowth, placed, origin.Y + bottomInset)
+                    : origin.Y + Math.Max(0, lowest) + bottomInset;
+            }
+
+            // The drift of table rows its height carries (DriftCarried): the same height without it.
+            var height = HeightOf(items);
+            var carried = items.Any(item => item.Carried > 0) ? height - HeightOf([.. items.Select(item => item with { NewBottom = item.NewBottom - item.Carried })]) : 0;
+            return new Laid(items, origin, height, Math.Max(0, carried));
         }));
     }
 
@@ -229,6 +236,7 @@ internal static class PlacedLayout
         var items = new Item[children.Count];
         var waiting = new PriorityQueue<int, (double Bottom, int Order)>();
         var (any, lowestNew, lowestDesigned) = (false, double.NegativeInfinity, double.NegativeInfinity);
+        var lowestPlain = double.NegativeInfinity;
         // By designed top, then left, then the model's order: an item of no height is above the items at its top that come
         // after it so, and only those (measured, layout-zero-height).
         var order = Enumerable.Range(0, children.Count)
@@ -243,14 +251,17 @@ internal static class PlacedLayout
             {
                 waiting.Dequeue();
                 (any, lowestNew, lowestDesigned) = (true, Math.Max(lowestNew, items[above].NewBottom), Math.Max(lowestDesigned, items[above].DesignedBottom));
+                lowestPlain = Math.Max(lowestPlain, items[above].NewBottom - items[above].Carried);
             }
 
             var top = any ? designedTop + (lowestNew - lowestDesigned) : designedTop;
+            // The drift of table rows that the items above carry into this top (DriftCarried).
+            var carriedTop = any ? Math.Max(0, lowestNew - lowestPlain) : 0;
             var designedBottom = designedTop + placement.Height.Points;
             if (placement.Hiding != PlacedHiding.Shown)
             {
                 var kept = placement.Hiding == PlacedHiding.KeepsBox ? placement.Height.Points : 0;
-                items[index] = new Item(child, placement, index, top, top + kept, designedBottom, null);
+                items[index] = new Item(child, placement, index, top, top + kept, designedBottom, null) { Carried = carriedTop };
             }
             else
             {
@@ -263,7 +274,11 @@ internal static class PlacedLayout
                 // In a list's block the growth of a textbox by the moves of its lines stays in the textbox
                 // (PageEnds.LinesMoveAlone).
                 var alone = ends is { LinesMoveAlone: true } && MovedAlone.TryGetValue(laid.Value.Fragment, out var distance) ? distance.Value : 0;
-                items[index] = new Item(child, placement, index, laid.Value.Top, laid.Value.Top + laid.Value.Fragment.Size.Height - alone, designedBottom, laid.Value.Fragment);
+                var own = DriftCarried.TryGetValue(laid.Value.Fragment, out var drift) ? drift.Value : 0;
+                items[index] = new Item(child, placement, index, laid.Value.Top, laid.Value.Top + laid.Value.Fragment.Size.Height - alone, designedBottom, laid.Value.Fragment)
+                {
+                    Carried = (laid.Value.Top > top + Fitting.TolerancePoints ? 0 : carriedTop) + own,
+                };
             }
 
             waiting.Enqueue(index, (designedBottom, rank));
@@ -318,7 +333,13 @@ internal static class PlacedLayout
             ? LayChildren(environment, unbordered, placement.Width.Points, ends, at).OnSuccessBind(laid =>
             {
                 var container = new Rect(new Point(0, 0), new Size(placement.Width.Points, laid.Height));
-                return LayoutResult.Place(new BoxFragment(unbordered, new Size(placement.Width.Points, laid.Height), [.. Painted(laid.Items, laid.Origin, container)], unbordered.Style.Border), null);
+                var inner = new BoxFragment(unbordered, new Size(placement.Width.Points, laid.Height), [.. Painted(laid.Items, laid.Origin, container)], unbordered.Style.Border);
+                if (laid.Carried > 0)
+                {
+                    DriftCarried.AddOrUpdate(inner, new StrongBox<double>(laid.Carried));
+                }
+
+                return LayoutResult.Place(inner, null);
             })
             : environment.Layout(unbordered, space, null);
         return result.OnSuccessBind(result =>
@@ -342,6 +363,10 @@ internal static class PlacedLayout
             }
 
             var laid = new BoxFragment(child, new Size(fragment.Size.Width, height), fragment.Children, fragment.Border, fragment.IsRepeated);
+            if (DriftCarried.TryGetValue(fragment, out var carried))
+            {
+                DriftCarried.AddOrUpdate(laid, carried);
+            }
             if (ends is { LinesMoveAlone: true } && placement.Grows && moves.Count > 0)
             {
                 MovedAlone.AddOrUpdate(laid, new StrongBox<double>(moves.Sum(move => move.Distance)));
@@ -394,6 +419,12 @@ internal static class PlacedLayout
         return new BoxFragment(box, new Size(width, laid.Value.Height), [.. Painted(laid.Value.Items, laid.Value.Origin, container)], box.Style.Border);
     }
 
+    /// <summary>The drift of table rows (<see cref="GrowthDrift.TenThousandthMillimetre"/>) a fragment's height carries: its
+    /// own rows' (<see cref="PlacedPages.Table"/>) and what the items above it pushed into it. It pushes what lies under it,
+    /// but the pages of a sheet are counted without it, as its page ends are found without it, so the drift never adds
+    /// a page (a table of 104 rows that need their height on pages of 8 rows prints on 13 pages).</summary>
+    internal static readonly ConditionalWeakTable<BoxFragment, StrongBox<double>> DriftCarried = new();
+
     /// <summary>How much a textbox in a list's block grew by the moves of its lines at page ends, which does not reach its
     /// container (<see cref="PageEnds.LinesMoveAlone"/>).</summary>
     private static readonly ConditionalWeakTable<BoxFragment, StrongBox<double>> MovedAlone = new();
@@ -430,8 +461,12 @@ internal static class PlacedLayout
 
     /// <summary>A child as placed: its top and new bottom in the content box, its designed bottom, and its fragment (null
     /// for a hidden child).</summary>
-    internal sealed record Item(Box Child, Placement Placement, int Index, double Top, double NewBottom, double DesignedBottom, BoxFragment? Fragment);
+    internal sealed record Item(Box Child, Placement Placement, int Index, double Top, double NewBottom, double DesignedBottom, BoxFragment? Fragment)
+    {
+        /// <summary>The drift of table rows that its new bottom carries (<see cref="DriftCarried"/>).</summary>
+        public double Carried { get; init; }
+    }
 
     /// <summary>The children of a placed box as placed, the corner of its content box, and its height.</summary>
-    internal sealed record Laid(IReadOnlyList<Item> Items, Point Origin, double Height);
+    internal sealed record Laid(IReadOnlyList<Item> Items, Point Origin, double Height, double Carried = 0);
 }

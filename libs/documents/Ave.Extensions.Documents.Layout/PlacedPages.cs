@@ -50,7 +50,7 @@ internal static class PlacedPages
     /// <summary>The sheet of a placed box: its children placed over the page ends, as drawn, and the number of pages.</summary>
     internal static PlacedSheet Sheet(Box box, PlacedLayout.Laid laid, double width, PageEnds ends)
     {
-        var pages = ends.PagesFor(laid.Height);
+        var pages = ends.PagesFor(laid.Height - laid.Carried);
         var container = new Rect(new Point(0, 0), new Size(width, Math.Max(laid.Height, ends.Start(pages))));
         return new PlacedSheet(box, [.. PlacedLayout.Painted(laid.Items, laid.Origin, container)], width, ends, pages);
     }
@@ -430,6 +430,11 @@ internal static class PlacedPages
         }
 
         Parts.AddOrUpdate(whole, parts);
+        if (extra > 0)
+        {
+            PlacedLayout.DriftCarried.AddOrUpdate(whole, new StrongBox<double>(extra));
+        }
+
         return whole;
     }
 
@@ -682,16 +687,10 @@ internal sealed record PageEnds(double First, double Step)
     /// below its top.</summary>
     public bool Crosses(double top, double height) => top + height > EndAfter(top) + Fitting.TolerancePoints;
 
-    /// <summary>The number of pages a sheet <paramref name="height"/> high takes: the smallest whose last end holds it, or
-    /// passes it by no more than <see cref="PlacedPages.KeepAllowance"/>, as a page holds an item kept whole, so the drift of
-    /// table rows (<see cref="GrowthDrift.TenThousandthMillimetre"/>, 0.00028 pt a row) adds no page to a sheet that ends
-    /// at a page end (eight rows of 18.184 pt from 14.528 print on one page of 160). Not measured for the sheet's end: what
-    /// passes the last page end by that little is cut there; no case lays anything there.</summary>
-    public int PagesFor(double height)
-    {
-        var held = height - PlacedPages.KeepAllowance;
-        return held <= First + Fitting.TolerancePoints ? 1 : 1 + (int)Math.Ceiling(((held - First) / Step) - 1e-9);
-    }
+    /// <summary>The number of pages a sheet <paramref name="height"/> high takes: the smallest whose last end holds it.
+    /// The drift of table rows is not in that height (<see cref="PlacedLayout.DriftCarried"/>).</summary>
+    public int PagesFor(double height) =>
+        height <= First + Fitting.TolerancePoints ? 1 : 1 + (int)Math.Ceiling(((height - First) / Step) - 1e-9);
 }
 
 /// <summary>A placed box laid out as one sheet: its fragments as drawn, on the sheet, its width, its page ends and the

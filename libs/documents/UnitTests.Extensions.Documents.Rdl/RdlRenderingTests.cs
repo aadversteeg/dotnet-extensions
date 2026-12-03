@@ -563,8 +563,8 @@ public class RdlRenderingTests
     /// <summary>A row takes one line as the layout makes it: the Windows ascent and descent at the size, each to the nearest
     /// thousandth of an inch (Lato 10 pt: 11.16 + 3.024 pt), with the padding, 18.184 pt: seven rows from the body's top
     /// push the item under the table by 7 × 18.184 pt and the drift of seven rows that need their height (7 × 0.0001 mm).
-    /// Eight rows from 14.528 pt end at the page area's bottom, 160 pt, and print on one page, the drift (0.0023 pt) inside
-    /// the 0.01 mm a page holds more; from 14.56 pt they need a second page.</summary>
+    /// Eight rows from 14.528 pt end at the page area's bottom, 160 pt, on one page (pages are counted without the drift);
+    /// from 14.53 pt they end 0.002 pt below it and need a second page.</summary>
     [Fact]
     public void A_row_is_one_line_by_the_Windows_metrics_each_to_the_nearest_thousandth()
     {
@@ -574,7 +574,7 @@ public class RdlRenderingTests
         page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xa0, 0x20)).Area.Origin.Y
             .Should().BeApproximately(20 + (7 * 18.184) + 2 + (7 * 0.0001 * 72 / 25.4), 0.0005);
         RdlRendering.ToPages(Report(At("14.528")), Many(8), Options).Value.Output.Pages.Should().ContainSingle("8 × 18.184 pt end at 160 pt");
-        RdlRendering.ToPages(Report(At("14.56")), Many(8), Options).Value.Output.Pages.Should().HaveCount(2);
+        RdlRendering.ToPages(Report(At("14.53")), Many(8), Options).Value.Output.Pages.Should().HaveCount(2);
     }
 
     /// <summary>A table whose detail row is 20 pt high (or <paramref name="height"/>), its cell the field Name with a fill,

@@ -893,4 +893,38 @@ public class ReportViewerPageRuleTests
             page.Items.OfType<GlyphRun>().Should().OnlyContain(run => run.Origin.Y > 20 && run.Origin.Y < 180, "a line lies inside the body area of its page");
         }
     }
+
+    /// <summary>Pages are counted without the drift of table rows, as their page ends are found: 104 and 200 rows of
+    /// 18.184 pt that need their height, on pages that hold 8 (H = 145.472), print on 13 and 25 pages, though their drift
+    /// (0.0294 and 0.0566 pt) passes the last page end.</summary>
+    [Theory]
+    [InlineData(104, 13)]
+    [InlineData(200, 25)]
+    public void The_drift_of_table_rows_adds_no_page(int rows, int count)
+    {
+        var s = new Scene();
+        var profile = PagedText with { GrowthDrift = GrowthDrift.TenThousandthMillimetre };
+        var table = TextTable(s, 0, [40], [.. Enumerable.Range(0, rows).Select(_ => TextRow(s, 18.184, TextCell(s, 1)))]);
+        Painted(Report(profile, 300, 185.472, table)).Should().HaveCount(count);
+    }
+
+    /// <summary>A sheet that ends 0.02 pt before the end of a tall page without the drift prints on that page alone: 200
+    /// rows, and 199 rows with a box of 18.184 under the table, which the drift of the rows pushes 0.056 pt down, 0.036
+    /// past the page end (no page for that sliver).</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_sheet_that_ends_before_a_page_end_without_the_drift_takes_no_page_more(bool under)
+    {
+        var s = new Scene();
+        var profile = PagedText with { GrowthDrift = GrowthDrift.TenThousandthMillimetre };
+        var rows = under ? 199 : 200;
+        Box[] items = [TextTable(s, 0, [40], [.. Enumerable.Range(0, rows).Select(_ => TextRow(s, 18.184, TextCell(s, 1)))])];
+        if (under)
+        {
+            items = [.. items, s.Text(0, 18.184, height: 18.184, grows: false)];
+        }
+
+        Painted(Report(profile, 300, (200 * 18.184) + 0.02 + 40, items)).Should().ContainSingle();
+    }
 }
