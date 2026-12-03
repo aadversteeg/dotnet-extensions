@@ -18,7 +18,7 @@ namespace Ave.Extensions.Documents;
 /// <summary>How to render a report (<see cref="RdlRendering"/>).</summary>
 public sealed record RdlRenderOptions
 {
-    /// <summary>No fonts, at most <see cref="LayoutEnvironment.DefaultMaxPages"/> pages.</summary>
+    /// <summary>No fonts, at most <see cref="LayoutEnvironment.DefaultMaxPages"/> pages, no metadata.</summary>
     public static RdlRenderOptions Default { get; } = new();
 
     /// <summary>The fonts the report may use (<see cref="RdlBoxOptions.Fonts"/>): every family a text run names, Arial
@@ -30,6 +30,15 @@ public sealed record RdlRenderOptions
     /// <c>Documents.Layout.TooManyPages</c> when pagination reaches the limit; a value below 1 is refused when the layout
     /// starts (<c>Documents.Layout.InvalidOptions</c>).</summary>
     public int MaxPages { get; init; } = LayoutEnvironment.DefaultMaxPages;
+
+    /// <summary>What the document says about itself (<see cref="StyledDocument.Metadata"/>): its title, author, description
+    /// and attached files, written as the PDF's document information and XMP metadata. The language is this one's, or,
+    /// where it gives none, the report's <c>Language</c>; a language that is not a language tag such as <c>nl-NL</c> is
+    /// refused (<c>Documents.Input.Invalid.Language</c>), as the other front-ends refuse it. A PDF/UA document needs a
+    /// title and a language, and alternative text for every image: the RDL front-end gives an image none, so only a report
+    /// without images can be written as PDF/UA (one with an image is refused by the PDF/UA rules). The default has none of
+    /// them, so the PDF has the report's language only.</summary>
+    public DocumentMetadata Metadata { get; init; } = new(null, null);
 }
 
 /// <summary>What an <see cref="RdlRendering"/> call gives: its output and the diagnostics of the box generation.</summary>
@@ -52,7 +61,7 @@ public static class RdlRendering
     /// <summary>Lays a report out into pages: what every back-end draws.</summary>
     /// <param name="report">The report.</param>
     /// <param name="data">Its datasets and parameters.</param>
-    /// <param name="options">The fonts and the page limit.</param>
+    /// <param name="options">The fonts, the page limit and the metadata.</param>
     /// <returns>The pages and the diagnostics, or the error with the report's line and column.</returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
     public static Result<RdlRendered<PageDocument>, Error> ToPages(RdlReport report, RdlData data, RdlRenderOptions options) =>
@@ -64,16 +73,31 @@ public static class RdlRendering
         ArgumentNullException.ThrowIfNull(report);
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(options.Metadata);
+        if (options.Metadata.Language is { } language && !LanguageTags.IsWellFormed(language))
+        {
+            return Result<(RdlRendered<PageDocument> Pages, StyledDocument Model), Error>.Failure(
+                new Error(DocumentErrorCodes.Input.Invalid.Language, $"The language is not a language tag such as nl-NL. ({nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.Metadata)})")
+                    .With(ErrorMetadataKeys.Value, language)
+                    .With(ErrorMetadataKeys.Property, "language"));
+        }
+
         return RdlBoxGenerator.Generate(report, data, new RdlBoxOptions { Fonts = options.Fonts })
+            .OnSuccessMap(boxes => boxes with { Document = WithMetadata(boxes.Document, options.Metadata) })
             .OnSuccessBind(boxes => DocumentLayout.Run(boxes.Document, LayoutEnvironment.Create(boxes.Fonts) with { MaxPages = options.MaxPages })
                 .MapError(error => RenderErrors.SecondPage(RenderErrors.PageLimit(error, $"{nameof(RdlRenderOptions)}.{nameof(RdlRenderOptions.MaxPages)}"), boxes.Document))
                 .OnSuccessMap(pages => (new RdlRendered<PageDocument>(pages, boxes.Diagnostics), boxes.Document)));
     }
 
+    /// <summary>The report's document with the caller's metadata (<see cref="RdlRenderOptions.Metadata"/>), keeping the
+    /// report's language where the caller gives none.</summary>
+    private static StyledDocument WithMetadata(StyledDocument document, DocumentMetadata metadata) =>
+        document with { Metadata = metadata with { Language = metadata.Language ?? document.Metadata.Language } };
+
     /// <summary>Renders a report to PDF: <see cref="ToPages"/>, then the PDF back-end.</summary>
     /// <param name="report">The report.</param>
     /// <param name="data">Its datasets and parameters.</param>
-    /// <param name="options">The fonts and the page limit.</param>
+    /// <param name="options">The fonts, the page limit and the metadata.</param>
     /// <param name="pdf">The PDF file's creation date and identifier.</param>
     /// <returns>The PDF bytes and the diagnostics, or the first failing step's error.</returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
@@ -83,7 +107,7 @@ public static class RdlRendering
     /// <summary>Draws one page of a report as a PNG file.</summary>
     /// <param name="report">The report.</param>
     /// <param name="data">Its datasets and parameters.</param>
-    /// <param name="options">The fonts and the page limit.</param>
+    /// <param name="options">The fonts, the page limit and the metadata.</param>
     /// <param name="pageNumber">The page, counting from 1.</param>
     /// <param name="raster">The resolution and background.</param>
     /// <returns>The PNG file and the diagnostics, or the error.</returns>
@@ -95,7 +119,7 @@ public static class RdlRendering
     /// (<see cref="DocumentRendering.ToPngPages(PageDocument, RasterOptions)"/>).</summary>
     /// <param name="report">The report.</param>
     /// <param name="data">Its datasets and parameters.</param>
-    /// <param name="options">The fonts and the page limit.</param>
+    /// <param name="options">The fonts, the page limit and the metadata.</param>
     /// <param name="raster">The resolution and background.</param>
     /// <returns>One PNG file per page, in order, and the diagnostics, or the error.</returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>
@@ -106,7 +130,7 @@ public static class RdlRendering
     /// (<see cref="DocumentRendering.ToImages(PageDocument, RasterOptions)"/>).</summary>
     /// <param name="report">The report.</param>
     /// <param name="data">Its datasets and parameters.</param>
-    /// <param name="options">The fonts and the page limit.</param>
+    /// <param name="options">The fonts, the page limit and the metadata.</param>
     /// <param name="raster">The resolution and background.</param>
     /// <returns>One image per page (8-bit RGBA, sRGB), in order, and the diagnostics, or the error.</returns>
     /// <exception cref="ArgumentNullException">An argument is null.</exception>

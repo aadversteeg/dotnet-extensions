@@ -917,7 +917,7 @@ Elements whose rendering no property says are refused by their own rule (`Docume
 resolver against the document's base URL, its computed width and height (the attributes are presentational hints), its
 alt text as the figure's description and an empty alt as decorative (case `hi-attributes`); an image that does not come
 or does not decode is refused (`Rendering`), and so is a width and a height in another ratio than the image's own, which
-Chromium stretches the image to and the image algorithm does not (`Value`, case `hi-stretch`). An `img` inside a line of text (`display: inline`) is the same image box
+Chromium stretches the image to, and the HTML front-end does not ask for that yet (`ImageFit.Stretch`; `Value`, case `hi-stretch`). An `img` inside a line of text (`display: inline`) is the same image box
 among the runs, at its place, with its margins, padding, border and background, and the text style of the element it lies
 in, so it wraps as that element's text (cases `hi-inline`, `ii-baseline`); `vertical-align` other than `baseline` and a
 break property other than `auto` on it are refused at its start tag, and so is `display: inline-block` on it. An element
@@ -1305,7 +1305,12 @@ RdlReport + RdlData ──RdlRendering.ToPages / ToPdf / ToPng (composition pack
 text run to its text, every item's hiding and background), then translates it (`Rdl/Boxes/RdlBoxTranslation.cs`). Every
 `RdlRendering` entry returns its output beside the diagnostics of the box generation (`RdlRendered<T>`); it composes as
 `HtmlRendering` does, with the same page limit (`RdlRenderOptions.MaxPages`, the layout's errors renamed by
-`RenderErrors.PageLimit`).
+`RenderErrors.PageLimit`). An RDL report has no title or author: the caller gives them (`RdlRenderOptions.Metadata`, the
+document's `StyledDocument.Metadata`), with its language, which otherwise is the report's `Language`; a language that
+is not a language tag is refused (`Documents.Input.Invalid.Language`), as in the other front-ends. With a title and a
+language a report without images can be written as a PDF/UA document; one with an image cannot, as the front-end gives
+an image no alternative text and the PDF/UA rules refuse it. The default gives none, so the PDF has the report's
+language only.
 
 The translation, from the outside in:
 
@@ -1316,7 +1321,7 @@ The translation, from the outside in:
 | a textbox | a flow box with its placement (`Grows` from `CanGrow`, `Order` from `ZIndex`, the hiding: constant `true` → `KeepsBox`, an expression that gives true → `NoHeight`), its padding, fill and centred border, holding one paragraph (an inline box) of its runs | text style per property from the run's style, else the paragraph's, else the textbox's, else Arial 10 pt, normal, black; `TextAlign` absent: a number right, else left (`t4-box`), a date right too (not measured: RDL's rule for `General`); a line feed and CR LF break, a lone CR is nothing, a tab is a space, spaces stay and those at a line's end hang (`WhiteSpaceCollapse.Preserve`); a run's own language on a span group |
 | a rectangle | a placed box with its placement, fill and centred border; `PlacedGrowth` from `ConsumeContainerWhitespace` | THE RULE FOR A PLACED CONTAINER |
 | a table | a tracks box with its placement (its width the sum of its columns, its designed height the sum of its designed rows), fixed columns, one row group with one row per printed row (`TableHeight` the designed row height), each cell the box of its textbox with a centred border (`Span` from `ColSpan`), a textbox without `CanGrow` holding its text in a placed box of the row's designed height that does not grow (`text-table-no-grow`: the row keeps its height, the lines are drawn by the rule of a box that does not grow; not measured: in a row that another cell makes higher, the painter gives that box the cell's height, so its clip and lines follow the row as its fill does); a hidden column keeps its width and its cells are empty (not measured); a table whose printed rows, each at the least height it can have (its designed height, and the padding of every cell whose textbox grows and one line of its font where it prints text; a row of 8 whose growing cells print nothing stays 8 high, `text-table-no-grow`), end below the page area is refused before its rows are translated; a list's cell holds a placed box without a placement that holds the rectangle as a placed child at the cell's designed size | the reference's "Tables (one page)" |
-| an image | an image box with its placement, padding, fill and border, its image node as wide and high as the box less its padding: `FitProportional` exactly, `Fit` drawn the same way (the image algorithm keeps the proportions) | the reference's "Images" |
+| an image | an image box with its placement, padding, fill and border, its image node as wide and high as the box less its padding: `FitProportional` (and no `Sizing`) keeping the picture's proportions at the top left (`ImageFit.Proportional`), `Fit` stretched to that size (`ImageFit.Stretch`) | the reference's "Images" (`image-sizing`, `overlap-kinds`: every image equal; the print draws each image inside a clip, its box less its padding, which cuts nothing and which the engine does not draw) |
 
 Refused, every problem together: a value expression that fails (`Documents.Rdl.Data.Expression`, one part per failing
 text run, where ReportViewer prints `#Error`; a failing background colour, image name or subreport parameter too, in its
@@ -1343,6 +1348,10 @@ are diagnostics: a field the data lacks (`Documents.Rdl.Data.Field`), a backgrou
 | Kerning by font: a font with a `kern` table is measured without kerning, one without with its GPOS `kern` pairs | `TextAdvances.MeasuredKernedDrawnPlain` | measured once with nine fonts outside the folder's cases; Lato has no `kern` table | No case of the folder shows a font with a `kern` table |
 | Drawing: every glyph without kerning at its advance in thousandths of an em cut to a whole number | `TextAdvances.MeasuredKernedDrawnPlain` | `t1-width-14` (`AVAVAV` measured 53.064 pt, drawn wider) | The print's words (`words.txt`) are not compared: the engine forms ligatures such as `ti` (Lato: 1,232 units against 717 + 480), and the print's word widths follow neither its plain advances nor the ligature (`IntNegative` at 8 pt: 40.978 pt printed, 41.163 pt by the advances at the written size), so the rule is held by the start of each line and by layout tests |
 | Clip, No `CanGrow`: the lines of a box drawn under a clip that is its content box; in a box that does not grow only the lines whose top lies inside it | `TextClip.ContentBox` | `layout-push-no-grow`, `text-table-no-grow` (a table cell); every textbox's clip in `clips.txt` | |
+
+Not covered beside the table: a report with an image cannot be written as PDF/UA, as the front-end gives an image no
+alternative text (the PDF/UA rules refuse it, `FigureWithoutAlternativeText`); a report of text alone can, with a title
+and a language from `RdlRenderOptions.Metadata`.
 
 Not built from the README: the break places (after a hyphen, not after a slash, a comma or a no-break space) and the cut
 of a word wider than its box between characters, which need break places the line breaker does not offer and no profile

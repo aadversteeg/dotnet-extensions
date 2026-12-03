@@ -441,9 +441,9 @@ internal sealed class RdlBoxTranslation
 
     // ---- Images ------------------------------------------------------------------------------------------------------
 
-    /// <summary>An embedded image in a box less its padding: <c>FitProportional</c> as the largest size with the picture's
-    /// proportions, at the top left (the image algorithm's rule for a width and a height); <c>Fit</c>, which stretches
-    /// the picture to the box, is laid out the same way, as the image algorithm keeps the proportions.</summary>
+    /// <summary>An embedded image in a box less its padding: <c>FitProportional</c> (and no <c>Sizing</c>) as the largest
+    /// size with the picture's proportions, at the top left (<see cref="ImageFit.Proportional"/>); <c>Fit</c> stretched to
+    /// the box less its padding (<see cref="ImageFit.Stretch"/>; README, Images: case <c>image-sizing</c>).</summary>
     private Node Image(RdlEvaluatedImage image, BoxStyle style)
     {
         var frame = image.Definition.Frame;
@@ -470,7 +470,11 @@ internal sealed class RdlBoxTranslation
         var placement = style.Placement!;
         var width = Math.Max(0, placement.Width.Points - style.Padding.Left.Points - style.Padding.Right.Points);
         var height = Math.Max(0, placement.Height.Points - style.Padding.Top.Points - style.Padding.Bottom.Points);
-        var node = new ImageNode(Next(), decoded.Value, Length.FromPoints(width), Length.FromPoints(height), At(frame.Position)) { Name = name };
+        var node = new ImageNode(Next(), decoded.Value, Length.FromPoints(width), Length.FromPoints(height), At(frame.Position))
+        {
+            Name = name,
+            Fit = image.Image.Sizing == RdlSizing.Fit ? ImageFit.Stretch : ImageFit.Proportional,
+        };
         return new Box(Next(), SemanticRole.Figure(null), LayoutAlgorithmId.Image, style, [node], At(frame.Position));
     }
 

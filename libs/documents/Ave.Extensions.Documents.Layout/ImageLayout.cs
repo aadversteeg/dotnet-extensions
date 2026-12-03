@@ -71,7 +71,8 @@ public static class ImageLayout
     /// <list type="bullet">
     /// <item>width and height both set: the largest size with the image's aspect ratio that fits inside both. This
     /// DIFFERS from CSS, which would stretch the image to exactly that box; keeping the ratio is this engine's rule
-    /// (like <c>object-fit: contain</c>, with the box shrunk to the image);</item>
+    /// (like <c>object-fit: contain</c>, with the box shrunk to the image), and the default of <see cref="ImageNode.Fit"/>.
+    /// With <see cref="ImageFit.Stretch"/> the image is exactly that box, as in CSS;</item>
     /// <item>only the width set: "the used value of 'height' is: (used width) / (intrinsic ratio)" (§10.6.2), and the other way
     /// round for only the height (§10.3.2);</item>
     /// <item>neither: the natural size, scaled down to the available width when it is wider (as with
@@ -87,6 +88,7 @@ public static class ImageLayout
         var ratio = natural.Width / natural.Height;
         return (image.Width, image.Height) switch
         {
+            ({ } width, { } height) when image.Fit == ImageFit.Stretch => new Size(width.Points, height.Points),
             ({ } width, { } height) => FromWidth(Math.Min(width.Points, height.Points * ratio), ratio),
             ({ } width, null) => FromWidth(width.Points, ratio),
             (null, { } height) => FromWidth(height.Points * ratio, ratio),
