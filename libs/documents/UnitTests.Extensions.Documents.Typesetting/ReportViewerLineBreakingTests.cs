@@ -98,6 +98,12 @@ public class ReportViewerLineBreakingTests
         ReportViewerLineBreaking.Find("ab \r\r cd").Should().Equal(new BreakOpportunity(6, false), new BreakOpportunity(8, true));
         ReportViewerLineBreaking.Find("ab -\r\n(").Should().Equal(new BreakOpportunity(3, false), new BreakOpportunity(6, true), new BreakOpportunity(7, true));
         ReportViewerLineBreaking.Find("ab \r\ncd").Should().Equal(new BreakOpportunity(5, true), new BreakOpportunity(7, true));
+
+        // After a line feed a carriage return or a mark starts the next line and is not read as the line feed: two CR LF make
+        // one empty line (README, Line breaks), one forced break each.
+        ReportViewerLineBreaking.Find("a\r\n\r\nb").Should().Equal(new BreakOpportunity(3, true), new BreakOpportunity(5, true), new BreakOpportunity(6, true));
+        ReportViewerLineBreaking.Find("a\n\rb").Should().Equal(new BreakOpportunity(2, true), new BreakOpportunity(4, true));
+        ReportViewerLineBreaking.Find("a\n\u0301b").Should().Equal(new BreakOpportunity(2, true), new BreakOpportunity(4, true));
     }
 
     /// <summary>Not measured: a combining mark or a zero width joiner stays with the character before it, also after a

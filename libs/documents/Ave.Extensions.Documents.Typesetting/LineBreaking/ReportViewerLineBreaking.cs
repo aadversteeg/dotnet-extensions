@@ -79,10 +79,10 @@ public static class ReportViewerLineBreaking
                 opportunities.Add(new BreakOpportunity(offset, mandatory));
             }
 
-            if (before < 0 || !(IsMark(rune.Value) || rune.Value == '\r'))
+            if (before < 0 || EndsLine(before) || !(IsMark(rune.Value) || rune.Value == '\r'))
             {
                 // A mark takes the place of the character it follows (not measured; UAX #14 LB9), and so does a carriage
-                // return, which breaks nothing (t2-breaks).
+                // return, which breaks nothing (t2-breaks); but not that of a line feed, whose forced break is taken once.
                 before = rune.Value;
             }
             offset += consumed;
