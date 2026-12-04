@@ -110,4 +110,37 @@ public class CutWordBreakTests
         Lines(1, ("x" + new string('y', 39_999), Anywhere)).Should().HaveCount(40_000);
         watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(15), "cut in work that grows with the square of the length, this takes half a minute");
     }
+
+    private static readonly RunWhiteSpace Preserved = Anywhere with { Collapse = WhiteSpaceCollapse.Preserve };
+
+    /// <summary>THE RULE FOR SPACES AT A WRAP (ReportViewer's tailoring): the first space after the line's last word stays,
+    /// a further one only when it starts inside the line's width, the first that does not starts the next line (each glyph
+    /// 1 pt: the second space of <c>ab  c</c> starts at 3). Under the standard tailoring both stay.</summary>
+    [Fact]
+    public void A_further_space_stays_at_a_wrap_only_when_it_starts_inside_the_line()
+    {
+        Lines(2.5, LineBreakTailoring.ReportViewer, ("ab  c", Preserved)).Should().Equal("ab ", " c");
+        Lines(3, LineBreakTailoring.ReportViewer, ("ab  c", Preserved)).Should().Equal("ab  ", "c");
+        Lines(2.5, ("ab  c", Preserved)).Should().Equal("ab  ", "c");
+    }
+
+    /// <summary>A run of spaces after a word costs work in proportion to its length: the word's line keeps the spaces that
+    /// start inside its width, the rest make one line of spaces (not measured: a line that holds no word is outside the
+    /// rule, its spaces hang), the next word the line after; four times the spaces, at most about four times the glyphs
+    /// laid on the lines tried.</summary>
+    [Fact]
+    public void A_long_run_of_spaces_at_a_wrap_takes_work_in_proportion_to_its_length()
+    {
+        long Laid(int spaces, out int lines)
+        {
+            GreedyLineBreaker.GlyphsLaid = 0;
+            lines = Lines(40, LineBreakTailoring.ReportViewer, ("a" + new string(' ', spaces) + "b", Preserved)).Count;
+            return GreedyLineBreaker.GlyphsLaid;
+        }
+
+        var small = Laid(10_000, out var smallLines);
+        var large = Laid(40_000, out var largeLines);
+        (smallLines, largeLines).Should().Be((3, 3));
+        large.Should().BeLessThan(5 * small);
+    }
 }

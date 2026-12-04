@@ -843,4 +843,18 @@ public class RdlRenderingTests
         var page = RdlRendering.ToPages(FixedCellTable(grows: true), Rows(value), Options).Value.Output.Pages.Single();
         page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xe0, 0x20)).Area.Size.Height.Should().BeApproximately(height, 0.0005);
     }
+
+    /// <summary>Not measured: a line that holds no word, only spaces, is outside the rule of spaces at a wrap and its spaces
+    /// hang: <c>a</c>, 10,000 spaces and <c>b</c> in a textbox of 100 pt are three lines (<c>a</c> with the spaces that start
+    /// inside the width, one line of the rest, <c>b</c>) on one page.</summary>
+    [Fact]
+    public void Not_measured_a_long_run_of_spaces_makes_one_line_of_spaces_after_the_word_s_line()
+    {
+        var pages = RdlRendering.ToPages(Report(Textbox("T", "=First(Fields!Name.Value)")), Rows("a" + new string(' ', 10_000) + "b"), Options).Value.Output.Pages;
+        pages.Should().ContainSingle();
+        var runs = pages[0].Items.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().ToList();
+        var a = runs.Single(run => run.Glyphs.Any(glyph => glyph.Text == "a")).Origin.Y;
+        var b = runs.Single(run => run.Glyphs.Any(glyph => glyph.Text == "b")).Origin.Y;
+        (b - a).Should().BeApproximately(2 * 14.184, 0.01);
+    }
 }

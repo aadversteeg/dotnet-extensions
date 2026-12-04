@@ -772,4 +772,19 @@ public class SubreportTests
         Fill(page, "#303030").Should().Be((20 + 120, 20, 140, 20));
         Fill(page, "#202020").Width.Should().Be(60);
     }
+
+    /// <summary><c>layout-body-hidden-right-item</c>: directly in the body, too, a textbox hidden by an expression is a box
+    /// of no width at its left: H (0 to 100) hidden, B at 110 is drawn at 10; with M (120 to 220) lower and H from 160 to
+    /// 270, Q (280 to 330) moves to 230 and X right of Q from 350 to 300.</summary>
+    [Fact]
+    public void In_the_body_items_right_of_a_textbox_hidden_by_an_expression_move_left()
+    {
+        static string Hidden(double left, double width) => Text("H", left, 0, width, 20, "#E02020").Replace("</Textbox>", "<Visibility><Hidden>=True</Hidden></Visibility></Textbox>", StringComparison.Ordinal);
+        var simple = Render(Read(Definition(Hidden(0, 100) + Text("B", 110, 0, 50, 20, "#20E0E0"))), new RdlData());
+        Fill(simple, "#20E0E0").Left.Should().Be(20 + 10);
+
+        var page = Render(Read(Definition(Text("M", 120, 30, 100, 20, "#2020E0") + Hidden(160, 110) + Text("Q", 280, 0, 50, 20, "#20E0E0") + Text("X", 350, 0, 40, 20, "#A02020"))), new RdlData());
+        Fill(page, "#20E0E0").Left.Should().Be(20 + 230);
+        Fill(page, "#A02020").Left.Should().Be(20 + 300);
+    }
 }
