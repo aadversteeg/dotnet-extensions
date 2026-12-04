@@ -1,7 +1,7 @@
 """Writes the acceptance cases of cases/: small generic cases of five situations that real reports show and the other
 cases do not: a line that wraps at a space after a digit (`text-digit-space`), a body a hair wider than the printable
 width (`page-body-hair-*`), a text that ends with a line break (`text-trailing-break*`), a subreport whose datasets
-are all empty inside a container (`sub-empty-*`, and `layout-rect-hidden-right*` for a hidden child), and a subreport in
+are all empty inside a container (`sub-empty-*`, and `layout-*-hidden-right*` for a hidden child), and a subreport in
 a table cell that spans columns (`sub-span-*`); `text-space-further` and `text-digit-space-end-*` add further spaces and
 a word that ends in a digit.
 
@@ -644,6 +644,27 @@ def empty_list_right(c):
     return [xml, s.text("X", 380, 10, 60), s.text("U", 0, 110)], 160, {"data": {"Rows": (ROW_FIELDS, None)}}
 
 
+# A textbox hidden by an expression with an item right of it, directly in the body and in a list block (three rows).
+def hidden_right_body(c):
+    s = c.scene
+    return [s.text("N", 5, 15, 100, 20), s.text("H", 160, 15, 110, 20, hidden=layout.HIDE), s.text("Q", 280, 15, 50, 20),
+            s.text("X", 350, 15, 60), s.text("M", 120, 50, 100, 20), s.text("B", 0, 110)], 160, {}
+
+
+def hidden_right_list(c):
+    s = c.scene
+
+    def block(scene):
+        scene.design.parents.append("Lr0c0")
+        xml = (scene.text("N", 5, 5, 100, 20, value="=Fields!Name.Value")
+               + scene.text("H", 160, 5, 110, 20, value="h", hidden=layout.HIDE)
+               + scene.text("Q", 280, 5, 50, 20, value="q") + scene.text("M", 120, 40, 100, 20, value="m"))
+        scene.design.parents.pop()
+        return xml
+    xml = tablix(s, "L", 0, 10, (360,), [(70, [Cell(None, rectangle=block)])], [layout.detail_member("L")])
+    return [xml, s.text("X", 380, 10, 60), s.text("U", 0, 110)], 160, {"data": {"Rows": (ROW_FIELDS, None)}}
+
+
 RIGHT_EDGE_DEFINITIONS = {}
 for _kind in ("right", "right-two", "under"):
     RIGHT_EDGE_DEFINITIONS[f"sub-empty-rect-{_kind}"] = (right_rect(_kind), True)
@@ -652,6 +673,8 @@ RIGHT_EDGE_DEFINITIONS.update({
     "layout-rect-hidden-right": (hidden_right_rect(False), True),
     "layout-rect-hidden-right-consume-false": (hidden_right_rect(False), False),
     "layout-rect-hidden-right-item": (hidden_right_rect(True), True),
+    "layout-body-hidden-right-item": (hidden_right_body, True),
+    "layout-list-hidden-right-item": (hidden_right_list, True),
     "sub-empty-list-right": (empty_list_right, True), "sub-empty-list-right-consume-false": (empty_list_right, False),
 })
 # Spans whose last column is the widest of them, and neither the widest nor the narrowest.

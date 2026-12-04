@@ -183,7 +183,7 @@ every `page-body-hair-*` case by the single-precision comparison, the height of 
 `text-trailing-break` cases and the top of every box under them by the rule of one page, the heights of the list
 blocks and of the rectangle, the places of the items under the subreport, the rectangle's right edge and the rows of
 the `sub-empty-*` cases, every cell of every row and the item right of the table of the `sub-span-*` cases, and every
-fill of the `sub-empty-*`, `sub-span-*`, `sub-empty-rect-*` and `layout-rect-hidden-right*` cases by the subreport
+fill of the `sub-empty-*`, `sub-span-*`, `sub-empty-rect-*` and `layout-*-hidden-right*` cases by the subreport
 layout model.
 
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
@@ -271,7 +271,7 @@ form of `make-data-cases.py`), `make-table-page-cases.py` the table and page cas
 `order-many-*`, `drift-table-*` but `-offset` and `-tall-rows`, `page-hf-missing-*`, `page-hf-keep`, `page-hf-push*`),
 `make-acceptance-cases.py` small cases of what real reports showed and the others did not (`text-digit-space*`,
 `text-space-further`, `text-break-*`, `page-body-hair-*`, `text-trailing-break*`, `sub-empty-*`, `sub-span-*`,
-`layout-rect-hidden-right*`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
+`layout-*-hidden-right*`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
 A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
@@ -475,6 +475,7 @@ of the layout cases.
 | `text-space-further` | `item 12` and `item boxes` with two and with three spaces before the last word, left, right and centre aligned, in boxes whose spare room beyond the first line is a little less or more than none, half or all of the next space (two spaces: 0.92, 1.08, 1.42, 1.58, 1.92 space widths; three: 0.05 pt, 1.08, 1.92, 2.08, 2.42, 2.58, 3.08) |
 | `text-digit-space-end-8`, `-10` | `AB12CD3456 boxes`, `AB12CD345E boxes` and `1234567890 boxes` at 8 and 10 pt, left aligned, in boxes from 0.1 pt more than the first word and its space down to 0.1 pt less than the first word without its last glyph, by 0.1 |
 | `text-digit-space-header-8`, `-10`, `text-digit-space-footer-8`, `-10` | the same sweep in a page header or footer: `item twelve AB12CD3456 boxes` and `item twelve AB12CD345E boxes`, left aligned, three lines (line 2 the second word), boxes with room for three lines and `CanGrow`, columns of 22; the body holds one box |
+| `layout-body-hidden-right-item`, `layout-list-hidden-right-item` | a textbox hidden by an expression (160 to 270) with Q (280 to 330) right of it and M (120 to 220) lower, directly in the body (X at 350 right of Q) and in the block of a list over three rows (X right of the list) |
 | `text-break-digit-space-end-8`, `-10` | the values of `text-digit-space-end-*` with a line feed in front, with `item` and a line feed in front, and with a line feed and `last` after them; the same inner widths, boxes with room for three lines |
 | `text-break-fit-10` | `AB12CD3456`, `AB12CD345E`, `1234567890`, `item 12`, `on 15/03/2026`, `total 1250.50`, `12 34` and `item abcd`, each with a last word, at 10 pt, without a break and after a line feed, in boxes from 0.4 pt below the first line's width to 0.3 above it, by 0.02, with room for four lines |
 | `text-break-digit-space` | the values of `text-digit-space` (both spare widths, left, right and centre aligned) after a line feed, without its `Break` rows |
@@ -538,12 +539,18 @@ away from zero.
 - A partial rule for lines with digits, not a rule: take each glyph's advance width to the nearest mil, add the
   kerning, and the line keeps its last word when that sum is not more than the inner width to the nearest mil. It goes
   both ways for digits: a digit of 1160 units is 80.56 mils at 10 pt, taken as 81 (wider), and 64.44 mils at 8 pt,
-  taken as 64 (narrower), about 0.03 pt per digit. It gives the bracket of 8 of the 15 lines of the two sweeps and
-  `text-digit-space-wide-10`: every line that does not start with `item` at both sizes, and `item 12345678` at 8 pt;
-  it lies one mil too wide for `item abcdefgh` (at both sizes), `item 12`, `item 1`, `item 1234`, `item abcd` and
-  `item 12.`.
+  taken as 64 (narrower), about 0.03 pt per digit. It agrees with 8 of the 15 lines of the two sweeps and
+  `text-digit-space-wide-10`: every line that does not start with `item` at both sizes, and `item 12345678` at 8 and
+  at 10 pt; it lies one mil too wide for `item abcdefgh` (at both sizes), `item 12`, `item 1`, `item 1234`,
+  `item abcd` and `item 12.`. `item 12345678` and `total 1250.50` at 10 pt are never kept in their sweep (it ends
+  0.1 pt above the measured width), so there the rule meets only a lower bound (the line is cut up to 68.544 and
+  59.904, the rule says 68.688 and 60.120), not a bracket.
   It gives all six thresholds of `text-digit-space-end-8` and `-10` (one word: `AB12CD3456` 49.680 and 62.568,
-  `AB12CD345E` 49.680 and 62.496, `1234567890` 46.080 and 58.320, at 8 and 10 pt). Measured once with the advances
+  `AB12CD345E` 49.680 and 62.496, `1234567890` 46.080 and 58.320, at 8 and 10 pt); three of these brackets are two
+  mils wide (`1234567890` at 8 pt, cut at 45.936, kept from 46.080; at 10 pt 58.248 and 58.392; `AB12CD345E` at
+  10 pt 62.424 and 62.568), the other three one mil. The two 8 pt lines `AB12CD3456` and `AB12CD345E` rest on a tie:
+  Lato's `D` is 1521 units, exactly 84.5 mils at 8 pt; taken away from zero, as everywhere in this folder, it gives
+  49.680, where half to even would give 49.608, a width at which the case cuts both words. Measured once with the advances
   that GDI gives at 1000 per inch, hinted, with each kerning pair to the nearest mil (not repeatable from this
   folder), the rule decides 784 of the 791 boxes of the two digit sweeps and `-wide-10`, missing seven boxes of the
   `item` lines at 10 pt by one mil, but only 20 of the 162 sweeps of `t2-size-*` (the rule above: 99) and 15 of the 20
@@ -1304,7 +1311,9 @@ every fill and stroke from these rules (class `SubLayout`).
   rightmost designed right edge). `sub-empty-rect-right`: Q (280 to 330) right of the subreport (120 to 270) moves 150
   left, to 130, as N and P end at 105; `sub-empty-list-right`: in a list block Q moves 50 left, to 230, as M ends at
   220; `layout-rect-hidden-right-item`, no subreport: Q right of a hidden H (160 to 270) moves 50 left, to 230, as M
-  ends at 220. An item that starts left of the subreport's designed right edge does not move across
+  ends at 220; the same directly in the body (`layout-body-hidden-right-item`: Q to 230, and X from 350 to 300 right of
+  Q) and in each block of a list (`layout-list-hidden-right-item`: Q to 230 in all three blocks; X right of the list
+  stays, as the block keeps its column's width). An item that starts left of the subreport's designed right edge does not move across
   (`sub-empty-rect-under`: W from 200 to 300 under the subreport stays). In a table cell the row keeps its designed
   height, with and without rows, beside the other cells (`sub-empty-cell`: rows of 40, a body of 20).
 - A rectangle's right edge follows one rule, `ConsumeContainerWhitespace` turned on its side: let d be the rightmost
@@ -1320,7 +1329,7 @@ every fill and stroke from these rules (class `SubLayout`).
   400 to 250, 320 to 270, 380 to 330). A list block keeps its column's width when its children move left: it widens
   to a wider child but does not narrow (`sub-empty-list`, `sub-empty-list-right`: the blocks stay 300 and 360 wide, X
   right of the list stays at 380). `verify.py` checks these places, and predicts every fill of the `sub-empty-*`, `sub-span-*`,
-  `sub-empty-rect-*` and `layout-rect-hidden-right*` cases with its subreport layout model.
+  `sub-empty-rect-*` and `layout-*-hidden-right*` cases with its subreport layout model.
 
 ### Parameters, messages, language
 
