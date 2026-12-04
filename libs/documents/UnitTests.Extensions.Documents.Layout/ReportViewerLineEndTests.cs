@@ -301,4 +301,15 @@ public class ReportViewerLineEndTests
         next.Should().Equal("item twelve AB12CD3456", " boxes");
         PieceTexts(line + 3, pieces).Where(text => text.Length > 0 && text != "head" && text != "last").Should().Equal("item twelve AB12CD3456 ", "boxes");
     }
+
+    /// <summary>The spaces after a number that start the next line, where that line is too narrow for them and the word
+    /// after them: the next line holds the spaces alone (a line of spaces is outside the rules of spaces), the word the line
+    /// after; the breaker never cuts at the place where a line starts (it ends at once, without the guard of the rule it
+    /// would cut there for ever).</summary>
+    [Fact]
+    public void Spaces_after_a_number_on_a_line_too_narrow_for_them_end_at_once()
+    {
+        var number = PieceWidth("3456");
+        PieceTexts(number + 0.5, "\n", "3456", "      ", "ab").Where(text => text.Length > 0).Should().Equal("3456", "      ", "ab");
+    }
 }

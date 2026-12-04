@@ -921,8 +921,12 @@ public static class GreedyLineBreaker
                     return Result<CutLine?, Error>.Success(null);
                 }
 
+                // The number lies on this line (the guard above), so the cut advances; were it not to, the rule is not
+                // taken, so the breaker can never cut at the same place twice.
                 var after = _glyphs[first].Start;
-                return Line(start, after, breaksHere: true).OnSuccessMap(line => (CutLine?)new CutLine(line, after));
+                return after <= start
+                    ? Result<CutLine?, Error>.Success(null)
+                    : Line(start, after, breaksHere: true).OnSuccessMap(line => (CutLine?)new CutLine(line, after));
             }
 
             for (var index = parts.TrailingStart; index < parts.BodyEnd && _glyphs[index].Glyph.IsSpace; index++)
