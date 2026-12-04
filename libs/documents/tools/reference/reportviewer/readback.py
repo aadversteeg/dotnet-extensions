@@ -17,7 +17,8 @@ Writes, per print, into <folder> (points, three decimals, origin top left of the
 - <case>.order.txt, only for a print with a stroked path or an image: `page shape <n>`, `page text <n>` or
   `page image <n>` (line n of shapes.txt, lines.txt or images.txt) per fill, stroke, text and image, in the order the
   page contents draw them;
-- <case>.fonts.txt: `font <base name> <type> <encoding> embedded|not-embedded subset|whole <bytes>` per font, then
+- <case>.fonts.txt: `font <base name> <type> <encoding> embedded|not-embedded subset|whole <bytes> <family>` per font
+  (`unnamed` when the embedded font program has no name table), then
   `operators` with the count of each text spacing operator (TJ Tc Tw Tz Ts) over all content streams.
 """
 
@@ -91,6 +92,8 @@ class GlyphText:
     def original(embedded):
         """The family's font file that the embedded subset was made from (same full name, same number of glyphs): the
         subset keeps the glyph numbers but drops most glyph names and characters."""
+        if "name" not in embedded:
+            return None
         name, count = embedded["name"].getDebugName(4), len(embedded.getGlyphOrder())
         for path in sorted(glob.glob(os.path.join(FONTS, "**", "*.ttf"), recursive=True)):
             font = TTFont(path, lazy=True)
@@ -372,10 +375,15 @@ def fonts(document, out, problems):
                 if stream[0] == "xref":
                     data = document.xref_stream(int(stream[1].split()[0]))
                     size = len(data)
-                    program = TTFont(io.BytesIO(data))["name"].getDebugName(1)
-                    family = re.sub(r"^[A-Z]{6}\+", "", base).split(",")[0]
-                    if program != family:
-                        problems.append(f"{base}: the embedded font program is {program}, not {family}")
+                    program_font = TTFont(io.BytesIO(data))
+                    if "name" in program_font:
+                        program = program_font["name"].getDebugName(1)
+                        family = re.sub(r"^[A-Z]{6}\+", "", base).split(",")[0]
+                        if program != family:
+                            problems.append(f"{base}: the embedded font program is {program}, not {family}")
+                    else:
+                        # Some writers embed subsets without a name table: nothing to compare the family with.
+                        program = "unnamed"
             embedded = "embedded" if ext != "n/a" else "not-embedded"
             subset = "subset" if re.match(r"^[A-Z]{6}\+", base) else "whole"
             out.append(f"font {base} {kind} {encoding or 'none'} {embedded} {subset} {size} {program.replace(' ', '_')}")
@@ -409,6 +417,8 @@ def main():
                 continue
             with open(os.path.join(folder, f"{name}.{kind}.txt"), "w", encoding="utf-8", newline="\n") as file:
                 file.write("".join(line + "\n" for line in content))
+    if problems:
+        sys.exit("\n".join(problems))
 
 
 if __name__ == "__main__":
