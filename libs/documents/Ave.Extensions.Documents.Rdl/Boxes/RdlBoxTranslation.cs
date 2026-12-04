@@ -47,6 +47,9 @@ internal sealed class RdlBoxTranslation
     private RdlReport _source;
     private string? _language;
 
+    // The main report's language: a subreport without its own prints in it, also inside another subreport.
+    private readonly string? _mainLanguage;
+
     // The width of each item after the sideways rule, found once (Across).
     private readonly Dictionary<RdlEvaluatedItem, double> _widths = new(ReferenceEqualityComparer.Instance);
     private readonly List<Error> _problems = [];
@@ -66,6 +69,7 @@ internal sealed class RdlBoxTranslation
         _report = report;
         _source = report;
         _language = report.Language is { IsExpression: false } constant && constant.Value.Length > 0 ? constant.Value : null;
+        _mainLanguage = _language;
         _fonts = fonts;
     }
 
@@ -79,14 +83,8 @@ internal sealed class RdlBoxTranslation
         {
             switch (warning.Kind)
             {
-                case RdlWarningKind.Expression or RdlWarningKind.Aggregate when warning.OfTextRun:
-                    translation._problems.Add(translation.Problem(RdlErrorCodes.Data.Expression, $"The value of '{InputQuote.Of(warning.ItemName)}'{In(warning)} fails on the data, where ReportViewer prints #Error: {warning.Message}", warning.ItemName, warning.Position, warning.SourceName));
-                    break;
                 case RdlWarningKind.Expression or RdlWarningKind.Aggregate:
-                    // Not measured: what ReportViewer does with a failing background colour, image name or subreport
-                    // parameter (no reference case). A failing value expression is an error, so it fails here too,
-                    // with the evaluator's own words for what failed, never the #Error of a text run.
-                    translation._problems.Add(translation.Problem(RdlErrorCodes.Data.Expression, $"An expression of '{InputQuote.Of(warning.ItemName)}'{In(warning)} fails on the data: {warning.Message}", warning.ItemName, warning.Position, warning.SourceName));
+                    translation._problems.Add(warning.ToError(translation._report.SourceName));
                     break;
                 case RdlWarningKind.MissingField:
                     diagnostics.Add(translation.Problem(RdlErrorCodes.Data.Field, warning.Subreport is null ? warning.Message : $"In the subreport '{InputQuote.Of(warning.Subreport)}': {warning.Message}", warning.ItemName, warning.Position, warning.SourceName));
@@ -106,8 +104,6 @@ internal sealed class RdlBoxTranslation
     private Error Problem(ErrorCode code, string message, string value, TextPosition position, string? sourceName = null) =>
         new Error(code, message).With(ErrorMetadataKeys.Value, InputQuote.Data(value)).WithSource(sourceName ?? _source.SourceName, position);
 
-    /// <summary>" in the subreport 'S'" for a warning inside a subreport, else nothing.</summary>
-    private static string In(RdlWarning warning) => warning.Subreport is null ? string.Empty : $" in the subreport '{InputQuote.Of(warning.Subreport)}'";
 
     private void Refuse(string what, string message, TextPosition position) =>
         _problems.Add(Problem(RdlErrorCodes.Unsupported.Layout, message, what, position));
@@ -550,7 +546,7 @@ internal sealed class RdlBoxTranslation
         var style = report.Body.Style;
         var (source, language) = (_source, _language);
         _source = report;
-        _language = report.Language is { IsExpression: false } own ? (own.Value.Length > 0 ? own.Value : null) : language;
+        _language = report.Language is { IsExpression: false } own ? (own.Value.Length > 0 ? own.Value : null) : _mainLanguage;
         try
         {
             if (style?.BackgroundColor is { IsExpression: true } expression)
