@@ -26,6 +26,12 @@ internal sealed class RdlEvaluator
     /// (<see cref="RdlErrorCodes.Data.Subreport"/>), so a chain of definitions cannot exhaust the stack.</summary>
     internal const int MaxSubreportDepth = 16;
 
+    /// <summary>The most subreport instances one evaluation evaluates: 100 000, ten times a table of ten thousand rows
+    /// with a subreport each. A definition of a few kilobytes whose subreports each hold the next several times multiplies
+    /// its instances with every level (three per level, sixteen levels: about fourteen million); past the cap the
+    /// evaluation ends with <see cref="RdlErrorCodes.Data.Subreport"/> at the item of the instance that passes it.</summary>
+    internal const int MaxSubreportInstances = 100_000;
+
     private readonly RdlReport _report;
     private readonly Shared _shared;
     private readonly RdlSubreport? _given;
@@ -65,6 +71,8 @@ internal sealed class RdlEvaluator
         public List<RdlWarning> Warnings { get; } = [];
 
         public long Steps { get; set; }
+
+        public int Instances { get; set; }
 
         public Dictionary<string, RdlSubreport> Given { get; } = new(StringComparer.Ordinal);
 
@@ -125,8 +133,9 @@ internal sealed class RdlEvaluator
         try
         {
             var evaluated = evaluator.Run();
+            // An instance problem fails the evaluation; the failing value expressions found in the same pass come with it.
             return shared.Problems.Count > 0
-                ? new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(DiagnosticLimits.Aggregate(shared.Problems)), [.. shared.Warnings]) { Steps = shared.Steps }
+                ? new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(DiagnosticLimits.Aggregate([.. shared.Warnings.Where(warning => warning.Fails).Select(warning => warning.ToError(report.SourceName)), .. shared.Problems])), [.. shared.Warnings]) { Steps = shared.Steps }
                 : new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Success(evaluated), [.. shared.Warnings]) { Steps = shared.Steps };
         }
         catch (Fatal fatal)
@@ -385,6 +394,7 @@ internal sealed class RdlEvaluator
 
     private RdlEvaluatedItem Item(RdlReportItem item, Context context)
     {
+        Steps++;
         if (item is RdlTablix tablix)
         {
             return Tablix(tablix);
@@ -605,6 +615,11 @@ internal sealed class RdlEvaluator
                 problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} does not pass the parameter '{InputQuote.Of(parameter.Name)}', which the subreport '{InputQuote.Of(name)}' declares without a default.", item.Frame.Name, item.Frame.Position));
             }
 
+            foreach (var twice in item.Parameters.GroupBy(parameter => parameter.Name, StringComparer.Ordinal).Where(group => group.Count() > 1))
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} passes the parameter '{InputQuote.Of(twice.Key)}' {twice.Count()} times.", item.Frame.Name, twice.Skip(1).First().Position));
+            }
+
             foreach (var parameter in item.Parameters.Where(parameter => !declared.Contains(parameter.Name)))
             {
                 problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} passes the parameter '{InputQuote.Of(parameter.Name)}', which the subreport '{InputQuote.Of(name)}' does not declare.", item.Frame.Name, parameter.Position));
@@ -680,6 +695,12 @@ internal sealed class RdlEvaluator
     {
         ValueList<RdlEvaluatedParameter> parameters = [.. item.Parameters.Select(parameter => new RdlEvaluatedParameter(parameter.Name, Value(parameter.Value, context, item.Frame.Name, "parameter " + parameter.Name, $"The parameter '{parameter.Name}' of '{item.Frame.Name}'")))];
         var evaluator = _shared.Evaluators.TryGetValue(item.ReportName, out var found) ? found : throw new InvalidOperationException("The subreport " + item.ReportName + " was not checked.");
+        Steps++;
+        if (++_shared.Instances > MaxSubreportInstances)
+        {
+            throw new Fatal(Problem(RdlErrorCodes.Data.Subreport, $"The subreport item '{InputQuote.Of(item.Frame.Name)}' would be subreport instance {_shared.Instances.ToString(CultureInfo.InvariantCulture)}; at most {MaxSubreportInstances.ToString(CultureInfo.InvariantCulture)} subreport instances are evaluated.", item.Frame.Name, item.Frame.Position));
+        }
+
         var (body, noRows) = evaluator.Instance(item, parameters, this);
         return new RdlEvaluatedSubreport(item, RdlHiding.Shown, background, parameters) { Report = evaluator._report, Body = body, NoRows = noRows };
     }
@@ -687,7 +708,8 @@ internal sealed class RdlEvaluator
     /// <summary>
     /// One instance of this subreport: when every dataset the caller gives it has no rows, nothing (measured,
     /// <c>sub-body-no-rows</c>, <c>sub-nodata-*</c>: it prints nothing and takes no height; a subreport given no dataset
-    /// prints); otherwise its parameters from the values the item passes, else their defaults (<c>sub-param-values</c>,
+    /// prints). The datasets that count are those the definition declares and the caller gives: a dataset the definition
+    /// does not declare is ignored, as everywhere; otherwise its parameters from the values the item passes, else their defaults (<c>sub-param-values</c>,
     /// <c>sub-param-default</c>), its datasets filtered again on them, and its body's items. A value the parameter does not
     /// take (a null where it is not <c>Nullable</c>, an empty text where it does not <c>AllowBlank</c>, no whole number for an
     /// <c>Integer</c>) is a problem of the item, once, and the instance is left empty.
@@ -695,7 +717,7 @@ internal sealed class RdlEvaluator
     private (ValueList<RdlEvaluatedItem> Body, bool NoRows) Instance(RdlSubreportItem item, ValueList<RdlEvaluatedParameter> passed, RdlEvaluator holder)
     {
         var given = _given!;
-        if (given.DataSets.Count > 0 && given.DataSets.All(dataSet => dataSet is null || dataSet.Rows.Count == 0))
+        if (_sources.Count > 0 && _sources.Values.All(source => source.All.Count == 0))
         {
             return ([], true);
         }

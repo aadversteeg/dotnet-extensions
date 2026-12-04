@@ -52,6 +52,23 @@ internal sealed record RdlWarning(RdlWarningKind Kind, string ItemName, string M
 
     /// <summary>The subreport the item lies in; null in the main report.</summary>
     public string? Subreport { get; init; }
+
+    /// <summary>Whether it is a failing value expression (<see cref="RdlWarningKind.Expression"/>,
+    /// <see cref="RdlWarningKind.Aggregate"/>), which fails the report.</summary>
+    public bool Fails => Kind is RdlWarningKind.Expression or RdlWarningKind.Aggregate;
+
+    /// <summary>The error of a failing value expression (<see cref="RdlErrorCodes.Data.Expression"/>): a text run's in the
+    /// words of ReportViewer's <c>#Error</c>, a background colour's, image name's or subreport parameter's in the
+    /// evaluator's own words (not measured: what ReportViewer does there; a failing value expression is an error).</summary>
+    /// <param name="sourceName">The main report's file, where the warning names none.</param>
+    public Error ToError(string sourceName)
+    {
+        var where = Subreport is null ? string.Empty : $" in the subreport '{InputQuote.Of(Subreport)}'";
+        var message = OfTextRun
+            ? $"The value of '{InputQuote.Of(ItemName)}'{where} fails on the data, where ReportViewer prints #Error: {Message}"
+            : $"An expression of '{InputQuote.Of(ItemName)}'{where} fails on the data: {Message}";
+        return new Error(RdlErrorCodes.Data.Expression, message).With(ErrorMetadataKeys.Value, InputQuote.Data(ItemName)).WithSource(SourceName ?? sourceName, Position);
+    }
 }
 
 /// <summary>An evaluated item: its definition, how it shows and its background (null: no fill). A hidden item keeps its

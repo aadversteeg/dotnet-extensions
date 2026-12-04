@@ -128,8 +128,9 @@ public static class RdlErrorCodes
         /// <summary>A subreport that cannot be shown, where the reference prints a message in the item's box: a
         /// <c>Subreport</c> item whose <c>ReportName</c> the caller's <see cref="RdlData.Subreports"/> do not give, a name
         /// they give twice, a parameter the subreport declares without a default that the item does not pass, a parameter
-        /// the item passes that the subreport does not declare, a value the item passes that the parameter does not take; a
-        /// subreport that holds itself, at any depth, or subreports nested deeper than 16 levels. Every problem once,
+        /// the item passes that the subreport does not declare or passes twice, a value the item passes that the parameter
+        /// does not take; a subreport that holds itself, at any depth, subreports nested deeper than 16 levels, more than
+        /// 100 000 subreport instances in one report. Every problem once,
         /// however many instances share it. Metadata: Value (the item's name), SourceFile, SourceLine and SourceColumn of
         /// the item in the report that holds it.</summary>
         public static readonly ErrorCode Subreport = _ / "Subreport";
