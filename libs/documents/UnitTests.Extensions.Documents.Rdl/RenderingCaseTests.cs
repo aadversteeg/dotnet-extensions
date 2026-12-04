@@ -497,12 +497,12 @@ public class RenderingCaseTests(ITestOutputHelper output)
         sub-empty-cell-consume-false | equal | 0
         sub-empty-cell-rows | equal | 0
         sub-empty-cell-rows-consume-false | equal | 0
-        sub-empty-list | open | boxes 180/1430 (0 450 0 630) text 90/359.856 (-0 359.856); fills 11, clips 14, texts 7 | in a list block a subreport without rows is a box of no height, and with rows as high as its body (README, A subreport in the body); the engine keeps the item's designed height there, so the blocks and the boxes under the subreport are lower on the page
-        sub-empty-list-consume-false | open | boxes 180/1430 (0 450 0 630) text 90/359.856 (-0 359.856); fills 11, clips 14, texts 7 | in a list block a subreport without rows is a box of no height, and with rows as high as its body (README, A subreport in the body); the engine keeps the item's designed height there, so the blocks and the boxes under the subreport are lower on the page
-        sub-empty-list-rows | open | boxes 60/925 (0 270 0 330) text 30.024/180 (-0 180); fills 19, clips 22, texts 11 | in a list block a subreport without rows is a box of no height, and with rows as high as its body (README, A subreport in the body); the engine keeps the item's designed height there, so the blocks and the boxes under the subreport are lower on the page
-        sub-empty-list-rows-consume-false | open | boxes 60/925 (0 270 0 330) text 30.024/180 (-0 180); fills 19, clips 22, texts 11 | in a list block a subreport without rows is a box of no height, and with rows as high as its body (README, A subreport in the body); the engine keeps the item's designed height there, so the blocks and the boxes under the subreport are lower on the page
-        sub-empty-rect | open | boxes 50/50 (0 0 50 0) text 0; fills 1 | a rectangle whose rightmost child, a subreport without rows, takes no width ends that much further left (README, A subreport in the body); the engine keeps the rectangle's designed width
-        sub-empty-rect-consume-false | open | boxes 50/50 (0 0 50 0) text 0; fills 1 | a rectangle whose rightmost child, a subreport without rows, takes no width ends that much further left (README, A subreport in the body); the engine keeps the rectangle's designed width
+        sub-empty-list | equal | 0
+        sub-empty-list-consume-false | equal | 0
+        sub-empty-list-rows | equal | 0
+        sub-empty-list-rows-consume-false | equal | 0
+        sub-empty-rect | equal | 0
+        sub-empty-rect-consume-false | equal | 0
         sub-empty-rect-rows | equal | 0
         sub-empty-rect-rows-consume-false | equal | 0
         sub-language | equal | 0

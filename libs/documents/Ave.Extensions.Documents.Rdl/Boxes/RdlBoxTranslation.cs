@@ -367,6 +367,10 @@ internal sealed class RdlBoxTranslation
         var width = item.Hiding != RdlHiding.Shown ? designed : item switch
         {
             RdlEvaluatedSubreport { NoRows: false, Report: { } report } subreport => BodyWidth(report, subreport.Body),
+
+            // A subreport without rows is a box of no width at its left, as it is one of no height at its top: a rectangle
+            // whose rightmost child it is ends further left (sub-empty-rect).
+            RdlEvaluatedSubreport { NoRows: true } => 0,
             RdlEvaluatedRectangle rectangle => Widened(rectangle.Items, designed),
             RdlEvaluatedTablix tablix => Columns(tablix).Sum(),
             _ => designed,
@@ -884,11 +888,17 @@ internal sealed class RdlBoxTranslation
             // "Tables over a page end". KeepWithGroup Before changes nothing in the measured cases.
             var design = Enumerable.Range(0, definition.Rows.Count).FirstOrDefault(index => ReferenceEquals(definition.Rows[index], row.Definition));
             var member = design < members.Count ? members[design] : null;
+
+            // A row of list blocks is as high as its blocks, which lower as their items move up (a subreport without rows
+            // is a box of no height: sub-empty-list, -rows, both settings of ConsumeContainerWhitespace); any other row is
+            // at least its designed height.
+            var blocks = row.Cells.Where(cell => cell.Definition.Contents is not null).ToList();
+            var ofBlocks = blocks.Count > 0 && blocks.TrueForAll(cell => cell.Contents is RdlEvaluatedRectangle { Hiding: RdlHiding.Shown });
             rows.Add(new Box(Next(), SemanticRole.TableRow, LayoutAlgorithmId.Tracks,
                 BoxStyle.Initial with
                 {
                     TableDisplay = TableDisplay.Row,
-                    TableHeight = row.Definition.Height.Length,
+                    TableHeight = ofBlocks ? null : row.Definition.Height.Length,
                     BreakAfter = member is { Group: null, KeepWithGroup: RdlKeepWithGroup.After } ? BreakBetween.Avoid : BreakBetween.Auto,
                     BreakInside = member is { Group: not null, KeepTogether: true } ? BreakInside.Avoid : BreakInside.Auto,
                 }, [.. cells], At(row.Definition.Position)));
