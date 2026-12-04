@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using Ave.Extensions.Documents.Core;
@@ -138,12 +139,14 @@ internal sealed class RdlBoxTranslation
         pageStyle = Sections(pageStyle, Section(page?.PageHeader, evaluated.PageHeader, "PageHeader"), Section(page?.PageFooter, evaluated.PageFooter, "PageFooter"));
         var body = _report.Body;
         var bodyWidth = Widened(evaluated.Body, _report.Width.Length.Points);
-        if (PassesArea(bodyWidth, areaWidth))
+        var printable = (float)((float)((page?.PageWidth is { } pageWidth ? WrittenMillimetres(pageWidth) : Millimetres(DefaultPageWidth.Points)) - WrittenMillimetres(page?.LeftMargin)) - WrittenMillimetres(page?.RightMargin));
+        var bodyReach = bodyWidth > _report.Width.Length.Points + Tolerance ? Millimetres(bodyWidth) : WrittenMillimetres(_report.Width);
+        if (PassesArea(bodyReach, printable))
         {
             var widened = bodyWidth > _report.Width.Length.Points + Tolerance ? " with the subreports it holds" : string.Empty;
             Refuse("Width", $"The body is {Points(bodyWidth)} wide{widened}, wider than the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", _report.Width.Position);
         }
-        else if (Rightmost(evaluated.Body) is { Right: var right, Item: { } item } && PassesArea(right, areaWidth))
+        else if (Rightmost(evaluated.Body) is { Right: var right, Reach: var reach, Item: { } item } && PassesArea(reach, printable))
         {
             Refuse(item.Definition.Frame.Name, $"The item '{InputQuote.Of(item.Definition.Frame.Name)}' ends {Points(right)} from the body's left edge, past the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", item.Definition.Frame.Position);
         }
@@ -254,40 +257,90 @@ internal sealed class RdlBoxTranslation
     private const double Tolerance = 0.001;
 
     /// <summary>
-    /// The allowance of a body wider than the page area: 0.01 mm. The reference prints a body whose <c>Width</c>, an item's
-    /// right edge or a table's columns pass the printable width by at most that on one page, the part past it cut by the
-    /// body area's clip, and from a little more on a page across (README of the reference, "The page and the body":
-    /// <c>page-body-hair-*</c>, one page up to 0.0283 pt and 18.00100 cm in 18 cm, two from 0.0284 pt and 18.00102 cm). The
-    /// same value as the layout's allowance of the keep limit (<c>PlacedPages.KeepAllowance</c>), which this assembly does not
-    /// see.
+    /// The allowance of a body wider than the page area, 0.01 mm, in the comparison the reference makes with it (README of
+    /// the reference, "The page and the body": <c>page-body-hair-*</c>): each size as written, taken to five decimals half
+    /// to even, in millimetres as a single-precision number (<see cref="WrittenMillimetres"/>); the printable width is the
+    /// page less both margins, the reach the sum of the sizes that make it (the body's <c>Width</c>; an item's left and
+    /// width; a table's left and columns), each step in single precision; a page across only when the reach passes the
+    /// printable width by more than the allowance (<see cref="PassesArea"/>). So 260.02834 pt in 260 pt (0.0099978 mm, but
+    /// more than 0.01 in single-precision millimetres) passes, and 18.001005 cm in 18 cm (18.00100 to five decimals) does
+    /// not. The same value as the layout's allowance of the keep limit (<c>PlacedPages.KeepAllowance</c>), which this
+    /// assembly does not see.
     /// </summary>
-    internal const double WidthAllowance = 0.01 * 72 / 25.4;
+    internal const float WidthAllowance = 0.01f;
 
-    /// <summary>The slack of the comparison with <see cref="WidthAllowance"/>, in points (about a third of a nanometre): in
-    /// double precision 18.00100 cm less 18 cm is 0.0283464566929297 pt, a hair over the allowance's 0.0283464566929134,
-    /// where the reference prints that body on one page (<c>page-body-hair-cm-18.00100</c>; 18.00102 cm passes).</summary>
-    internal const double WidthAllowanceSlack = 1e-9;
+    /// <summary>Whether a reach passes the printable width by more than <see cref="WidthAllowance"/>, both in
+    /// single-precision millimetres.</summary>
+    internal static bool PassesArea(float reach, float printable) => (float)(reach - printable) > WidthAllowance;
 
-    /// <summary>Whether a right edge passes the page area's width by more than <see cref="WidthAllowance"/> (with
-    /// <see cref="WidthAllowanceSlack"/>).</summary>
-    internal static bool PassesArea(double right, double areaWidth) => right - areaWidth > WidthAllowance + WidthAllowanceSlack;
+    /// <summary>A size as written, taken to five decimals half to even, in millimetres as a single-precision number; none is
+    /// 0. A size the reader took in another form than a number and a unit counts by its length.</summary>
+    internal static float WrittenMillimetres(RdlSize? size)
+    {
+        if (size is null)
+        {
+            return 0;
+        }
 
-    /// <summary>The body's item whose right edge after the sideways rule lies furthest right, with that edge: a table's
-    /// right edge is that of its columns, whatever its <c>Width</c> (<c>page-body-hair-table-*</c>); an item left out of the
-    /// sizes (<see cref="Collapsed"/>) does not count.</summary>
-    private (double Right, RdlEvaluatedItem? Item) Rightmost(IReadOnlyList<RdlEvaluatedItem> items)
+        var text = size.Text.Trim();
+        var unitStart = text.Length;
+        while (unitStart > 0 && char.IsAsciiLetter(text[unitStart - 1]))
+        {
+            unitStart--;
+        }
+
+        var perUnit = text[unitStart..].ToLowerInvariant() switch
+        {
+            "pt" => 25.4 / 72,
+            "in" => 25.4,
+            "cm" => 10.0,
+            "mm" => 1.0,
+            _ => double.NaN,
+        };
+        return !double.IsNaN(perUnit) && decimal.TryParse(text[..unitStart], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var written)
+            ? (float)((double)decimal.Round(written, 5, MidpointRounding.ToEven) * perUnit)
+            : Millimetres(size.Length.Points);
+    }
+
+    /// <summary>A length the translation found (a width a subreport changed, a place the sideways rule moved), in
+    /// millimetres as a single-precision number.</summary>
+    private static float Millimetres(double points) => (float)(points * 25.4 / 72);
+
+    /// <summary>The body's item whose reach lies furthest right, with that reach in points and in the comparison's
+    /// millimetres (<see cref="WidthAllowance"/>): a table's reach is its left and its columns, whatever its <c>Width</c>
+    /// (<c>page-body-hair-table-*</c>); an item the sideways rule moved or widened counts by its new place and width; an
+    /// item left out of the sizes (<see cref="Collapsed"/>) does not count.</summary>
+    private (double Right, float Reach, RdlEvaluatedItem? Item) Rightmost(IReadOnlyList<RdlEvaluatedItem> items)
     {
         var across = Across(items);
-        var (right, rightmost) = (double.NegativeInfinity, (RdlEvaluatedItem?)null);
+        var (right, reach, rightmost) = (double.NegativeInfinity, float.NegativeInfinity, (RdlEvaluatedItem?)null);
         for (var i = 0; i < items.Count; i++)
         {
-            if (!Collapsed(items[i]) && across[i].Left + across[i].Width > right)
+            if (Collapsed(items[i]))
             {
-                (right, rightmost) = (across[i].Left + across[i].Width, items[i]);
+                continue;
+            }
+
+            var frame = items[i].Definition.Frame;
+            var designed = Math.Abs(across[i].Left - LeftOf(items[i].Definition)) <= Tolerance && Math.Abs(across[i].Width - DesignedWidth(items[i].Definition)) <= Tolerance;
+            var own = Millimetres(across[i].Left + across[i].Width);
+            if (designed)
+            {
+                own = WrittenMillimetres(frame.Left);
+                var sizes = items[i].Definition is RdlTablix tablix ? tablix.ColumnWidths.Select(width => (RdlSize?)width) : new[] { frame.Width };
+                foreach (var size in sizes)
+                {
+                    own = (float)(own + WrittenMillimetres(size));
+                }
+            }
+
+            if (own > reach)
+            {
+                (right, reach, rightmost) = (across[i].Left + across[i].Width, own, items[i]);
             }
         }
 
-        return (right, rightmost);
+        return (right, reach, rightmost);
     }
 
     private static string Points(double value) => InvariantNumber.Format(Math.Round(value, 3)) + " pt";
