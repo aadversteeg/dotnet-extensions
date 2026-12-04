@@ -492,7 +492,22 @@ public class SubreportTests
         // Below the cap the same shape prints: 3^9 instances of the last one.
         var small = RdlEvaluator.Evaluate(main, FanOut(10, noRows));
         small.Result.IsSuccess.Should().BeTrue();
-        small.Steps.Should().BeGreaterThan(19_683);
+        // One step per instance (1 + 3 + … + 3^9) and one per item evaluated (the main report's one, three in every
+        // instance of L1 to L9, the text of every instance of L10 that has rows), and a few for the expressions.
+        var instances = (Power(10) - 1) / 2;
+        var items = 1 + (3 * ((Power(9) - 1) / 2)) + (noRows ? 0 : Power(9));
+        small.Steps.Should().BeInRange(instances + items, instances + items + 10);
+    }
+
+    private static long Power(int exponent)
+    {
+        var value = 1L;
+        for (var i = 0; i < exponent; i++)
+        {
+            value *= 3;
+        }
+
+        return value;
     }
 
     private static IEnumerable<(Box Box, string Text)> Paragraphs(Box box)
