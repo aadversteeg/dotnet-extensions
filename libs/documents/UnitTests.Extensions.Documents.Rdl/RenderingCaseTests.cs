@@ -273,6 +273,43 @@ public class RenderingCaseTests(ITestOutputHelper output)
         overlap-push | equal | 0
         page-body-grow-end | equal | 0
         page-body-grow-end-consume-false | equal | 0
+        page-body-hair-0 | equal | 0
+        page-body-hair-0.0005 | equal | 0
+        page-body-hair-0.001 | equal | 0
+        page-body-hair-0.002 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-0.005 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-0.01 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-0.02 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-0.028 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-0.0283 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-0.0284 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-hair-0.0285 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-hair-0.029 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-hair-0.05 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-hair-0.1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-hair-0.5 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-hair-cm-18.00000 | equal | 0
+        page-body-hair-cm-18.00004 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-cm-18.00010 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-cm-18.00050 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-cm-18.00098 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-cm-18.00100 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-cm-18.00102 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-hair-cm-18.00110 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-hair-cm-18.00200 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-hair-cm-18.01000 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-hair-item-0.001 | equal | 0
+        page-body-hair-item-0.01 | equal | 0
+        page-body-hair-item-0.028 | equal | 0
+        page-body-hair-item-0.029 | open | boxes 0 text 0; pages 1, fills 2, clips 1, texts 1 | an item that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
+        page-body-hair-item-0.05 | open | boxes 0 text 0; pages 1, fills 2, clips 1, texts 1 | an item that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
+        page-body-hair-item-0.5 | open | boxes 0 text 0; pages 1, fills 2, clips 1, texts 1 | an item that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
+        page-body-hair-table-0.001 | equal | 0
+        page-body-hair-table-0.01 | equal | 0
+        page-body-hair-table-0.028 | equal | 0
+        page-body-hair-table-0.029 | open | boxes 0 text 0; pages 1, fills 3, clips 1, texts 1 | a table that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
+        page-body-hair-table-0.05 | open | boxes 0 text 0; pages 1, fills 3, clips 1, texts 1 | a table that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
+        page-body-hair-table-0.5 | open | boxes 0 text 0; pages 1, fills 3, clips 1, texts 1 | a table that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
         page-body-space | equal | 0
         page-body-space-consume-false | equal | 0
         page-body-space-items | equal | 0
@@ -456,6 +493,18 @@ public class RenderingCaseTests(ITestOutputHelper output)
         sub-consume-hidden-false | equal | 0
         sub-consume-inner-false | equal | 0
         sub-consume-parent-false | equal | 0
+        sub-empty-cell | equal | 0
+        sub-empty-cell-consume-false | equal | 0
+        sub-empty-cell-rows | equal | 0
+        sub-empty-cell-rows-consume-false | equal | 0
+        sub-empty-list | open | boxes 180/1430 (0 450 0 630) text 90/359.856 (-0 359.856); fills 11, clips 14, texts 7 | in a list block a subreport without rows is a box of no height, and with rows as high as its body (README, A subreport in the body); the engine keeps the item's designed height there, so the blocks and the boxes under the subreport are lower on the page
+        sub-empty-list-consume-false | open | boxes 180/1430 (0 450 0 630) text 90/359.856 (-0 359.856); fills 11, clips 14, texts 7 | in a list block a subreport without rows is a box of no height, and with rows as high as its body (README, A subreport in the body); the engine keeps the item's designed height there, so the blocks and the boxes under the subreport are lower on the page
+        sub-empty-list-rows | open | boxes 60/925 (0 270 0 330) text 30.024/180 (-0 180); fills 19, clips 22, texts 11 | in a list block a subreport without rows is a box of no height, and with rows as high as its body (README, A subreport in the body); the engine keeps the item's designed height there, so the blocks and the boxes under the subreport are lower on the page
+        sub-empty-list-rows-consume-false | open | boxes 60/925 (0 270 0 330) text 30.024/180 (-0 180); fills 19, clips 22, texts 11 | in a list block a subreport without rows is a box of no height, and with rows as high as its body (README, A subreport in the body); the engine keeps the item's designed height there, so the blocks and the boxes under the subreport are lower on the page
+        sub-empty-rect | open | boxes 50/50 (0 0 50 0) text 0; fills 1 | a rectangle whose rightmost child, a subreport without rows, takes no width ends that much further left (README, A subreport in the body); the engine keeps the rectangle's designed width
+        sub-empty-rect-consume-false | open | boxes 50/50 (0 0 50 0) text 0; fills 1 | a rectangle whose rightmost child, a subreport without rows, takes no width ends that much further left (README, A subreport in the body); the engine keeps the rectangle's designed width
+        sub-empty-rect-rows | equal | 0
+        sub-empty-rect-rows-consume-false | equal | 0
         sub-language | equal | 0
         sub-language-nested | equal | 0
         sub-language-none | equal | 0
@@ -489,6 +538,10 @@ public class RenderingCaseTests(ITestOutputHelper output)
         sub-param-undeclared | refused | Documents.Rdl.Data.Subreport | refused by rule: a subreport that cannot be shown is an error, where the reference prints a message in the item's box and goes on (a parameter the item passes that the subreport does not declare)
         sub-param-values | equal | 0
         sub-side-table-width | equal | 0
+        sub-span-2-exact | equal | 0
+        sub-span-2-narrow | equal | 0
+        sub-span-2-wide | open | boxes 80/1810 (-440 0 -560 0) text 40.032/439.92 (-439.92 -0); fills 14, clips 26, texts 11 | a subreport wider than the columns its cell spans widens the last of them, on every row (README, Table rows and list blocks); the engine keeps the columns, so the columns after it and the box right of the table stay
+        sub-span-3-wide | open | boxes 80/1220 (-240 0 -360 0) text 39.96/239.76 (-239.76 -0); fills 9, clips 16, texts 6 | a subreport wider than the columns its cell spans widens the last of them, on every row (README, Table rows and list blocks); the engine keeps the columns, so the columns after it and the box right of the table stay
         sub-table-rows | equal | 0
         sub-table-rows-border | equal | 0
         sub-wide-cell | equal | 0
@@ -563,10 +616,16 @@ public class RenderingCaseTests(ITestOutputHelper output)
         table-repeat-4 | equal | 0
         table-spans | equal | 0
         text-align-general | equal | 0
+        text-digit-space | open | boxes 10.552/1709.397 (0 0 0 0) text 389.232/2054.206 (172.728 -1433.922); clips 162, texts 183 | a second space at a wrap starts the next line when it starts past the content width, and a first line ending in digits keeps its last word only in a box wider than its width at 10 pt, narrower at 8 pt (README, A space at a wrap; Wrapping, digits at 10 pt); the engine keeps both spaces at the line end and fits the digit lines at their width, so lines and the boxes below them differ
+        text-digit-space-sweep-10 | open | boxes 226.946/8136.252 (0 0 0 0) text 1537.632/130214.052 (-781.92 -112028.528); clips 520, texts 728 | a second space at a wrap starts the next line when it starts past the content width, and a first line ending in digits keeps its last word only in a box wider than its width at 10 pt, narrower at 8 pt (README, A space at a wrap; Wrapping, digits at 10 pt); the engine keeps both spaces at the line end and fits the digit lines at their width, so lines and the boxes below them differ
+        text-digit-space-sweep-8 | open | boxes 339.119/8282.333 (0 0 0 0) text 1148.184/128663.225 (-546.84 111178.481); clips 580, texts 765 | a second space at a wrap starts the next line when it starts past the content width, and a first line ending in digits keeps its last word only in a box wider than its width at 10 pt, narrower at 8 pt (README, A space at a wrap; Wrapping, digits at 10 pt); the engine keeps both spaces at the line end and fits the digit lines at their width, so lines and the boxes below them differ
+        text-digit-space-wide-10 | open | boxes 85.104/12804.494 (0 0 0 0) text 1539.864/67517.64 (-540 -64359.576); clips 966, texts 989 | a second space at a wrap starts the next line when it starts past the content width, and a first line ending in digits keeps its last word only in a box wider than its width at 10 pt, narrower at 8 pt (README, A space at a wrap; Wrapping, digits at 10 pt); the engine keeps both spaces at the line end and fits the digit lines at their width, so lines and the boxes below them differ
         text-kern-runs | equal | 0
         text-soft-hyphen-inside | equal | 0
         text-table-no-grow | equal | 0
         text-table-null-row | equal | 0
+        text-trailing-break | open | boxes 435.339/3795.076 (0 -941.705 0 -1233.778) text 204.408/1050.84 (-0 -994.824); fills 30, clips 58, texts 26 | a text that ends with a line break has an empty last line that counts in growth (README, Line breaks); the engine drops it, so those boxes and rows stay one line high and the boxes below them move less
+        text-trailing-break-crlf | open | boxes 435.339/3795.076 (0 -941.705 0 -1233.778) text 204.408/1050.84 (-0 -994.824); fills 30, clips 58, texts 26 | a text that ends with a line break has an empty last line that counts in growth (README, Line breaks); the engine drops it, so those boxes and rows stay one line high and the boxes below them move less
         """;
 
     internal sealed record Expected(string State, string Largest, string Reason);
