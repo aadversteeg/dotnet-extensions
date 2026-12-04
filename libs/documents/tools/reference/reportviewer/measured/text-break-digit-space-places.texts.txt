@@ -1,0 +1,14 @@
+1 22.000 22.000 item twelve AB12CD3456\n boxes
+1 182.000 22.000 item twelve AB12CD3456 \nboxes
+1 22.000 82.000 item twelve AB12CD3456\n boxes
+1 182.000 82.000 item twelve AB12CD3456 \nboxes
+1 22.000 142.000 item twelve AB12CD3456\n boxes
+1 182.000 142.000 item twelve AB12CD3456 \nboxes
+1 22.000 202.000 item twelve AB12CD3456 \nboxes
+1 182.000 202.000 item twelve AB12CD3456 \nboxes
+1 22.000 282.000 item twelve AB12CD3456\n boxes
+1 144.140 282.000 item twelve AB12CD3456 \nboxes
+1 22.000 328.553 head\nitem twelve AB12CD3456\n boxes
+1 144.140 328.553 head\nitem twelve AB12CD3456 \nboxes
+1 22.000 375.105 item twelve AB12CD3456 \nboxes
+1 144.140 375.105 item twelve AB12CD3456 \nboxes

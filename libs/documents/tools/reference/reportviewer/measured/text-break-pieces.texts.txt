@@ -1,0 +1,108 @@
+1 22.000 32.000 item twelve AB12CD3456 boxes
+1 342.000 32.000 item twelve AB12CD3456 boxes
+1 662.000 32.000 item twelve AB12CD3456 boxes
+1 22.000 82.000 item twelve AB12CD3456 boxes
+1 342.000 82.000 item twelve AB12CD3456 boxes
+1 662.000 82.000 item twelve AB12CD3456 boxes
+1 22.000 132.000 head\nitem twelve AB12CD3456 boxes
+1 342.000 132.000 head\nitem twelve AB12CD3456 boxes
+1 662.000 132.000 head\nitem twelve AB12CD3456 boxes
+1 22.000 182.000 item twelve AB12CD3456 boxes
+1 342.000 182.000 item twelve AB12CD3456 boxes
+1 662.000 182.000 item twelve AB12CD3456 boxes
+1 22.000 232.552 one\ntwo\nitem twelve AB12CD3456 boxes
+1 342.000 232.552 one\ntwo\nitem twelve AB12CD3456 boxes
+1 662.000 232.552 one\ntwo\nitem twelve AB12CD3456 boxes
+1 22.000 283.104 item twelve AB12CD3456 boxes\nlast
+1 342.000 283.104 item twelve AB12CD3456 boxes\nlast
+1 662.000 283.104 item twelve AB12CD3456 boxes\nlast
+1 22.000 333.104 item twelve abcdef boxes
+1 342.000 333.104 item twelve abcdef boxes
+1 662.000 333.104 item twelve abcdef boxes
+1 22.000 383.104 item twelve abcdef boxes
+1 342.000 383.104 item twelve abcdef boxes
+1 662.000 383.104 item twelve abcdef boxes
+1 22.000 433.104 head\nitem twelve abcdef boxes
+1 342.000 433.104 head\nitem twelve abcdef boxes
+1 662.000 433.104 head\nitem twelve abcdef boxes
+1 22.000 483.105 item twelve abcdef boxes
+1 342.000 483.105 item twelve abcdef boxes
+1 662.000 483.105 item twelve abcdef boxes
+1 22.000 533.657 one\ntwo\nitem twelve abcdef boxes
+1 342.000 533.657 one\ntwo\nitem twelve abcdef boxes
+1 662.000 533.657 one\ntwo\nitem twelve abcdef boxes
+1 22.000 584.209 item twelve abcdef boxes\nlast
+1 342.000 584.209 item twelve abcdef boxes\nlast
+1 662.000 584.209 item twelve abcdef boxes\nlast
+1 22.000 634.209 item 12.5, (34) 56% x-7 AV
+1 342.000 634.209 item 12.5, (34) 56% x-7 AV
+1 662.000 634.209 item 12.5, (34) 56% x-7 AV
+1 22.000 684.209 item 12.5, (34) 56% x-7 AV
+1 342.000 684.209 item 12.5, (34) 56% x-7 AV
+1 662.000 684.209 item 12.5, (34) 56% x-7 AV
+1 22.000 734.209 head\nitem 12.5, (34) 56% x-7 AV
+1 342.000 734.209 head\nitem 12.5, (34) 56% x-7 AV
+1 662.000 734.209 head\nitem 12.5, (34) 56% x-7 AV
+1 22.000 784.209 item 12.5, (34) 56% x-7 AV
+1 342.000 784.209 item 12.5, (34) 56% x-7 AV
+1 662.000 784.209 item 12.5, (34) 56% x-7 AV
+1 22.000 834.762 one\ntwo\nitem 12.5, (34) 56% x-7 AV
+1 342.000 834.762 one\ntwo\nitem 12.5, (34) 56% x-7 AV
+1 662.000 834.762 one\ntwo\nitem 12.5, (34) 56% x-7 AV
+1 22.000 885.314 item 12.5, (34) 56% x-7 AV\nlast
+1 342.000 885.314 item 12.5, (34) 56% x-7 AV\nlast
+1 662.000 885.314 item 12.5, (34) 56% x-7 AV\nlast
+1 22.000 935.314 1234567890
+1 342.000 935.314 1234567890
+1 662.000 935.314 1234567890
+1 22.000 985.314 1234567890
+1 342.000 985.314 1234567890
+1 662.000 985.314 1234567890
+1 22.000 1035.314 head\n1234567890
+1 342.000 1035.314 head\n1234567890
+1 662.000 1035.314 head\n1234567890
+1 22.000 1085.314 1234567890
+1 342.000 1085.314 1234567890
+1 662.000 1085.314 1234567890
+1 22.000 1135.866 one\ntwo\n1234567890
+1 342.000 1135.866 one\ntwo\n1234567890
+1 662.000 1135.866 one\ntwo\n1234567890
+1 22.000 1186.418 1234567890\nlast
+1 342.000 1186.418 1234567890\nlast
+1 662.000 1186.418 1234567890\nlast
+1 22.000 1236.418 12 34 56
+1 342.000 1236.418 12 34 56
+1 662.000 1236.418 12 34 56
+1 22.000 1286.418 12 34 56
+1 342.000 1286.418 12 34 56
+1 662.000 1286.418 12 34 56
+1 22.000 1336.418 head\n12 34 56
+1 342.000 1336.418 head\n12 34 56
+1 662.000 1336.418 head\n12 34 56
+1 22.000 1386.418 12 34 56
+1 342.000 1386.418 12 34 56
+1 662.000 1386.418 12 34 56
+1 22.000 1436.971 one\ntwo\n12 34 56
+1 342.000 1436.971 one\ntwo\n12 34 56
+1 662.000 1436.971 one\ntwo\n12 34 56
+1 22.000 1487.523 12 34 56\nlast
+1 342.000 1487.523 12 34 56\nlast
+1 662.000 1487.523 12 34 56\nlast
+1 22.000 1537.523 AV To 12AV
+1 342.000 1537.523 AV To 12AV
+1 662.000 1537.523 AV To 12AV
+1 22.000 1587.523 AV To 12AV
+1 342.000 1587.523 AV To 12AV
+1 662.000 1587.523 AV To 12AV
+1 22.000 1637.523 head\nAV To 12AV
+1 342.000 1637.523 head\nAV To 12AV
+1 662.000 1637.523 head\nAV To 12AV
+1 22.000 1687.523 AV To 12AV
+1 342.000 1687.523 AV To 12AV
+1 662.000 1687.523 AV To 12AV
+1 22.000 1738.075 one\ntwo\nAV To 12AV
+1 342.000 1738.075 one\ntwo\nAV To 12AV
+1 662.000 1738.075 one\ntwo\nAV To 12AV
+1 22.000 1788.627 AV To 12AV\nlast
+1 342.000 1788.627 AV To 12AV\nlast
+1 662.000 1788.627 AV To 12AV\nlast

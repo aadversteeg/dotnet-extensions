@@ -3434,6 +3434,243 @@ def check_whole_mil_digits():
            f"{len(WHOLE_MIL_MISSES)} (one mil too wide), a partial rule", good, total, notes)
 
 
+# Lines of a value that holds a line break. Every line of such a value that holds a digit is written in pieces: a
+# number (digits, with a full stop or a slash between digits and a percent sign after them, as far as the cases go)
+# is a piece, and so is each text between numbers, a space included.
+BREAK_CASES = ["text-break-pieces", "text-break-digit-space", "text-break-digit-space-end-8",
+               "text-break-digit-space-end-10", "text-break-fit-10", "text-break-digit-space-footer-8",
+               "text-break-digit-space-header-8"]
+NUMBER = re.compile(r"\d+(?:[./]\d+)*%?")
+# Right and centre starts of the lines of a value with a break that are one mil off the alignment rule (case, box, line:
+# measured start less the rule's); the same kind of open difference as `ALIGN_EXCEPTIONS`.
+BREAK_ALIGN_EXCEPTIONS = {
+    ("text-break-digit-space", "Box1EndCenter", 1): +0.072,
+    ("text-break-digit-space", "Box2FitCenter", 1): -0.072,
+    ("text-break-digit-space", "Box3FitCenter", 1): -0.072,
+    ("text-break-digit-space", "Box4FitCenter", 1): -0.072,
+    ("text-break-digit-space", "Box4FitCenter", 2): -0.072,
+    ("text-break-digit-space", "Box5FitCenter", 2): +0.072,
+    ("text-break-digit-space", "Box6EndCenter", 2): +0.072,
+    ("text-break-digit-space", "Box8EndCenter", 1): -0.072,
+    ("text-break-digit-space", "Box8FitCenter", 2): +0.072,
+    ("text-break-digit-space", "Box9FitCenter", 2): +0.072,
+    ("text-break-digit-space", "Box11EndCenter", 1): -0.072,
+    ("text-break-digit-space", "Box12EndCenter", 1): +0.072,
+    ("text-break-digit-space", "Box12EndCenter", 2): +0.072,
+    ("text-break-digit-space", "Box13EndCenter", 1): -0.072,
+    ("text-break-digit-space", "Box13EndCenter", 2): -0.072,
+    ("text-break-digit-space", "Box13FitCenter", 2): +0.072,
+    ("text-break-digit-space", "Box14EndCenter", 1): +0.072,
+    ("text-break-digit-space", "Box15EndCenter", 2): +0.072,
+}
+# At 8 pt a word alone on its line is kept in a narrower box than the rule says (no simple rule at 8 pt, as for lines
+# without a break): the narrowest inner width, to the nearest mil, that keeps it.
+BREAK_FIT_8 = {"AB12CD3456": 49.824, "1234567890": 46.080}
+
+
+def pieces_of(line):
+    """The texts the print writes for a line of a value with a line break: numbers and the texts between them."""
+    if not any(character.isdigit() for character in line):
+        return [line]
+    result, at = [], 0
+    for match in NUMBER.finditer(line):
+        if match.start() > at:
+            result.append(line[at:match.start()])
+        result.append(match.group())
+        at = match.end()
+    if at < len(line):
+        result.append(line[at:])
+    return result
+
+
+def break_fit_width(line, size):
+    """The width a line of a value with a line break needs: each piece's width to the nearest mil; a last piece that is
+    a number after a space counts each glyph to the nearest mil (plus its kerning)."""
+    pieces = pieces_of(line)
+    total = 0.0
+    for index, piece in enumerate(pieces):
+        if index == len(pieces) - 1 and index > 0 and NUMBER.fullmatch(piece) and pieces[index - 1].endswith(" "):
+            total += whole_mil_width(piece, size)
+        else:
+            total += width(piece, size)
+    return total
+
+
+def has_break(box):
+    return bool(box.get("front") or box.get("back") or "\n" in (box.get("value") or ""))
+
+
+def break_boxes(case):
+    """Per box: the box, its clip and its lines as [(start x, text)] per baseline, the texts of one baseline in order."""
+    measured = lines(case)
+    clips = [tuple(map(float, line.split()[3:7])) for line in open(os.path.join(MEASURED, case + ".clips.txt"))
+             if line.split()[2] != "0"]
+    design = acceptance.DESIGNS[case]
+    result = []
+    for left in sorted({box["left"] for box in design}):
+        column = sorted((c for c in clips if abs(c[0] - (ORIGIN + left + 2)) < EPSILON), key=lambda c: c[1])
+        boxes = sorted((box for box in design if box["left"] == left), key=lambda box: box["top"])
+        if len(column) != len(boxes):
+            return None
+        for box, clip in zip(boxes, column):
+            rows = {}
+            for x, b, t in measured:
+                if clip[0] - 3 <= x <= clip[2] + 1 and clip[1] <= b <= clip[3] + 1:
+                    rows.setdefault(key_of(b), []).append((x, t))
+            result.append((box, clip, [sorted(row) for _, row in sorted(rows.items())]))
+    return result
+
+
+def check_break_pieces():
+    """Each line of a value with a line break that holds a digit is written in pieces, numbers apart from the texts
+    between them; each piece starts where the one before starts plus its width to the nearest mil, and the line starts
+    by the alignment rule with the sum of those widths. A line without a digit, and every line of a value without a
+    break, is one text."""
+    good = total = 0
+    starts_good = starts_total = 0
+    notes = []
+    seen = set()
+    for case in BREAK_CASES:
+        found = break_boxes(case)
+        if found is None:
+            total += 1
+            notes.append(f"{case}: clips and boxes do not pair")
+            continue
+        for box, clip, rows in found:
+            size = box.get("size", 10)
+            inner = box["width"] - 4
+            for index, row in enumerate(rows):
+                text = "".join(t for _, t in row)
+                expected = pieces_of(text) if has_break(box) else [text]
+                total += 1
+                if [t for _, t in row] == expected:
+                    good += 1
+                else:
+                    notes.append(f"{case} {box['name']} line {index + 1}: pieces {[t for _, t in row]}, rule {expected}")
+                    continue
+                w = sum(width(piece, size) for piece in expected)
+                if box["align"] == "Left":
+                    start = placed(clip[0])
+                elif box["align"] == "Right":
+                    start = right_start(clip[0], inner, w)
+                else:
+                    start = centre_start(clip[0], inner, w)
+                key = (case, box["name"], index + 1)
+                for number, (x, piece) in enumerate(row):
+                    rule = start if number == 0 else row[number - 1][0] + width(row[number - 1][1], size)
+                    if number == 0 and key in BREAK_ALIGN_EXCEPTIONS:
+                        seen.add(key)
+                        rule += BREAK_ALIGN_EXCEPTIONS[key]
+                    starts_total += 1
+                    if same(x, rule):
+                        starts_good += 1
+                    else:
+                        notes.append(f"{case} {box['name']} line {index + 1} piece {piece!r}: starts at {x:.3f}, rule "
+                                     f"{rule:.3f}")
+    for key in sorted(set(BREAK_ALIGN_EXCEPTIONS) - seen):
+        starts_total += 1
+        notes.append(f"known exception not measured: {key}")
+    report("Line breaks in a value: the pieces of each line (numbers apart, only in a value with a break)", good, total,
+           [note for note in notes if "pieces" in note or "pair" in note])
+    report(f"Line breaks in a value: starts of the pieces (each to the nearest mil) and of the lines (alignment rule "
+           f"with their sum; {len(BREAK_ALIGN_EXCEPTIONS)} listed one mil off)", starts_good, starts_total,
+           [note for note in notes if "starts at" in note or "not measured" in note])
+
+
+def break_spaces(stripped, count, inner, size, number_end, fit):
+    """How many of `count` spaces after a line `stripped` stay at its end: after a number they are one piece that stays
+    whole when the first fits (`fit` and one space within the inner width) and else starts the next line; after any
+    other character the first stays and each further one stays when it starts inside the inner width."""
+    if number_end:
+        return count if fit + width(" ", size) <= mil(inner) + EPSILON else 0
+    stay = 1
+    while stay < count and mil(FONT.width(stripped + " " * stay, size, True)) <= mil(inner) + EPSILON:
+        stay += 1
+    return stay
+
+
+def check_break_fit_and_spaces():
+    """The first line of each sweep box of a value with a line break: the line (a word, or words up to the separator)
+    is kept when the inner width to the nearest mil holds `break_fit_width` (at 8 pt `BREAK_FIT_8`); lines without a
+    digit are not judged here. The spaces after it as `break_spaces`; a kept word cut instead is cut at a piece
+    boundary when it has several pieces."""
+    good = total = 0
+    notes = []
+    for case in BREAK_CASES[1:]:
+        found = break_boxes(case)
+        if found is None:
+            continue
+        for box, clip, rows in found:
+            if not has_break(box) or "first" not in box:
+                continue
+            size = box.get("size", 10)
+            inner = box["width"] - 4
+            first, separator = box["first"], box["separator"]
+            texts = ["".join(t for _, t in row) for row in rows]
+            # skip the drawn lines before it: those of the text in front (an empty line draws nothing), and in the
+            # section boxes the line before the word
+            skip = sum(1 for part in box.get("front", "").split("\n")[:-1] if part) + (1 if box.get("head") else 0)
+            texts = texts[skip:]
+            line = texts[0]
+            kept = line.rstrip(" ") == first
+            digits = any(character.isdigit() for character in first)
+            fit = break_fit_width(first, size)
+            threshold = BREAK_FIT_8.get(first, fit) if size == 8 else fit
+            if digits:
+                total += 1
+                if kept == (mil(inner) >= threshold - EPSILON):
+                    good += 1
+                else:
+                    notes.append(f"{case} {box['name']} {first!r} in {inner:.3f}: kept {kept}, rule from {threshold:.3f}")
+            if not kept:
+                pieces = pieces_of(first)
+                if len(pieces) > 1 and digits:
+                    total += 1
+                    ends = {"".join(pieces[:n]) for n in range(1, len(pieces))}
+                    if line in ends:
+                        good += 1
+                    else:
+                        notes.append(f"{case} {box['name']} {first!r} cut as {line!r}, not at a piece boundary")
+                continue
+            trailing = len(line) - len(first)
+            leading = len(texts[1]) - len(texts[1].lstrip(" ")) if len(texts) > 1 else 0
+            number_end = bool(pieces_of(first)) and NUMBER.fullmatch(pieces_of(first)[-1]) is not None
+            stay = break_spaces(first, len(separator), inner, size, number_end, fit)
+            total += 1
+            if trailing == stay and trailing + leading == len(separator):
+                good += 1
+            else:
+                notes.append(f"{case} {box['name']} {first!r}: {trailing} spaces at the end and {leading} at the start "
+                             f"of the next line, rule {stay} at the end")
+    report(f"Line breaks in a value: the fit of a line with a digit (pieces to the mil, a last number after a space "
+           f"glyph by glyph; {len(BREAK_FIT_8)} at 8 pt listed) and the spaces after it (after a number: all stay "
+           f"when the first fits, else all start the next line)", good, total, notes)
+
+
+def check_break_places():
+    """`text-break-digit-space-places`: the space after `AB12CD3456` starts the next line in every `Next` box whose
+    value holds a line break (a line feed in a constant, vbCrLf in an expression, a line feed in a data value, in a box
+    and in a table's detail rows) and stays at the line end in every `End` box and in the boxes without a break."""
+    good = total = 0
+    notes = []
+    texts = texts_of("text-break-digit-space-places")
+    line = acceptance.PLACE_LINE
+    expected = {  # in reading order of texts.txt: rows of boxes, then table rows (left column Next, right End)
+        0: "next", 1: "end", 2: "next", 3: "end", 4: "next", 5: "end", 6: "end", 7: "end",
+        8: "next", 9: "end", 10: "next", 11: "end", 12: "end", 13: "end"}
+    for index, text in enumerate(texts):
+        total += 1
+        moved = (line + "\n " + acceptance.PLACE_REST) in text
+        kept = (line + " \n" + acceptance.PLACE_REST) in text
+        state = "next" if moved else "end" if kept else "other"
+        if state == expected.get(index):
+            good += 1
+        else:
+            notes.append(f"record {index + 1} {text!r}: {state}, rule {expected.get(index)}")
+    report("Line breaks in a value: the space after a number starts the next line wherever the break comes from",
+           good, total, notes)
+
+
 def check_hair_bodies():
     """A body wider than the printable width prints pages across only when it passes it by more than 0.01 mm, compared
     as `hair_pages` says (single-precision millimetres of the written sizes taken to five decimals): by its `Width`, by
@@ -3706,6 +3943,9 @@ def main():
     check_sections()
     check_spaces_at_a_wrap()
     check_whole_mil_digits()
+    check_break_pieces()
+    check_break_fit_and_spaces()
+    check_break_places()
     check_hair_bodies()
     check_trailing_breaks()
     check_empty_subreports()

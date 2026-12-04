@@ -1,0 +1,35 @@
+{
+  "report": "text-break-digit-space-places.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "\nitem twelve AB12CD3456 boxes",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "head\nitem twelve AB12CD3456 boxes",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r3",
+          "Text": "item twelve AB12CD3456 boxes",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  }
+}
