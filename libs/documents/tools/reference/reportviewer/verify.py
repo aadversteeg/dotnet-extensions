@@ -3272,7 +3272,7 @@ MM_PER_UNIT = {"pt": 25.4 / 72, "cm": 10.0}
 
 def written_mm(size):
     number, unit = re.fullmatch(r"([0-9.]+)(pt|cm)", size).groups()
-    written = decimal.Decimal(number).quantize(decimal.Decimal("0.00001"), rounding=decimal.ROUND_HALF_EVEN)
+    written = decimal.Decimal(number).quantize(decimal.Decimal("0.00001"))  # half to even, the module's default
     return single(float(written) * MM_PER_UNIT[unit])
 
 
@@ -3383,6 +3383,51 @@ def check_spaces_at_a_wrap():
            [note for note in notes if "spaces at the end" not in note])
 
 
+# The partial rule of the digit lines: each glyph's advance to the nearest mil plus the kerning, kept when not more than
+# the inner width to the nearest mil. The lines it misses, with how many mils its threshold lies above the measured one.
+WHOLE_MIL_MISSES = {(8, "item abcdefgh"): 1, (10, "item abcdefgh"): 1, (10, "item 12"): 1, (10, "item 1"): 1,
+                    (10, "item 1234"): 1, (10, "item abcd"): 1, (10, "item 12."): 1}
+WHOLE_MIL_CASES = ["text-digit-space-sweep-8", "text-digit-space-sweep-10", "text-digit-space-wide-10",
+                   "text-digit-space-end-8", "text-digit-space-end-10"]
+
+
+def whole_mil_width(text, size):
+    kerning = sum(FONT.kern(text[i], text[i + 1]) for i in range(len(text) - 1)) * size / FONT.units
+    return sum(mil(FONT.width(c, size, False)) for c in text) + kerning
+
+
+def check_whole_mil_digits():
+    """Per first line of the digit sweeps: the bracket of inner widths (to the nearest mil) between the widest box that
+    cuts its last word and the narrowest that keeps it, against the whole-mil sum of its glyphs."""
+    good = total = 0
+    notes = []
+    brackets = {}
+    for case in WHOLE_MIL_CASES:
+        for box, clip, texts in boxes_with_lines(case):
+            kept = texts[0][1].rstrip(" ") == box["first"]
+            brackets.setdefault((box.get("size", 10), box["first"]), []).append((mil(box["width"] - 4), kept))
+    for (size, first), boxes in sorted(brackets.items()):
+        cut = [m for m, k in boxes if not k]
+        kept = [m for m, k in boxes if k]
+        total += 1
+        if cut and kept and max(cut) > min(kept):
+            notes.append(f"{size} pt {first!r}: kept and cut overlap")
+            continue
+        threshold = math.ceil(whole_mil_width(first, size) / MIL - 1e-9) * MIL
+        low = max(cut) if cut else -math.inf
+        offset = (0 if not kept or low < threshold <= min(kept) + EPSILON
+                  else math.floor((threshold - min(kept)) / MIL + 0.5))
+        if not kept and threshold <= low:
+            offset = math.floor((threshold - low) / MIL + 0.5) - 1
+        if offset == WHOLE_MIL_MISSES.get((size, first), 0):
+            good += 1
+        else:
+            notes.append(f"{size} pt {first!r}: whole-mil threshold {threshold:.3f}, kept from "
+                         f"{min(kept) if kept else None}, cut at {low:.3f}")
+    report(f"Acceptance: the whole-mil sum of the glyphs gives the bracket of the digit lines but "
+           f"{len(WHOLE_MIL_MISSES)} (one mil too wide), a partial rule", good, total, notes)
+
+
 def check_hair_bodies():
     """A body wider than the printable width prints pages across only when it passes it by more than 0.01 mm, compared
     as `hair_pages` says (single-precision millimetres of the written sizes taken to five decimals): by its `Width`, by
@@ -3447,7 +3492,8 @@ def check_trailing_breaks():
                            for row in data)
         placed_ = {}
         for item in sorted(design.values(), key=lambda i: i["top"]):
-            above = [o for o in design.values() if o["name"] in placed_ and o["top"] + o["height"] <= item["top"] + EPSILON]
+            above = [o for o in design.values()
+                     if o["name"] in placed_ and o["top"] + o["height"] <= item["top"] + EPSILON]
             top = item["top"]
             if above:
                 top += (max(placed_[o["name"]] + heights.get(o["name"], o["height"]) for o in above)
@@ -3456,7 +3502,7 @@ def check_trailing_breaks():
         for name in [n for n in design if n.startswith("Under")] + ["U"]:
             found = fills_lower(case, design[name]["colour"])
             total += 1
-            # U lies under the table, whose grown rows drift (see "Drift"): within 0.0025 there.
+            # U lies under the table, whose grown rows drift (README, "The drift"): within 0.0025 there.
             if len(found) == 1 and abs(found[0][1] - placed_[name]) <= (0.0025 if name == "U" else PLACE):
                 good += 1
             else:
@@ -3653,6 +3699,7 @@ def main():
     check_table_drift()
     check_sections()
     check_spaces_at_a_wrap()
+    check_whole_mil_digits()
     check_hair_bodies()
     check_trailing_breaks()
     check_empty_subreports()

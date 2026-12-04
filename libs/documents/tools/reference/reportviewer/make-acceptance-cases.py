@@ -1,7 +1,9 @@
 """Writes the acceptance cases of cases/: small generic cases of five situations that real reports show and the other
 cases do not: a line that wraps at a space after a digit (`text-digit-space`), a body a hair wider than the printable
 width (`page-body-hair-*`), a text that ends with a line break (`text-trailing-break*`), a subreport whose datasets
-are all empty inside a container (`sub-empty-*`), and a subreport in a table cell that spans columns (`sub-span-*`).
+are all empty inside a container (`sub-empty-*`, and `layout-rect-hidden-right*` for a hidden child), and a subreport in
+a table cell that spans columns (`sub-span-*`); `text-space-further` and `text-digit-space-end-*` add further spaces and
+a word that ends in a digit.
 
 Usage: python make-acceptance-cases.py [cases folder]
 
@@ -185,7 +187,7 @@ END_VALUES = [("AB12CD3456", " ", "boxes"), ("AB12CD345E", " ", "boxes"), ("1234
 
 def end_steps(size):
     span = REGULAR.width(" ", size, True) + REGULAR.width("6", size, True) + 0.2
-    return [0.1 - n * 0.1 for n in range(int(round(span / 0.1)) + 1)]
+    return [0.1 - n * 0.1 for n in range(int(span / 0.1 + 0.5) + 1)]
 
 
 def digit_space_end(size):
@@ -363,9 +365,10 @@ def empty_rect(c):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# A subreport in a table cell that spans columns. Columns 60, 80, 80, 60, 60; a header row and a footer row of five
-# cells; the detail row: the Name, the subreport spanning `span` columns, and a cell for each column after it. X right
-# of the table, B under it. The subreport's body is `width` wide (a table over `Lines` with two equal columns).
+# A subreport in a table cell that spans columns. Columns 60, 80, 80, 60, 60 (or as given); a header row and a footer
+# row of five cells; the detail row: the Name, the subreport spanning `span` columns, and a cell for each column after
+# it. X right of the table, B under it. The subreport's body is `width` wide (a table over `Lines` with two equal
+# columns).
 
 def span_inner(width):
     def items(s):
@@ -406,11 +409,12 @@ SUB_DEFINITIONS = {
 
 # The right edge of a container whose children change width. Rectangles R with N at 5, 5, the subreport S at 120, 30
 # (150 x 30, Key r1, no rows: it takes no room), P at 5, 70, and: `-right`: Q (50 wide) at 280, 30, right of S and
-# beside it, R 360 wide; `-right-two`: Q and Z (20 wide) at 340, 70, right of Q, R 380 wide; `-under`: W at 200, 70,
-# 100 wide, under S and reaching past it, R 300 wide. X right of R, B under it. `layout-rect-hidden-right`: no
-# subreport; R 300 wide with N, M at 120, 40 (100 wide) and H at 160, 5 (110 wide), hidden by an expression, the
-# rightmost child; `-item`: R 360 wide with Q (50 wide) at 280, 5, right of H. `sub-empty-list-right`: a list block 360 wide with N, S, Q at 280, 30, M at 120, 70 and P; X right
-# of the list. Each also with the main report's `ConsumeContainerWhitespace` false (`-consume-false`).
+# beside it, R 360 wide; `-right-two`: Q and Z (20 wide) at 340, 70, right of Q, R 380 wide; `-under`: W at 200, 70, 100
+# wide, under S and reaching past it, R 300 wide. X right of R, B under it. `layout-rect-hidden-right`: no subreport; R
+# 300 wide with N, M at 120, 40 (100 wide) and H at 160, 5 (110 wide), hidden by an expression, the rightmost child;
+# `-item`: R 360 wide with Q (50 wide) at 280, 5, right of H. `sub-empty-list-right`: a list block 360 wide with N, S, Q
+# at 280, 30, M at 120, 70 and P; X right of the list. Each but `-item` also with the main report's
+# `ConsumeContainerWhitespace` false (`-consume-false`).
 
 def right_rect(kind):
     def build(c):
