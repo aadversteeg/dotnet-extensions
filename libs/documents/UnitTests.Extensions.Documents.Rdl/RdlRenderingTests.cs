@@ -810,6 +810,17 @@ public class RdlRenderingTests
         BoxTop(page, "u").Should().BeApproximately(20 + 30 + 2 + height - 20, 0.05, "the box under it moves by the growth; its text lies 2 pt in, on the grid");
     }
 
+    /// <summary>Only the text's last break gets the empty line after it: a run ending with <c>vbCrLf</c> before another run
+    /// is one line break, so <c>"one" &amp; vbCrLf</c> then <c>two</c> is two lines, 32.368 high.</summary>
+    [Fact]
+    public void A_line_break_at_the_end_of_a_run_before_another_run_makes_no_empty_line()
+    {
+        var text = Textbox("Text", "=\"one\" &amp; vbCrLf", style: "<BackgroundColor>#E0A020</BackgroundColor>")
+            .Replace("</TextRun></TextRuns>", "</TextRun><TextRun><Value>two</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns>", StringComparison.Ordinal);
+        var page = RdlRendering.ToPages(Report(text), Rows("x"), Options).Value.Output.Pages.Single();
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xa0, 0x20)).Area.Size.Height.Should().BeApproximately(32.368, 0.0005);
+    }
+
     /// <summary><c>text-trailing-break</c>: a table row holding <c>one</c> with a line feed is 32.368 high, with two line
     /// feeds 46.552, without 20.</summary>
     [Theory]
