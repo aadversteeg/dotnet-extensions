@@ -645,8 +645,8 @@ table column that holds it widens with it. In a table row the row is as high as 
 datasets all have no rows prints nothing and takes no room; a subreport without a `Language` prints in the main
 report's. Where ReportViewer prints a message in the item's box, the render fails with `Documents.Rdl.Data.Subreport`:
 a name the data does not give or gives twice, a parameter the subreport needs and the item does not pass, one it does
-not declare, a value the parameter does not take, a subreport that holds itself, subreports nested deeper than 16
-levels; every problem once, however many instances share it. A failing value inside a subreport is
+not declare, one it passes twice, a value the parameter does not take, a subreport that holds itself, subreports
+nested deeper than 16 levels, more than 100 000 subreport instances; every problem once, however many instances share it. A failing value inside a subreport is
 `Documents.Rdl.Data.Expression` naming the subreport, at its place in the subreport's file.
 
 ## Limits a caller may need to set
