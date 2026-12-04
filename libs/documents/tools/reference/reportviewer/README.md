@@ -174,7 +174,11 @@ footer, and whether a pushed item in a header or footer is drawn, where, whether
 cut; and of the acceptance cases: the spaces at every wrap of the eleven space cases (`text-digit-space*`,
 `text-space-further`, the header and footer cases) and the start of every line of them by the alignment rule, with its spaces at either end (43
 starts are listed one mil off, no rule found), the bracket of every first line of the digit sweeps against the
-whole-mil sum of its glyphs (a partial rule: 14 lines it gives, 7 it misses by one mil, listed), the page count of
+whole-mil sum of its glyphs (a partial rule: 14 lines it gives, 7 it misses by one mil, listed), the pieces of every
+line of the `text-break-*` cases (numbers apart, only in a value with a line break), the start of every piece and every
+line of them (each piece's width to the nearest mil; 18 centred starts listed one mil off), the fit of every first
+line with a digit of their sweeps and where the spaces after it go (two words at 8 pt listed), where the space after
+the number goes in every box of `text-break-digit-space-places`, the page count of
 every `page-body-hair-*` case by the single-precision comparison, the height of every box and table row of the two
 `text-trailing-break` cases and the top of every box under them by the rule of one page, the heights of the list
 blocks and of the rectangle, the places of the items under the subreport, the rectangle's right edge and the rows of
@@ -266,7 +270,7 @@ form of `make-data-cases.py`), `make-table-page-cases.py` the table and page cas
 (`page-cell-*`, `page-keep-limit-rect-*`, `page-keep-limit-hf-0*`, `page-keep-limit-tall-*`, `table-cell-grown`,
 `order-many-*`, `drift-table-*` but `-offset` and `-tall-rows`, `page-hf-missing-*`, `page-hf-keep`, `page-hf-push*`),
 `make-acceptance-cases.py` small cases of what real reports showed and the others did not (`text-digit-space*`,
-`text-space-further`, `page-body-hair-*`, `text-trailing-break*`, `sub-empty-*`, `sub-span-*`,
+`text-space-further`, `text-break-*`, `page-body-hair-*`, `text-trailing-break*`, `sub-empty-*`, `sub-span-*`,
 `layout-rect-hidden-right*`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
@@ -471,6 +475,12 @@ of the layout cases.
 | `text-space-further` | `item 12` and `item boxes` with two and with three spaces before the last word, left, right and centre aligned, in boxes whose spare room beyond the first line is a little less or more than none, half or all of the next space (two spaces: 0.92, 1.08, 1.42, 1.58, 1.92 space widths; three: 0.05 pt, 1.08, 1.92, 2.08, 2.42, 2.58, 3.08) |
 | `text-digit-space-end-8`, `-10` | `AB12CD3456 boxes`, `AB12CD345E boxes` and `1234567890 boxes` at 8 and 10 pt, left aligned, in boxes from 0.1 pt more than the first word and its space down to 0.1 pt less than the first word without its last glyph, by 0.1 |
 | `text-digit-space-header-8`, `-10`, `text-digit-space-footer-8`, `-10` | the same sweep in a page header or footer: `item twelve AB12CD3456 boxes` and `item twelve AB12CD345E boxes`, left aligned, three lines (line 2 the second word), boxes with room for three lines and `CanGrow`, columns of 22; the body holds one box |
+| `text-break-digit-space-end-8`, `-10` | the values of `text-digit-space-end-*` with a line feed in front, with `item` and a line feed in front, and with a line feed and `last` after them; the same inner widths, boxes with room for three lines |
+| `text-break-fit-10` | `AB12CD3456`, `AB12CD345E`, `1234567890`, `item 12`, `on 15/03/2026`, `total 1250.50`, `12 34` and `item abcd`, each with a last word, at 10 pt, without a break and after a line feed, in boxes from 0.4 pt below the first line's width to 0.3 above it, by 0.02, with room for four lines |
+| `text-break-digit-space` | the values of `text-digit-space` (both spare widths, left, right and centre aligned) after a line feed, without its `Break` rows |
+| `text-break-pieces` | `item twelve AB12CD3456 boxes`, `item twelve abcdef boxes`, `item 12.5, (34) 56% x-7 AV`, `1234567890`, `12 34 56` and `AV To 12AV` on one line of 300, left, right and centre aligned: without a break, after one, after `head` and one, after two, after `one` and `two`, and before one (`last` after it) |
+| `text-break-digit-space-header-8`, `-footer-8` | the sweeps of `text-digit-space-header-8` and `-footer-8` after a line feed, boxes with room for four lines |
+| `text-break-digit-space-places` | `item twelve AB12CD3456 boxes` at 10 pt in boxes where the space after the number does not fit (`Next`) and where it does (`End`): after a line feed in the value, after `vbCrLf` in an expression, after a line feed in a data value, without a break; a table of both widths whose detail rows hold the text after a line feed, after `head` and a line feed, and without a break |
 | `text-digit-space-wide-10` | eight values (`item 12`, `12 34`, `a1 b2`, `item 1`, `item 1234`, `1234 5678`, `item abcd`, `item 12.`, each with a last word) at 10 pt in boxes from 0.1 pt below the first line's width to 3 pt above it, by 0.05 |
 | `page-body-hair-<n>`, `-item-<n>`, `-table-<n>`, `-cm-<width>` | on the small page (260 printable), a body whose `Width` passes the printable width by n pt (0 to 0.5), a body of 260 holding a box whose right edge passes it by n, or a table whose columns do (its `Width` 200); the item and table at 0.001 to 0.5 pt with 0.0283, 0.0284 and 0.0285; the body by `Width` also at 0.02834, 0.02835, 0.02836 and 0.02838; a page of 21 × 10 cm with margins of 1.5 cm and a body `Width` of 18.00000 to 18.01000 cm, and 18.000995, 18.001001, 18.001005, 18.001006 and 18.001009 |
 | `text-trailing-break`, `-crlf` | growing boxes whose value ends with `vbCrLf`, two `vbCrLf`, `"one" & vbCrLf & "two" & vbCrLf`, a data value (the first row's) ending with a line feed or with a carriage return and line feed, a literal carriage return and line feed, none; right-aligned `one ` and `one` before a `vbCrLf`; a box under each; a table whose rows hold `one` with a line feed, without, with a carriage return and line feed, with two of each, and `one`, line feed, `two`, line feed |
@@ -516,8 +526,9 @@ away from zero.
   word count, not kerning (dropped or scaled), not advance widths fitted per glyph or per word to a grid of 96, 120,
   150, 200, 300, 600, 1000 or 1200 per inch, not the hinted widths of GDI or GDI+ (the font has no `hdmx` table).
   The alignment of the same lines follows the measured width (see Alignment). `verify.py` names each of the 18.
-- Wrapping, digits at 10 pt (`text-digit-space-wide-10`, `-sweep-10`): a first line that ends in a group of digits
-  keeps its last word only in a box wider than its measured width: `12 34` and `a1 b2` from 2 mils above it
+- Wrapping, digits at 10 pt (`text-digit-space-wide-10`, `-sweep-10`), in a value without a line break (with one, see
+  "Lines of a value that holds a line break"): a first line that ends in a group of digits keeps its last word only in
+  a box wider than its measured width: `12 34` and `a1 b2` from 2 mils above it
   (0.144 pt), `1234 5678` from 4 mils, `item 1234` from 1 mil, where `item 12`, `item 1` and `item 12.` keep it at
   their width, as the rule says, and `item abcd` 1 mil below it. The sum of each glyph's advance width to the nearest
   mil (and the kerning) gives the threshold of `12 34`, `a1 b2` and `1234 5678` exactly, and lies 0.047 to 0.049 pt
@@ -580,8 +591,8 @@ away from zero.
   as one run of 14 pt 18.216 wide, as two runs 19.008, the pair's 0.792 not taken).
 - Spaces: spaces stay where they are: two spaces stay two, the spaces at a break stay at the end of the line, leading
   spaces indent, and a trailing space counts in the width that a right or centre alignment places (`t2-breaks`).
-- A space at a wrap: the first space after the line's last word stays at the end of the line, whatever character
-  stands before it (a digit, a letter, a full stop, a comma, a closing parenthesis, a percent sign), even when the box
+- A space at a wrap, in a value without a line break: the first space after the line's last word stays at the end of
+  the line, whatever character stands before it (a digit, a letter, a full stop, a comma, a closing parenthesis, a percent sign), even when the box
   has no room for it; it is drawn and counts in the width a right or centre alignment places, and the next line starts
   without it (`text-digit-space`: `item 12 boxes`, `12 34 56`, `a1 b2 c3`, `on 15/03/2026 shipped` and `total 1250.50 kg`
   wrap like `item boxes twelve`; right-aligned, `item 12 ` starts 2.512 pt left of the content box when the box has
@@ -612,13 +623,14 @@ away from zero.
   (2,688) and the start of every line by the alignment rule with its spaces at either end; 43 of
   the 5,842 starts lie one mil off, right or centre aligned (17 of them centred lines of `text-space-further`), with no
   rule found (the widths of the boxes as single-precision numbers would leave 20 of the first 26; neither the inner
-  width, the line's width nor half the free width to the nearest mil first fits the centred ones); it lists them. No
-  case shows a space that a digit before it sends to the next line: what a digit changes is where the line ends (see
-  "Wrapping": digits at 10 pt).
+  width, the line's width nor half the free width to the nearest mil first fits the centred ones); it lists them. In
+  these cases, whose values hold no line break, no space is sent to the next line by a digit before it: what a digit
+  changes is where the line ends (see "Wrapping": digits at 10 pt). In a value that holds a line break a digit does
+  send it there (see "Lines of a value that holds a line break").
 - A space before a line break is drawn at the end of its line and counts in the width of a right-aligned or centred
   line (`text-digit-space`: `item 12 ` and `item boxes ` before `vbCrLf`, right-aligned in 120, end at the content's
-  right edge with their space; after a digit the space is a text of its own in `lines.txt`: `item `, `12`, ` `;
-  `text-trailing-break`: `one ` right-aligned).
+  right edge with their space; after a digit the space is a text of its own in `lines.txt`: `item `, `12`, ` `, as
+  the value holds a line break (see the next but one bullet); `text-trailing-break`: `one ` right-aligned).
 - Line breaks: a line feed and a carriage return with line feed start a new line, both from an expression (`vbLf`,
   `vbCrLf`) and in the value itself (`LiteralBreak` holds `&#10;`, `LiteralCrLf` holds `&#13;&#10;`); two `vbCrLf`
   make an empty line; one at the end adds an empty last line, which counts in growth as any line (`text-trailing-break`
@@ -636,6 +648,49 @@ away from zero.
   (`text-trailing-break`: `Text4` and the first table row hold `one` and a line feed), and a literal lone line feed at
   the end of a value is not measured. The cases write every carriage return and line feed in a value as
   a character reference, and `.gitattributes` keeps the folder in LF, so that no checkout changes a value.
+- Lines of a value that holds a line break (`text-break-*`; `verify.py` checks every piece, start, fit and space):
+  - Pieces: every line of such a value that holds a digit is written as several texts: each number (digits, with a
+    full stop or a slash between two digits and a percent sign after them, as far as the cases go) is one text, and so
+    is each text between numbers, its spaces included (`text-break-pieces`: `item twelve AB12CD3456 boxes` as
+    `item twelve AB`, `12`, `CD`, `3456`, ` boxes`; `item 12.5, (34) 56% x-7 AV` as `item `, `12.5`, `, (`, `34`,
+    `) `, `56%`, ` x-`, `7`, ` AV`; `12 34 56` as `12`, ` `, `34`, ` `, `56`). It does not matter where the break
+    stands: at the start, after a first line, after two breaks, or after the line (the value's first line, with a
+    later break) give the same pieces. A line without a digit (`item twelve abcdef boxes`) and a line that is one number
+    (`1234567890`) stay one text, and so does every line of a value without a break.
+  - Widths: each piece starts where the one before it starts plus that piece's width to the nearest mil (kerned inside
+    the piece), and a right or centre alignment places the line by the sum of those widths (`text-break-pieces`:
+    `item twelve AB12CD3456 boxes` right-aligned in 300 starts at 498.224 with a break and at 498.152 without, one mil
+    narrower; `12 34 56` at 602.048 against 602.120, one mil wider; 630 of 630 starts).
+  - Spaces: in such a value a space after a number starts the piece after it. All spaces after the number stay at
+    the end of the line when the first fits (the line's width and the space's width, each to the nearest mil, within
+    the inner width to the nearest mil); else the line ends after the number and the next line starts with all of them
+    (`text-break-digit-space-end-8`: `AB12CD3456`, 49.896 wide, keeps its space at an inner width of 51.904 and starts
+    the next line with it from 51.804 down to 49.804; `1234567890` at 48.348 and from 48.248; at 10 pt 64.880 and
+    64.780, 60.660 and 60.560; `text-break-digit-space`: two spaces after `item 12` both start the next line with
+    0.05 pt to spare and both stay with 4 pt, the second ending past the box). After a letter, also one after digits
+    (`AB12CD345E`), and after a full stop, a comma or a closing parenthesis after digits (`item 12.`, `item 12,`,
+    `item (12)`) the space ends the piece before it and keeps the rule of a value without a break; a percent sign
+    after digits belongs to the number, so `item 12%` sends its space on. A moved space counts in the width of the
+    line it starts and not in the line before: right-aligned in 33.675, `item 12` starts at 192.080 and ` boxes` at
+    197.768; centred lines follow the same widths, 18 of them one mil off as without a break (listed).
+  - Fit: the line keeps its last word when the inner width to the nearest mil holds the sum of its pieces' widths to
+    the nearest mil, where a last piece that is a number after a space counts each glyph's width to the nearest mil
+    (and the kerning) (`text-break-fit-10`, after a line feed: `AB12CD3456`, `AB12CD345E` and `1234567890` from
+    62.280, 62.280 and 58.032, the sum of their pieces; `item 12`, `12 34`, `total 1250.50` and `on 15/03/2026` from
+    33.696, 25.848, 59.976 and 69.552, 1, 1, 3 and 4 mils above it). Without the break the same lines need 62.568,
+    62.496, 58.320, 33.624, 25.920, 60.048 and more than 69.552 (never kept in the sweep), so a word that ends in
+    digits fits up to 0.29 pt narrower after a break; `item abcd`, without a digit, needs 42.840 in both. At 8 pt, as
+    without a break, there is no simple rule: `AB12CD3456` is kept from 49.824 (the sum of its pieces is 49.896) and
+    `1234567890` from 46.080 (46.368), `AB12CD345E` by the rule (49.896); `verify.py` lists the two. A word that
+    does not fit is cut where a piece ends (`AB12CD` and `3456 boxes`, `AB12CD345` and `E boxes`); a number alone is
+    cut between characters (`123456789` and `0 boxes`).
+  - Where: the same in the body, in a table cell (detail rows from a data value), in a page header and in a page
+    footer (`text-break-digit-space-header-8`, `-footer-8`: the brackets of the body, the space at the end down to
+    51.904, on the next line from 51.804, the word cut from 49.704), and for a line feed in a constant, `vbCrLf` in an
+    expression and a line feed in a data value alike (`text-break-digit-space-places`: every `Next` box with a break
+    moves the space, every `End` box and every box without a break keeps it).
+  - The earlier digit sweeps (`text-digit-space-*`, `text-space-further`) hold no line break in their values and keep
+    the rules stated for them; the `Break` rows of `text-digit-space` hold one and are written in pieces.
 - Line height: baseline to baseline is usWinAscent × size / unitsPerEm to the nearest mil plus usWinDescent × size /
   unitsPerEm to the nearest mil, each part on its own; the first baseline is at the content top plus usWinAscent ×
   size / unitsPerEm to the nearest mil, the sum again to the nearest mil (`t3-lines`: 90 of 90 baselines; 8, 9, 10,
