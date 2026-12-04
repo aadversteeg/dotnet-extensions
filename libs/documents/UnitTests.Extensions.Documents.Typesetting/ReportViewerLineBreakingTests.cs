@@ -85,11 +85,17 @@ public class ReportViewerLineBreakingTests
         ReportViewerLineBreaking.Find("ab -\n(").Should().Equal(new BreakOpportunity(3, false), new BreakOpportunity(5, true), new BreakOpportunity(6, true));
     }
 
-    /// <summary>Not measured: no line ends before the carriage return of a carriage return and line feed, as none ends
-    /// before a line feed (row BEFORE A SPACE, A LINE END OR A MARK).</summary>
+    /// <summary><c>t2-breaks</c>: a carriage return breaks nothing, alone or before a line feed: no line ends before it, and
+    /// after it the table reads the character before it, so a space and a lone carriage return keep their place to end a
+    /// line, after the carriage return.</summary>
     [Fact]
-    public void Not_measured_no_line_ends_before_the_carriage_return_of_a_carriage_return_and_line_feed()
+    public void A_carriage_return_breaks_nothing_and_keeps_the_place_after_a_space_before_it()
     {
+        Breaks("ab \rcd").Should().Equal(4);
+        Breaks("ab-\rcd").Should().Equal(4);
+        Breaks("ab\rcd").Should().BeEmpty();
+        Breaks("ab\r(cd").Should().Equal(3);
+        ReportViewerLineBreaking.Find("ab \r\r cd").Should().Equal(new BreakOpportunity(6, false), new BreakOpportunity(8, true));
         ReportViewerLineBreaking.Find("ab -\r\n(").Should().Equal(new BreakOpportunity(3, false), new BreakOpportunity(6, true), new BreakOpportunity(7, true));
         ReportViewerLineBreaking.Find("ab \r\ncd").Should().Equal(new BreakOpportunity(5, true), new BreakOpportunity(7, true));
     }

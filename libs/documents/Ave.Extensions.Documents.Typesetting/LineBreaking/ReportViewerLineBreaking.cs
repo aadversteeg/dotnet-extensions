@@ -23,14 +23,16 @@ namespace Ave.Extensions.Documents.Typesetting.LineBreaking;
 /// that applies decides:</para>
 /// <list type="number">
 /// <item>A LINE FEED: after U+000A LINE FEED the line must end (<c>t2-breaks</c>: <c>vbLf</c>, <c>vbCrLf</c>, a line feed
-/// in the value). A carriage return breaks nothing, alone or before a line feed (<c>t2-breaks</c>: <c>vbCr</c>). Not
+/// in the value). A carriage return breaks nothing, alone or before a line feed (<c>t2-breaks</c>: <c>vbCr</c>; row 2). Not
 /// measured: U+000B, U+000C, U+0085, U+2028 and U+2029, chosen as a line feed.</item>
 /// <item>BEFORE A SPACE, A LINE END OR A MARK: before U+0020 SPACE and before a character that ends a line (row 1) a line
 /// does not end: a line ends after the spaces that follow a character, never between the character and its space
-/// (<c>breaks-space</c>: every character with a space after it, the line ends after the space). Not measured, and chosen
-/// so: nor before the carriage return of a carriage return and line feed, which ends the line as the line feed does, nor
-/// before a combining mark or a zero width joiner (Line_Break class CM or ZWJ), which stays with the character before
-/// it, and after which the table reads that character, as UAX #14 LB9 keeps it.</item>
+/// (<c>breaks-space</c>: every character with a space after it, the line ends after the space). Nor before a carriage
+/// return, which breaks nothing and takes no width, alone or before a line feed (<c>t2-breaks</c>: <c>vbCr</c>): it stays
+/// with the character before it, and after it the table reads that character, so a space and a lone carriage return keep
+/// the place after the space, after the carriage return. Not measured, and chosen so: nor before a combining mark or a zero
+/// width joiner (Line_Break class CM or ZWJ), which stays with the character before it in the same way, as UAX #14 LB9
+/// keeps it.</item>
 /// <item>AFTER A SPACE: after U+0020 SPACE a line may end (<c>t2-breaks</c>, <c>breaks-space</c>, <c>t2-digits-8</c>: a
 /// space between groups of digits too).</item>
 /// <item>AFTER: after <c>! - ? | }</c>, U+2013 EN DASH, U+2014 EM DASH, U+00AD SOFT HYPHEN, U+200B ZERO WIDTH SPACE and
@@ -77,9 +79,10 @@ public static class ReportViewerLineBreaking
                 opportunities.Add(new BreakOpportunity(offset, mandatory));
             }
 
-            if (before < 0 || !IsMark(rune.Value))
+            if (before < 0 || !(IsMark(rune.Value) || rune.Value == '\r'))
             {
-                // A mark takes the place of the character it follows (not measured; UAX #14 LB9).
+                // A mark takes the place of the character it follows (not measured; UAX #14 LB9), and so does a carriage
+                // return, which breaks nothing (t2-breaks).
                 before = rune.Value;
             }
             offset += consumed;
