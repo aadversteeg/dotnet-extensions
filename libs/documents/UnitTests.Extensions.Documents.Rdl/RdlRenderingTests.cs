@@ -550,6 +550,26 @@ public class RdlRenderingTests
         + "<TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy>"
         + "<DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>20pt</Height><Width>120pt</Width><Style /></Tablix>";
 
+    /// <summary>The lines of a cut word are lines like any other at a page end: a textbox's lines move to the next page
+    /// whole by the page rules, and a table row splits through them; the word is printed once, every character in order.</summary>
+    [Fact]
+    public void A_cut_word_passes_a_page_end_and_splits_a_table_row_as_any_lines_do()
+    {
+        var word = string.Concat(Enumerable.Repeat("0123456789", 12));
+        var box = Textbox("Long", word, top: 120).Replace("<Width>100pt</Width>", "<Width>40pt</Width>", StringComparison.Ordinal);
+        var pages = PrintedPages.Engine(RdlRendering.ToPages(Report(box, height: 150), Rows(), Options).Value.Output).PageTexts;
+        pages.Should().HaveCountGreaterThan(1);
+        string.Concat(pages).Replace(" ", string.Empty, StringComparison.Ordinal).Should().Be(word);
+
+        var narrow = Table().Replace("<Width>120pt</Width>", "<Width>40pt</Width>", StringComparison.Ordinal);
+        var rows = PrintedPages.Engine(RdlRendering.ToPages(Report(narrow, height: 150), Rows("x", word, "y"), Options).Value.Output).PageTexts;
+        rows.Should().HaveCount(3);
+        rows[0].Should().StartWith("x 012345", "the row of the word starts on the first page");
+        rows[1].Should().MatchRegex("^[0-9 ]+$", "and goes on on the next, split between two of its lines");
+        rows[2].Should().Be("y");
+        string.Concat(rows).Replace(" ", string.Empty, StringComparison.Ordinal).Should().Be("x" + word + "y");
+    }
+
     private static RdlData Many(int rows) => Rows([.. Enumerable.Range(0, rows).Select(row => "r" + row.ToString(System.Globalization.CultureInfo.InvariantCulture))]);
 
     /// <summary>A table whose printed rows end below the page area goes on on the next page: 7 rows of 20 pt from 10 pt
