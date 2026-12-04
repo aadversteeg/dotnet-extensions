@@ -138,10 +138,14 @@ internal sealed class RdlBoxTranslation
         pageStyle = Sections(pageStyle, Section(page?.PageHeader, evaluated.PageHeader, "PageHeader"), Section(page?.PageFooter, evaluated.PageFooter, "PageFooter"));
         var body = _report.Body;
         var bodyWidth = Widened(evaluated.Body, _report.Width.Length.Points);
-        if (bodyWidth > areaWidth + Tolerance)
+        if (PassesArea(bodyWidth, areaWidth))
         {
             var widened = bodyWidth > _report.Width.Length.Points + Tolerance ? " with the subreports it holds" : string.Empty;
-            Refuse("Width", $"The body is {Points(bodyWidth)} wide{widened}, wider than the page less its margins ({Points(areaWidth)}); pages across are not laid out yet.", _report.Width.Position);
+            Refuse("Width", $"The body is {Points(bodyWidth)} wide{widened}, wider than the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", _report.Width.Position);
+        }
+        else if (Rightmost(evaluated.Body) is { Right: var right, Item: { } item } && PassesArea(right, areaWidth))
+        {
+            Refuse(item.Definition.Frame.Name, $"The item '{InputQuote.Of(item.Definition.Frame.Name)}' ends {Points(right)} from the body's left edge, past the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", item.Definition.Frame.Position);
         }
 
         var language = _report.Language is { IsExpression: false } constant && constant.Value.Length > 0 ? constant.Value : null;
@@ -248,6 +252,38 @@ internal sealed class RdlBoxTranslation
 
     /// <summary>Places are compared to a thousandth of a point: the precision the definition's sizes are read to.</summary>
     private const double Tolerance = 0.001;
+
+    /// <summary>
+    /// The allowance of a body wider than the page area: 0.01 mm. The reference prints a body whose <c>Width</c>, an item's
+    /// right edge or a table's columns pass the printable width by at most that on one page, the part past it cut by the
+    /// body area's clip, and from a little more on a page across (README of the reference, "The page and the body":
+    /// <c>page-body-hair-*</c>, one page up to 0.0283 pt and 18.00100 cm in 18 cm, two from 0.0284 pt and 18.00102 cm). The
+    /// same value as the layout's allowance of the keep limit (<c>PlacedPages.KeepAllowance</c>), which this assembly does not
+    /// see.
+    /// </summary>
+    internal const double WidthAllowance = 0.01 * 72 / 25.4;
+
+    /// <summary>Whether a right edge passes the page area's width by more than <see cref="WidthAllowance"/> (a nanometre's
+    /// slack for sums of lengths read in other units: 18.001 cm in 18 cm passes by exactly 0.01 mm).</summary>
+    internal static bool PassesArea(double right, double areaWidth) => right - areaWidth > WidthAllowance + 1e-9;
+
+    /// <summary>The body's item whose right edge after the sideways rule lies furthest right, with that edge: a table's
+    /// right edge is that of its columns, whatever its <c>Width</c> (<c>page-body-hair-table-*</c>); an item left out of the
+    /// sizes (<see cref="Collapsed"/>) does not count.</summary>
+    private (double Right, RdlEvaluatedItem? Item) Rightmost(IReadOnlyList<RdlEvaluatedItem> items)
+    {
+        var across = Across(items);
+        var (right, rightmost) = (double.NegativeInfinity, (RdlEvaluatedItem?)null);
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (!Collapsed(items[i]) && across[i].Left + across[i].Width > right)
+            {
+                (right, rightmost) = (across[i].Left + across[i].Width, items[i]);
+            }
+        }
+
+        return (right, rightmost);
+    }
 
     private static string Points(double value) => InvariantNumber.Format(Math.Round(value, 3)) + " pt";
 

@@ -276,12 +276,12 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-body-hair-0 | equal | 0
         page-body-hair-0.0005 | equal | 0
         page-body-hair-0.001 | equal | 0
-        page-body-hair-0.002 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
-        page-body-hair-0.005 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
-        page-body-hair-0.01 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
-        page-body-hair-0.02 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
-        page-body-hair-0.028 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
-        page-body-hair-0.0283 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-0.002 | equal | 0
+        page-body-hair-0.005 | equal | 0
+        page-body-hair-0.01 | equal | 0
+        page-body-hair-0.02 | equal | 0
+        page-body-hair-0.028 | equal | 0
+        page-body-hair-0.0283 | equal | 0
         page-body-hair-0.0284 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-hair-0.0285 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-hair-0.029 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
@@ -289,11 +289,11 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-body-hair-0.1 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-hair-0.5 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-hair-cm-18.00000 | equal | 0
-        page-body-hair-cm-18.00004 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
-        page-body-hair-cm-18.00010 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
-        page-body-hair-cm-18.00050 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
-        page-body-hair-cm-18.00098 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
-        page-body-hair-cm-18.00100 | refused | Documents.Rdl.Unsupported.Layout | a body wider than the printable width by at most 0.01 mm prints on one page in the reference (README, The page and the body); the engine refuses every body wider than the page area
+        page-body-hair-cm-18.00004 | equal | 0
+        page-body-hair-cm-18.00010 | equal | 0
+        page-body-hair-cm-18.00050 | equal | 0
+        page-body-hair-cm-18.00098 | equal | 0
+        page-body-hair-cm-18.00100 | equal | 0
         page-body-hair-cm-18.00102 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-hair-cm-18.00110 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-hair-cm-18.00200 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
@@ -301,15 +301,15 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-body-hair-item-0.001 | equal | 0
         page-body-hair-item-0.01 | equal | 0
         page-body-hair-item-0.028 | equal | 0
-        page-body-hair-item-0.029 | open | boxes 0 text 0; pages 1, fills 2, clips 1, texts 1 | an item that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
-        page-body-hair-item-0.05 | open | boxes 0 text 0; pages 1, fills 2, clips 1, texts 1 | an item that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
-        page-body-hair-item-0.5 | open | boxes 0 text 0; pages 1, fills 2, clips 1, texts 1 | an item that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
+        page-body-hair-item-0.029 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): an item whose right edge passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-hair-item-0.05 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): an item whose right edge passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-hair-item-0.5 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): an item whose right edge passes the page area by more than 0.01 mm, which the reference prints on pages across
         page-body-hair-table-0.001 | equal | 0
         page-body-hair-table-0.01 | equal | 0
         page-body-hair-table-0.028 | equal | 0
-        page-body-hair-table-0.029 | open | boxes 0 text 0; pages 1, fills 3, clips 1, texts 1 | a table that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
-        page-body-hair-table-0.05 | open | boxes 0 text 0; pages 1, fills 3, clips 1, texts 1 | a table that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
-        page-body-hair-table-0.5 | open | boxes 0 text 0; pages 1, fills 3, clips 1, texts 1 | a table that passes the printable width by more than 0.01 mm makes the reference print a page across (README, The page and the body); the engine does not widen the body for it and prints one page
+        page-body-hair-table-0.029 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a table whose columns pass the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-hair-table-0.05 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a table whose columns pass the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-hair-table-0.5 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a table whose columns pass the page area by more than 0.01 mm, which the reference prints on pages across
         page-body-space | equal | 0
         page-body-space-consume-false | equal | 0
         page-body-space-items | equal | 0
