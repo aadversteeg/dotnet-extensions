@@ -741,6 +741,7 @@ internal sealed class RdlBoxTranslation
         var runs = new List<Node>();
         TextStyle? strut = null;
         var last = textbox.Runs.LastOrDefault(run => Text(run.Text).Length > 0);
+        var broken = textbox.Runs.Any(run => run.Text.Contains('\n', StringComparison.Ordinal));
         foreach (var run in textbox.Runs)
         {
             var text = Text(run.Text);
@@ -759,10 +760,13 @@ internal sealed class RdlBoxTranslation
                 text += "\n";
             }
 
-            var node = new TextRun(Next(), text, style, At(run.Definition.Position));
-            runs.Add(LanguageOf(run.Definition.Style) is { } own && own != language
-                ? new InlineGroup(Next(), SemanticRole.Span, style, [node], At(run.Definition.Position)) { Language = own }
-                : node);
+            foreach (var piece in broken ? Pieces(text) : [text])
+            {
+                var node = new TextRun(Next(), piece, style, At(run.Definition.Position));
+                runs.Add(LanguageOf(run.Definition.Style) is { } own && own != language
+                    ? new InlineGroup(Next(), SemanticRole.Span, style, [node], At(run.Definition.Position)) { Language = own }
+                    : node);
+            }
         }
 
         if (runs.Count == 0)
@@ -786,6 +790,88 @@ internal sealed class RdlBoxTranslation
             },
             [.. runs], At(paragraph.Position)) { Language = language }];
     }
+
+    /// <summary>
+    /// The pieces of a run of a value that holds a line break (README of the reference, "Lines of a value that holds a line
+    /// break": <c>text-break-pieces</c>): every line that holds a digit is written as several texts, each number (digits,
+    /// with a full stop or a slash between two digits and a percent sign after them) one, and each text between numbers,
+    /// its spaces included, one; a line without a digit, and a line that is one number, stay one. Each piece is a text run
+    /// of its own, so the layout measures it on its own to the nearest thousandth of an inch and places the next one after
+    /// it (<see cref="LengthRounding.ThousandthInches"/>: a line of several runs is the sum of its runs, kerned inside
+    /// each, <c>text-kern-runs</c>); a line's break stays at the end of its last piece. One pass over the text.
+    /// </summary>
+    internal static List<string> Pieces(string text)
+    {
+        var pieces = new List<string>();
+        var start = 0;
+        while (start < text.Length)
+        {
+            var end = text.IndexOf('\n', start);
+            var lineEnd = end < 0 ? text.Length : end;
+            var next = end < 0 ? text.Length : end + 1;
+            if (!text.AsSpan(start, lineEnd - start).ContainsAny(Digits))
+            {
+                pieces.Add(text[start..next]);
+                start = next;
+                continue;
+            }
+
+            var at = start;
+            var index = start;
+            while (index < lineEnd)
+            {
+                if (!char.IsDigit(text[index]))
+                {
+                    index++;
+                    continue;
+                }
+
+                var number = index;
+                index = DigitsEnd(text, index, lineEnd);
+                while (index + 1 < lineEnd && text[index] is '.' or '/' && char.IsDigit(text[index + 1]))
+                {
+                    index = DigitsEnd(text, index + 1, lineEnd);
+                }
+
+                if (index < lineEnd && text[index] == '%')
+                {
+                    index++;
+                }
+
+                if (number > at)
+                {
+                    pieces.Add(text[at..number]);
+                }
+
+                pieces.Add(text[number..index]);
+                at = index;
+            }
+
+            if (at < lineEnd)
+            {
+                pieces.Add(text[at..lineEnd]);
+            }
+
+            pieces[^1] += text[lineEnd..next];
+            start = next;
+        }
+
+        return pieces;
+
+        static int DigitsEnd(string text, int index, int end)
+        {
+            while (index < end && char.IsDigit(text[index]))
+            {
+                index++;
+            }
+
+            return index;
+        }
+    }
+
+    /// <summary>The characters <see cref="char.IsDigit(char)"/> takes for a digit (Unicode category Nd).</summary>
+    private static readonly System.Buffers.SearchValues<char> Digits = System.Buffers.SearchValues.Create(
+        string.Concat(Enumerable.Range(0, char.MaxValue + 1).Select(code => (char)code).Where(char.IsDigit)));
 
     /// <summary><c>TextAlign</c> absent or <c>General</c>: a number or a date is right-aligned, anything else (a string,
     /// also one that holds a number, a Boolean) left-aligned (measured, <c>t4-box</c>, <c>text-align-general</c>).</summary>
