@@ -1,0 +1,53 @@
+{
+  "report": "text-trailing-break-crlf.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "one\r\n",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "one",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r3",
+          "Text": "one\r\n",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r4",
+          "Text": "one\n\n",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r5",
+          "Text": "one\r\n\r\n",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r6",
+          "Text": "one\ntwo\n",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  }
+}

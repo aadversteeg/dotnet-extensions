@@ -1,0 +1,3 @@
+font ABCDEE+Lato Type0 Identity-H embedded subset 250600 Lato
+font ABCDEE+Lato TrueType WinAnsiEncoding embedded subset 250600 Lato
+operators TJ=0 Tc=0 Tw=0 Tz=0 Ts=0
