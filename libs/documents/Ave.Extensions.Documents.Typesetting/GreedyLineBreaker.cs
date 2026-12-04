@@ -207,7 +207,7 @@ public static class GreedyLineBreaker
         double textItemStep = 0, LineBreakTailoring tailoring = LineBreakTailoring.None)
     {
         var paragraph = BreakableSegments.Split(runs, modes, canShapeAgain: reshape is not null, tailoring);
-        var shaping = new LineEnds(paragraph, reshape, reshape is null ? null : new LineShapingBudget(paragraph.Text.Length), atSpace, availableWidth);
+        var shaping = new LineEnds(paragraph, reshape, reshape is null ? null : new LineShapingBudget(paragraph.Text.Length), atSpace, availableWidth, tailoring);
         var room = RoomOf(availableWidth, textItemStep);
         var lines = ImmutableArray.CreateBuilder<TextLine>();
         var segments = paragraph.Segments;
@@ -218,9 +218,9 @@ public static class GreedyLineBreaker
 
         // THE RULE FOR A CUT WORD: the line ends inside its first word; the rest of that word starts the next line, whose
         // candidates (in the last line's loop) all lie after the cut.
-        void TakeCut(CutLine piece, bool keepCandidates = false)
+        void TakeCut(CutLine piece, bool keepCandidates = false, bool wordBreak = false)
         {
-            Add(lines, paragraph.Rules, piece.Glyphs, forced: false, textItemStep, wordBreak: false);
+            Add(lines, paragraph.Rules, piece.Glyphs, forced: false, textItemStep, wordBreak);
             (lineStart, occupied, index) = (piece.Offset, false, paragraph.SegmentAt(piece.Offset));
             if (!keepCandidates)
             {
@@ -266,6 +266,18 @@ public static class GreedyLineBreaker
                     if (cut.Value is { } piece)
                     {
                         TakeCut(piece);
+                        continue;
+                    }
+
+                    var spaces = shaping.SpacesAtWrap(lineStart, taken.Value.Segment);
+                    if (spaces.IsFailure)
+                    {
+                        return Result<ValueList<TextLine>, Error>.Failure(spaces.Error);
+                    }
+
+                    if (spaces.Value is { } spacesPiece)
+                    {
+                        TakeCut(spacesPiece, wordBreak: true);
                         continue;
                     }
 
@@ -339,6 +351,18 @@ public static class GreedyLineBreaker
                     if (cut.Value is { } piece)
                     {
                         TakeCut(piece);
+                        continue;
+                    }
+
+                    var spaces = shaping.SpacesAtWrap(lineStart, taken.Value.Segment);
+                    if (spaces.IsFailure)
+                    {
+                        return Result<ValueList<TextLine>, Error>.Failure(spaces.Error);
+                    }
+
+                    if (spaces.Value is { } spacesPiece)
+                    {
+                        TakeCut(spacesPiece, wordBreak: true);
                         continue;
                     }
 
@@ -435,6 +459,20 @@ public static class GreedyLineBreaker
             if (cutLast.Value is { } pieceOfLast)
             {
                 TakeCut(pieceOfLast, keepCandidates: true);
+                continue;
+            }
+
+            var spacesOfLast = shaping.SpacesAtWrap(lineStart, taken.Value.Segment);
+            if (spacesOfLast.IsFailure)
+            {
+                return Result<ValueList<TextLine>, Error>.Failure(spacesOfLast.Error);
+            }
+
+            if (spacesOfLast.Value is { } spacesPieceOfLast)
+            {
+                // The next line starts at a space before the break: the places from the break on stay places.
+                TakeCut(spacesPieceOfLast, keepCandidates: true, wordBreak: true);
+                candidates.RemoveAll(candidate => candidate < taken.Value.Segment);
                 continue;
             }
 
@@ -566,7 +604,7 @@ public static class GreedyLineBreaker
 
     /// <summary>The lines of one paragraph: their widths measured with the paragraph's glyphs, and their glyphs with the
     /// ends shaped again (THE RULE FOR SHAPING AT A BREAK).</summary>
-    private sealed class LineEnds(BreakableSegments.Paragraph paragraph, LineShaper? reshape, LineShapingBudget? budget, Func<int, LineEndShaping> atSpace, double availableWidth)
+    private sealed class LineEnds(BreakableSegments.Paragraph paragraph, LineShaper? reshape, LineShapingBudget? budget, Func<int, LineEndShaping> atSpace, double availableWidth, LineBreakTailoring tailoring)
     {
         private readonly ImmutableArray<BreakableSegments.Placed> _glyphs = paragraph.Glyphs;
 
@@ -694,6 +732,45 @@ public static class GreedyLineBreaker
 
             return Line(start, paragraph.Segments[candidates[0]].Start, breaksHere: true)
                 .OnSuccessMap(line => new Taken(line, candidates[0]));
+        }
+
+        /// <summary>
+        /// THE RULE FOR SPACES AT A WRAP (<see cref="LineBreakTailoring.ReportViewer"/>): of the spaces a line ends with at a
+        /// soft wrap before segment <paramref name="segment"/>, the first stays at the end of the line, also where the line
+        /// has no room for it; each further one stays there only when it starts inside the line's width; the first that does
+        /// not starts the next line, with the spaces after it. The spaces that stay hang (THE RULE FOR PRESERVED SPACES AT A
+        /// LINE'S ENDS). Measured on ReportViewer's print (README of <c>tools/reference/reportviewer</c>, "A space at a wrap":
+        /// <c>text-digit-space</c>, <c>item 12  boxes</c> with 0.05 pt to spare wraps as <c>item 12 </c> and <c> boxes</c>, with
+        /// 4 pt as <c>item 12  </c> and <c>boxes</c>; after a digit and after a letter alike). Null when every space stays: under
+        /// every other tailoring, and where the line ends with a forced break.
+        /// </summary>
+        public Result<CutLine?, Error> SpacesAtWrap(int start, int segment)
+        {
+            var end = paragraph.Segments[segment].Start;
+            if (tailoring != LineBreakTailoring.ReportViewer)
+            {
+                return Result<CutLine?, Error>.Success(null);
+            }
+
+            var parts = PartsOf(start, end, breaksHere: true);
+            if (parts.BodyEnd < parts.Last)
+            {
+                return Result<CutLine?, Error>.Success(null);
+            }
+
+            var pen = Width(start, end);
+            for (var index = parts.TrailingStart; index < parts.BodyEnd && _glyphs[index].Glyph.IsSpace; index++)
+            {
+                if (index > parts.TrailingStart && !Fitting.Fits(pen, availableWidth))
+                {
+                    var at = _glyphs[index].Start;
+                    return Line(start, at, breaksHere: true).OnSuccessMap(line => (CutLine?)new CutLine(line, at));
+                }
+
+                pen += _glyphs[index].Glyph.Advance;
+            }
+
+            return Result<CutLine?, Error>.Success(null);
         }
 
         /// <summary>The cut of the line from <paramref name="start"/> when its first word, up to <paramref name="end"/>, does not
