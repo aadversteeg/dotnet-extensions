@@ -7,6 +7,8 @@ using Ave.Extensions.Documents.Rdl;
 using Ave.Extensions.Documents.Rdl.Evaluation;
 using Ave.Extensions.Documents.TestSupport;
 using Ave.Extensions.ErrorPaths;
+using Box = Ave.Extensions.Documents.DocumentModel.Box;
+using TextRun = Ave.Extensions.Documents.DocumentModel.TextRun;
 
 namespace UnitTests.Extensions.Documents.Rdl;
 
@@ -48,7 +50,7 @@ public class SubreportTests
     private static string RowsSet => "<DataSet Name=\"Rows\"><Query><DataSourceName>Local</DataSourceName><CommandText>/* query */</CommandText></Query><Fields><Field Name=\"Name\"><DataField>Name</DataField></Field></Fields></DataSet>";
 
     /// <summary>A definition on a page <paramref name="pageWidth"/> wide and 842 pt high with margins of 20 pt.</summary>
-    private static string Definition(string items, double width = 480, double height = 300, string colour = "", bool consume = true, string language = "", string parameters = "", string dataSets = "", double pageWidth = 595.276) =>
+    private static string Definition(string items, double width = 480, double height = 300, string colour = "", bool consume = true, string language = "", string parameters = "", string dataSets = "", double pageWidth = 595.276, double pageHeight = 842) =>
         $"""
         <?xml version="1.0" encoding="utf-8"?>
         <Report xmlns="{Rdl.Namespace}" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
@@ -57,7 +59,7 @@ public class SubreportTests
           {(parameters.Length > 0 ? $"<ReportParameters>{parameters}</ReportParameters>" : string.Empty)}
           <Body><ReportItems>{items}</ReportItems><Height>{Pt(height)}</Height><Style>{(colour.Length > 0 ? $"<BackgroundColor>{colour}</BackgroundColor>" : string.Empty)}</Style></Body>
           <Width>{Pt(width)}</Width>
-          <Page><PageHeight>842pt</PageHeight><PageWidth>{Pt(pageWidth)}</PageWidth><LeftMargin>20pt</LeftMargin><RightMargin>20pt</RightMargin><TopMargin>20pt</TopMargin><BottomMargin>20pt</BottomMargin></Page>
+          <Page><PageHeight>{Pt(pageHeight)}</PageHeight><PageWidth>{Pt(pageWidth)}</PageWidth><LeftMargin>20pt</LeftMargin><RightMargin>20pt</RightMargin><TopMargin>20pt</TopMargin><BottomMargin>20pt</BottomMargin></Page>
         </Report>
         """;
 
@@ -454,5 +456,155 @@ public class SubreportTests
         var small = Steps(1_000);
         var large = Steps(10_000);
         large.Should().BeLessThan(small * 12, "ten times the rows take about ten times the work ({0} against {1})", large, small);
+    }
+
+    // ---- Second set: the instance cap, the language tag, the datasets that count, the choices ------------------------
+
+    /// <summary>Subreports <c>L1</c> … <c>L{levels}</c>, each holding the next three times; the last prints a text, from
+    /// an empty dataset when <paramref name="noRows"/>.</summary>
+    private static RdlData FanOut(int levels, bool noRows)
+    {
+        string Name(int level) => "L" + level.ToString(CultureInfo.InvariantCulture);
+        var given = Enumerable.Range(1, levels - 1).Select(level => Given(Name(level),
+            Definition(string.Concat(Enumerable.Range(0, 3).Select(i => Sub("To" + i.ToString(CultureInfo.InvariantCulture), Name(level + 1), 0, 22 * i, 100, 20))), width: 100, height: 66))).ToList();
+        given.Add(noRows
+            ? Given(Name(levels), Definition(Text("Last", 0, 0, 50, 20, value: "=First(Fields!Name.Value)"), width: 100, height: 20, dataSets: Lines(false)), new RdlDataSet("Lines", ["Key", "Name"], []))
+            : Given(Name(levels), Definition(Text("Last", 0, 0, 50, 20), width: 100, height: 20)));
+        return new RdlData { Subreports = [.. given] };
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Subreport_instances_are_counted_as_work_and_refused_past_the_cap(bool noRows)
+    {
+        // Twelve levels of three: 3^11 = 177 147 instances of the last subreport from a definition of a few kilobytes.
+        var main = Read(Definition(Sub("S", "L1", 0, 0, 100, 20)));
+        var evaluation = RdlEvaluator.Evaluate(main, FanOut(12, noRows));
+
+        var problem = Problems(evaluation).Should().ContainSingle().Subject;
+        problem.Code.Should().Be(RdlErrorCodes.Data.Subreport);
+        problem.Message.Should().EndWith("would be subreport instance 100001; at most 100000 subreport instances are evaluated.");
+        Metadata(problem, ErrorMetadataKeys.SourceFile).Should().StartWith("L");
+        RdlEvaluator.MaxSubreportInstances.Should().Be(100_000);
+        evaluation.Steps.Should().BeGreaterThan(RdlEvaluator.MaxSubreportInstances, "every instance is work").And.BeLessThan(4 * RdlEvaluator.MaxSubreportInstances, "the evaluation stops at the cap");
+
+        // Below the cap the same shape prints: 3^9 instances of the last one.
+        var small = RdlEvaluator.Evaluate(main, FanOut(10, noRows));
+        small.Result.IsSuccess.Should().BeTrue();
+        small.Steps.Should().BeGreaterThan(19_683);
+    }
+
+    private static IEnumerable<(Box Box, string Text)> Paragraphs(Box box)
+    {
+        foreach (var child in box.Children)
+        {
+            if (child is TextRun run)
+            {
+                yield return (box, run.Text);
+            }
+            else if (child is Box inner)
+            {
+                foreach (var found in Paragraphs(inner))
+                {
+                    yield return found;
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void The_text_of_a_subreport_without_a_language_carries_the_main_report_s_language_inside_one_with_its_own()
+    {
+        // sub-language-nested: the text prints in the main report's format, and its paragraph says so.
+        var plain = Definition(Number("P"), width: 100, height: 20);
+        var english = Definition(Sub("Inside", "Plain", 0, 0, 100, 20) + Number("E").Replace("<Top>0pt</Top>", "<Top>30pt</Top>", StringComparison.Ordinal), width: 100, height: 60, language: "en-US");
+        var data = new RdlData { Subreports = [Given("Plain", plain), Given("English", english)] };
+
+        var boxes = RdlBoxGenerator.Generate(Read(Definition(Sub("B", "English", 0, 0, 100, 60), language: "nl-NL")), data, new RdlBoxOptions { Fonts = Options.Fonts });
+
+        boxes.IsSuccess.Should().BeTrue(boxes.IsFailure ? boxes.Error.Message : string.Empty);
+        Paragraphs(boxes.Value.Document.Root).Select(found => (found.Text, found.Box.Language)).Should().BeEquivalentTo([("1.234,00", "nl-NL"), ("1,234.00", "en-US")]);
+    }
+
+    [Fact]
+    public void Only_the_datasets_the_subreport_declares_decide_whether_it_has_no_rows()
+    {
+        // A subreport without datasets prints (sub-body-place), also when the caller gives it one it does not declare;
+        // a declared dataset without rows is no rows, whatever undeclared one has rows.
+        var none = Definition(Text("Static", 0, 0, 50, 20, value: "static"), width: 100, height: 20);
+        var declared = Definition(Text("Static", 0, 0, 50, 20, value: "static"), width: 100, height: 20, dataSets: Lines(false));
+        RdlEvaluatedSubreport Instance(string definition, params RdlDataSet[] dataSets) =>
+            (RdlEvaluatedSubreport)RdlEvaluator.Evaluate(Read(Definition(Sub("S", "Inner", 0, 0, 100, 20))), new RdlData { Subreports = [Given("Inner", definition, dataSets)] }).Result.Value.Body[0];
+        var emptyLines = new RdlDataSet("Lines", ["Key", "Name"], []);
+        var otherRows = new RdlDataSet("Other", ["Key", "Name"], [["k", "a"]]);
+
+        Instance(none, emptyLines).NoRows.Should().BeFalse();
+        Instance(declared, emptyLines, otherRows).NoRows.Should().BeTrue();
+        Instance(declared, LineRows(("k", "a"))).NoRows.Should().BeFalse();
+    }
+
+    [Fact]
+    public void A_parameter_passed_twice_by_one_item_is_refused()
+    {
+        var inner = Definition(Text("I", 0, 0, 50, 20), width: 100, height: 20, parameters: Parameter("Key"));
+        var text = Definition(Sub("S", "Inner", 0, 0, 100, 20, Pass("Key", "a") + Pass("Key", "b")));
+        var problem = Problems(RdlEvaluator.Evaluate(Read(text), new RdlData { Subreports = [Given("Inner", inner)] })).Should().ContainSingle().Subject;
+        problem.Code.Should().Be(RdlErrorCodes.Data.Subreport);
+        problem.Message.Should().Be("The subreport item 'S' passes the parameter 'Key' 2 times.");
+    }
+
+    [Fact]
+    public void A_problem_of_an_instance_comes_with_the_failing_values_of_the_same_pass()
+    {
+        var inner = Definition(Text("I", 0, 0, 50, 20), width: 100, height: 20, parameters: Parameter("Key"));
+        var text = Definition(Text("Bad", 0, 0, 50, 20, value: "=\"a\" * 2") + Sub("S", "Inner", 0, 30, 100, 20, Pass("Key", "=Nothing")));
+        Problems(RdlEvaluator.Evaluate(Read(text), new RdlData { Subreports = [Given("Inner", inner)] })).Select(problem => problem.Code)
+            .Should().BeEquivalentTo([RdlErrorCodes.Data.Expression, RdlErrorCodes.Data.Subreport]);
+    }
+
+    [Fact]
+    public void The_rows_an_instance_finds_by_its_key_are_counted_as_work()
+    {
+        // The index of a subreport's rows: each row filed once, each row an instance finds once more.
+        var inner = Definition(Text("K", 0, 0, 50, 20, value: "=First(Fields!Name.Value)"), width: 100, height: 20, parameters: Parameter("Key", "k"), dataSets: Lines());
+        long Steps(int rows) => RdlEvaluator.Evaluate(Read(Definition(Sub("S", "Inner", 0, 0, 100, 20))),
+            new RdlData { Subreports = [Given("Inner", inner, new RdlDataSet("Lines", ["Key", "Name"], [.. Enumerable.Range(0, rows).Select(_ => (ValueList<RdlValue>)["k", "n"])]))] }).Steps;
+        (Steps(100) - Steps(10)).Should().Be(2 * 90);
+    }
+
+    [Fact]
+    public void Not_measured_a_rectangle_whose_child_sticks_out_keeps_its_width_when_no_subreport_changes_width()
+    {
+        // A subreport whose body is as wide as its item changes no width; the child past the rectangle's right edge
+        // does not widen it, and X right of the rectangle stays.
+        var rectangle = Rectangle("R", 0, 0, 200, 60, "#C0C0C0", Sub("S", "Inner", 10, 10, 100, 40) + Text("Out", 150, 10, 100, 20, "#A0A000"));
+        var page = Render(Read(Definition(rectangle + Text("X", 260, 0, 60, 20, "#A00000"))), new RdlData { Subreports = [Given("Inner", Inner(100, 40, Text("I1", 0, 5, 100, 20, "#E0A0E0")))] });
+        Fill(page, "#C0C0C0").Width.Should().Be(200);
+        Fill(page, "#A00000").Left.Should().Be(280);
+    }
+
+    [Fact]
+    public void A_subreport_whose_datasets_have_no_rows_takes_no_height()
+    {
+        // sub-body-no-rows: B under it moves up by the item's height.
+        var inner = Definition(Text("I", 0, 0, 50, 20, value: "=First(Fields!Name.Value)", colour: "#E0A0E0"), width: 100, height: 40, dataSets: Lines(false));
+        var page = Render(Read(Definition(Sub("S", "Inner", 0, 0, 100, 40) + Text("B", 0, 50, 100, 20, "#A0E0E0"))), new RdlData { Subreports = [Given("Inner", inner, new RdlDataSet("Lines", ["Key", "Name"], []))] });
+        Fill(page, "#A0E0E0").Top.Should().Be(30);
+        Fills(page, "#E0A0E0").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void KeepTogether_on_a_subreport_in_a_cell_moves_the_row_whose_instance_crosses_a_page_end()
+    {
+        // sub-page-rows-keep: rows of 30, 40, 30 and 46.552 from 20, then r5 (60 high, from 166.552) crosses the page end
+        // at 180: kept, the row starts on page 2 at the body area's top; not kept, it splits.
+        var lines = LineRows(("r1", "a"), ("r2", "b"), ("r2", "c"), ("r4", "d\ne\nf"), ("r5", "p"), ("r5", "q"), ("r5", "s"));
+        Page[] Pages(string more) => [.. RdlRendering.ToPages(Read(Definition(CellTable(160, more), dataSets: RowsSet, pageHeight: 200)), new RdlData { DataSets = [Rows(5)], Subreports = [Given("Inner", CellInner(150), lines)] }, Options).Value.Output.Pages];
+
+        var kept = Pages("<KeepTogether>true</KeepTogether>");
+        Fills(kept[0], "#C0C0C0").Should().HaveCount(4);
+        Fills(kept[1], "#C0C0C0").Single().Top.Should().Be(20);
+        Fills(Pages(string.Empty)[0], "#C0C0C0").Should().HaveCount(5);
     }
 }
