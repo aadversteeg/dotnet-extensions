@@ -239,31 +239,39 @@ def hair_box(name, left, width):
             "</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>\n")
 
 
+SIZES = {}  # case -> the written sizes whose sum is how far the body's content reaches across
+
+
 def hair_cases():
     result = {}
     for excess in HAIR_PT:
         width = f"{260 + float(excess):.5f}".rstrip("0").rstrip(".") + "pt"
         result[f"page-body-hair-{excess}"] = (hair_report(width, [hair_box("Left", "0pt", "100pt")]), {}, width)
+        SIZES[f"page-body-hair-{excess}"] = [width]
     for excess in HAIR_ITEM:
         width = f"{100 + float(excess):.5f}".rstrip("0").rstrip(".") + "pt"
         result[f"page-body-hair-item-{excess}"] = (
             hair_report("260pt", [hair_box("Left", "0pt", "100pt"), hair_box("Right", "160pt", width)]), {},
             f"item right 160pt + {width}")
+        SIZES[f"page-body-hair-item-{excess}"] = ["160pt", width]
         scene = layout.Scene()
         table = tablix(scene, "T", 0, 40, (130, 130 + float(excess)), [(20, [Cell("a"), Cell("b")])],
                        [layout.member()], width=200)
         result[f"page-body-hair-table-{excess}"] = (
             hair_report("260pt", [hair_box("Left", "0pt", "100pt"), table], data=True),
             {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(1)}}, f"columns 130pt + {130 + float(excess)}pt")
+        SIZES[f"page-body-hair-table-{excess}"] = ["130pt", pt(130 + float(excess))]
     for width in HAIR_CM:
         result[f"page-body-hair-cm-{width}"] = (
             hair_report(f"{width}cm", [hair_box("Left", "0cm", "3cm")], page=("21cm", "10cm"), margin="1.5cm"), {},
             f"{width}cm")
+        SIZES[f"page-body-hair-cm-{width}"] = [f"{width}cm"]
     for name, (_, _, width) in result.items():
         # How far the body's content passes the printable width, in points (a centimetre is 72 / 2.54 points).
         tail = name.rsplit("-", 1)[1]
         excess = (float(tail) - 18) * 72 / 2.54 if "-cm-" in name else float(tail)
-        DESIGNS[name] = dict(width=width, excess=excess, margin=1.5 * 72 / 2.54 if "-cm-" in name else MARGIN)
+        DESIGNS[name] = dict(width=width, excess=excess, margin=1.5 * 72 / 2.54 if "-cm-" in name else MARGIN,
+                             sizes=SIZES[name], page=("21cm", "1.5cm") if "-cm-" in name else ("300pt", "20pt"))
     return result
 
 
@@ -401,7 +409,7 @@ SUB_DEFINITIONS = {
 # beside it, R 360 wide; `-right-two`: Q and Z (20 wide) at 340, 70, right of Q, R 380 wide; `-under`: W at 200, 70,
 # 100 wide, under S and reaching past it, R 300 wide. X right of R, B under it. `layout-rect-hidden-right`: no
 # subreport; R 300 wide with N, M at 120, 40 (100 wide) and H at 160, 5 (110 wide), hidden by an expression, the
-# rightmost child. `sub-empty-list-right`: a list block 360 wide with N, S, Q at 280, 30, M at 120, 70 and P; X right
+# rightmost child; `-item`: R 360 wide with Q (50 wide) at 280, 5, right of H. `sub-empty-list-right`: a list block 360 wide with N, S, Q at 280, 30, M at 120, 70 and P; X right
 # of the list. Each also with the main report's `ConsumeContainerWhitespace` false (`-consume-false`).
 
 def right_rect(kind):
@@ -426,13 +434,18 @@ def right_rect(kind):
     return build
 
 
-def hidden_right_rect(c):
-    s = c.scene
+def hidden_right_rect(item):
+    def build(c):
+        s = c.scene
+        width = 360 if item else 300
 
-    def children(at):
-        return (s.text("N", 5, 5, 100, 20, offset=at) + s.text("M", 120, 40, 100, 20, offset=at)
-                + s.text("H", 160, 5, 110, 20, hidden=layout.HIDE, offset=at))
-    return [s.rectangle("R", 0, 10, 300, 90, children), s.text("X", 320, 10, 60), s.text("B", 0, 110)], 160, {}
+        def children(at):
+            xml = (s.text("N", 5, 5, 100, 20, offset=at) + s.text("M", 120, 40, 100, 20, offset=at)
+                   + s.text("H", 160, 5, 110, 20, hidden=layout.HIDE, offset=at))
+            return xml + (s.text("Q", 280, 5, 50, 20, offset=at) if item else "")
+        return [s.rectangle("R", 0, 10, width, 90, children), s.text("X", width + 20, 10, 60),
+                s.text("B", 0, 110)], 160, {}
+    return build
 
 
 def empty_list_right(c):
@@ -456,8 +469,9 @@ for _kind in ("right", "right-two", "under"):
     RIGHT_EDGE_DEFINITIONS[f"sub-empty-rect-{_kind}"] = (right_rect(_kind), True)
     RIGHT_EDGE_DEFINITIONS[f"sub-empty-rect-{_kind}-consume-false"] = (right_rect(_kind), False)
 RIGHT_EDGE_DEFINITIONS.update({
-    "layout-rect-hidden-right": (hidden_right_rect, True),
-    "layout-rect-hidden-right-consume-false": (hidden_right_rect, False),
+    "layout-rect-hidden-right": (hidden_right_rect(False), True),
+    "layout-rect-hidden-right-consume-false": (hidden_right_rect(False), False),
+    "layout-rect-hidden-right-item": (hidden_right_rect(True), True),
     "sub-empty-list-right": (empty_list_right, True), "sub-empty-list-right-consume-false": (empty_list_right, False),
 })
 # Spans whose last column is the widest of them, and neither the widest nor the narrowest.
