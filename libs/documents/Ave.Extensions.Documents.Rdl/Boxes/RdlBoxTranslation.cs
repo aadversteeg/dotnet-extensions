@@ -375,8 +375,11 @@ internal sealed class RdlBoxTranslation
     /// right by the rightmost new right edge of the items that end left of it (their designed right edge not right of its
     /// designed left edge, at any height) less their rightmost designed right edge, the rule of pushing down the page turned
     /// on its side; with none it stays (<c>sub-body-place</c>, <c>-wide</c>, <c>-across</c>, <c>-across-narrow</c>,
-    /// <c>-border</c>). Only a change of width moves anything, and only a subreport, or a container that widens to hold one,
-    /// changes width (<see cref="WidthOf"/>), so a report without subreports keeps every place. Widths never depend on the
+    /// <c>-border</c>). Only a change of width moves anything, and only a subreport, a subreport without rows or a textbox
+    /// hidden by an expression (boxes of no width), or a container whose children do, changes width (<see cref="WidthOf"/>),
+    /// so a report without subreports and without textboxes hidden by an expression keeps every place; one with such a
+    /// textbox moves the items right of it left, in the body as in a rectangle (<c>layout-body-hidden-right-item</c>,
+    /// <c>layout-rect-hidden-right-item</c>). Widths never depend on the
     /// text, so the translation places across itself and the layout gets the places as they are; the pushing down the page
     /// stays the layout's. Bounded work: as the layout's pushing, a sort by designed left and a heap of the items left of the
     /// next one by designed right edge.
