@@ -1084,6 +1084,7 @@ internal sealed class RdlEvaluator
         var kept = new List<RdlValue[]>();
         foreach (var row in rows)
         {
+            Steps++;
             var context = new Context(source, [row]);
             var keep = true;
             foreach (var filter in filters)
