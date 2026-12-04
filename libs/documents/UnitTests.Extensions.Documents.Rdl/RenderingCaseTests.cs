@@ -474,11 +474,11 @@ public class RenderingCaseTests(ITestOutputHelper output)
         sub-page-content-cross-keep | equal | 0
         sub-page-cross | equal | 0
         sub-page-cross-keep | equal | 0
-        sub-page-master | open | boxes 160/205 (0 0 0 205) text 0; fills 2 | the body of the subreport over three pages: the reference draws its fill on each page only down to the last row of its table that page shows (120, 243, 288 high), the engine at its full height on every page, clipped by the page; the rows, header and footer are equal
+        sub-page-master | listed | boxes 160/205 (0 0 0 205) text 0; fills 2 | every difference lies below the body area, where the page clips it; what shows is equal: the reference draws the body of the subreport, which runs over three pages, on each page down to a height whose rule one case does not give (120, 243 and 288 high: to the last row its table shows on pages 1 and 3, 20 lower on page 2), the engine at its full height on every page (280, 288, 288)
         sub-page-own-small | equal | 0
         sub-page-rows | equal | 0
         sub-page-rows-keep | equal | 0
-        sub-page-rows-keep-tall | open | boxes 95.886/423.487 (0 47.943 0 279.658) text 0; fills 3, lines 3, clips 2 | KeepTogether on a subreport per row whose instance is higher than a page: the reference splits the row as without KeepTogether and draws it on its first page to the page end, the engine draws the split row whole there
+        sub-page-rows-keep-tall | listed | boxes 95.886/423.487 (0 47.943 0 279.658) text 0; fills 3, lines 3, clips 2 | every difference lies below the body area, where the page clips it; what shows is equal: the row whose instance (208 high) is higher than a page and splits as without KeepTogether is drawn on its first page 160.057 high in the reference (a page and its drift, a rule one case does not give), whole in the engine, with its cells, their lines and clip
         sub-page-tall | equal | 0
         sub-page-tall-cross | equal | 0
         sub-page-tall-cross-keep | equal | 0
