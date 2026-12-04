@@ -1,0 +1,14 @@
+1 22.000 32.000 item 12\n   boxes
+1 132.000 32.000 item boxes \n  twelve
+1 22.000 88.000 item 12  \n boxes
+1 132.000 88.000 item boxes  \n twelve
+1 22.000 144.000 item 12  \n boxes
+1 132.000 144.000 item boxes  \n twelve
+1 22.000 200.000 item 12  \n boxes
+1 132.000 200.000 item boxes  \n twelve
+1 22.000 256.000 item 12   \nboxes
+1 132.000 256.000 item boxes   \ntwelve
+1 22.000 312.000 item 12   \nboxes
+1 132.000 312.000 item boxes   \ntwelve
+1 22.000 368.000 item 12   \nboxes
+1 132.000 368.000 item boxes   \ntwelve

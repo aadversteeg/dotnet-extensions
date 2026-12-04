@@ -3435,12 +3435,14 @@ def check_whole_mil_digits():
 
 
 # Lines of a value that holds a line break. Every line of such a value that holds a digit is written in pieces: a
-# number (digits, with a full stop or a slash between digits and a percent sign after them, as far as the cases go)
-# is a piece, and so is each text between numbers, a space included.
+# number is a piece, and so is each text between numbers, a space included. A number is digits, with one full stop,
+# comma, slash, colon, hyphen or non-breaking space between two digits, and any of `#`, `$`, `%` and the euro sign
+# before or after them; a minus or plus sign before digits, a bracket, a space, and a full stop or comma after the
+# digits stay outside (`text-break-number-pieces`, `text-break-pieces`; as far as the cases go).
 BREAK_CASES = ["text-break-pieces", "text-break-digit-space", "text-break-digit-space-end-8",
                "text-break-digit-space-end-10", "text-break-fit-10", "text-break-digit-space-footer-8",
-               "text-break-digit-space-header-8"]
-NUMBER = re.compile(r"\d+(?:[./]\d+)*%?")
+               "text-break-digit-space-header-8", "text-break-number-pieces", "text-break-space-further"]
+NUMBER = re.compile("[#$%\u20ac]*\\d+(?:[.,/:\\-\u00a0]\\d+)*[#$%\u20ac]*")
 # Right and centre starts of the lines of a value with a break that are one mil off the alignment rule (case, box, line:
 # measured start less the rule's); the same kind of open difference as `ALIGN_EXCEPTIONS`.
 BREAK_ALIGN_EXCEPTIONS = {
@@ -3578,22 +3580,40 @@ def check_break_pieces():
 
 
 def break_spaces(stripped, count, inner, size, number_end, fit):
-    """How many of `count` spaces after a line `stripped` stay at its end: after a number they are one piece that stays
-    whole when the first fits (`fit` and one space within the inner width) and else starts the next line; after any
-    other character the first stays and each further one stays when it starts inside the inner width."""
-    if number_end:
-        return count if fit + width(" ", size) <= mil(inner) + EPSILON else 0
+    """How many of `count` spaces after a line `stripped` stay at its end: after a number all start the next line when
+    the first does not fit (`fit` and one space within the inner width); else, and after any other character, the
+    first stays and each further one stays when it starts inside the inner width (after a number: `fit` and the
+    spaces before it, to the nearest mil)."""
+    if number_end and fit + width(" ", size) > mil(inner) + EPSILON:
+        return 0
     stay = 1
-    while stay < count and mil(FONT.width(stripped + " " * stay, size, True)) <= mil(inner) + EPSILON:
+    while stay < count:
+        start = fit + width(" " * stay, size) if number_end else mil(FONT.width(stripped + " " * stay, size, True))
+        if start > mil(inner) + EPSILON:
+            break
         stay += 1
     return stay
+
+
+def break_cut(word, inner, size):
+    """Where a word of a value with a line break that does not fit is cut: a word of several pieces after the most
+    pieces whose widths, each to the nearest mil, fit the inner width to the nearest mil; a number alone after the most
+    characters whose glyph widths, each to the nearest mil, and their kerning fit it. None when nothing fits."""
+    pieces = pieces_of(word)
+    if len(pieces) > 1:
+        candidates = [("".join(pieces[:n]), sum(width(piece, size) for piece in pieces[:n]))
+                      for n in range(1, len(pieces))]
+    else:
+        candidates = [(word[:n], whole_mil_width(word[:n], size)) for n in range(1, len(word))]
+    fitting = [text for text, w in candidates if w <= mil(inner) + EPSILON]
+    return fitting[-1] if fitting else None
 
 
 def check_break_fit_and_spaces():
     """The first line of each sweep box of a value with a line break: the line (a word, or words up to the separator)
     is kept when the inner width to the nearest mil holds `break_fit_width` (at 8 pt `BREAK_FIT_8`); lines without a
-    digit are not judged here. The spaces after it as `break_spaces`; a kept word cut instead is cut at a piece
-    boundary when it has several pieces."""
+    digit are not judged here. The spaces after it as `break_spaces`; a word that does not fit is cut as `break_cut`
+    (the next line starting with the rest of it), words up to a space at a piece boundary."""
     good = total = 0
     notes = []
     for case in BREAK_CASES[1:]:
@@ -3624,7 +3644,14 @@ def check_break_fit_and_spaces():
                     notes.append(f"{case} {box['name']} {first!r} in {inner:.3f}: kept {kept}, rule from {threshold:.3f}")
             if not kept:
                 pieces = pieces_of(first)
-                if len(pieces) > 1 and digits:
+                if digits and " " not in first:
+                    cut = break_cut(first, inner, size)
+                    total += 1
+                    if line == cut and len(texts) > 1 and texts[1].startswith(first[len(line):] + separator):
+                        good += 1
+                    else:
+                        notes.append(f"{case} {box['name']} {first!r} in {inner:.3f} cut as {line!r}, rule {cut!r}")
+                elif len(pieces) > 1 and digits:
                     total += 1
                     ends = {"".join(pieces[:n]) for n in range(1, len(pieces))}
                     if line in ends:
@@ -3643,8 +3670,9 @@ def check_break_fit_and_spaces():
                 notes.append(f"{case} {box['name']} {first!r}: {trailing} spaces at the end and {leading} at the start "
                              f"of the next line, rule {stay} at the end")
     report(f"Line breaks in a value: the fit of a line with a digit (pieces to the mil, a last number after a space "
-           f"glyph by glyph; {len(BREAK_FIT_8)} at 8 pt listed) and the spaces after it (after a number: all stay "
-           f"when the first fits, else all start the next line)", good, total, notes)
+           f"glyph by glyph; {len(BREAK_FIT_8)} at 8 pt listed), the place of the cut of a word that does not fit "
+           f"(pieces to the mil; a number alone glyph by glyph) and the spaces after it (after a number: all start "
+           f"the next line when the first does not fit)", good, total, notes)
 
 
 def check_break_places():
@@ -3668,6 +3696,42 @@ def check_break_places():
         else:
             notes.append(f"record {index + 1} {text!r}: {state}, rule {expected.get(index)}")
     report("Line breaks in a value: the space after a number starts the next line wherever the break comes from",
+           good, total, notes)
+
+
+def check_space_only_lines():
+    """`text-space-only-lines`: a run of spaces between `a` and `b` wraps as further spaces do: each space stays on its
+    line when it starts inside the content width, so the lines after the first hold spaces only, as many as start
+    inside, and `b` ends the last; nothing is dropped, and the growing box is as high as its lines (a line feed in
+    front adds its empty line)."""
+    good = total = 0
+    notes = []
+    found = break_boxes("text-space-only-lines")
+    if found is None:
+        found = []
+        total += 1
+        notes.append("clips and boxes do not pair")
+    for box, clip, rows in found:
+        inner = box["width"] - 4
+        expected, line = [], "a"
+        for _ in range(box["count"]):
+            if mil(FONT.width(line, 10, True)) > mil(inner) + EPSILON:
+                expected.append(line)
+                line = ""
+            line += " "
+        if mil(FONT.width(line + "b", 10, True)) <= mil(inner) + EPSILON:
+            expected.append(line + "b")
+        else:
+            expected += [line, "b"]
+        texts = ["".join(t for _, t in row) for row in rows]
+        total += 1
+        lines_ = len(expected) + box["front"].count("\n")
+        if texts == expected and same(clip[3] - clip[1], mil(14.184 * lines_)):
+            good += 1
+        else:
+            notes.append(f"{box['name']}: {len(texts)} lines {[len(t) for t in texts]}, height {clip[3] - clip[1]:.3f}; "
+                         f"rule {len(expected)} lines {[len(t) for t in expected]}, height {14.184 * lines_:.3f}")
+    report("Spaces only: a run of spaces wraps space by space (each stays when it starts inside the content width)",
            good, total, notes)
 
 
@@ -3946,6 +4010,7 @@ def main():
     check_break_pieces()
     check_break_fit_and_spaces()
     check_break_places()
+    check_space_only_lines()
     check_hair_bodies()
     check_trailing_breaks()
     check_empty_subreports()

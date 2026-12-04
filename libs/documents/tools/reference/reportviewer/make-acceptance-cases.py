@@ -347,6 +347,74 @@ def break_pieces_case():
     return text_cases.report(items, 3 * 320, 20 + row * 50, page_height=row * 50 + 100)
 
 
+# Which characters next to digits belong to a number: texts on one line each (inner 300, Lato 10 pt, left aligned),
+# without a break and after one: a comma between digits, a full stop then a comma, a minus and a plus sign before a
+# number, a colon and a hyphen between digits, currency signs before and after, a number sign, digits in brackets, and
+# a space and a non-breaking space between digit groups.
+NUMBER_TEXTS = ["1,250 and 1,250.50", "1.250,50", "-12 +12 x -12", "12:30", "2026-03-15", "$12 12$", "\u20ac12 12\u20ac",
+                "#12", "(12)", "1 250", "1\u00a0250"]
+
+
+def break_number_pieces_case():
+    items, boxes = [], []
+    for index, text in enumerate(NUMBER_TEXTS):
+        for column, front in enumerate(("", "\n")):
+            name = f"Number{index + 1}Front{column + 1}"
+            left, top = column * 320, 10 + index * 50
+            value = front + text
+            items.append(text_cases.textbox(name, left, top, 304, 46, value, align="Left"))
+            boxes.append(dict(name=name, left=left, top=top, width=304, value=value, text=text, front=front, back="",
+                              align="Left", kind="pieces", size=10))
+    DESIGNS["text-break-number-pieces"] = boxes
+    return text_cases.report(items, 2 * 320, 20 + len(NUMBER_TEXTS) * 50, page_height=len(NUMBER_TEXTS) * 50 + 100)
+
+
+# Three spaces after a number and after a letter in a value that holds a line break (a line feed in front), Lato 10 pt,
+# left aligned, in boxes whose spare room beyond the first line (its width without the break) is the spares of
+# `text-space-further` for three spaces and 1.5 space widths: none, between one and two space widths, and between two
+# and three. Room for three lines.
+BREAK_FURTHER_VALUES = [("item 12", "   ", "boxes"), ("item boxes", "   ", "twelve")]
+BREAK_FURTHER_SPARES = [(0, 0.05), (1, 0.2), (1.5, 0), (2, -0.2), (2, 0.2), (2.5, 0), (3, 0.2)]
+
+
+def break_further_case():
+    items, boxes = [], []
+    space = REGULAR.width(" ", 10, True)
+    for column, (first, separator, rest) in enumerate(BREAK_FURTHER_VALUES):
+        for row, (spaces, extra) in enumerate(BREAK_FURTHER_SPARES):
+            inner = float(pt(REGULAR.width(first, 10, True) + spaces * space + extra)[:-2])
+            name = f"Further{column + 1}Step{row + 1}"
+            left, top = column * 110, 10 + row * 56
+            value = "\n" + first + separator + rest
+            items.append(text_cases.textbox(name, left, top, inner + 4, 52, value, align="Left"))
+            boxes.append(dict(name=name, left=left, top=top, width=inner + 4, value=value, first=first,
+                              separator=separator, rest=rest, align="Left", kind="further", size=10, front="\n"))
+    DESIGNS["text-break-space-further"] = boxes
+    return text_cases.report(items, 2 * 110, 20 + len(BREAK_FURTHER_SPARES) * 56,
+                             page_height=len(BREAK_FURTHER_SPARES) * 56 + 200)
+
+
+# A line of spaces only: `a`, 40, 200 or 1000 spaces and `b`, Lato 10 pt, left aligned, in growing boxes 100 wide
+# (designed 20 high), without a break and after a line feed in front; one column per box.
+SPACE_RUNS = [40, 200, 1000]
+
+
+def space_only_case():
+    items, boxes = [], []
+    column = 0
+    for front in ("", "\n"):
+        for count in SPACE_RUNS:
+            name = f"Spaces{column + 1}"
+            left = column * 110
+            value = front + "a" + " " * count + "b"
+            items.append(text_cases.textbox(name, left, 10, 100, 20, value, align="Left"))
+            boxes.append(dict(name=name, left=left, top=10, width=100, value=value, count=count, front=front,
+                              align="Left", kind="spaces", size=10))
+            column += 1
+    DESIGNS["text-space-only-lines"] = boxes
+    return text_cases.report(items, column * 110, 40, page_height=1400)
+
+
 # Where it holds: `item twelve AB12CD3456 boxes` after a line break at 10 pt in boxes whose inner width is the first two
 # lines' width plus one space less 0.3 (`Next`: the space does not fit) or plus 0.1 (`End`: it fits): the break as a
 # line feed in a constant, as vbCrLf in an expression, as a line feed in a data value (a box and a table's detail
@@ -735,7 +803,13 @@ def build_all():
               ("text-break-digit-space.json", case_json("text-break-digit-space", {})),
               ("text-break-pieces.rdlc", break_pieces_case()),
               ("text-break-pieces.json", case_json("text-break-pieces", {})),
-              ("text-break-fit-10.rdlc", break_fit()), ("text-break-fit-10.json", case_json("text-break-fit-10", {}))]
+              ("text-break-fit-10.rdlc", break_fit()), ("text-break-fit-10.json", case_json("text-break-fit-10", {})),
+              ("text-break-number-pieces.rdlc", break_number_pieces_case()),
+              ("text-break-number-pieces.json", case_json("text-break-number-pieces", {})),
+              ("text-break-space-further.rdlc", break_further_case()),
+              ("text-break-space-further.json", case_json("text-break-space-further", {})),
+              ("text-space-only-lines.rdlc", space_only_case()),
+              ("text-space-only-lines.json", case_json("text-space-only-lines", {}))]
     for tag in ("PageFooter", "PageHeader"):
         name = f"text-break-digit-space-{tag[4:].lower()}-8"
         files += [(name + ".rdlc", digit_space_section(tag, 8, "\n")), (name + ".json", case_json(name, {}))]
