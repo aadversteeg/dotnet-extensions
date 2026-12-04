@@ -540,8 +540,8 @@ public class RenderingCaseTests(ITestOutputHelper output)
         sub-side-table-width | equal | 0
         sub-span-2-exact | equal | 0
         sub-span-2-narrow | equal | 0
-        sub-span-2-wide | open | boxes 80/1810 (-440 0 -560 0) text 40.032/439.92 (-439.92 -0); fills 14, clips 26, texts 11 | a subreport wider than the columns its cell spans widens the last of them, on every row (README, Table rows and list blocks); the engine keeps the columns, so the columns after it and the box right of the table stay
-        sub-span-3-wide | open | boxes 80/1220 (-240 0 -360 0) text 39.96/239.76 (-239.76 -0); fills 9, clips 16, texts 6 | a subreport wider than the columns its cell spans widens the last of them, on every row (README, Table rows and list blocks); the engine keeps the columns, so the columns after it and the box right of the table stay
+        sub-span-2-wide | equal | 0
+        sub-span-3-wide | equal | 0
         sub-table-rows | equal | 0
         sub-table-rows-border | equal | 0
         sub-wide-cell | equal | 0

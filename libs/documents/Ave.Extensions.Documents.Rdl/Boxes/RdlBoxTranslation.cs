@@ -428,8 +428,9 @@ internal sealed class RdlBoxTranslation
 
     /// <summary>The widths of a table's columns: a column that holds a subreport is as wide as the widest of its
     /// instances' bodies where that is wider, on every row (<c>sub-wide-cell</c>, <c>sub-wide-cell-mixed</c>), and a list's
-    /// column as wide as its widest block (<c>sub-wide-list</c>); the columns after it move with it. Cells that span columns
-    /// do not widen them (not measured).</summary>
+    /// column as wide as its widest block (<c>sub-wide-list</c>); the columns after it move with it. A subreport in a cell
+    /// that spans columns widens the last of them by as much as its body is wider than they are together, on every row
+    /// (<c>sub-span-*</c>); another item in such a cell widens nothing (not measured).</summary>
     private double[] Columns(RdlEvaluatedTablix tablix)
     {
         var designed = tablix.Tablix.ColumnWidths.Select(width => width.Length.Points).ToArray();
@@ -447,6 +448,24 @@ internal sealed class RdlBoxTranslation
                         RdlEvaluatedRectangle block => Block(block, designed[column]),
                         _ => 0,
                     });
+                }
+
+                column++;
+            }
+        }
+
+        // A subreport in a cell that spans columns widens the last of them by as much as its body is wider than they are
+        // together, after the columns that single cells widen (sub-span-2-wide, -3-wide; -2-exact and -2-narrow keep them).
+        foreach (var row in tablix.Rows.Where(row => row.Hiding == RdlHiding.Shown))
+        {
+            var column = 0;
+            foreach (var cell in row.Cells)
+            {
+                var span = Math.Max(1, cell.Definition.ColSpan);
+                if (span > 1 && column + span <= widths.Length && cell.Contents is RdlEvaluatedSubreport { Hiding: RdlHiding.Shown, NoRows: false } contents)
+                {
+                    var spanned = widths.Skip(column).Take(span).Sum();
+                    widths[column + span - 1] += Math.Max(0, WidthOf(contents) - spanned);
                 }
 
                 column++;
