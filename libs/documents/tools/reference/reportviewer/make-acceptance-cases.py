@@ -209,6 +209,50 @@ def digit_space_end(size):
                              page_height=len(steps) * (40 if size == 8 else 50) + 100)
 
 
+# The same shape in a page header or footer: a left-aligned textbox of three lines that wrap by soft wraps only, line 2
+# ending in `AB12CD3456` (or `AB12CD345E`) before one space and `boxes`; inner widths from 0.1 pt more than that word
+# and its space down to 0.1 pt less than the word without its last glyph, by 0.1. The boxes have room for three lines
+# (and CanGrow); columns of 22 boxes; the body holds one box, at 50.
+SECTION_VALUES = [("item twelve", "AB12CD3456", "boxes"), ("item twelve", "AB12CD345E", "boxes")]
+SECTION_ROWS = 22
+SECTION_AREAS = {}  # case -> the page height and the heights of its header and footer, for the grids of verify.py
+
+
+def digit_space_section(tag, size):
+    items, boxes = [], []
+    pitch = 40 if size == 8 else 50
+    space = REGULAR.width(" ", size, True)
+    steps = end_steps(size)
+    columns = 0
+    for index, (head, word, rest) in enumerate(SECTION_VALUES):
+        measured = REGULAR.width(word, size, True)
+        for n, step in enumerate(steps):
+            inner = float(pt(measured + space + step)[:-2])
+            column = columns + n // SECTION_ROWS
+            name = f"{tag[4:]}{index + 1}Step{n + 1}"
+            left, top = column * 100, 5 + (n % SECTION_ROWS) * pitch
+            value = f"{head} {word} {rest}"
+            items.append(text_cases.textbox(name, left, top, inner + 4, pitch - 2, value, size=size))
+            boxes.append(dict(name=name, left=left, top=top, width=inner + 4, value=value, first=word, separator=" ",
+                              rest=rest, align="Left", kind="section", size=size, head=head))
+        columns += -(-len(steps) // SECTION_ROWS)
+    DESIGNS[f"text-digit-space-{tag[4:].lower()}-{size}"] = boxes
+    height = 10 + SECTION_ROWS * pitch
+    width = columns * 100
+    SECTION_AREAS[f"text-digit-space-{tag[4:].lower()}-{size}"] = dict(
+        page_height=height + 20 + 2 * MARGIN + 20, header=height if tag == "PageHeader" else 0,
+        footer=height if tag == "PageFooter" else 0)
+    section = (f"    <{tag}><Height>{pt(height)}</Height><PrintOnFirstPage>true</PrintOnFirstPage>"
+               f"<PrintOnLastPage>true</PrintOnLastPage><ReportItems>{''.join(items)}</ReportItems></{tag}>\n")
+    body = text_cases.textbox("Body1", 50, 0, 40, 20, "body")  # apart from the columns of the section
+    return (text_cases.HEADER + "  <Body>\n    <ReportItems>\n" + body + "    </ReportItems>\n"
+            + "    <Height>20pt</Height>\n  </Body>\n" + f"  <Width>{pt(width)}</Width>\n  <Page>\n" + section
+            + f"    <PageHeight>{pt(height + 20 + 2 * MARGIN + 20)}</PageHeight>\n"
+            + f"    <PageWidth>{pt(width + 2 * MARGIN)}</PageWidth>\n"
+            + "".join(f"    <{side}Margin>{pt(MARGIN)}</{side}Margin>\n" for side in ("Left", "Right", "Top", "Bottom"))
+            + "  </Page>\n</Report>\n")
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # A body a hair wider than the printable width. The small page (300 x 200, margins 20: 260 x 160 printable), a body
 # 100 high with a fill and a box at its left. `pt`: the body's Width is 260 plus the excess; `item`: the body is 260
@@ -525,6 +569,10 @@ def build_all():
     for size in (8, 10):
         name = f"text-digit-space-end-{size}"
         files += [(name + ".rdlc", digit_space_end(size)), (name + ".json", case_json(name, {}))]
+    for tag in ("PageFooter", "PageHeader"):
+        for size in (8, 10):
+            name = f"text-digit-space-{tag[4:].lower()}-{size}"
+            files += [(name + ".rdlc", digit_space_section(tag, size)), (name + ".json", case_json(name, {}))]
     for name, (rdlc, data, _) in hair_cases().items():
         files += [(name + ".rdlc", rdlc), (name + ".json", case_json(name, data))]
     for name, first in (("text-trailing-break", "one\n"), ("text-trailing-break-crlf", "one\r\n")):

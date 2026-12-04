@@ -258,6 +258,10 @@ def grid_top(case, baseline):
         design = {item["name"]: item for item in paged.DESIGNS[paged.cases()[case][0]]}
     elif case in table_pages.DESIGNS:
         design = {item["name"]: item for item in table_pages.DESIGNS[case]}
+    elif case in acceptance.SECTION_AREAS:
+        area = acceptance.SECTION_AREAS[case]
+        design = {"Body": {"page": (None, area["page_height"])}, "PageHeader": {"height": area["header"]},
+                  "PageFooter": {"height": area["footer"]}}
     else:
         return ORIGIN
     page_height = design["Body"]["page"][1]
@@ -3215,7 +3219,9 @@ acceptance = importlib.util.module_from_spec(_acceptance_spec)
 _acceptance_spec.loader.exec_module(acceptance)
 
 SPACE_CASES = ["text-digit-space", "text-digit-space-sweep-8", "text-digit-space-sweep-10", "text-digit-space-wide-10",
-               "text-space-further", "text-digit-space-end-8", "text-digit-space-end-10"]
+               "text-space-further", "text-digit-space-end-8", "text-digit-space-end-10",
+               "text-digit-space-footer-8", "text-digit-space-footer-10", "text-digit-space-header-8",
+               "text-digit-space-header-10"]
 # Right and centre starts one mil off the alignment rule (case, box, line: measured start less the rule's), no rule
 # found; widths of the boxes as single-precision numbers would leave 20 of them.
 ALIGN_EXCEPTIONS = {
