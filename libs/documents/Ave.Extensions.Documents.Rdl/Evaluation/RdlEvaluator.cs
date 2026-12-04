@@ -16,12 +16,33 @@ namespace Ave.Extensions.Documents.Rdl.Evaluation;
 /// prints"): first the definition's constants and the data against the definition, every problem together; then every
 /// item in definition order, tables expanded to their rows. A value expression that fails prints <c>#Error</c> with a
 /// warning and the evaluation goes on; a <c>Hidden</c>, filter or group expression that fails ends it with an error.
+/// A subreport is evaluated by an evaluator of its own, one per definition (its constants and its data checked once),
+/// once per instance with the parameter values its item passes (tools/reference/reportviewer/README.md, "How the
+/// reference places subreports").
 /// </summary>
 internal sealed class RdlEvaluator
 {
+    /// <summary>The deepest nesting of subreports evaluated: a subreport inside 16 others is refused
+    /// (<see cref="RdlErrorCodes.Data.Subreport"/>), so a chain of definitions cannot exhaust the stack.</summary>
+    internal const int MaxSubreportDepth = 16;
+
+    /// <summary>The most subreport instances one evaluation evaluates: 100 000, ten times a table of ten thousand rows
+    /// with a subreport each. A definition of a few kilobytes whose subreports each hold the next several times multiplies
+    /// its instances with every level (three per level, sixteen levels: about fourteen million); past the cap the
+    /// evaluation ends with <see cref="RdlErrorCodes.Data.Subreport"/> at the item of the instance that passes it.</summary>
+    internal const int MaxSubreportInstances = 100_000;
+
+    /// <summary>The most report items one evaluation evaluates inside subreport instances: 2 000 000, twice a table of ten
+    /// thousand rows with a subreport of a hundred items each. Each costs about 140 bytes and 1.4 µs, so the cap holds an
+    /// evaluation to some 300 MB and a few seconds, where few instances of a heavy subreport would pass the instance cap;
+    /// past it the evaluation ends with <see cref="RdlErrorCodes.Data.Subreport"/> at the item that passes it.</summary>
+    internal const int MaxSubreportItems = 2_000_000;
+
     private readonly RdlReport _report;
+    private readonly Shared _shared;
+    private readonly RdlSubreport? _given;
+    private readonly string? _languageName;
     private readonly RdlLanguage _language;
-    private readonly List<RdlWarning> _warnings = [];
     private readonly HashSet<(string Item, string Slot)> _warned = [];
     private readonly Dictionary<string, Source> _sources = new(StringComparer.Ordinal);
     private readonly Dictionary<string, RdlValue> _parameters = new(StringComparer.Ordinal);
@@ -29,12 +50,45 @@ internal sealed class RdlEvaluator
     // An aggregate with a dataset scope gives the same value wherever it stands: computed once per call.
     private readonly Dictionary<RdlCall, (RdlValue Value, RdlFailure? Failure)> _scoped = new(ReferenceEqualityComparer.Instance);
 
-    private long Steps { get; set; }
+    private long Steps
+    {
+        get => _shared.Steps;
+        set => _shared.Steps = value;
+    }
 
-    private RdlEvaluator(RdlReport report)
+    /// <summary>An evaluator of the main report (<paramref name="given"/> null) or of a subreport. A subreport without a
+    /// <c>Language</c> of its own prints in the main report's, also inside another subreport (measured,
+    /// <c>sub-language</c>, <c>sub-language-nested</c>, <c>sub-language-none</c>).</summary>
+    private RdlEvaluator(RdlReport report, Shared shared, RdlSubreport? given)
     {
         _report = report;
-        _language = RdlLanguage.Of(report.Language?.Value);
+        _shared = shared;
+        _given = given;
+        _languageName = given is null || report.Language is not null ? report.Language?.Value : shared.MainLanguage;
+        _language = RdlLanguage.Of(_languageName);
+    }
+
+    /// <summary>What the evaluators of one evaluation share: the warnings, the work counted, the subreports the caller
+    /// gives with their evaluators, and the problems found while evaluating instances (each once).</summary>
+    private sealed class Shared(string? mainLanguage)
+    {
+        public string? MainLanguage { get; } = mainLanguage;
+
+        public List<RdlWarning> Warnings { get; } = [];
+
+        public long Steps { get; set; }
+
+        public int Instances { get; set; }
+
+        public int SubreportItems { get; set; }
+
+        public Dictionary<string, RdlSubreport> Given { get; } = new(StringComparer.Ordinal);
+
+        public Dictionary<string, RdlEvaluator> Evaluators { get; } = new(StringComparer.Ordinal);
+
+        public List<Error> Problems { get; } = [];
+
+        public HashSet<(string? Source, TextPosition Position, string Message)> Reported { get; } = [];
     }
 
     /// <summary>The rows of one dataset after its filters, each value at the index of its declared field.</summary>
@@ -45,6 +99,15 @@ internal sealed class RdlEvaluator
         public Dictionary<string, int> Fields { get; } = fields;
 
         public List<RdlValue[]> Rows { get; set; } = [];
+
+        /// <summary>The rows before the dataset's filters (a subreport filters them again for every instance).</summary>
+        public List<RdlValue[]> All { get; set; } = [];
+
+        /// <summary>The rows of a subreport's dataset by the value of its one filter, built at its first instance; null
+        /// before, and when the filter does not allow it.</summary>
+        public FilterIndex? Index { get; set; }
+
+        public bool Indexed { get; set; }
     }
 
     /// <summary>Where an expression is evaluated: the dataset its fields come from, the rows its aggregates without scope
@@ -64,31 +127,41 @@ internal sealed class RdlEvaluator
     {
         ArgumentNullException.ThrowIfNull(report);
         ArgumentNullException.ThrowIfNull(data);
-        var evaluator = new RdlEvaluator(report);
+        var shared = new Shared(report.Language?.Value);
+        var evaluator = new RdlEvaluator(report, shared, null);
         var problems = new List<Error>();
         evaluator.CheckConstants(problems);
-        evaluator.CheckData(data, problems);
+        evaluator.CheckData(data.DataSets, data.Parameters, problems);
+        evaluator.CheckSubreports(data, problems);
         if (problems.Count > 0)
         {
-            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(DiagnosticLimits.Aggregate(problems)), [.. evaluator._warnings]) { Steps = evaluator.Steps };
+            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(DiagnosticLimits.Aggregate(problems)), [.. shared.Warnings]) { Steps = shared.Steps };
         }
 
         try
         {
             var evaluated = evaluator.Run();
-            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Success(evaluated), [.. evaluator._warnings]) { Steps = evaluator.Steps };
+            // An instance problem fails the evaluation; the failing value expressions found in the same pass come with it.
+            return shared.Problems.Count > 0
+                ? new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(DiagnosticLimits.Aggregate([.. shared.Warnings.Where(warning => warning.Fails).Select(warning => warning.ToError(report.SourceName)), .. shared.Problems])), [.. shared.Warnings]) { Steps = shared.Steps }
+                : new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Success(evaluated), [.. shared.Warnings]) { Steps = shared.Steps };
         }
         catch (Fatal fatal)
         {
-            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(fatal.Error), [.. evaluator._warnings]) { Steps = evaluator.Steps };
+            return new RdlEvaluation(Result<RdlEvaluatedReport, Error>.Failure(fatal.Error), [.. shared.Warnings]) { Steps = shared.Steps };
         }
     }
 
+    /// <summary>A problem in this definition; in a subreport its message names the subreport.</summary>
     private Error Problem(ErrorCode code, string message, string value, TextPosition? position)
     {
-        var error = new Error(code, message).With(ErrorMetadataKeys.Value, InputQuote.Data(value));
+        var text = _given is null ? message : $"In the subreport '{InputQuote.Of(_given.Name)}': {message}";
+        var error = new Error(code, text).With(ErrorMetadataKeys.Value, InputQuote.Data(value));
         return position is { } place ? error.WithSource(_report.SourceName, place) : error.With(ErrorMetadataKeys.SourceFile, _report.SourceName);
     }
+
+    /// <summary>A warning of this definition, with its file and, in a subreport, the subreport's name.</summary>
+    private void Warning(RdlWarning warning) => _shared.Warnings.Add(warning with { SourceName = _report.SourceName, Subreport = _given?.Name });
 
     // ---- Before evaluating: the definition's constants, the data ----------------------------------------------------
 
@@ -148,10 +221,10 @@ internal sealed class RdlEvaluator
         }
     }
 
-    private void CheckData(RdlData data, List<Error> problems)
+    private void CheckData(ValueList<RdlDataSet> dataSets, ValueList<RdlParameter> parameters, List<Error> problems)
     {
         var given = new Dictionary<string, RdlDataSet>(StringComparer.Ordinal);
-        foreach (var dataSet in data.DataSets)
+        foreach (var dataSet in dataSets)
         {
             if (dataSet?.Name is null)
             {
@@ -220,7 +293,7 @@ internal sealed class RdlEvaluator
                 {
                     map[i] = -1;
                     // The reference gives two warnings here (rsMissingFieldInDataSet, rsErrorReadingDataSetField); one does.
-                    _warnings.Add(new RdlWarning(RdlWarningKind.MissingField, definition.Name, $"The dataset '{definition.Name}' declares the field '{field.Name}', which the data lacks; its value is null.", field.Position));
+                    Warning(new RdlWarning(RdlWarningKind.MissingField, definition.Name, $"The dataset '{definition.Name}' declares the field '{field.Name}', which the data lacks; its value is null.", field.Position));
                 }
             }
 
@@ -230,12 +303,19 @@ internal sealed class RdlEvaluator
                 source.Rows.Add([.. map.Select(column => column < 0 ? RdlValue.Null : row[column])]);
             }
 
+            source.All = source.Rows;
             _sources[definition.Name] = source;
+        }
+
+        if (_given is not null)
+        {
+            // A subreport's parameters come from its item, instance by instance (Instance).
+            return;
         }
 
         var declared = _report.Parameters.ToDictionary(parameter => parameter.Name, StringComparer.Ordinal);
         var values = new Dictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var parameter in data.Parameters)
+        foreach (var parameter in parameters)
         {
             if (parameter?.Name is null)
             {
@@ -322,6 +402,12 @@ internal sealed class RdlEvaluator
 
     private RdlEvaluatedItem Item(RdlReportItem item, Context context)
     {
+        Steps++;
+        if (_given is not null && ++_shared.SubreportItems > MaxSubreportItems)
+        {
+            throw new Fatal(Problem(RdlErrorCodes.Data.Subreport, $"The item '{InputQuote.Of(item.Frame.Name)}' would be item {_shared.SubreportItems.ToString(CultureInfo.InvariantCulture)} evaluated inside subreport instances; at most {MaxSubreportItems.ToString(CultureInfo.InvariantCulture)} are evaluated.", item.Frame.Name, item.Frame.Position));
+        }
+
         if (item is RdlTablix tablix)
         {
             return Tablix(tablix);
@@ -339,7 +425,7 @@ internal sealed class RdlEvaluator
             RdlTextbox textbox => new RdlEvaluatedTextbox(textbox, hiding, background, [.. textbox.Paragraph.TextRuns.Select((run, index) => TextRun(run, index, textbox.Frame.Name, context))]),
             RdlRectangle rectangle => new RdlEvaluatedRectangle(rectangle, hiding, background, Items(rectangle.ReportItems, context)),
             RdlImage image => new RdlEvaluatedImage(image, hiding, background, ImageName(image, context)),
-            RdlSubreport subreport => new RdlEvaluatedSubreport(subreport, hiding, background, [.. subreport.Parameters.Select(parameter => new RdlEvaluatedParameter(parameter.Name, Value(parameter.Value, context, subreport.Frame.Name, "parameter " + parameter.Name, $"The parameter '{parameter.Name}' of '{subreport.Frame.Name}'")))]),
+            RdlSubreportItem subreport => Subreport(subreport, background, context),
             _ => throw new InvalidOperationException("Unknown report item " + item.GetType().Name),
         };
     }
@@ -352,7 +438,7 @@ internal sealed class RdlEvaluator
             RdlTextbox textbox => new RdlEvaluatedTextbox(textbox, hiding, null, []),
             RdlRectangle rectangle => new RdlEvaluatedRectangle(rectangle, hiding, null, []),
             RdlImage image => new RdlEvaluatedImage(image, hiding, null, null),
-            RdlSubreport subreport => new RdlEvaluatedSubreport(subreport, hiding, null, []),
+            RdlSubreportItem subreport => new RdlEvaluatedSubreport(subreport, hiding, null, []),
             RdlTablix tablix => new RdlEvaluatedTablix(tablix, hiding, null, [], []),
             _ => throw new InvalidOperationException("Unknown report item " + item.GetType().Name),
         };
@@ -362,7 +448,7 @@ internal sealed class RdlEvaluator
         RdlTextbox => "text box",
         RdlRectangle => "rectangle",
         RdlImage => "image",
-        RdlSubreport => "subreport",
+        RdlSubreportItem => "subreport",
         _ => "tablix",
     };
 
@@ -376,7 +462,7 @@ internal sealed class RdlEvaluator
         try
         {
             var value = Evaluate(run.Value.Expression!, context);
-            var language = RdlLanguage.Of(run.Style?.Language?.Value ?? _report.Language?.Value);
+            var language = RdlLanguage.Of(run.Style?.Language?.Value ?? _languageName);
             return new RdlEvaluatedRun(run, value, RdlText.Print(value, run.Style?.Format?.Value, language), false);
         }
         catch (RdlFailure failure)
@@ -416,7 +502,7 @@ internal sealed class RdlEvaluator
     {
         if (_warned.Add((item, slot)))
         {
-            _warnings.Add(new RdlWarning(failure.Kind, item, $"{what} fails: {failure.Message}", position) { OfTextRun = slot.StartsWith("run ", StringComparison.Ordinal) });
+            Warning(new RdlWarning(failure.Kind, item, $"{what} fails: {failure.Message}", position) { OfTextRun = slot.StartsWith("run ", StringComparison.Ordinal) });
         }
     }
 
@@ -453,7 +539,7 @@ internal sealed class RdlEvaluator
             return hex;
         }
 
-        _warnings.Add(new RdlWarning(RdlWarningKind.InvalidColor, frame.Name, $"The background colour '{text}' of '{frame.Name}' is no colour of the subset; the item has no fill.", property.Position));
+        Warning(new RdlWarning(RdlWarningKind.InvalidColor, frame.Name, $"The background colour '{text}' of '{frame.Name}' is no colour of the subset; the item has no fill.", property.Position));
         return null;
     }
 
@@ -486,6 +572,373 @@ internal sealed class RdlEvaluator
             RdlValueKind.Null => RdlHiding.Shown,
             RdlValueKind.Boolean => value.Boolean ? RdlHiding.Expression : RdlHiding.Shown,
             _ => throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The Hidden expression of the {kind} '{InputQuote.Of(name)}' gives a value of type {RdlFailure.Name(value.Kind)}; it must give a Boolean.", hidden.Text.Trim(), hidden.Position)),
+        };
+    }
+
+    // ---- Subreports ----------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The subreports, before anything is evaluated (README of the reference, "Parameters, messages, language", where the
+    /// reference prints a message in the item's box and goes on; here each is an error,
+    /// <see cref="RdlErrorCodes.Data.Subreport"/>): a subreport the caller gives twice, without a name or without a
+    /// definition; for every <c>Subreport</c> item of the report and of every subreport it reaches, a name the caller does
+    /// not give, a parameter the subreport declares without a default that the item does not pass, a parameter the item
+    /// passes that the subreport does not declare, a subreport that holds itself and subreports nested deeper than
+    /// <see cref="MaxSubreportDepth"/>. Every item counts, also one that never prints for the data (in a table without
+    /// rows, hidden): the definitions do not fit together, whatever the data. Each subreport reached gets its evaluator,
+    /// with its constants and its datasets checked once, as the main report's are.
+    /// </summary>
+    private void CheckSubreports(RdlData data, List<Error> problems)
+    {
+        foreach (var given in data.Subreports)
+        {
+            if (given?.Name is null || given.Report is null)
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Subreport,
+                    given is null ? "The data gives a subreport that is null." : given.Name is null ? "The data gives a subreport without a name." : $"The data gives the subreport '{InputQuote.Of(given.Name)}' without a definition.",
+                    given?.Name ?? string.Empty, null));
+            }
+            else if (!_shared.Given.TryAdd(given.Name, given))
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"The data gives the subreport '{InputQuote.Of(given.Name)}' twice.", given.Name, null));
+            }
+        }
+
+        Nested(new Dictionary<string, int>(StringComparer.Ordinal), [], problems);
+    }
+
+    /// <summary>The levels of subreports this definition holds (0: none), its items checked; <paramref name="path"/>
+    /// names the subreports it lies in.</summary>
+    private int Nested(Dictionary<string, int> levels, List<string> path, List<Error> problems)
+    {
+        var deepest = 0;
+        foreach (var item in SubreportItems(_report.Body.ReportItems))
+        {
+            var name = item.ReportName;
+            var what = $"The subreport item '{InputQuote.Of(item.Frame.Name)}'";
+            if (!_shared.Given.TryGetValue(name, out var given))
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} names the subreport '{InputQuote.Of(name)}', which the data does not give.", item.Frame.Name, item.Frame.Position));
+                continue;
+            }
+
+            var declared = given.Report.Parameters.Select(parameter => parameter.Name).ToHashSet(StringComparer.Ordinal);
+            foreach (var parameter in given.Report.Parameters.Where(parameter => parameter.DefaultValues is not { Count: > 0 } && item.Parameters.All(passed => passed.Name != parameter.Name)))
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} does not pass the parameter '{InputQuote.Of(parameter.Name)}', which the subreport '{InputQuote.Of(name)}' declares without a default.", item.Frame.Name, item.Frame.Position));
+            }
+
+            foreach (var twice in item.Parameters.GroupBy(parameter => parameter.Name, StringComparer.Ordinal).Where(group => group.Count() > 1))
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} passes the parameter '{InputQuote.Of(twice.Key)}' {twice.Count()} times.", item.Frame.Name, twice.Skip(1).First().Position));
+            }
+
+            foreach (var parameter in item.Parameters.Where(parameter => !declared.Contains(parameter.Name)))
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} passes the parameter '{InputQuote.Of(parameter.Name)}', which the subreport '{InputQuote.Of(name)}' does not declare.", item.Frame.Name, parameter.Position));
+            }
+
+            if (path.Contains(name, StringComparer.Ordinal) || name == _given?.Name)
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} names the subreport '{InputQuote.Of(name)}', which holds this item: a subreport cannot hold itself.", item.Frame.Name, item.Frame.Position));
+                continue;
+            }
+
+            var depth = path.Count + (_given is null ? 0 : 1);
+            if (!levels.TryGetValue(name, out var below))
+            {
+                if (depth + 1 > MaxSubreportDepth)
+                {
+                    problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} lies inside {depth} subreports; at most {MaxSubreportDepth} levels of subreports are evaluated.", item.Frame.Name, item.Frame.Position));
+                    continue;
+                }
+
+                var evaluator = new RdlEvaluator(given.Report, _shared, given);
+                _shared.Evaluators[name] = evaluator;
+                evaluator.CheckConstants(problems);
+                evaluator.CheckData(given.DataSets, [], problems);
+                List<string> inner = _given is null ? [] : [.. path, _given.Name];
+                below = evaluator.Nested(levels, inner, problems);
+                levels[name] = below;
+            }
+
+            if (depth + 1 + below > MaxSubreportDepth)
+            {
+                problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} holds subreports {below} levels deep inside {depth}; at most {MaxSubreportDepth} levels of subreports are evaluated.", item.Frame.Name, item.Frame.Position));
+                continue;
+            }
+
+            deepest = Math.Max(deepest, below + 1);
+        }
+
+        return deepest;
+    }
+
+    /// <summary>The subreport items of a body: in rectangles and table cells too, in definition order.</summary>
+    private static IEnumerable<RdlSubreportItem> SubreportItems(IEnumerable<RdlReportItem> items)
+    {
+        foreach (var item in items)
+        {
+            switch (item)
+            {
+                case RdlSubreportItem subreport:
+                    yield return subreport;
+                    break;
+                case RdlRectangle rectangle:
+                    foreach (var inner in SubreportItems(rectangle.ReportItems))
+                    {
+                        yield return inner;
+                    }
+
+                    break;
+                case RdlTablix tablix:
+                    foreach (var inner in SubreportItems(tablix.Rows.SelectMany(row => row.Cells).Select(cell => cell.Contents).OfType<RdlReportItem>()))
+                    {
+                        yield return inner;
+                    }
+
+                    break;
+            }
+        }
+    }
+
+    /// <summary>A shown subreport item: its parameters evaluated here (a failing one is null, with a warning), then the
+    /// subreport evaluated for this instance by its own evaluator.</summary>
+    private RdlEvaluatedSubreport Subreport(RdlSubreportItem item, Color? background, Context context)
+    {
+        ValueList<RdlEvaluatedParameter> parameters = [.. item.Parameters.Select(parameter => new RdlEvaluatedParameter(parameter.Name, Value(parameter.Value, context, item.Frame.Name, "parameter " + parameter.Name, $"The parameter '{parameter.Name}' of '{item.Frame.Name}'")))];
+        var evaluator = _shared.Evaluators.TryGetValue(item.ReportName, out var found) ? found : throw new InvalidOperationException("The subreport " + item.ReportName + " was not checked.");
+        Steps++;
+        if (++_shared.Instances > MaxSubreportInstances)
+        {
+            throw new Fatal(Problem(RdlErrorCodes.Data.Subreport, $"The subreport item '{InputQuote.Of(item.Frame.Name)}' would be subreport instance {_shared.Instances.ToString(CultureInfo.InvariantCulture)}; at most {MaxSubreportInstances.ToString(CultureInfo.InvariantCulture)} subreport instances are evaluated.", item.Frame.Name, item.Frame.Position));
+        }
+
+        var (body, noRows) = evaluator.Instance(item, parameters, this);
+        return new RdlEvaluatedSubreport(item, RdlHiding.Shown, background, parameters) { Report = evaluator._report, Body = body, NoRows = noRows };
+    }
+
+    /// <summary>
+    /// One instance of this subreport: when every dataset the caller gives it has no rows, nothing (measured,
+    /// <c>sub-body-no-rows</c>, <c>sub-nodata-*</c>: it prints nothing and takes no height; a subreport given no dataset
+    /// prints). The datasets that count are those the definition declares and the caller gives: a dataset the definition
+    /// does not declare is ignored, as everywhere; otherwise its parameters from the values the item passes, else their defaults (<c>sub-param-values</c>,
+    /// <c>sub-param-default</c>), its datasets filtered again on them, and its body's items. A value the parameter does not
+    /// take (a null where it is not <c>Nullable</c>, an empty text where it does not <c>AllowBlank</c>, no whole number for an
+    /// <c>Integer</c>) is a problem of the item, once, and the instance is left empty.
+    /// </summary>
+    private (ValueList<RdlEvaluatedItem> Body, bool NoRows) Instance(RdlSubreportItem item, ValueList<RdlEvaluatedParameter> passed, RdlEvaluator holder)
+    {
+        var given = _given!;
+        if (_sources.Count > 0 && _sources.Values.All(source => source.All.Count == 0))
+        {
+            return ([], true);
+        }
+
+        _parameters.Clear();
+        var fits = true;
+        foreach (var parameter in _report.Parameters)
+        {
+            var at = passed.FirstOrDefault(value => value.Name == parameter.Name);
+            string? text;
+            if (at is not null)
+            {
+                if (parameter.DataType == RdlDataType.Integer && (at.Value.Kind == RdlValueKind.Int32 || (at.Value.Kind == RdlValueKind.Int64 && at.Value.Int64 is >= int.MinValue and <= int.MaxValue)))
+                {
+                    _parameters[parameter.Name] = at.Value.Kind == RdlValueKind.Int32 ? at.Value.Int32 : (int)at.Value.Int64;
+                    continue;
+                }
+
+                // Not measured: a value of another type than the parameter's, here as its text in the holder's language.
+                text = at.Value.IsNull ? null : at.Value.Kind == RdlValueKind.String ? at.Value.String : RdlText.Convert(at.Value, holder._language);
+            }
+            else
+            {
+                text = parameter.DefaultValues is { Count: > 0 } defaults ? defaults[0]?.Value : null;
+            }
+
+            var problem = text is null && parameter.Nullable != true ? "a null, but it is not Nullable"
+                : text is { Length: 0 } && parameter.DataType == RdlDataType.String && parameter.AllowBlank != true ? "an empty text, but it does not AllowBlank"
+                : null;
+            if (problem is null && text is not null && parameter.DataType == RdlDataType.Integer)
+            {
+                if (int.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, NumberFormatInfo.InvariantInfo, out var number))
+                {
+                    _parameters[parameter.Name] = number;
+                    continue;
+                }
+
+                problem = $"'{InputQuote.Of(text)}', which is no whole number of 32 bits";
+            }
+
+            if (problem is not null)
+            {
+                fits = false;
+                holder.Report(RdlErrorCodes.Data.Subreport, $"The subreport item '{InputQuote.Of(item.Frame.Name)}' gives the parameter '{InputQuote.Of(parameter.Name)}' of the subreport '{InputQuote.Of(given.Name)}' {problem}.", item.Frame.Name, item.Frame.Position);
+                continue;
+            }
+
+            _parameters[parameter.Name] = text;
+        }
+
+        if (!fits)
+        {
+            return ([], false);
+        }
+
+        _scoped.Clear();
+        foreach (var source in _sources.Values)
+        {
+            source.Rows = DataSetRows(source);
+        }
+
+        var none = new Context(null, []);
+        var body = _report.DataSets.Count == 1 && _sources.TryGetValue(_report.DataSets[0].Name, out var only) ? new Context(only, only.Rows) : none;
+        return (Items(_report.Body.ReportItems, body), false);
+    }
+
+    /// <summary>A problem found while evaluating an instance, kept once however many instances share it.</summary>
+    private void Report(ErrorCode code, string message, string value, TextPosition position)
+    {
+        if (_shared.Reported.Add((_report.SourceName, position, message)))
+        {
+            _shared.Problems.Add(Problem(code, message, value, position));
+        }
+    }
+
+    /// <summary>The rows of a subreport's dataset for one instance: its filters on the instance's parameters. A dataset
+    /// with one filter whose expression reads only fields and constants and whose value only parameters and constants
+    /// finds its rows by the value (<see cref="FilterIndex"/>), so the work of a subreport per table row grows with the
+    /// rows, not with their square; the rows, their order and the errors are those of <see cref="Filter"/>.</summary>
+    private List<RdlValue[]> DataSetRows(Source source)
+    {
+        var filters = source.Definition.Filters;
+        if (filters.Count != 1 || source.All.Count == 0)
+        {
+            return Filter(source.All, source, filters, "dataset", source.Definition.Name);
+        }
+
+        if (!source.Indexed)
+        {
+            source.Indexed = true;
+            source.Index = FilterIndex.Build(this, source, filters[0]);
+        }
+
+        if (source.Index is not { } index)
+        {
+            return Filter(source.All, source, filters, "dataset", source.Definition.Name);
+        }
+
+        var filter = filters[0];
+        RdlValue right;
+        try
+        {
+            right = filter.Value.IsExpression ? Evaluate(filter.Value.Expression!, new Context(source, [source.All[0]])) : filter.Value.Value;
+        }
+        catch (RdlFailure failure)
+        {
+            throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The filter of the dataset '{InputQuote.Of(source.Definition.Name)}' fails: {failure.Message}", filter.Expression.Text.Trim(), filter.Expression.Position));
+        }
+
+        if (index.Mismatch(right) is { } kind)
+        {
+            throw new Fatal(Problem(RdlErrorCodes.Invalid.Expression, $"The filter of the dataset '{InputQuote.Of(source.Definition.Name)}' compares data of types {RdlFailure.Name(kind)} and {RdlFailure.Name(right.Kind)}, which do not compare.", filter.Expression.Text.Trim(), filter.Expression.Position));
+        }
+
+        var rows = index.Rows(right);
+        Steps += rows.Count + 1;
+        return [.. rows.Select(row => source.All[row])];
+    }
+
+    /// <summary>The rows of a dataset by the value of a filter's expression, compared as <see cref="FilterEqual"/>
+    /// compares: nulls together, strings ignoring case (<see cref="StringComparer.OrdinalIgnoreCase"/>), every other value
+    /// by <see cref="KeyOf"/>; each list in row order. It also keeps the first row of each type, to refuse a value of a
+    /// type that does not compare at the row where <see cref="Filter"/> would.</summary>
+    private sealed class FilterIndex
+    {
+        private readonly List<int> _nulls = [];
+        private readonly Dictionary<string, List<int>> _strings = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<(RdlValueKind Kind, object? Value), List<int>> _others = [];
+        private readonly Dictionary<RdlValueKind, int> _firstOfKind = [];
+
+        /// <summary>The index, or null when the filter does not allow one (its expression reads a parameter or an
+        /// aggregate, its value a field or an aggregate) or its expression fails on a row (left to <see cref="Filter"/>,
+        /// which fails there).</summary>
+        public static FilterIndex? Build(RdlEvaluator evaluator, Source source, RdlFilter filter)
+        {
+            if (filter.Expression.Expression is { } expression && Reads(expression, fields: true) is not true
+                || filter.Value.Expression is { } value && Reads(value, fields: false) is not true)
+            {
+                return null;
+            }
+
+            var index = new FilterIndex();
+            for (var row = 0; row < source.All.Count; row++)
+            {
+                RdlValue left;
+                try
+                {
+                    left = filter.Expression.Expression is { } given ? evaluator.Evaluate(given, new Context(source, [source.All[row]])) : filter.Expression.Value;
+                }
+                catch (RdlFailure)
+                {
+                    return null;
+                }
+
+                evaluator.Steps++;
+                index._firstOfKind.TryAdd(left.Kind, row);
+                var list = left.IsNull ? index._nulls
+                    : left.Kind == RdlValueKind.String ? (index._strings.TryGetValue(left.String, out var strings) ? strings : index._strings[left.String] = [])
+                    : index._others.TryGetValue(KeyOf(left), out var others) ? others : index._others[KeyOf(left)] = [];
+                list.Add(row);
+            }
+
+            return index;
+        }
+
+        /// <summary>Whether an expression reads only constants and fields (<paramref name="fields"/>) or only constants
+        /// and parameters: true when it does, false otherwise.</summary>
+        private static bool Reads(RdlExpression expression, bool fields) =>
+            expression switch
+            {
+                RdlFieldReference => fields,
+                RdlParameterReference => !fields,
+                RdlNot not => Reads(not.Operand, fields),
+                RdlBinary binary => Reads(binary.Left, fields) && Reads(binary.Right, fields),
+                RdlCall { Function: RdlFunction.CStr } call => Reads(call.Argument!, fields),
+                RdlCall => false,
+                _ => true,
+            };
+
+        /// <summary>The type of the first row whose value does not compare with <paramref name="right"/>; null when
+        /// every row's does.</summary>
+        public RdlValueKind? Mismatch(RdlValue right)
+        {
+            if (right.IsNull)
+            {
+                return null;
+            }
+
+            var first = _firstOfKind.Where(entry => !Comparable(Sample(entry.Key), right)).OrderBy(entry => entry.Value).Select(entry => (RdlValueKind?)entry.Key).FirstOrDefault();
+            return first;
+        }
+
+        /// <summary>The rows equal to <paramref name="right"/>, in row order.</summary>
+        public IReadOnlyList<int> Rows(RdlValue right) =>
+            right.IsNull ? _nulls
+            : right.Kind == RdlValueKind.String ? (_strings.TryGetValue(right.String, out var strings) ? strings : [])
+            : _others.TryGetValue(KeyOf(right), out var others) ? others : [];
+
+        private static RdlValue Sample(RdlValueKind kind) => kind switch
+        {
+            RdlValueKind.Null => RdlValue.Null,
+            RdlValueKind.String => string.Empty,
+            RdlValueKind.Boolean => false,
+            RdlValueKind.Int32 => 0,
+            RdlValueKind.Int64 => 0L,
+            RdlValueKind.Decimal => 0m,
+            RdlValueKind.Double => 0d,
+            _ => DateTime.MinValue,
         };
     }
 
@@ -666,6 +1119,7 @@ internal sealed class RdlEvaluator
         var kept = new List<RdlValue[]>();
         foreach (var row in rows)
         {
+            Steps++;
             var context = new Context(source, [row]);
             var keep = true;
             foreach (var filter in filters)

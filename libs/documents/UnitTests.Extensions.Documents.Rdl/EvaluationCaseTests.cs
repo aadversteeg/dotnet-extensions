@@ -213,6 +213,60 @@ public class EvaluationCaseTests
 
     private static int Lines(string text) => text.Split("\\n").Length;
 
+    /// <summary>The subreport cases (<c>sub-*.json</c>), evaluated with their subreports.</summary>
+    public static TheoryData<string> SubreportCases => [.. Directory.GetFiles(ReferenceCaseTests.CasesFolder, "sub-*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>().Order(StringComparer.Ordinal)];
+
+    /// <summary>The subreport cases where the reference prints a message in the item's box: a subreport that cannot be
+    /// shown is an error here.</summary>
+    private static readonly HashSet<string> SubreportMessages = new(StringComparer.Ordinal)
+    {
+        "sub-msg-cell", "sub-msg-sizes", "sub-name-unknown", "sub-param-missing", "sub-param-undeclared",
+    };
+
+    /// <summary>
+    /// Every subreport case prints the texts of the print: every text of the main report and of each subreport instance,
+    /// with the parameters its item passes, its datasets filtered on them and its language (<c>sub-param-values</c>,
+    /// <c>sub-param-default</c>, <c>sub-language*</c>, <c>sub-nested</c>, <c>sub-table-rows</c>). The print lists its texts by
+    /// their places on the page and instances lie beside each other, so the texts are compared as sorted lists; over pages,
+    /// where the page header and footer print on every page, as the set of texts. A case where the reference prints a
+    /// message is refused with <see cref="RdlErrorCodes.Data.Subreport"/>.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SubreportCases))]
+    public void Subreport_case_prints_the_texts_of_the_print(string name)
+    {
+        var (evaluation, readError, _) = Run(name);
+        readError.Should().BeNull(readError?.Message);
+        if (SubreportMessages.Contains(name))
+        {
+            evaluation!.Result.IsFailure.Should().BeTrue();
+            evaluation.Result.Error.Parts().Select(part => part.Code).Should().OnlyContain(code => code == RdlErrorCodes.Data.Subreport);
+            return;
+        }
+
+        evaluation!.Result.IsSuccess.Should().BeTrue(evaluation.Result.IsFailure ? string.Join(" | ", evaluation.Result.Error.Parts().Select(part => $"{part.Code} {part.Message}")) : string.Empty);
+        var texts = ReferenceData.Printing(evaluation.Result.Value).Select(box => ReferenceData.AsMeasured(box.Text)).Where(text => text.Length > 0).ToList();
+        var measured = ReferenceData.MeasuredTexts(name);
+        if (name.StartsWith("sub-page-", StringComparison.Ordinal))
+        {
+            texts.ToHashSet().Should().BeEquivalentTo(measured.ToHashSet());
+        }
+        else if (Overlapping.Contains(name))
+        {
+            Characters(texts).Should().Be(Characters(measured));
+        }
+        else
+        {
+            texts.Order(StringComparer.Ordinal).Should().Equal(measured.Order(StringComparer.Ordinal));
+        }
+    }
+
+    /// <summary>The cases whose boxes overlap on one line, which the print's text list joins into one text
+    /// (<c>sub-body-zindex</c>: <c>I2X2</c>): compared by their characters.</summary>
+    private static readonly HashSet<string> Overlapping = new(StringComparer.Ordinal) { "sub-body-zindex" };
+
+    private static string Characters(IEnumerable<string> texts) => new([.. string.Concat(texts).Where(character => !char.IsWhiteSpace(character)).Order()]);
+
     [Theory]
     [MemberData(nameof(Cases))]
     public void Case_prints_error_where_the_reference_warns(string name)

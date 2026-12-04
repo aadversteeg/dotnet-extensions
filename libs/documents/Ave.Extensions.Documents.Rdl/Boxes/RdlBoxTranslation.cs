@@ -41,11 +41,22 @@ internal sealed class RdlBoxTranslation
 
     private readonly RdlReport _report;
     private readonly FontSet _fonts;
+
+    // The definition whose items are translated: the main report's, or a subreport's inside its item (its file for the
+    // places, its embedded images, its language).
+    private RdlReport _source;
+    private string? _language;
+
+    // The main report's language: a subreport without its own prints in it, also inside another subreport.
+    private readonly string? _mainLanguage;
+
+    // The width of each item after the sideways rule, found once (Across).
+    private readonly Dictionary<RdlEvaluatedItem, double> _widths = new(ReferenceEqualityComparer.Instance);
     private readonly List<Error> _problems = [];
     private readonly List<TrueTypeFont> _used = [];
     private readonly Dictionary<(string Family, int Weight, bool Italic), bool> _checked = [];
     private readonly Dictionary<(string Family, int Weight, bool Italic), TrueTypeFont> _faces = [];
-    private readonly Dictionary<string, Result<ImageData, Error>> _images = new(StringComparer.Ordinal);
+    private readonly Dictionary<(RdlReport Report, string Name), Result<ImageData, Error>> _images = [];
     private int _next = 1;
 
     /// <summary>The table rows translated on this thread, for the tests of bounded work: a table whose printed rows do not
@@ -56,6 +67,9 @@ internal sealed class RdlBoxTranslation
     private RdlBoxTranslation(RdlReport report, FontSet fonts)
     {
         _report = report;
+        _source = report;
+        _language = report.Language is { IsExpression: false } constant && constant.Value.Length > 0 ? constant.Value : null;
+        _mainLanguage = _language;
         _fonts = fonts;
     }
 
@@ -69,20 +83,14 @@ internal sealed class RdlBoxTranslation
         {
             switch (warning.Kind)
             {
-                case RdlWarningKind.Expression or RdlWarningKind.Aggregate when warning.OfTextRun:
-                    translation._problems.Add(translation.Problem(RdlErrorCodes.Data.Expression, $"The value of '{InputQuote.Of(warning.ItemName)}' fails on the data, where ReportViewer prints #Error: {warning.Message}", warning.ItemName, warning.Position));
-                    break;
                 case RdlWarningKind.Expression or RdlWarningKind.Aggregate:
-                    // Not measured: what ReportViewer does with a failing background colour, image name or subreport
-                    // parameter (no reference case). A failing value expression is an error, so it fails here too,
-                    // with the evaluator's own words for what failed, never the #Error of a text run.
-                    translation._problems.Add(translation.Problem(RdlErrorCodes.Data.Expression, $"An expression of '{InputQuote.Of(warning.ItemName)}' fails on the data: {warning.Message}", warning.ItemName, warning.Position));
+                    translation._problems.Add(warning.ToError(translation._report.SourceName));
                     break;
                 case RdlWarningKind.MissingField:
-                    diagnostics.Add(translation.Problem(RdlErrorCodes.Data.Field, warning.Message, warning.ItemName, warning.Position));
+                    diagnostics.Add(translation.Problem(RdlErrorCodes.Data.Field, warning.Subreport is null ? warning.Message : $"In the subreport '{InputQuote.Of(warning.Subreport)}': {warning.Message}", warning.ItemName, warning.Position, warning.SourceName));
                     break;
                 default:
-                    diagnostics.Add(translation.Problem(RdlErrorCodes.Invalid.Value, warning.Message, warning.ItemName, warning.Position));
+                    diagnostics.Add(translation.Problem(RdlErrorCodes.Invalid.Value, warning.Subreport is null ? warning.Message : $"In the subreport '{InputQuote.Of(warning.Subreport)}': {warning.Message}", warning.ItemName, warning.Position, warning.SourceName));
                     break;
             }
         }
@@ -93,15 +101,16 @@ internal sealed class RdlBoxTranslation
             : Result<RdlBoxes, Error>.Success(new RdlBoxes(document, new FontSet([.. translation._used]), [.. DiagnosticLimits.Kept(diagnostics, _ => false)]));
     }
 
-    private Error Problem(ErrorCode code, string message, string value, TextPosition position) =>
-        new Error(code, message).With(ErrorMetadataKeys.Value, InputQuote.Data(value)).WithSource(_report.SourceName, position);
+    private Error Problem(ErrorCode code, string message, string value, TextPosition position, string? sourceName = null) =>
+        new Error(code, message).With(ErrorMetadataKeys.Value, InputQuote.Data(value)).WithSource(sourceName ?? _source.SourceName, position);
+
 
     private void Refuse(string what, string message, TextPosition position) =>
         _problems.Add(Problem(RdlErrorCodes.Unsupported.Layout, message, what, position));
 
     private NodeId Next() => new(_next++);
 
-    private SourceLocation At(TextPosition position) => new SourceLocation(_report.SourceName, position.Line) { Column = position.Column };
+    private SourceLocation At(TextPosition position) => new SourceLocation(_source.SourceName, position.Line) { Column = position.Column };
 
     // ---- The page and the body ---------------------------------------------------------------------------------------
 
@@ -128,10 +137,11 @@ internal sealed class RdlBoxTranslation
 
         pageStyle = Sections(pageStyle, Section(page?.PageHeader, evaluated.PageHeader, "PageHeader"), Section(page?.PageFooter, evaluated.PageFooter, "PageFooter"));
         var body = _report.Body;
-        var bodyWidth = _report.Width.Length.Points;
+        var bodyWidth = Widened(evaluated.Body, _report.Width.Length.Points);
         if (bodyWidth > areaWidth + Tolerance)
         {
-            Refuse("Width", $"The body is {Points(bodyWidth)} wide, wider than the page less its margins ({Points(areaWidth)}); pages across are not laid out yet.", _report.Width.Position);
+            var widened = bodyWidth > _report.Width.Length.Points + Tolerance ? " with the subreports it holds" : string.Empty;
+            Refuse("Width", $"The body is {Points(bodyWidth)} wide{widened}, wider than the page less its margins ({Points(areaWidth)}); pages across are not laid out yet.", _report.Width.Position);
         }
 
         var language = _report.Language is { IsExpression: false } constant && constant.Value.Length > 0 ? constant.Value : null;
@@ -145,7 +155,7 @@ internal sealed class RdlBoxTranslation
         var bodyBox = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
             BoxStyle.Initial with
             {
-                Placement = new Placement(Length.Zero, Length.Zero, _report.Width.Length, body.Height.Length) { Order = int.MinValue },
+                Placement = new Placement(Length.Zero, Length.Zero, bodyWidth > _report.Width.Length.Points + Tolerance ? Length.FromPoints(bodyWidth) : _report.Width.Length, body.Height.Length) { Order = int.MinValue },
                 PlacedGrowth = growth,
             },
             Items(evaluated.Body, 0), At(body.Position));
@@ -260,7 +270,162 @@ internal sealed class RdlBoxTranslation
             ranks[order[rank]] = rank;
         }
 
-        return [.. items.Select((item, index) => Item(item, offset, ranks[index]))];
+        var across = Across(items);
+        return [.. items.Select((item, index) => Item(item, offset, ranks[index], across[index]))];
+    }
+
+    // ---- Across: the sideways rule -----------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The places across of the items of one container (README of the reference, "A subreport in the body"): an item moves
+    /// right by the rightmost new right edge of the items that end left of it (their designed right edge not right of its
+    /// designed left edge, at any height) less their rightmost designed right edge, the rule of pushing down the page turned
+    /// on its side; with none it stays (<c>sub-body-place</c>, <c>-wide</c>, <c>-across</c>, <c>-across-narrow</c>,
+    /// <c>-border</c>). Only a change of width moves anything, and only a subreport, or a container that widens to hold one,
+    /// changes width (<see cref="WidthOf"/>), so a report without subreports keeps every place. Widths never depend on the
+    /// text, so the translation places across itself and the layout gets the places as they are; the pushing down the page
+    /// stays the layout's. Bounded work: as the layout's pushing, a sort by designed left and a heap of the items left of the
+    /// next one by designed right edge.
+    /// </summary>
+    /// <param name="items">The items in definition order.</param>
+    /// <returns>Each item's new left and width, in its container.</returns>
+    private (double Left, double Width)[] Across(IReadOnlyList<RdlEvaluatedItem> items)
+    {
+        var across = new (double Left, double Width)[items.Count];
+        var waiting = new PriorityQueue<int, double>();
+        var (any, rightmostNew, rightmostDesigned) = (false, double.NegativeInfinity, double.NegativeInfinity);
+        foreach (var index in Enumerable.Range(0, items.Count).OrderBy(i => LeftOf(items[i].Definition)).ThenBy(i => i))
+        {
+            var left = LeftOf(items[index].Definition);
+            while (waiting.TryPeek(out var before, out var right) && right <= left + Tolerance)
+            {
+                waiting.Dequeue();
+                (any, rightmostNew, rightmostDesigned) = (true, Math.Max(rightmostNew, across[before].Left + across[before].Width), Math.Max(rightmostDesigned, right));
+            }
+
+            across[index] = (any ? left + (rightmostNew - rightmostDesigned) : left, WidthOf(items[index]));
+            waiting.Enqueue(index, left + DesignedWidth(items[index].Definition));
+        }
+
+        return across;
+    }
+
+    private static double LeftOf(RdlReportItem item) => item.Frame.Left?.Length.Points ?? 0;
+
+    /// <summary>The designed width of an item: a table's is the sum of its columns, whatever its <c>Width</c> (it moves
+    /// nothing across by the difference: <c>sub-side-table-width</c>).</summary>
+    private static double DesignedWidth(RdlReportItem item) =>
+        item is RdlTablix tablix ? tablix.ColumnWidths.Sum(width => width.Length.Points) : item.Frame.Width?.Length.Points ?? 0;
+
+    /// <summary>The width of an item after the sideways rule: a shown subreport the width of its body
+    /// (<see cref="BodyWidth"/>), a rectangle that holds one as wide as <see cref="Widened"/> says, a table as wide as its
+    /// columns (<see cref="Columns"/>); every other item, and a hidden one, its designed width.</summary>
+    private double WidthOf(RdlEvaluatedItem item)
+    {
+        if (_widths.TryGetValue(item, out var known))
+        {
+            return known;
+        }
+
+        var designed = DesignedWidth(item.Definition);
+        var width = item.Hiding != RdlHiding.Shown ? designed : item switch
+        {
+            RdlEvaluatedSubreport { NoRows: false, Report: { } report } subreport => BodyWidth(report, subreport.Body),
+            RdlEvaluatedRectangle rectangle => Widened(rectangle.Items, designed),
+            RdlEvaluatedTablix tablix => Columns(tablix).Sum(),
+            _ => designed,
+        };
+        _widths[item] = width;
+        return width;
+    }
+
+    /// <summary>Whether an item is left out of the sizes of its container: hidden by an expression, a table hidden so, a
+    /// subreport whose datasets have no rows (each a box of no height).</summary>
+    private static bool Collapsed(RdlEvaluatedItem item) => item.Hiding == RdlHiding.Expression || item is RdlEvaluatedSubreport { NoRows: true };
+
+    /// <summary>The width of a subreport's body: the definition's <c>Width</c>, or the right edge of its rightmost item after
+    /// the sideways rule where that lies further out (<c>sub-body-wide</c>, <c>sub-body-across-narrow</c>; an item hidden in
+    /// an instance does not count, <c>sub-wide-cell-mixed</c>). The main report's body widens as a rectangle does
+    /// (<see cref="Widened"/>): with <c>ConsumeContainerWhitespace</c> false a subreport that pushes the items right of it
+    /// widens the body by as much, and a body wider than the page needs pages across (<c>sub-wide-rect-consume-false</c>,
+    /// <c>sub-page-wide</c>), which are refused.</summary>
+    private double BodyWidth(RdlReport report, IReadOnlyList<RdlEvaluatedItem> items)
+    {
+        var width = report.Width.Length.Points;
+        var across = Across(items);
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (!Collapsed(items[i]))
+            {
+                width = Math.Max(width, across[i].Left + across[i].Width);
+            }
+        }
+
+        return width;
+    }
+
+    /// <summary>Whether any item moved across or changed width.</summary>
+    private static bool Changed(IReadOnlyList<RdlEvaluatedItem> items, (double Left, double Width)[] across) =>
+        Enumerable.Range(0, items.Count).Any(i => Math.Abs(across[i].Left - LeftOf(items[i].Definition)) > Tolerance || Math.Abs(across[i].Width - DesignedWidth(items[i].Definition)) > Tolerance);
+
+    /// <summary>
+    /// The width of a rectangle whose children changed width or moved across, by the rule of
+    /// <c>ConsumeContainerWhitespace</c> turned on its side (the main report's setting): with true its right edge is the
+    /// further of its designed right edge, moved left by as much as its children's rightmost right edge moved left, and its
+    /// rightmost child's right edge; with false it moves by as much as the rightmost right edge of its children moved
+    /// (<c>sub-wide-rect</c>, <c>-consume-false</c>, <c>sub-wide-rect-apart</c>, <c>-consume-false</c>). A rectangle whose
+    /// children all keep their places across keeps its width.
+    /// </summary>
+    private double Widened(IReadOnlyList<RdlEvaluatedItem> children, double width)
+    {
+        var across = Across(children);
+        if (children.Count == 0 || !Changed(children, across))
+        {
+            return width;
+        }
+
+        var designed = Enumerable.Range(0, children.Count).Max(i => LeftOf(children[i].Definition) + DesignedWidth(children[i].Definition));
+        var now = Enumerable.Range(0, children.Count).Max(i => across[i].Left + across[i].Width);
+        var moved = now - designed;
+        return _report.ConsumeContainerWhitespace == true ? Math.Max(width + Math.Min(0, moved), now) : width + moved;
+    }
+
+    /// <summary>The widths of a table's columns: a column that holds a subreport is as wide as the widest of its
+    /// instances' bodies where that is wider, on every row (<c>sub-wide-cell</c>, <c>sub-wide-cell-mixed</c>), and a list's
+    /// column as wide as its widest block (<c>sub-wide-list</c>); the columns after it move with it. Cells that span columns
+    /// do not widen them (not measured).</summary>
+    private double[] Columns(RdlEvaluatedTablix tablix)
+    {
+        var designed = tablix.Tablix.ColumnWidths.Select(width => width.Length.Points).ToArray();
+        var widths = designed.ToArray();
+        foreach (var row in tablix.Rows.Where(row => row.Hiding == RdlHiding.Shown))
+        {
+            var column = 0;
+            foreach (var cell in row.Cells)
+            {
+                if (column < widths.Length && Math.Max(1, cell.Definition.ColSpan) == 1 && cell.Contents is { Hiding: RdlHiding.Shown } contents)
+                {
+                    widths[column] = Math.Max(widths[column], contents switch
+                    {
+                        RdlEvaluatedSubreport { NoRows: false } => WidthOf(contents),
+                        RdlEvaluatedRectangle block => Block(block, designed[column]),
+                        _ => 0,
+                    });
+                }
+
+                column++;
+            }
+        }
+
+        return widths;
+    }
+
+    /// <summary>The width of a list's block of a column <paramref name="width"/> wide: the right edge of its rightmost
+    /// child where that lies further out, once a child changed width or moved across (<c>sub-wide-list</c>).</summary>
+    private double Block(RdlEvaluatedRectangle block, double width)
+    {
+        var across = Across(block.Items);
+        return Changed(block.Items, across) ? Math.Max(width, across.Max(place => place.Left + place.Width)) : width;
     }
 
     /// <summary>
@@ -293,13 +458,14 @@ internal sealed class RdlBoxTranslation
     /// <param name="item">The evaluated item.</param>
     /// <param name="offset">The designed top of its container below the body's top.</param>
     /// <param name="order">Its place in the drawing order of its container (<see cref="DrawingOrder"/>).</param>
-    private Node Item(RdlEvaluatedItem item, double offset, int order)
+    /// <param name="across">Its left and width after the sideways rule (<see cref="Across"/>).</param>
+    private Node Item(RdlEvaluatedItem item, double offset, int order, (double Left, double Width) across)
     {
         var frame = item.Definition.Frame;
         var placement = new Placement(
-            frame.Left?.Length ?? Length.Zero,
+            Math.Abs(across.Left - LeftOf(item.Definition)) > Tolerance ? Length.FromPoints(across.Left) : frame.Left?.Length ?? Length.Zero,
             frame.Top?.Length ?? Length.Zero,
-            frame.Width?.Length ?? Length.Zero,
+            item is not RdlEvaluatedTablix && Math.Abs(across.Width - DesignedWidth(item.Definition)) > Tolerance ? Length.FromPoints(across.Width) : frame.Width?.Length ?? Length.Zero,
             frame.Height?.Length ?? Length.Zero)
         {
             Order = order,
@@ -329,9 +495,79 @@ internal sealed class RdlBoxTranslation
                 return Image(image, style with { Padding = PaddingOf(frame.Style) });
             case RdlEvaluatedTablix tablix:
                 return Table(tablix, offset + (frame.Top?.Length.Points ?? 0), style with { Placement = placement with { Grows = true, Height = Length.FromPoints(tablix.Tablix.Rows.Sum(row => row.Height.Length.Points)) } });
+            case RdlEvaluatedSubreport { NoRows: true }:
+                // Every dataset it is given has no rows: nothing prints, a box of no height at its top, as an item hidden
+                // by an expression (sub-body-no-rows, sub-nodata-*).
+                return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Placement = placement with { Hiding = PlacedHiding.NoHeight } }, [], At(frame.Position));
+            case RdlEvaluatedSubreport subreport:
+                return Subreport(subreport, style, across.Width, offset + (frame.Top?.Length.Points ?? 0));
             default:
-                Refuse(frame.Name, $"The subreport '{InputQuote.Of(frame.Name)}' is not laid out yet.", frame.Position);
-                return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Placement = placement }, [], At(frame.Position));
+                throw new InvalidOperationException("Unknown report item " + item.GetType().Name);
+        }
+    }
+
+    /// <summary>
+    /// A subreport in a body, a rectangle or a list's block (README of the reference, "A subreport in the body"): only the
+    /// subreport's body prints, at the item's top left corner, with its fill, its items and its border; the item takes the
+    /// body's size, larger or smaller than designed, and pushes what lies under it from its designed bottom, by the rule of
+    /// one page. The item is a placed box at its designed height whose growth fills its free space first
+    /// (<see cref="PlacedGrowth.FillsFreeSpace"/>), holding the body at its top left and a child of no height as high as
+    /// the item (<see cref="PlacedHiding.NoHeight"/>): its new bottom is then always the body's, whatever the designed sizes
+    /// of the two (the lowest designed bottom of its children is the further of the body's and the item's, so a body that
+    /// ends higher pulls the item up, and one that ends lower is its lowest new bottom). The body grows by the main
+    /// report's <c>ConsumeContainerWhitespace</c>, not its own (<c>sub-consume-*</c>); its border lies on its own box, 0.25
+    /// pt inside, the item's border on the same box after it (<c>sub-body-inner-border</c>, <c>-double-border</c>). Its text
+    /// lies on the grid of the main report's body, as every text of the page does (<c>sub-body-grid</c>). Over pages it is
+    /// cut as a rectangle is, and <c>KeepTogether</c> moves it by its body as laid out (<c>sub-page-cross-keep</c>,
+    /// <c>sub-page-content-cross-keep</c>).
+    /// </summary>
+    /// <param name="subreport">The evaluated instance.</param>
+    /// <param name="style">The item's style: its border, its place.</param>
+    /// <param name="width">The body's width (<see cref="BodyWidth"/>).</param>
+    /// <param name="offset">The item's designed top below the body's top.</param>
+    private Box Subreport(RdlEvaluatedSubreport subreport, BoxStyle style, double width, double offset)
+    {
+        var frame = subreport.Definition.Frame;
+        var placement = style.Placement!;
+        var body = Body(subreport, width, offset);
+        var floor = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow,
+            BoxStyle.Initial with { Placement = new Placement(Length.Zero, Length.Zero, Length.Zero, placement.Height) { Order = 1, Hiding = PlacedHiding.NoHeight } }, [], At(frame.Position));
+        return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
+            style with { PlacedGrowth = PlacedGrowth.FillsFreeSpace, Placement = placement with { Width = Length.FromPoints(width) } },
+            [body, floor], At(frame.Position));
+    }
+
+    /// <summary>The body of a subreport instance: a placed box at the top left of its container, the body's width and its
+    /// definition's height, growing by the main report's rule, with the body's fill and border; its items translated in the
+    /// subreport's own file and language (a subreport without a <c>Language</c> prints in the main report's).</summary>
+    private Box Body(RdlEvaluatedSubreport subreport, double width, double offset)
+    {
+        var report = subreport.Report!;
+        var style = report.Body.Style;
+        var (source, language) = (_source, _language);
+        _source = report;
+        _language = report.Language is { IsExpression: false } own ? (own.Value.Length > 0 ? own.Value : null) : _mainLanguage;
+        try
+        {
+            if (style?.BackgroundColor is { IsExpression: true } expression)
+            {
+                Refuse("BackgroundColor", $"The background colour of the body of the subreport '{InputQuote.Of(subreport.Subreport.ReportName)}' is an expression; only a constant colour is laid out on a body.", expression.Position);
+            }
+
+            return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
+                BoxStyle.Initial with
+                {
+                    Placement = new Placement(Length.Zero, Length.Zero, Length.FromPoints(width), report.Body.Height.Length),
+                    PlacedGrowth = Growth(),
+                    Background = style?.BackgroundColor is { IsExpression: false } fill ? fill.Value.Value : null,
+                    Border = BorderOf(style),
+                    BorderPlacement = BorderPlacement.CentredCutByContainer,
+                },
+                Items(subreport.Body, offset), At(report.Body.Position));
+        }
+        finally
+        {
+            (_source, _language) = (source, language);
         }
     }
 
@@ -382,7 +618,7 @@ internal sealed class RdlBoxTranslation
     {
         var box = textbox.Textbox;
         var paragraph = box.Paragraph;
-        var language = LanguageOf(box.Frame.Style) ?? LanguageOf(paragraph.Style) ?? (_report.Language is { IsExpression: false } report && report.Value.Length > 0 ? report.Value : null);
+        var language = LanguageOf(box.Frame.Style) ?? LanguageOf(paragraph.Style) ?? _language;
         var runs = new List<Node>();
         TextStyle? strut = null;
         foreach (var run in textbox.Runs)
@@ -509,7 +745,7 @@ internal sealed class RdlBoxTranslation
         }
         else
         {
-            _problems.Add(found.Error.WithSource(_report.SourceName, position));
+            _problems.Add(found.Error.WithSource(_source.SourceName, position));
         }
     }
 
@@ -521,15 +757,15 @@ internal sealed class RdlBoxTranslation
     private Node Image(RdlEvaluatedImage image, BoxStyle style)
     {
         var frame = image.Definition.Frame;
-        if (image.ImageName is not { } name || _report.EmbeddedImages.FirstOrDefault(embedded => embedded.Name == name) is not { } embedded)
+        if (image.ImageName is not { } name || _source.EmbeddedImages.FirstOrDefault(embedded => embedded.Name == name) is not { } embedded)
         {
             return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, style, [], At(frame.Position));
         }
 
-        if (!_images.TryGetValue(name, out var decoded))
+        if (!_images.TryGetValue((_source, name), out var decoded))
         {
-            decoded = ImageDecoder.Decode(embedded.Data).MapError(error => error.WithSource(_report.SourceName, embedded.Position));
-            _images[name] = decoded;
+            decoded = ImageDecoder.Decode(embedded.Data).MapError(error => error.WithSource(_source.SourceName, embedded.Position));
+            _images[(_source, name)] = decoded;
             if (decoded.IsFailure)
             {
                 _problems.Add(decoded.Error);
@@ -566,7 +802,7 @@ internal sealed class RdlBoxTranslation
     private Node Table(RdlEvaluatedTablix tablix, double top, BoxStyle style)
     {
         var definition = tablix.Tablix;
-        var widths = definition.ColumnWidths.Select(width => width.Length.Points).ToArray();
+        var widths = Columns(tablix);
         var rows = new List<Node>();
         var printed = tablix.Rows.Where(row => row.Hiding == RdlHiding.Shown).ToList();
         var members = Leaves(definition.RowMembers).ToList();
@@ -675,10 +911,22 @@ internal sealed class RdlBoxTranslation
                     [new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [inner], At(position))], At(position));
             }
 
+            case RdlEvaluatedSubreport { NoRows: true } empty:
+                return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, Decorated(cellStyle, empty) with { Span = new CellSpan(span, 1) }, [], At(position));
+            case RdlEvaluatedSubreport subreport:
+            {
+                // In a cell the body prints at the cell's top left at its own width, the row is as high as the larger of
+                // its designed height and the body, and the item's border lies on the cell's box, on every row
+                // (sub-table-rows, -border). KeepTogether keeps the row whole (sub-page-rows-keep).
+                // The item is the box of no designed height at the cell's top left that holds the body (Subreport): the
+                // painter takes it to the row's height (PagePainter), the body inside keeps its own.
+                var item = Subreport(subreport, BoxStyle.Initial with { Placement = new Placement(Length.Zero, Length.Zero, Length.Zero, Length.Zero) }, WidthOf(subreport), double.NegativeInfinity);
+                return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, Decorated(cellStyle, subreport) with { Span = new CellSpan(span, 1), BreakInside = KeptWhole(subreport) },
+                    [new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [item], At(position))], At(position));
+            }
+
             default:
-                var contents = cell.Contents.Definition.Frame;
-                Refuse(contents.Name, $"The subreport '{InputQuote.Of(contents.Name)}' is not laid out yet.", contents.Position);
-                return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, cellStyle, [], At(position));
+                throw new InvalidOperationException("Unknown report item " + cell.Contents.GetType().Name);
         }
     }
 }

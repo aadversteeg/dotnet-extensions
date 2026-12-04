@@ -46,6 +46,29 @@ internal sealed record RdlWarning(RdlWarningKind Kind, string ItemName, string M
     /// <summary>Whether the failing expression is a text run's value (which prints <c>#Error</c>), not a background
     /// colour, an image name or a subreport parameter.</summary>
     public bool OfTextRun { get; init; }
+
+    /// <summary>The file of the definition the item lies in (a subreport's own).</summary>
+    public string? SourceName { get; init; }
+
+    /// <summary>The subreport the item lies in; null in the main report.</summary>
+    public string? Subreport { get; init; }
+
+    /// <summary>Whether it is a failing value expression (<see cref="RdlWarningKind.Expression"/>,
+    /// <see cref="RdlWarningKind.Aggregate"/>), which fails the report.</summary>
+    public bool Fails => Kind is RdlWarningKind.Expression or RdlWarningKind.Aggregate;
+
+    /// <summary>The error of a failing value expression (<see cref="RdlErrorCodes.Data.Expression"/>): a text run's in the
+    /// words of ReportViewer's <c>#Error</c>, a background colour's, image name's or subreport parameter's in the
+    /// evaluator's own words (not measured: what ReportViewer does there; a failing value expression is an error).</summary>
+    /// <param name="sourceName">The main report's file, where the warning names none.</param>
+    public Error ToError(string sourceName)
+    {
+        var where = Subreport is null ? string.Empty : $" in the subreport '{InputQuote.Of(Subreport)}'";
+        var message = OfTextRun
+            ? $"The value of '{InputQuote.Of(ItemName)}'{where} fails on the data, where ReportViewer prints #Error: {Message}"
+            : $"An expression of '{InputQuote.Of(ItemName)}'{where} fails on the data: {Message}";
+        return new Error(RdlErrorCodes.Data.Expression, message).With(ErrorMetadataKeys.Value, InputQuote.Data(ItemName)).WithSource(SourceName ?? sourceName, Position);
+    }
 }
 
 /// <summary>An evaluated item: its definition, how it shows and its background (null: no fill). A hidden item keeps its
@@ -68,8 +91,19 @@ internal sealed record RdlEvaluatedImage(RdlImage Image, RdlHiding Hiding, Color
 
 internal sealed record RdlEvaluatedParameter(string Name, RdlValue Value);
 
-/// <summary>A subreport: its name and its evaluated parameters; nothing of the subreport itself.</summary>
-internal sealed record RdlEvaluatedSubreport(RdlSubreport Subreport, RdlHiding Hiding, Color? Background, ValueList<RdlEvaluatedParameter> Parameters) : RdlEvaluatedItem(Subreport, Hiding, Background);
+/// <summary>A subreport instance: its item, the parameters it passes, and the subreport's body evaluated for them (a
+/// hidden item: none of it).</summary>
+internal sealed record RdlEvaluatedSubreport(RdlSubreportItem Subreport, RdlHiding Hiding, Color? Background, ValueList<RdlEvaluatedParameter> Parameters) : RdlEvaluatedItem(Subreport, Hiding, Background)
+{
+    /// <summary>The subreport's definition; null when the item is hidden.</summary>
+    public RdlReport? Report { get; init; }
+
+    /// <summary>The items of the subreport's body for this instance, in definition order.</summary>
+    public ValueList<RdlEvaluatedItem> Body { get; init; }
+
+    /// <summary>Every dataset the caller gives the subreport has no rows: it prints nothing and takes no height.</summary>
+    public bool NoRows { get; init; }
+}
 
 /// <summary>A cell: its definition and its evaluated contents (null for a cell a span covers).</summary>
 internal sealed record RdlEvaluatedCell(RdlTablixCell Definition, RdlEvaluatedItem? Contents);

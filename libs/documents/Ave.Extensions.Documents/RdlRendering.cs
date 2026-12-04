@@ -51,10 +51,10 @@ public sealed record RdlRendered<T>(T Output, ValueList<Error> Diagnostics);
 /// <summary>
 /// The RDL front-end's pipeline in one call, beside <see cref="HtmlRendering"/>: a report read by
 /// <see cref="RdlReport.Parse(string, string?)"/> and the caller's data → boxes (<see cref="RdlBoxGenerator"/>) → pages
-/// (<see cref="DocumentLayout"/>) → PDF or PNG. Reports of one page without a page header or footer and without
-/// subreports (<see cref="RdlBoxGenerator"/> refuses the others); the body is one box that does not break, so content
-/// that grows past the page area when it is laid out is refused by the layout (<c>Documents.Layout.DoesNotFit</c>, at
-/// the page area's box), its message saying that the report needs a second page. Every entry returns the diagnostics beside its output (<see cref="RdlRendered{T}"/>).
+/// (<see cref="DocumentLayout"/>) → PDF or PNG. A report prints on as many pages as its body needs, with its page header
+/// and footer and the subreports the data gives (<see cref="RdlData.Subreports"/>); what <see cref="RdlBoxGenerator"/>
+/// refuses, such as a body wider than the page less its margins, fails the call. Every entry returns the diagnostics
+/// beside its output (<see cref="RdlRendered{T}"/>).
 /// </summary>
 public static class RdlRendering
 {

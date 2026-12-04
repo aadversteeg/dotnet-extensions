@@ -88,9 +88,9 @@ public static class RdlErrorCodes
         /// SourceColumn (the place inside the expression).</summary>
         public static readonly ErrorCode Function = _ / "Function";
 
-        /// <summary>A report the box generation does not lay out yet (<c>RdlBoxGenerator.Generate</c>): a page header or
-        /// footer, a subreport, a body wider than the page less its margins, content that needs a second page (a body, an
-        /// item or a table's printed rows below the page area), a body background given by an expression. Metadata:
+        /// <summary>A report the box generation does not lay out yet (<c>RdlBoxGenerator.Generate</c>): a body wider than the
+        /// page less its margins, also one a subreport widens (it needs pages across), a body, page header, page footer or
+        /// subreport body background given by an expression. Metadata:
         /// Value (what is refused), SourceFile, SourceLine, SourceColumn (the element that needs it).</summary>
         public static readonly ErrorCode Layout = _ / "Layout";
     }
@@ -124,5 +124,15 @@ public static class RdlErrorCodes
         /// failing background colour, image name or subreport parameter too (not measured in the reference).
         /// Metadata: Value (the box's name), SourceFile, SourceLine, SourceColumn.</summary>
         public static readonly ErrorCode Expression = _ / "Expression";
+
+        /// <summary>A subreport that cannot be shown, where the reference prints a message in the item's box: a
+        /// <c>Subreport</c> item whose <c>ReportName</c> the caller's <see cref="RdlData.Subreports"/> do not give, a name
+        /// they give twice, a parameter the subreport declares without a default that the item does not pass, a parameter
+        /// the item passes that the subreport does not declare or passes twice, a value the item passes that the parameter
+        /// does not take; a subreport that holds itself, at any depth, subreports nested deeper than 16 levels, more than
+        /// 100 000 subreport instances in one report, more than 2 000 000 items evaluated inside them. Every problem once,
+        /// however many instances share it. Metadata: Value (the item's name), SourceFile, SourceLine and SourceColumn of
+        /// the item in the report that holds it.</summary>
+        public static readonly ErrorCode Subreport = _ / "Subreport";
     }
 }

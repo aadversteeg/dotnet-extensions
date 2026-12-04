@@ -98,7 +98,7 @@ public class ParseTests
         box.Frame.ZIndex.Should().Be(2);
         box.Paragraph.Style!.TextAlign!.Value.Should().Be(RdlTextAlign.Center);
         box.Paragraph.TextRuns[0].Style!.FontWeight!.Value.Should().Be(RdlFontWeight.Bold);
-        var subreport = (RdlSubreport)((RdlRectangle)report.Body.ReportItems[1]).ReportItems[0];
+        var subreport = (RdlSubreportItem)((RdlRectangle)report.Body.ReportItems[1]).ReportItems[0];
         subreport.ReportName.Should().Be("Detail");
         subreport.Parameters[0].Name.Should().Be("Id");
     }
