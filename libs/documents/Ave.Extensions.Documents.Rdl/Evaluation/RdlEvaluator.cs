@@ -32,6 +32,12 @@ internal sealed class RdlEvaluator
     /// evaluation ends with <see cref="RdlErrorCodes.Data.Subreport"/> at the item of the instance that passes it.</summary>
     internal const int MaxSubreportInstances = 100_000;
 
+    /// <summary>The most report items one evaluation evaluates inside subreport instances: 2 000 000, twice a table of ten
+    /// thousand rows with a subreport of a hundred items each. Each costs about 140 bytes and 1.4 µs, so the cap holds an
+    /// evaluation to some 300 MB and a few seconds, where few instances of a heavy subreport would pass the instance cap;
+    /// past it the evaluation ends with <see cref="RdlErrorCodes.Data.Subreport"/> at the item that passes it.</summary>
+    internal const int MaxSubreportItems = 2_000_000;
+
     private readonly RdlReport _report;
     private readonly Shared _shared;
     private readonly RdlSubreport? _given;
@@ -73,6 +79,8 @@ internal sealed class RdlEvaluator
         public long Steps { get; set; }
 
         public int Instances { get; set; }
+
+        public int SubreportItems { get; set; }
 
         public Dictionary<string, RdlSubreport> Given { get; } = new(StringComparer.Ordinal);
 
@@ -395,6 +403,11 @@ internal sealed class RdlEvaluator
     private RdlEvaluatedItem Item(RdlReportItem item, Context context)
     {
         Steps++;
+        if (_given is not null && ++_shared.SubreportItems > MaxSubreportItems)
+        {
+            throw new Fatal(Problem(RdlErrorCodes.Data.Subreport, $"The item '{InputQuote.Of(item.Frame.Name)}' would be item {_shared.SubreportItems.ToString(CultureInfo.InvariantCulture)} evaluated inside subreport instances; at most {MaxSubreportItems.ToString(CultureInfo.InvariantCulture)} are evaluated.", item.Frame.Name, item.Frame.Position));
+        }
+
         if (item is RdlTablix tablix)
         {
             return Tablix(tablix);

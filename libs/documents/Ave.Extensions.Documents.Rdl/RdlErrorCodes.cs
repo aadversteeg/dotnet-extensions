@@ -130,7 +130,7 @@ public static class RdlErrorCodes
         /// they give twice, a parameter the subreport declares without a default that the item does not pass, a parameter
         /// the item passes that the subreport does not declare or passes twice, a value the item passes that the parameter
         /// does not take; a subreport that holds itself, at any depth, subreports nested deeper than 16 levels, more than
-        /// 100 000 subreport instances in one report. Every problem once,
+        /// 100 000 subreport instances in one report, more than 2 000 000 items evaluated inside them. Every problem once,
         /// however many instances share it. Metadata: Value (the item's name), SourceFile, SourceLine and SourceColumn of
         /// the item in the report that holds it.</summary>
         public static readonly ErrorCode Subreport = _ / "Subreport";
