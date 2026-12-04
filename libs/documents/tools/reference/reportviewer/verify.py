@@ -3214,7 +3214,8 @@ _acceptance_spec = importlib.util.spec_from_file_location("make_acceptance_cases
 acceptance = importlib.util.module_from_spec(_acceptance_spec)
 _acceptance_spec.loader.exec_module(acceptance)
 
-SPACE_CASES = ["text-digit-space", "text-digit-space-sweep-8", "text-digit-space-sweep-10", "text-digit-space-wide-10"]
+SPACE_CASES = ["text-digit-space", "text-digit-space-sweep-8", "text-digit-space-sweep-10", "text-digit-space-wide-10",
+               "text-space-further", "text-digit-space-end-8", "text-digit-space-end-10"]
 # Right and centre starts one mil off the alignment rule (case, box, line: measured start less the rule's), no rule
 # found; widths of the boxes as single-precision numbers would leave 20 of them.
 ALIGN_EXCEPTIONS = {
@@ -3244,6 +3245,23 @@ ALIGN_EXCEPTIONS = {
     ("text-digit-space-sweep-10", "Sweep1Step27Right", 1): -0.072,
     ("text-digit-space-sweep-10", "Sweep1Step27Right", 2): -0.072,
     ("text-digit-space-sweep-10", "Sweep1Step27Right", 3): -0.072,
+    ("text-space-further", "Further1Step1Center", 1): +0.072,
+    ("text-space-further", "Further1Step2Center", 1): -0.072,
+    ("text-space-further", "Further1Step3Center", 2): +0.072,
+    ("text-space-further", "Further1Step4Center", 1): -0.072,
+    ("text-space-further", "Further1Step5Center", 1): -0.072,
+    ("text-space-further", "Further2Step1Center", 2): +0.072,
+    ("text-space-further", "Further2Step2Center", 1): -0.072,
+    ("text-space-further", "Further2Step3Center", 1): -0.072,
+    ("text-space-further", "Further2Step5Center", 1): -0.072,
+    ("text-space-further", "Further3Step1Center", 1): +0.072,
+    ("text-space-further", "Further3Step2Center", 1): -0.072,
+    ("text-space-further", "Further3Step2Center", 2): -0.072,
+    ("text-space-further", "Further3Step3Center", 1): -0.072,
+    ("text-space-further", "Further3Step3Center", 2): -0.072,
+    ("text-space-further", "Further3Step5Center", 1): -0.072,
+    ("text-space-further", "Further4Step2Center", 1): -0.072,
+    ("text-space-further", "Further4Step3Center", 1): -0.072,
 }
 # How the reference compares a body's reach across with the printable width, as far as the hair cases show it: each
 # written size to five decimals (half to even) in its unit, in millimetres as a single-precision number; the printable
@@ -3420,8 +3438,31 @@ def check_trailing_breaks():
         if len(rows_) != len(data):
             total += 1
             notes.append(f"{case}: {len(rows_)} rows")
-    report("Acceptance: a trailing line break adds an empty last line to a growing box and a table row", good, total,
-           notes)
+        CRLF, LF = chr(13) + chr(10), chr(10)
+        # Every item's top by the rule of one page: it moves by the lowest new bottom of the items that end above it
+        # (designed bottom not under its designed top, in any column) less their lowest designed bottom.
+        heights = {name: max(design[name]["height"], 4 + len(value.replace(CRLF, LF).split(LF))
+                             * acceptance.layout.PITCH) for name, value in values.items()}
+        heights["T"] = sum(max(20, 4 + len(row["Text"].replace(CRLF, LF).split(LF)) * acceptance.layout.PITCH)
+                           for row in data)
+        placed_ = {}
+        for item in sorted(design.values(), key=lambda i: i["top"]):
+            above = [o for o in design.values() if o["name"] in placed_ and o["top"] + o["height"] <= item["top"] + EPSILON]
+            top = item["top"]
+            if above:
+                top += (max(placed_[o["name"]] + heights.get(o["name"], o["height"]) for o in above)
+                        - max(o["top"] + o["height"] for o in above))
+            placed_[item["name"]] = top
+        for name in [n for n in design if n.startswith("Under")] + ["U"]:
+            found = fills_lower(case, design[name]["colour"])
+            total += 1
+            # U lies under the table, whose grown rows drift (see "Drift"): within 0.0025 there.
+            if len(found) == 1 and abs(found[0][1] - placed_[name]) <= (0.0025 if name == "U" else PLACE):
+                good += 1
+            else:
+                notes.append(f"{case} {name}: top {found}, rule {placed_[name]:.3f}")
+    report("Acceptance: a trailing line break adds an empty last line to a growing box and a table row; the items "
+           "under them move by the rule of one page", good, total, notes)
 
 
 def check_empty_subreports():
