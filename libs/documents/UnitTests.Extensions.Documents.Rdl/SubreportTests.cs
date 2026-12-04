@@ -656,4 +656,67 @@ public class SubreportTests
         evaluation.Result.IsSuccess.Should().BeTrue();
         evaluation.Steps.Should().BeGreaterThan(1_000_000, "a million items evaluated inside the instances");
     }
+
+    // ---- The acceptance cases: a subreport without rows in a list and a rectangle, and across spanned columns --------
+
+    /// <summary>A subreport of <paramref name="width"/> × 20 without rows: its dataset <c>Lines</c> is given empty.</summary>
+    private static RdlSubreport EmptyInner(double width = 150) =>
+        Given("Inner", Definition(Text("I", 0, 0, 50, 20, value: "=First(Fields!Name.Value)", colour: "#E0A0E0"), width: width, height: 20, dataSets: Lines(false)), new RdlDataSet("Lines", ["Key", "Name"], []));
+
+    /// <summary><c>sub-empty-list</c>, <c>-consume-false</c>: in a list block of 90 a subreport 150 × 30 at 30 without rows is
+    /// a box of no height, so the boxes under it move from 70 to 40 and the block, and its row, is 60 high, under both
+    /// settings of <c>ConsumeContainerWhitespace</c>.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_subreport_without_rows_in_a_list_block_lowers_the_block_and_its_row(bool consume)
+    {
+        var block = "<Rectangle Name=\"B\"><ReportItems>" + Text("N", 5, 5, 100, 20, "#E0E020") + Sub("S", "Inner", 120, 30, 150, 30) + Text("M", 120, 70, 100, 20, "#E060E0")
+            + "</ReportItems><Style><BackgroundColor>#E0E060</BackgroundColor></Style></Rectangle>";
+        var list = "<Tablix Name=\"L\"><TablixBody><TablixColumns><TablixColumn><Width>300pt</Width></TablixColumn></TablixColumns><TablixRows><TablixRow><Height>90pt</Height><TablixCells><TablixCell><CellContents>"
+            + block + "</CellContents></TablixCell></TablixCells></TablixRow></TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy>"
+            + "<TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy><DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>90pt</Height><Width>300pt</Width></Tablix>";
+
+        var page = Render(Read(Definition(list, consume: consume, dataSets: RowsSet)), new RdlData { DataSets = [Rows(2)], Subreports = [EmptyInner()] });
+
+        Fills(page, "#E0E060").Select(fill => (fill.Top, fill.Height)).Should().Equal((30, 60), (90, 60));
+        Fills(page, "#E060E0").Select(fill => fill.Top).Should().Equal(70, 130);
+    }
+
+    /// <summary><c>sub-empty-rect</c>, <c>-consume-false</c>: a subreport without rows is also a box of no width at its left:
+    /// a rectangle designed 300 wide whose rightmost child it is (120 to 270), the next a box ending at 220, is 250 wide,
+    /// under both settings.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_rectangle_whose_rightmost_child_is_a_subreport_without_rows_ends_further_left(bool consume)
+    {
+        var rectangle = Rectangle("R", 0, 0, 300, 90, "#E0E060", Text("N", 5, 5, 100, 20, "#E0E020") + Sub("S", "Inner", 120, 30, 150, 30) + Text("M", 120, 70, 100, 20, "#E060E0"));
+        var page = Render(Read(Definition(rectangle, consume: consume)), new RdlData { Subreports = [EmptyInner()] });
+        Fill(page, "#E0E060").Should().Be((20, 20, 250, 60));
+    }
+
+    /// <summary>A table with columns 60, 80, 80 and 60 whose detail row holds a subreport in a cell spanning the two of
+    /// 80, a box right of the table at 300.</summary>
+    private static string SpanTable() =>
+        "<Tablix Name=\"T\"><TablixBody><TablixColumns><TablixColumn><Width>60pt</Width></TablixColumn><TablixColumn><Width>80pt</Width></TablixColumn><TablixColumn><Width>80pt</Width></TablixColumn><TablixColumn><Width>60pt</Width></TablixColumn></TablixColumns><TablixRows><TablixRow><Height>30pt</Height><TablixCells>"
+        + "<TablixCell><CellContents>" + Text("Name", 0, 0, 60, 30, "#C0C0C0", "=Fields!Name.Value").Replace("<Top>0pt</Top><Left>0pt</Left><Height>30pt</Height><Width>60pt</Width>", string.Empty, StringComparison.Ordinal) + "</CellContents></TablixCell>"
+        + "<TablixCell><CellContents><Subreport Name=\"S\"><ReportName>Inner</ReportName><Parameters>" + Pass("Key", "=Fields!Name.Value") + "</Parameters></Subreport><ColSpan>2</ColSpan></CellContents></TablixCell><TablixCell />"
+        + "<TablixCell><CellContents>" + Text("Last", 0, 0, 60, 30, "#A00000").Replace("<Top>0pt</Top><Left>0pt</Left><Height>30pt</Height><Width>60pt</Width>", string.Empty, StringComparison.Ordinal) + "</CellContents></TablixCell>"
+        + "</TablixCells></TablixRow></TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy><TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy><DataSetName>Rows</DataSetName><Top>0pt</Top><Left>0pt</Left><Height>30pt</Height><Width>280pt</Width></Tablix>"
+        + Text("Right", 300, 0, 40, 20, "#20A020");
+
+    /// <summary><c>sub-span-2-wide</c>, <c>-2-exact</c>, <c>-2-narrow</c>: a body of 200 in a cell spanning 80 and 80 widens
+    /// the second of them to 120 on every row, so the last column moves from 220 to 260 and the box right of the table by
+    /// 40; a body of 160 or 120 changes nothing.</summary>
+    [Theory]
+    [InlineData(200, 40)]
+    [InlineData(160, 0)]
+    [InlineData(120, 0)]
+    public void A_subreport_wider_than_the_columns_its_cell_spans_widens_the_last_of_them(double body, double moved)
+    {
+        var page = Render(Read(Definition(SpanTable(), dataSets: RowsSet)), new RdlData { DataSets = [Rows(2)], Subreports = [Given("Inner", CellInner(body), CellLines)] });
+        Fills(page, "#A00000").Select(fill => fill.Left).Should().Equal(20 + 220 + moved, 20 + 220 + moved);
+        Fill(page, "#20A020").Left.Should().Be(20 + 300 + moved);
+    }
 }

@@ -741,4 +741,84 @@ public class RdlRenderingTests
         tall.Message.Should().NotContain("second page");
         tall.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Length);
     }
+
+    // ---- The acceptance cases (README of the reference: "The page and the body", "Line breaks") ----------------------
+
+    /// <summary><c>page-body-hair-*</c>: a body whose <c>Width</c>, an item's right edge or a table's columns pass the page
+    /// area (260 pt) by at most 0.01 mm (0.0283 pt) prints on one page; by 0.029 pt the reference prints a page across, which
+    /// is refused, for each of the three alike.</summary>
+    [Theory]
+    [InlineData("body", 0.028, false)]
+    [InlineData("body", 0.029, true)]
+    [InlineData("item", 0.028, false)]
+    [InlineData("item", 0.029, true)]
+    [InlineData("table", 0.028, false)]
+    [InlineData("table", 0.029, true)]
+    public void A_body_an_item_or_table_columns_up_to_a_hundredth_of_a_millimetre_past_the_page_area_print_on_one_page(string what, double excess, bool refused)
+    {
+        var columns = (260 + excess).ToString(CultureInfo.InvariantCulture);
+        var report = what switch
+        {
+            "body" => Report(Textbox("Box", "b"), width: 260 + excess),
+            "item" => Report(Textbox("Right", "r", left: 160 + excess), width: 260),
+            _ => Report(Table().Replace("<TablixColumn><Width>120pt</Width>", $"<TablixColumn><Width>{columns}pt</Width>", StringComparison.Ordinal), width: 260),
+        };
+
+        var rendered = RdlRendering.ToPages(report, Many(1), Options);
+
+        if (!refused)
+        {
+            rendered.IsSuccess.Should().BeTrue(rendered.IsFailure ? rendered.Error.ToString() : string.Empty);
+            rendered.Value.Output.Pages.Should().ContainSingle();
+            return;
+        }
+
+        rendered.IsFailure.Should().BeTrue();
+        var problem = Parts(rendered.Error).Should().ContainSingle().Subject;
+        problem.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+        problem.Message.Should().Contain("by more than 0.01 mm").And.Contain(what switch { "body" => "The body is", "item" => "'Right'", _ => "'Long'" });
+    }
+
+    /// <summary><c>page-body-hair-cm-*</c>: 18.00100 cm in a page area of 18 cm passes it by exactly 0.01 mm and prints on
+    /// one page, 18.00102 cm passes it by more.</summary>
+    [Theory]
+    [InlineData(18.001, false)]
+    [InlineData(18.00102, true)]
+    public void A_width_in_centimetres_passes_the_page_area_only_past_a_hundredth_of_a_millimetre(double centimetres, bool passes)
+    {
+        var area = new PageStyle(21.0.Cm(), 10.0.Cm(), Edges.All(1.5.Cm())).AreaWidth.Points;
+        RdlBoxTranslation.PassesArea(centimetres.Cm().Points, area).Should().Be(passes);
+    }
+
+    /// <summary><c>text-trailing-break</c>, <c>-crlf</c>: a text that ends with a line break has an empty last line that
+    /// counts in growth: a growing box designed 20 holding <c>"one" &amp; vbCrLf</c> is 32.368 high, with two breaks 46.552,
+    /// as a data value ending with a line feed or a carriage return and line feed is, and the box under it moves by the
+    /// growth; <c>one</c> alone stays 20.</summary>
+    [Theory]
+    [InlineData("=\"one\" &amp; vbCrLf", null, 32.368)]
+    [InlineData("=\"one\" &amp; vbCrLf &amp; vbCrLf", null, 46.552)]
+    [InlineData("=\"one\" &amp; vbCrLf &amp; \"two\" &amp; vbCrLf", null, 46.552)]
+    [InlineData("one&#13;&#10;", null, 32.368)]
+    [InlineData("=First(Fields!Name.Value)", "one\n", 32.368)]
+    [InlineData("=First(Fields!Name.Value)", "one\r\n", 32.368)]
+    [InlineData("=First(Fields!Name.Value)", "one", 20)]
+    public void A_text_that_ends_with_a_line_break_keeps_its_empty_last_line(string value, string? data, double height)
+    {
+        var report = Report(Textbox("Text", value, style: "<BackgroundColor>#E0A020</BackgroundColor>") + Textbox("Under", "u", top: 30));
+        var page = RdlRendering.ToPages(report, Rows(data ?? "x"), Options).Value.Output.Pages.Single();
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xa0, 0x20)).Area.Size.Height.Should().BeApproximately(height, 0.0005);
+        BoxTop(page, "u").Should().BeApproximately(20 + 30 + 2 + height - 20, 0.05, "the box under it moves by the growth; its text lies 2 pt in, on the grid");
+    }
+
+    /// <summary><c>text-trailing-break</c>: a table row holding <c>one</c> with a line feed is 32.368 high, with two line
+    /// feeds 46.552, without 20.</summary>
+    [Theory]
+    [InlineData("one\n", 32.368)]
+    [InlineData("one\n\n", 46.552)]
+    [InlineData("one", 20)]
+    public void A_table_row_whose_text_ends_with_a_line_break_keeps_its_empty_last_line(string value, double height)
+    {
+        var page = RdlRendering.ToPages(FixedCellTable(grows: true), Rows(value), Options).Value.Output.Pages.Single();
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xe0, 0x20)).Area.Size.Height.Should().BeApproximately(height, 0.0005);
+    }
 }
