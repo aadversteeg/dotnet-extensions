@@ -35,6 +35,12 @@ public sealed record TextStyle(string FontFamily, Length FontSize, FontWeight Fo
     /// element the image lies in.</summary>
     public TextWrapMode TextWrapMode { get; init; } = TextWrapMode.Wrap;
 
+    /// <summary>Whether a word that fits no line is cut where the line is full (CSS Text 3 §5.5, <c>overflow-wrap</c>,
+    /// inherited); <see cref="OverflowWrap.Normal"/>, the initial value, unless set: the word overflows its line. Under
+    /// <see cref="OverflowWrap.Anywhere"/> the line is cut between two characters where it is full when it has no other
+    /// place to end; the character before the cut decides, as for a break opportunity.</summary>
+    public OverflowWrap OverflowWrap { get; init; } = OverflowWrap.Normal;
+
     /// <summary>
     /// The decorations applied to the run (CSS Text Decoration 3 §2, the used value of <c>text-decoration-line</c> and
     /// <c>text-decoration-color</c> on the run's decorating boxes; not inherited but passed on to the text inside): outermost

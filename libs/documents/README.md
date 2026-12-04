@@ -589,7 +589,8 @@ items under it down, by the reference's rules ("How the reference places things"
 A textbox is a box with one paragraph of its runs (family, size, weight, style, colour, language), its padding, fill
 and border; without `TextAlign` a number or a date is right-aligned and a string left-aligned; a line feed and a
 carriage return with line feed start a new line, a lone carriage return is nothing, a tab is one space, and spaces stay
-as written. A rectangle is a placed box of its own items (`ConsumeContainerWhitespace` decides whether growth first
+as written; a line ends where the reference ends one (after a space or a hyphen, not after a slash or a comma), and a
+word wider than its box is cut between characters where the line is full. A rectangle is a placed box of its own items (`ConsumeContainerWhitespace` decides whether growth first
 fills the free space under its lowest child); a table is a grid of its columns with one row per printed row, each cell
 the box of its textbox; a list's cell holds its rectangle; an image is an embedded PNG in its box less its padding, at
 the largest size with its proportions (`FitProportional`) or stretched to that box (`Fit`). `Hidden` as the constant `true` keeps the item's box without drawing it; `Hidden` by an expression that gives

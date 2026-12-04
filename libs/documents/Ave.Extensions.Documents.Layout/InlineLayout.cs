@@ -227,14 +227,19 @@ public static class InlineLayout
     private static Result<ValueList<TextLine>, Error> BreakLines(IReadOnlyList<LineBoxes.Item> runs, double width, BoxStyle paragraph, LayoutProfile profile) =>
         OnlyEdges(runs) is { } edges ? Result<ValueList<TextLine>, Error>.Success(edges) : GreedyLineBreaker.BreakLines([.. runs.Select(LineBoxes.GlyphsOf)], WhiteSpaceOf(runs, paragraph), RoomOf(width, profile.LengthRounding), (run, text, showsHyphen, budget) => runs[run] switch
             {
-                LineBoxes.ShapedRun shaped => Shaper.ShapeLinePiece(text, shaped.Font, ShapingSizeOf(profile.FontSizeRounding, shaped.Run.Style.FontSize.Points), showsHyphen, budget, FeaturesOf(shaped.Run.Style))
-                    .OnSuccessMap(glyphs => (ValueList<ShapedGlyph>)[.. Spaced(MeasuredAdvances(glyphs, shaped.Font, shaped.Run.Style.FontSize.Points, profile.TextAdvances), shaped.Run.Style)])
+                LineBoxes.ShapedRun shaped => Shaper.ShapeLinePiece(ShapedText(text, profile.LineBreakRules), shaped.Font, ShapingSizeOf(profile.FontSizeRounding, shaped.Run.Style.FontSize.Points), showsHyphen, budget, FeaturesOf(shaped.Run.Style))
+                    .OnSuccessMap(glyphs => (ValueList<ShapedGlyph>)[.. Spaced(MeasuredAdvances(SoftHyphensShown(glyphs, text, profile.LineBreakRules), shaped.Font, shaped.Run.Style.FontSize.Points, profile.TextAdvances), shaped.Run.Style)])
                     .MapError(error => error.WithSource(shaped.Run.Source)),
                 var atomic => Result<ValueList<ShapedGlyph>, Error>.Success(LineBoxes.GlyphsOf(atomic)),
             },
             LineEndAtSpace(runs, paragraph.TextAlign),
             profile.LengthRounding == LengthRounding.SixtyFourthPixels ? SixtyFourthPixel : 0,
-            profile.LineBreakRules == LineBreakRules.Chromium ? LineBreakTailoring.Chromium : LineBreakTailoring.None);
+            profile.LineBreakRules switch
+            {
+                LineBreakRules.Chromium => LineBreakTailoring.Chromium,
+                LineBreakRules.ReportViewer => LineBreakTailoring.ReportViewer,
+                _ => LineBreakTailoring.None,
+            });
 
     /// <summary>
     /// The width the line breaker fits a line to. THE RULE FOR A LINE THAT KEEPS ITS LAST WORD ON THE GRID
@@ -246,6 +251,43 @@ public static class InlineLayout
     /// </summary>
     private static double RoomOf(double width, LengthRounding lengths) =>
         lengths == LengthRounding.ThousandthInches ? ThousandthInches.Nearest(width) + (ThousandthInches.Points / 2) - (2 * Fitting.TolerancePoints) : width;
+
+    /// <summary>The text handed to the shaper: as it is, and under <see cref="LineBreakRules.ReportViewer"/> each soft hyphen
+    /// as a hyphen-minus (THE RULE FOR A SOFT HYPHEN SHOWN EVERYWHERE, <see cref="SoftHyphensShown"/>).</summary>
+    private static string ShapedText(string text, LineBreakRules rules) =>
+        rules == LineBreakRules.ReportViewer ? text.Replace(SoftHyphen, '-') : text;
+
+    /// <summary>
+    /// THE RULE FOR A SOFT HYPHEN SHOWN EVERYWHERE (<see cref="LineBreakRules.ReportViewer"/>): ReportViewer draws a soft
+    /// hyphen as a hyphen, inside a line and at its end, and measures it so (README of <c>tools/reference/reportviewer</c>:
+    /// <c>text-soft-hyphen-inside</c>, <c>Extra</c> soft hyphen <c>ordinary</c> drawn with the hyphen glyph;
+    /// <c>breaks-soft-hyphen-widths</c>, a line ends at a soft hyphen only when the text up to it and a hyphen fit). So the
+    /// text is shaped with a hyphen-minus in its place (<see cref="ShapedText"/>), kerned with its neighbours as the
+    /// reference measures it, and each glyph shaped from a soft hyphen gets back the soft hyphen as its text, as the
+    /// hyphen the shaper shows at a line's end does: a reader gets the word back whole. Under the other rules the glyphs
+    /// stay as shaped.
+    /// </summary>
+    private static IReadOnlyList<ShapedGlyph> SoftHyphensShown(IReadOnlyList<ShapedGlyph> glyphs, string text, LineBreakRules rules)
+    {
+        if (rules != LineBreakRules.ReportViewer || !text.Contains(SoftHyphen, StringComparison.Ordinal))
+        {
+            return glyphs;
+        }
+
+        var shown = new ShapedGlyph[glyphs.Count];
+        var offset = 0;
+        for (var index = 0; index < glyphs.Count; index++)
+        {
+            var glyph = glyphs[index];
+            shown[index] = glyph.Text == "-" && offset < text.Length && text[offset] == SoftHyphen ? glyph with { Text = SoftHyphenText } : glyph;
+            offset += glyph.Text.Length;
+        }
+
+        return shown;
+    }
+
+    private const char SoftHyphen = '\u00AD';
+    private const string SoftHyphenText = "\u00AD";
 
     /// <summary>
     /// The glyphs a run is measured with (<see cref="TextAdvances"/>): as shaped, and under
@@ -297,7 +339,7 @@ public static class InlineLayout
         var paragraphWrap = paragraph.Text?.TextWrapMode ?? TextWrapMode.Wrap;
         return [.. runs.Select(item => item switch
         {
-            LineBoxes.ShapedRun shaped => new RunWhiteSpace(shaped.Run.Style.WhiteSpaceCollapse, shaped.Run.Style.TextWrapMode),
+            LineBoxes.ShapedRun shaped => new RunWhiteSpace(shaped.Run.Style.WhiteSpaceCollapse, shaped.Run.Style.TextWrapMode) { OverflowWrap = shaped.Run.Style.OverflowWrap },
             LineBoxes.AtomicInline atomic => new RunWhiteSpace(WhiteSpaceCollapse.Collapse, atomic.Box.Style.Text?.TextWrapMode ?? paragraphWrap),
             _ => RunWhiteSpace.Initial,
         })];
@@ -484,7 +526,7 @@ public static class InlineLayout
             {
                 ImmutableArray<(GroupMember? Member, LineBoxes.Item? Edge)> stretch = [.. members];
                 stretches.Add(ShapingGroups([.. stretch.Where(entry => entry.Member is not null).Select(entry => entry.Member!)])
-                    .TraverseAll(group => group[0].Font.IsFailure ? Result<IEnumerable<LineBoxes.ShapedRun>, Error>.Failure(group[0].Font.Error) : ShapeGroup(group, environment.Profile.FontSizeRounding, environment.Profile.TextAdvances))
+                    .TraverseAll(group => group[0].Font.IsFailure ? Result<IEnumerable<LineBoxes.ShapedRun>, Error>.Failure(group[0].Font.Error) : ShapeGroup(group, environment.Profile.FontSizeRounding, environment.Profile.TextAdvances, environment.Profile.LineBreakRules))
                     .OnSuccessMap(shaped => InPlace(stretch, [.. shaped.SelectMany(group => group)])));
                 members.Clear();
             }
@@ -711,7 +753,9 @@ public static class InlineLayout
     /// <param name="sizes">The sizes the text is shaped at (<see cref="ShapingSizeOf"/>).</param>
     /// <param name="advances">The advances the text is measured with (<see cref="MeasuredAdvances"/>).</param>
     /// <returns>Every run of the group with its glyphs, or the errors.</returns>
-    private static Result<IEnumerable<LineBoxes.ShapedRun>, Error> ShapeGroup(IReadOnlyList<GroupMember> group, FontSizeRounding sizes, TextAdvances advances = TextAdvances.Shaped)
+    /// <param name="rules">The line-break rules; under <see cref="LineBreakRules.ReportViewer"/> a soft hyphen is shaped as a
+    /// hyphen (<see cref="SoftHyphensShown"/>).</param>
+    private static Result<IEnumerable<LineBoxes.ShapedRun>, Error> ShapeGroup(IReadOnlyList<GroupMember> group, FontSizeRounding sizes, TextAdvances advances = TextAdvances.Shaped, LineBreakRules rules = LineBreakRules.Standard)
     {
         // The text is shaped in the font of the first run with text; a run without text keeps its own font, which its empty
         // inline box counts for the line's height with (LineBoxes.Build). A group of runs without text shapes nothing.
@@ -722,15 +766,16 @@ public static class InlineLayout
 
         var (font, size) = (shaping.Font.Value, shaping.Run.Style.FontSize.Points);
         Result<IEnumerable<LineBoxes.ShapedRun>, Error> Alone(GroupMember member) =>
-            Shaper.Shape(member.Text, member.Font.Value, ShapingSizeOf(sizes, member.Run.Style.FontSize.Points), FeaturesOf(member.Run.Style))
-                .OnSuccessMap(glyphs => (IEnumerable<LineBoxes.ShapedRun>)[new LineBoxes.ShapedRun(member.Run, member.Font.Value, [.. Spaced(MeasuredAdvances(glyphs, member.Font.Value, member.Run.Style.FontSize.Points, advances), member.Run.Style)]) { Groups = member.Groups }])
+            Shaper.Shape(ShapedText(member.Text, rules), member.Font.Value, ShapingSizeOf(sizes, member.Run.Style.FontSize.Points), FeaturesOf(member.Run.Style))
+                .OnSuccessMap(glyphs => (IEnumerable<LineBoxes.ShapedRun>)[new LineBoxes.ShapedRun(member.Run, member.Font.Value, [.. Spaced(MeasuredAdvances(SoftHyphensShown(glyphs, member.Text, rules), member.Font.Value, member.Run.Style.FontSize.Points, advances), member.Run.Style)]) { Groups = member.Groups }])
                 .MapError(error => error.WithSource(member.Run.Source));
         if (group.Count == 1)
         {
             return Alone(group[0]);
         }
 
-        var shaped = Shaper.Shape(string.Concat(group.Select(member => member.Text)), font, ShapingSizeOf(sizes, size), FeaturesOf(shaping.Run.Style));
+        var whole = string.Concat(group.Select(member => member.Text));
+        var shaped = Shaper.Shape(ShapedText(whole, rules), font, ShapingSizeOf(sizes, size), FeaturesOf(shaping.Run.Style)).OnSuccessMap(glyphs => (ImmutableArray<ShapedGlyph>)[.. SoftHyphensShown(glyphs, whole, rules)]);
         if (shaped.IsFailure)
         {
             var alone = group.TraverseAll(Alone);

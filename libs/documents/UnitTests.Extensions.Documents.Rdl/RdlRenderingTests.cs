@@ -280,6 +280,14 @@ public class RdlRenderingTests
     public void A_value_is_laid_out_by_the_reference_s_line_and_space_rules(string value, string text) =>
         RdlBoxTranslation.Text(value).Should().Be(text);
 
+    private static IEnumerable<TextRun> Runs(IEnumerable<Node> nodes) =>
+        nodes.SelectMany(node => node switch
+        {
+            TextRun run => [run],
+            InlineGroup group => Runs(group.Children),
+            _ => [],
+        });
+
     private static IEnumerable<Box> Boxes(Box box)
     {
         yield return box;
@@ -302,12 +310,16 @@ public class RdlRenderingTests
         Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).Should().OnlyContain(box => box.Style.Text!.WhiteSpaceCollapse == WhiteSpaceCollapse.Preserve);
     }
 
-    /// <summary>The front-end asks for ReportViewer's text rules (README of the reference, "What the reference does") and keeps
-    /// every other policy at its default.</summary>
+    /// <summary>The front-end asks for ReportViewer's text rules and line ends (README of the reference, "What the reference
+    /// does") and keeps every other policy at its default; every run, also one in a span of its own language, cuts a word
+    /// wider than its box.</summary>
     [Fact]
     public void The_document_asks_for_ReportViewer_s_text_rules()
     {
-        var profile = Document(Textbox("Text", "Text")).Profile;
+        var document = Document(Textbox("Text", "Text") + Textbox("Two", "Two", top: 30, run: "<FontFamily>Lato</FontFamily><Language>nl-NL</Language>"));
+        var profile = document.Profile;
+        var runs = Boxes(document.Root).Where(box => box.Layout == LayoutAlgorithmId.Inline).SelectMany(box => Runs(box.Children)).ToList();
+        runs.Should().HaveCount(2).And.OnlyContain(run => run.Style.OverflowWrap == OverflowWrap.Anywhere);
 
         profile.Should().Be(LayoutProfile.Default with
         {
@@ -315,6 +327,7 @@ public class RdlRenderingTests
             LengthRounding = LengthRounding.ThousandthInches,
             TextAdvances = TextAdvances.MeasuredKernedDrawnPlain,
             TextClip = TextClip.ContentBox,
+            LineBreakRules = LineBreakRules.ReportViewer,
             GrowthDrift = GrowthDrift.TenThousandthMillimetre,
             PlacedOverflow = PlacedOverflow.SheetCutIntoPages,
             PageEndLines = PageEndLines.MovedPastHalfThousandthInch,
@@ -537,6 +550,26 @@ public class RdlRenderingTests
         + "</TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy>"
         + "<TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy>"
         + "<DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>20pt</Height><Width>120pt</Width><Style /></Tablix>";
+
+    /// <summary>The lines of a cut word are lines like any other at a page end: a textbox's lines move to the next page
+    /// whole by the page rules, and a table row splits through them; the word is printed once, every character in order.</summary>
+    [Fact]
+    public void A_cut_word_passes_a_page_end_and_splits_a_table_row_as_any_lines_do()
+    {
+        var word = string.Concat(Enumerable.Repeat("0123456789", 12));
+        var box = Textbox("Long", word, top: 120).Replace("<Width>100pt</Width>", "<Width>40pt</Width>", StringComparison.Ordinal);
+        var pages = PrintedPages.Engine(RdlRendering.ToPages(Report(box, height: 150), Rows(), Options).Value.Output).PageTexts;
+        pages.Should().HaveCountGreaterThan(1);
+        string.Concat(pages).Replace(" ", string.Empty, StringComparison.Ordinal).Should().Be(word);
+
+        var narrow = Table().Replace("<Width>120pt</Width>", "<Width>40pt</Width>", StringComparison.Ordinal);
+        var rows = PrintedPages.Engine(RdlRendering.ToPages(Report(narrow, height: 150), Rows("x", word, "y"), Options).Value.Output).PageTexts;
+        rows.Should().HaveCount(3);
+        rows[0].Should().StartWith("x 012345", "the row of the word starts on the first page");
+        rows[1].Should().MatchRegex("^[0-9 ]+$", "and goes on on the next, split between two of its lines");
+        rows[2].Should().Be("y");
+        string.Concat(rows).Replace(" ", string.Empty, StringComparison.Ordinal).Should().Be("x" + word + "y");
+    }
 
     private static RdlData Many(int rows) => Rows([.. Enumerable.Range(0, rows).Select(row => "r" + row.ToString(System.Globalization.CultureInfo.InvariantCulture))]);
 
