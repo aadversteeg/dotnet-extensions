@@ -49,6 +49,11 @@ public static class GreedyLineBreaker
     /// </summary>
     public const int MaxEarlierBreaksTried = 4;
 
+    /// <summary>The glyphs put on the lines the breaker built on this thread, each line it tried counted, for the tests of
+    /// bounded work.</summary>
+    [ThreadStatic]
+    internal static long GlyphsLaid;
+
     /// <summary>
     /// Breaks the shaped runs of one paragraph into lines no wider than <paramref name="availableWidth"/>, without
     /// shaping anything again: a line end inside a cluster is not used, and the glyphs at a line's ends are the
@@ -752,8 +757,11 @@ public static class GreedyLineBreaker
                 return Result<CutLine?, Error>.Success(null);
             }
 
+            // A line that holds no word, only spaces, is outside the rule (not measured): its spaces all hang, as they do
+            // under every other tailoring, so a long run of spaces makes one line of spaces after the word's line, and the
+            // work stays in proportion to the run.
             var parts = PartsOf(start, end, breaksHere: true);
-            if (parts.BodyEnd < parts.Last)
+            if (parts.BodyEnd < parts.Last || parts.TrailingStart <= parts.LeadingEnd)
             {
                 return Result<CutLine?, Error>.Success(null);
             }
@@ -870,6 +878,7 @@ public static class GreedyLineBreaker
         public Result<List<BreakableSegments.RunGlyph>, Error> Line(int start, int end, bool breaksHere)
         {
             var parts = PartsOf(start, end, breaksHere);
+            GlyphsLaid += parts.Last - parts.First;
             return Content(parts, start, end).OnSuccessMap(middle =>
             {
                 var line = new List<BreakableSegments.RunGlyph>(parts.Last - parts.First);
