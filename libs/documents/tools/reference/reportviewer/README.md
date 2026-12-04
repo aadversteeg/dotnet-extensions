@@ -171,8 +171,8 @@ the lines on each page); the drawing order of every `order-many-*` case against 
 tables and lists of "Between table rows" against the model (within 0.0021) and of the rows of 20 holding one line
 (within 0.004); the pages of a header and footer without their two settings, the places of kept items in a header and a
 footer, and whether a pushed item in a header or footer is drawn, where, whether its text line is, and the section's
-cut; and of the acceptance cases: the spaces at every wrap of the seven space cases (`text-digit-space*`,
-`text-space-further`) and the start of every line of them by the alignment rule, with its spaces at either end (43
+cut; and of the acceptance cases: the spaces at every wrap of the eleven space cases (`text-digit-space*`,
+`text-space-further`, the header and footer cases) and the start of every line of them by the alignment rule, with its spaces at either end (43
 starts are listed one mil off, no rule found), the bracket of every first line of the digit sweeps against the
 whole-mil sum of its glyphs (a partial rule: 14 lines it gives, 7 it misses by one mil, listed), the page count of
 every `page-body-hair-*` case by the single-precision comparison, the height of every box and table row of the two
@@ -470,6 +470,7 @@ of the layout cases.
 | `text-digit-space-sweep-8`, `-10` | four values (`1234 5678 boxes`, `item 12345678 boxes`, `item abcdefgh boxes`, `total 1250.50 kg`) at 8 and 10 pt in boxes from 0.7 pt below the first line's measured width to 0.1 above it, by 0.02, left and right aligned |
 | `text-space-further` | `item 12` and `item boxes` with two and with three spaces before the last word, left, right and centre aligned, in boxes whose spare room beyond the first line is a little less or more than none, half or all of the next space (two spaces: 0.92, 1.08, 1.42, 1.58, 1.92 space widths; three: 0.05 pt, 1.08, 1.92, 2.08, 2.42, 2.58, 3.08) |
 | `text-digit-space-end-8`, `-10` | `AB12CD3456 boxes`, `AB12CD345E boxes` and `1234567890 boxes` at 8 and 10 pt, left aligned, in boxes from 0.1 pt more than the first word and its space down to 0.1 pt less than the first word without its last glyph, by 0.1 |
+| `text-digit-space-header-8`, `-10`, `text-digit-space-footer-8`, `-10` | the same sweep in a page header or footer: `item twelve AB12CD3456 boxes` and `item twelve AB12CD345E boxes`, left aligned, three lines (line 2 the second word), boxes with room for three lines and `CanGrow`, columns of 22; the body holds one box |
 | `text-digit-space-wide-10` | eight values (`item 12`, `12 34`, `a1 b2`, `item 1`, `item 1234`, `1234 5678`, `item abcd`, `item 12.`, each with a last word) at 10 pt in boxes from 0.1 pt below the first line's width to 3 pt above it, by 0.05 |
 | `page-body-hair-<n>`, `-item-<n>`, `-table-<n>`, `-cm-<width>` | on the small page (260 printable), a body whose `Width` passes the printable width by n pt (0 to 0.5), a body of 260 holding a box whose right edge passes it by n, or a table whose columns do (its `Width` 200); the item and table at 0.001 to 0.5 pt with 0.0283, 0.0284 and 0.0285; the body by `Width` also at 0.02834, 0.02835, 0.02836 and 0.02838; a page of 21 × 10 cm with margins of 1.5 cm and a body `Width` of 18.00000 to 18.01000 cm, and 18.000995, 18.001001, 18.001005, 18.001006 and 18.001009 |
 | `text-trailing-break`, `-crlf` | growing boxes whose value ends with `vbCrLf`, two `vbCrLf`, `"one" & vbCrLf & "two" & vbCrLf`, a data value (the first row's) ending with a line feed or with a carriage return and line feed, a literal carriage return and line feed, none; right-aligned `one ` and `one` before a `vbCrLf`; a box under each; a table whose rows hold `one` with a line feed, without, with a carriage return and line feed, with two of each, and `one`, line feed, `two`, line feed |
@@ -601,9 +602,15 @@ away from zero.
   the content's left edge with `boxes`; once the word does not fit it is cut between characters. A digit, a letter
   and a word of digits only do the same; only where the word stops fitting differs (see the partial rule under
   Wrapping). The same sweep, measured once with Arial, a font of the machine, gave the same: the space stays at the
-  end of the line in every box where the word fits (not repeatable from this folder). `verify.py` checks every wrap of
-  the seven space cases (1,864) and the start of every line by the alignment rule with its spaces at either end; 43 of
-  the 3,958 starts lie one mil off, right or centre aligned (17 of them centred lines of `text-space-further`), with no
+  end of the line in every box where the word fits (not repeatable from this folder). In a page header and a page
+  footer the same holds (`text-digit-space-header-8`, `-10`, `text-digit-space-footer-8`, `-10`: `item twelve
+  AB12CD3456 boxes` and `item twelve AB12CD345E boxes` in boxes with room for three lines, line 2 the second word):
+  while that word fits, its space stays at the end of line 2, also where it passes the content width by less than its
+  own width, and line 3 starts at the content's left edge with `boxes`; at 8 pt the word is kept in a box 0.152 pt
+  narrower than its measured width and cut at 0.252, at 10 pt kept from 0.26 pt wider and cut at 0.16, as in the body; Arial, measured once in the header and the
+  footer, gave the same (not repeatable from this folder). `verify.py` checks every wrap of the eleven space cases
+  (2,688) and the start of every line by the alignment rule with its spaces at either end; 43 of
+  the 5,842 starts lie one mil off, right or centre aligned (17 of them centred lines of `text-space-further`), with no
   rule found (the widths of the boxes as single-precision numbers would leave 20 of the first 26; neither the inner
   width, the line's width nor half the free width to the nearest mil first fits the centred ones); it lists them. No
   case shows a space that a digit before it sends to the next line: what a digit changes is where the line ends (see
