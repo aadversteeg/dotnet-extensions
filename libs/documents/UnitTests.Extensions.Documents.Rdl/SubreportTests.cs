@@ -622,4 +622,38 @@ public class SubreportTests
         Fills(kept[1], "#C0C0C0").Single().Top.Should().Be(20);
         Fills(Pages(string.Empty)[0], "#C0C0C0").Should().HaveCount(5);
     }
+
+    [Fact]
+    public void The_items_evaluated_inside_subreport_instances_are_capped()
+    {
+        // Ten levels of three whose last subreport holds 300 textboxes: 3^9 = 19 683 instances of it, under the instance
+        // cap, would evaluate about six million items; refused at the 2 000 001st, its work counted up to there.
+        string Name(int level) => "L" + level.ToString(CultureInfo.InvariantCulture);
+        var heavy = string.Concat(Enumerable.Range(0, 300).Select(i => Text("T" + i.ToString(CultureInfo.InvariantCulture), (i % 10) * 8, (i / 10) * 10, 8, 10)));
+        var given = Enumerable.Range(1, 9).Select(level => Given(Name(level),
+            Definition(string.Concat(Enumerable.Range(0, 3).Select(i => Sub("To" + i.ToString(CultureInfo.InvariantCulture), Name(level + 1), 0, 22 * i, 100, 20))), width: 100, height: 66))).ToList();
+        given.Add(Given(Name(10), Definition(heavy, width: 100, height: 300)));
+
+        var evaluation = RdlEvaluator.Evaluate(Read(Definition(Sub("S", "L1", 0, 0, 100, 20))), new RdlData { Subreports = [.. given] });
+
+        var problem = Problems(evaluation).Should().ContainSingle().Subject;
+        problem.Code.Should().Be(RdlErrorCodes.Data.Subreport);
+        problem.Message.Should().EndWith("would be item 2000001 evaluated inside subreport instances; at most 2000000 are evaluated.");
+        Metadata(problem, ErrorMetadataKeys.SourceFile).Should().Be("L10.rdlc");
+        RdlEvaluator.MaxSubreportItems.Should().Be(2_000_000);
+        evaluation.Steps.Should().BeLessThan(RdlEvaluator.MaxSubreportItems + 100_000, "the evaluation stops at the cap");
+    }
+
+    [Fact]
+    public void A_table_of_ten_thousand_rows_with_a_subreport_of_a_hundred_items_each_stays_under_the_item_cap()
+    {
+        var items = string.Concat(Enumerable.Range(0, 99).Select(i => Text("T" + i.ToString(CultureInfo.InvariantCulture), (i % 10) * 10, (i / 10) * 10, 10, 10)))
+            + Text("K", 0, 100, 50, 10, value: "=First(Fields!Name.Value)");
+        var inner = Definition(items, width: 100, height: 110, parameters: Parameter("Key"), dataSets: Lines());
+        var lines = new RdlDataSet("Lines", ["Key", "Name"], [.. Enumerable.Range(1, 10_000).Select(row => (ValueList<RdlValue>)["r" + row.ToString(CultureInfo.InvariantCulture), "n"])]);
+        var evaluation = RdlEvaluator.Evaluate(Read(Definition(CellTable(160), dataSets: RowsSet)), new RdlData { DataSets = [Rows(10_000)], Subreports = [Given("Inner", inner, lines)] });
+
+        evaluation.Result.IsSuccess.Should().BeTrue();
+        evaluation.Steps.Should().BeGreaterThan(1_000_000, "a million items evaluated inside the instances");
+    }
 }
