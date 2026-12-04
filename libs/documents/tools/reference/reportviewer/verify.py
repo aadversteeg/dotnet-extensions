@@ -3368,7 +3368,7 @@ def check_trailing_breaks():
         with open(os.path.join(HERE, "cases", case + ".json"), encoding="utf-8") as file:
             data = json.load(file)["dataSets"]["Rows"]["rows"]
         design = {item["name"]: item for item in acceptance.DESIGNS[case]}
-        values = {"Text1": "one\r\n", "Text2": "one\n", "Text3": "one\r\n\r\n", "Text4": data[0]["Text"],
+        values = {"Text1": "one\r\n", "Text2": "one\r\ntwo\r\n", "Text3": "one\r\n\r\n", "Text4": data[0]["Text"],
                   "Text5": "one\r\n", "Text6": "one", "Text7": "one \r\n", "Text8": "one\r\n"}
         for name, value in values.items():
             count = len(value.replace("\r\n", "\n").split("\n"))

@@ -216,7 +216,7 @@ def trailing_case(s):
     first = '=First(Fields!Text.Value, "Rows")'
     items = [
         s.text("Text1", 0, 0, 100, 20, value='="one" & vbCrLf'), s.text("Under1", 0, 30, 100, 20),
-        s.text("Text2", 120, 0, 100, 20, value='="one" & vbLf'), s.text("Under2", 120, 30, 100, 20),
+        s.text("Text2", 120, 0, 100, 20, value='="one" & vbCrLf & "two" & vbCrLf'), s.text("Under2", 120, 30, 100, 20),
         s.text("Text3", 240, 0, 100, 20, value='="one" & vbCrLf & vbCrLf'), s.text("Under3", 240, 30, 100, 20),
         s.text("Text4", 360, 0, 100, 20, value=first), s.text("Under4", 360, 30, 100, 20),
         s.text("Text5", 0, 100, 100, 20, value="one\r\n"), s.text("Under5", 0, 130, 100, 20),
