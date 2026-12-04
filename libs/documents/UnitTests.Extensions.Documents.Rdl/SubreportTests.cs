@@ -708,4 +708,68 @@ public class SubreportTests
         Fill(page, "#303030").Should().Be((20 + 140, 20, 80 + moved, 20), "the header row's third column, the last the cell spans, widens");
         Fill(page, "#202020").Width.Should().Be(80);
     }
+
+    /// <summary><c>sub-empty-rect</c>, <c>-right</c> (each also <c>-consume-false</c>): a subreport without rows is a box of
+    /// no width at its left: Q right of it (280 to 330) moves 150 left, to 130, as N and P end at 105; the rectangle ends by
+    /// the rule of <c>ConsumeContainerWhitespace</c> turned on its side, d = −150, so 360 becomes 210 under both settings,
+    /// and X right of it moves 150 too. Without Q, the rightmost other child ends at 220: 300 becomes 250.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Items_right_of_a_subreport_without_rows_move_left_and_the_rectangle_narrows(bool consume)
+    {
+        var children = Text("N", 5, 5, 100, 20, "#E0E020") + Sub("S", "Inner", 120, 30, 150, 30) + Text("P", 5, 70, 100, 20, "#E060E0");
+        var right = Rectangle("R", 0, 0, 360, 90, "#E0E060", children + Text("Q", 280, 30, 50, 20, "#20E0E0")) + Text("X", 380, 0, 40, 20, "#A02020");
+        var page = Render(Read(Definition(right, width: 480, consume: consume)), new RdlData { Subreports = [EmptyInner()] });
+        Fill(page, "#20E0E0").Left.Should().Be(20 + 130);
+        Fill(page, "#E0E060").Width.Should().Be(210);
+        Fill(page, "#A02020").Left.Should().Be(20 + 230);
+
+        var alone = Render(Read(Definition(Rectangle("R", 0, 0, 300, 90, "#E0E060", children + Text("M", 120, 70, 100, 20, "#2020E0")), consume: consume)), new RdlData { Subreports = [EmptyInner()] });
+        Fill(alone, "#E0E060").Width.Should().Be(250);
+    }
+
+    /// <summary><c>layout-rect-hidden-right-item</c>, <c>layout-rect-hidden-right</c>: a textbox hidden by an expression is a
+    /// box of no width at its left too, without any subreport: Q right of a hidden H (160 to 270) moves 50 left, to 230, as
+    /// M ends at 220, and the rectangle of 360 becomes 310; without Q, 300 becomes 250.</summary>
+    [Fact]
+    public void Items_right_of_a_textbox_hidden_by_an_expression_move_left_and_the_rectangle_narrows()
+    {
+        var hidden = Text("H", 160, 30, 110, 20, "#E02020").Replace("</Textbox>", "<Visibility><Hidden>=True</Hidden></Visibility></Textbox>", StringComparison.Ordinal);
+        var children = Text("N", 5, 5, 100, 20, "#E0E020") + Text("M", 120, 30, 100, 20, "#2020E0") + hidden;
+        var page = Render(Read(Definition(Rectangle("R", 0, 0, 360, 90, "#E0E060", children + Text("Q", 280, 30, 50, 20, "#20E0E0")))), new RdlData());
+        Fill(page, "#20E0E0").Left.Should().Be(20 + 230);
+        Fill(page, "#E0E060").Width.Should().Be(310);
+        Fill(Render(Read(Definition(Rectangle("R", 0, 0, 300, 90, "#E0E060", children))), new RdlData()), "#E0E060").Width.Should().Be(250);
+    }
+
+    /// <summary><c>sub-empty-list-right</c>, <c>-consume-false</c>: in a list block of 360 Q right of a subreport without rows
+    /// moves 50 left, to 230, as M ends at 220, but the block keeps its column's width: a list block never narrows.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void In_a_list_block_items_right_of_a_subreport_without_rows_move_left_and_the_block_keeps_its_width(bool consume)
+    {
+        var block = "<Rectangle Name=\"B\"><ReportItems>" + Text("N", 5, 5, 100, 20, "#E0E020") + Sub("S", "Inner", 120, 30, 150, 30) + Text("Q", 280, 30, 50, 20, "#20E0E0")
+            + Text("M", 120, 70, 100, 20, "#E060E0") + "</ReportItems><Style><BackgroundColor>#E0E060</BackgroundColor></Style></Rectangle>";
+        var list = "<Tablix Name=\"L\"><TablixBody><TablixColumns><TablixColumn><Width>360pt</Width></TablixColumn></TablixColumns><TablixRows><TablixRow><Height>90pt</Height><TablixCells><TablixCell><CellContents>"
+            + block + "</CellContents></TablixCell></TablixCells></TablixRow></TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers><TablixMember /></TablixMembers></TablixColumnHierarchy>"
+            + "<TablixRowHierarchy><TablixMembers><TablixMember><Group Name=\"Details\" /></TablixMember></TablixMembers></TablixRowHierarchy><DataSetName>Rows</DataSetName><Top>10pt</Top><Left>0pt</Left><Height>90pt</Height><Width>360pt</Width></Tablix>";
+
+        var page = Render(Read(Definition(list, width: 480, consume: consume, dataSets: RowsSet)), new RdlData { DataSets = [Rows(1)], Subreports = [EmptyInner()] });
+
+        Fill(page, "#20E0E0").Left.Should().Be(20 + 230);
+        Fill(page, "#E0E060").Width.Should().Be(360);
+    }
+
+    /// <summary><c>sub-span-2-last-widest</c>: the last spanned column widens also when it is the widest of them: columns 60,
+    /// 60, 100, 60 and a body of 200 over 60 and 100: the third becomes 140, the second keeps 60.</summary>
+    [Fact]
+    public void The_last_spanned_column_widens_also_when_it_is_the_widest()
+    {
+        var table = SpanTable().Replace("<TablixColumn><Width>80pt</Width></TablixColumn><TablixColumn><Width>80pt</Width></TablixColumn>", "<TablixColumn><Width>60pt</Width></TablixColumn><TablixColumn><Width>100pt</Width></TablixColumn>", StringComparison.Ordinal);
+        var page = Render(Read(Definition(table, dataSets: RowsSet)), new RdlData { DataSets = [Rows(1)], Subreports = [Given("Inner", CellInner(200), CellLines)] });
+        Fill(page, "#303030").Should().Be((20 + 120, 20, 140, 20));
+        Fill(page, "#202020").Width.Should().Be(60);
+    }
 }

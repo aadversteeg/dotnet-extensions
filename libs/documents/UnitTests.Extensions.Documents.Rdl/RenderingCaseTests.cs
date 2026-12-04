@@ -222,6 +222,9 @@ public class RenderingCaseTests(ITestOutputHelper output)
         layout-rect-hidden-child-expression-consume-false | equal | 0
         layout-rect-hidden-last | equal | 0
         layout-rect-hidden-last-consume-false | equal | 0
+        layout-rect-hidden-right | equal | 0
+        layout-rect-hidden-right-consume-false | equal | 0
+        layout-rect-hidden-right-item | equal | 0
         layout-rect-nested | equal | 0
         layout-rect-nested-consume-false | equal | 0
         layout-zero-height | equal | 0
@@ -282,6 +285,10 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-body-hair-0.02 | equal | 0
         page-body-hair-0.028 | equal | 0
         page-body-hair-0.0283 | equal | 0
+        page-body-hair-0.02834 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area by more than 0.01 mm (written sizes to five decimals, single-precision millimetres), which the reference prints on pages across
+        page-body-hair-0.02835 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area by more than 0.01 mm (written sizes to five decimals, single-precision millimetres), which the reference prints on pages across
+        page-body-hair-0.02836 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area by more than 0.01 mm (written sizes to five decimals, single-precision millimetres), which the reference prints on pages across
+        page-body-hair-0.02838 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area by more than 0.01 mm (written sizes to five decimals, single-precision millimetres), which the reference prints on pages across
         page-body-hair-0.0284 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-hair-0.0285 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-hair-0.029 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
@@ -293,7 +300,12 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-body-hair-cm-18.00010 | equal | 0
         page-body-hair-cm-18.00050 | equal | 0
         page-body-hair-cm-18.00098 | equal | 0
+        page-body-hair-cm-18.000995 | equal | 0
         page-body-hair-cm-18.00100 | equal | 0
+        page-body-hair-cm-18.001001 | equal | 0
+        page-body-hair-cm-18.001005 | equal | 0
+        page-body-hair-cm-18.001006 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area by more than 0.01 mm (written sizes to five decimals, single-precision millimetres), which the reference prints on pages across
+        page-body-hair-cm-18.001009 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area by more than 0.01 mm (written sizes to five decimals, single-precision millimetres), which the reference prints on pages across
         page-body-hair-cm-18.00102 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-hair-cm-18.00110 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
         page-body-hair-cm-18.00200 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
@@ -301,12 +313,18 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-body-hair-item-0.001 | equal | 0
         page-body-hair-item-0.01 | equal | 0
         page-body-hair-item-0.028 | equal | 0
+        page-body-hair-item-0.0283 | equal | 0
+        page-body-hair-item-0.0284 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): an item whose right edge passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-hair-item-0.0285 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): an item whose right edge passes the page area by more than 0.01 mm, which the reference prints on pages across
         page-body-hair-item-0.029 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): an item whose right edge passes the page area by more than 0.01 mm, which the reference prints on pages across
         page-body-hair-item-0.05 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): an item whose right edge passes the page area by more than 0.01 mm, which the reference prints on pages across
         page-body-hair-item-0.5 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): an item whose right edge passes the page area by more than 0.01 mm, which the reference prints on pages across
         page-body-hair-table-0.001 | equal | 0
         page-body-hair-table-0.01 | equal | 0
         page-body-hair-table-0.028 | equal | 0
+        page-body-hair-table-0.0283 | equal | 0
+        page-body-hair-table-0.0284 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a table whose columns pass the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-hair-table-0.0285 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a table whose columns pass the page area by more than 0.01 mm, which the reference prints on pages across
         page-body-hair-table-0.029 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a table whose columns pass the page area by more than 0.01 mm, which the reference prints on pages across
         page-body-hair-table-0.05 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a table whose columns pass the page area by more than 0.01 mm, which the reference prints on pages across
         page-body-hair-table-0.5 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a table whose columns pass the page area by more than 0.01 mm, which the reference prints on pages across
@@ -499,12 +517,20 @@ public class RenderingCaseTests(ITestOutputHelper output)
         sub-empty-cell-rows-consume-false | equal | 0
         sub-empty-list | equal | 0
         sub-empty-list-consume-false | equal | 0
+        sub-empty-list-right | equal | 0
+        sub-empty-list-right-consume-false | equal | 0
         sub-empty-list-rows | equal | 0
         sub-empty-list-rows-consume-false | equal | 0
-        sub-empty-rect | open | boxes 50/50 (0 0 50 0) text 0; fills 1 | the rectangle's height follows the rule (a subreport without rows is a box of no height at its top); its width does not: the print ends it 50 further left, at its rightmost other child, a rule one rectangle shows and an earlier case contradicts, being measured apart; the engine keeps the designed width
-        sub-empty-rect-consume-false | open | boxes 50/50 (0 0 50 0) text 0; fills 1 | the rectangle's height follows the rule (a subreport without rows is a box of no height at its top); its width does not: the print ends it 50 further left, at its rightmost other child, a rule one rectangle shows and an earlier case contradicts, being measured apart; the engine keeps the designed width
+        sub-empty-rect | equal | 0
+        sub-empty-rect-consume-false | equal | 0
+        sub-empty-rect-right | equal | 0
+        sub-empty-rect-right-consume-false | equal | 0
+        sub-empty-rect-right-two | equal | 0
+        sub-empty-rect-right-two-consume-false | equal | 0
         sub-empty-rect-rows | equal | 0
         sub-empty-rect-rows-consume-false | equal | 0
+        sub-empty-rect-under | equal | 0
+        sub-empty-rect-under-consume-false | equal | 0
         sub-language | equal | 0
         sub-language-nested | equal | 0
         sub-language-none | equal | 0
@@ -539,8 +565,11 @@ public class RenderingCaseTests(ITestOutputHelper output)
         sub-param-values | equal | 0
         sub-side-table-width | equal | 0
         sub-span-2-exact | equal | 0
+        sub-span-2-last-widest | equal | 0
         sub-span-2-narrow | equal | 0
         sub-span-2-wide | equal | 0
+        sub-span-3-last-middle | equal | 0
+        sub-span-3-last-widest | equal | 0
         sub-span-3-wide | equal | 0
         sub-table-rows | equal | 0
         sub-table-rows-border | equal | 0
@@ -617,11 +646,18 @@ public class RenderingCaseTests(ITestOutputHelper output)
         table-spans | equal | 0
         text-align-general | equal | 0
         text-digit-space | listed | boxes 10.552/1709.397 (0 0 0 0) text 389.232/2180.494 (172.584 -1560.066); clips 162, texts 183 | the spaces at every wrap follow the rule (README, A space at a wrap); a first line that ends in digits ends where no rule says (README, Wrapping: digits at 10 pt): the print wraps `on 15/03/2026 shipped` after `on`, so the boxes under it lie one line lower, and 2 starts lie one mil off (listed there); nothing fitted
+        text-digit-space-end-10 | listed | boxes 0 text 290.952/2181.961 (-0 2109.241); texts 60 | the spaces at every wrap follow the rule (README, A space at a wrap); where the word that ends in digits stops fitting differs (README, Wrapping: the partial rule of whole-mil glyph advances gives these thresholds, but as the engine's fit it changes seven cases that are equal today, t2-wrap-6, -7.5, -9, -10, t2-size-14.0, t2-wrap-sentences-9-1, -9-2); nothing fitted
+        text-digit-space-end-8 | listed | boxes 0 text 765.216/3698.352 (90 -3367.008); texts 39 | the spaces at every wrap follow the rule (README, A space at a wrap); where the word that ends in digits stops fitting differs (README, Wrapping: the partial rule of whole-mil glyph advances gives these thresholds, but as the engine's fit it changes seven cases that are equal today, t2-wrap-6, -7.5, -9, -10, t2-size-14.0, t2-wrap-sentences-9-1, -9-2); nothing fitted
+        text-digit-space-footer-10 | listed | boxes 0 text 800.064/3899.952 (799.992 2800.008); texts 43 | the spaces at every wrap follow the rule (README, A space at a wrap); where the word that ends in digits stops fitting differs (README, Wrapping: the partial rule of whole-mil glyph advances gives these thresholds, but as the engine's fit it changes seven cases that are equal today, t2-wrap-6, -7.5, -9, -10, t2-size-14.0, t2-wrap-sentences-9-1, -9-2); nothing fitted
+        text-digit-space-footer-8 | listed | boxes 0 text 640.008/6740.424 (-699.984 2239.992); texts 54 | the spaces at every wrap follow the rule (README, A space at a wrap); where the word that ends in digits stops fitting differs (README, Wrapping: the partial rule of whole-mil glyph advances gives these thresholds, but as the engine's fit it changes seven cases that are equal today, t2-wrap-6, -7.5, -9, -10, t2-size-14.0, t2-wrap-sentences-9-1, -9-2); nothing fitted
+        text-digit-space-header-10 | listed | boxes 0 text 800.064/3899.952 (799.992 2800.008); texts 43 | the spaces at every wrap follow the rule (README, A space at a wrap); where the word that ends in digits stops fitting differs (README, Wrapping: the partial rule of whole-mil glyph advances gives these thresholds, but as the engine's fit it changes seven cases that are equal today, t2-wrap-6, -7.5, -9, -10, t2-size-14.0, t2-wrap-sentences-9-1, -9-2); nothing fitted
+        text-digit-space-header-8 | listed | boxes 0 text 640.008/6740.424 (-699.984 2239.992); texts 54 | the spaces at every wrap follow the rule (README, A space at a wrap); where the word that ends in digits stops fitting differs (README, Wrapping: the partial rule of whole-mil glyph advances gives these thresholds, but as the engine's fit it changes seven cases that are equal today, t2-wrap-6, -7.5, -9, -10, t2-size-14.0, t2-wrap-sentences-9-1, -9-2); nothing fitted
         text-digit-space-sweep-10 | listed | boxes 226.946/8136.252 (0 0 0 0) text 1537.632/130214.052 (-781.92 -112028.528); clips 520, texts 728 | the spaces at every wrap follow the rule (README, A space at a wrap); at 10 pt a first line that ends in digits keeps its last word only in a box wider than its width (README, Wrapping: digits at 10 pt), by no rule, and 3 starts lie one mil off; nothing fitted
         text-digit-space-sweep-8 | listed | boxes 339.119/8282.333 (0 0 0 0) text 1148.184/128663.225 (-546.84 111178.481); clips 580, texts 765 | the spaces at every wrap follow the rule (README, A space at a wrap); at 8 pt the lines of digits keep their last word in boxes narrower than their width (README, Wrapping: digits at 10 pt, and Repeated glyphs at 8 pt), by no rule, and 3 starts lie one mil off; nothing fitted
         text-digit-space-wide-10 | listed | boxes 85.104/12804.494 (0 0 0 0) text 1539.864/67517.64 (-540 -64359.576); clips 966, texts 989 | the spaces at every wrap follow the rule (README, A space at a wrap); a first line that ends in digits keeps its last word only in a box 1 to 4 mils wider than its width (README, Wrapping: digits at 10 pt), by no rule; nothing fitted
         text-kern-runs | equal | 0
         text-soft-hyphen-inside | equal | 0
+        text-space-further | listed | boxes 0 text 0.072/1.224 (0.648 -0); texts 17 | the spaces at every wrap follow the rule (README, A space at a wrap); 17 centred line starts lie one mil off, as the README lists them, by no rule found; nothing fitted
         text-table-no-grow | equal | 0
         text-table-null-row | equal | 0
         text-trailing-break | equal | 0

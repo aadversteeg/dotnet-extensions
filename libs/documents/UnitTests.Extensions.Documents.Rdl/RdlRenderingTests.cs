@@ -9,6 +9,7 @@ using Ave.Extensions.Documents.PageModel;
 using Ave.Extensions.Documents.Pdf;
 using Ave.Extensions.Documents.Rdl;
 using Ave.Extensions.Documents.Rdl.Boxes;
+using Ave.Extensions.Documents.Rdl.Model;
 using Ave.Extensions.Documents.Render.Pdf;
 using Ave.Extensions.Documents.Render.Raster;
 using Ave.Extensions.Documents.TestSupport;
@@ -338,7 +339,8 @@ public class RdlRenderingTests
         });
     }
 
-    /// <summary>The two kinds of hiding, <c>CanGrow</c>, <c>ZIndex</c> and the padding reach the placement.</summary>
+    /// <summary>The two kinds of hiding, <c>CanGrow</c>, <c>ZIndex</c> and the padding reach the placement; a textbox hidden
+    /// by an expression takes no height and no width.</summary>
     [Fact]
     public void Hiding_growth_order_and_padding_reach_the_placement()
     {
@@ -346,8 +348,9 @@ public class RdlRenderingTests
             Textbox("Constant", "a", more: "<ZIndex>3</ZIndex><Visibility><Hidden>true</Hidden></Visibility>")
             + Textbox("Expression", "b", top: 30, more: "<Visibility><Hidden>=True</Hidden></Visibility>")
             + Textbox("Shown", "c", top: 60, more: "<Visibility><Hidden>=False</Hidden></Visibility>").Replace("<CanGrow>true</CanGrow>", string.Empty, StringComparison.Ordinal));
-        var placed = Boxes(document.Root).Where(box => box.Style.Placement is { Width.Points: 100 }).Select(box => box.Style).ToList();
+        var placed = Boxes(document.Root).Where(box => box.Style.Placement is { Height.Points: 20 }).Select(box => box.Style).ToList();
         placed.Select(style => style.Placement!.Hiding).Should().Equal(PlacedHiding.KeepsBox, PlacedHiding.NoHeight, PlacedHiding.Shown);
+        placed.Select(style => style.Placement!.Width.Points).Should().Equal([100, 0, 100], "a textbox hidden by an expression is a box of no width at its left (layout-rect-hidden-right)");
         placed.Select(style => style.Placement!.Order).Should().Equal(2, 0, 1);
         placed[2].Placement!.Grows.Should().BeFalse();
         placed[2].Padding.Should().Be(Edges.All(2.Pt()));
@@ -745,15 +748,16 @@ public class RdlRenderingTests
     // ---- The acceptance cases (README of the reference: "The page and the body", "Line breaks") ----------------------
 
     /// <summary><c>page-body-hair-*</c>: a body whose <c>Width</c>, an item's right edge or a table's columns pass the page
-    /// area (260 pt) by at most 0.01 mm (0.0283 pt) prints on one page; by 0.029 pt the reference prints a page across, which
-    /// is refused, for each of the three alike.</summary>
+    /// area (260 pt) by no more than 0.01 mm in single-precision millimetres print on one page; past it the reference prints a
+    /// page across, which is refused, for each of the three alike: 0.0283 pt one page, 0.0284 pt refused, and by <c>Width</c>
+    /// 0.02834 pt refused (0.0099978 mm, more than 0.01 as single-precision millimetres).</summary>
     [Theory]
-    [InlineData("body", 0.028, false)]
-    [InlineData("body", 0.029, true)]
-    [InlineData("item", 0.028, false)]
-    [InlineData("item", 0.029, true)]
-    [InlineData("table", 0.028, false)]
-    [InlineData("table", 0.029, true)]
+    [InlineData("body", 0.0283, false)]
+    [InlineData("body", 0.02834, true)]
+    [InlineData("item", 0.0283, false)]
+    [InlineData("item", 0.0284, true)]
+    [InlineData("table", 0.0283, false)]
+    [InlineData("table", 0.0284, true)]
     public void A_body_an_item_or_table_columns_up_to_a_hundredth_of_a_millimetre_past_the_page_area_print_on_one_page(string what, double excess, bool refused)
     {
         var columns = (260 + excess).ToString(CultureInfo.InvariantCulture);
@@ -779,15 +783,22 @@ public class RdlRenderingTests
         problem.Message.Should().Contain("by more than 0.01 mm").And.Contain(what switch { "body" => "The body is", "item" => "'Right'", _ => "'Long'" });
     }
 
-    /// <summary><c>page-body-hair-cm-*</c>: 18.00100 cm in a page area of 18 cm passes it by exactly 0.01 mm and prints on
-    /// one page, 18.00102 cm passes it by more.</summary>
+    /// <summary><c>page-body-hair-cm-*</c>: each size as written to five decimals, half to even, in single-precision
+    /// millimetres: 18.000995, 18.00100, 18.001001 and 18.001005 cm (18.00100 to five decimals) in 18 cm print on one page,
+    /// 18.001006 (18.00101), 18.001009 and 18.00102 cm pass it.</summary>
     [Theory]
-    [InlineData(18.001, false)]
-    [InlineData(18.00102, true)]
-    public void A_width_in_centimetres_passes_the_page_area_only_past_a_hundredth_of_a_millimetre(double centimetres, bool passes)
+    [InlineData("18.000995cm", false)]
+    [InlineData("18.00100cm", false)]
+    [InlineData("18.001001cm", false)]
+    [InlineData("18.001005cm", false)]
+    [InlineData("18.001006cm", true)]
+    [InlineData("18.001009cm", true)]
+    [InlineData("18.00102cm", true)]
+    public void A_width_passes_the_page_area_by_its_written_size_to_five_decimals_in_single_precision_millimetres(string width, bool passes)
     {
-        var area = new PageStyle(21.0.Cm(), 10.0.Cm(), Edges.All(1.5.Cm())).AreaWidth.Points;
-        RdlBoxTranslation.PassesArea(centimetres.Cm().Points, area).Should().Be(passes);
+        static RdlSize Size(string text) => new(text, Length.Zero, default);
+        var printable = (float)((float)(RdlBoxTranslation.WrittenMillimetres(Size("21cm")) - RdlBoxTranslation.WrittenMillimetres(Size("1.5cm"))) - RdlBoxTranslation.WrittenMillimetres(Size("1.5cm")));
+        RdlBoxTranslation.PassesArea(RdlBoxTranslation.WrittenMillimetres(Size(width)), printable).Should().Be(passes);
     }
 
     /// <summary><c>text-trailing-break</c>, <c>-crlf</c>: a text that ends with a line break has an empty last line that
