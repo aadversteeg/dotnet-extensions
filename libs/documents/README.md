@@ -609,8 +609,9 @@ together and pictures start on the next page when they fit there, table rows spl
 architecture.md, "Against ReportViewer"). A page header and footer print at the top and bottom of the page area, each by
 its own `PrintOnFirstPage` and `PrintOnLastPage` (on a report of one page the header by the first, the footer by the
 second), keep their height on a page that does not print them, and cut what passes their edge; the body, then the footer,
-then the header are drawn. A body wider than the page less its margins (also one that a subreport widens) and a body,
-header, footer or subreport body background given by an expression are refused together with
+then the header are drawn. A body, an item or a table's columns more than 0.01 mm past the page less its margins (also
+a body that a subreport widens; up to 0.01 mm the page prints, the overhang cut by the body area, as ReportViewer prints
+it) and a body, header, footer or subreport body background given by an expression are refused together with
 `Documents.Rdl.Unsupported.Layout` at their place; a page larger than the document model allows (14 400 pt) is `Documents.Input.Invalid.PageSize` at its size
 in the definition. Without `TextAlign` a date and a Decimal are right-aligned as a
 number is, a Boolean and a string that holds a number left-aligned (`text-align-general`). Not measured, the engine's
