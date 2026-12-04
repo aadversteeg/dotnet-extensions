@@ -85,13 +85,25 @@ public class ReportViewerLineBreakingTests
         ReportViewerLineBreaking.Find("ab -\n(").Should().Equal(new BreakOpportunity(3, false), new BreakOpportunity(5, true), new BreakOpportunity(6, true));
     }
 
-    /// <summary>Not measured: no line ends before the carriage return of a carriage return and line feed, as none ends
-    /// before a line feed (row BEFORE A SPACE, A LINE END OR A MARK).</summary>
+    /// <summary><c>t2-breaks</c>: a carriage return breaks nothing, alone or before a line feed: no line ends before it, and
+    /// after it the table reads the character before it, so a space and a lone carriage return keep their place to end a
+    /// line, after the carriage return.</summary>
     [Fact]
-    public void Not_measured_no_line_ends_before_the_carriage_return_of_a_carriage_return_and_line_feed()
+    public void A_carriage_return_breaks_nothing_and_keeps_the_place_after_a_space_before_it()
     {
+        Breaks("ab \rcd").Should().Equal(4);
+        Breaks("ab-\rcd").Should().Equal(4);
+        Breaks("ab\rcd").Should().BeEmpty();
+        Breaks("ab\r(cd").Should().Equal(3);
+        ReportViewerLineBreaking.Find("ab \r\r cd").Should().Equal(new BreakOpportunity(6, false), new BreakOpportunity(8, true));
         ReportViewerLineBreaking.Find("ab -\r\n(").Should().Equal(new BreakOpportunity(3, false), new BreakOpportunity(6, true), new BreakOpportunity(7, true));
         ReportViewerLineBreaking.Find("ab \r\ncd").Should().Equal(new BreakOpportunity(5, true), new BreakOpportunity(7, true));
+
+        // After a line feed a carriage return or a mark starts the next line and is not read as the line feed: two CR LF make
+        // one empty line (README, Line breaks), one forced break each.
+        ReportViewerLineBreaking.Find("a\r\n\r\nb").Should().Equal(new BreakOpportunity(3, true), new BreakOpportunity(5, true), new BreakOpportunity(6, true));
+        ReportViewerLineBreaking.Find("a\n\rb").Should().Equal(new BreakOpportunity(2, true), new BreakOpportunity(4, true));
+        ReportViewerLineBreaking.Find("a\n\u0301b").Should().Equal(new BreakOpportunity(2, true), new BreakOpportunity(4, true));
     }
 
     /// <summary>Not measured: a combining mark or a zero width joiner stays with the character before it, also after a

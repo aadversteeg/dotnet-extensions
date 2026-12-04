@@ -1,0 +1,113 @@
+using Ave.Extensions.Documents.Core;
+using Ave.Extensions.Documents.Fonts;
+using Ave.Extensions.Documents.Typesetting;
+using Ave.Extensions.Documents.Typesetting.LineBreaking;
+using Ave.Extensions.Functional;
+
+namespace UnitTests.Extensions.Documents.Typesetting;
+
+/// <summary>THE RULE FOR A CUT WORD (<see cref="OverflowWrap.Anywhere"/>, CSS Text 3 §5.5) in the line breaker: a word that
+/// fits no line is cut between two clusters where the line is full, when the line has no other place to end.</summary>
+public class CutWordBreakTests
+{
+    /// <summary>Glyphs with an advance of exactly 1 point per character (U+2028 a forced break of no width).</summary>
+    private static ValueList<ShapedGlyph> Unit(string text) =>
+        [.. text.Select(character => character == '\u2028'
+            ? new ShapedGlyph(new GlyphId(0), 0, character.ToString()) { IsLineBreak = true, IsInvisible = true }
+            : new ShapedGlyph(new GlyphId(1), 1, character.ToString()))];
+
+    private static readonly RunWhiteSpace Anywhere = RunWhiteSpace.Initial with { OverflowWrap = OverflowWrap.Anywhere };
+    private static readonly RunWhiteSpace Normal = RunWhiteSpace.Initial;
+
+    private static List<string> Lines(double width, LineBreakTailoring tailoring, params (string Text, RunWhiteSpace Mode)[] runs) =>
+        [.. GreedyLineBreaker.BreakLines([.. runs.Select(run => Unit(run.Text))], [.. runs.Select(run => run.Mode)], width,
+                (index, piece, _, _) => Result<ValueList<ShapedGlyph>, Ave.Extensions.ErrorPaths.Error>.Success(Unit(piece)), [], 0, tailoring).Value
+            .Select(line => string.Concat(line.Segments.SelectMany(segment => segment.Glyphs).Select(glyph => glyph.Text)))];
+
+    private static List<string> Lines(double width, params (string Text, RunWhiteSpace Mode)[] runs) => Lines(width, LineBreakTailoring.None, runs);
+
+    [Fact]
+    public void A_word_wider_than_the_line_is_cut_where_the_line_is_full() =>
+        Lines(3, ("abcdefgh", Anywhere)).Should().Equal("abc", "def", "gh");
+
+    [Fact]
+    public void Without_anywhere_or_in_text_that_does_not_wrap_the_word_overflows()
+    {
+        Lines(3, ("abcdefgh", Normal)).Should().Equal("abcdefgh");
+        Lines(3, ("abcdefgh", Anywhere with { Wrap = TextWrapMode.NoWrap })).Should().Equal("abcdefgh");
+    }
+
+    [Fact]
+    public void A_word_after_another_moves_to_the_next_line_before_it_is_cut() =>
+        Lines(3, ("ab cdefgh", Anywhere)).Should().Equal("ab", "cde", "fgh");
+
+    [Fact]
+    public void A_place_where_the_line_may_end_inside_the_word_comes_before_the_cut()
+    {
+        Lines(3, ("a-bcdef", Anywhere)).Should().Equal("a-", "bcd", "ef");
+        Lines(3, LineBreakTailoring.ReportViewer, ("a-bcdef", Anywhere)).Should().Equal("a-", "bcd", "ef");
+        Lines(3, LineBreakTailoring.ReportViewer, ("a/bcdef", Anywhere)).Should().Equal("a/b", "cde", "f");
+    }
+
+    [Fact]
+    public void A_line_narrower_than_one_character_holds_one_character()
+    {
+        Lines(0.5, ("abc", Anywhere)).Should().Equal("a", "b", "c");
+        Lines(0.5, LineBreakTailoring.ReportViewer, ("ab cd", Anywhere with { Collapse = WhiteSpaceCollapse.Preserve })).Should().Equal("a", "b", " ", "c", "d");
+    }
+
+    /// <summary>Not measured: a no-break space is cut beside like any other character where the line is full, and so is a
+    /// run of no-break spaces.</summary>
+    [Fact]
+    public void Not_measured_a_word_with_a_no_break_space_is_cut_beside_it_where_the_line_is_full()
+    {
+        Lines(3, LineBreakTailoring.ReportViewer, ("ab\u00A0cdefg", Anywhere)).Should().Equal("ab\u00A0", "cde", "fg");
+        Lines(2, LineBreakTailoring.ReportViewer, ("\u00A0\u00A0\u00A0\u00A0\u00A0", Anywhere)).Should().Equal("\u00A0\u00A0", "\u00A0\u00A0", "\u00A0");
+        Lines(3, LineBreakTailoring.ReportViewer, ("1\u202F234\u202F567", Anywhere)).Should().Equal("1\u202F2", "34\u202F", "567");
+    }
+
+    /// <summary>A cut never follows ASCII white space: a combining mark after a space stays with that space (no line ends
+    /// before a mark), so the word is cut before the space, and the mark does not start a line.</summary>
+    [Fact]
+    public void A_cut_never_follows_an_ascii_space() =>
+        Lines(4, LineBreakTailoring.ReportViewer, ("abcd \u0301xyz", Anywhere with { Collapse = WhiteSpaceCollapse.Preserve })).Should().Equal("abcd", " \u0301", "xyz");
+
+    /// <summary>The breaker reads ReportViewer's table, not Chromium's or the standard's: between letters a line may end
+    /// before <c>$</c> and after <c>!</c> (case <c>breaks-letters</c>), where Chromium's table has neither and the standard
+    /// has no place before <c>$</c>.</summary>
+    [Fact]
+    public void Under_ReportViewer_s_rules_the_breaker_reads_ReportViewer_s_table()
+    {
+        Lines(3, LineBreakTailoring.ReportViewer, ("ab$cdef", Anywhere)).Should().Equal("ab", "$cd", "ef");
+        Lines(3, LineBreakTailoring.Chromium, ("ab$cdef", Anywhere)).Should().Equal("ab$", "cde", "f");
+        Lines(4, LineBreakTailoring.ReportViewer, ("ab!cdef", Anywhere)).Should().Equal("ab!", "cdef");
+        Lines(4, LineBreakTailoring.Chromium, ("ab!cdef", Anywhere)).Should().Equal("ab!c", "def");
+    }
+
+    [Fact]
+    public void The_run_of_the_character_before_the_cut_decides() =>
+        Lines(2, ("abc", Normal), ("def", Anywhere)).Should().Equal("abcd", "ef");
+
+    [Fact]
+    public void A_forced_break_ends_a_cut_word() =>
+        Lines(4, ("abcdef\u2028gh", Anywhere)).Should().Equal("abcd", "ef\u2028", "gh");
+
+    [Fact]
+    public void A_cut_line_ends_at_no_word_break()
+    {
+        var lines = GreedyLineBreaker.BreakLines([Unit("abcdef gh")], [Anywhere], 4,
+            (index, piece, _, _) => Result<ValueList<ShapedGlyph>, Ave.Extensions.ErrorPaths.Error>.Success(Unit(piece)), [], 0, LineBreakTailoring.None).Value;
+        lines.Select(line => line.EndsAtWordBreak).Should().Equal(false, true, false);
+    }
+
+    /// <summary>BOUNDED WORK: a word of 40,000 characters in a line one character wide is 40,000 lines, each found by a pass
+    /// over that line's glyphs and at most a few lines shaped as they are: a quarter of a second alone, where work that grows
+    /// with the square of the length takes half a minute.</summary>
+    [Fact]
+    public void A_very_long_word_is_cut_in_bounded_work()
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Lines(1, ("x" + new string('y', 39_999), Anywhere)).Should().HaveCount(40_000);
+        watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(15), "cut in work that grows with the square of the length, this takes half a minute");
+    }
+}

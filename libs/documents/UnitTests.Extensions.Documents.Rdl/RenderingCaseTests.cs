@@ -29,13 +29,13 @@ public class RenderingCaseTests(ITestOutputHelper output)
         border-rect-edges | equal | 0
         border-rect-edges-plain | equal | 0
         border-solid | equal | 0
-        breaks-digits | open | boxes 2370.325/21043.964 (0 -8382.752 -0 -8779.894) text 382.968/1048.536 (0 -1022.328); fills 36, clips 72, texts 72 | where a line may end per character between digits (README, Break places per character) is not built; the boxes below move with it; line ends and the cut of a word are a later job
-        breaks-digits-no-break-hyphen | open | boxes 14.184/42.551 (0 0 0 -14.184) text 0; fills 1, clips 2, texts 2 | the no-break hyphen, which Lato lacks: the reference draws it with another font, wider, and cuts the word after it; the engine keeps the line whole; line ends and the cut of a word are a later job
-        breaks-letters | open | boxes 2370.325/19085.283 (0 -7730.288 0 -8099.062) text 771.336/2417.328 (0 -2417.328); fills 36, clips 72, texts 74 | where a line may end per character (README, Break places per character) is not built: the engine breaks or cuts other characters than the reference, and the boxes below move with it; line ends and the cut of a word are a later job
-        breaks-letters-no-break-hyphen | open | boxes 14.184/42.551 (0 0 0 -14.184) text 0; fills 1, clips 2, texts 2 | the no-break hyphen, which Lato lacks: the reference draws it with another font, wider, and cuts the word after it; the engine keeps the line whole; line ends and the cut of a word are a later job
-        breaks-long-words | open | boxes 184.391/1671.959 (0 -439.705 0 -538.99) text 224.136/265.752 (0 265.752); fills 9, clips 18, texts 24 | words wider than the box at hyphens and soft hyphens (README, Break places per character) are cut elsewhere; the boxes below move with it; line ends and the cut of a word are a later job
-        breaks-soft-hyphen-widths | open | boxes 56.736/255.313 (0 -42.553 0 -70.92) text 69.984/125.784 (0 125.784); fills 3, clips 6, texts 14 | a soft hyphen counts as wide as a hyphen where a line may end (README, Break places per character): the engine ends the lines elsewhere and the boxes below move; line ends and the cut of a word are a later job
-        breaks-space | open | boxes 618.32/3038.172 (0 -723.391 0 -765.935) text 629.496/2187.72 (0 -1419.768); fills 30, clips 60, texts 62 | a character before a space (README, Break places per character): the engine ends some lines elsewhere; the boxes below move with it; line ends and the cut of a word are a later job
+        breaks-digits | listed | boxes 0 text 0; texts 1 | every line, box and clip is the print's (ReportViewerLineBreaking, the cut of OverflowWrap.Anywhere); left: the print reads the zero-width space of one box back as a character, where the engine draws nothing for it, so that box's text differs
+        breaks-digits-no-break-hyphen | listed | boxes 0 text 0; texts 2 | Lato has no no-break hyphen: the reference measures and draws it as Lato's missing-glyph box (glyph 0, 1063 units, 5.315 pt), the engine with the hyphen's glyph as Chromium does (Shaper.StandIn), narrower, so its line holds one more character before the cut
+        breaks-letters | listed | boxes 0 text 0; texts 1 | every line, box and clip is the print's (ReportViewerLineBreaking, the cut of OverflowWrap.Anywhere); left: the print reads the zero-width space of one box back as a character, where the engine draws nothing for it, so that box's text differs
+        breaks-letters-no-break-hyphen | listed | boxes 0 text 0; texts 2 | Lato has no no-break hyphen: the reference measures and draws it as Lato's missing-glyph box (glyph 0, 1063 units, 5.315 pt), the engine with the hyphen's glyph as Chromium does (Shaper.StandIn), narrower, so its line holds one more character before the cut
+        breaks-long-words | equal | 0
+        breaks-soft-hyphen-widths | equal | 0
+        breaks-space | listed | boxes 0 text 34.2/34.2 (0 34.2); texts 3 | every line, box and clip is the print's (ReportViewerLineBreaking: after the space); left: the print reads a zero-width space before a space back as a space, where the engine draws nothing for it, so that box's text differs and the comparison pairs it with the next box
         breaks-space-no-break-hyphen | equal | 0
         data-background-transparent | refused | Documents.Rdl.Invalid.Value | the reference refuses it (not a valid BackgroundColor); so does the reader
         data-body-aggregate | equal | 0
@@ -86,17 +86,17 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-format-numbers-en-us | equal | 0
         data-format-numbers-nl-nl | equal | 0
         data-group-key-decimal-double | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types); so does the evaluator
-        data-group-key-decimal-int32 | open | boxes 10.608/84.864 (0 0 0 0) text 0; clips 8, texts 2 | a value of 19 digits wider than its box: the reference cuts it between characters (README, Break places) and keeps the row, the engine keeps the word whole and the row grows by a line; line ends and the cut of a word are a later job
-        data-group-key-decimal-int64 | open | boxes 10.608/84.864 (0 0 0 0) text 0; clips 8, texts 2 | a value of 19 digits wider than its box: the reference cuts it between characters (README, Break places) and keeps the row, the engine keeps the word whole and the row grows by a line; line ends and the cut of a word are a later job
+        data-group-key-decimal-int32 | equal | 0
+        data-group-key-decimal-int64 | equal | 0
         data-group-key-double-decimal | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types); so does the evaluator
-        data-group-key-double-int32 | open | boxes 10.608/84.864 (0 0 0 0) text 0; clips 8, texts 2 | a value of 19 digits wider than its box: the reference cuts it between characters (README, Break places) and keeps the row, the engine keeps the word whole and the row grows by a line; line ends and the cut of a word are a later job
+        data-group-key-double-int32 | equal | 0
         data-group-key-double-int64 | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types); so does the evaluator
-        data-group-key-int32-decimal | open | boxes 10.608/84.864 (0 0 0 0) text 0; clips 8, texts 2 | a value of 19 digits wider than its box: the reference cuts it between characters (README, Break places) and keeps the row, the engine keeps the word whole and the row grows by a line; line ends and the cut of a word are a later job
-        data-group-key-int32-double | open | boxes 10.608/84.864 (0 0 0 0) text 0; clips 8, texts 2 | a value of 19 digits wider than its box: the reference cuts it between characters (README, Break places) and keeps the row, the engine keeps the word whole and the row grows by a line; line ends and the cut of a word are a later job
-        data-group-key-int32-int64 | open | boxes 10.608/84.864 (0 0 0 0) text 0; clips 8, texts 2 | a value of 19 digits wider than its box: the reference cuts it between characters (README, Break places) and keeps the row, the engine keeps the word whole and the row grows by a line; line ends and the cut of a word are a later job
-        data-group-key-int64-decimal | open | boxes 10.608/84.864 (0 0 0 0) text 0; clips 8, texts 2 | a value of 19 digits wider than its box: the reference cuts it between characters (README, Break places) and keeps the row, the engine keeps the word whole and the row grows by a line; line ends and the cut of a word are a later job
+        data-group-key-int32-decimal | equal | 0
+        data-group-key-int32-double | equal | 0
+        data-group-key-int32-int64 | equal | 0
+        data-group-key-int64-decimal | equal | 0
         data-group-key-int64-double | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (Cannot compare data of types); so does the evaluator
-        data-group-key-int64-int32 | open | boxes 10.608/84.864 (0 0 0 0) text 0; clips 8, texts 2 | a value of 19 digits wider than its box: the reference cuts it between characters (README, Break places) and keeps the row, the engine keeps the word whole and the row grows by a line; line ends and the cut of a word are a later job
+        data-group-key-int64-int32 | equal | 0
         data-guessed-values | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-guessed-values-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-hidden-error | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (The Hidden expression for the text box); so does the reader
@@ -504,7 +504,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         t1-width-8 | equal | 0
         t1-width-9 | equal | 0
         t2-breaks | refused | Documents.Rdl.Unsupported.Function | refused by rule, outside the reader's subset: The function or name 'vbLf' is outside the expression subset
-        t2-digits-8 | open | boxes 2622.528/90105.402 (0 0 0 0) text 1703.664/45270.641 (0 -45270.641); clips 188, texts 548 | a group of digits wider than its box is cut between digits in the reference, where the line breaker has no break place inside a word (no profile value expresses it); digits also keep their last group in narrower boxes (listed rule)
+        t2-digits-8 | listed | boxes 0 text 995.328/1995.27 (0 507.46); texts 20 | a group of digits wider than its box is cut between digits as in the print (OverflowWrap.Anywhere); left: one box differs in its lines, both of two: the print draws '1234 5678 9012 ' / '3456', the engine '1234 5678 ' / '9012 3456', as digits keep their last group in narrower boxes by no known rule (README, Repeated glyphs: the fit test measures a digit narrower than its advance; verify.py); no box moves, and the other text differences come from the comparison pairing equal texts one box later
         t2-glyph-path | equal | 0
         t2-glyphs-8-1 | equal | 0
         t2-glyphs-8-2 | listed | boxes 31.825/1079.779 (0 0 0 0) text 447.12/3198.749 (0 2377.911); clips 110, texts 93 | the reference keeps the word in a narrower box; no rule known: two groups of sixteen W (and eight W, which wrap half a thousandth early) (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
@@ -539,10 +539,10 @@ public class RenderingCaseTests(ITestOutputHelper output)
         t2-wrap-9 | equal | 0
         t2-wrap-sentences-8-1 | listed | boxes 243.99/3689.42 (0 0 0 0) text 1052.496/44960.834 (0 44815.066); clips 258, texts 232 | the reference keeps the word in a narrower box; no rule known: 'a b c d e g h k', 'minimum unknown' (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
         t2-wrap-sentences-8-2 | listed | boxes 742.579/12026.834 (0 0 0 0) text 998.351/52289.206 (0 52289.206); clips 254, texts 221 | the reference keeps the word in a narrower box; no rule known: 'AVAVAV WAVE AVAVAV', '1234 5678 9012 3456', 'Order 2026 08 15 sum 99', 'nnnn mmmm uuuu' (verify.py); the boxes below move with it, their clips too; above its first exception box also the drift (README, The drift), not built: a growing box whose text needs its designed height or more grows to its text plus about 0.0001 mm (0.000283 pt) and moves what it pushes by that, the same at every size (t2-wrap-6: +0.050 pt after 172 grown boxes), so box tops and clips drift and a baseline that the drift carries across half a thousandth of an inch goes to the next point of the grid
-        t2-wrap-sentences-8-3 | listed | boxes 20.52/3335.014 (0 0 0 0) text 110.519/3777.081 (0 -1242.297); clips 294, texts 262 | the reference keeps the word in a narrower box; no rule known: 'WWWW MMMM' (verify.py); the boxes below move with it, their clips too
+        t2-wrap-sentences-8-3 | listed | boxes 31.824/152.496 (0 0 0 0) text 121.823/852.761 (0 852.761); clips 20, texts 13 | the reference keeps the word in a narrower box; no rule known: 'WWWW MMMM' (verify.py); the boxes below move with it, their clips too
         t2-wrap-sentences-9-1 | equal | 0
         t2-wrap-sentences-9-2 | equal | 0
-        t2-wrap-sentences-9-3 | listed | boxes 83.162/3156.573 (0 0 0 0) text 799.991/12323.786 (0 9663.082); clips 294, texts 264 | the reference keeps the word in a narrower box; no rule known: 'Wave To Ty Yo Va', 'WWWW MMMM' (verify.py); the boxes below move with it, their clips too
+        t2-wrap-sentences-9-3 | listed | boxes 95.906/1786.131 (0 0 0 0) text 812.735/11564.674 (0 11564.674); clips 236, texts 207 | the reference keeps the word in a narrower box; no rule known: 'Wave To Ty Yo Va', 'WWWW MMMM' (verify.py); the boxes below move with it, their clips too
         t3-lines | equal | 0
         t4-box | refused | Documents.Rdl.Unsupported.Expression | refused by rule, outside the reader's subset: The literal '1234.5' is outside the expression subset: it takes whole numbers in decimal digits only
         t5-faces | refused | Documents.Font.NotFound | refused by rule: no bold italic face, none is synthesised (the reference slants the bold face)
@@ -564,7 +564,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         table-spans | equal | 0
         text-align-general | equal | 0
         text-kern-runs | equal | 0
-        text-soft-hyphen-inside | open | boxes 0 text 0; texts 1 | a soft hyphen inside a line: the reference prints it as a hyphen, the engine leaves it out; line ends and the cut of a word are a later job
+        text-soft-hyphen-inside | equal | 0
         text-table-no-grow | equal | 0
         text-table-null-row | equal | 0
         """;

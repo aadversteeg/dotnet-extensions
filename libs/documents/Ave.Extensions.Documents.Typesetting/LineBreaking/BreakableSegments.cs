@@ -55,6 +55,10 @@ internal static class BreakableSegments
         /// wraps (THE RULE FOR NOWRAP, <see cref="Split"/>).</summary>
         public bool Wraps(int run) => Of(run).Wraps;
 
+        /// <summary>True when a word of the run that fits no line may be cut between two clusters: the run wraps and its
+        /// <c>overflow-wrap</c> is <see cref="OverflowWrap.Anywhere"/> (<see cref="RunWhiteSpace.OverflowWrap"/>).</summary>
+        internal bool BreaksAnywhere(int run) => Of(run).Wraps && Of(run).OverflowWrap == OverflowWrap.Anywhere;
+
         /// <summary>
         /// THE RULE FOR A CHARACTER WITHOUT WIDTH: true for a glyph that has no place of its own at a line's start or end, so
         /// that the collapsible spaces beside it are removed there (CSS Text 3 §4.1.2) and a line of nothing else is no line: a
@@ -278,6 +282,26 @@ internal static class BreakableSegments
         /// <summary>The sum of the advances of the glyphs from <paramref name="from"/> to <paramref name="to"/>, exclusive.</summary>
         public double Width(int from, int to) => _pens[to] - _pens[from];
 
+        /// <summary>The index of the segment that holds the character at <paramref name="offset"/> (a binary search).</summary>
+        internal int SegmentAt(int offset)
+        {
+            var (low, high) = (0, Segments.Length - 1);
+            while (low < high)
+            {
+                var middle = (low + high + 1) / 2;
+                if (Segments[middle].Start <= offset)
+                {
+                    low = middle;
+                }
+                else
+                {
+                    high = middle - 1;
+                }
+            }
+
+            return low;
+        }
+
         /// <summary>The same without the collapsible spaces and the spaces that hang at a line's end: the width of the glyphs at a
         /// line's start or end that count there.</summary>
         public double WidthWithoutSpaces(int from, int to) => Width(from, to) - (_spacePens[to] - _spacePens[from]);
@@ -318,8 +342,8 @@ internal static class BreakableSegments
 
     /// <summary>
     /// Prepares a paragraph: places every glyph in the text and splits the text at its break opportunities, found on the
-    /// paragraph's whole text by <see cref="UnicodeLineBreaking"/>, or by <see cref="ChromiumLineBreaking"/> as
-    /// <paramref name="tailoring"/> says. The glyphs' texts are the text in its order: a
+    /// paragraph's whole text by <see cref="UnicodeLineBreaking"/>, or by <see cref="ChromiumLineBreaking"/> or
+    /// <see cref="ReportViewerLineBreaking"/> as <paramref name="tailoring"/> says. The glyphs' texts are the text in its order: a
     /// ligature shows its components and the glyphs it skipped (<c>GlyphSubstitution</c>), the later glyphs of a cluster
     /// show nothing. An opportunity inside a cluster — at a soft hyphen a ligature skipped — is used only when
     /// <paramref name="canShapeAgain"/>, since a line can end there only if both sides are shaped again; without it, as
@@ -384,7 +408,12 @@ internal static class BreakableSegments
         var segments = ImmutableArray.CreateBuilder<Segment>();
         var start = 0;
         var cursor = 0;
-        var found = tailoring == LineBreakTailoring.Chromium ? ChromiumLineBreaking.Find(text) : UnicodeLineBreaking.Find(text);
+        var found = tailoring switch
+        {
+            LineBreakTailoring.Chromium => ChromiumLineBreaking.Find(text),
+            LineBreakTailoring.ReportViewer => ReportViewerLineBreaking.Find(text),
+            _ => UnicodeLineBreaking.Find(text),
+        };
         foreach (var opportunity in WithAtomicInlines(found, placed, text.Length, rules))
         {
             // THE RULE FOR NOWRAP: a soft wrap opportunity belongs to the run of the character before it, and is not taken when
