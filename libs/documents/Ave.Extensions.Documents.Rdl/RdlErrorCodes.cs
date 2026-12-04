@@ -124,5 +124,14 @@ public static class RdlErrorCodes
         /// failing background colour, image name or subreport parameter too (not measured in the reference).
         /// Metadata: Value (the box's name), SourceFile, SourceLine, SourceColumn.</summary>
         public static readonly ErrorCode Expression = _ / "Expression";
+
+        /// <summary>A subreport that cannot be shown, where the reference prints a message in the item's box: a
+        /// <c>Subreport</c> item whose <c>ReportName</c> the caller's <see cref="RdlData.Subreports"/> do not give, a name
+        /// they give twice, a parameter the subreport declares without a default that the item does not pass, a parameter
+        /// the item passes that the subreport does not declare, a value the item passes that the parameter does not take; a
+        /// subreport that holds itself, at any depth, or subreports nested deeper than 16 levels. Every problem once,
+        /// however many instances share it. Metadata: Value (the item's name), SourceFile, SourceLine and SourceColumn of
+        /// the item in the report that holds it.</summary>
+        public static readonly ErrorCode Subreport = _ / "Subreport";
     }
 }

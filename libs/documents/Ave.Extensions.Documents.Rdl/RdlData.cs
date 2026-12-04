@@ -18,8 +18,21 @@ public sealed record RdlDataSet(string Name, ValueList<string> Fields, ValueList
 public sealed record RdlParameter(string Name, string? Value);
 
 /// <summary>
-/// The caller's data for a report: the datasets the report uses and the parameters the caller gives. A parameter the
-/// caller does not give takes its default. How values print follows the report's languages, never the caller's culture.
+/// A subreport a report may use: the definition its <c>Subreport</c> items name in their <c>ReportName</c>, and the
+/// datasets every instance of it gets. Every instance gets the same datasets, whole; the subreport's own filters on the
+/// parameters its item passes pick each instance's rows. Its page size, margins, page header and page footer print
+/// nothing: only its body prints, inside the report that holds it.
+/// </summary>
+/// <param name="Name">The name the <c>Subreport</c> items give in <c>ReportName</c>, compared exactly.</param>
+/// <param name="Report">The subreport's definition, as <see cref="RdlReport.Parse(string, string?)"/> read it.</param>
+/// <param name="DataSets">The datasets of every instance, each name once. When every one of them has no rows the
+/// subreport prints nothing and takes no room; a subreport given no dataset prints.</param>
+public sealed record RdlSubreport(string Name, RdlReport Report, ValueList<RdlDataSet> DataSets);
+
+/// <summary>
+/// The caller's data for a report: the datasets the report uses, the parameters the caller gives and the subreports its
+/// <c>Subreport</c> items name. A parameter the caller does not give takes its default. How values print follows the
+/// report's languages, never the caller's culture.
 /// </summary>
 public sealed record RdlData
 {
@@ -28,4 +41,8 @@ public sealed record RdlData
 
     /// <summary>The parameters, each name once.</summary>
     public ValueList<RdlParameter> Parameters { get; init; }
+
+    /// <summary>The subreports, each name once: one list for the whole report, so a subreport inside a subreport is
+    /// found here too. Empty unless set.</summary>
+    public ValueList<RdlSubreport> Subreports { get; init; }
 }

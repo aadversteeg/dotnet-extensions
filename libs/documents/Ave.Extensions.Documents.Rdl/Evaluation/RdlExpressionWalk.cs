@@ -164,7 +164,7 @@ internal static class RdlExpressionWalk
                 case RdlImage image:
                     Add(found, image.Value, own);
                     break;
-                case RdlSubreport subreport:
+                case RdlSubreportItem subreport:
                     foreach (var parameter in subreport.Parameters)
                     {
                         Add(found, parameter.Value, own);

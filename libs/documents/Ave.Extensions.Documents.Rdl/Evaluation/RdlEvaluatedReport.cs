@@ -46,6 +46,12 @@ internal sealed record RdlWarning(RdlWarningKind Kind, string ItemName, string M
     /// <summary>Whether the failing expression is a text run's value (which prints <c>#Error</c>), not a background
     /// colour, an image name or a subreport parameter.</summary>
     public bool OfTextRun { get; init; }
+
+    /// <summary>The file of the definition the item lies in (a subreport's own).</summary>
+    public string? SourceName { get; init; }
+
+    /// <summary>The subreport the item lies in; null in the main report.</summary>
+    public string? Subreport { get; init; }
 }
 
 /// <summary>An evaluated item: its definition, how it shows and its background (null: no fill). A hidden item keeps its
@@ -68,8 +74,19 @@ internal sealed record RdlEvaluatedImage(RdlImage Image, RdlHiding Hiding, Color
 
 internal sealed record RdlEvaluatedParameter(string Name, RdlValue Value);
 
-/// <summary>A subreport: its name and its evaluated parameters; nothing of the subreport itself.</summary>
-internal sealed record RdlEvaluatedSubreport(RdlSubreport Subreport, RdlHiding Hiding, Color? Background, ValueList<RdlEvaluatedParameter> Parameters) : RdlEvaluatedItem(Subreport, Hiding, Background);
+/// <summary>A subreport instance: its item, the parameters it passes, and the subreport's body evaluated for them (a
+/// hidden item: none of it).</summary>
+internal sealed record RdlEvaluatedSubreport(RdlSubreportItem Subreport, RdlHiding Hiding, Color? Background, ValueList<RdlEvaluatedParameter> Parameters) : RdlEvaluatedItem(Subreport, Hiding, Background)
+{
+    /// <summary>The subreport's definition; null when the item is hidden.</summary>
+    public RdlReport? Report { get; init; }
+
+    /// <summary>The items of the subreport's body for this instance, in definition order.</summary>
+    public ValueList<RdlEvaluatedItem> Body { get; init; }
+
+    /// <summary>Every dataset the caller gives the subreport has no rows: it prints nothing and takes no height.</summary>
+    public bool NoRows { get; init; }
+}
 
 /// <summary>A cell: its definition and its evaluated contents (null for a cell a span covers).</summary>
 internal sealed record RdlEvaluatedCell(RdlTablixCell Definition, RdlEvaluatedItem? Contents);

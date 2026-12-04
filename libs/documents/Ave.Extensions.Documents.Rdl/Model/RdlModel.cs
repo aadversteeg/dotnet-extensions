@@ -188,7 +188,7 @@ internal sealed record RdlItemFrame(
     bool? KeepTogether);
 
 /// <summary>A report item: the closed set <see cref="RdlTextbox"/>, <see cref="RdlRectangle"/>, <see cref="RdlImage"/>,
-/// <see cref="RdlSubreport"/>, <see cref="RdlTablix"/>.</summary>
+/// <see cref="RdlSubreportItem"/>, <see cref="RdlTablix"/>.</summary>
 internal abstract record RdlReportItem(RdlItemFrame Frame);
 
 /// <summary>A text run: a value (constant text or an expression) and its style.</summary>
@@ -210,7 +210,7 @@ internal sealed record RdlImage(RdlItemFrame Frame, RdlProperty<string> Value, R
 internal sealed record RdlSubreportParameter(string Name, TextPosition Position, RdlProperty<string> Value);
 
 /// <summary>A subreport.</summary>
-internal sealed record RdlSubreport(RdlItemFrame Frame, string ReportName, ValueList<RdlSubreportParameter> Parameters) : RdlReportItem(Frame);
+internal sealed record RdlSubreportItem(RdlItemFrame Frame, string ReportName, ValueList<RdlSubreportParameter> Parameters) : RdlReportItem(Frame);
 
 /// <summary>A filter: <c>FilterExpression = FilterValue</c> (the subset's only operator).</summary>
 internal sealed record RdlFilter(TextPosition Position, RdlProperty<string> Expression, RdlProperty<string> Value);

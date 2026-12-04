@@ -270,7 +270,7 @@ internal sealed partial class RdlReader
         return new RdlImage(frame, value, sizing);
     }
 
-    private RdlSubreport? Subreport(RdlXmlElement element)
+    private RdlSubreportItem? Subreport(RdlXmlElement element)
     {
         var (frame, children) = Item(element, "ReportName", "Parameters");
         var reportName = Required(element, children, "ReportName") is { } nameElement ? Constant(nameElement) : null;
@@ -288,7 +288,7 @@ internal sealed partial class RdlReader
             }
         }
 
-        return reportName is null ? null : new RdlSubreport(frame, reportName, [.. parameters]);
+        return reportName is null ? null : new RdlSubreportItem(frame, reportName, [.. parameters]);
     }
 
     // ---- Tablix -------------------------------------------------------------------------------------------------
