@@ -263,9 +263,14 @@ internal sealed class RdlBoxTranslation
     /// </summary>
     internal const double WidthAllowance = 0.01 * 72 / 25.4;
 
-    /// <summary>Whether a right edge passes the page area's width by more than <see cref="WidthAllowance"/> (a nanometre's
-    /// slack for sums of lengths read in other units: 18.001 cm in 18 cm passes by exactly 0.01 mm).</summary>
-    internal static bool PassesArea(double right, double areaWidth) => right - areaWidth > WidthAllowance + 1e-9;
+    /// <summary>The slack of the comparison with <see cref="WidthAllowance"/>, in points (about a third of a nanometre): in
+    /// double precision 18.00100 cm less 18 cm is 0.0283464566929297 pt, a hair over the allowance's 0.0283464566929134,
+    /// where the reference prints that body on one page (<c>page-body-hair-cm-18.00100</c>; 18.00102 cm passes).</summary>
+    internal const double WidthAllowanceSlack = 1e-9;
+
+    /// <summary>Whether a right edge passes the page area's width by more than <see cref="WidthAllowance"/> (with
+    /// <see cref="WidthAllowanceSlack"/>).</summary>
+    internal static bool PassesArea(double right, double areaWidth) => right - areaWidth > WidthAllowance + WidthAllowanceSlack;
 
     /// <summary>The body's item whose right edge after the sideways rule lies furthest right, with that edge: a table's
     /// right edge is that of its columns, whatever its <c>Width</c> (<c>page-body-hair-table-*</c>); an item left out of the
@@ -367,10 +372,6 @@ internal sealed class RdlBoxTranslation
         var width = item.Hiding != RdlHiding.Shown ? designed : item switch
         {
             RdlEvaluatedSubreport { NoRows: false, Report: { } report } subreport => BodyWidth(report, subreport.Body),
-
-            // A subreport without rows is a box of no width at its left, as it is one of no height at its top: a rectangle
-            // whose rightmost child it is ends further left (sub-empty-rect).
-            RdlEvaluatedSubreport { NoRows: true } => 0,
             RdlEvaluatedRectangle rectangle => Widened(rectangle.Items, designed),
             RdlEvaluatedTablix tablix => Columns(tablix).Sum(),
             _ => designed,

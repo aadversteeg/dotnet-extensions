@@ -501,8 +501,8 @@ public class RenderingCaseTests(ITestOutputHelper output)
         sub-empty-list-consume-false | equal | 0
         sub-empty-list-rows | equal | 0
         sub-empty-list-rows-consume-false | equal | 0
-        sub-empty-rect | equal | 0
-        sub-empty-rect-consume-false | equal | 0
+        sub-empty-rect | open | boxes 50/50 (0 0 50 0) text 0; fills 1 | the rectangle's height follows the rule (a subreport without rows is a box of no height at its top); its width does not: the print ends it 50 further left, at its rightmost other child, a rule one rectangle shows and an earlier case contradicts, being measured apart; the engine keeps the designed width
+        sub-empty-rect-consume-false | open | boxes 50/50 (0 0 50 0) text 0; fills 1 | the rectangle's height follows the rule (a subreport without rows is a box of no height at its top); its width does not: the print ends it 50 further left, at its rightmost other child, a rule one rectangle shows and an earlier case contradicts, being measured apart; the engine keeps the designed width
         sub-empty-rect-rows | equal | 0
         sub-empty-rect-rows-consume-false | equal | 0
         sub-language | equal | 0
