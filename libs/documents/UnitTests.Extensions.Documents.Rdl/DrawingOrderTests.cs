@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.Rdl.Boxes;
@@ -139,7 +140,7 @@ public class DrawingOrderTests
     private static RdlItemFrame Frame(double top, double left, int? zIndex)
     {
         var position = new TextPosition(1, 1);
-        return new RdlItemFrame("I", position, new RdlSize($"{top}pt", Length.FromPoints(top), position), new RdlSize($"{left}pt", Length.FromPoints(left), position),
+        return new RdlItemFrame("I", position, new RdlSize(top.ToString(CultureInfo.InvariantCulture) + "pt", Length.FromPoints(top), position), new RdlSize(left.ToString(CultureInfo.InvariantCulture) + "pt", Length.FromPoints(left), position),
             new RdlSize("20pt", Length.FromPoints(20), position), new RdlSize("40pt", Length.FromPoints(40), position), zIndex, null, null, null);
     }
 }

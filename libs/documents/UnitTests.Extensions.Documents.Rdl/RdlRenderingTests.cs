@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Ave.Extensions.Documents;
 using Ave.Extensions.Documents.Core;
@@ -26,7 +27,7 @@ public class RdlRenderingTests
     /// <summary>A textbox of Lato with a value, 100 × 20 pt at a place, padding 2.</summary>
     private static string Textbox(string name, string value, double top = 0, double left = 0, string style = "", string run = "<FontFamily>Lato</FontFamily>", string more = "") =>
         $"<Textbox Name=\"{name}\"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>{value}</Value><Style>{run}</Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>" +
-        $"<Top>{top}pt</Top><Left>{left}pt</Left><Height>20pt</Height><Width>100pt</Width>{more}<Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>{style}</Style></Textbox>";
+        string.Create(CultureInfo.InvariantCulture, $"<Top>{top}pt</Top><Left>{left}pt</Left><Height>20pt</Height><Width>100pt</Width>{more}<Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>{style}</Style></Textbox>");
 
     /// <summary>A report on a page of 300 × 200 pt with margins of 20 pt (a page area of 260 × 160), one dataset
     /// <c>Rows</c> with the field <c>Name</c>.</summary>
@@ -42,13 +43,13 @@ public class RdlRenderingTests
                 <ReportItems>
             {items}
                 </ReportItems>
-                <Height>{height}pt</Height>
+                <Height>{height.ToString(CultureInfo.InvariantCulture)}pt</Height>
                 <Style>{body}</Style>
               </Body>
-              <Width>{width}pt</Width>
+              <Width>{width.ToString(CultureInfo.InvariantCulture)}pt</Width>
               <Page>
                 {page}
-                <PageHeight>{pageHeight.ToString(System.Globalization.CultureInfo.InvariantCulture)}pt</PageHeight>
+                <PageHeight>{pageHeight.ToString(CultureInfo.InvariantCulture)}pt</PageHeight>
                 <PageWidth>300pt</PageWidth>
                 <LeftMargin>20pt</LeftMargin>
                 <RightMargin>20pt</RightMargin>
