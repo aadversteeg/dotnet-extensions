@@ -608,16 +608,45 @@ together and pictures start on the next page when they fit there, table rows spl
 architecture.md, "Against ReportViewer"). A page header and footer print at the top and bottom of the page area, each by
 its own `PrintOnFirstPage` and `PrintOnLastPage` (on a report of one page the header by the first, the footer by the
 second), keep their height on a page that does not print them, and cut what passes their edge; the body, then the footer,
-then the header are drawn. A subreport, a body wider than the page less its margins and a body, header or footer
-background given by an expression are refused together with `Documents.Rdl.Unsupported.Layout` at
-their place; a page larger than the document model allows (14 400 pt) is `Documents.Input.Invalid.PageSize` at its size
+then the header are drawn. A body wider than the page less its margins (also one that a subreport widens) and a body,
+header, footer or subreport body background given by an expression are refused together with
+`Documents.Rdl.Unsupported.Layout` at their place; a page larger than the document model allows (14 400 pt) is `Documents.Input.Invalid.PageSize` at its size
 in the definition. Without `TextAlign` a date and a Decimal are right-aligned as a
 number is, a Boolean and a string that holds a number left-aligned (`text-align-general`). Not measured, the engine's
 choice: a hidden column keeps its width and draws its cells empty. How far the engine's pages are
 from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`: of
-544 cases 343 print equal, 22 differ by a listed rule, 39 are open, each with its reason (where a line may end, a
+544 cases 393 print equal, 24 differ by a listed rule, 39 are open, each with its reason (where a line may end, a
 `Fit` image, the clip of a picture, a baseline on the other point of the grid where the drift wobbles, table rows that
-keep their height), and 140 are refused, by the reference or by rule until a later job (subreports).
+keep their height), and 88 are refused, by the reference or by rule.
+
+A report built from subreports gives each subreport the report uses in `RdlData.Subreports`: its name (the
+`ReportName` of its `Subreport` items), its definition and its datasets. Every instance gets the same datasets and its
+own filter on the parameters its item passes picks its rows; the list is one for the whole report, so a subreport inside
+a subreport is found there too. A master report that holds the page (size, margins, header, footer) and a content
+report as one subreport:
+
+```csharp
+var master = RdlReport.Parse(File.ReadAllText("master.rdlc"), "master.rdlc").Value;    // page, header, footer; its
+var content = RdlReport.Parse(File.ReadAllText("invoice.rdlc"), "invoice.rdlc").Value; // body holds <Subreport> Invoice
+var lines = new RdlDataSet("Lines", ["Invoice", "Text", "Amount"], [["2026-17", "Design", 600m], ["2026-17", "Build", 1200m]]);
+var data = new RdlData
+{
+    Parameters = [new RdlParameter("Invoice", "2026-17")], // the master passes it on: =Parameters!Invoice.Value
+    Subreports = [new RdlSubreport("Invoice", content, [lines])],
+};
+var pdf = RdlRendering.ToPdf(master, data, new RdlRenderOptions { Fonts = fonts }, new PdfRenderOptions(DateTimeOffset.UtcNow));
+```
+
+Only the subreport's body prints, at its item's place; its own page, header and footer print nothing, and only the main
+report's page counts. The item takes the size of the subreport's body, larger or smaller than designed: what lies under
+it moves up or down, what lies right of it moves across by the same rule turned on its side, and a rectangle, a list or a
+table column that holds it widens with it. In a table row the row is as high as the instance's body; an instance whose
+datasets all have no rows prints nothing and takes no room; a subreport without a `Language` prints in the main
+report's. Where ReportViewer prints a message in the item's box, the render fails with `Documents.Rdl.Data.Subreport`:
+a name the data does not give or gives twice, a parameter the subreport needs and the item does not pass, one it does
+not declare, a value the parameter does not take, a subreport that holds itself, subreports nested deeper than 16
+levels; every problem once, however many instances share it. A failing value inside a subreport is
+`Documents.Rdl.Data.Expression` naming the subreport, at its place in the subreport's file.
 
 ## Limits a caller may need to set
 

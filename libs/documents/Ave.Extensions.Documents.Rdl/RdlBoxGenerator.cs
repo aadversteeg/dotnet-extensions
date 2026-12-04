@@ -39,11 +39,10 @@ public sealed record RdlBoxes(StyledDocument Document, FontSet Fonts, ValueList<
 /// <para>A value expression that fails on the data, where ReportViewer prints <c>#Error</c>, fails the generation
 /// (<see cref="RdlErrorCodes.Data.Expression"/>), every failing text run as its own part; so does a failing background
 /// colour, image name or subreport parameter, in its own words. A family or face the fonts do not have fails it
-/// (<c>Documents.Font.NotFound</c>, at the text run). Refused for now (<see cref="RdlErrorCodes.Unsupported.Layout"/>):
-/// a page header or footer, a subreport, a body wider than the page less its margins, a body or an item that reaches
-/// below the page area, a table whose printed rows at their designed heights end below it (content that needs a second
-/// page; content that only grows past it is refused when it is laid out, by the layout: the body is one box that does
-/// not break, <c>Documents.Layout.DoesNotFit</c>), a body background given by an expression. A page larger than the
+/// (<c>Documents.Font.NotFound</c>, at the text run). A subreport that cannot be shown fails it
+/// (<see cref="RdlErrorCodes.Data.Subreport"/>), where ReportViewer prints a message in the item's box. Refused for now
+/// (<see cref="RdlErrorCodes.Unsupported.Layout"/>): a body wider than the page less its margins, also one a subreport
+/// widens, a body, page header, page footer or subreport body background given by an expression. A page larger than the
 /// document model allows is <c>Documents.Input.Invalid.PageSize</c> at its size in the definition. All problems come
 /// back together, as parts of one error.</para>
 /// </remarks>

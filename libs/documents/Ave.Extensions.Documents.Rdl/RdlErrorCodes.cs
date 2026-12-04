@@ -88,9 +88,9 @@ public static class RdlErrorCodes
         /// SourceColumn (the place inside the expression).</summary>
         public static readonly ErrorCode Function = _ / "Function";
 
-        /// <summary>A report the box generation does not lay out yet (<c>RdlBoxGenerator.Generate</c>): a page header or
-        /// footer, a subreport, a body wider than the page less its margins, content that needs a second page (a body, an
-        /// item or a table's printed rows below the page area), a body background given by an expression. Metadata:
+        /// <summary>A report the box generation does not lay out yet (<c>RdlBoxGenerator.Generate</c>): a body wider than the
+        /// page less its margins, also one a subreport widens (it needs pages across), a body, page header, page footer or
+        /// subreport body background given by an expression. Metadata:
         /// Value (what is refused), SourceFile, SourceLine, SourceColumn (the element that needs it).</summary>
         public static readonly ErrorCode Layout = _ / "Layout";
     }
