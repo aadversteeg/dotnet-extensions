@@ -21,13 +21,37 @@ internal static class ReferenceData
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(ReferenceCaseTests.CasesFolder, caseName + ".json")));
         var root = document.RootElement;
         var parameters = new List<RdlParameter>();
-        if (root.TryGetProperty("parameters", out var given))
+        if (root.TryGetProperty("parameters", out var values))
         {
-            parameters.AddRange(given.EnumerateObject().Select(parameter => new RdlParameter(parameter.Name, parameter.Value.ValueKind == JsonValueKind.Null ? null : parameter.Value.GetString())));
+            parameters.AddRange(values.EnumerateObject().Select(parameter => new RdlParameter(parameter.Name, parameter.Value.ValueKind == JsonValueKind.Null ? null : parameter.Value.GetString())));
         }
 
+        var subreports = new List<RdlSubreport>();
+        if (root.TryGetProperty("subreports", out var given))
+        {
+            // A subreport definition lies beside the case as <case>.<ReportName>.rdlc, read with its file name.
+            foreach (var subreport in given.EnumerateObject())
+            {
+                var file = subreport.Value.GetProperty("report").GetString()!;
+                var report = RdlReport.Parse(File.ReadAllText(Path.Combine(ReferenceCaseTests.CasesFolder, file)), file);
+                if (report.IsFailure)
+                {
+                    throw new InvalidOperationException($"The subreport {file} does not read: {report.Error.Message}");
+                }
+
+                subreports.Add(new RdlSubreport(subreport.Name, report.Value, [.. DataSets(subreport.Value)]));
+            }
+        }
+
+        var fails = root.TryGetProperty("fails", out var fragment) ? fragment.GetString() : null;
+        return (root.GetProperty("report").GetString()!, new RdlData { DataSets = [.. DataSets(root)], Parameters = [.. parameters], Subreports = [.. subreports] }, fails);
+    }
+
+    /// <summary>The datasets of a case file or of one of its subreports (the member <c>dataSets</c>).</summary>
+    private static List<RdlDataSet> DataSets(JsonElement element)
+    {
         var dataSets = new List<RdlDataSet>();
-        if (root.TryGetProperty("dataSets", out var sets))
+        if (element.TryGetProperty("dataSets", out var sets))
         {
             foreach (var set in sets.EnumerateObject())
             {
@@ -39,8 +63,7 @@ internal static class ReferenceData
             }
         }
 
-        var fails = root.TryGetProperty("fails", out var fragment) ? fragment.GetString() : null;
-        return (root.GetProperty("report").GetString()!, new RdlData { DataSets = [.. dataSets], Parameters = [.. parameters] }, fails);
+        return dataSets;
     }
 
     private static RdlValue Value(JsonElement value, string type) =>
@@ -84,6 +107,13 @@ internal static class ReferenceData
                     break;
                 case RdlEvaluatedTablix tablix:
                     foreach (var inner in Boxes(tablix.Rows.SelectMany(row => row.Cells).Select(cell => cell.Contents).OfType<RdlEvaluatedItem>()))
+                    {
+                        yield return inner;
+                    }
+
+                    break;
+                case RdlEvaluatedSubreport subreport:
+                    foreach (var inner in Boxes(subreport.Body))
                     {
                         yield return inner;
                     }

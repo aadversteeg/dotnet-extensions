@@ -401,7 +401,9 @@ public class EvaluationRuleTests
     public void A_subreport_keeps_its_name_and_its_parameters_and_a_failing_one_is_null_not_measured()
     {
         var text = Report("<Subreport Name=\"S\"><ReportName>Lines</ReportName><Parameters><Parameter Name=\"Total\"><Value>=Sum(Fields!Qty.Value)</Value></Parameter><Parameter Name=\"Bad\"><Value>=First(Fields!Kind.Value) * 2</Value></Parameter><Parameter Name=\"Plain\"><Value>text</Value></Parameter></Parameters></Subreport>", LinesDataSet);
-        var evaluation = EvaluationTests.Evaluate(text, With(Six));
+        var parameters = string.Concat(new[] { "Total", "Bad", "Plain" }.Select(name => $"<ReportParameter Name=\"{name}\"><DataType>String</DataType><Nullable>true</Nullable></ReportParameter>"));
+        var definition = Read(Report(Box("=Parameters!Plain.Value", name: "P"), $"<ReportParameters>{parameters}</ReportParameters>"));
+        var evaluation = EvaluationTests.Evaluate(text, With(Six) with { Subreports = [new RdlSubreport("Lines", definition, [])] });
         var subreport = (RdlEvaluatedSubreport)evaluation.Result.Value.Body[0];
         subreport.Subreport.ReportName.Should().Be("Lines");
         subreport.Parameters.Should().Equal(new RdlEvaluatedParameter("Total", 21.0), new RdlEvaluatedParameter("Bad", RdlValue.Null), new RdlEvaluatedParameter("Plain", "text"));

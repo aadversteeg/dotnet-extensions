@@ -231,16 +231,17 @@ public class RdlRenderingTests
     }
 
     [Fact]
-    public void A_subreport_and_a_wide_body_are_refused_together_beside_a_page_header_and_footer()
+    public void A_wide_body_is_refused_beside_a_page_header_and_footer_and_a_subreport()
     {
         const string section = "<Height>30pt</Height><ReportItems><Textbox Name=\"{0}\"><Paragraphs><Paragraph><TextRuns><TextRun><Value>h</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns></Paragraph></Paragraphs><Height>20pt</Height><Width>50pt</Width></Textbox></ReportItems>";
         var report = Report(
             Textbox("A", "a") + "<Subreport Name=\"Sub\"><ReportName>Other</ReportName><Top>30pt</Top><Height>20pt</Height><Width>50pt</Width></Subreport>",
             width: 261,
             page: $"<PageHeader>{string.Format(System.Globalization.CultureInfo.InvariantCulture, section, "H")}</PageHeader><PageFooter>{string.Format(System.Globalization.CultureInfo.InvariantCulture, section, "F")}</PageFooter>");
-        var parts = Parts(RdlBoxGenerator.Generate(report, Rows(), new RdlBoxOptions { Fonts = Options.Fonts }).Error);
+        var data = Rows() with { Subreports = [new RdlSubreport("Other", Report(Textbox("I", "i")), [new RdlDataSet("Rows", ["Name"], [["n"]])])] };
+        var parts = Parts(RdlBoxGenerator.Generate(report, data, new RdlBoxOptions { Fonts = Options.Fonts }).Error);
         parts.Select(part => part.Code).Should().OnlyContain(code => code == RdlErrorCodes.Unsupported.Layout);
-        parts.Select(part => Metadata(part, ErrorMetadataKeys.Value)).Should().BeEquivalentTo("Width", "Sub");
+        parts.Select(part => Metadata(part, ErrorMetadataKeys.Value)).Should().BeEquivalentTo("Width");
         parts.Should().OnlyContain(part => Metadata(part, ErrorMetadataKeys.SourceLine).Length > 0);
     }
 
