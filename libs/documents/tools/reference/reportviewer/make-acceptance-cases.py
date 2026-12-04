@@ -196,7 +196,11 @@ def hair_cases():
         result[f"page-body-hair-cm-{width}"] = (
             hair_report(f"{width}cm", [hair_box("Left", "0cm", "3cm")], page=("21cm", "10cm"), margin="1.5cm"), {},
             f"{width}cm")
-    DESIGNS.update({name: dict(width=width) for name, (_, _, width) in result.items()})
+    for name, (_, _, width) in result.items():
+        # How far the body's content passes the printable width, in points (a centimetre is 72 / 2.54 points).
+        tail = name.rsplit("-", 1)[1]
+        excess = (float(tail) - 18) * 72 / 2.54 if "-cm-" in name else float(tail)
+        DESIGNS[name] = dict(width=width, excess=excess, margin=1.5 * 72 / 2.54 if "-cm-" in name else MARGIN)
     return result
 
 
