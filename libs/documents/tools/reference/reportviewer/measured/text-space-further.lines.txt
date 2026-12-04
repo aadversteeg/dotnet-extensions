@@ -1,0 +1,144 @@
+1 22.016 43.184 Lato 9.999 item 12 
+1 22.016 57.368 Lato 9.999  boxes
+1 22.016 723.152 Lato 9.999 item boxes 
+1 22.016 737.336 Lato 9.999   twelve
+1 362.072 683.192 Lato 9.999 item 12   
+1 370.064 697.376 Lato 9.999 boxes
+1 192.152 683.192 Lato 9.999 item 12   
+1 208.064 697.376 Lato 9.999 boxes
+1 22.016 683.192 Lato 9.999 item 12   
+1 22.016 697.376 Lato 9.999 boxes
+1 361.424 643.160 Lato 9.999 item 12   
+1 369.416 657.344 Lato 9.999 boxes
+1 190.928 643.160 Lato 9.999 item 12   
+1 206.840 657.344 Lato 9.999 boxes
+1 189.560 723.152 Lato 9.999 item boxes 
+1 205.112 737.336 Lato 9.999   twelve
+1 22.016 643.160 Lato 9.999 item 12   
+1 22.016 657.344 Lato 9.999 boxes
+1 190.496 603.128 Lato 9.999 item 12   
+1 206.408 617.312 Lato 9.999 boxes
+1 22.016 603.128 Lato 9.999 item 12   
+1 22.016 617.312 Lato 9.999 boxes
+1 360.776 563.168 Lato 9.999 item 12   
+1 368.768 577.352 Lato 9.999 boxes
+1 189.632 563.168 Lato 9.999 item 12   
+1 205.544 577.352 Lato 9.999 boxes
+1 22.016 563.168 Lato 9.999 item 12   
+1 22.016 577.352 Lato 9.999 boxes
+1 361.856 523.136 Lato 9.999 item 12  
+1 367.256 537.320 Lato 9.999  boxes
+1 361.208 603.128 Lato 9.999 item 12   
+1 369.200 617.312 Lato 9.999 boxes
+1 191.792 523.136 Lato 9.999 item 12  
+1 202.592 537.320 Lato 9.999  boxes
+1 360.776 723.152 Lato 9.999 item boxes 
+1 368.552 737.336 Lato 9.999   twelve
+1 189.632 763.184 Lato 9.999 item boxes  
+1 210.296 777.368 Lato 9.999  twelve
+1 22.016 963.128 Lato 9.999 item boxes   
+1 22.016 977.312 Lato 9.999 twelve
+1 361.496 923.168 Lato 9.999 item boxes   
+1 374.384 937.352 Lato 9.999 twelve
+1 190.928 923.168 Lato 9.999 item boxes   
+1 216.704 937.352 Lato 9.999 twelve
+1 22.016 923.168 Lato 9.999 item boxes   
+1 22.016 937.352 Lato 9.999 twelve
+1 361.280 883.136 Lato 9.999 item boxes   
+1 374.168 897.320 Lato 9.999 twelve
+1 190.568 883.136 Lato 9.999 item boxes   
+1 216.344 897.320 Lato 9.999 twelve
+1 22.016 763.184 Lato 9.999 item boxes  
+1 22.016 777.368 Lato 9.999  twelve
+1 22.016 883.136 Lato 9.999 item boxes   
+1 22.016 897.320 Lato 9.999 twelve
+1 189.704 843.176 Lato 9.999 item boxes   
+1 215.480 857.360 Lato 9.999 twelve
+1 22.016 843.176 Lato 9.999 item boxes   
+1 22.016 857.360 Lato 9.999 twelve
+1 361.856 803.144 Lato 9.999 item boxes  
+1 372.224 817.328 Lato 9.999  twelve
+1 191.792 803.144 Lato 9.999 item boxes  
+1 212.456 817.328 Lato 9.999  twelve
+1 22.016 803.144 Lato 9.999 item boxes  
+1 22.016 817.328 Lato 9.999  twelve
+1 360.776 763.184 Lato 9.999 item boxes  
+1 371.144 777.368 Lato 9.999  twelve
+1 360.848 843.176 Lato 9.999 item boxes   
+1 373.736 857.360 Lato 9.999 twelve
+1 22.016 523.136 Lato 9.999 item 12  
+1 22.016 537.320 Lato 9.999  boxes
+1 360.776 483.176 Lato 9.999 item 12  
+1 366.176 497.360 Lato 9.999  boxes
+1 189.632 483.176 Lato 9.999 item 12  
+1 200.432 497.360 Lato 9.999  boxes
+1 361.856 203.168 Lato 9.999 item 12  
+1 368.552 217.352 Lato 9.999 boxes
+1 191.792 203.168 Lato 9.999 item 12  
+1 205.112 217.352 Lato 9.999 boxes
+1 22.016 203.168 Lato 9.999 item 12  
+1 22.016 217.352 Lato 9.999 boxes
+1 361.424 163.136 Lato 9.999 item 12  
+1 368.120 177.320 Lato 9.999 boxes
+1 190.928 163.136 Lato 9.999 item 12  
+1 204.248 177.320 Lato 9.999 boxes
+1 22.016 163.136 Lato 9.999 item 12  
+1 22.016 177.320 Lato 9.999 boxes
+1 22.016 243.128 Lato 9.999 item boxes 
+1 22.016 257.312 Lato 9.999  twelve
+1 361.280 123.176 Lato 9.999 item 12  
+1 367.976 137.360 Lato 9.999 boxes
+1 22.016 123.176 Lato 9.999 item 12  
+1 22.016 137.360 Lato 9.999 boxes
+1 360.776 83.144 Lato 9.999 item 12  
+1 367.472 97.328 Lato 9.999 boxes
+1 189.632 83.144 Lato 9.999 item 12  
+1 202.952 97.328 Lato 9.999 boxes
+1 22.016 83.144 Lato 9.999 item 12  
+1 22.016 97.328 Lato 9.999 boxes
+1 361.928 43.184 Lato 9.999 item 12 
+1 366.032 57.368 Lato 9.999  boxes
+1 191.792 43.184 Lato 9.999 item 12 
+1 200.072 57.368 Lato 9.999  boxes
+1 190.568 123.176 Lato 9.999 item 12  
+1 203.888 137.360 Lato 9.999 boxes
+1 191.864 243.128 Lato 9.999 item boxes 
+1 209.936 257.312 Lato 9.999  twelve
+1 361.928 243.128 Lato 9.999 item boxes 
+1 371.000 257.312 Lato 9.999  twelve
+1 22.016 283.160 Lato 9.999 item boxes  
+1 22.016 297.344 Lato 9.999 twelve
+1 22.016 483.176 Lato 9.999 item 12  
+1 22.016 497.360 Lato 9.999  boxes
+1 360.776 443.144 Lato 9.999 item 12 
+1 363.584 457.328 Lato 9.999   boxes
+1 189.488 443.144 Lato 9.999 item 12 
+1 195.176 457.328 Lato 9.999   boxes
+1 22.016 443.144 Lato 9.999 item 12 
+1 22.016 457.328 Lato 9.999   boxes
+1 361.856 403.184 Lato 9.999 item boxes  
+1 373.520 417.368 Lato 9.999 twelve
+1 191.792 403.184 Lato 9.999 item boxes  
+1 215.048 417.368 Lato 9.999 twelve
+1 22.016 403.184 Lato 9.999 item boxes  
+1 22.016 417.368 Lato 9.999 twelve
+1 361.424 363.152 Lato 9.999 item boxes  
+1 373.088 377.336 Lato 9.999 twelve
+1 190.928 363.152 Lato 9.999 item boxes  
+1 214.184 377.336 Lato 9.999 twelve
+1 22.016 363.152 Lato 9.999 item boxes  
+1 22.016 377.336 Lato 9.999 twelve
+1 361.208 323.192 Lato 9.999 item boxes  
+1 372.872 337.376 Lato 9.999 twelve
+1 190.496 323.192 Lato 9.999 item boxes  
+1 213.752 337.376 Lato 9.999 twelve
+1 22.016 323.192 Lato 9.999 item boxes  
+1 22.016 337.376 Lato 9.999 twelve
+1 360.776 283.160 Lato 9.999 item boxes  
+1 372.440 297.344 Lato 9.999 twelve
+1 189.632 283.160 Lato 9.999 item boxes  
+1 212.888 297.344 Lato 9.999 twelve
+1 192.224 963.128 Lato 9.999 item boxes   
+1 218.000 977.312 Lato 9.999 twelve
+1 362.144 963.128 Lato 9.999 item boxes   
+1 375.032 977.312 Lato 9.999 twelve

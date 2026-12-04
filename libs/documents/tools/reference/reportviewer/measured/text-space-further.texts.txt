@@ -1,0 +1,72 @@
+1 22.000 32.000 item 12 \n boxes
+1 192.000 32.000 item 12 \n boxes
+1 362.000 32.000 item 12 \n boxes
+1 22.000 72.000 item 12  \nboxes
+1 192.000 72.000 item 12  \nboxes
+1 362.000 72.000 item 12  \nboxes
+1 22.000 112.000 item 12  \nboxes
+1 192.000 112.000 item 12  \nboxes
+1 362.000 112.000 item 12  \nboxes
+1 22.000 152.000 item 12  \nboxes
+1 192.000 152.000 item 12  \nboxes
+1 362.000 152.000 item 12  \nboxes
+1 22.000 192.000 item 12  \nboxes
+1 192.000 192.000 item 12  \nboxes
+1 362.000 192.000 item 12  \nboxes
+1 22.000 232.000 item boxes \n twelve
+1 192.000 232.000 item boxes \n twelve
+1 362.000 232.000 item boxes \n twelve
+1 22.000 272.000 item boxes  \ntwelve
+1 192.000 272.000 item boxes  \ntwelve
+1 362.000 272.000 item boxes  \ntwelve
+1 22.000 312.000 item boxes  \ntwelve
+1 192.000 312.000 item boxes  \ntwelve
+1 362.000 312.000 item boxes  \ntwelve
+1 22.000 352.000 item boxes  \ntwelve
+1 192.000 352.000 item boxes  \ntwelve
+1 362.000 352.000 item boxes  \ntwelve
+1 22.000 392.000 item boxes  \ntwelve
+1 192.000 392.000 item boxes  \ntwelve
+1 362.000 392.000 item boxes  \ntwelve
+1 22.000 432.000 item 12 \n  boxes
+1 192.000 432.000 item 12 \n  boxes
+1 362.000 432.000 item 12 \n  boxes
+1 22.000 472.000 item 12  \n boxes
+1 192.000 472.000 item 12  \n boxes
+1 362.000 472.000 item 12  \n boxes
+1 22.000 512.000 item 12  \n boxes
+1 192.000 512.000 item 12  \n boxes
+1 362.000 512.000 item 12  \n boxes
+1 22.000 552.000 item 12   \nboxes
+1 192.000 552.000 item 12   \nboxes
+1 362.000 552.000 item 12   \nboxes
+1 22.000 592.000 item 12   \nboxes
+1 192.000 592.000 item 12   \nboxes
+1 362.000 592.000 item 12   \nboxes
+1 22.000 632.000 item 12   \nboxes
+1 192.000 632.000 item 12   \nboxes
+1 362.000 632.000 item 12   \nboxes
+1 22.000 672.000 item 12   \nboxes
+1 192.000 672.000 item 12   \nboxes
+1 362.000 672.000 item 12   \nboxes
+1 22.000 712.000 item boxes \n  twelve
+1 192.000 712.000 item boxes \n  twelve
+1 362.000 712.000 item boxes \n  twelve
+1 22.000 752.000 item boxes  \n twelve
+1 192.000 752.000 item boxes  \n twelve
+1 362.000 752.000 item boxes  \n twelve
+1 22.000 792.000 item boxes  \n twelve
+1 192.000 792.000 item boxes  \n twelve
+1 362.000 792.000 item boxes  \n twelve
+1 22.000 832.000 item boxes   \ntwelve
+1 192.000 832.000 item boxes   \ntwelve
+1 362.000 832.000 item boxes   \ntwelve
+1 22.000 872.000 item boxes   \ntwelve
+1 192.000 872.000 item boxes   \ntwelve
+1 362.000 872.000 item boxes   \ntwelve
+1 22.000 912.000 item boxes   \ntwelve
+1 192.000 912.000 item boxes   \ntwelve
+1 362.000 912.000 item boxes   \ntwelve
+1 22.000 952.000 item boxes   \ntwelve
+1 192.000 952.000 item boxes   \ntwelve
+1 362.000 952.000 item boxes   \ntwelve

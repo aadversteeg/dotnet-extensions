@@ -146,6 +146,67 @@ def digit_space_wide():
     return text_cases.report(items, len(WIDE_VALUES) * 90, 20 + len(WIDE_STEPS) * 30, page_height=3300)
 
 
+# Further spaces at a wrap: two and three spaces after a digit and after a letter, in boxes whose spare room beyond the
+# first line tells where a further space must lie to stay: each spare is the room for the spaces before it (one space
+# width `s` per space) and a little less or more than none, half or all of the next space; left, right and centre
+# aligned. The spares of two spaces: s - 0.2, s + 0.2, 1.5 s - 0.2, 1.5 s + 0.2, 2 s - 0.2; of three spaces: 0.05,
+# s + 0.2, 2 s - 0.2, 2 s + 0.2, 2.5 s - 0.2, 2.5 s + 0.2, 3 s + 0.2.
+FURTHER_VALUES = [("item 12", "  ", "boxes"), ("item boxes", "  ", "twelve"), ("item 12", "   ", "boxes"),
+                  ("item boxes", "   ", "twelve")]
+FURTHER_SPARES = {2: [(1, -0.2), (1, 0.2), (1.5, -0.2), (1.5, 0.2), (2, -0.2)],
+                  3: [(0, 0.05), (1, 0.2), (2, -0.2), (2, 0.2), (2.5, -0.2), (2.5, 0.2), (3, 0.2)]}
+
+
+def further_space_case():
+    items, boxes = [], []
+    row = 0
+    space = REGULAR.width(" ", 10, True)
+    for index, (first, separator, rest) in enumerate(FURTHER_VALUES):
+        for step, (spaces, extra) in enumerate(FURTHER_SPARES[len(separator)]):
+            inner = float(pt(REGULAR.width(first, 10, True) + spaces * space + extra)[:-2])
+            for column, align in enumerate(ALIGNS):
+                name = f"Further{index + 1}Step{step + 1}{align}"
+                left, top = column * COLUMN, 10 + row * ROW
+                value = first + separator + rest
+                items.append(text_cases.textbox(name, left, top, inner + 4, 36, value, align=align))
+                boxes.append(dict(name=name, left=left, top=top, width=inner + 4, value=value, first=first,
+                                  separator=separator, rest=rest, align=align, kind="further"))
+            row += 1
+    DESIGNS["text-space-further"] = boxes
+    return text_cases.report(items, 3 * COLUMN, 20 + row * ROW)
+
+
+# One word, one space and a word of letters, left aligned, at 8 and 10 pt: the first word ends in a digit after letters
+# and digits (`AB12CD3456`), in a letter (`AB12CD345E`), or is all digits (`1234567890`). Inner widths from 0.1 pt more
+# than the first word and its space down to 0.1 pt less than the first word without its last glyph, by 0.1; one column
+# per value.
+END_VALUES = [("AB12CD3456", " ", "boxes"), ("AB12CD345E", " ", "boxes"), ("1234567890", " ", "boxes")]
+
+
+def end_steps(size):
+    span = REGULAR.width(" ", size, True) + REGULAR.width("6", size, True) + 0.2
+    return [0.1 - n * 0.1 for n in range(int(round(span / 0.1)) + 1)]
+
+
+def digit_space_end(size):
+    items, boxes = [], []
+    pitch = 26 if size == 8 else 30
+    space = REGULAR.width(" ", size, True)
+    steps = end_steps(size)
+    for index, (first, separator, rest) in enumerate(END_VALUES):
+        measured = REGULAR.width(first, size, True)
+        for row, step in enumerate(steps):
+            inner = float(pt(measured + space + step)[:-2])
+            name = f"End{index + 1}Step{row + 1}"
+            left, top = index * 90, 10 + row * pitch
+            items.append(text_cases.textbox(name, left, top, inner + 4, pitch - 4, first + separator + rest, size=size))
+            boxes.append(dict(name=name, left=left, top=top, width=inner + 4, value=first + separator + rest,
+                              first=first, separator=separator, rest=rest, align="Left", kind="end", size=size))
+    DESIGNS[f"text-digit-space-end-{size}"] = boxes
+    return text_cases.report(items, len(END_VALUES) * 90, 20 + len(steps) * pitch,
+                             page_height=len(steps) * (40 if size == 8 else 50) + 100)
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # A body a hair wider than the printable width. The small page (300 x 200, margins 20: 260 x 160 printable), a body
 # 100 high with a fill and a box at its left. `pt`: the body's Width is 260 plus the excess; `item`: the body is 260
@@ -153,10 +214,12 @@ def digit_space_wide():
 # columns 130 and 130 plus the excess. `cm`: a page of 21 x 10 cm with margins of 1.5 cm (18 cm printable) and a body
 # whose Width is written in centimetres with five decimals.
 
-HAIR_PT = ["0", "0.0005", "0.001", "0.002", "0.005", "0.01", "0.02", "0.028", "0.0283", "0.0284", "0.0285", "0.029", "0.05", "0.1", "0.5"]
-HAIR_ITEM = ["0.001", "0.01", "0.028", "0.029", "0.05", "0.5"]
+HAIR_PT = ["0", "0.0005", "0.001", "0.002", "0.005", "0.01", "0.02", "0.028", "0.0283", "0.0284", "0.0285", "0.029", "0.05", "0.1", "0.5",
+           "0.02834", "0.02835", "0.02836", "0.02838"]
+HAIR_ITEM = ["0.001", "0.01", "0.028", "0.029", "0.05", "0.5", "0.0283", "0.0284", "0.0285"]
 HAIR_CM = ["18.00000", "18.00004", "18.00010", "18.00050", "18.00098", "18.00100", "18.00102", "18.00110",
-           "18.00200", "18.01000"]
+           "18.00200", "18.01000",
+           "18.000995", "18.001001", "18.001005", "18.001006", "18.001009"]
 
 
 def hair_report(body_width, items, page=("300pt", "200pt"), margin="20pt", data=False):
@@ -179,10 +242,10 @@ def hair_box(name, left, width):
 def hair_cases():
     result = {}
     for excess in HAIR_PT:
-        width = f"{260 + float(excess):.4f}".rstrip("0").rstrip(".") + "pt"
+        width = f"{260 + float(excess):.5f}".rstrip("0").rstrip(".") + "pt"
         result[f"page-body-hair-{excess}"] = (hair_report(width, [hair_box("Left", "0pt", "100pt")]), {}, width)
     for excess in HAIR_ITEM:
-        width = f"{100 + float(excess):.4f}".rstrip("0").rstrip(".") + "pt"
+        width = f"{100 + float(excess):.5f}".rstrip("0").rstrip(".") + "pt"
         result[f"page-body-hair-item-{excess}"] = (
             hair_report("260pt", [hair_box("Left", "0pt", "100pt"), hair_box("Right", "160pt", width)]), {},
             f"item right 160pt + {width}")
@@ -303,10 +366,9 @@ def span_inner(width):
                       parameters=subs.KEY_PARAMETER, header=None, footer=None)
 
 
-def span_case(span, width):
+def span_case(span, width, columns=(60, 80, 80, 60, 60)):
     def build(c):
         s = c.scene
-        columns = (60, 80, 80, 60, 60)
         detail = ([Cell("=Fields!Name.Value"), Cell("sub", span=span)]
                   + [Cell(f"d{n + 1}") for n in range(1 + span, len(columns))])
         xml = tablix(s, "T", 0, 10, columns,
@@ -318,7 +380,7 @@ def span_case(span, width):
         s.design.items.append(dict(name="S", kind="subreport", report="Detail", cell=("T", 1, 1), keep=False,
                                    border=None, parent="T", colour=None, span=span,
                                    parameters=[("Key", "=Fields!Name.Value")]))
-        return [subs.in_cell(xml, "Tr1c1", sub), s.text("X", 360, 10, 60), s.text("B", 0, 100)], 160, {
+        return [subs.in_cell(xml, "Tr1c1", sub), s.text("X", sum(columns) + 20, 10, 60), s.text("B", 0, 100)], 160, {
             "data": {"Rows": (ROW_FIELDS, None)}}
     return build
 
@@ -333,13 +395,84 @@ SUB_DEFINITIONS = {
     "sub-span-2-wide": (span_case(2, 200), True), "sub-span-3-wide": (span_case(3, 260), True),
     "sub-span-2-narrow": (span_case(2, 120), True), "sub-span-2-exact": (span_case(2, 160), True),
 }
+
+# The right edge of a container whose children change width. Rectangles R with N at 5, 5, the subreport S at 120, 30
+# (150 x 30, Key r1, no rows: it takes no room), P at 5, 70, and: `-right`: Q (50 wide) at 280, 30, right of S and
+# beside it, R 360 wide; `-right-two`: Q and Z (20 wide) at 340, 70, right of Q, R 380 wide; `-under`: W at 200, 70,
+# 100 wide, under S and reaching past it, R 300 wide. X right of R, B under it. `layout-rect-hidden-right`: no
+# subreport; R 300 wide with N, M at 120, 40 (100 wide) and H at 160, 5 (110 wide), hidden by an expression, the
+# rightmost child. `sub-empty-list-right`: a list block 360 wide with N, S, Q at 280, 30, M at 120, 70 and P; X right
+# of the list. Each also with the main report's `ConsumeContainerWhitespace` false (`-consume-false`).
+
+def right_rect(kind):
+    def build(c):
+        s = c.scene
+        width = {"right": 360, "right-two": 380, "under": 300}[kind]
+
+        def children(at):
+            xml = (s.text("N", 5, 5, 100, 20, offset=at)
+                   + subs.subreport(c, "S", "Detail", 120, 30, 150, 30, detail_inner(), parameters=[("Key", "r1")],
+                                    offset=at)
+                   + s.text("P", 5, 70, 100, 20, offset=at))
+            if kind in ("right", "right-two"):
+                xml += s.text("Q", 280, 30, 50, 20, offset=at)
+            if kind == "right-two":
+                xml += s.text("Z", 340, 70, 20, 20, offset=at)
+            if kind == "under":
+                xml += s.text("W", 200, 70, 100, 20, offset=at)
+            return xml
+        return [s.rectangle("R", 0, 10, width, 90, children), s.text("X", width + 20, 10, 60),
+                s.text("B", 0, 110)], 160, {}
+    return build
+
+
+def hidden_right_rect(c):
+    s = c.scene
+
+    def children(at):
+        return (s.text("N", 5, 5, 100, 20, offset=at) + s.text("M", 120, 40, 100, 20, offset=at)
+                + s.text("H", 160, 5, 110, 20, hidden=layout.HIDE, offset=at))
+    return [s.rectangle("R", 0, 10, 300, 90, children), s.text("X", 320, 10, 60), s.text("B", 0, 110)], 160, {}
+
+
+def empty_list_right(c):
+    s = c.scene
+
+    def block(scene):
+        scene.design.parents.append("Lr0c0")
+        xml = (scene.text("N", 5, 5, 100, 20, value="=Fields!Name.Value")
+               + subs.subreport(c, "S", "Detail", 120, 30, 150, 30, detail_inner(),
+                                parameters=[("Key", "=Fields!Name.Value")])
+               + scene.text("Q", 280, 30, 50, 20, value="q")
+               + scene.text("M", 120, 70, 100, 20, value="m") + scene.text("P", 5, 70, 100, 20, value="p"))
+        scene.design.parents.pop()
+        return xml
+    xml = tablix(s, "L", 0, 10, (360,), [(90, [Cell(None, rectangle=block)])], [layout.detail_member("L")])
+    return [xml, s.text("X", 380, 10, 60), s.text("U", 0, 110)], 160, {"data": {"Rows": (ROW_FIELDS, None)}}
+
+
+RIGHT_EDGE_DEFINITIONS = {}
+for _kind in ("right", "right-two", "under"):
+    RIGHT_EDGE_DEFINITIONS[f"sub-empty-rect-{_kind}"] = (right_rect(_kind), True)
+    RIGHT_EDGE_DEFINITIONS[f"sub-empty-rect-{_kind}-consume-false"] = (right_rect(_kind), False)
+RIGHT_EDGE_DEFINITIONS.update({
+    "layout-rect-hidden-right": (hidden_right_rect, True),
+    "layout-rect-hidden-right-consume-false": (hidden_right_rect, False),
+    "sub-empty-list-right": (empty_list_right, True), "sub-empty-list-right-consume-false": (empty_list_right, False),
+})
+# Spans whose last column is the widest of them, and neither the widest nor the narrowest.
+SPAN_DEFINITIONS = {
+    "sub-span-2-last-widest": (span_case(2, 200, (60, 60, 100, 60, 60)), True),
+    "sub-span-3-last-widest": (span_case(3, 280, (60, 60, 80, 100, 60)), True),
+    "sub-span-3-last-middle": (span_case(3, 280, (60, 60, 100, 80, 60)), True),
+}
 ROWS_3 = {"Rows": {"fields": ROW_FIELDS, "rows": layout.rows(3)}}
 LINES_ALL = {"Lines": {"fields": subs.LINE_FIELDS, "rows": subs.lines({"r1": ["one"], "r2": ["two"], "r3": ["three"]})}}
 LINES_NONE = {"Lines": {"fields": subs.LINE_FIELDS, "rows": []}}
 
 
 def sub_cases():
-    for name, (build, consume) in SUB_DEFINITIONS.items():
+    for name, (build, consume) in {**SUB_DEFINITIONS, **RIGHT_EDGE_DEFINITIONS, **SPAN_DEFINITIONS}.items():
         case = subs.Case()
         items, height, options = build(case)
         rdlc = subs.report(case, items, height, consume=consume, **options)
@@ -369,6 +502,11 @@ def build_all():
         files += [(name + ".rdlc", digit_space_sweep(size)), (name + ".json", case_json(name, {}))]
     files += [("text-digit-space-wide-10.rdlc", digit_space_wide()),
               ("text-digit-space-wide-10.json", case_json("text-digit-space-wide-10", {}))]
+    files += [("text-space-further.rdlc", further_space_case()),
+              ("text-space-further.json", case_json("text-space-further", {}))]
+    for size in (8, 10):
+        name = f"text-digit-space-end-{size}"
+        files += [(name + ".rdlc", digit_space_end(size)), (name + ".json", case_json(name, {}))]
     for name, (rdlc, data, _) in hair_cases().items():
         files += [(name + ".rdlc", rdlc), (name + ".json", case_json(name, data))]
     for name, first in (("text-trailing-break", "one\n"), ("text-trailing-break-crlf", "one\r\n")):

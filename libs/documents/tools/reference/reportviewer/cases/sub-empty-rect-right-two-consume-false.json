@@ -1,0 +1,21 @@
+{
+  "report": "sub-empty-rect-right-two-consume-false.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Detail": {
+      "report": "sub-empty-rect-right-two-consume-false.Detail.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": []
+        }
+      }
+    }
+  }
+}
