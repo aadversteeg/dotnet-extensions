@@ -413,7 +413,8 @@ internal sealed class RdlBoxTranslation
 
     /// <summary>The width of an item after the sideways rule: a shown subreport the width of its body
     /// (<see cref="BodyWidth"/>), a rectangle that holds one as wide as <see cref="Widened"/> says, a table as wide as its
-    /// columns (<see cref="Columns"/>); every other item, and a hidden one, its designed width.</summary>
+    /// columns (<see cref="Columns"/>); a subreport without rows and a textbox hidden by an expression none; every other
+    /// item, and one hidden otherwise, its designed width.</summary>
     private double WidthOf(RdlEvaluatedItem item)
     {
         if (_widths.TryGetValue(item, out var known))
@@ -422,9 +423,14 @@ internal sealed class RdlBoxTranslation
         }
 
         var designed = DesignedWidth(item.Definition);
-        var width = item.Hiding != RdlHiding.Shown ? designed : item switch
+        var width = item.Hiding != RdlHiding.Shown ? (item is RdlEvaluatedTextbox && item.Hiding == RdlHiding.Expression ? 0 : designed) : item switch
         {
             RdlEvaluatedSubreport { NoRows: false, Report: { } report } subreport => BodyWidth(report, subreport.Body),
+
+            // A subreport without rows is a box of no width at its left, as it is one of no height at its top, and so is a
+            // textbox hidden by an expression (above): what lies right of it moves left by the sideways rule, and a
+            // rectangle whose rightmost child it is ends further left (sub-empty-rect-*, layout-rect-hidden-right*).
+            RdlEvaluatedSubreport { NoRows: true } => 0,
             RdlEvaluatedRectangle rectangle => Widened(rectangle.Items, designed),
             RdlEvaluatedTablix tablix => Columns(tablix).Sum(),
             _ => designed,
