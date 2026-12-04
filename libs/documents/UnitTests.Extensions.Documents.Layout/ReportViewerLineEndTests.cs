@@ -200,4 +200,33 @@ public class ReportViewerLineEndTests
         lines[1].Should().StartWith("wordlength");
         lines[^1].Should().Be("ab");
     }
+
+    /// <summary>The width of the glyphs of <paramref name="text"/> on one line, as the line breaker measures them.</summary>
+    private static double WidthOf(string text) => GlyphsOf(Lines(text, 400).Single()).Sum(glyph => glyph.Advance);
+
+    /// <summary><c>text-digit-space</c> (README, "A space at a wrap"): of the spaces at a wrap the first stays at the end of
+    /// the line, the second only when it starts inside the line's width, else it starts the next line: <c>item 12  boxes</c>
+    /// with 0.05 pt to spare after <c>item 12</c> wraps as <c>item 12 </c> and <c> boxes</c>, with 4 pt as <c>item 12  </c>
+    /// and <c>boxes</c>; after a letter alike. Under the standard tailoring both spaces stay.</summary>
+    [Theory]
+    [InlineData("item 12", "boxes", 0.05, "item 12 ", " boxes")]
+    [InlineData("item 12", "boxes", 4, "item 12  ", "boxes")]
+    [InlineData("item boxes", "twelve", 0.05, "item boxes ", " twelve")]
+    [InlineData("item boxes", "twelve", 4, "item boxes  ", "twelve")]
+    public void A_further_space_at_a_wrap_that_starts_past_the_line_s_width_starts_the_next_line(string first, string next, double spare, string line1, string line2)
+    {
+        var width = WidthOf(first) + spare;
+        Texts(first + "  " + next, width).Should().Equal(line1, line2);
+        Texts(first + "  " + next, width, ReportViewer with { LineBreakRules = LineBreakRules.Standard }).Should().Equal(first + "  ", next);
+    }
+
+    /// <summary><c>text-digit-space</c>: the first space stays at the end of the line though the line has no room for it, and
+    /// the spaces after a further one that starts the next line go with it.</summary>
+    [Fact]
+    public void The_first_space_at_a_wrap_stays_and_the_spaces_after_the_first_that_leaves_go_with_it()
+    {
+        var width = WidthOf("item 12") + 0.05;
+        Texts("item 12 boxes", width).Should().Equal("item 12 ", "boxes");
+        Texts("item 12    boxes", width).Should().Equal("item 12 ", "   boxes");
+    }
 }

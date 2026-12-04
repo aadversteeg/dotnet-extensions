@@ -138,10 +138,14 @@ internal sealed class RdlBoxTranslation
         pageStyle = Sections(pageStyle, Section(page?.PageHeader, evaluated.PageHeader, "PageHeader"), Section(page?.PageFooter, evaluated.PageFooter, "PageFooter"));
         var body = _report.Body;
         var bodyWidth = Widened(evaluated.Body, _report.Width.Length.Points);
-        if (bodyWidth > areaWidth + Tolerance)
+        if (PassesArea(bodyWidth, areaWidth))
         {
             var widened = bodyWidth > _report.Width.Length.Points + Tolerance ? " with the subreports it holds" : string.Empty;
-            Refuse("Width", $"The body is {Points(bodyWidth)} wide{widened}, wider than the page less its margins ({Points(areaWidth)}); pages across are not laid out yet.", _report.Width.Position);
+            Refuse("Width", $"The body is {Points(bodyWidth)} wide{widened}, wider than the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", _report.Width.Position);
+        }
+        else if (Rightmost(evaluated.Body) is { Right: var right, Item: { } item } && PassesArea(right, areaWidth))
+        {
+            Refuse(item.Definition.Frame.Name, $"The item '{InputQuote.Of(item.Definition.Frame.Name)}' ends {Points(right)} from the body's left edge, past the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", item.Definition.Frame.Position);
         }
 
         var language = _report.Language is { IsExpression: false } constant && constant.Value.Length > 0 ? constant.Value : null;
@@ -248,6 +252,43 @@ internal sealed class RdlBoxTranslation
 
     /// <summary>Places are compared to a thousandth of a point: the precision the definition's sizes are read to.</summary>
     private const double Tolerance = 0.001;
+
+    /// <summary>
+    /// The allowance of a body wider than the page area: 0.01 mm. The reference prints a body whose <c>Width</c>, an item's
+    /// right edge or a table's columns pass the printable width by at most that on one page, the part past it cut by the
+    /// body area's clip, and from a little more on a page across (README of the reference, "The page and the body":
+    /// <c>page-body-hair-*</c>, one page up to 0.0283 pt and 18.00100 cm in 18 cm, two from 0.0284 pt and 18.00102 cm). The
+    /// same value as the layout's allowance of the keep limit (<c>PlacedPages.KeepAllowance</c>), which this assembly does not
+    /// see.
+    /// </summary>
+    internal const double WidthAllowance = 0.01 * 72 / 25.4;
+
+    /// <summary>The slack of the comparison with <see cref="WidthAllowance"/>, in points (about a third of a nanometre): in
+    /// double precision 18.00100 cm less 18 cm is 0.0283464566929297 pt, a hair over the allowance's 0.0283464566929134,
+    /// where the reference prints that body on one page (<c>page-body-hair-cm-18.00100</c>; 18.00102 cm passes).</summary>
+    internal const double WidthAllowanceSlack = 1e-9;
+
+    /// <summary>Whether a right edge passes the page area's width by more than <see cref="WidthAllowance"/> (with
+    /// <see cref="WidthAllowanceSlack"/>).</summary>
+    internal static bool PassesArea(double right, double areaWidth) => right - areaWidth > WidthAllowance + WidthAllowanceSlack;
+
+    /// <summary>The body's item whose right edge after the sideways rule lies furthest right, with that edge: a table's
+    /// right edge is that of its columns, whatever its <c>Width</c> (<c>page-body-hair-table-*</c>); an item left out of the
+    /// sizes (<see cref="Collapsed"/>) does not count.</summary>
+    private (double Right, RdlEvaluatedItem? Item) Rightmost(IReadOnlyList<RdlEvaluatedItem> items)
+    {
+        var across = Across(items);
+        var (right, rightmost) = (double.NegativeInfinity, (RdlEvaluatedItem?)null);
+        for (var i = 0; i < items.Count; i++)
+        {
+            if (!Collapsed(items[i]) && across[i].Left + across[i].Width > right)
+            {
+                (right, rightmost) = (across[i].Left + across[i].Width, items[i]);
+            }
+        }
+
+        return (right, rightmost);
+    }
 
     private static string Points(double value) => InvariantNumber.Format(Math.Round(value, 3)) + " pt";
 
@@ -392,8 +433,9 @@ internal sealed class RdlBoxTranslation
 
     /// <summary>The widths of a table's columns: a column that holds a subreport is as wide as the widest of its
     /// instances' bodies where that is wider, on every row (<c>sub-wide-cell</c>, <c>sub-wide-cell-mixed</c>), and a list's
-    /// column as wide as its widest block (<c>sub-wide-list</c>); the columns after it move with it. Cells that span columns
-    /// do not widen them (not measured).</summary>
+    /// column as wide as its widest block (<c>sub-wide-list</c>); the columns after it move with it. A subreport in a cell
+    /// that spans columns widens the last of them by as much as its body is wider than they are together, on every row
+    /// (<c>sub-span-*</c>); another item in such a cell widens nothing (not measured).</summary>
     private double[] Columns(RdlEvaluatedTablix tablix)
     {
         var designed = tablix.Tablix.ColumnWidths.Select(width => width.Length.Points).ToArray();
@@ -411,6 +453,24 @@ internal sealed class RdlBoxTranslation
                         RdlEvaluatedRectangle block => Block(block, designed[column]),
                         _ => 0,
                     });
+                }
+
+                column++;
+            }
+        }
+
+        // A subreport in a cell that spans columns widens the last of them by as much as its body is wider than they are
+        // together, after the columns that single cells widen (sub-span-2-wide, -3-wide; -2-exact and -2-narrow keep them).
+        foreach (var row in tablix.Rows.Where(row => row.Hiding == RdlHiding.Shown))
+        {
+            var column = 0;
+            foreach (var cell in row.Cells)
+            {
+                var span = Math.Max(1, cell.Definition.ColSpan);
+                if (span > 1 && column + span <= widths.Length && cell.Contents is RdlEvaluatedSubreport { Hiding: RdlHiding.Shown, NoRows: false } contents)
+                {
+                    var spanned = widths.Skip(column).Take(span).Sum();
+                    widths[column + span - 1] += Math.Max(0, WidthOf(contents) - spanned);
                 }
 
                 column++;
@@ -621,6 +681,7 @@ internal sealed class RdlBoxTranslation
         var language = LanguageOf(box.Frame.Style) ?? LanguageOf(paragraph.Style) ?? _language;
         var runs = new List<Node>();
         TextStyle? strut = null;
+        var last = textbox.Runs.LastOrDefault(run => Text(run.Text).Length > 0);
         foreach (var run in textbox.Runs)
         {
             var text = Text(run.Text);
@@ -629,6 +690,14 @@ internal sealed class RdlBoxTranslation
             if (text.Length == 0)
             {
                 continue;
+            }
+
+            // A text that ends with a line break has an empty last line, which counts as any line (README of the
+            // reference, Line breaks: text-trailing-break, -crlf): the layout makes a line of a break that another follows,
+            // and none after the paragraph's last break, so that break is doubled.
+            if (ReferenceEquals(run, last) && text[^1] == '\n')
+            {
+                text += "\n";
             }
 
             var node = new TextRun(Next(), text, style, At(run.Definition.Position));
@@ -829,11 +898,17 @@ internal sealed class RdlBoxTranslation
             // "Tables over a page end". KeepWithGroup Before changes nothing in the measured cases.
             var design = Enumerable.Range(0, definition.Rows.Count).FirstOrDefault(index => ReferenceEquals(definition.Rows[index], row.Definition));
             var member = design < members.Count ? members[design] : null;
+
+            // A row of list blocks is as high as its blocks, which lower as their items move up (a subreport without rows
+            // is a box of no height: sub-empty-list, -rows, both settings of ConsumeContainerWhitespace); any other row is
+            // at least its designed height.
+            var blocks = row.Cells.Where(cell => cell.Definition.Contents is not null).ToList();
+            var ofBlocks = blocks.Count > 0 && blocks.TrueForAll(cell => cell.Contents is RdlEvaluatedRectangle { Hiding: RdlHiding.Shown });
             rows.Add(new Box(Next(), SemanticRole.TableRow, LayoutAlgorithmId.Tracks,
                 BoxStyle.Initial with
                 {
                     TableDisplay = TableDisplay.Row,
-                    TableHeight = row.Definition.Height.Length,
+                    TableHeight = ofBlocks ? null : row.Definition.Height.Length,
                     BreakAfter = member is { Group: null, KeepWithGroup: RdlKeepWithGroup.After } ? BreakBetween.Avoid : BreakBetween.Auto,
                     BreakInside = member is { Group: not null, KeepTogether: true } ? BreakInside.Avoid : BreakInside.Auto,
                 }, [.. cells], At(row.Definition.Position)));

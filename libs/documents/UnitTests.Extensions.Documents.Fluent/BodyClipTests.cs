@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.Documents.Fluent;
@@ -190,7 +191,7 @@ public class BodyClipTests
 
         result.Error.Code.Should().Be(LayoutErrorCodes.DoesNotFit);
         result.Error.Message.Should().StartWith("The header and footer of page 1 leave the body ")
-            .And.EndWith($"pt high, and the body clip's inset of {height}pt at its bottom leaves none of it to show.");
+            .And.EndWith($"pt high, and the body clip's inset of {height.ToString(CultureInfo.InvariantCulture)}pt at its bottom leaves none of it to show.");
     }
 
     [Fact]

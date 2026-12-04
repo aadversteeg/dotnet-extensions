@@ -990,4 +990,30 @@ public class ReportViewerPageRuleTests
         var table = TextTable(s, 0, [40], [.. Enumerable.Range(0, rows).Select(_ => TextRow(s, 14.184, TextCell(s, 1, padding: 0)))]);
         Painted(Report(profile, 300, (8 * 14.184) + 40, table)).Should().HaveCount(count);
     }
+
+    /// <summary><c>sub-empty-list</c>: a list block laid out lower than designed (an item of no height, a subreport without
+    /// rows, moves the box under it up) is drawn at its laid height in a row that takes no designed height: a block of 90
+    /// holding a box at 0, an item of no height at 30 and a box at 70 is 60 high, and so is its fill. In a row designed 90
+    /// it takes the row's height, as a rectangle in a cell does.</summary>
+    [Theory]
+    [InlineData(null, 60)]
+    [InlineData(90.0, 90)]
+    public void A_list_block_laid_out_lower_than_designed_is_drawn_at_its_laid_height(double? designed, double drawn)
+    {
+        var s = new Scene();
+        var empty = new Box(s.Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Placement = new Placement(0.Pt(), 30.Pt(), 40.Pt(), 30.Pt()) { Hiding = PlacedHiding.NoHeight } }, [], Models.At(0));
+        var under = s.Text(0, 70, width: 40);
+        var block = s.Rect(0, 0, 40, 90, PlacedGrowth.FillsFreeSpace, s.Text(0, 0, width: 40), empty, under);
+        var holder = new Box(s.Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [block], Models.At(0));
+        var cell = new Box(s.Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, BoxStyle.Initial with { BorderPlacement = BorderPlacement.CentredCutByContainer }, [holder], Models.At(0));
+        var row = new Box(s.Next(), SemanticRole.TableRow, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.Row, TableHeight = designed is { } height ? height.Pt() : null }, [cell], Models.At(0));
+        var table = new Box(s.Next(), SemanticRole.Table, LayoutAlgorithmId.Tracks,
+            BoxStyle.Initial with { Columns = [(TrackSize)40.Pt()], Placement = new Placement(0.Pt(), 0.Pt(), 40.Pt(), 90.Pt()) { Grows = true } },
+            [new Box(s.Next(), SemanticRole.TableBody, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.RowGroup }, [row], Models.At(0))], Models.At(0));
+
+        var page = Painted(Report(PagedCells, 300, 200, table)).Single();
+
+        Fills(page, block.Style.Background!.Value).Single().Size.Height.Should().BeApproximately(drawn, Place);
+        Fills(page, under.Style.Background!.Value).Single().Origin.Y.Should().BeApproximately(20 + 40, Place, "the box under the item of no height moves up by its 30");
+    }
 }

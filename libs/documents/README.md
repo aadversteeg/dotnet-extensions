@@ -609,16 +609,17 @@ together and pictures start on the next page when they fit there, table rows spl
 architecture.md, "Against ReportViewer"). A page header and footer print at the top and bottom of the page area, each by
 its own `PrintOnFirstPage` and `PrintOnLastPage` (on a report of one page the header by the first, the footer by the
 second), keep their height on a page that does not print them, and cut what passes their edge; the body, then the footer,
-then the header are drawn. A body wider than the page less its margins (also one that a subreport widens) and a body,
-header, footer or subreport body background given by an expression are refused together with
+then the header are drawn. A body, an item or a table's columns more than 0.01 mm past the page less its margins (also
+a body that a subreport widens; up to 0.01 mm the page prints, the overhang cut by the body area, as ReportViewer prints
+it) and a body, header, footer or subreport body background given by an expression are refused together with
 `Documents.Rdl.Unsupported.Layout` at their place; a page larger than the document model allows (14 400 pt) is `Documents.Input.Invalid.PageSize` at its size
 in the definition. Without `TextAlign` a date and a Decimal are right-aligned as a
 number is, a Boolean and a string that holds a number left-aligned (`text-align-general`). Not measured, the engine's
 choice: a hidden column keeps its width and draws its cells empty. How far the engine's pages are
 from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`: of
-544 cases 404 print equal, 30 differ by a listed rule, 22 are open, each with its reason (the clip of a picture, a
-baseline on the other point of the grid where the drift wobbles, table rows that keep their height), and 88 are
-refused, by the reference or by rule.
+603 cases 441 print equal, 34 differ by a listed rule, 24 are open, each with its reason (the clip of a picture, a
+baseline on the other point of the grid where the drift wobbles, table rows that keep their height, the width of a
+rectangle beside a subreport without rows), and 104 are refused, by the reference or by rule.
 
 A report built from subreports gives each subreport the report uses in `RdlData.Subreports`: its name (the
 `ReportName` of its `Subreport` items), its definition and its datasets. Every instance gets the same datasets and its

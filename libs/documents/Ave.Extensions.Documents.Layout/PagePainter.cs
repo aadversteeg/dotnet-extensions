@@ -297,9 +297,11 @@ public static class PagePainter
             return cell;
         }
 
-        // Never lower than designed; lower than it is now where a row split over a page end is drawn on its first page at
-        // its height before the split (PlacedPages).
-        var height = Math.Max(placement.Height.Points, cell.Size.Height - holder.Offset.Y - placed.Offset.Y - cell.Box.Style.Padding.Bottom.Points);
+        // Never lower than designed, or than a placed box laid out lower than designed (a list block whose items moved up:
+        // the reference's sub-empty-list, a subreport without rows); lower than it is now where a row split over a page end
+        // is drawn on its first page at its height before the split (PlacedPages).
+        var least = inner == LayoutAlgorithmId.Placed ? Math.Min(placement.Height.Points, text.Size.Height) : placement.Height.Points;
+        var height = Math.Max(least, cell.Size.Height - holder.Offset.Y - placed.Offset.Y - cell.Box.Style.Padding.Bottom.Points);
         if (Math.Abs(height - text.Size.Height) <= Fitting.TolerancePoints)
         {
             return cell;
