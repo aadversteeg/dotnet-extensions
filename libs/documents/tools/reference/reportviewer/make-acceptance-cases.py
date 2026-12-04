@@ -215,14 +215,14 @@ TRAILING_ROWS = ["one\n", "one", "one\r\n", "one\n\n", "one\r\n\r\n", "one\ntwo\
 def trailing_case(s):
     first = '=First(Fields!Text.Value, "Rows")'
     items = [
-        s.text("A1", 0, 0, 100, 20, value='="one" & vbCrLf'), s.text("B1", 0, 30, 100, 20),
-        s.text("A2", 120, 0, 100, 20, value='="one" & vbLf'), s.text("B2", 120, 30, 100, 20),
-        s.text("A3", 240, 0, 100, 20, value='="one" & vbCrLf & vbCrLf'), s.text("B3", 240, 30, 100, 20),
-        s.text("A4", 360, 0, 100, 20, value=first), s.text("B4", 360, 30, 100, 20),
-        s.text("A5", 0, 100, 100, 20, value="one\r\n"), s.text("B5", 0, 130, 100, 20),
-        s.text("A6", 120, 100, 100, 20, value='="one"'), s.text("B6", 120, 130, 100, 20),
-        s.text("A7", 240, 100, 100, 20, value='="one " & vbCrLf', align="Right"), s.text("B7", 240, 130, 100, 20),
-        s.text("A8", 360, 100, 100, 20, value='="one" & vbCrLf', align="Right"), s.text("B8", 360, 130, 100, 20),
+        s.text("Text1", 0, 0, 100, 20, value='="one" & vbCrLf'), s.text("Under1", 0, 30, 100, 20),
+        s.text("Text2", 120, 0, 100, 20, value='="one" & vbLf'), s.text("Under2", 120, 30, 100, 20),
+        s.text("Text3", 240, 0, 100, 20, value='="one" & vbCrLf & vbCrLf'), s.text("Under3", 240, 30, 100, 20),
+        s.text("Text4", 360, 0, 100, 20, value=first), s.text("Under4", 360, 30, 100, 20),
+        s.text("Text5", 0, 100, 100, 20, value="one\r\n"), s.text("Under5", 0, 130, 100, 20),
+        s.text("Text6", 120, 100, 100, 20, value='="one"'), s.text("Under6", 120, 130, 100, 20),
+        s.text("Text7", 240, 100, 100, 20, value='="one " & vbCrLf', align="Right"), s.text("Under7", 240, 130, 100, 20),
+        s.text("Text8", 360, 100, 100, 20, value='="one" & vbCrLf', align="Right"), s.text("Under8", 360, 130, 100, 20),
     ]
     items.append(tablix(s, "T", 0, 200, (60, 100), [(20, [Cell("=Fields!Name.Value"), Cell("=Fields!Text.Value")])],
                         [layout.detail_member("T")]))

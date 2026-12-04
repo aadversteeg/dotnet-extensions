@@ -171,7 +171,12 @@ the lines on each page); the drawing order of every `order-many-*` case against 
 tables and lists of "Between table rows" against the model (within 0.0021) and of the rows of 20 holding one line
 (within 0.004); the pages of a header and footer without their two settings, the places of kept items in a header and a
 footer, and whether a pushed item in a header or footer is drawn, where, whether its text line is, and the section's
-cut.
+cut; and of the acceptance cases: the spaces at every wrap of the four space cases (`text-digit-space*`) and the start
+of every line of them by the alignment rule, with its spaces at either end (26 starts are listed one mil off, no rule
+found), the page count of every `page-body-hair-*` case, the height of every box and table row of the two
+`text-trailing-break` cases, the heights of the list blocks and of the rectangle, the places of the items under the
+subreport, the rectangle's right edge and the rows of the `sub-empty-*` cases, and the columns and the item right of
+the table of the `sub-span-*` cases.
 
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
 Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
@@ -190,7 +195,8 @@ kept-row, order and drift cases (only their mil grid), the clips but those of a 
 pushed item's text line is drawn (only whether it is), the texts, and of the row drift only the bound, not the printed
 digits (the model gives 768 of 2,121 of them); of the follow-up cases not the lines of `breaks-long-words` and
 `text-soft-hyphen-inside`, `text-table-no-grow`, the `page-image-*-cross` cases, and the data cases (see "What the
-reference prints").
+reference prints"); of the acceptance cases not where a line ends (the fit: see Wrapping), the strokes, the texts, the
+part of a hair-wide body that the page across shows, and the bodies of the subreports.
 
 ## What the measured files hold
 
@@ -237,6 +243,9 @@ Points with three decimals, origin top left of the page, pages from 1:
   image <n>` per fill, stroke, text and image, in the order the page contents draw them (PyMuPDF's box log of the page,
   whose counts are checked against the other files); `<n>` is the line in `shapes.txt`, `lines.txt` or `images.txt`;
 - `<case>.fonts.txt`: `font <name> <type> <encoding> embedded|not-embedded subset|whole <bytes> <family>` per font
+  (`<family>` is `unnamed` when the embedded font program has no `name` table, as some other writers embed subsets;
+  such a font is not compared with the font's name in the PDF, and a ligature it draws without a character reads back
+  as the ligature character, because the subset cannot be matched to a font file of the family)
   (`<family>`: the family name inside the embedded font program), then `operators` with the count of the text spacing
   operators `TJ Tc Tw Tz Ts` in the page contents, outside string literals and comments.
 
@@ -251,8 +260,9 @@ Points with three decimals, origin top left of the page, pages from 1:
 `data-filter-decimal-integer`, `data-background-transparent`, `data-currency-key-kinds`, `data-group-key-*`, in the
 form of `make-data-cases.py`), `make-table-page-cases.py` the table and page cases that follow the page cases
 (`page-cell-*`, `page-keep-limit-rect-*`, `page-keep-limit-hf-0*`, `page-keep-limit-tall-*`, `table-cell-grown`,
-`order-many-*`, `drift-table-*` but `-offset` and `-tall-rows`, `page-hf-missing-*`, `page-hf-keep`, `page-hf-push*`);
-none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
+`order-many-*`, `drift-table-*` but `-offset` and `-tall-rows`, `page-hf-missing-*`, `page-hf-keep`, `page-hf-push*`),
+`make-acceptance-cases.py` small cases of what real reports showed and the others did not (`text-digit-space*`,
+`page-body-hair-*`, `text-trailing-break*`, `sub-empty-*`, `sub-span-*`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
 A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
@@ -451,6 +461,13 @@ of the layout cases.
 | `drift-table-fixed-rows`, `-one-grows`, `-mixed-rows`, `-tall-fixed`, `-page-2` | 280 rows designed 20 holding one line; a cell of one line beside a cell of two; 240 rows of two and three lines in turn; 240 rows designed 40 holding two lines; 150 rows of two lines in a table that starts at the top of page 2 |
 | `page-hf-missing-1`, `-3`, `page-hf-keep`, `page-hf-push`, `-partial` | a header and a footer without `PrintOnFirstPage` and `PrintOnLastPage` on one and three pages; `KeepTogether` on items in a header and a footer that pass their bottom; an item in a header and in a footer pushed past their bottom by a growing item, and one pushed across it |
 | `page-hf-push-at`, `-edge`, `-to-<header>-<footer>` | a header and a footer of 40 whose item a growing item pushes by 12.368: to 40 in both; to 39.999 in the header and 34.368 in the footer; to the new tops of the name (36 and 38 up to 39.98 and 39.985) |
+| `text-digit-space` | fifteen values in boxes as wide as their first line plus 0.05 pt and plus 4 pt, left, right and centre aligned: the first line ends after a digit (`item 12 boxes`, `12 34 56`, `a1 b2 c3`, a date `on 15/03/2026 shipped`, an amount `total 1250.50 kg`), a letter, a full stop, a comma, a closing parenthesis, a digit and a full stop, comma, parenthesis or percent sign, and two spaces after a digit and after a letter; and a space before a `vbCrLf` after a digit and after a letter, in boxes 120 wide |
+| `text-digit-space-sweep-8`, `-10` | four values (`1234 5678 boxes`, `item 12345678 boxes`, `item abcdefgh boxes`, `total 1250.50 kg`) at 8 and 10 pt in boxes from 0.7 pt below the first line's measured width to 0.1 above it, by 0.02, left and right aligned |
+| `text-digit-space-wide-10` | eight values (`item 12`, `12 34`, `a1 b2`, `item 1`, `item 1234`, `1234 5678`, `item abcd`, `item 12.`, each with a last word) at 10 pt in boxes from 0.1 pt below the first line's width to 3 pt above it, by 0.05 |
+| `page-body-hair-<n>`, `-item-<n>`, `-table-<n>`, `-cm-<width>` | on the small page (260 printable), a body whose `Width` passes the printable width by n pt (0 to 0.5), a body of 260 holding a box whose right edge passes it by n, or a table whose columns do (its `Width` 200); a page of 21 × 10 cm with margins of 1.5 cm and a body `Width` of 18.00000 to 18.01000 cm |
+| `text-trailing-break`, `-crlf` | growing boxes whose value ends with `vbCrLf`, `vbLf`, two `vbCrLf`, a data value (the first row's) ending with a line feed or with a carriage return and line feed, a literal carriage return and line feed, none; right-aligned `one ` and `one` before a `vbCrLf`; a box under each; a table whose rows hold `one` with a line feed, without, with a carriage return and line feed, with two of each, and `one`, line feed, `two`, line feed |
+| `sub-empty-list`, `-rect`, `-cell` (each also `-rows`, `-consume-false`, `-rows-consume-false`) | a subreport item 150 × 30 whose body (150 × 20) holds a table over `Lines`, in a list block of 90 and in a rectangle of 90 with a box above it and two under it, and in a table cell beside two cells in a row of 40; every dataset of the subreport empty, or (`-rows`) one row for each key |
+| `sub-span-2-wide`, `-3-wide`, `-2-narrow`, `-2-exact` | a table with columns 60, 80, 80, 60, 60 whose detail row holds a subreport in a cell spanning two (three) columns, with a body 200 wide (260; 120; 160); a box right of the table |
 | `data-parameter-not-nullable-null`, `data-parameter-not-blank-empty`, `data-background-transparent`, `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal`, `page-zindex-negative`, `data-group-key-int64-double`, `data-group-key-double-int64`, `data-group-key-double-decimal`, `data-group-key-decimal-double` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
@@ -487,6 +504,14 @@ away from zero.
   word count, not kerning (dropped or scaled), not advance widths fitted per glyph or per word to a grid of 96, 120,
   150, 200, 300, 600, 1000 or 1200 per inch, not the hinted widths of GDI or GDI+ (the font has no `hdmx` table).
   The alignment of the same lines follows the measured width (see Alignment). `verify.py` names each of the 18.
+- Wrapping, digits at 10 pt (`text-digit-space-wide-10`, `-sweep-10`): a first line that ends in a group of digits
+  keeps its last word only in a box wider than its measured width: `12 34` and `a1 b2` from 2 mils above it
+  (0.144 pt), `1234 5678` from 4 mils, `item 1234` from 1 mil, where `item 12`, `item 1` and `item 12.` keep it at
+  their width, as the rule says, and `item abcd` 1 mil below it. The sum of each glyph's advance width to the nearest
+  mil (and the kerning) gives the threshold of `12 34`, `a1 b2` and `1234 5678` exactly, and lies 0.047 to 0.049 pt
+  above it for the five lines that start with `item`: no rule found. At 8 pt (`text-digit-space-sweep-8`) the lines of digits keep it in a box narrower by
+  0.288 and 0.216 pt, the line of letters by 0.072, as "Repeated glyphs at 8 pt" says; their space stays at the end
+  of the line though the line then ends past the box.
 - Wrapping over the size (`t2-size-*`, two sentences without digits, 6 to 14 pt by 0.1 pt): the rule holds in 99 of
   162 sweeps. In the other 63 the line keeps its last word in a box narrower by a whole number of mils:
   1 mil in 30, 2 in 18, 3 in 11, 4 in 1, 5 in 2, 6 in 1 (up to 0.43 pt). The difference has no period in the size and
@@ -530,9 +555,31 @@ away from zero.
   as one run of 14 pt 18.216 wide, as two runs 19.008, the pair's 0.792 not taken).
 - Spaces: spaces stay where they are: two spaces stay two, the spaces at a break stay at the end of the line, leading
   spaces indent, and a trailing space counts in the width that a right or centre alignment places (`t2-breaks`).
+- A space at a wrap: the first space after the line's last word stays at the end of the line, whatever character
+  stands before it (a digit, a letter, a full stop, a comma, a closing parenthesis, a percent sign), even when the box
+  has no room for it; it is drawn and counts in the width a right or centre alignment places, and the next line starts
+  without it (`text-digit-space`: `item 12 boxes`, `12 34 56`, `a1 b2 c3`, `on 15/03/2026 shipped` and `total 1250.50 kg`
+  wrap like `item boxes twelve`; right-aligned, `item 12 ` starts 2.52 pt left of the content box when the box has 0.05
+  pt to spare, and 1.44 pt right of its left edge with 4 pt to spare, where the space takes 2.56). Each further space
+  stays at the end of the line only when it starts inside the content width; the first that does not starts the next
+  line, which is then that much wider (`item 12  boxes` and `item boxes  twelve`, two spaces: with 0.05 pt to spare the
+  lines are `item 12 ` and ` boxes`, with 4 pt `item 12  ` and `boxes`; after a digit and after a letter alike).
+  `verify.py` checks every wrap of the four space cases (1,644) and the start of every line by the alignment rule
+  with its spaces at either end; 26 of the 2,915 starts lie one mil off, right or centre aligned, with no rule found
+  (the widths of the boxes as single-precision numbers would leave 20); it lists them. No case shows a space that a
+  digit before it sends to the next line: what a digit changes is where the line ends (see "Wrapping": digits at 10 pt).
+- A space before a line break is drawn at the end of its line and counts in the width of a right-aligned or centred
+  line (`text-digit-space`: `item 12 ` and `item boxes ` before `vbCrLf`, right-aligned in 120, end at the content's
+  right edge with their space; after a digit the space is a text of its own in `lines.txt`: `item `, `12`, ` `;
+  `text-trailing-break`: `one ` right-aligned).
 - Line breaks: a line feed and a carriage return with line feed start a new line, both from an expression (`vbLf`,
   `vbCrLf`) and in the value itself (`LiteralBreak` holds `&#10;`, `LiteralCrLf` holds `&#13;&#10;`); two `vbCrLf`
-  make an empty line; one at the end adds an empty last line; a lone carriage return (`vbCr`) breaks nothing and takes
+  make an empty line; one at the end adds an empty last line, which counts in growth as any line (`text-trailing-break`
+  and `-crlf`: a growing box designed 20 whose value ends with `vbCrLf`, `vbLf`, a literal carriage return and line
+  feed, or whose data value ends with a line feed or with a carriage return and line feed is 32.368 high, two lines,
+  and with two breaks 46.552, three; the box under it moves by that growth; table rows holding `one` with a line feed,
+  without, with a carriage return and line feed, with two of each, and `one` line feed `two` line feed are 32.368, 20,
+  32.368, 46.552, 46.552 and 46.552 high); a lone carriage return (`vbCr`) breaks nothing and takes
   no width; a tab prints as one space (`t2-breaks`). The cases write every carriage return and line feed in a value as
   a character reference, and `.gitattributes` keeps the folder in LF, so that no checkout changes a value.
 - Line height: baseline to baseline is usWinAscent × size / unitsPerEm to the nearest mil plus usWinDescent × size /
@@ -889,6 +936,14 @@ predicts every fill on every page and every line of the textboxes outside tables
   on page 1 from 200, cut at 280, and on page 2 from −60 to 40; `page-body-wide-full`, 560 wide: three pages). A
   line of a box that crosses into the next page across is drawn on both, cut there (Right's text on page 2 from
   −57.976).
+  A body that passes the printable width by at most 0.01 mm (0.0283 pt) prints no page across: the part past the
+  printable width is cut by the body area's clip; from a little more on it prints a page across, which shows that
+  sliver (`page-body-hair-<n>`: a `Width` 0.0005 to 0.028 and 0.0283 pt wider than the printable width prints one page,
+  0.0284, 0.0285, 0.029, 0.05, 0.1 and 0.5 pt wider two; the same when an item's right edge passes it by as much,
+  `-item-<n>`, the box drawn to 280.028 and cut at 280 on one page, from −80 to 20.029 on the second page across at
+  0.029, and when a table's columns pass it while its `Width` does not, `-table-<n>`; in centimetres, `-cm-<width>`:
+  18.00100 cm in 18 cm prints one page, 18.00102 cm two). It is the allowance of the keep limit, 0.01 mm, here shown
+  to hold at exactly 0.01 mm. `verify.py` checks the page count of every hair case.
   A body both wider and higher goes across first: `page-body-wide-high` (400 × 300) prints its top left, top right,
   bottom left and bottom right parts on pages 1, 2, 3 and 4.
 - The mil grid of the text origins starts on every page at the top left corner of the body area (`page-hf-flow`: I4
@@ -1114,6 +1169,16 @@ every fill and stroke from these rules (class `SubLayout`).
   (`sub-body-place`). A filter that leaves no row is not "no rows": the body prints and its hidden table takes no
   height (`sub-body-empty`: a body of 40 holding a table of 20 is 20 high, B moves 20 up; with three rows the body grows
   to 60, `sub-body-rows`).
+- That box of no height counts as any item in a container: in a list block and in a rectangle the items under the
+  subreport move up by its designed height, and the container gets lower by as much, under both settings of the main
+  report's `ConsumeContainerWhitespace` (`sub-empty-list`, `sub-empty-rect` and their `-consume-false` copies: the item
+  150 × 30 at 30; blocks and rectangle 90 high become 60, the two boxes under it move from 70 to 40 in the block; with
+  a row for each key, `-rows`, the item is as high as its body, 20, so they become 80 and the boxes move 10 up). It is
+  also a box of no width at its left: the rectangle's right edge moves left by as much as the rightmost right edge of
+  its children, as its bottom moves up (`sub-empty-rect`: the subreport from 120 to 270 is the rightmost child; without
+  it the rightmost is a box ending at 220, so the rectangle, designed 300 wide, is 250 wide, under both settings). In a
+  table cell the row keeps its designed height, with and without rows, beside the other cells (`sub-empty-cell`: rows of
+  40, a body of 20). `verify.py` checks these places.
 
 ### Parameters, messages, language
 
@@ -1155,6 +1220,12 @@ every fill and stroke from these rules (class `SubLayout`).
   60 and 76.552 high; `-consume-false`: 60, 80, 60 and 86.552). An empty instance moves nothing up, because N, beside
   it, ends as low as the subreport's designed bottom.
 - A subreport holding a table prints one table row per data row of its key (`sub-table-rows`, `sub-param-values`).
+- In a cell that spans columns, a subreport whose body is wider than those columns together widens the last of them by
+  the difference, on every row, and the columns after it and the items right of the table move by as much
+  (`sub-span-2-wide`: columns 60, 80, 80, 60, 60 and a body of 200 in a cell spanning 80 and 80: the third column is 120
+  wide on the header and footer rows too, the fourth starts at 260, the box right of the table moves 40;
+  `sub-span-3-wide`: 260 in a span of 80, 80 and 60, the fourth column 60 becomes 100). A body as wide as the spanned
+  columns or narrower changes nothing (`sub-span-2-exact`, `-narrow`). `verify.py` checks every column.
 
 ### Nesting
 
