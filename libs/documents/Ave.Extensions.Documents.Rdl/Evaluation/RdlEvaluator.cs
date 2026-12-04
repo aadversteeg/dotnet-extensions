@@ -600,7 +600,7 @@ internal sealed class RdlEvaluator
             }
 
             var declared = given.Report.Parameters.Select(parameter => parameter.Name).ToHashSet(StringComparer.Ordinal);
-            foreach (var parameter in given.Report.Parameters.Where(parameter => parameter.DefaultValues is null && item.Parameters.All(passed => passed.Name != parameter.Name)))
+            foreach (var parameter in given.Report.Parameters.Where(parameter => parameter.DefaultValues is not { Count: > 0 } && item.Parameters.All(passed => passed.Name != parameter.Name)))
             {
                 problems.Add(Problem(RdlErrorCodes.Data.Subreport, $"{what} does not pass the parameter '{InputQuote.Of(parameter.Name)}', which the subreport '{InputQuote.Of(name)}' declares without a default.", item.Frame.Name, item.Frame.Position));
             }
@@ -719,7 +719,7 @@ internal sealed class RdlEvaluator
             }
             else
             {
-                text = parameter.DefaultValues!.Value[0]?.Value;
+                text = parameter.DefaultValues is { Count: > 0 } defaults ? defaults[0]?.Value : null;
             }
 
             var problem = text is null && parameter.Nullable != true ? "a null, but it is not Nullable"
