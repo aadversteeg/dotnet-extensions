@@ -624,8 +624,8 @@ public class RenderingCaseTests(ITestOutputHelper output)
         text-soft-hyphen-inside | equal | 0
         text-table-no-grow | equal | 0
         text-table-null-row | equal | 0
-        text-trailing-break | open | boxes 435.339/3795.076 (0 -941.705 0 -1233.778) text 204.408/1050.84 (-0 -994.824); fills 30, clips 58, texts 26 | a text that ends with a line break has an empty last line that counts in growth (README, Line breaks); the engine drops it, so those boxes and rows stay one line high and the boxes below them move less
-        text-trailing-break-crlf | open | boxes 435.339/3795.076 (0 -941.705 0 -1233.778) text 204.408/1050.84 (-0 -994.824); fills 30, clips 58, texts 26 | a text that ends with a line break has an empty last line that counts in growth (README, Line breaks); the engine drops it, so those boxes and rows stay one line high and the boxes below them move less
+        text-trailing-break | equal | 0
+        text-trailing-break-crlf | equal | 0
         """;
 
     internal sealed record Expected(string State, string Largest, string Reason);

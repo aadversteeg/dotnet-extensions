@@ -680,6 +680,7 @@ internal sealed class RdlBoxTranslation
         var language = LanguageOf(box.Frame.Style) ?? LanguageOf(paragraph.Style) ?? _language;
         var runs = new List<Node>();
         TextStyle? strut = null;
+        var last = textbox.Runs.LastOrDefault(run => Text(run.Text).Length > 0);
         foreach (var run in textbox.Runs)
         {
             var text = Text(run.Text);
@@ -688,6 +689,14 @@ internal sealed class RdlBoxTranslation
             if (text.Length == 0)
             {
                 continue;
+            }
+
+            // A text that ends with a line break has an empty last line, which counts as any line (README of the
+            // reference, Line breaks: text-trailing-break, -crlf): the layout makes a line of a break that another follows,
+            // and none after the paragraph's last break, so that break is doubled.
+            if (ReferenceEquals(run, last) && text[^1] == '\n')
+            {
+                text += "\n";
             }
 
             var node = new TextRun(Next(), text, style, At(run.Definition.Position));
