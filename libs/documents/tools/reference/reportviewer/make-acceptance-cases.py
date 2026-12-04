@@ -123,6 +123,29 @@ def digit_space_sweep(size):
     return text_cases.report(items, 2 * COLUMN, height, page_height=row * (40 if size == 8 else 50) + 100)
 
 
+# At 10 pt a first line that ends in a digit needs more than its measured width: inner widths from 0.1 pt below it to
+# 3 pt above it, in steps of 0.05, left aligned, one column per value.
+WIDE_VALUES = [("item 12", " ", "boxes"), ("12 34", " ", "56"), ("a1 b2", " ", "c3"), ("item 1", " ", "boxes"),
+               ("item 1234", " ", "boxes"), ("1234 5678", " ", "boxes"), ("item abcd", " ", "boxes"),
+               ("item 12.", " ", "boxes")]
+WIDE_STEPS = [n * 0.05 - 0.1 for n in range(63)]
+
+
+def digit_space_wide():
+    items, boxes = [], []
+    for index, (first, separator, rest) in enumerate(WIDE_VALUES):
+        measured = REGULAR.width(first, 10, True)
+        for row, step in enumerate(WIDE_STEPS):
+            inner = float(pt(measured + step)[:-2])
+            name = f"Wide{index + 1}Step{row + 1}"
+            left, top = index * 90, 10 + row * 30
+            items.append(text_cases.textbox(name, left, top, inner + 4, 26, first + separator + rest))
+            boxes.append(dict(name=name, left=left, top=top, width=inner + 4, value=first + separator + rest,
+                              first=first, separator=separator, rest=rest, align="Left", kind="wide", size=10))
+    DESIGNS["text-digit-space-wide-10"] = boxes
+    return text_cases.report(items, len(WIDE_VALUES) * 90, 20 + len(WIDE_STEPS) * 30, page_height=3300)
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # A body a hair wider than the printable width. The small page (300 x 200, margins 20: 260 x 160 printable), a body
 # 100 high with a fill and a box at its left. `pt`: the body's Width is 260 plus the excess; `item`: the body is 260
@@ -130,7 +153,7 @@ def digit_space_sweep(size):
 # columns 130 and 130 plus the excess. `cm`: a page of 21 x 10 cm with margins of 1.5 cm (18 cm printable) and a body
 # whose Width is written in centimetres with five decimals.
 
-HAIR_PT = ["0", "0.0005", "0.001", "0.002", "0.005", "0.01", "0.02", "0.028", "0.029", "0.05", "0.1", "0.5"]
+HAIR_PT = ["0", "0.0005", "0.001", "0.002", "0.005", "0.01", "0.02", "0.028", "0.0283", "0.0284", "0.0285", "0.029", "0.05", "0.1", "0.5"]
 HAIR_ITEM = ["0.001", "0.01", "0.028", "0.029", "0.05", "0.5"]
 HAIR_CM = ["18.00000", "18.00004", "18.00010", "18.00050", "18.00098", "18.00100", "18.00102", "18.00110",
            "18.00200", "18.01000"]
@@ -340,6 +363,8 @@ def build_all():
     for size in (8, 10):
         name = f"text-digit-space-sweep-{size}"
         files += [(name + ".rdlc", digit_space_sweep(size)), (name + ".json", case_json(name, {}))]
+    files += [("text-digit-space-wide-10.rdlc", digit_space_wide()),
+              ("text-digit-space-wide-10.json", case_json("text-digit-space-wide-10", {}))]
     for name, (rdlc, data, _) in hair_cases().items():
         files += [(name + ".rdlc", rdlc), (name + ".json", case_json(name, data))]
     for name, first in (("text-trailing-break", "one\n"), ("text-trailing-break-crlf", "one\r\n")):
