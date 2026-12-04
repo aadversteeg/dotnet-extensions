@@ -187,6 +187,29 @@ public class SubreportTests
     }
 
     [Fact]
+    public void A_filter_that_compares_types_that_do_not_compare_ends_the_evaluation_at_the_subreport()
+    {
+        // As in the main report (data-filter-constant-int32): an Int32 key against a String parameter, found through the
+        // subreport's index of its rows as by the walk over them.
+        var inner = Definition(Text("I", 0, 0, 50, 20, value: "=First(Fields!Name.Value)"), width: 100, height: 20, parameters: Parameter("Key", "1"), dataSets: Lines());
+        var keys = new RdlDataSet("Lines", ["Key", "Name"], [[1, "a"], [2, "b"]]);
+        var problem = Problems(RdlEvaluator.Evaluate(Read(Definition(Sub("S", "Inner", 0, 0, 100, 20) + Sub("T", "Inner", 0, 30, 100, 20))), new RdlData { Subreports = [Given("Inner", inner, keys)] })).Should().ContainSingle().Subject;
+        problem.Code.Should().Be(RdlErrorCodes.Invalid.Expression);
+        problem.Message.Should().Be("In the subreport 'Inner': The filter of the dataset 'Lines' compares data of types Integer and String, which do not compare.");
+        Metadata(problem, ErrorMetadataKeys.SourceFile).Should().Be("Inner.rdlc");
+    }
+
+    [Fact]
+    public void A_subreport_s_items_are_placed_in_its_own_file()
+    {
+        var inner = Definition(Text("I", 0, 0, 50, 20).Replace("<FontFamily>Lato</FontFamily>", "<FontFamily>Nowhere</FontFamily>", StringComparison.Ordinal), width: 100, height: 20);
+        var generated = RdlBoxGenerator.Generate(Read(Definition(Sub("S", "Inner", 0, 0, 100, 20))), new RdlData { Subreports = [Given("Inner", inner)] }, new RdlBoxOptions { Fonts = Options.Fonts });
+        var part = generated.Error.Parts().Should().ContainSingle().Subject;
+        part.Code.Should().Be(FontErrorCodes.NotFound);
+        Metadata(part, ErrorMetadataKeys.SourceFile).Should().Be("Inner.rdlc");
+    }
+
+    [Fact]
     public void A_subreport_that_holds_itself_at_any_depth_is_refused()
     {
         var self = Definition(Sub("Again", "Self", 0, 0, 100, 20), width: 100, height: 20);
