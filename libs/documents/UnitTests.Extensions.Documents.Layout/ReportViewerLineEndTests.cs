@@ -233,7 +233,8 @@ public class ReportViewerLineEndTests
     // Lines of pieces (README, "Lines of a value that holds a line break"): the RDL front-end writes every number and every
     // text between numbers of such a value as a run of its own.
 
-    private static List<string> PieceTexts(double width, params string[] runs) => [.. Lines(string.Concat(runs), width, runs: runs).Select(TextOf)];
+    private static List<string> PieceTexts(double width, params string[] runs) =>
+        [.. Lines(string.Concat(runs), width, runs: runs).Select(line => string.Concat(GlyphsOf(line).Where(glyph => !glyph.IsLineBreak).Select(glyph => glyph.Text)))];
 
     private static double PieceWidth(string text) => ThousandthInchesOf(WidthOf(text));
 
@@ -283,5 +284,21 @@ public class ReportViewerLineEndTests
     {
         PieceTexts(56, "AB", "12", "CD", "3456", " boxes").Should().Equal("AB12CD", "3456 boxes");
         PieceTexts(56, "1234567890", " boxes").Should().Equal("123456789", "0 boxes");
+    }
+
+    /// <summary><c>text-break-digit-space-places</c>: <c>item twelve AB12CD3456 boxes</c> after a line feed, after
+    /// <c>head</c> and one, and as the first line of a value with a later break, in a box where the space after the number
+    /// does not fit: the next line starts with it; in a box where it fits it stays.</summary>
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("head\n")]
+    [InlineData("")]
+    public void The_space_after_a_number_moves_wherever_the_break_stands(string front)
+    {
+        string[] pieces = front.Length > 0 ? [front + "item twelve AB", "12", "CD", "3456", " boxes"] : ["item twelve AB", "12", "CD", "3456", " boxes\n", "last"];
+        var line = new[] { "item twelve AB", "12", "CD", "3456" }.Sum(PieceWidth);
+        var next = PieceTexts(line + 1, pieces).Where(text => text.Length > 0 && text != "head" && text != "last").ToList();
+        next.Should().Equal("item twelve AB12CD3456", " boxes");
+        PieceTexts(line + 3, pieces).Where(text => text.Length > 0 && text != "head" && text != "last").Should().Equal("item twelve AB12CD3456 ", "boxes");
     }
 }
