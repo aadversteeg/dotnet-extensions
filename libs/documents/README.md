@@ -30,7 +30,7 @@ draws them as PNG files or pixels. The packages target `net10.0` only.
 | `Ave.Extensions.Documents.Html` | The HTML front-end: an HTML document and its style sheets to the computed style of every element, and those styles to the document model that layout lays out (box generation). |
 | `Ave.Extensions.Documents.Css` | CSS: style sheets, selectors, the cascade with layers, nesting and custom properties, and the property registry. |
 | `Ave.Extensions.Documents.Html.Parsing` | The HTML Standard's parsing algorithm: an immutable tree with source positions and every parse error as a diagnostic. |
-| `Ave.Extensions.Documents.Rdl` | The RDL front-end in progress: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column, the types of the data a report is evaluated against, and the box generation (`RdlBoxGenerator`) of reports of one page. |
+| `Ave.Extensions.Documents.Rdl` | The RDL front-end in progress: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column, the types of the data a report is evaluated against, and the box generation (`RdlBoxGenerator`) of reports over pages, with their page header and footer. |
 | `Ave.Extensions.Documents.Core` | Shared vocabulary: lengths, geometry, colour, source locations, roles, metadata, error codes. |
 
 Every package depends only on the packages below it (see [Layers](#layers)). The only packages outside the engine are
@@ -261,7 +261,8 @@ code-built timesheet embeds `timesheet.xml`, add it to the pages before the PDF:
 - **Text:** Unicode line breaking (UAX #14, Unicode 18.0.0), OpenType shaping (GSUB, GPOS, GDEF, legacy kern) for
   Latin, Greek and Cyrillic, justification, soft hyphens and forced line breaks, font subsetting.
 - **Blocks and pages:** block flow with CSS margin collapsing, box slicing at page breaks, keep rules, borders, a page
-  template with header and footer (optionally different on the first page), page number and page count.
+  template with header and footer (optionally different on the first page, on the last page and on a document of one
+  page), page number and page count.
 - **Tables:** fixed, auto and fill (`fr`) columns, column and row spans, repeated header rows, row groups, rows that
   break between lines or are kept together, grid lines in the collapsing border model; also a row of blocks side by
   side.
@@ -602,19 +603,22 @@ fonts). A value expression that fails, where ReportViewer prints `#Error`, fails
 every failing text run as its own part, with the box's name, its place in the file and the reason; a failing
 background colour, image name or subreport parameter fails it too, in its own words (not measured: what ReportViewer
 does there). A field the data lacks and a background colour that is no colour are diagnostics (`Documents.Rdl.Data.Field`,
-`Documents.Rdl.Invalid.Value`). Reports of one page only, for now: a page header or footer, a subreport, a body wider
-than the page less its margins, a body or an item that reaches below the page area, a table whose printed rows at their
-designed heights already end below it, and a body background given by an expression are refused together with
-`Documents.Rdl.Unsupported.Layout` at their place; a page larger than the document model allows (14 400 pt) is
-`Documents.Input.Invalid.PageSize` at its size in the definition. Content that only grows past the page area is refused
-when it is laid out, by the layout (`Documents.Layout.DoesNotFit`, the body being one box that does not break), with a
-message that says the report needs a second page. Without `TextAlign` a date and a Decimal are right-aligned as a
+`Documents.Rdl.Invalid.Value`). A report prints on as many pages as its body needs, as ReportViewer breaks it: the body
+is laid out as one sheet and page n shows its part from (n − 1) to n page heights, lines move at a page end, items kept
+together and pictures start on the next page when they fit there, table rows split through their lines (docs/
+architecture.md, "Against ReportViewer"). A page header and footer print at the top and bottom of the page area, each by
+its own `PrintOnFirstPage` and `PrintOnLastPage` (on a report of one page the header by the first, the footer by the
+second), keep their height on a page that does not print them, and cut what passes their edge; the body, then the footer,
+then the header are drawn. A subreport, a body wider than the page less its margins and a body, header or footer
+background given by an expression are refused together with `Documents.Rdl.Unsupported.Layout` at
+their place; a page larger than the document model allows (14 400 pt) is `Documents.Input.Invalid.PageSize` at its size
+in the definition. Without `TextAlign` a date and a Decimal are right-aligned as a
 number is, a Boolean and a string that holds a number left-aligned (`text-align-general`). Not measured, the engine's
 choice: a hidden column keeps its width and draws its cells empty. How far the engine's pages are
 from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`: of
-419 cases 127 print equal, 16 differ by a listed rule, 51 are open, each with its reason (the drift of boxes under
-each other, where a line may end, a `Fit` image), and 225 are refused, by the reference or by rule until a later job
-(pages, subreports).
+544 cases 343 print equal, 22 differ by a listed rule, 39 are open, each with its reason (where a line may end, a
+`Fit` image, the clip of a picture, a baseline on the other point of the grid where the drift wobbles, table rows that
+keep their height), and 140 are refused, by the reference or by rule until a later job (subreports).
 
 ## Limits a caller may need to set
 

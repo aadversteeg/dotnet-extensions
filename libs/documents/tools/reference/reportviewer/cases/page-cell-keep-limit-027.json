@@ -1,0 +1,29 @@
+{
+  "report": "page-cell-keep-limit-027.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "t1",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "t2",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  }
+}

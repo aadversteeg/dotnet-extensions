@@ -1,0 +1,41 @@
+{
+  "report": "page-cell-keep-other.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "t1",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "one\r\ntwo\r\nthree",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r3",
+          "Text": "t3",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r4",
+          "Text": "t4",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  }
+}

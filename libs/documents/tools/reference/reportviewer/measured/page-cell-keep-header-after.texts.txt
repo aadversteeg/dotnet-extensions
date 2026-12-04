@@ -1,0 +1,13 @@
+1 22.000 22.000 A
+1 22.000 142.000 H1
+1 102.000 142.000 one\ntwo
+2 102.000 -18.000 three
+2 22.000 38.185 r1
+2 102.000 38.185 line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10
+3 22.000 -121.816 r1
+3 102.000 -121.816 line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10
+3 22.000 24.025 r2
+3 102.000 24.025 t2
+3 22.000 44.025 F1
+3 102.000 44.025 F2
+3 22.000 74.025 U

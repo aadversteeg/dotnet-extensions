@@ -37,6 +37,8 @@ public static class DocumentModelText
                 : [],
             .. TemplateLines("page-template", document.Page.Template),
             .. document.Page.FirstPage is { } first ? TemplateLines("first-page-template", first) : [],
+            .. document.Page.LastPage is { } last ? TemplateLines("last-page-template", last) : [],
+            .. document.Page.OnlyPage is { } only ? TemplateLines("only-page-template", only) : [],
             .. NodeLines(document.Root, depth: 0),
         ];
         return string.Join("\n", lines) + "\n";

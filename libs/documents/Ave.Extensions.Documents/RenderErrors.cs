@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using Ave.Extensions.Documents.Core;
 using Ave.Extensions.Documents.DocumentModel;
 using Ave.Extensions.Documents.Layout;
@@ -38,25 +37,6 @@ internal static class RenderErrors
         return Renamed(error, message, option);
     }
 
-    /// <summary>The layout's refusal of a report's page area (<c>Documents.Layout.DoesNotFit</c> at the root, the page
-    /// area or the body's frame, the only boxes of a report that can fail to fit: a placed child gets all the height it
-    /// needs) in a report's words: the report needs a second page, which this version does not print yet. The code and
-    /// the metadata stay; the layout's message follows. Every other error as it is.</summary>
-    /// <param name="error">The error of the layout.</param>
-    /// <param name="document">The document the report was translated to.</param>
-    public static Error SecondPage(Error error, StyledDocument document)
-    {
-        var area = document.Root.Children.OfType<Box>().FirstOrDefault();
-        var frame = area?.Children.OfType<Box>().FirstOrDefault();
-        var node = error.Metadata is { } metadata && metadata.TryGetValue(ErrorMetadataKeys.Node, out var value) ? value as string : null;
-        if (node is null || !new[] { document.Root, area, frame }.Any(box => box is not null && box.Id.ToString() == node))
-        {
-            return error;
-        }
-
-        return Renamed(error, $"The report needs a second page, which this version does not print yet: its content grows past the page area. {error.Message}", null);
-    }
-
     /// <summary>A raster refusal of an image (<see cref="ErrorMetadataKeys.Image"/>) with the image's name and place in
     /// the document, its source and node; every other error as it is.</summary>
     /// <param name="error">The error of the raster back-end.</param>
@@ -90,7 +70,7 @@ internal static class RenderErrors
         }
 
         var pending = new Stack<Node>();
-        foreach (var template in new[] { document.Page.FirstPage, document.Page.Template })
+        foreach (var template in new[] { document.Page.OnlyPage, document.Page.LastPage, document.Page.FirstPage, document.Page.Template })
         {
             foreach (var area in new[] { template?.Footer, template?.Header })
             {

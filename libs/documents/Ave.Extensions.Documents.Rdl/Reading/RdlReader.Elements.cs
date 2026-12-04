@@ -602,7 +602,38 @@ internal sealed partial class RdlReader
                 nested));
         }
 
+        SameKeepWithGroup(members);
         return [.. members];
+    }
+
+    /// <summary>A static member that keeps with the group (<c>KeepWithGroup</c> other than <c>None</c>) has only members
+    /// that do the same between it and the dynamic member of its level, as ReportViewer requires when it reads the
+    /// definition: <c>After</c> on the first of two header rows and not on the second is refused with "The TablixMember must
+    /// have the same value set for the KeepWithGroup property as those following or preceding the dynamic TablixMember"
+    /// (the reference's <c>page-table-header-first</c>), <c>After</c> on the second only is taken
+    /// (<c>page-table-header-second</c>). Absent is <c>None</c>. Not measured: two different values other than <c>None</c>
+    /// on one side, which this reading refuses too.</summary>
+    private void SameKeepWithGroup(List<RdlTablixMember> members)
+    {
+        var dynamic = members.FindIndex(member => member.Group is not null);
+        if (dynamic < 0)
+        {
+            return;
+        }
+
+        foreach (var outward in new[] { members.Take(dynamic).Reverse().ToList(), members.Skip(dynamic + 1).ToList() })
+        {
+            for (var index = 1; index < outward.Count; index++)
+            {
+                var (nearer, farther) = (outward[index - 1].KeepWithGroup ?? RdlKeepWithGroup.None, outward[index].KeepWithGroup ?? RdlKeepWithGroup.None);
+                if (farther != RdlKeepWithGroup.None && farther != nearer)
+                {
+                    Problem(RdlErrorCodes.Invalid.Value, "A static member keeps with the group while a member between it and the dynamic member does not; ReportViewer requires the same value of KeepWithGroup on them.",
+                        farther.ToString(), outward[index].Position, "KeepWithGroup");
+                    break;
+                }
+            }
+        }
     }
 
     private RdlGroup Group(RdlXmlElement element, string tablix)

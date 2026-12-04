@@ -1,0 +1,53 @@
+{
+  "report": "page-cell-keep-group.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "t1",
+          "Kind": "a",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "t2",
+          "Kind": "b",
+          "Colour": null
+        },
+        {
+          "Name": "r3",
+          "Text": "one\r\ntwo\r\nthree",
+          "Kind": "c",
+          "Colour": null
+        },
+        {
+          "Name": "r4",
+          "Text": "t4",
+          "Kind": "d",
+          "Colour": null
+        },
+        {
+          "Name": "r5",
+          "Text": "t5",
+          "Kind": "e",
+          "Colour": null
+        },
+        {
+          "Name": "r6",
+          "Text": "t6",
+          "Kind": "f",
+          "Colour": null
+        }
+      ]
+    }
+  }
+}

@@ -47,7 +47,6 @@ internal sealed class RdlBoxTranslation
     private readonly Dictionary<(string Family, int Weight, bool Italic), TrueTypeFont> _faces = [];
     private readonly Dictionary<string, Result<ImageData, Error>> _images = new(StringComparer.Ordinal);
     private int _next = 1;
-    private double _areaHeight = double.PositiveInfinity;
 
     /// <summary>The table rows translated on this thread, for the tests of bounded work: a table whose printed rows do not
     /// fit the page area is refused before its rows are translated.</summary>
@@ -117,8 +116,7 @@ internal sealed class RdlBoxTranslation
             page?.BottomMargin?.Length ?? Length.Zero,
             page?.LeftMargin?.Length ?? Length.Zero);
         var pageStyle = new PageStyle(width, height, margins);
-        var (areaWidth, areaHeight) = (pageStyle.AreaWidth.Points, pageStyle.AreaHeight.Points);
-        _areaHeight = areaHeight;
+        var areaWidth = pageStyle.AreaWidth.Points;
         foreach (var (size, name) in new[] { (page?.PageWidth, "PageWidth"), (page?.PageHeight, "PageHeight") })
         {
             if (size is { } given && given.Length.Points > ModelLimits.MaxLength.Points)
@@ -128,36 +126,12 @@ internal sealed class RdlBoxTranslation
             }
         }
 
-        if (page?.PageHeader is { } header)
-        {
-            Refuse("PageHeader", "The report has a page header; page headers and footers are not laid out yet.", header.Position);
-        }
-
-        if (page?.PageFooter is { } footer)
-        {
-            Refuse("PageFooter", "The report has a page footer; page headers and footers are not laid out yet.", footer.Position);
-        }
-
+        pageStyle = Sections(pageStyle, Section(page?.PageHeader, evaluated.PageHeader, "PageHeader"), Section(page?.PageFooter, evaluated.PageFooter, "PageFooter"));
         var body = _report.Body;
         var bodyWidth = _report.Width.Length.Points;
         if (bodyWidth > areaWidth + Tolerance)
         {
             Refuse("Width", $"The body is {Points(bodyWidth)} wide, wider than the page less its margins ({Points(areaWidth)}); pages across are not laid out yet.", _report.Width.Position);
-        }
-
-        var bodyHeight = body.Height.Length.Points;
-        if (bodyHeight > areaHeight + Tolerance)
-        {
-            Refuse("Height", $"The body is {Points(bodyHeight)} high, higher than the page less its margins ({Points(areaHeight)}), so it needs a second page; page breaks are not laid out yet.", body.Height.Position);
-        }
-
-        foreach (var item in evaluated.Body)
-        {
-            var bottom = (item.Definition.Frame.Top?.Length.Points ?? 0) + (item.Definition.Frame.Height?.Length.Points ?? 0);
-            if (bottom > areaHeight + Tolerance)
-            {
-                Refuse(item.Definition.Frame.Name, $"The item '{InputQuote.Of(item.Definition.Frame.Name)}' ends {Points(bottom)} below the top of the body, below the page area ({Points(areaHeight)} high), so it needs a second page; page breaks are not laid out yet.", item.Definition.Frame.Position);
-            }
         }
 
         var language = _report.Language is { IsExpression: false } constant && constant.Value.Length > 0 ? constant.Value : null;
@@ -174,20 +148,75 @@ internal sealed class RdlBoxTranslation
                 Placement = new Placement(Length.Zero, Length.Zero, _report.Width.Length, body.Height.Length) { Order = int.MinValue },
                 PlacedGrowth = growth,
             },
-            [.. evaluated.Body.Select(item => Item(item, 0))], At(body.Position));
-        var frame = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
+            Items(evaluated.Body, 0), At(body.Position));
+        var area = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
             BoxStyle.Initial with
             {
-                Placement = new Placement(Length.Zero, Length.Zero, pageStyle.AreaWidth, pageStyle.AreaHeight) { Order = int.MinValue },
-                PlacedGrowth = PlacedGrowth.FillsFreeSpace,
                 Background = bodyStyle?.BackgroundColor is { IsExpression: false } fill ? fill.Value.Value : null,
                 Border = BorderOf(bodyStyle),
                 BorderPlacement = BorderPlacement.CentredCutByContainer,
             },
-            [bodyBox, Floor(pageStyle.AreaHeight, body.Position)], At(body.Position));
-        var area = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [frame], At(body.Position));
+            [bodyBox], At(body.Position));
         var root = new Box(Next(), SemanticRole.Document, LayoutAlgorithmId.Flow, BoxStyle.Initial, [area], At(_report.Position)) { Language = language };
         return new StyledDocument(new DocumentMetadata(null, null) { Language = language }, pageStyle, root) { Profile = Profile };
+    }
+
+    /// <summary>A page header or footer: the area where it prints and the area where it does not, both of its height (the
+    /// reference keeps the height on a page that does not print it, <c>page-hf-none-*</c>); null without one. Its items
+    /// lie at their places from its top left corner, on its own fill and inside its border, which it cuts.</summary>
+    private (RdlPageSection Section, PageArea Printed, PageArea Empty)? Section(RdlPageSection? section, ValueList<RdlEvaluatedItem> items, string name)
+    {
+        if (section is null)
+        {
+            return null;
+        }
+
+        var style = section.Style;
+        if (style?.BackgroundColor is { IsExpression: true } expression)
+        {
+            Refuse(name, $"The {(name == "PageHeader" ? "page header" : "page footer")}'s background colour is an expression; only a constant colour is laid out on it.", expression.Position);
+        }
+
+        var content = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
+            BoxStyle.Initial with
+            {
+                Background = style?.BackgroundColor is { IsExpression: false } fill ? fill.Value.Value : null,
+                Border = BorderOf(style),
+                BorderPlacement = BorderPlacement.CentredCutByContainer,
+            },
+            Items(items, 0), At(section.Position));
+        var empty = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [], At(section.Position));
+        var height = section.Height.Length;
+        return (section, new PageArea(content, height), new PageArea(empty, height));
+    }
+
+    /// <summary>
+    /// The page templates of a report with a page header or footer (the reference's "Page header and footer"): on the pages
+    /// between the first and the last both print; on the first page of a longer report each prints by its own
+    /// <c>PrintOnFirstPage</c>, on its last page by its own <c>PrintOnLastPage</c>; on a report of one page the header
+    /// follows only <c>PrintOnFirstPage</c> and the footer only <c>PrintOnLastPage</c> (<c>page-hf-split-*</c>,
+    /// <c>page-hf-swap-*</c>, <c>page-hf-first-only-1</c>, <c>page-hf-last-only-1</c>, <c>page-hf-none-*</c>). Where one
+    /// does not print, its area stays, empty. A setting that is absent counts as false, as the RDL specification says
+    /// ([MS-RDL] 2.9.3, 2.9.4: "If this element is not present, its value is interpreted as false"; not measured: every
+    /// reference case sets both).
+    /// </summary>
+    private static PageStyle Sections(PageStyle page, (RdlPageSection Section, PageArea Printed, PageArea Empty)? header, (RdlPageSection Section, PageArea Printed, PageArea Empty)? footer)
+    {
+        if (header is null && footer is null)
+        {
+            return page;
+        }
+
+        static PageArea? On((RdlPageSection Section, PageArea Printed, PageArea Empty)? area, Func<RdlPageSection, bool?> setting) =>
+            area is { } given ? (setting(given.Section) == true ? given.Printed : given.Empty) : null;
+
+        return page with
+        {
+            Template = new PageTemplate(header?.Printed, footer?.Printed),
+            FirstPage = new PageTemplate(On(header, section => section.PrintOnFirstPage), On(footer, section => section.PrintOnFirstPage)),
+            LastPage = new PageTemplate(On(header, section => section.PrintOnLastPage), On(footer, section => section.PrintOnLastPage)),
+            OnlyPage = new PageTemplate(On(header, section => section.PrintOnFirstPage), On(footer, section => section.PrintOnLastPage)),
+        };
     }
 
     /// <summary>ReportViewer's text rules, which the RDL front-end follows (README.md of the reference, "What the reference
@@ -199,15 +228,13 @@ internal sealed class RdlBoxTranslation
         TextAdvances = TextAdvances.MeasuredKernedDrawnPlain,
         TextClip = TextClip.ContentBox,
         LineBreakRules = LineBreakRules.ReportViewer,
+        GrowthDrift = GrowthDrift.TenThousandthMillimetre,
+        PlacedOverflow = PlacedOverflow.SheetCutIntoPages,
+        PageEndLines = PageEndLines.MovedPastHalfThousandthInch,
+        BodyClip = BodyClip.BodyArea,
+        PageAreaOverflow = PageAreaOverflow.CutAtAreaEdge,
+        PageAreaPaintOrder = PageAreaPaintOrder.BodyFooterHeader,
     };
-
-    /// <summary>A box of no width as high as the page area beside the body, which keeps the body's fill and border on
-    /// the whole printable area: the body's own height plays no part there (the reference's "Growing and pushing": the
-    /// body's background fills the printable area), so an item hidden by an expression, which moves the body's lowest
-    /// bottom up, does not shrink it. Its designed top is the body's, so neither is above the other.</summary>
-    private Box Floor(Length height, TextPosition position) =>
-        new(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow,
-            BoxStyle.Initial with { Placement = new Placement(Length.Zero, Length.Zero, Length.Zero, height) { Order = int.MinValue } }, [], At(position));
 
     /// <summary>Places are compared to a thousandth of a point: the precision the definition's sizes are read to.</summary>
     private const double Tolerance = 0.001;
@@ -220,10 +247,53 @@ internal sealed class RdlBoxTranslation
 
     // ---- Items -------------------------------------------------------------------------------------------------------
 
+    /// <summary>The items of one container, each with its place in the drawing order as its <see cref="Placement.Order"/>
+    /// (<see cref="DrawingOrder"/>).</summary>
+    /// <param name="items">The evaluated items in definition order.</param>
+    /// <param name="offset">The designed top of their container below the body's top.</param>
+    private ValueList<Node> Items(IReadOnlyList<RdlEvaluatedItem> items, double offset)
+    {
+        var order = DrawingOrder([.. items.Select(item => item.Definition.Frame)]);
+        var ranks = new int[order.Length];
+        for (var rank = 0; rank < order.Length; rank++)
+        {
+            ranks[order[rank]] = rank;
+        }
+
+        return [.. items.Select((item, index) => Item(item, offset, ranks[index]))];
+    }
+
+    /// <summary>
+    /// The order in which the reference draws the items of one container (README of the reference, "Drawing order"),
+    /// as their indexes in definition order: two sorts after each other, the first of the items in definition order by
+    /// their top, then their left, the second of that result by their <c>ZIndex</c> (absent counts as 0). Both are the
+    /// introspective sort of .NET's array sort, which keeps no order among equal keys past 16 items: up to 16 items it
+    /// sorts by insertion and so gives the order by <c>ZIndex</c>, top, left and definition; past 16 the order of top and
+    /// left is lost even when no item has a <c>ZIndex</c>, and so it is in the reference (<c>order-many-*</c>: 36 cases of
+    /// 16 to 200 boxes, every one drawn as these two sorts leave it, on .NET Framework 4.8 and on .NET 10 alike). The sort is
+    /// that algorithm written out in the engine (<see cref="IntrospectiveSort"/>), so a later runtime that sorts otherwise
+    /// does not change the order. The same holds inside a rectangle
+    /// (<c>order-many-17-left-rect</c>, <c>-40-mixed-rect</c>) and for items of mixed kinds (<c>order-many-20-kinds</c>), and
+    /// tops are compared finer than 0.0001 mm (<c>order-many-17-step-*</c>: tops 0.01 pt, 0.001 pt and 0.0001 mm apart
+    /// sort by top): the designed values are compared as they are, in points.
+    /// </summary>
+    /// <param name="frames">The items' frames in definition order.</param>
+    /// <returns>The indexes of the items in the order they are drawn.</returns>
+    internal static int[] DrawingOrder(IReadOnlyList<RdlItemFrame> frames)
+    {
+        var order = Enumerable.Range(0, frames.Count).ToArray();
+        static double Top(RdlItemFrame frame) => frame.Top?.Length.Points ?? 0;
+        static double Left(RdlItemFrame frame) => frame.Left?.Length.Points ?? 0;
+        IntrospectiveSort.Sort(order, (a, b) => Top(frames[a]) != Top(frames[b]) ? Top(frames[a]).CompareTo(Top(frames[b])) : Left(frames[a]).CompareTo(Left(frames[b])));
+        IntrospectiveSort.Sort(order, (a, b) => (frames[a].ZIndex ?? 0).CompareTo(frames[b].ZIndex ?? 0));
+        return order;
+    }
+
     /// <summary>An item.</summary>
     /// <param name="item">The evaluated item.</param>
     /// <param name="offset">The designed top of its container below the body's top.</param>
-    private Node Item(RdlEvaluatedItem item, double offset)
+    /// <param name="order">Its place in the drawing order of its container (<see cref="DrawingOrder"/>).</param>
+    private Node Item(RdlEvaluatedItem item, double offset, int order)
     {
         var frame = item.Definition.Frame;
         var placement = new Placement(
@@ -232,7 +302,7 @@ internal sealed class RdlBoxTranslation
             frame.Width?.Length ?? Length.Zero,
             frame.Height?.Length ?? Length.Zero)
         {
-            Order = frame.ZIndex ?? 0,
+            Order = order,
             Hiding = item.Hiding switch
             {
                 RdlHiding.Constant => PlacedHiding.KeepsBox,
@@ -245,7 +315,7 @@ internal sealed class RdlBoxTranslation
             return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Placement = placement }, [], At(frame.Position));
         }
 
-        var style = Decorated(BoxStyle.Initial, item) with { Placement = placement };
+        var style = Decorated(BoxStyle.Initial, item) with { Placement = placement, BreakInside = frame.KeepTogether == true ? BreakInside.Avoid : BreakInside.Auto };
         switch (item)
         {
             case RdlEvaluatedTextbox textbox:
@@ -254,7 +324,7 @@ internal sealed class RdlBoxTranslation
                     Paragraph(textbox), At(frame.Position));
             case RdlEvaluatedRectangle rectangle:
                 return new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, style with { PlacedGrowth = Growth() },
-                    [.. rectangle.Items.Select(child => Item(child, offset + (frame.Top?.Length.Points ?? 0)))], At(frame.Position));
+                    Items(rectangle.Items, offset + (frame.Top?.Length.Points ?? 0)), At(frame.Position));
             case RdlEvaluatedImage image:
                 return Image(image, style with { Padding = PaddingOf(frame.Style) });
             case RdlEvaluatedTablix tablix:
@@ -499,21 +569,7 @@ internal sealed class RdlBoxTranslation
         var widths = definition.ColumnWidths.Select(width => width.Length.Points).ToArray();
         var rows = new List<Node>();
         var printed = tablix.Rows.Where(row => row.Hiding == RdlHiding.Shown).ToList();
-
-        // Rows only grow and the table only moves down, so a table whose printed rows at the least height each can have
-        // already end below the page area needs a second page: refused here, before its rows are translated and laid out.
-        // A table stands in the body or in a rectangle, never in a list's cell (the reader refuses a tablix in a cell),
-        // so its top below the body's top is always known here.
-        var bottom = top;
-        foreach (var row in printed)
-        {
-            bottom += LeastHeight(row);
-            if (bottom > _areaHeight + Tolerance)
-            {
-                Refuse(definition.Frame.Name, $"The table '{InputQuote.Of(definition.Frame.Name)}' prints {printed.Count} rows, which end at least {Points(bottom)} below the top of the body, below the page area ({Points(_areaHeight)} high), so it needs a second page; page breaks are not laid out yet.", definition.Frame.Position);
-                return new Box(Next(), SemanticRole.Table, LayoutAlgorithmId.Flow, BoxStyle.Initial with { Placement = style.Placement }, [], At(definition.Frame.Position));
-            }
-        }
+        var members = Leaves(definition.RowMembers).ToList();
 
         foreach (var row in printed)
         {
@@ -532,8 +588,19 @@ internal sealed class RdlBoxTranslation
                 column++;
             }
 
+            // The member of the design row: a static member kept with the group after it stays with the next row
+            // (KeepWithGroup After), a detail member kept together keeps its rows whole (KeepTogether): the reference's
+            // "Tables over a page end". KeepWithGroup Before changes nothing in the measured cases.
+            var design = Enumerable.Range(0, definition.Rows.Count).FirstOrDefault(index => ReferenceEquals(definition.Rows[index], row.Definition));
+            var member = design < members.Count ? members[design] : null;
             rows.Add(new Box(Next(), SemanticRole.TableRow, LayoutAlgorithmId.Tracks,
-                BoxStyle.Initial with { TableDisplay = TableDisplay.Row, TableHeight = row.Definition.Height.Length }, [.. cells], At(row.Definition.Position)));
+                BoxStyle.Initial with
+                {
+                    TableDisplay = TableDisplay.Row,
+                    TableHeight = row.Definition.Height.Length,
+                    BreakAfter = member is { Group: null, KeepWithGroup: RdlKeepWithGroup.After } ? BreakBetween.Avoid : BreakBetween.Auto,
+                    BreakInside = member is { Group: not null, KeepTogether: true } ? BreakInside.Avoid : BreakInside.Auto,
+                }, [.. cells], At(row.Definition.Position)));
         }
 
         var body = new Box(Next(), SemanticRole.TableBody, LayoutAlgorithmId.Tracks, BoxStyle.Initial with { TableDisplay = TableDisplay.RowGroup }, [.. rows], At(definition.Frame.Position));
@@ -546,46 +613,20 @@ internal sealed class RdlBoxTranslation
             [body], At(definition.Frame.Position));
     }
 
-    /// <summary>The least height a printed row can have, as the tracks layout makes it: the larger of its designed height
-    /// and each growing cell's height, which for a textbox's cell is at least its top and bottom padding (its centred
-    /// border takes no room, <c>CentredBorders</c>; an empty cell is exactly that high, so a row of 8 whose growing cells
-    /// print nothing stays 8 high, <c>text-table-no-grow</c>) and, where it prints text, one line of its paragraph's font
-    /// more (a line by the profile's metrics: the Windows ascent and descent, each to the nearest thousandth of an inch,
-    /// <see cref="FontMetricRounding.WindowsThousandthInches"/>). A cell whose textbox does not grow is the row's designed
-    /// height whatever its text (<see cref="Cell"/>).</summary>
-    private double LeastHeight(RdlEvaluatedTablixRow row)
-    {
-        var least = row.Definition.Height.Length.Points;
-        foreach (var cell in row.Cells)
-        {
-            if (cell.Contents is not RdlEvaluatedTextbox { Hiding: RdlHiding.Shown, Textbox.CanGrow: true } textbox)
-            {
-                continue;
-            }
+    /// <summary>A cell's textbox with <c>KeepTogether</c> keeps its cell whole, so its row moves whole to the page end its
+    /// box crosses (the reference's "KeepTogether on the textbox of a cell": <c>page-cell-keep-*</c>).</summary>
+    private static BreakInside KeptWhole(RdlEvaluatedItem item) => item.Definition.Frame.KeepTogether == true ? BreakInside.Avoid : BreakInside.Auto;
 
-            var padding = PaddingOf(textbox.Textbox.Frame.Style);
-            var line = 0.0;
-            if (Text(textbox.Text).Length > 0)
-            {
-                var style = TextStyleOf(textbox.Runs[0].Definition, textbox.Textbox.Paragraph.Style, textbox.Textbox.Frame.Style);
-                if (_faces.TryGetValue((style.FontFamily.ToUpperInvariant(), style.FontWeight.Value, style.FontStyle == CoreFontStyle.Italic), out var face))
-                {
-                    var (ascent, descent) = ThousandthInches.WindowsAscentDescent(face);
-                    line = ThousandthInches.Nearest(face.Metrics.ToPoints(ascent, style.FontSize.Points)) + ThousandthInches.Nearest(face.Metrics.ToPoints(descent, style.FontSize.Points));
-                }
-            }
-
-            least = Math.Max(least, padding.Top.Points + padding.Bottom.Points + line);
-        }
-
-        return least;
-    }
+    /// <summary>The leaf members of a row hierarchy in order: one per design row.</summary>
+    private static IEnumerable<RdlTablixMember> Leaves(IEnumerable<RdlTablixMember> members) =>
+        members.SelectMany(member => member.Members.Count > 0 ? Leaves(member.Members) : [member]);
 
     /// <summary>The cell of a printed row. Measured (<c>text-table-no-grow</c>): a textbox without <c>CanGrow</c> leaves
     /// its row at the designed height and draws its lines by the rule of a textbox without <c>CanGrow</c> (a line whose top
     /// lies inside the content box, cut there): its text stands in a placed box of the row's designed height that does
-    /// not grow, as an item does. Not measured: in a row that another cell makes higher, the painter gives that box the
-    /// cell's height, the row's (<c>PagePainter</c>), so its clip and its lines follow the row as its fill does.</summary>
+    /// not grow, as an item does. In a row that another cell makes higher that box takes the cell's height, the row's, so
+    /// its clip and its lines follow the row as its fill does, and so does a rectangle in a cell (<c>table-cell-grown</c>,
+    /// <c>page-cell-grown</c>).</summary>
     private Node Cell(RdlEvaluatedCell cell, int span, double width, Length height)
     {
         var position = cell.Definition.Position;
@@ -602,20 +643,25 @@ internal sealed class RdlBoxTranslation
                 var inner = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Flow,
                     BoxStyle.Initial with { Placement = new Placement(Length.Zero, Length.Zero, Length.FromPoints(width), height) { Grows = false }, Padding = PaddingOf(fixedText.Definition.Frame.Style) },
                     Paragraph(fixedText), At(position));
-                return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, Decorated(cellStyle, fixedText) with { Span = new CellSpan(span, 1) },
+                return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, Decorated(cellStyle, fixedText) with { Span = new CellSpan(span, 1), BreakInside = KeptWhole(fixedText) },
                     [new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [inner], At(position))], At(position));
             }
 
             case RdlEvaluatedTextbox textbox:
                 return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow,
-                    Decorated(cellStyle, textbox) with { Padding = PaddingOf(textbox.Definition.Frame.Style), Span = new CellSpan(span, 1) },
+                    Decorated(cellStyle, textbox) with { Padding = PaddingOf(textbox.Definition.Frame.Style), Span = new CellSpan(span, 1), BreakInside = KeptWhole(textbox) },
                     Paragraph(textbox), At(position));
             case RdlEvaluatedRectangle rectangle:
             {
                 var placement = new Placement(Length.Zero, Length.Zero, Length.FromPoints(width), height);
                 var block = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
-                    Decorated(BoxStyle.Initial, rectangle) with { Placement = placement, PlacedGrowth = Growth() },
-                    [.. rectangle.Items.Select(child => Item(child, double.NegativeInfinity))], At(rectangle.Definition.Frame.Position));
+                    Decorated(BoxStyle.Initial, rectangle) with
+                    {
+                        Placement = placement,
+                        PlacedGrowth = Growth(),
+                        BreakInside = rectangle.Definition.Frame.KeepTogether == true ? BreakInside.Avoid : BreakInside.Auto,
+                    },
+                    Items(rectangle.Items, double.NegativeInfinity), At(rectangle.Definition.Frame.Position));
                 return new Box(Next(), SemanticRole.TableCell, LayoutAlgorithmId.Flow, cellStyle,
                     [new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed, BoxStyle.Initial, [block], At(position))], At(position));
             }

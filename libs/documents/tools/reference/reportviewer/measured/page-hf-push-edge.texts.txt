@@ -1,0 +1,4 @@
+1 22.000 22.000 Grows 1\nGrows 2
+1 22.000 62.000 P1
+1 22.000 142.000 FootGrows 1\nFootGrows 2
+1 22.000 176.369 foot
