@@ -182,6 +182,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         layout-body-end-plain | equal | 0
         layout-body-grow-free | equal | 0
         layout-body-grow-free-consume-false | equal | 0
+        layout-body-hidden-right-item | equal | 0
         layout-body-last-grow | equal | 0
         layout-body-last-hidden | equal | 0
         layout-body-last-hidden-consume-false | equal | 0
@@ -199,6 +200,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         layout-hidden-textbox-expression | equal | 0
         layout-hidden-textbox-false | equal | 0
         layout-hidden-textbox-true | equal | 0
+        layout-list-hidden-right-item | equal | 0
         layout-push-above-fixed | equal | 0
         layout-push-above-fixed-passed | equal | 0
         layout-push-beside | equal | 0
@@ -645,6 +647,14 @@ public class RenderingCaseTests(ITestOutputHelper output)
         table-repeat-4 | equal | 0
         table-spans | equal | 0
         text-align-general | equal | 0
+        text-break-digit-space | listed | boxes 0 text 0.072/1.296 (-0.144 -0); texts 18 | pieces, their widths, the spaces after a number and the fit follow the rule (README, Lines of a value that holds a line break); 18 centred line starts lie one mil off, as the README lists them, by no rule found; nothing fitted
+        text-break-digit-space-end-10 | listed | boxes 0 text 2520/26689.32 (-1997.424 -18913.176); texts 153 | pieces, places, the spaces after a number and where the word stops fitting follow the rule (README, Lines of a value that holds a line break); where such a word is cut, the print takes a width the README does not state: a number alone is cut after fewer characters (12345678 where the engine keeps 123456789, as if each character were taken to the nearest mil), a word of pieces at an earlier piece end (AB12CD where the engine keeps AB12CD345); nothing fitted
+        text-break-digit-space-end-8 | listed | boxes 0 text 1152/10714.392 (1800 -6610.248); texts 103 | pieces, places and the spaces after a number follow the rule (README, Lines of a value that holds a line break); at 8 pt AB12CD3456 and 1234567890 are kept in boxes narrower than the sum of their pieces, by no stated rule (README, listed), and where such a word is cut, the print takes a width the README does not state: a number alone is cut after fewer characters (12345678 where the engine keeps 123456789, as if each character were taken to the nearest mil), a word of pieces at an earlier piece end (AB12CD where the engine keeps AB12CD345); nothing fitted
+        text-break-digit-space-footer-8 | listed | boxes 0 text 832.032/3564.36 (400.032 2651.976); texts 26 | pieces, places and the spaces after a number follow the rule (README, Lines of a value that holds a line break); at 8 pt AB12CD3456 and 1234567890 are kept in boxes narrower than the sum of their pieces, by no stated rule (README, listed), and where such a word is cut, the print takes a width the README does not state: a number alone is cut after fewer characters (12345678 where the engine keeps 123456789, as if each character were taken to the nearest mil), a word of pieces at an earlier piece end (AB12CD where the engine keeps AB12CD345); nothing fitted
+        text-break-digit-space-header-8 | listed | boxes 0 text 832.032/3564.36 (400.032 2651.976); texts 26 | pieces, places and the spaces after a number follow the rule (README, Lines of a value that holds a line break); at 8 pt AB12CD3456 and 1234567890 are kept in boxes narrower than the sum of their pieces, by no stated rule (README, listed), and where such a word is cut, the print takes a width the README does not state: a number alone is cut after fewer characters (12345678 where the engine keeps 123456789, as if each character were taken to the nearest mil), a word of pieces at an earlier piece end (AB12CD where the engine keeps AB12CD345); nothing fitted
+        text-break-digit-space-places | equal | 0
+        text-break-fit-10 | listed | boxes 0 text 2105.568/75738.096 (13941.648 -35276.688); texts 434 | the boxes after a line feed keep their words by the sum of their pieces (README, Lines of a value that holds a line break) but where such a word is cut, the print takes a width the README does not state: a number alone is cut after fewer characters (12345678 where the engine keeps 123456789, as if each character were taken to the nearest mil), a word of pieces at an earlier piece end (AB12CD where the engine keeps AB12CD345); the boxes without a break end their lines of digits as text-digit-space-* do, by no rule (README, Wrapping: digits at 10 pt); nothing fitted
+        text-break-pieces | equal | 0
         text-digit-space | listed | boxes 10.552/1709.397 (0 0 0 0) text 389.232/2180.494 (172.584 -1560.066); clips 162, texts 183 | the spaces at every wrap follow the rule (README, A space at a wrap); a first line that ends in digits ends where no rule says (README, Wrapping: digits at 10 pt): the print wraps `on 15/03/2026 shipped` after `on`, so the boxes under it lie one line lower, and 2 starts lie one mil off (listed there); nothing fitted
         text-digit-space-end-10 | listed | boxes 0 text 290.952/2181.961 (-0 2109.241); texts 60 | the spaces at every wrap follow the rule (README, A space at a wrap); where the word that ends in digits stops fitting differs (README, Wrapping: the partial rule of whole-mil glyph advances gives these thresholds, but as the engine's fit it changes seven cases that are equal today, t2-wrap-6, -7.5, -9, -10, t2-size-14.0, t2-wrap-sentences-9-1, -9-2); nothing fitted
         text-digit-space-end-8 | listed | boxes 0 text 765.216/3698.352 (90 -3367.008); texts 39 | the spaces at every wrap follow the rule (README, A space at a wrap); where the word that ends in digits stops fitting differs (README, Wrapping: the partial rule of whole-mil glyph advances gives these thresholds, but as the engine's fit it changes seven cases that are equal today, t2-wrap-6, -7.5, -9, -10, t2-size-14.0, t2-wrap-sentences-9-1, -9-2); nothing fitted
