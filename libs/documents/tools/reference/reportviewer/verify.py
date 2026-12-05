@@ -239,6 +239,8 @@ def check_grid():
             precision = written_precision(case)
             design = acceptance.DESIGNS.get(case)
             margin = design.get("margin", ORIGIN) if isinstance(design, dict) else ORIGIN
+            if case in wide.DESIGNS:
+                margin = cm_value(wide.DESIGNS[case]["margin"]) * 72 / 2.54
             for x, baseline, _ in lines(case):
                 total += 2
                 top = grid_top(case, baseline) if margin == ORIGIN else margin
@@ -3756,6 +3758,81 @@ def check_hair_bodies():
            "to five decimals, single-precision millimetres)", good, total, notes)
 
 
+_wide_spec = importlib.util.spec_from_file_location("make_wide_body_cases", os.path.join(HERE, "make-wide-body-cases.py"))
+wide = importlib.util.module_from_spec(_wide_spec)
+_wide_spec.loader.exec_module(wide)
+
+# How far a body whose right edge its content moved may pass the printable width and still print no page across, in
+# millimetres: between 0.00995 (`page-body-sub-hair-19.000995`, one page) and 0.00997 (`-19.000997`, two pages). Not
+# the comparison of a body that ends at its written `Width` (`hair_pages`), which keeps 0.01005 mm on one page.
+MOVED_EDGE_ALLOWANCE = 0.00996
+
+
+def cm_value(size):
+    return float(size[:-2])
+
+
+def new_right(item, consume):
+    """The right edge of a written item after the rules of one page, in cm from its container's left: a subreport is as
+    wide as its body (no width at its left without rows), a hidden textbox has no width at its left, a rectangle's right
+    edge follows `container_right`, every other item keeps its written width."""
+    left, width = cm_value(item["left"]), cm_value(item["width"])
+    if item["kind"] == "sub":
+        return left if item.get("rows") is False else left + cm_value(item["inner"])
+    if item["kind"] == "hidden":
+        return left
+    if item["kind"] == "rect":
+        return left + container_right(width, item["children"], consume)
+    return left + width
+
+
+def container_right(written, children, consume):
+    """A container's right edge, `ConsumeContainerWhitespace` turned on its side: d is the rightmost new right edge of
+    its children less their rightmost written right edge; true: the further of its written edge (moved by d when d is
+    negative) and that new edge; false: its written edge moved by d."""
+    moved = max(new_right(child, consume) for child in children)
+    d = moved - max(cm_value(child["left"]) + cm_value(child["width"]) for child in children)
+    if not consume:
+        return written + d
+    return max(written + min(d, 0.0), moved)
+
+
+def wide_pages(design):
+    """(pages across, right edge in cm) of a wide body case: the edge by `container_right`. A body that ends at its
+    written `Width` is compared as `hair_pages` says; one whose edge its content moved with `MOVED_EDGE_ALLOWANCE`."""
+    written = cm_value(design["width"])
+    right = container_right(written, design["items"], design["consume"])
+    if right == written:
+        return hair_pages(dict(page=(design["page"][0], design["margin"]), sizes=[design["width"]])), right
+    printable = cm_value(design["page"][0]) - 2 * cm_value(design["margin"])
+    pages = 1
+    while (right - pages * printable) * 10 > MOVED_EDGE_ALLOWANCE:
+        pages += 1
+    return pages, right
+
+
+def check_wide_bodies():
+    """A body written wider than the printable width prints pages across by its right edge after its content moved it
+    (the rectangle's right-edge rule), not by its written `Width`; a body left without width draws no fill."""
+    good = total = 0
+    notes = []
+    for case, design in wide.DESIGNS.items():
+        with open(os.path.join(MEASURED, case + ".pages.txt"), encoding="utf-8") as file:
+            pages = int(next(line.split()[1] for line in file if line.startswith("pages ")))
+        expected, right = wide_pages(design)
+        fills = sum(1 for record in shape_records_paged(case)
+                    if record[0] == "fill" and record[5] == wide.BODY_FILL.lower())
+        expected_fills = expected if right > 0 else 0
+        total += 1
+        if pages == expected and fills == expected_fills:
+            good += 1
+        else:
+            notes.append(f"{case}: {pages} pages and {fills} body fills, rule {expected} and {expected_fills} "
+                         f"(right edge {right:.6f} cm)")
+    report("Wide bodies: pages across by the body's right edge after its content moved it (the rectangle's right-edge "
+           "rule), one fill of the body per page, none for a body without width", good, total, notes)
+
+
 def check_trailing_breaks():
     """A text that ends with a line break has an empty last line: a growing box is as high as its lines, the empty one
     included (Lato 10 pt, padding 2), and so is a table row; the box under each moves by the rule of one page."""
@@ -4012,6 +4089,7 @@ def main():
     check_break_places()
     check_space_only_lines()
     check_hair_bodies()
+    check_wide_bodies()
     check_trailing_breaks()
     check_empty_subreports()
     check_spanning_subreports()
