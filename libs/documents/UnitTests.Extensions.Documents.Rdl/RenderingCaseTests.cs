@@ -102,6 +102,17 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-hidden-error | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (The Hidden expression for the text box); so does the reader
         data-hidden-integer | refused | Documents.Rdl.Invalid.Expression | the reference refuses it (returned a data type that is not valid); so does the reader
         data-hidden-null | equal | 0
+        data-iif-branches | refused | Documents.Rdl.Unsupported.Value | refused by rule, outside the reader's subset: 'Format' is '0.00' (and 'd'); the subset takes exactly n2, n3, n4, f2 and four date patterns (the other boxes: EvaluationCaseTests, Cases_outside_the_subset_by_their_format)
+        data-iif-branches-report-nl-nl | refused | Documents.Rdl.Unsupported.Value | refused by rule, outside the reader's subset: 'Format' is '0.00' (and 'd'); the subset takes exactly n2, n3, n4, f2 and four date patterns (the other boxes: EvaluationCaseTests, Cases_outside_the_subset_by_their_format)
+        data-iif-compare-or | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
+        data-iif-compare-or-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
+        data-iif-constants | refused | Documents.Rdl.Unsupported.Value | refused by rule, outside the reader's subset: 'Format' is '0.00' (and 'd'); the subset takes exactly n2, n3, n4, f2 and four date patterns (the other boxes: EvaluationCaseTests, Cases_outside_the_subset_by_their_format)
+        data-iif-constants-report-nl-nl | refused | Documents.Rdl.Unsupported.Value | refused by rule, outside the reader's subset: 'Format' is '0.00' (and 'd'); the subset takes exactly n2, n3, n4, f2 and four date patterns (the other boxes: EvaluationCaseTests, Cases_outside_the_subset_by_their_format)
+        data-iif-guards | equal | 0
+        data-iif-guards-report-nl-nl | equal | 0
+        data-iif-in-sum | equal | 0
+        data-iif-nothing | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
+        data-iif-nothing-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-language-report-en-us-de-ch | equal | 0
         data-language-report-en-us-en-us | equal | 0
         data-language-report-en-us-nl-nl | equal | 0

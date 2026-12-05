@@ -23,6 +23,12 @@ public class ReferenceCaseTests
             ("Function", "TypeName"), ("Function", "TypeName"), ("Function", "TypeName"), ("Function", "TypeName"), ("Function", "TypeName"),
             ("Function", "IsNothing"), ("Function", "IsNothing"), ("Function", "IsNothing"), ("Function", "Count"),
         ],
+        // The formats 0.00 and d beside IIf, Nothing, Or and = (the subset takes n2, n3, n4, f2 and four date patterns):
+        // their other boxes are compared by EvaluationCaseTests.Cases_outside_the_subset_by_their_format.
+        ["data-iif-branches.rdlc"] = [("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d")],
+        ["data-iif-branches-report-nl-nl.rdlc"] = [("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "0.00"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d"), ("Value", "d")],
+        ["data-iif-constants.rdlc"] = [("Value", "0.00"), ("Value", "d")],
+        ["data-iif-constants-report-nl-nl.rdlc"] = [("Value", "0.00"), ("Value", "d")],
         // A decimal literal and a unary minus in the values of the box case.
         ["t4-box.rdlc"] = [("Expression", "1234.5"), ("Expression", "-")],
         // A group and a tablix named as an aggregate's scope: the subset takes datasets only.

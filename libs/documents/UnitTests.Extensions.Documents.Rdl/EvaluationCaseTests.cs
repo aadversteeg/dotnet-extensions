@@ -185,6 +185,44 @@ public class EvaluationCaseTests
         texts.Should().Equal(Wrapping.Contains(name) ? WithoutWraps(measured, texts) : measured);
     }
 
+    /// <summary>The cases outside the subset by their <c>Format</c> only (<c>0.00</c> and <c>d</c>,
+    /// <see cref="ReferenceCaseTests.OutsideTheSubset"/>).</summary>
+    public static TheoryData<string> FormatOnlyCases => ["data-iif-branches", "data-iif-branches-report-nl-nl", "data-iif-constants", "data-iif-constants-report-nl-nl"];
+
+    /// <summary>A case outside the subset by its <c>Format</c> only, read with those formats taken out, prints what the
+    /// reference prints in every box but the value of a row whose label names one of them.</summary>
+    [Theory]
+    [MemberData(nameof(FormatOnlyCases))]
+    public void Cases_outside_the_subset_by_their_format_print_the_reference_elsewhere(string name)
+    {
+        var (report, data, _) = ReferenceData.Read(name);
+        var text = File.ReadAllText(Path.Combine(ReferenceCaseTests.CasesFolder, report));
+        ReferenceCaseTests.OutsideTheSubset[report].Should().OnlyContain(item => item.Code == "Value" && (item.Value == "0.00" || item.Value == "d"));
+        var stripped = text.Replace("<Format>0.00</Format>", string.Empty, StringComparison.Ordinal).Replace("<Format>d</Format>", string.Empty, StringComparison.Ordinal);
+        stripped.Should().NotBe(text);
+        var parsed = RdlReport.Parse(stripped, report);
+        parsed.IsSuccess.Should().BeTrue(parsed.IsFailure ? parsed.Error.Message : string.Empty);
+        var evaluation = RdlEvaluator.Evaluate(parsed.Value, data);
+        evaluation.Result.IsSuccess.Should().BeTrue(evaluation.Result.IsFailure ? evaluation.Result.Error.Message : string.Empty);
+        var texts = ReferenceData.Printing(evaluation.Result.Value).Select(box => ReferenceData.AsMeasured(box.Text)).Where(printed => printed.Length > 0).ToList();
+        var measured = ReferenceData.MeasuredTexts(name);
+        texts.Should().HaveCount(measured.Count);
+        var compared = 0;
+        for (var i = 0; i < measured.Count; i++)
+        {
+            var label = i > 0 ? measured[i - 1] : string.Empty;
+            if (label.StartsWith("0.00 ", StringComparison.Ordinal) || label.StartsWith("d ", StringComparison.Ordinal) || label.EndsWith(" 0.00", StringComparison.Ordinal) || label.EndsWith(" d", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            texts[i].Should().Be(measured[i], "box {0} of {1} (after '{2}')", i, name, label);
+            compared++;
+        }
+
+        compared.Should().BeGreaterThan(measured.Count * 2 / 3);
+    }
+
     /// <summary>The cases whose print wraps a value wider than its box: a key plus the Int64 maximum, 19 digits, in a
     /// column of 90 pt, is cut between characters (<c>922337203685477580</c>, <c>8</c>); the wrap is the layout's work,
     /// not the value's. Only these cases are compared without the print's wraps; everywhere else a line break counts.</summary>
