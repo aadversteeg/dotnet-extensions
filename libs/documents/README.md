@@ -539,15 +539,16 @@ one without default that the data lacks, an `Integer` parameter that is no whole
 allowed), a null for a parameter that is not `Nullable`, an empty text for a String parameter that does not
 `AllowBlank`. A column the report does not
 declare is ignored; a field the report declares and the data lacks is null, with a warning. A value expression that
-fails prints `#Error` with a warning; a `Hidden`, filter or group expression that fails ends the evaluation with an
-error.
+fails, where ReportViewer prints `#Error` in the box, makes the render fail with `Documents.Rdl.Data.Expression`, naming
+the item and the cause (see [Rendering a report](#rendering-a-report)); a `Hidden`, filter or group expression that
+fails ends the evaluation with an error.
 
-Where the reference is odd, the engine fails safely instead, and prints another text than ReportViewer in three
-places: a date minus a date (ReportViewer prints the time span `00:00:00`, the engine `#Error`); a `Sum` of Decimals
-past the Decimal range (ReportViewer prints `#Error` in the box highest on the page that uses it and the sum of the
-rows before the overflow in the others, the engine `#Error` in every box that uses it); an `Equal` filter on letters outside ASCII
-(ReportViewer ignores case by the language's rules, so `ß` keeps `SS` and `İ` keeps `i`; the engine ignores case
-letter by letter, as for group keys). The case tests list each of these with both texts. Some choices have no
+Where the reference is odd, the engine fails safely instead, in three places: a date minus a date (ReportViewer prints
+the time span `00:00:00`) and a `Sum` of Decimals past the Decimal range (ReportViewer prints `#Error` in the box
+highest on the page that uses it and the sum of the rows before the overflow in the others) are a failing value, so the
+render fails with `Documents.Rdl.Data.Expression`; an `Equal` filter on letters outside ASCII (ReportViewer ignores case
+by the language's rules, so `ß` keeps `SS` and `İ` keeps `i`; the engine ignores case letter by letter, as for group
+keys) can keep other rows. The case tests list each of these. Some choices have no
 reference case yet and are marked "not measured" in the code and the tests (`UnmeasuredChoiceTests`): a date compared
 with a string that holds a `T` before the time, a date at midnight or a null joined to a date with `+`, the Single that
 a Decimal quotient past the Decimal range gives in further arithmetic, sixteen hexadecimal digits from `&H8` on, a
@@ -589,8 +590,9 @@ var pdf = RdlReport.Parse(File.ReadAllText("hours.rdlc"), "hours.rdlc")
 A report has no title or author of its own: give them, with the language where the report names none, in
 `RdlRenderOptions.Metadata` (`new DocumentMetadata("Hours", "Example Ltd") { Language = "en-GB" }`). They become the
 PDF's document information; a language that is not a language tag is refused. With a title and a language a report
-without images can be written as PDF/UA (`PdfRenderOptions.Profile`); the front-end gives an image no alternative text,
-so the PDF/UA rules refuse a report with an image.
+without images in its body can be written as PDF/UA (`PdfRenderOptions.Profile`); the front-end gives an image no
+alternative text, so the PDF/UA rules refuse a report with an image in its body. An image in the page header or footer
+is an artifact and needs none.
 
 Each report item becomes a box at its designed place, laid out by the placed algorithm: an item that grows pushes the
 items under it down, by the reference's rules ("How the reference places things" in `tools/reference/reportviewer`).

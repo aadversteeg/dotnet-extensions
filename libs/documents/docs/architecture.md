@@ -1333,8 +1333,9 @@ but not as a Boolean (`" true "` fails), `UnmeasuredChoiceTests`), then translat
 `RenderErrors.PageLimit`). An RDL report has no title or author: the caller gives them (`RdlRenderOptions.Metadata`, the
 document's `StyledDocument.Metadata`), with its language, which otherwise is the report's `Language`; a language that
 is not a language tag is refused (`Documents.Input.Invalid.Language`), as in the other front-ends. With a title and a
-language a report without images can be written as a PDF/UA document; one with an image cannot, as the front-end gives
-an image no alternative text and the PDF/UA rules refuse it. The default gives none, so the PDF has the report's
+language a report without images in its body can be written as a PDF/UA document; one with an image in its body cannot,
+as the front-end gives an image no alternative text and the PDF/UA rules refuse it (an image in the page header or
+footer is an artifact and needs none). The default gives none, so the PDF has the report's
 language only.
 
 The translation, from the outside in:
@@ -1425,8 +1426,9 @@ Not measured for a value with a line break, the engine's choice: a word whose fi
 a break is; the rules of pieces hold only in a text that holds a line break, so a paragraph of several runs without one
 breaks as a value without a break does.
 
-Not covered beside the table: a report with an image cannot be written as PDF/UA, as the front-end gives an image no
-alternative text (the PDF/UA rules refuse it, `FigureWithoutAlternativeText`); a report of text alone can, with a title
+Not covered beside the table: a report with an image in its body cannot be written as PDF/UA, as the front-end gives an
+image no alternative text (the PDF/UA rules refuse it, `FigureWithoutAlternativeText`; an image in the page header or
+footer is an artifact and needs none); a report of text alone can, with a title
 and a language from `RdlRenderOptions.Metadata`.
 
 Not built from the README: a no-break hyphen drawn as the font's missing-glyph box where the font lacks it (the

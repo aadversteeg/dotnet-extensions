@@ -227,8 +227,8 @@ Stage 2 adds two packages and changes five:
 
 The new code of each upper package needs the new version of the lower ones, so this is a change across packages
 (see above): release a step, raise the minimums the next step needs in `Directory.Packages.props` once the step is
-on nuget.org, then release the next step. The two new packages are in `Directory.Packages.props` with a placeholder
-minimum (`0.1.0-preview.2`, a version they never had); set it to their first version when they are released.
+on nuget.org, then release the next step. The two new packages were in `Directory.Packages.props` with a placeholder
+minimum (`0.1.0-preview.2`, a version they never had) until their first release, `0.1.0-preview.3`.
 
 For the release of `0.1.0-preview.4`, use the order in "Release 0.1.0-preview.4 of the documents family" below
 (`0.1.0-preview.3` went out by "Release 0.1.0-preview.3 of the documents family").
@@ -270,8 +270,8 @@ it. So their first release is one wave of three steps:
    `Directory.Packages.props` to it, then `documents-html-parsing` and `documents-css` (in any order);
 3. `documents-html`.
 
-The three packages are in `Directory.Packages.props` with a placeholder minimum (`0.1.0-preview.2`, a version they
-never had); set it to their first version when they are released. They also need a Core that has
+The three packages were in `Directory.Packages.props` with a placeholder minimum (`0.1.0-preview.2`, a version they
+never had) until their first release, `0.1.0-preview.3`. They also need a Core that has
 `ErrorMetadataKeys.Refusals` (the count of refusals a summary diagnostic carries), which M2 adds as well, so the new
 release of `documents-core` in step 1 must be made from a commit that has it.
 
@@ -825,7 +825,8 @@ six packages and adds none:
 | `documents-layout` | `Ave.Extensions.Documents.Layout` | page starts and cuts, early breaks, orphans and widows, line heights, the error `EngineDefect` |
 | `documents-fluent` | `Ave.Extensions.Documents.Fluent` | `.Orphans()`, `.Widows()`, `.LineHeight…()` |
 
-For the release of `0.1.0-preview.3`, use the order in "Release 0.1.0-preview.3 of the documents family" above.
+For the release of `0.1.0-preview.4`, use the order in "Release 0.1.0-preview.4 of the documents family" above
+(`0.1.0-preview.3` went out by "Release 0.1.0-preview.3 of the documents family").
 
 Release order within this stage, lowest layer first: `documents-core`; `documents-fonts`; `documents-typesetting`,
 `documents-document-model`; `documents-layout`; `documents-fluent`; then `documents` (unchanged code, released with
