@@ -1,14 +1,15 @@
 # Ave.Extensions.Documents
 
-A document engine in pure managed .NET: you build a document in C#, or write it in HTML and CSS, and it lays it out
-and writes a PDF or preview images. It has no
+A document engine in pure managed .NET: you build a document in C#, write it in HTML and CSS, or give a report
+definition (RDL) and its data, and it lays it out and writes a PDF or preview images. It has no
 native library, no P/Invoke and no external program at run time; the reference tools that check its output (veraPDF,
 qpdf, poppler, MuPDF, HarfBuzz, Chromium) run only in its tests and scripts. It writes PDF/A-3b, PDF/A-3a and PDF/UA-1:
 archivable, tagged and accessible files, as business documents such as invoices and timesheets need.
 
-Status: preview. The engine has two front-ends: the code front-end, a document built from C# function calls, and the
-HTML front-end, an HTML document and its style sheets read as Chromium 159 prints them. Both give the same document
-model, which one layout lays out into pages; the PDF back-end writes the pages as a PDF file, the raster back-end
+Status: preview (`0.1.0-preview.4`). The engine has three front-ends: the code front-end, a document built from C#
+function calls; the HTML front-end, an HTML document and its style sheets read as Chromium 159 prints them; and the RDL
+front-end, a report definition (RDL 2008/01, `.rdlc`) and its data printed as ReportViewer prints them. All three give
+the same document model, which one layout lays out into pages; the PDF back-end writes the pages as a PDF file, the raster back-end
 draws them as PNG files or pixels. The packages target `net10.0` only.
 
 ## Packages
@@ -30,7 +31,7 @@ draws them as PNG files or pixels. The packages target `net10.0` only.
 | `Ave.Extensions.Documents.Html` | The HTML front-end: an HTML document and its style sheets to the computed style of every element, and those styles to the document model that layout lays out (box generation). |
 | `Ave.Extensions.Documents.Css` | CSS: style sheets, selectors, the cascade with layers, nesting and custom properties, and the property registry. |
 | `Ave.Extensions.Documents.Html.Parsing` | The HTML Standard's parsing algorithm: an immutable tree with source positions and every parse error as a diagnostic. |
-| `Ave.Extensions.Documents.Rdl` | The RDL front-end in progress: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column, the types of the data a report is evaluated against, and the box generation (`RdlBoxGenerator`) of reports over pages, with their page header and footer. |
+| `Ave.Extensions.Documents.Rdl` | The RDL front-end: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column, the types of the data a report is evaluated against, and the box generation (`RdlBoxGenerator`) of reports over pages, with their page header and footer. |
 | `Ave.Extensions.Documents.Core` | Shared vocabulary: lengths, geometry, colour, source locations, roles, metadata, error codes. |
 
 Every package depends only on the packages below it (see [Layers](#layers)). The only packages outside the engine are
@@ -367,7 +368,7 @@ also uses DocumentModel and Fonts (to choose the faces of `@font-face` rules). I
 
 `Css` and `Html.Parsing` depend on Core only, and neither knows the other; `Html` joins them.
 
-A third front-end is in progress: `Ave.Extensions.Documents.Rdl` reads report definitions and turns a report and its
+The third front-end, `Ave.Extensions.Documents.Rdl`, reads report definitions and turns a report and its
 data into the document model (see [Report definitions (RDL)](#report-definitions-rdl)). It depends on Core, Fonts,
 Images and DocumentModel; its items are laid out by the placed algorithm of `Layout`.
 
@@ -712,8 +713,9 @@ than the font's advances, by a share that depends on the size (0.039 % at 10 pt,
 sizes; none at 9, 10.5 and 12 pt), so a line that fits in Chromium by less than that share of its text width can
 break one word earlier in the engine, which keeps the font's exact advances (`tools/reference/chromium/README.md`,
 "Where Chromium is not exact"). Tagging limits (row headers from HTML only, no Headers/IDs, a Caption only for a table; links to a URI and inside the document, from the code front-end and from HTML's `a href`; a language per element only where it is a well-formed tag) and
-the PDF/UA checks a person must make are in `docs/pdf-profiles-and-accessibility.md`; all limits together are in
-`docs/architecture.md`.
+the PDF/UA checks a person must make are in `docs/pdf-profiles-and-accessibility.md`. The limits of the RDL front-end
+are in [Report definitions (RDL)](#report-definitions-rdl) and in `docs/architecture.md` ("RDL front-end: box
+generation"); all limits together are in `docs/architecture.md`.
 
 ## Conventions
 
