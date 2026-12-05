@@ -657,7 +657,12 @@ public static class GreedyLineBreaker
         private double[] _piecesBefore = [];
         private double[] _glyphsBefore = [];
         private bool[] _isNumber = [];
-        private bool _hasBreak;
+        private bool? _broken;
+
+        /// <summary>True when THE RULE FOR THE PIECES OF A LINE applies: under <see cref="LineBreakTailoring.ReportViewer"/>,
+        /// in a text that holds a forced break (README of <c>tools/reference/reportviewer</c>: only a value that holds a line
+        /// break is laid out in pieces); a text of several runs without one keeps every other rule.</summary>
+        private bool InPieces => tailoring == LineBreakTailoring.ReportViewer && (_broken ??= _glyphs.Any(placed => placed.Glyph.IsLineBreak));
 
         /// <summary>
         /// The width of the glyphs <paramref name="from"/> to <paramref name="to"/> for whether a line fits: under every
@@ -668,9 +673,9 @@ public static class GreedyLineBreaker
         /// the nearest thousandth (README of <c>tools/reference/reportviewer</c>, "Lines of a value that holds a line break":
         /// <c>text-break-fit-10</c>, <c>-digit-space-end-*</c>). Each step in one lookup.
         /// </summary>
-        private double PiecesWidth(int from, int to, bool startsValueLine)
+        private double PiecesWidth(int from, int to)
         {
-            if (tailoring != LineBreakTailoring.ReportViewer || to - from < 1)
+            if (!InPieces || to - from < 1)
             {
                 return paragraph.Width(from, to);
             }
@@ -682,11 +687,12 @@ public static class GreedyLineBreaker
                 return paragraph.Width(from, to);
             }
 
+            // The glyph-by-glyph width of a last number after a space is counted in one place, the line's measure
+            // (LineWidth), which decides every line that ends with one.
             var lastStart = _pieceStart[last];
-            var glyphByGlyph = startsValueLine && _isNumber[last] && _glyphs[lastStart - 1].Glyph.IsSpace;
             return ThousandthInches.Nearest(paragraph.Width(from, _pieceEnd[first]))
                 + (_piecesBefore[last] - _piecesBefore[first + 1])
-                + (glyphByGlyph ? _glyphsBefore[to] - _glyphsBefore[lastStart] : ThousandthInches.Nearest(paragraph.Width(lastStart, to)));
+                + ThousandthInches.Nearest(paragraph.Width(lastStart, to));
         }
 
         /// <summary>The width of a line's glyphs for whether it fits (THE RULE FOR THE TEXT ITEM WIDTH; under
@@ -694,7 +700,7 @@ public static class GreedyLineBreaker
         /// counted as they are).</summary>
         public double LineWidth(List<BreakableSegments.RunGlyph> line, double textItemStep, int start)
         {
-            if (tailoring != LineBreakTailoring.ReportViewer)
+            if (!InPieces)
             {
                 return WidthOf(line, textItemStep);
             }
@@ -809,7 +815,6 @@ public static class GreedyLineBreaker
             }
 
             (_pieceStart, _pieceEnd, _isNumber) = ([.. starts], [.. ends], [.. numbers]);
-            _hasBreak = _glyphs.Any(placed => placed.Glyph.IsLineBreak);
             _pieceOf = pieceOf;
             return pieceOf;
         }
@@ -887,7 +892,7 @@ public static class GreedyLineBreaker
         {
             var parts = PartsOf(start, end, breaksHere: false);
             var width = paragraph.WidthWithoutSpaces(parts.First, parts.LeadingEnd)
-                + PiecesWidth(parts.LeadingEnd, parts.TrailingStart, StartsValueLine(start))
+                + PiecesWidth(parts.LeadingEnd, parts.TrailingStart)
                 + paragraph.WidthWithoutSpaces(parts.TrailingStart, parts.Last);
             if (parts.Last > parts.First && _glyphs[parts.Last - 1].End > end)
             {
@@ -966,7 +971,7 @@ public static class GreedyLineBreaker
 
             var pen = Width(start, end);
             var first = parts.TrailingStart;
-            if (first > parts.LeadingEnd && first < parts.BodyEnd && _glyphs[first - 1].Start >= start && _glyphs[first].Glyph.IsSpace && _glyphs[first].Run != _glyphs[first - 1].Run && EndsNumber(_glyphs[first - 1].Glyph))
+            if (InPieces && first > parts.LeadingEnd && first < parts.BodyEnd && _glyphs[first - 1].Start >= start && _glyphs[first].Glyph.IsSpace && _glyphs[first].Run != _glyphs[first - 1].Run && EndsNumber(_glyphs[first - 1].Glyph))
             {
                 // THE RULE FOR SPACES AFTER A NUMBER: the spaces start a piece of their own after the number's; when the
                 // first does not fit, all start the next line; when it fits, it stays and the further ones follow the rule
@@ -1072,33 +1077,48 @@ public static class GreedyLineBreaker
                 wordEnd--;
             }
 
-            var inPieces = tailoring == LineBreakTailoring.ReportViewer && wordEnd > start && paragraph.RunOf(start) != paragraph.RunOf(wordEnd - 1);
+            var inPieces = InPieces && wordEnd > start && paragraph.RunOf(start) != paragraph.RunOf(wordEnd - 1);
 
             // A number alone (a piece of its own, in a text with a line break) is cut after the most characters whose glyph
             // widths, each to the nearest thousandth of an inch, and kerning fit (text-break-digit-space-end-10).
-            var numberAlone = tailoring == LineBreakTailoring.ReportViewer && !inPieces && wordEnd > start && IsNumberAt(paragraph.FirstEndingAfter(start)) && _hasBreak;
-            for (var index = paragraph.FirstEndingAfter(start); index < _glyphs.Length && _glyphs[index].Start < end; index++)
-            {
-                var place = _glyphs[index].Start;
-                if (place <= start || (index > 0 && _glyphs[index - 1].Start == place))
-                {
-                    continue;
-                }
+            var numberAlone = InPieces && !inPieces && wordEnd > start && IsNumberAt(paragraph.FirstEndingAfter(start));
 
-                var fits = Fitting.Fits(numberAlone ? _glyphsBefore[paragraph.FirstStartingAt(place)] - _glyphsBefore[paragraph.FirstEndingAfter(start)] : Width(start, place), room);
-                if (IsDrawn(place - 1) && (IsDrawn(place) || text[place] == ' ') && paragraph.Rules.BreaksAnywhere(paragraph.RunOf(place - 1))
-                    && (!inPieces || paragraph.RunOf(place - 1) != paragraph.RunOf(place)))
+            // Not measured: a word whose first piece alone is wider than the line is cut between characters, as a word of a
+            // value without a break is.
+            var scan = true;
+            while (scan)
+            {
+                scan = false;
+                fitting.Clear();
+                first = null;
+                for (var index = paragraph.FirstEndingAfter(start); index < _glyphs.Length && _glyphs[index].Start < end; index++)
                 {
-                    first ??= place;
-                    if (fits)
+                    var place = _glyphs[index].Start;
+                    if (place <= start || (index > 0 && _glyphs[index - 1].Start == place))
                     {
-                        fitting.Add(place);
+                        continue;
+                    }
+
+                    var fits = Fitting.Fits(numberAlone ? _glyphsBefore[paragraph.FirstStartingAt(place)] - _glyphsBefore[paragraph.FirstEndingAfter(start)] : Width(start, place), room);
+                    if (IsDrawn(place - 1) && (IsDrawn(place) || text[place] == ' ') && paragraph.Rules.BreaksAnywhere(paragraph.RunOf(place - 1))
+                        && (!inPieces || paragraph.RunOf(place - 1) != paragraph.RunOf(place)))
+                    {
+                        first ??= place;
+                        if (fits)
+                        {
+                            fitting.Add(place);
+                        }
+                    }
+
+                    if (!fits && first is not null)
+                    {
+                        break;
                     }
                 }
 
-                if (!fits && first is not null)
+                if (inPieces && fitting.Count == 0)
                 {
-                    break;
+                    (inPieces, scan) = (false, true);
                 }
             }
 

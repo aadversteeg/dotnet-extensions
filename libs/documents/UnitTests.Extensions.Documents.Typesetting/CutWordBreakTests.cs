@@ -158,8 +158,8 @@ public class CutWordBreakTests
     [Fact]
     public void Only_the_first_space_after_a_number_follows_the_number_rule()
     {
-        Lines(5.5, LineBreakTailoring.ReportViewer, ("ab", Preserved), ("12", Preserved), ("   c", Preserved)).Should().Equal("ab12  ", " c");
-        Lines(4.5, LineBreakTailoring.ReportViewer, ("ab", Preserved), ("12", Preserved), ("   c", Preserved)).Should().Equal("ab12", "   c");
+        Lines(5.5, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("ab", Preserved), ("12", Preserved), ("   c", Preserved)).Skip(1).Should().Equal("ab12  ", " c");
+        Lines(4.5, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("ab", Preserved), ("12", Preserved), ("   c", Preserved)).Skip(1).Should().Equal("ab12", "   c");
     }
 
     /// <summary>Where a word of a value with a line break is cut (each glyph 1 pt, 1.008 to the nearest thousandth of an
@@ -171,5 +171,30 @@ public class CutWordBreakTests
     {
         Lines(5.03, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("123456789", Preserved), (" a", Preserved))[1].Should().Be("1234");
         Lines(4.5, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("AB", Preserved), ("12", Preserved), ("CD", Preserved), (" e", Preserved))[1].Should().Be("AB12");
+    }
+
+    /// <summary>The rules of pieces hold only in a text that holds a forced break: runs without one break as one run does
+    /// (a word of two runs cut between characters; the first space after <c>total 1250.50</c> stays at the line's end),
+    /// with a break the space after the number starts the next line (each piece to the nearest thousandth of an inch:
+    /// 13.104 and a space 1.008 pass 13.5).</summary>
+    [Fact]
+    public void The_rules_of_pieces_hold_only_in_a_text_with_a_forced_break()
+    {
+        Lines(9, LineBreakTailoring.ReportViewer, ("REFERENCEABCDEFGHIJ", Preserved), ("KLMNOP", Preserved))
+            .Should().Equal(Lines(9, LineBreakTailoring.ReportViewer, ("REFERENCEABCDEFGHIJKLMNOP", Preserved)));
+        Lines(13.5, LineBreakTailoring.ReportViewer, ("total ", Preserved), ("1250.50", Preserved), (" kg", Preserved)).Should().Equal("total 1250.50 ", "kg");
+        Lines(13.5, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("total ", Preserved), ("1250.50", Preserved), (" kg", Preserved)).Should().Equal("x\u2028", "total 1250.50", " kg");
+    }
+
+    /// <summary>Not measured: a word of a text with a forced break whose first piece alone is wider than the line is cut
+    /// between characters, as in a text without a break (<c>REFERENCE</c> in 9), and so is a piece of no-break spaces.</summary>
+    [Fact]
+    public void A_piece_wider_than_the_line_is_cut_between_characters()
+    {
+        var lines = Lines(9, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("REFERENCEABCDEFGHIJKLMNOP", Preserved), ("7", Preserved));
+        lines[1].Should().Be("REFERENCE");
+        lines.Should().OnlyContain(line => line.Length <= 9);
+        Lines(10, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("1", Preserved), (new string('\u00A0', 60), Preserved), ("2", Preserved), (" b", Preserved))
+            .Should().OnlyContain(line => line.TrimEnd().Length <= 10);
     }
 }

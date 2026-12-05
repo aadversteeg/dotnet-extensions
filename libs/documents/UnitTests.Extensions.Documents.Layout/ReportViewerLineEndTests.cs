@@ -233,8 +233,10 @@ public class ReportViewerLineEndTests
     // Lines of pieces (README, "Lines of a value that holds a line break"): the RDL front-end writes every number and every
     // text between numbers of such a value as a run of its own.
 
+    /// <summary>The lines of runs after a line feed (the rules of pieces hold only in a text with a forced break), the empty
+    /// first line left out.</summary>
     private static List<string> PieceTexts(double width, params string[] runs) =>
-        [.. Lines(string.Concat(runs), width, runs: runs).Select(line => string.Concat(GlyphsOf(line).Where(glyph => !glyph.IsLineBreak).Select(glyph => glyph.Text)))];
+        [.. Lines("\n" + string.Concat(runs), width, runs: ["\n", .. runs]).Skip(1).Select(line => string.Concat(GlyphsOf(line).Where(glyph => !glyph.IsLineBreak).Select(glyph => glyph.Text)))];
 
     private static double PieceWidth(string text) => ThousandthInchesOf(WidthOf(text));
 
