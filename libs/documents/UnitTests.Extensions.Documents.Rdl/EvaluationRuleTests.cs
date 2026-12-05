@@ -310,6 +310,11 @@ public class EvaluationRuleTests
     [InlineData("=False", "Shown")]
     [InlineData("=Nothing", "Shown")]
     [InlineData("=First(Fields!Kind.Value) = \"b\"", "Expression")]
+    [InlineData("=First(Fields!Kind.Value) = \"B\"", "Shown")]
+    [InlineData("=First(Fields!Price.Value) * 2 = 3", "Expression")]
+    [InlineData("=IIf(True, True, False)", "Expression")]
+    [InlineData("=IIf(First(Fields!Qty.Value), Nothing, True)", "Shown")]
+    [InlineData("=False Or First(Fields!Qty.Value) = 2", "Expression")]
     public void Hidden_keeps_how_an_item_is_hidden(string hidden, string expectedName)
     {
         var expected = Enum.Parse<RdlHiding>(expectedName);
@@ -328,12 +333,37 @@ public class EvaluationRuleTests
     [InlineData("=First(Fields!Qty.Value)", "Integer")]
     [InlineData("=\"True\"", "String")]
     [InlineData("=First(Fields!Kind.Value) * 2", "Input string")]
+    [InlineData("=IIf(True, 1, 2)", "Integer")]
+    [InlineData("=1 Or 2", "Integer")]
+    [InlineData("=IIf(True, True, First(Fields!Kind.Value) * 2)", "Input string")]
     public void A_hidden_that_gives_no_boolean_or_fails_ends_the_evaluation(string hidden, string message)
     {
         var text = Report(Box("x", Hidden(hidden)), LinesDataSet);
         var problem = Problems(text, With(Six)).Should().ContainSingle().Subject;
         problem.ShouldBe(RdlErrorCodes.Invalid.Expression, At(text, hidden.Replace("&", "&amp;", StringComparison.Ordinal)));
         problem.Message.Should().Contain("Box").And.Contain(message);
+    }
+
+    /// <summary>One comparison, two uses: what a comparison prints as a value is what it does as <c>Hidden</c>
+    /// (README of the reference: "a comparison in Hidden and in a value are known to agree").</summary>
+    [Theory]
+    [InlineData("=First(Fields!Price.Value) * 2 = 3")]
+    [InlineData("=First(Fields!Price.Value) * 2 = 4")]
+    [InlineData("=First(Fields!Kind.Value) = \"B\"")]
+    [InlineData("=First(Fields!Kind.Value) = \"b\"")]
+    [InlineData("=First(Fields!Weight.Value) * 4 = 1")]
+    [InlineData("=First(Fields!Qty.Value) = \"2\"")]
+    [InlineData("=First(Fields!Qty.Value) = Nothing")]
+    [InlineData("=Nothing = 0")]
+    [InlineData("=IIf(First(Fields!Qty.Value) = 2, True, False)")]
+    [InlineData("=First(Fields!Qty.Value) = 3 Or First(Fields!Kind.Value) = \"b\"")]
+    [InlineData("=First(Fields!Qty.Value) = 3 Or First(Fields!Kind.Value) = \"a\"")]
+    public void A_comparison_hides_as_it_prints(string expression)
+    {
+        var report = Evaluated(Report(Box(expression, name: "Value") + Box("x", Hidden(expression), "Hidden"), LinesDataSet), With(Six));
+        var printed = ((RdlEvaluatedTextbox)report.Body[0]).Text;
+        printed.Should().BeOneOf("True", "False");
+        report.Body[1].Hiding.Should().Be(printed == "True" ? RdlHiding.Expression : RdlHiding.Shown);
     }
 
     [Fact]

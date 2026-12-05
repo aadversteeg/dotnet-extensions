@@ -216,6 +216,11 @@ internal sealed class RdlEvaluator
                 }
 
                 return null;
+            case RdlIIf iif:
+                Constant(iif.Condition, problems);
+                Constant(iif.WhenTrue, problems);
+                Constant(iif.WhenFalse, problems);
+                return null;
             default:
                 return null;
         }
@@ -904,6 +909,7 @@ internal sealed class RdlEvaluator
                 RdlFieldReference => fields,
                 RdlParameterReference => !fields,
                 RdlNot not => Reads(not.Operand, fields),
+                RdlIIf iif => Reads(iif.Condition, fields) && Reads(iif.WhenTrue, fields) && Reads(iif.WhenFalse, fields),
                 RdlBinary binary => Reads(binary.Left, fields) && Reads(binary.Right, fields),
                 RdlCall { Function: RdlFunction.CStr } call => Reads(call.Argument!, fields),
                 RdlCall => false,
@@ -1187,6 +1193,16 @@ internal sealed class RdlEvaluator
             {
                 var left = Evaluate(binary.Left, context);
                 return RdlOperators.Binary(binary.Operator, left, Evaluate(binary.Right, context), _language);
+            }
+
+            case RdlIIf iif:
+            {
+                // Measured (data-iif-branches): the condition and both values are evaluated before one is taken, so a
+                // value that fails fails the IIf also when it is not taken; the taken value keeps its type.
+                var condition = RdlOperators.Condition(Evaluate(iif.Condition, context), _language);
+                var whenTrue = Evaluate(iif.WhenTrue, context);
+                var whenFalse = Evaluate(iif.WhenFalse, context);
+                return condition ? whenTrue : whenFalse;
             }
 
             case RdlCall { Function: RdlFunction.CStr } cstr:

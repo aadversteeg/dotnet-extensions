@@ -179,6 +179,179 @@ public class EvaluationTests
         run.Value.Kind.Should().Be(Enum.Parse<RdlValueKind>(kind));
     }
 
+    // ---- IIf, Nothing, Or and = in a value (README of the reference, the section of the data-iif-* cases) ----------
+
+    [Theory]
+    // the condition: a Boolean, a number unless zero, a null and Nothing false, a string read as a Boolean or a number
+    [InlineData("=IIf(True, 1, 2)", "1")]
+    [InlineData("=IIf({Bool}, 1, 2)", "1")]
+    [InlineData("=IIf({I32}, 1, 2)", "1")]
+    [InlineData("=IIf({Zero}, 1, 2)", "2")]
+    [InlineData("=IIf({Dbl}, 1, 2)", "1")]
+    [InlineData("=IIf({DecZero}, 1, 2)", "2")]
+    [InlineData("=IIf({Nul}, 1, 2)", "2")]
+    [InlineData("=IIf(Nothing, 1, 2)", "2")]
+    [InlineData("=IIf({Str}, 1, 2)", "1")]
+    [InlineData("=IIf(\"0\", 1, 2)", "2")]
+    [InlineData("=IIf(\"true\", 1, 2)", "1")]
+    [InlineData("=IIf({Txt}, 1, 2)", "#Error")]
+    [InlineData("=IIf(\"\", 1, 2)", "#Error")]
+    [InlineData("=IIf({Date}, 1, 2)", "#Error")]
+    [InlineData("=IIf({Txt} + 1, 1, 2)", "#Error")]
+    // both values are evaluated: one that fails fails the IIf also when it is not taken; an infinity is no failure
+    [InlineData("=IIf(True, 1, {Txt} + 7)", "#Error")]
+    [InlineData("=IIf(False, {Txt} + 7, 1)", "#Error")]
+    [InlineData("=IIf(True, 1, {Dec} / {DecZero})", "#Error")]
+    [InlineData("=IIf(True, 1, {I32} / {Zero})", "1")]
+    [InlineData("=IIf({DecZero} = 0, Nothing, {Dec} / {DecZero})", "#Error")]
+    [InlineData("=IIf({Zero} = 0, Nothing, {I32} / {Zero})", "")]
+    [InlineData("=IIf({Zero} = 0, Nothing, {Dbl} / {Zero})", "")]
+    [InlineData("=IIf({Zero} = 0, Nothing, {Dbl} / {Zero}) & \"|\"", "|")]
+    // the taken value with its type
+    [InlineData("=IIf(True, {Dec}, {I32})", "7.5")]
+    [InlineData("=IIf(False, {Dec}, {I32})", "7")]
+    [InlineData("={I32} / IIf(True, {Two}, {Dec})", "3.5")]
+    [InlineData("={Two} / IIf(False, 3, {Dec})", "0.2666666666666666666666666667")]
+    [InlineData("={Dec} / IIf(True, {Two}, {Dbl})", "3.75")]
+    [InlineData("=IIf(True, {Dec}, 0) * 100", "750.0")]
+    [InlineData("=IIf(True, {Dec}, 0) & \"|\"", "7.5|")]
+    [InlineData("=CStr(IIf(True, {Dec}, 0))", "7.5")]
+    [InlineData("=IIf(True, Nothing, 1) * 100", "0")]
+    [InlineData("=IIf(True, Nothing, 1) + 1", "1")]
+    [InlineData("=IIf(True, Nothing, 1) & \"|\"", "|")]
+    [InlineData("=IIf(False, 1, IIf(True, 2, 3))", "2")]
+    [InlineData("=IIf(IIf(True, False, True), 1, 2)", "2")]
+    [InlineData("=IIf(True, {Date}, 1)", "3/15/2026 2:30:05 PM")]
+    [InlineData("=IIf(True, {Txt}, 1)", "abc")]
+    [InlineData("=IIf(True, {Bool}, 1)", "True")]
+    // Nothing: empty, a zero of the other operand's type in arithmetic, empty in &
+    [InlineData("=Nothing", "")]
+    [InlineData("=Nothing & \"|\"", "|")]
+    [InlineData("=Nothing * 100", "0")]
+    [InlineData("=Nothing + 1", "1")]
+    [InlineData("=1 / Nothing", "∞")]
+    [InlineData("=Nothing - Nothing", "0")]
+    [InlineData("={Dec} / Nothing", "#Error")]
+    [InlineData("={I32} / Nothing", "∞")]
+    [InlineData("={Dbl} / Nothing", "∞")]
+    [InlineData("=Nothing - {Dec}", "-7.5")]
+    [InlineData("={Nul} * 100", "0")]
+    // = with Nothing, and = in a value
+    [InlineData("=Nothing = 0", "True")]
+    [InlineData("=Nothing = \"\"", "True")]
+    [InlineData("=Nothing = Nothing", "True")]
+    [InlineData("={Nul} = Nothing", "True")]
+    [InlineData("={Zero} = Nothing", "True")]
+    [InlineData("={DecZero} = Nothing", "True")]
+    [InlineData("={Txt} = Nothing", "False")]
+    [InlineData("={Date} = Nothing", "False")]
+    [InlineData("=IIf({Nul} = 0, Nothing, 1)", "")]
+    [InlineData("=IIf({Nul} = Nothing, 1, 2)", "1")]
+    [InlineData("={DecZero} = {Zero}", "True")]
+    [InlineData("={Dec} = {I32}", "False")]
+    [InlineData("={Txt} = \"ABC\"", "False")]
+    [InlineData("={Date} = {Date}", "True")]
+    [InlineData("={Str} = 12", "True")]
+    [InlineData("={Txt} = 0", "#Error")]
+    // Or: logical on Booleans, bit by bit on numbers, a Boolean -1 or 0, a null false or 0, a string read
+    [InlineData("=True Or False", "True")]
+    [InlineData("=False Or False", "False")]
+    [InlineData("=1 Or 2", "3")]
+    [InlineData("=12 Or 3", "15")]
+    [InlineData("={Bool} Or 2", "-1")]
+    [InlineData("=False Or 2", "2")]
+    [InlineData("=Nothing Or True", "True")]
+    [InlineData("=Nothing Or False", "False")]
+    [InlineData("={Nul} Or False", "False")]
+    [InlineData("={Nul} Or 2", "2")]
+    [InlineData("={Bool} Or \"True\"", "True")]
+    [InlineData("=False Or \"12\"", "True")]
+    [InlineData("=False Or \"0\"", "False")]
+    [InlineData("={Bool} Or {Txt}", "#Error")]
+    [InlineData("={Bool} Or {Txt} = 0", "#Error")]
+    [InlineData("={Txt} = 0 Or {Bool}", "#Error")]
+    [InlineData("={Bool} Or {Dec} / {DecZero}", "#Error")]
+    [InlineData("={Dec} Or 0", "8")]
+    [InlineData("={I64} Or 8", "15")]
+    [InlineData("={Date} Or 1", "#Error")]
+    // precedence: arithmetic and & before =, = before Not, Not before Or
+    [InlineData("=0 = 0 Or 1 = 0", "True")]
+    [InlineData("=2 Or 1 = 1", "-1")]
+    [InlineData("=1 = 1 Or 2", "-1")]
+    [InlineData("=1 + 1 = 2 Or False", "True")]
+    [InlineData("=1 & 2 Or 1", "13")]
+    [InlineData("={I32} Or 2 + 4", "7")]
+    [InlineData("=1 Or 2 * 4", "9")]
+    [InlineData("=1 Or 2 & \"|\"", "#Error")]
+    [InlineData("=Not False Or False", "True")]
+    [InlineData("=Not 1 Or 2", "-2")]
+    public void IIf_Nothing_Or_and_equal_in_a_value(string expression, string expected) =>
+        Print(expression).Should().Be(expected);
+
+    [Theory]
+    [InlineData("=Nothing")]
+    [InlineData("=IIf(True, Nothing, 1)")]
+    [InlineData("={Nul}")]
+    public void Nothing_prints_nothing_under_every_format_and_language(string expression)
+    {
+        foreach (var format in new[] { "", "<Format>f2</Format>", "<Format>n2</Format>", "<Format>yyyy-MM-dd</Format>" })
+        {
+            Print(expression, format).Should().BeEmpty(format);
+            Print(expression, format + "<Language>nl-NL</Language>").Should().BeEmpty(format);
+            Print(expression, format, Dutch).Should().BeEmpty(format);
+        }
+    }
+
+    [Theory]
+    [InlineData("={DecZero} = {Zero}", "True")]
+    [InlineData("={Txt} = \"ABC\"", "False")]
+    [InlineData("=True Or False", "True")]
+    public void A_boolean_prints_true_or_false_under_every_format_and_language(string expression, string expected)
+    {
+        foreach (var format in new[] { "", "<Format>f2</Format>", "<Format>n2</Format>" })
+        {
+            Print(expression, format).Should().Be(expected, format);
+            Print(expression, format + "<Language>nl-NL</Language>").Should().Be(expected, format);
+            Print(expression, format, Dutch).Should().Be(expected, format);
+        }
+    }
+
+    [Theory]
+    [InlineData("=IIf(True, {Dec}, {I32})", "Decimal")]
+    [InlineData("=IIf(False, {Dec}, {I32})", "Int32")]
+    [InlineData("=IIf(True, Nothing, 1)", "Null")]
+    [InlineData("=1 Or 2", "Int32")]
+    [InlineData("={Bool} Or 2", "Int32")]
+    [InlineData("={Nul} Or 2", "Int32")]
+    [InlineData("={I64} Or 1", "Int64")]
+    [InlineData("={Dec} Or 1", "Int64")]
+    [InlineData("={Str} Or 1", "Int64")]
+    [InlineData("=True Or 1 = 1", "Boolean")]
+    [InlineData("=Nothing Or True", "Boolean")]
+    public void IIf_and_Or_result_types(string expression, string kind)
+    {
+        var run = ((RdlEvaluatedTextbox)Evaluated(Definition(Textbox(Expand(expression)))).Body[0]).Runs[0];
+        run.Value.Kind.Should().Be(Enum.Parse<RdlValueKind>(kind));
+    }
+
+    [Fact]
+    public void Or_and_IIf_print_their_value_under_f2_in_dutch()
+    {
+        Print("=1 Or 2", "<Format>f2</Format><Language>nl-NL</Language>").Should().Be("3,00");
+        Print("=IIf(True, {Dec}, 0) * 100", "<Format>f2</Format><Language>nl-NL</Language>").Should().Be("750,00");
+    }
+
+    [Fact]
+    public void Sum_of_an_IIf_takes_the_value_of_each_row()
+    {
+        var text = Report(Textbox("=Sum(IIf(Fields!A.Value = 0, 1, Fields!A.Value))"), DataSets(DataSet("D", "A")));
+        string Sum(params RdlValue[] values) =>
+            ((RdlEvaluatedTextbox)Evaluated(text, new RdlData { DataSets = [new RdlDataSet("D", ["A"], [.. values.Select(value => (ValueList<RdlValue>)[value])])] }).Body[0]).Text;
+        Sum(0m, 0m).Should().Be("2");
+        Sum(2.00m, 1.00m).Should().Be("3.00");
+        Sum(0, 0).Should().Be("2");
+    }
+
     [Fact]
     public void Sum_keeps_the_type_of_its_values()
     {

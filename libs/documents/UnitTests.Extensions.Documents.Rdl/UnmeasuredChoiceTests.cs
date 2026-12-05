@@ -25,6 +25,9 @@ public class UnmeasuredChoiceTests
     [InlineData("=First(Fields!Date.Value) + Nothing", "#Error")]
     [InlineData("=\"&HFFFFFFFFFFFFFFFF\" + 0", "-1")]
     [InlineData("=\" 12\" + 0", "12")]
+    [InlineData("=Nothing Or Nothing", "0")]
+    [InlineData("=\"1\" Or \"2\"", "3")]
+    [InlineData("=Nothing Or \"4\"", "4")]
     public void Not_measured_operators(string value, string expected) =>
         Print(value).Should().Be(expected);
 
