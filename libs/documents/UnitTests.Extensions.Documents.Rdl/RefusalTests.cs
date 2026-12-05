@@ -143,12 +143,12 @@ public class RefusalTests
     public void Several_problems_come_back_together_in_file_order()
     {
         var text = Report(
-            Textbox("=IIf(True, 1, 2)", "<ToolTip>t</ToolTip>") + "<Line Name=\"L\" />",
+            Textbox("=Choose(1, 2)", "<ToolTip>t</ToolTip>") + "<Line Name=\"L\" />",
             "<Page><PageHeight>11</PageHeight></Page><DataSources><DataSource Name=\"S\"><Anything /></DataSource></DataSources><Code>x</Code>");
         var problems = Problems(text);
         problems.Select(problem => problem.Code).Should().Equal(
             RdlErrorCodes.Unsupported.Function, RdlErrorCodes.Unsupported.Element, RdlErrorCodes.Unsupported.Element, RdlErrorCodes.Invalid.Value, RdlErrorCodes.Unsupported.Element);
-        problems.Select(PlaceOf).Should().Equal(At(text, "IIf"), At(text, "<ToolTip"), At(text, "<Line"), At(text, "11</PageHeight>"), At(text, "<Code"));
+        problems.Select(PlaceOf).Should().Equal(At(text, "Choose"), At(text, "<ToolTip"), At(text, "<Line"), At(text, "11</PageHeight>"), At(text, "<Code"));
     }
 
     [Fact]

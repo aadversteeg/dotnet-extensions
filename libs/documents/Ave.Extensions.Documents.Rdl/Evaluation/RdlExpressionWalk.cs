@@ -85,6 +85,11 @@ internal static class RdlExpressionWalk
             case RdlNot not:
                 Uses(not.Operand, inBody, scoped, report, used);
                 break;
+            case RdlIIf iif:
+                Uses(iif.Condition, inBody, scoped, report, used);
+                Uses(iif.WhenTrue, inBody, scoped, report, used);
+                Uses(iif.WhenFalse, inBody, scoped, report, used);
+                break;
             case RdlBinary binary:
                 Uses(binary.Left, inBody, scoped, report, used);
                 Uses(binary.Right, inBody, scoped, report, used);

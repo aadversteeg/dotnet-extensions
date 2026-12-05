@@ -1,0 +1,241 @@
+1 22.000 22.000 IIf(D = 0, Nothing, A / D) Decimal
+1 262.000 22.000 #Error
+1 22.000 38.000 IIf(D = 0, Nothing, A / D) Decimal f2 nl-NL
+1 262.000 38.000 #Error
+1 22.000 54.000 IIf(D = 0, Nothing, A / D) Double
+1 22.000 70.000 IIf(D = 0, Nothing, A / D) Double f2 nl-NL
+1 22.000 86.000 IIf(D = 0, Nothing, A / D) Int32
+1 22.000 102.000 IIf(D = 0, Nothing, A / D) Int32 f2 nl-NL
+1 22.000 118.000 IIf(D = 0, Nothing, A / D) Decimal, D 3
+1 262.000 118.000 2,3333333333333333333333333333
+1 22.000 134.000 IIf(D = 0, Nothing, A / D) Decimal, D 3 f2 nl-NL
+1 262.000 134.000 2,33
+1 22.000 150.000 IIf(True, 1, Text + 7) (Text abc)
+1 262.000 150.000 #Error
+1 22.000 166.000 IIf(False, Text + 7, 1)
+1 262.000 166.000 #Error
+1 22.000 182.000 IIf(True, 1, DecSeven / DecZero)
+1 262.000 182.000 #Error
+1 22.000 198.000 IIf(True, 1, IntSeven / IntZero)
+1 262.000 198.000 1
+1 22.000 214.000 IIf(Text + 7 = 0, 1, 2)
+1 262.000 214.000 #Error
+1 22.000 230.000 f2 IIf(True, Decimal 1234.5)
+1 262.000 230.000 1234,50
+1 22.000 246.000 f2 Decimal 1234.5 itself
+1 262.000 246.000 1234,50
+1 22.000 262.000 f2 IIf(True, Double 1234.5)
+1 262.000 262.000 1234,50
+1 22.000 278.000 f2 Double 1234.5 itself
+1 262.000 278.000 1234,50
+1 22.000 294.000 f2 IIf(True, Int32 1234)
+1 262.000 294.000 1234,00
+1 22.000 310.000 f2 Int32 1234 itself
+1 262.000 310.000 1234,00
+1 22.000 326.000 f2 IIf(True, String abc)
+1 262.000 326.000 abc
+1 22.000 342.000 f2 String abc itself
+1 262.000 342.000 abc
+1 22.000 358.000 f2 IIf(True, Boolean true)
+1 262.000 358.000 True
+1 22.000 374.000 f2 Boolean true itself
+1 262.000 374.000 True
+1 22.000 390.000 f2 IIf(True, DateTime 2026-03-15 14:30:05)
+1 262.000 390.000 02
+1 22.000 406.000 f2 DateTime 2026-03-15 14:30:05 itself
+1 262.000 406.000 02
+1 22.000 422.000 f2 IIf(True, Nothing, Dec)
+1 22.000 438.000 n2 IIf(True, Decimal 1234.5)
+1 262.000 438.000 1.234,50
+1 22.000 454.000 n2 Decimal 1234.5 itself
+1 262.000 454.000 1.234,50
+1 22.000 470.000 n2 IIf(True, Double 1234.5)
+1 262.000 470.000 1.234,50
+1 22.000 486.000 n2 Double 1234.5 itself
+1 262.000 486.000 1.234,50
+1 22.000 502.000 n2 IIf(True, Int32 1234)
+1 262.000 502.000 1.234,00
+1 22.000 518.000 n2 Int32 1234 itself
+1 262.000 518.000 1.234,00
+1 22.000 534.000 n2 IIf(True, String abc)
+1 262.000 534.000 abc
+1 22.000 550.000 n2 String abc itself
+1 262.000 550.000 abc
+1 22.000 566.000 n2 IIf(True, Boolean true)
+1 262.000 566.000 True
+1 22.000 582.000 n2 Boolean true itself
+1 262.000 582.000 True
+1 22.000 598.000 n2 IIf(True, DateTime 2026-03-15 14:30:05)
+1 262.000 598.000 n2
+1 22.000 614.000 n2 DateTime 2026-03-15 14:30:05 itself
+1 262.000 614.000 n2
+1 22.000 630.000 n2 IIf(True, Nothing, Dec)
+1 22.000 646.000 0.00 IIf(True, Decimal 1234.5)
+1 262.000 646.000 1234,50
+1 22.000 662.000 0.00 Decimal 1234.5 itself
+1 262.000 662.000 1234,50
+1 22.000 678.000 0.00 IIf(True, Double 1234.5)
+1 262.000 678.000 1234,50
+1 22.000 694.000 0.00 Double 1234.5 itself
+1 262.000 694.000 1234,50
+1 22.000 710.000 0.00 IIf(True, Int32 1234)
+1 262.000 710.000 1234,00
+1 22.000 726.000 0.00 Int32 1234 itself
+1 262.000 726.000 1234,00
+1 22.000 742.000 0.00 IIf(True, String abc)
+1 262.000 742.000 abc
+1 22.000 758.000 0.00 String abc itself
+1 262.000 758.000 abc
+1 22.000 774.000 0.00 IIf(True, Boolean true)
+1 262.000 774.000 True
+1 22.000 790.000 0.00 Boolean true itself
+1 262.000 790.000 True
+1 22.000 806.000 0.00 IIf(True, DateTime 2026-03-15 14:30:05)
+1 262.000 806.000 0.00
+1 22.000 822.000 0.00 DateTime 2026-03-15 14:30:05 itself
+1 262.000 822.000 0.00
+1 22.000 838.000 0.00 IIf(True, Nothing, Dec)
+1 22.000 854.000 d IIf(True, Decimal 1234.5)
+1 262.000 854.000 #Error
+1 22.000 870.000 d Decimal 1234.5 itself
+1 262.000 870.000 #Error
+1 22.000 886.000 d IIf(True, Double 1234.5)
+1 262.000 886.000 #Error
+1 22.000 902.000 d Double 1234.5 itself
+1 262.000 902.000 #Error
+1 22.000 918.000 d IIf(True, Int32 1234)
+1 262.000 918.000 1234
+1 22.000 934.000 d Int32 1234 itself
+1 262.000 934.000 1234
+1 22.000 950.000 d IIf(True, String abc)
+1 262.000 950.000 abc
+1 22.000 966.000 d String abc itself
+1 262.000 966.000 abc
+1 22.000 982.000 d IIf(True, Boolean true)
+1 262.000 982.000 True
+1 22.000 998.000 d Boolean true itself
+1 262.000 998.000 True
+1 22.000 1014.000 d IIf(True, DateTime 2026-03-15 14:30:05)
+1 262.000 1014.000 15-3-2026
+1 22.000 1030.000 d DateTime 2026-03-15 14:30:05 itself
+1 262.000 1030.000 15-3-2026
+1 22.000 1046.000 d IIf(True, Nothing, Dec)
+1 22.000 1062.000 no Format IIf(True, Decimal 1234.5)
+1 262.000 1062.000 1234,5
+1 22.000 1078.000 no Format Decimal 1234.5 itself
+1 262.000 1078.000 1234,5
+1 22.000 1094.000 no Format IIf(True, Double 1234.5)
+1 262.000 1094.000 1234,5
+1 22.000 1110.000 no Format Double 1234.5 itself
+1 262.000 1110.000 1234,5
+1 22.000 1126.000 no Format IIf(True, Int32 1234)
+1 262.000 1126.000 1234
+1 22.000 1142.000 no Format Int32 1234 itself
+1 262.000 1142.000 1234
+1 22.000 1158.000 no Format IIf(True, String abc)
+1 262.000 1158.000 abc
+1 22.000 1174.000 no Format String abc itself
+1 262.000 1174.000 abc
+1 22.000 1190.000 no Format IIf(True, Boolean true)
+1 262.000 1190.000 True
+1 22.000 1206.000 no Format Boolean true itself
+1 262.000 1206.000 True
+1 22.000 1222.000 no Format IIf(True, DateTime 2026-03-15 14:30:05)
+1 262.000 1222.000 15-3-2026 14:30:05
+1 22.000 1238.000 no Format DateTime 2026-03-15 14:30:05 itself
+1 262.000 1238.000 15-3-2026 14:30:05
+1 22.000 1254.000 no Format IIf(True, Nothing, Dec)
+1 22.000 1270.000 DecSeven / IIf(True, 3, DecThree)
+1 262.000 1270.000 2,3333333333333333333333333333
+1 22.000 1286.000 DecSeven / IIf(False, 3, DecThree)
+1 262.000 1286.000 2,3333333333333333333333333333
+1 22.000 1302.000 IntSeven / IIf(True, 3, DecThree)
+1 262.000 1302.000 2,33333333333333
+1 22.000 1318.000 IntSeven / IIf(False, 3, DecThree)
+1 262.000 1318.000 2,3333333333333333333333333333
+1 22.000 1334.000 DblSeven / IIf(True, 3, DecThree)
+1 262.000 1334.000 2,33333333333333
+1 22.000 1350.000 DblSeven / IIf(False, 3, DecThree)
+1 262.000 1350.000 2,33333333333333
+1 22.000 1366.000 7 / IIf(True, 3, DecThree)
+1 262.000 1366.000 2,33333333333333
+1 22.000 1382.000 IIf(True, 3, DecThree)
+1 262.000 1382.000 3
+1 22.000 1398.000 IIf(False, 3, DecThree)
+1 262.000 1398.000 3
+1 22.000 1414.000 Sum(A, DecSome) / IIf(.. = 0, 1, Sum(A, DecSome))
+1 262.000 1414.000 1
+1 22.000 1430.000 1 / IIf(Sum(A, DecZero) = 0, 1, Sum(A, DecZero))
+1 262.000 1430.000 1
+1 22.000 1446.000 IntSeven / IIf(Sum(A, IntZero) = 0, 3, Sum(A, IntZero))
+1 262.000 1446.000 2,33333333333333
+1 22.000 1462.000 DecSeven / IIf(Sum(A, DecZero) = 0, 3, Sum(A, DecZero))
+1 262.000 1462.000 2,3333333333333333333333333333
+1 22.000 1478.000 IIf(True, Dec, 0) * 100
+1 262.000 1478.000 123450,0
+1 22.000 1494.000 IIf(True, Dec, 0) + 1
+1 262.000 1494.000 1235,5
+1 22.000 1510.000 IIf(True, Dec, 0) & |
+1 262.000 1510.000 1234,5|
+1 22.000 1526.000 CStr(IIf(True, Dec, 0))
+1 262.000 1526.000 1234,5
+1 22.000 1542.000 IIf(True, Nothing, 1) * 100
+1 262.000 1542.000 0
+1 22.000 1558.000 IIf(True, Nothing, 1) + 1
+1 262.000 1558.000 1
+1 22.000 1574.000 IIf(True, Nothing, 1) & |
+1 262.000 1574.000 |
+1 22.000 1590.000 CStr(IIf(True, Nothing, 1)) & |
+1 262.000 1590.000 |
+1 22.000 1606.000 CStr(IIf(True, Yes, No))
+1 262.000 1606.000 True
+1 22.000 1622.000 IIf(False, 1, IIf(True, 2, 3))
+1 262.000 1622.000 2
+1 22.000 1638.000 IIf(IIf(True, False, True), 1, 2)
+1 262.000 1638.000 2
+1 22.000 1654.000 IIf(True, Dec, 0) f2 nl-NL
+1 262.000 1654.000 1234,50
+1 22.000 1670.000 IIf(True, Dec, 0) * 100 f2 nl-NL
+1 262.000 1670.000 123450,00
+1 22.000 1686.000 IIf(Int32 0, yes, no)
+1 262.000 1686.000 no
+1 22.000 1702.000 IIf(Int32 1, yes, no)
+1 262.000 1702.000 yes
+1 22.000 1718.000 IIf(Int32 -1, yes, no)
+1 262.000 1718.000 yes
+1 22.000 1734.000 IIf(Int32 2, yes, no)
+1 262.000 1734.000 yes
+1 22.000 1750.000 IIf(Decimal 0.5, yes, no)
+1 262.000 1750.000 yes
+1 22.000 1766.000 IIf(Double 0.5, yes, no)
+1 262.000 1766.000 yes
+1 22.000 1782.000 IIf(Decimal 0.00, yes, no)
+1 262.000 1782.000 no
+1 22.000 1798.000 IIf(String True, yes, no)
+1 262.000 1798.000 yes
+1 22.000 1814.000 IIf(String abc, yes, no)
+1 262.000 1814.000 #Error
+1 22.000 1830.000 IIf(String 12, yes, no)
+1 262.000 1830.000 yes
+1 22.000 1846.000 IIf(String 0, yes, no)
+1 262.000 1846.000 no
+1 22.000 1862.000 IIf(String empty, yes, no)
+1 262.000 1862.000 #Error
+1 22.000 1878.000 IIf(null Decimal, yes, no)
+1 262.000 1878.000 no
+1 22.000 1894.000 IIf(null String, yes, no)
+1 262.000 1894.000 no
+1 22.000 1910.000 IIf(null Boolean, yes, no)
+1 262.000 1910.000 no
+1 22.000 1926.000 IIf(DateTime, yes, no)
+1 262.000 1926.000 #Error
+1 22.000 1942.000 DecZero = IntZero as a value
+1 262.000 1942.000 True
+1 22.000 1958.000 shown unless Hidden DecZero = IntZero
+1 22.000 1974.000 Text = TextUpper as a value
+1 262.000 1974.000 False
+1 22.000 1990.000 shown unless Hidden Text = TextUpper
+1 262.000 1990.000 shown
+1 22.000 2006.000 IIf(True, True, False) as a value
+1 262.000 2006.000 True
+1 22.000 2022.000 shown unless Hidden IIf(True, True, False)

@@ -1,0 +1,241 @@
+1 22.016 30.944 Lato 7.999 IIf(D = 0, Nothing, A / D) Decimal
+1 22.016 1294.904 Lato 7.999 DecSeven / IIf(False, 3, DecThree)
+1 451.640 1294.904 Lato 7.999 2,3333333333333333333333333333
+1 22.016 1310.960 Lato 7.999 IntSeven / IIf(True, 3, DecThree)
+1 516.584 1310.960 Lato 7.999 2,33333333333333
+1 22.016 1326.944 Lato 7.999 IntSeven / IIf(False, 3, DecThree)
+1 451.640 1326.944 Lato 7.999 2,3333333333333333333333333333
+1 22.016 1342.928 Lato 7.999 DblSeven / IIf(True, 3, DecThree)
+1 516.584 1342.928 Lato 7.999 2,33333333333333
+1 22.016 1358.912 Lato 7.999 DblSeven / IIf(False, 3, DecThree)
+1 516.584 1358.912 Lato 7.999 2,33333333333333
+1 22.016 1374.896 Lato 7.999 7 / IIf(True, 3, DecThree)
+1 516.584 1374.896 Lato 7.999 2,33333333333333
+1 22.016 1390.952 Lato 7.999 IIf(True, 3, DecThree)
+1 583.400 1390.952 Lato 7.999 3
+1 22.016 1406.936 Lato 7.999 IIf(False, 3, DecThree)
+1 583.400 1406.936 Lato 7.999 3
+1 22.016 1422.920 Lato 7.999 Sum(A, DecSome) / IIf(.. = 0, 1, Sum(A, DecSome))
+1 583.400 1422.920 Lato 7.999 1
+1 22.016 1438.904 Lato 7.999 1 / IIf(Sum(A, DecZero) = 0, 1, Sum(A, DecZero))
+1 583.400 1438.904 Lato 7.999 1
+1 22.016 1454.960 Lato 7.999 IntSeven / IIf(Sum(A, IntZero) = 0, 3, Sum(A, IntZero))
+1 516.584 1454.960 Lato 7.999 2,33333333333333
+1 22.016 1470.944 Lato 7.999 DecSeven / IIf(Sum(A, DecZero) = 0, 3, Sum(A, DecZero))
+1 451.640 1470.944 Lato 7.999 2,3333333333333333333333333333
+1 22.016 1486.928 Lato 7.999 IIf(True, Dec, 0) * 100
+1 553.736 1486.928 Lato 7.999 123450,0
+1 22.016 1502.912 Lato 7.999 IIf(True, Dec, 0) + 1
+1 451.640 1278.920 Lato 7.999 2,3333333333333333333333333333
+1 563.024 1502.912 Lato 7.999 1235,5
+1 22.016 1278.920 Lato 7.999 DecSeven / IIf(True, 3, DecThree)
+1 22.016 1262.936 Lato 7.999 no Format IIf(True, Nothing, Dec)
+1 549.560 1038.944 Lato 7.999 15-3-2026
+1 22.016 1054.928 Lato 7.999 d IIf(True, Nothing, Dec)
+1 22.016 1070.912 Lato 7.999 no Format IIf(True, Decimal 1234.5)
+1 563.024 1070.912 Lato 7.999 1234,5
+1 22.016 1086.896 Lato 7.999 no Format Decimal 1234.5 itself
+1 563.024 1086.896 Lato 7.999 1234,5
+1 22.016 1102.952 Lato 7.999 no Format IIf(True, Double 1234.5)
+1 563.024 1102.952 Lato 7.999 1234,5
+1 22.016 1118.936 Lato 7.999 no Format Double 1234.5 itself
+1 563.024 1118.936 Lato 7.999 1234,5
+1 22.016 1134.920 Lato 7.999 no Format IIf(True, Int32 1234)
+1 569.432 1134.920 Lato 7.999 1234
+1 22.016 1150.904 Lato 7.999 no Format Int32 1234 itself
+1 569.432 1150.904 Lato 7.999 1234
+1 22.016 1166.960 Lato 7.999 no Format IIf(True, String abc)
+1 261.992 1166.960 Lato 7.999 abc
+1 22.016 1182.944 Lato 7.999 no Format String abc itself
+1 261.992 1182.944 Lato 7.999 abc
+1 22.016 1198.928 Lato 7.999 no Format IIf(True, Boolean true)
+1 261.992 1198.928 Lato 7.999 True
+1 22.016 1214.912 Lato 7.999 no Format Boolean true itself
+1 261.992 1214.912 Lato 7.999 True
+1 22.016 1230.896 Lato 7.999 no Format IIf(True, DateTime 2026-03-15 14:30:05)
+1 515.720 1230.896 Lato 7.999 15-3-2026 14:30:05
+1 22.016 1246.952 Lato 7.999 no Format DateTime 2026-03-15 14:30:05 itself
+1 515.720 1246.952 Lato 7.999 15-3-2026 14:30:05
+1 22.016 1518.896 Lato 7.999 IIf(True, Dec, 0) & |
+1 261.992 1518.896 Lato 7.999 1234,5|
+1 22.016 1534.952 Lato 7.999 CStr(IIf(True, Dec, 0))
+1 261.992 1790.912 Lato 7.999 no
+1 22.016 1806.896 Lato 7.999 IIf(String True, yes, no)
+1 261.992 1806.896 Lato 7.999 yes
+1 22.016 1822.952 Lato 7.999 IIf(String abc, yes, no)
+1 261.992 1822.952 Lato 7.999 #Error
+1 22.016 1838.936 Lato 7.999 IIf(String 12, yes, no)
+1 261.992 1838.936 Lato 7.999 yes
+1 22.016 1854.920 Lato 7.999 IIf(String 0, yes, no)
+1 261.992 1854.920 Lato 7.999 no
+1 22.016 1870.904 Lato 7.999 IIf(String empty, yes, no)
+1 261.992 1870.904 Lato 7.999 #Error
+1 22.016 1886.960 Lato 7.999 IIf(null Decimal, yes, no)
+1 261.992 1886.960 Lato 7.999 no
+1 22.016 1902.944 Lato 7.999 IIf(null String, yes, no)
+1 261.992 1902.944 Lato 7.999 no
+1 22.016 1918.928 Lato 7.999 IIf(null Boolean, yes, no)
+1 261.992 1918.928 Lato 7.999 no
+1 22.016 1934.912 Lato 7.999 IIf(DateTime, yes, no)
+1 261.992 1934.912 Lato 7.999 #Error
+1 22.016 1950.896 Lato 7.999 DecZero = IntZero as a value
+1 261.992 1950.896 Lato 7.999 True
+1 22.016 1966.952 Lato 7.999 shown unless Hidden DecZero = IntZero
+1 22.016 1982.936 Lato 7.999 Text = TextUpper as a value
+1 261.992 1982.936 Lato 7.999 False
+1 22.016 1998.920 Lato 7.999 shown unless Hidden Text = TextUpper
+1 261.992 1998.920 Lato 7.999 shown
+1 22.016 2014.904 Lato 7.999 IIf(True, True, False) as a value
+1 22.016 1790.912 Lato 7.999 IIf(Decimal 0.00, yes, no)
+1 261.992 1774.928 Lato 7.999 yes
+1 22.016 1774.928 Lato 7.999 IIf(Double 0.5, yes, no)
+1 261.992 1758.944 Lato 7.999 yes
+1 261.992 1534.952 Lato 7.999 1234,5
+1 22.016 1550.936 Lato 7.999 IIf(True, Nothing, 1) * 100
+1 583.400 1550.936 Lato 7.999 0
+1 22.016 1566.920 Lato 7.999 IIf(True, Nothing, 1) + 1
+1 583.400 1566.920 Lato 7.999 1
+1 22.016 1582.904 Lato 7.999 IIf(True, Nothing, 1) & |
+1 261.992 1582.904 Lato 7.999 |
+1 22.016 1598.960 Lato 7.999 CStr(IIf(True, Nothing, 1)) & |
+1 261.992 1598.960 Lato 7.999 |
+1 22.016 1614.944 Lato 7.999 CStr(IIf(True, Yes, No))
+1 261.992 1614.944 Lato 7.999 True
+1 22.016 1630.928 Lato 7.999 IIf(False, 1, IIf(True, 2, 3))
+1 583.400 1630.928 Lato 7.999 2
+1 22.016 1038.944 Lato 7.999 d DateTime 2026-03-15 14:30:05 itself
+1 22.016 1646.912 Lato 7.999 IIf(IIf(True, False, True), 1, 2)
+1 22.016 1662.896 Lato 7.999 IIf(True, Dec, 0) f2 nl-NL
+1 558.344 1662.896 Lato 7.999 1234,50
+1 22.016 1678.952 Lato 7.999 IIf(True, Dec, 0) * 100 f2 nl-NL
+1 549.056 1678.952 Lato 7.999 123450,00
+1 22.016 1694.936 Lato 7.999 IIf(Int32 0, yes, no)
+1 261.992 1694.936 Lato 7.999 no
+1 22.016 1710.920 Lato 7.999 IIf(Int32 1, yes, no)
+1 261.992 1710.920 Lato 7.999 yes
+1 22.016 1726.904 Lato 7.999 IIf(Int32 -1, yes, no)
+1 261.992 1726.904 Lato 7.999 yes
+1 22.016 1742.960 Lato 7.999 IIf(Int32 2, yes, no)
+1 261.992 1742.960 Lato 7.999 yes
+1 22.016 1758.944 Lato 7.999 IIf(Decimal 0.5, yes, no)
+1 583.400 1646.912 Lato 7.999 2
+1 549.560 1022.960 Lato 7.999 15-3-2026
+1 22.016 1022.960 Lato 7.999 d IIf(True, DateTime 2026-03-15 14:30:05)
+1 261.992 1006.904 Lato 7.999 True
+1 558.344 286.904 Lato 7.999 1234,50
+1 22.016 302.960 Lato 7.999 f2 IIf(True, Int32 1234)
+1 558.344 302.960 Lato 7.999 1234,00
+1 22.016 318.944 Lato 7.999 f2 Int32 1234 itself
+1 558.344 318.944 Lato 7.999 1234,00
+1 22.016 334.928 Lato 7.999 f2 IIf(True, String abc)
+1 261.992 334.928 Lato 7.999 abc
+1 22.016 350.912 Lato 7.999 f2 String abc itself
+1 261.992 350.912 Lato 7.999 abc
+1 22.016 366.896 Lato 7.999 f2 IIf(True, Boolean true)
+1 261.992 366.896 Lato 7.999 True
+1 22.016 382.952 Lato 7.999 f2 Boolean true itself
+1 261.992 382.952 Lato 7.999 True
+1 22.016 398.936 Lato 7.999 f2 IIf(True, DateTime 2026-03-15 14:30:05)
+1 578.720 398.936 Lato 7.999 02
+1 22.016 414.920 Lato 7.999 f2 DateTime 2026-03-15 14:30:05 itself
+1 578.720 414.920 Lato 7.999 02
+1 22.016 430.904 Lato 7.999 f2 IIf(True, Nothing, Dec)
+1 22.016 446.960 Lato 7.999 n2 IIf(True, Decimal 1234.5)
+1 556.472 446.960 Lato 7.999 1.234,50
+1 22.016 462.944 Lato 7.999 n2 Decimal 1234.5 itself
+1 556.472 462.944 Lato 7.999 1.234,50
+1 22.016 478.928 Lato 7.999 n2 IIf(True, Double 1234.5)
+1 556.472 478.928 Lato 7.999 1.234,50
+1 22.016 494.912 Lato 7.999 n2 Double 1234.5 itself
+1 556.472 494.912 Lato 7.999 1.234,50
+1 22.016 286.904 Lato 7.999 f2 Double 1234.5 itself
+1 558.344 270.920 Lato 7.999 1234,50
+1 22.016 270.920 Lato 7.999 f2 IIf(True, Double 1234.5)
+1 558.344 254.936 Lato 7.999 1234,50
+1 261.992 30.944 Lato 7.999 #Error
+1 22.016 46.928 Lato 7.999 IIf(D = 0, Nothing, A / D) Decimal f2 nl-NL
+1 261.992 46.928 Lato 7.999 #Error
+1 22.016 62.912 Lato 7.999 IIf(D = 0, Nothing, A / D) Double
+1 22.016 78.896 Lato 7.999 IIf(D = 0, Nothing, A / D) Double f2 nl-NL
+1 22.016 94.952 Lato 7.999 IIf(D = 0, Nothing, A / D) Int32
+1 22.016 110.936 Lato 7.999 IIf(D = 0, Nothing, A / D) Int32 f2 nl-NL
+1 22.016 126.920 Lato 7.999 IIf(D = 0, Nothing, A / D) Decimal, D 3
+1 451.640 126.920 Lato 7.999 2,3333333333333333333333333333
+1 22.016 510.896 Lato 7.999 n2 IIf(True, Int32 1234)
+1 22.016 142.904 Lato 7.999 IIf(D = 0, Nothing, A / D) Decimal, D 3 f2 nl-NL
+1 22.016 158.960 Lato 7.999 IIf(True, 1, Text + 7) (Text abc)
+1 261.992 158.960 Lato 7.999 #Error
+1 22.016 174.944 Lato 7.999 IIf(False, Text + 7, 1)
+1 261.992 174.944 Lato 7.999 #Error
+1 22.016 190.928 Lato 7.999 IIf(True, 1, DecSeven / DecZero)
+1 261.992 190.928 Lato 7.999 #Error
+1 22.016 206.912 Lato 7.999 IIf(True, 1, IntSeven / IntZero)
+1 583.400 206.912 Lato 7.999 1
+1 22.016 222.896 Lato 7.999 IIf(Text + 7 = 0, 1, 2)
+1 261.992 222.896 Lato 7.999 #Error
+1 22.016 238.952 Lato 7.999 f2 IIf(True, Decimal 1234.5)
+1 558.344 238.952 Lato 7.999 1234,50
+1 22.016 254.936 Lato 7.999 f2 Decimal 1234.5 itself
+1 572.240 142.904 Lato 7.999 2,33
+1 261.992 2014.904 Lato 7.999 True
+1 556.472 510.896 Lato 7.999 1.234,00
+1 556.472 526.952 Lato 7.999 1.234,00
+1 22.016 798.896 Lato 7.999 0.00 Boolean true itself
+1 261.992 798.896 Lato 7.999 True
+1 22.016 814.952 Lato 7.999 0.00 IIf(True, DateTime 2026-03-15 14:30:05)
+1 572.168 814.952 Lato 7.999 0.00
+1 22.016 830.936 Lato 7.999 0.00 DateTime 2026-03-15 14:30:05 itself
+1 572.168 830.936 Lato 7.999 0.00
+1 22.016 846.920 Lato 7.999 0.00 IIf(True, Nothing, Dec)
+1 22.016 862.904 Lato 7.999 d IIf(True, Decimal 1234.5)
+1 565.760 862.904 Lato 7.999 #Error
+1 22.016 878.960 Lato 7.999 d Decimal 1234.5 itself
+1 565.760 878.960 Lato 7.999 #Error
+1 22.016 894.944 Lato 7.999 d IIf(True, Double 1234.5)
+1 565.760 894.944 Lato 7.999 #Error
+1 22.016 910.928 Lato 7.999 d Double 1234.5 itself
+1 565.760 910.928 Lato 7.999 #Error
+1 22.016 926.912 Lato 7.999 d IIf(True, Int32 1234)
+1 569.432 926.912 Lato 7.999 1234
+1 22.016 942.896 Lato 7.999 d Int32 1234 itself
+1 569.432 942.896 Lato 7.999 1234
+1 22.016 958.952 Lato 7.999 d IIf(True, String abc)
+1 261.992 958.952 Lato 7.999 abc
+1 22.016 974.936 Lato 7.999 d String abc itself
+1 261.992 974.936 Lato 7.999 abc
+1 22.016 990.920 Lato 7.999 d IIf(True, Boolean true)
+1 261.992 990.920 Lato 7.999 True
+1 22.016 1006.904 Lato 7.999 d Boolean true itself
+1 261.992 782.912 Lato 7.999 True
+1 22.016 782.912 Lato 7.999 0.00 IIf(True, Boolean true)
+1 261.992 766.928 Lato 7.999 abc
+1 22.016 766.928 Lato 7.999 0.00 String abc itself
+1 22.016 542.936 Lato 7.999 n2 IIf(True, String abc)
+1 261.992 542.936 Lato 7.999 abc
+1 22.016 558.920 Lato 7.999 n2 String abc itself
+1 261.992 558.920 Lato 7.999 abc
+1 22.016 574.904 Lato 7.999 n2 IIf(True, Boolean true)
+1 261.992 574.904 Lato 7.999 True
+1 22.016 590.960 Lato 7.999 n2 Boolean true itself
+1 261.992 590.960 Lato 7.999 True
+1 22.016 606.944 Lato 7.999 n2 IIf(True, DateTime 2026-03-15 14:30:05)
+1 578.936 606.944 Lato 7.999 n2
+1 22.016 622.928 Lato 7.999 n2 DateTime 2026-03-15 14:30:05 itself
+1 578.936 622.928 Lato 7.999 n2
+1 22.016 638.912 Lato 7.999 n2 IIf(True, Nothing, Dec)
+1 22.016 526.952 Lato 7.999 n2 Int32 1234 itself
+1 558.344 654.896 Lato 7.999 1234,50
+1 22.016 670.952 Lato 7.999 0.00 Decimal 1234.5 itself
+1 558.344 670.952 Lato 7.999 1234,50
+1 22.016 686.936 Lato 7.999 0.00 IIf(True, Double 1234.5)
+1 558.344 686.936 Lato 7.999 1234,50
+1 22.016 702.920 Lato 7.999 0.00 Double 1234.5 itself
+1 558.344 702.920 Lato 7.999 1234,50
+1 22.016 718.904 Lato 7.999 0.00 IIf(True, Int32 1234)
+1 558.344 718.904 Lato 7.999 1234,00
+1 22.016 734.960 Lato 7.999 0.00 Int32 1234 itself
+1 558.344 734.960 Lato 7.999 1234,00
+1 22.016 750.944 Lato 7.999 0.00 IIf(True, String abc)
+1 261.992 750.944 Lato 7.999 abc
+1 22.016 654.896 Lato 7.999 0.00 IIf(True, Decimal 1234.5)
+1 22.016 2030.960 Lato 7.999 shown unless Hidden IIf(True, True, False)

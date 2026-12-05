@@ -13,7 +13,7 @@ internal static class RdlInputLimits
     /// element past it, and the elements inside it are not read.</summary>
     public const int MaxDepth = 256;
 
-    /// <summary>The deepest nesting of operators and brackets in one expression: 256. Deeper is
+    /// <summary>The deepest nesting of operators, brackets and <c>IIf</c> in one expression: 256. Deeper is
     /// <see cref="RdlErrorCodes.Unsupported.Expression"/> at the place it is reached.</summary>
     public const int MaxExpressionDepth = 256;
 }

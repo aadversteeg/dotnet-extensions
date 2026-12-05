@@ -1,0 +1,90 @@
+1 22.016 30.944 Lato 7.999 Sum(IIf(A = 0, 1, A), DecPart)
+1 22.016 542.936 Lato 7.999 Sum(IIf(A = 0, 1, A), IntPart) f2 nl-NL
+1 511.904 526.952 Lato 7.999 0.428571428571429
+1 22.016 526.952 Lato 7.999 Sum(IIf(A = 0, 1, A), IntPart) / 7
+1 583.400 510.896 Lato 7.999 3
+1 22.016 510.896 Lato 7.999 Sum(IIf(A = 0, 1, A), IntPart)
+1 572.240 494.912 Lato 7.999 2,00
+1 22.016 494.912 Lato 7.999 Sum(A, DblPart) f2 nl-NL
+1 511.904 478.928 Lato 7.999 0.285714285714286
+1 572.240 542.936 Lato 7.999 3,00
+1 22.016 478.928 Lato 7.999 Sum(A, DblPart) / 7
+1 22.016 462.944 Lato 7.999 Sum(A, DblPart)
+1 572.240 446.960 Lato 7.999 2,00
+1 22.016 446.960 Lato 7.999 Sum(IIf(A = 0, 0, A), DblPart) f2 nl-NL
+1 511.904 430.904 Lato 7.999 0.285714285714286
+1 22.016 430.904 Lato 7.999 Sum(IIf(A = 0, 0, A), DblPart) / 7
+1 583.400 414.920 Lato 7.999 2
+1 22.016 414.920 Lato 7.999 Sum(IIf(A = 0, 0, A), DblPart)
+1 572.240 398.936 Lato 7.999 2,00
+1 583.400 462.944 Lato 7.999 2
+1 22.016 558.920 Lato 7.999 Sum(IIf(A = 0, A + 1, A), IntPart)
+1 583.400 558.920 Lato 7.999 3
+1 22.016 574.904 Lato 7.999 Sum(IIf(A = 0, A + 1, A), IntPart) / 7
+1 511.904 718.904 Lato 7.999 0.285714285714286
+1 22.016 718.904 Lato 7.999 Sum(A, IntPart) / 7
+1 583.400 702.920 Lato 7.999 2
+1 22.016 702.920 Lato 7.999 Sum(A, IntPart)
+1 572.240 686.936 Lato 7.999 2,00
+1 22.016 686.936 Lato 7.999 Sum(IIf(A = 0, 0, A), IntPart) f2 nl-NL
+1 511.904 670.952 Lato 7.999 0.285714285714286
+1 22.016 670.952 Lato 7.999 Sum(IIf(A = 0, 0, A), IntPart) / 7
+1 583.400 654.896 Lato 7.999 2
+1 22.016 654.896 Lato 7.999 Sum(IIf(A = 0, 0, A), IntPart)
+1 572.240 638.912 Lato 7.999 2,00
+1 22.016 638.912 Lato 7.999 Sum(IIf(A = 0, Nothing, A), IntPart) f2 nl-NL
+1 511.904 622.928 Lato 7.999 0.285714285714286
+1 22.016 622.928 Lato 7.999 Sum(IIf(A = 0, Nothing, A), IntPart) / 7
+1 583.400 606.944 Lato 7.999 2
+1 22.016 606.944 Lato 7.999 Sum(IIf(A = 0, Nothing, A), IntPart)
+1 572.240 590.960 Lato 7.999 3,00
+1 22.016 590.960 Lato 7.999 Sum(IIf(A = 0, A + 1, A), IntPart) f2 nl-NL
+1 511.904 574.904 Lato 7.999 0.428571428571429
+1 22.016 398.936 Lato 7.999 Sum(IIf(A = 0, Nothing, A), DblPart) f2 nl-NL
+1 511.904 382.952 Lato 7.999 0.285714285714286
+1 22.016 382.952 Lato 7.999 Sum(IIf(A = 0, Nothing, A), DblPart) / 7
+1 583.400 366.896 Lato 7.999 2
+1 261.992 174.944 Lato 7.999 #Error
+1 22.016 174.944 Lato 7.999 Sum(IIf(A = 0, 0, A), DecPart)
+1 572.240 158.960 Lato 7.999 2,00
+1 22.016 158.960 Lato 7.999 Sum(IIf(A = 0, Nothing, A), DecPart) f2 nl-NL
+1 451.568 142.904 Lato 7.999 0.2857142857142857142857142857
+1 22.016 142.904 Lato 7.999 Sum(IIf(A = 0, Nothing, A), DecPart) / 7
+1 572.168 126.920 Lato 7.999 2.00
+1 22.016 126.920 Lato 7.999 Sum(IIf(A = 0, Nothing, A), DecPart)
+1 572.240 110.936 Lato 7.999 3,00
+1 22.016 110.936 Lato 7.999 Sum(IIf(A = 0, A + 1, A), DecPart) f2 nl-NL
+1 451.568 94.952 Lato 7.999 0.4285714285714285714285714286
+1 22.016 94.952 Lato 7.999 Sum(IIf(A = 0, A + 1, A), DecPart) / 7
+1 572.168 78.896 Lato 7.999 3.00
+1 22.016 78.896 Lato 7.999 Sum(IIf(A = 0, A + 1, A), DecPart)
+1 261.992 62.912 Lato 7.999 #Error
+1 22.016 62.912 Lato 7.999 Sum(IIf(A = 0, 1, A), DecPart) f2 nl-NL
+1 261.992 46.928 Lato 7.999 #Error
+1 22.016 46.928 Lato 7.999 Sum(IIf(A = 0, 1, A), DecPart) / 7
+1 261.992 30.944 Lato 7.999 #Error
+1 22.016 190.928 Lato 7.999 Sum(IIf(A = 0, 0, A), DecPart) / 7
+1 22.016 734.960 Lato 7.999 Sum(A, IntPart) f2 nl-NL
+1 261.992 190.928 Lato 7.999 #Error
+1 261.992 206.912 Lato 7.999 #Error
+1 22.016 366.896 Lato 7.999 Sum(IIf(A = 0, Nothing, A), DblPart)
+1 572.240 350.912 Lato 7.999 3,00
+1 22.016 350.912 Lato 7.999 Sum(IIf(A = 0, A + 1, A), DblPart) f2 nl-NL
+1 511.904 334.928 Lato 7.999 0.428571428571429
+1 22.016 334.928 Lato 7.999 Sum(IIf(A = 0, A + 1, A), DblPart) / 7
+1 583.400 318.944 Lato 7.999 3
+1 22.016 318.944 Lato 7.999 Sum(IIf(A = 0, A + 1, A), DblPart)
+1 572.240 302.960 Lato 7.999 3,00
+1 22.016 302.960 Lato 7.999 Sum(IIf(A = 0, 1, A), DblPart) f2 nl-NL
+1 511.904 286.904 Lato 7.999 0.428571428571429
+1 22.016 286.904 Lato 7.999 Sum(IIf(A = 0, 1, A), DblPart) / 7
+1 583.400 270.920 Lato 7.999 3
+1 22.016 270.920 Lato 7.999 Sum(IIf(A = 0, 1, A), DblPart)
+1 572.240 254.936 Lato 7.999 2,00
+1 22.016 254.936 Lato 7.999 Sum(A, DecPart) f2 nl-NL
+1 451.568 238.952 Lato 7.999 0.2857142857142857142857142857
+1 22.016 238.952 Lato 7.999 Sum(A, DecPart) / 7
+1 572.168 222.896 Lato 7.999 2.00
+1 22.016 222.896 Lato 7.999 Sum(A, DecPart)
+1 22.016 206.912 Lato 7.999 Sum(IIf(A = 0, 0, A), DecPart) f2 nl-NL
+1 572.240 734.960 Lato 7.999 2,00

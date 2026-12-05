@@ -77,6 +77,27 @@ public class EvaluationRuleTests
         problems.Should().OnlyContain(problem => problem.Message.EndsWith('.') && (string)problem.Metadata![ErrorMetadataKeys.SourceFile]! == "test.rdlc");
     }
 
+    [Theory]
+    [InlineData("=IIf(Sum(Fields!X.Value, \"Other\") = 0, 1, 2)")]
+    [InlineData("=IIf(True, Sum(Fields!X.Value, \"Other\"), 2)")]
+    [InlineData("=IIf(True, 1, CountRows(\"Other\"))")]
+    public void A_dataset_an_IIf_uses_must_be_given(string value)
+    {
+        var text = Report(Box(value), DataSets(DataSet("Lines", LineFields), DataSet("Other", "X")));
+        Problems(text, With(Six)).Select(problem => (problem.Code, ValueOf(problem))).Should().Equal((RdlErrorCodes.Data.DataSet, "Other"));
+    }
+
+    [Theory]
+    [InlineData("=IIf(2147483647 + 1 = 0, 1, 2)")]
+    [InlineData("=IIf(True, 2147483647 + 1, 2)")]
+    [InlineData("=IIf(True, 1, 2147483647 + 1)")]
+    public void A_constant_past_its_range_inside_IIf_is_refused(string value)
+    {
+        var evaluation = EvaluationTests.Evaluate(Report(Textbox(value)), new RdlData());
+        evaluation.Result.Error.Parts().Single().Code.Should().Be(RdlErrorCodes.Invalid.Expression);
+        ValueOf(evaluation.Result.Error.Parts().Single()).Should().Be("Integer");
+    }
+
     [Fact]
     public void A_dataset_the_report_does_not_use_need_not_be_given()
     {
@@ -310,6 +331,11 @@ public class EvaluationRuleTests
     [InlineData("=False", "Shown")]
     [InlineData("=Nothing", "Shown")]
     [InlineData("=First(Fields!Kind.Value) = \"b\"", "Expression")]
+    [InlineData("=First(Fields!Kind.Value) = \"B\"", "Shown")]
+    [InlineData("=First(Fields!Price.Value) * 2 = 3", "Expression")]
+    [InlineData("=IIf(True, True, False)", "Expression")]
+    [InlineData("=IIf(First(Fields!Qty.Value), Nothing, True)", "Shown")]
+    [InlineData("=False Or First(Fields!Qty.Value) = 2", "Expression")]
     public void Hidden_keeps_how_an_item_is_hidden(string hidden, string expectedName)
     {
         var expected = Enum.Parse<RdlHiding>(expectedName);
@@ -328,12 +354,37 @@ public class EvaluationRuleTests
     [InlineData("=First(Fields!Qty.Value)", "Integer")]
     [InlineData("=\"True\"", "String")]
     [InlineData("=First(Fields!Kind.Value) * 2", "Input string")]
+    [InlineData("=IIf(True, 1, 2)", "Integer")]
+    [InlineData("=1 Or 2", "Integer")]
+    [InlineData("=IIf(True, True, First(Fields!Kind.Value) * 2)", "Input string")]
     public void A_hidden_that_gives_no_boolean_or_fails_ends_the_evaluation(string hidden, string message)
     {
         var text = Report(Box("x", Hidden(hidden)), LinesDataSet);
         var problem = Problems(text, With(Six)).Should().ContainSingle().Subject;
         problem.ShouldBe(RdlErrorCodes.Invalid.Expression, At(text, hidden.Replace("&", "&amp;", StringComparison.Ordinal)));
         problem.Message.Should().Contain("Box").And.Contain(message);
+    }
+
+    /// <summary>One comparison, two uses: what a comparison prints as a value is what it does as <c>Hidden</c>
+    /// (README of the reference: "a comparison in Hidden and in a value are known to agree").</summary>
+    [Theory]
+    [InlineData("=First(Fields!Price.Value) * 2 = 3")]
+    [InlineData("=First(Fields!Price.Value) * 2 = 4")]
+    [InlineData("=First(Fields!Kind.Value) = \"B\"")]
+    [InlineData("=First(Fields!Kind.Value) = \"b\"")]
+    [InlineData("=First(Fields!Weight.Value) * 4 = 1")]
+    [InlineData("=First(Fields!Qty.Value) = \"2\"")]
+    [InlineData("=First(Fields!Qty.Value) = Nothing")]
+    [InlineData("=Nothing = 0")]
+    [InlineData("=IIf(First(Fields!Qty.Value) = 2, True, False)")]
+    [InlineData("=First(Fields!Qty.Value) = 3 Or First(Fields!Kind.Value) = \"b\"")]
+    [InlineData("=First(Fields!Qty.Value) = 3 Or First(Fields!Kind.Value) = \"a\"")]
+    public void A_comparison_hides_as_it_prints(string expression)
+    {
+        var report = Evaluated(Report(Box(expression, name: "Value") + Box("x", Hidden(expression), "Hidden"), LinesDataSet), With(Six));
+        var printed = ((RdlEvaluatedTextbox)report.Body[0]).Text;
+        printed.Should().BeOneOf("True", "False");
+        report.Body[1].Hiding.Should().Be(printed == "True" ? RdlHiding.Expression : RdlHiding.Shown);
     }
 
     [Fact]
@@ -415,6 +466,58 @@ public class EvaluationRuleTests
     {
         var text = Report(Box("body"), "<ReportParameters><ReportParameter Name=\"T\"><DataType>String</DataType></ReportParameter></ReportParameters><Page><PageHeader><Height>1in</Height><ReportItems>" + Box("=\"head \" & Parameters!T.Value", name: "H") + "</ReportItems></PageHeader></Page>");
         Texts(Evaluated(text, new RdlData { Parameters = [new RdlParameter("T", "t")] })).Should().Equal("head t", "body");
+    }
+
+    // ---- IIf and Or wherever an expression stands -----------------------------------------------------------------
+
+    private static string Filter(string expression, string value) =>
+        $"<Filters><Filter><FilterExpression>{expression.Replace("&", "&amp;", StringComparison.Ordinal)}</FilterExpression><Operator>Equal</Operator><FilterValues><FilterValue>{value}</FilterValue></FilterValues></Filter></Filters>";
+
+    [Theory]
+    [InlineData("=IIf(Fields!Qty.Value = 2 Or Fields!Qty.Value = 6, \"keep\", \"drop\")", "keep", "2/8")]
+    [InlineData("=Fields!Kind.Value", "=IIf(False, \"a\", \"b\")", "3/9")]
+    [InlineData("=Fields!Qty.Value = 1 Or Fields!Qty.Value = 4", "=True", "2/5")]
+    [InlineData("=Fields!Qty.Value", "=IIf(True, 3, 4) Or 2", "1/3")]
+    public void IIf_and_Or_in_a_filter_expression_and_value(string expression, string value, string expected)
+    {
+        var text = Report(Tablix(Row(Cell("=CountRows() & \"/\" & Sum(Fields!Qty.Value)", "C")), Static, Filter(expression, value)), LinesDataSet);
+        Texts(Evaluated(text, With(Six))).Should().Equal(expected);
+    }
+
+    [Fact]
+    public void IIf_and_Or_in_a_row_hidden()
+    {
+        var member = "<TablixMember><Group Name=\"Details\" />" + Hidden("=IIf(Fields!Qty.Value = 4 Or Fields!Kind.Value = \"a\", True, False)") + "</TablixMember>";
+        var text = Report(Tablix(Row(Cell("=Fields!Qty.Value", "D")), member), LinesDataSet);
+        Texts(Evaluated(text, With(Six))).Should().Equal("2", "1", "6");
+    }
+
+    [Theory]
+    [InlineData("=IIf(Fields!Qty.Value = 2 Or Fields!Qty.Value = 6, \"x\", \"y\")", "b=8", "a=13")]
+    [InlineData("=Fields!Qty.Value = 2 Or Fields!Qty.Value = 6", "b=8", "a=13")]
+    public void IIf_and_Or_in_a_group_expression(string expression, string first, string second)
+    {
+        var text = Report(Tablix(Row(Cell("=First(Fields!Kind.Value) & \"=\" & Sum(Fields!Qty.Value)", "G")), Group(expression, Static)), LinesDataSet);
+        Texts(Evaluated(text, With(Six))).Should().Equal(first, second);
+    }
+
+    [Fact]
+    public void IIf_and_Or_in_a_subreport_parameter()
+    {
+        var text = Report("<Subreport Name=\"S\"><ReportName>Lines</ReportName><Parameters><Parameter Name=\"Choice\"><Value>=IIf(Sum(Fields!Qty.Value) = 21, \"yes\", \"no\")</Value></Parameter><Parameter Name=\"Either\"><Value>=False Or Sum(Fields!Qty.Value) = 21</Value></Parameter></Parameters></Subreport>", LinesDataSet);
+        var parameters = string.Concat(new[] { "Choice", "Either" }.Select(name => $"<ReportParameter Name=\"{name}\"><DataType>String</DataType></ReportParameter>"));
+        var definition = Read(Report(Box("=Parameters!Choice.Value & \"|\" & Parameters!Either.Value", name: "P"), $"<ReportParameters>{parameters}</ReportParameters>"));
+        var evaluation = EvaluationTests.Evaluate(text, With(Six) with { Subreports = [new RdlSubreport("Lines", definition, [])] });
+        var subreport = (RdlEvaluatedSubreport)evaluation.Result.Value.Body[0];
+        subreport.Parameters.Should().Equal(new RdlEvaluatedParameter("Choice", "yes"), new RdlEvaluatedParameter("Either", true));
+        evaluation.Warnings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void IIf_and_Or_in_a_page_header_with_a_parameter()
+    {
+        var text = Report(Box("body"), "<ReportParameters><ReportParameter Name=\"T\"><DataType>String</DataType></ReportParameter></ReportParameters><Page><PageHeader><Height>1in</Height><ReportItems>" + Box("=IIf(Parameters!T.Value = \"t\", \"head\", \"other\") & (False Or Parameters!T.Value = \"t\")", name: "H") + "</ReportItems></PageHeader></Page>");
+        Texts(Evaluated(text, new RdlData { Parameters = [new RdlParameter("T", "t")] })).Should().Equal("headTrue", "body");
     }
 
     [Fact]

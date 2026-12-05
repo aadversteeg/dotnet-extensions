@@ -52,6 +52,14 @@ internal enum RdlFunction
 /// <param name="ScopePosition">Where the scope's string starts; the call's position when there is no scope.</param>
 internal sealed record RdlCall(TextPosition Position, RdlFunction Function, RdlExpression? Argument, string? Scope, TextPosition ScopePosition) : RdlExpression(Position);
 
+/// <summary><c>IIf(condition, whenTrue, whenFalse)</c>: Visual Basic's function, which evaluates all three arguments
+/// before it gives the value of the one the condition takes.</summary>
+/// <param name="Position">Where the function's name starts.</param>
+/// <param name="Condition">The condition.</param>
+/// <param name="WhenTrue">The value when the condition is true.</param>
+/// <param name="WhenFalse">The value when the condition is false.</param>
+internal sealed record RdlIIf(TextPosition Position, RdlExpression Condition, RdlExpression WhenTrue, RdlExpression WhenFalse) : RdlExpression(Position);
+
 /// <summary><c>Not e</c>.</summary>
 internal sealed record RdlNot(TextPosition Position, RdlExpression Operand) : RdlExpression(Position);
 
@@ -75,6 +83,9 @@ internal enum RdlBinaryOperator
 
     /// <summary><c>=</c> (comparison).</summary>
     Equal,
+
+    /// <summary><c>Or</c>: logical on Booleans, bit by bit on numbers.</summary>
+    Or,
 }
 
 /// <summary>A binary operation; its position is that of its left operand, <paramref name="OperatorPosition"/> that of

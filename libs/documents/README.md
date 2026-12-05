@@ -502,9 +502,11 @@ dataset; `AutoRefresh`, `Author`, `Description`, `DataElementName`, `DataElement
 Expressions (values whose first character that is not a space is `=`; any other value is a constant, kept as written
 with its spaces, and a tab or line break before the `=` is refused) are parsed with Visual Basic's meaning: string and whole-number constants,
 `True`, `False`, `Nothing`, `vbNewLine`, `vbCrLf`; `Fields!Name.Value` and `Parameters!Name.Value`; `First` and
-`Sum` (with an optional scope), `CountRows`, `CStr`; `Not`, `*`, `/`, `+`, `-`, `&`, `=` and brackets. Another function
-or collection is `Documents.Rdl.Unsupported.Function`, another operator or literal
-`Documents.Rdl.Unsupported.Expression`, each at its place in the file, also inside an expression of several lines.
+`Sum` (with an optional scope), `CountRows`, `CStr`, `IIf`; `Not`, `*`, `/`, `+`, `-`, `&`, `=`, `Or` and brackets, bound
+as Visual Basic binds them (arithmetic, then `&`, then `=`, then `Not`, then `Or`). Another function (`Switch`,
+`Choose`, `IsNothing` …) or collection is `Documents.Rdl.Unsupported.Function`, another operator (`And`, `AndAlso`,
+`OrElse`, `<>`, `<`, `>` …) or literal `Documents.Rdl.Unsupported.Expression`, an `IIf` without exactly three arguments
+`Documents.Rdl.Invalid.Expression`, each at its place in the file, also inside an expression of several lines.
 White space around the `!` or the `.` of `Fields!Name.Value` and `Parameters!Name.Value` is
 `Documents.Rdl.Invalid.Expression`. Where an expression stands limits it further (`Unsupported.Expression`): in a page
 header or footer it holds constants and parameters only; a group expression and a filter hold no aggregate; an
@@ -523,7 +525,12 @@ The data of a report is an `RdlData`: its datasets (`RdlDataSet`: the column nam
 (`RdlParameter`: a name and a text or null). The evaluation follows what Microsoft's ReportViewer prints from the same
 definition and data, measured in `tools/reference/reportviewer` ("What the reference prints"): Visual Basic's
 late-bound operators (a whole number that leaves its range widens, `/` divides as Double unless a Decimal takes part,
-a null counts as 0 or the empty string), the aggregates over their scopes, groups in the order their keys first appear,
+a null and `Nothing` count as a zero of the other operand's type or the empty string, `=` in a value prints `True` or
+`False` in every language and decides `Hidden` by the same comparison, `Or` is logical on Booleans and bit by bit on
+numbers), `IIf` (its condition and both values evaluated before it takes one, so a value that fails, as a Decimal
+divided by zero, fails the `IIf` even when it is not taken; an Int32 or Double divided by zero gives infinity and does
+not fail; the value taken keeps its type; the condition takes a Boolean, a number, a null or a string that reads as one
+of these), the aggregates over their scopes, groups in the order their keys first appear,
 filters, `Hidden`, and the formats of the subset in en-US and nl-NL. Values print by the report's languages with the
 engine's own tables, never by the caller's or the machine's culture. Before anything is evaluated the data is checked
 against the definition, every problem together: a dataset the report uses that the data lacks, a dataset that names a
@@ -546,7 +553,7 @@ with a string that holds a `T` before the time, a date at midnight or a null joi
 a Decimal quotient past the Decimal range gives in further arithmetic, sixteen hexadecimal digits from `&H8` on, a
 `Long` constant past its range, a system colour as background from an expression, `Transparent` as another colour than
 the background, the parameter checks on a default value, a Double field against an Integer parameter in a filter, a
-column's `Hidden`, and what a text run beside a failing one does. The choices the follow-up cases measured are tested
+column's `Hidden`, what a text run beside a failing one does, and `Or` of two nulls and of a string beside a null. The choices the follow-up cases measured are tested
 by case (`FollowUpDataCaseTests`).
 
 The codes: `Documents.Rdl.Invalid.Xml`, `.Schema`, `.Value`, `.Reference`, `.Expression` for a file that is not a
