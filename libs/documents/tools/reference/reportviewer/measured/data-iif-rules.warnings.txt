@@ -1,0 +1,7 @@
+Warning rsRuntimeErrorInExpression TextRun R101Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R101Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R102Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R102Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R103Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R103Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsInvalidFormatString TextRun R118Value.Paragraphs[0].TextRuns[0] The Format value for the textrun ‘R118Value.Paragraphs[0].TextRuns[0]’ is not valid. Format specifier was invalid.
+Warning rsInvalidFormatString TextRun R120Value.Paragraphs[0].TextRuns[0] The Format value for the textrun ‘R120Value.Paragraphs[0].TextRuns[0]’ is not valid. Format specifier was invalid.
+Warning rsInvalidFormatString TextRun R147Value.Paragraphs[0].TextRuns[0] The Format value for the textrun ‘R147Value.Paragraphs[0].TextRuns[0]’ is not valid. Format specifier was invalid.
+Warning rsInvalidFormatString TextRun R150Value.Paragraphs[0].TextRuns[0] The Format value for the textrun ‘R150Value.Paragraphs[0].TextRuns[0]’ is not valid. Format specifier was invalid.

@@ -1,0 +1,298 @@
+1 22.016 30.944 Lato 7.999 DecNull = Yes
+1 22.016 1710.920 Lato 7.999 False Or "0"
+1 261.992 1694.936 Lato 7.999 False
+1 22.016 1694.936 Lato 7.999 "0" Or False
+1 261.992 1678.952 Lato 7.999 #Error
+1 22.016 1678.952 Lato 7.999 "abc" Or True
+1 261.992 1662.896 Lato 7.999 #Error
+1 22.016 1662.896 Lato 7.999 True Or "abc"
+1 261.992 1646.912 Lato 7.999 #Error
+1 22.016 1646.912 Lato 7.999 "True" Or 1
+1 578.720 1630.928 Lato 7.999 15
+1 22.016 1630.928 Lato 7.999 "12" Or "3"
+1 583.400 1614.944 Lato 7.999 1
+1 22.016 1614.944 Lato 7.999 "0" Or 1
+1 578.720 1598.960 Lato 7.999 13
+1 22.016 1598.960 Lato 7.999 1 Or "12"
+1 261.992 1710.920 Lato 7.999 False
+1 578.720 1582.904 Lato 7.999 13
+1 22.016 1726.904 Lato 7.999 "12" Or False
+1 22.016 1742.960 Lato 7.999 "True" Or False
+1 578.720 1854.920 Lato 7.999 15
+1 22.016 1854.920 Lato 7.999 DecThree Or IntTwelve d
+1 511.904 1838.936 Lato 7.999 0.428571428571429
+1 22.016 1838.936 Lato 7.999 (1 Or 2) / 7
+1 583.400 1822.952 Lato 7.999 3
+1 22.016 1822.952 Lato 7.999 1 Or 2 d
+1 261.992 1806.896 Lato 7.999 True
+1 22.016 1806.896 Lato 7.999 TextNumber Or Yes
+1 261.992 1790.912 Lato 7.999 False
+1 22.016 1790.912 Lato 7.999 TextZero Or No
+1 578.720 1774.928 Lato 7.999 13
+1 22.016 1774.928 Lato 7.999 TextNumber Or IntOne
+1 261.992 1758.944 Lato 7.999 True
+1 22.016 1758.944 Lato 7.999 "False" Or True
+1 261.992 1742.960 Lato 7.999 True
+1 261.992 1726.904 Lato 7.999 True
+1 22.016 1582.904 Lato 7.999 "12" Or 1
+1 580.376 1566.920 Lato 7.999 -1
+1 22.016 1566.920 Lato 7.999 Not IntZero Or IntOne
+1 578.720 1390.952 Lato 7.999 14
+1 22.016 1390.952 Lato 7.999 2 Or 1 & 4 as 2 Or (1 & 4)
+1 578.720 1374.896 Lato 7.999 14
+1 22.016 1374.896 Lato 7.999 2 Or 1 & 4
+1 261.992 1358.912 Lato 7.999 16
+1 22.016 1358.912 Lato 7.999 1 & 2 Or 4 as 1 & (2 Or 4)
+1 578.720 1342.928 Lato 7.999 12
+1 22.016 1342.928 Lato 7.999 1 & 2 Or 4 as (1 & 2) Or 4
+1 578.720 1326.944 Lato 7.999 12
+1 22.016 1326.944 Lato 7.999 1 & 2 Or 4
+1 261.992 1310.960 Lato 7.999 False
+1 22.016 1310.960 Lato 7.999 2 Or 0 = 1 as (2 Or 0) = 1
+1 583.400 1294.904 Lato 7.999 2
+1 22.016 1294.904 Lato 7.999 2 Or 0 = 1 as 2 Or (0 = 1)
+1 583.400 1278.920 Lato 7.999 2
+1 22.016 1406.936 Lato 7.999 2 Or 1 & 4 as (2 Or 1) & 4
+1 261.992 1406.936 Lato 7.999 34
+1 22.016 1422.920 Lato 7.999 2 Or 1 + 1
+1 583.400 1422.920 Lato 7.999 2
+1 261.992 1550.936 Lato 7.999 True
+1 22.016 1550.936 Lato 7.999 Not IntZero = IntOne
+1 261.992 1534.952 Lato 7.999 True
+1 22.016 1534.952 Lato 7.999 IntOne & IntTwo = IntTwelve
+1 261.992 1518.896 Lato 7.999 33
+1 22.016 1518.896 Lato 7.999 IntOne + IntTwo & IntThree
+1 583.400 1502.912 Lato 7.999 9
+1 22.016 1870.904 Lato 7.999 (DecThree Or IntTwelve) / 7
+1 22.016 1502.912 Lato 7.999 3 * 2 Or 1 as 3 * (2 Or 1)
+1 22.016 1486.928 Lato 7.999 3 * 2 Or 1 as (3 * 2) Or 1
+1 583.400 1470.944 Lato 7.999 7
+1 22.016 1470.944 Lato 7.999 3 * 2 Or 1
+1 583.400 1454.960 Lato 7.999 4
+1 22.016 1454.960 Lato 7.999 2 Or 1 + 1 as (2 Or 1) + 1
+1 583.400 1438.904 Lato 7.999 2
+1 22.016 1438.904 Lato 7.999 2 Or 1 + 1 as 2 Or (1 + 1)
+1 583.400 1486.928 Lato 7.999 7
+1 516.512 1870.904 Lato 7.999 2.14285714285714
+1 22.016 1886.960 Lato 7.999 "12" Or 1 d
+1 578.720 1886.960 Lato 7.999 13
+1 558.272 2318.960 Lato 7.999 1234.50
+1 22.016 2318.960 Lato 7.999 0.00 IIf(True, Dec, Nothing)
+1 556.472 2302.904 Lato 7.999 1,234.50
+1 22.016 2302.904 Lato 7.999 n2 IIf(False, Nothing, Dec)
+1 22.016 2286.920 Lato 7.999 n2 IIf(False, Dec, Nothing)
+1 22.016 2270.936 Lato 7.999 n2 IIf(True, Nothing, Dec)
+1 556.472 2254.952 Lato 7.999 1,234.50
+1 22.016 2254.952 Lato 7.999 n2 IIf(True, Dec, Nothing)
+1 558.272 2238.896 Lato 7.999 1234.50
+1 22.016 2238.896 Lato 7.999 f2 IIf(False, Nothing, Dec)
+1 22.016 2222.912 Lato 7.999 f2 IIf(False, Dec, Nothing)
+1 22.016 2334.944 Lato 7.999 0.00 IIf(True, Nothing, Dec)
+1 22.016 2350.928 Lato 7.999 0.00 IIf(False, Dec, Nothing)
+1 22.016 2478.944 Lato 7.999 no Format IIf(False, Dec, Nothing)
+1 22.016 2462.960 Lato 7.999 no Format IIf(True, Nothing, Dec)
+1 562.952 2446.904 Lato 7.999 1234.5
+1 22.016 2446.904 Lato 7.999 no Format IIf(True, Dec, Nothing)
+1 565.760 2430.920 Lato 7.999 #Error
+1 22.016 2206.928 Lato 7.999 f2 IIf(True, Nothing, Dec)
+1 22.016 2430.920 Lato 7.999 d IIf(False, Nothing, Dec)
+1 22.016 2414.936 Lato 7.999 d IIf(False, Dec, Nothing)
+1 22.016 2398.952 Lato 7.999 d IIf(True, Nothing, Dec)
+1 565.760 2382.896 Lato 7.999 #Error
+1 22.016 2382.896 Lato 7.999 d IIf(True, Dec, Nothing)
+1 558.272 2366.912 Lato 7.999 1234.50
+1 22.016 2366.912 Lato 7.999 0.00 IIf(False, Nothing, Dec)
+1 22.016 1278.920 Lato 7.999 2 Or 0 = 1
+1 558.272 2190.944 Lato 7.999 1234.50
+1 261.992 2174.960 Lato 7.999 |
+1 22.016 2014.904 Lato 7.999 IIf(DateNull, yes, no)
+1 261.992 1998.920 Lato 7.999 no
+1 22.016 1998.920 Lato 7.999 IIf(DblNull, yes, no)
+1 261.992 1982.936 Lato 7.999 no
+1 22.016 1982.936 Lato 7.999 IIf(IntNull, yes, no)
+1 583.400 1966.952 Lato 7.999 1
+1 22.016 1966.952 Lato 7.999 (DblSeven) / 7
+1 565.760 1950.896 Lato 7.999 #Error
+1 22.016 1950.896 Lato 7.999 DblSeven d
+1 583.400 1934.912 Lato 7.999 1
+1 22.016 1934.912 Lato 7.999 (DecSeven) / 7
+1 565.760 1918.928 Lato 7.999 #Error
+1 22.016 1918.928 Lato 7.999 DecSeven d
+1 516.512 1902.944 Lato 7.999 1.85714285714286
+1 22.016 1902.944 Lato 7.999 ("12" Or 1) / 7
+1 261.992 2014.904 Lato 7.999 no
+1 22.016 2030.960 Lato 7.999 DecPointThree = DblPointOne + DblPointTwo
+1 261.992 2030.960 Lato 7.999 False
+1 22.016 2046.944 Lato 7.999 DblPointOne + DblPointTwo = DecPointThree
+1 22.016 2174.960 Lato 7.999 IIf(False, Nothing, Nothing) & |
+1 22.016 2158.904 Lato 7.999 IIf(False, Nothing, Nothing) f2
+1 261.992 2142.920 Lato 7.999 |
+1 22.016 2142.920 Lato 7.999 IIf(True, Nothing, Nothing) & |
+1 22.016 2126.936 Lato 7.999 IIf(True, Nothing, Nothing) f2
+1 22.016 2190.944 Lato 7.999 f2 IIf(True, Dec, Nothing)
+1 261.992 2110.952 Lato 7.999 True
+1 576.848 2094.896 Lato 7.999 0.3
+1 22.016 2094.896 Lato 7.999 DblPointOne + DblPointTwo
+1 261.992 2078.912 Lato 7.999 False
+1 22.016 2078.912 Lato 7.999 DblPointOne + DblPointTwo = DblPointThree
+1 261.992 2062.928 Lato 7.999 True
+1 22.016 2062.928 Lato 7.999 DecPointThree = DblPointThree
+1 261.992 2046.944 Lato 7.999 False
+1 22.016 2110.952 Lato 7.999 DecHalf = DblHalf
+1 261.992 1262.936 Lato 7.999 False
+1 22.016 1262.936 Lato 7.999 0 = 1 Or 1 as 0 = (1 Or 1)
+1 583.400 1246.952 Lato 7.999 1
+1 22.016 462.944 Lato 7.999 No = Nothing
+1 261.992 446.960 Lato 7.999 True
+1 22.016 446.960 Lato 7.999 Nothing = No
+1 261.992 430.904 Lato 7.999 True
+1 22.016 430.904 Lato 7.999 No = BoolNull
+1 261.992 414.920 Lato 7.999 True
+1 22.016 414.920 Lato 7.999 BoolNull = No
+1 261.992 398.936 Lato 7.999 True
+1 22.016 398.936 Lato 7.999 No = DateNull
+1 261.992 382.952 Lato 7.999 True
+1 22.016 382.952 Lato 7.999 DateNull = No
+1 261.992 366.896 Lato 7.999 True
+1 22.016 366.896 Lato 7.999 No = TextNull
+1 261.992 350.912 Lato 7.999 True
+1 22.016 350.912 Lato 7.999 TextNull = No
+1 261.992 462.944 Lato 7.999 True
+1 22.016 478.928 Lato 7.999 Nothing = True (constants)
+1 261.992 478.928 Lato 7.999 False
+1 22.016 494.912 Lato 7.999 True = Nothing (constants)
+1 22.016 622.928 Lato 7.999 Date = DecNull
+1 261.992 606.944 Lato 7.999 False
+1 22.016 606.944 Lato 7.999 DecNull = Date
+1 261.992 590.960 Lato 7.999 True
+1 22.016 590.960 Lato 7.999 DateMin = DateNull
+1 261.992 574.904 Lato 7.999 True
+1 22.016 574.904 Lato 7.999 DateNull = DateMin
+1 261.992 334.928 Lato 7.999 True
+1 261.992 558.920 Lato 7.999 False
+1 261.992 542.936 Lato 7.999 False
+1 22.016 542.936 Lato 7.999 DateNull = Date
+1 261.992 526.952 Lato 7.999 True
+1 22.016 526.952 Lato 7.999 False = Nothing (constants)
+1 261.992 510.896 Lato 7.999 True
+1 22.016 510.896 Lato 7.999 Nothing = False (constants)
+1 261.992 494.912 Lato 7.999 False
+1 22.016 558.920 Lato 7.999 Date = DateNull
+1 261.992 622.928 Lato 7.999 False
+1 22.016 334.928 Lato 7.999 No = DblNull
+1 22.016 318.944 Lato 7.999 DblNull = No
+1 261.992 142.904 Lato 7.999 False
+1 22.016 142.904 Lato 7.999 Yes = TextNull
+1 261.992 126.920 Lato 7.999 False
+1 22.016 126.920 Lato 7.999 TextNull = Yes
+1 261.992 110.936 Lato 7.999 False
+1 22.016 110.936 Lato 7.999 Yes = DblNull
+1 261.992 94.952 Lato 7.999 False
+1 22.016 94.952 Lato 7.999 DblNull = Yes
+1 261.992 78.896 Lato 7.999 False
+1 22.016 78.896 Lato 7.999 Yes = IntNull
+1 261.992 62.912 Lato 7.999 False
+1 22.016 62.912 Lato 7.999 IntNull = Yes
+1 261.992 46.928 Lato 7.999 False
+1 22.016 46.928 Lato 7.999 Yes = DecNull
+1 261.992 30.944 Lato 7.999 False
+1 22.016 158.960 Lato 7.999 DateNull = Yes
+1 261.992 158.960 Lato 7.999 False
+1 22.016 174.944 Lato 7.999 Yes = DateNull
+1 261.992 174.944 Lato 7.999 False
+1 261.992 302.960 Lato 7.999 True
+1 22.016 302.960 Lato 7.999 No = IntNull
+1 261.992 286.904 Lato 7.999 True
+1 22.016 286.904 Lato 7.999 IntNull = No
+1 261.992 270.920 Lato 7.999 True
+1 22.016 270.920 Lato 7.999 No = DecNull
+1 261.992 254.936 Lato 7.999 True
+1 261.992 318.944 Lato 7.999 True
+1 22.016 254.936 Lato 7.999 DecNull = No
+1 22.016 238.952 Lato 7.999 Yes = Nothing
+1 261.992 222.896 Lato 7.999 False
+1 22.016 222.896 Lato 7.999 Nothing = Yes
+1 261.992 206.912 Lato 7.999 False
+1 22.016 206.912 Lato 7.999 Yes = BoolNull
+1 261.992 190.928 Lato 7.999 False
+1 22.016 190.928 Lato 7.999 BoolNull = Yes
+1 261.992 238.952 Lato 7.999 False
+1 22.016 2494.928 Lato 7.999 no Format IIf(False, Nothing, Dec)
+1 22.016 638.912 Lato 7.999 DecNull = DateMin
+1 22.016 654.896 Lato 7.999 DateMin = DecNull
+1 22.016 1086.896 Lato 7.999 Not 1 Or 2
+1 261.992 1070.912 Lato 7.999 False
+1 22.016 1070.912 Lato 7.999 Not 1 = 2 as (Not 1) = 2
+1 261.992 1054.928 Lato 7.999 True
+1 22.016 1054.928 Lato 7.999 Not 1 = 2 as Not (1 = 2)
+1 261.992 1038.944 Lato 7.999 True
+1 22.016 1038.944 Lato 7.999 Not 1 = 2
+1 261.992 1022.960 Lato 7.999 False
+1 22.016 1022.960 Lato 7.999 Not 0 = 1 as (Not 0) = 1
+1 261.992 1006.904 Lato 7.999 True
+1 22.016 1006.904 Lato 7.999 Not 0 = 1 as Not (0 = 1)
+1 261.992 990.920 Lato 7.999 True
+1 22.016 990.920 Lato 7.999 Not 0 = 1
+1 261.992 974.936 Lato 7.999 aFalse
+1 22.016 974.936 Lato 7.999 "a" & "b" = "ab" as "a" & ("b" = "ab")
+1 580.376 1086.896 Lato 7.999 -2
+1 22.016 1102.952 Lato 7.999 Not 1 Or 2 as (Not 1) Or 2
+1 580.376 1102.952 Lato 7.999 -2
+1 22.016 1118.936 Lato 7.999 Not 1 Or 2 as Not (1 Or 2)
+1 22.016 1246.952 Lato 7.999 0 = 1 Or 1 as (0 = 1) Or 1
+1 583.400 1230.896 Lato 7.999 1
+1 22.016 1230.896 Lato 7.999 0 = 1 Or 1
+1 261.992 1214.912 Lato 7.999 False
+1 22.016 1214.912 Lato 7.999 Not True Or True as Not (True Or True)
+1 261.992 1198.928 Lato 7.999 True
+1 22.016 1198.928 Lato 7.999 Not True Or True as (Not True) Or True
+1 261.992 958.952 Lato 7.999 True
+1 261.992 1182.944 Lato 7.999 True
+1 580.376 1166.960 Lato 7.999 -2
+1 22.016 1166.960 Lato 7.999 Not 0 Or 1 as Not (0 Or 1)
+1 580.376 1150.904 Lato 7.999 -1
+1 22.016 1150.904 Lato 7.999 Not 0 Or 1 as (Not 0) Or 1
+1 580.376 1134.920 Lato 7.999 -1
+1 22.016 1134.920 Lato 7.999 Not 0 Or 1
+1 580.376 1118.936 Lato 7.999 -4
+1 22.016 1182.944 Lato 7.999 Not True Or True
+1 261.992 638.912 Lato 7.999 True
+1 22.016 958.952 Lato 7.999 "a" & "b" = "ab" as ("a" & "b") = "ab"
+1 22.016 942.896 Lato 7.999 "a" & "b" = "ab"
+1 261.992 766.928 Lato 7.999 64
+1 22.016 766.928 Lato 7.999 2 * 3 & 4 as (2 * 3) & 4
+1 261.992 750.944 Lato 7.999 64
+1 22.016 750.944 Lato 7.999 2 * 3 & 4
+1 578.720 734.960 Lato 7.999 24
+1 22.016 734.960 Lato 7.999 1 + 2 & 3 as 1 + (2 & 3)
+1 261.992 718.904 Lato 7.999 33
+1 22.016 718.904 Lato 7.999 1 + 2 & 3 as (1 + 2) & 3
+1 261.992 702.920 Lato 7.999 33
+1 22.016 702.920 Lato 7.999 1 + 2 & 3
+1 504.416 686.936 Lato 7.999 1/1/0001 12:00:00 AM
+1 22.016 686.936 Lato 7.999 DateMin itself
+1 261.992 670.952 Lato 7.999 True
+1 22.016 670.952 Lato 7.999 Nothing = DateMin
+1 261.992 654.896 Lato 7.999 True
+1 22.016 782.912 Lato 7.999 2 * 3 & 4 as 2 * (3 & 4)
+1 578.720 782.912 Lato 7.999 68
+1 22.016 798.896 Lato 7.999 1 + 1 = 2
+1 261.992 798.896 Lato 7.999 True
+1 261.992 926.912 Lato 7.999 1False
+1 22.016 926.912 Lato 7.999 1 & 2 = 12 as 1 & (2 = 12)
+1 261.992 910.928 Lato 7.999 True
+1 22.016 910.928 Lato 7.999 1 & 2 = 12 as (1 & 2) = 12
+1 261.992 894.944 Lato 7.999 True
+1 22.016 894.944 Lato 7.999 1 & 2 = 12
+1 583.400 878.960 Lato 7.999 0
+1 261.992 942.896 Lato 7.999 True
+1 22.016 878.960 Lato 7.999 2 * 3 = 6 as 2 * (3 = 6)
+1 22.016 862.904 Lato 7.999 2 * 3 = 6 as (2 * 3) = 6
+1 261.992 846.920 Lato 7.999 True
+1 22.016 846.920 Lato 7.999 2 * 3 = 6
+1 583.400 830.936 Lato 7.999 1
+1 22.016 830.936 Lato 7.999 1 + 1 = 2 as 1 + (1 = 2)
+1 261.992 814.952 Lato 7.999 True
+1 22.016 814.952 Lato 7.999 1 + 1 = 2 as (1 + 1) = 2
+1 261.992 862.904 Lato 7.999 True
+1 562.952 2494.928 Lato 7.999 1234.5

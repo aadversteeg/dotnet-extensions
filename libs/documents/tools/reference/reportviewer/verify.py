@@ -4350,6 +4350,169 @@ def check_iif_tables():
            "the comparison with Nothing", good, total, notes)
 
 
+def check_iif_rules():
+    """data-iif-rules, -sum-mixed, -table: a null or Nothing against a value is that type's empty value (False,
+    0001-01-01 00:00:00), in both orders; each pair of neighbouring operators by expressions whose two readings print
+    differently, the expression printing the reading of the rule; a string operand of Or becomes a Boolean beside a
+    Boolean and a whole number beside a number or a string; Or on numbers is a whole number (Format d prints it, / 7
+    gives a Double); Decimal against Double compares as Double; a Decimal-or-Nothing IIf prints the branch taken;
+    Sum over IIf fails when a Decimal row mixes with an Int32 row, else is a Decimal or a Double; IIf in a detail row."""
+    good = total = 0
+    notes = []
+    values = {name: value for name, (_, value) in iif.VALUES.items()}
+    values.update({name: value for name, (_, value) in iif.POINTS.items()})
+    kinds = {name: kind for name, (kind, _) in iif.VALUES.items()}
+    kinds.update({name: kind for name, (kind, _) in iif.POINTS.items()})
+    empty = {"Boolean": False, "DateTime": "0001-01-01T00:00:00"}
+    rows = iif_rows("data-iif-rules")
+
+    def compare(label, expected, case="data-iif-rules", texts=None):
+        nonlocal good, total
+        total += 1
+        text = (texts or rows).get(label)
+        if text == expected:
+            good += 1
+        else:
+            notes.append(f"{case} {label}: {text} (expected {expected})")
+
+    # A null or Nothing against a value.
+    constants = {"True": ("Boolean", True), "False": ("Boolean", False), "Nothing": (None, None)}
+    for row in iif.rule_rows():
+        label = row.label.removesuffix(" (constants)")
+        parts = label.split(" = ")
+        if len(parts) != 2 or not all(part in values or part in constants for part in parts):
+            continue
+        sides = [constants.get(part) or (kinds[part], values[part]) for part in parts]
+        nulls = [side for side in sides if side[1] is None]
+        if len(nulls) == 1:
+            kind, value = next(side for side in sides if side[1] is not None)
+            compare(row.label, str(value == empty[kind]))
+    # Precedence: the expression prints the rule's reading, and the other reading prints something else.
+    for expression, rule, other in iif.PRECEDENCE:
+        compare(expression, rows.get(f"{expression} as {rule}"))
+        total += 1
+        if rows.get(f"{expression} as {rule}") != rows.get(f"{expression} as {other}"):
+            good += 1
+        else:
+            notes.append(f"{expression}: the readings {rule} and {other} print alike")
+    numbers = {"IntZero": "0", "IntOne": "1", "IntTwo": "2", "IntThree": "3", "IntTwelve": "12"}
+    for label, _ in iif.PRECEDENCE_FIELDS:
+        compare(label, rows.get(re.sub(r"Int\w+", lambda match: numbers[match.group(0)], label)))
+
+    # A string operand of Or.
+    def operand(token):
+        if token.startswith('"'):
+            return token.strip('"')
+        if token in ("True", "False"):
+            return token == "True"
+        if token in values:
+            return values[token]
+        return int(token)
+
+    def as_boolean(value):
+        if isinstance(value, bool):
+            return value
+        if value.lower() in ("true", "false"):
+            return value.lower() == "true"
+        try:
+            return decimal.Decimal(value) != 0
+        except decimal.InvalidOperation:
+            return None
+
+    def as_number(value):
+        try:
+            return int(value)
+        except ValueError:
+            return None
+
+    def or_text(a, b):
+        if isinstance(a, bool) or isinstance(b, bool):
+            a, b = as_boolean(a), as_boolean(b)
+            return "#Error" if a is None or b is None else str(a or b)
+        a, b = as_number(a), as_number(b)
+        return "#Error" if a is None or b is None else str(a | b)
+
+    for label in iif.STRING_OR + ("TextNumber Or IntOne", "TextZero Or No", "TextNumber Or Yes"):
+        a, b = label.split(" Or ")
+        compare(label, or_text(operand(a), operand(b)))
+    # Or on numbers is a whole number; a Decimal and a Double fail under d.
+    for label, value in (("1 Or 2", 1 | 2), ("DecThree Or IntTwelve", 3 | 12), ('"12" Or 1', 12 | 1)):
+        compare(f"{label} d", str(value))
+        compare(f"({label}) / 7", double_text(value / 7))
+    for label in ("DecSeven d", "DblSeven d"):
+        compare(label, "#Error")
+    for name in ("IntNull", "DblNull", "DateNull"):
+        compare(f"IIf({name}, yes, no)", iif_condition(values[name]))
+    # Decimal against Double: as Double.
+    dec, one, two, three = (float(values["DecPointThree"]), values["DblPointOne"], values["DblPointTwo"],
+                            values["DblPointThree"])
+    for label, expected in (("DecPointThree = DblPointOne + DblPointTwo", dec == one + two),
+                            ("DblPointOne + DblPointTwo = DecPointThree", one + two == dec),
+                            ("DecPointThree = DblPointThree", dec == three),
+                            ("DblPointOne + DblPointTwo = DblPointThree", one + two == three),
+                            ("DecHalf = DblHalf", float(values["DecHalf"]) == values["DblHalf"])):
+        compare(label, str(expected))
+    compare("DblPointOne + DblPointTwo", double_text(one + two))
+    # IIf of a Decimal and Nothing: the branch taken, as data-iif-branches prints the Decimal under that Format.
+    branches = iif_rows("data-iif-branches")
+    for fmt in iif.FORMATS:
+        shown = fmt or "no Format"
+        dec_text = branches.get(f"{shown} Decimal 1234.5 itself")
+        for condition in ("True", "False"):
+            compare(f"{shown} IIf({condition}, Dec, Nothing)", dec_text if condition == "True" else None)
+            compare(f"{shown} IIf({condition}, Nothing, Dec)", None if condition == "True" else dec_text)
+    for condition in ("True", "False"):
+        compare(f"IIf({condition}, Nothing, Nothing) f2", None)
+        compare(f"IIf({condition}, Nothing, Nothing) & |", "|")
+
+    # Sum over IIf: the type of each row's value; a Decimal beside an Int32 fails.
+    sums = iif_rows("data-iif-sum-mixed")
+    for prefix, kind in iif.KINDS.items():
+        cells = [row["A"] for row in iif.PART_DATA[f"{prefix}Part"]["rows"]]
+        for label, _ in iif.SUM_FORMS:
+            typed = []
+            for cell in cells:
+                zero = float(cell) == 0
+                if label == "A" or not zero:
+                    typed.append((kind, cell))
+                elif label == "IIf(A = 0, 1, A)":
+                    typed.append(("Int32", 1))
+                elif label == "IIf(A = 0, 0, A)":
+                    typed.append(("Int32", 0))
+                elif label == "IIf(A = 0, A + 1, A)":
+                    typed.append((kind, {"Decimal": "1.00", "Double": 1.0, "Int32": 1}[kind]))
+            types = {kind_ for kind_, _ in typed}
+            name = f"Sum({label}, {prefix}Part)"
+            if "Decimal" in types and len(types) > 1:
+                plain = divided = styled = "#Error"
+            elif types == {"Decimal"}:
+                total_value = NetDecimal(0, 0)
+                for _, cell in typed:
+                    total_value = total_value + NetDecimal.parse(cell)
+                plain, divided = total_value.text(), (total_value / NetDecimal(7, 0)).text()
+                styled = swapped(fixed(plain, 2))
+            else:
+                total_value = float(sum(float(cell) for _, cell in typed))
+                plain, divided = double_text(total_value), double_text(total_value / 7)
+                styled = swapped(fixed(plain, 2))
+            compare(name, plain, "data-iif-sum-mixed", sums)
+            compare(f"{name} / 7", divided, "data-iif-sum-mixed", sums)
+            compare(f"{name} f2 nl-NL", styled, "data-iif-sum-mixed", sums)
+
+    # IIf in a detail row: both branches evaluated per row; a null A equals 0 and divides as a Decimal zero.
+    table = iif_rows("data-iif-table")
+    for name, a, b in iif.TABLE_ROWS:
+        zero = a is None or float(a) == 0
+        quotient = None if zero else (NetDecimal.parse(b) / NetDecimal.parse(a)).text()
+        for label, expected in (("IIf(A = 0, Nothing, B / A)", "#Error" if zero else quotient),
+                                ("B / IIf(A = 0, 1, A)", b if zero else quotient),
+                                ("IIf(A = 0, Nothing, A) & |", "|" if zero else a + "|"),
+                                ("IIf(A = 0, 1, 2)", "1" if zero else "2")):
+            compare(f"{name} {label}", expected, "data-iif-table", table)
+    report("IIf: null against a value, telling precedence pairs, a string in Or, the type of Or, Decimal against "
+           "Double, Decimal-or-Nothing branches, Sum over IIf of mixed rows, IIf in a detail row", good, total, notes)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if FONT.units != 2000:
@@ -4414,6 +4577,7 @@ def main():
     check_iif_returns_its_branch()
     check_iif_languages()
     check_iif_tables()
+    check_iif_rules()
     if failures:
         print("FAILED: " + "; ".join(failures))
         return 1

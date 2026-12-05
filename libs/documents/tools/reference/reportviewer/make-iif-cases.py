@@ -8,12 +8,14 @@ The guards of `data-iif-guards` are the form a report author writes against a di
 
     =IIf(Sum(A, R1) = 0, Nothing, (Sum(A, R1) - Sum(B, R1)) / IIf(Sum(A, R1) = 0, 1, Sum(A, R1)) * 100)
 
-and the difference of two such percentages, guarded by `Sum(A, R2) = 0 Or Sum(A, R1) = 0`. Every case but
-`data-iif-in-sum` also prints as `<case>-report-nl-nl` with report language nl-NL.
+and the difference of two such percentages, guarded by `Sum(A, R2) = 0 Or Sum(A, R1) = 0`. The cases of CASES
+also print as `<case>-report-nl-nl` with report language nl-NL; `data-iif-in-sum` and the cases with data of their own
+(`data-iif-rules`, `-sum-mixed`, `-table`) print once.
 """
 
 import importlib.util
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -275,15 +277,153 @@ def in_sum_rows():
     return rows
 
 
+# Later cases with data of their own; the data of the cases above is unchanged.
+POINTS = {"DecPointThree": ("Decimal", "0.3"), "DblPointOne": ("Double", 0.1), "DblPointTwo": ("Double", 0.2),
+          "DblPointThree": ("Double", 0.3), "DateMin": ("DateTime", "0001-01-01T00:00:00")}
+POINT_DATA = {"Points": {"fields": {name: kind for name, (kind, _) in POINTS.items()},
+                         "rows": [{name: value for name, (_, value) in POINTS.items()}]}}
+NULLS = ("DecNull", "IntNull", "DblNull", "TextNull", "DateNull", "BoolNull")
+
+# Precedence: (expression, the reading the rule gives, the other reading); the two readings print different texts.
+PRECEDENCE = (
+    ("1 + 2 & 3", "(1 + 2) & 3", "1 + (2 & 3)"), ("2 * 3 & 4", "(2 * 3) & 4", "2 * (3 & 4)"),
+    ("1 + 1 = 2", "(1 + 1) = 2", "1 + (1 = 2)"), ("2 * 3 = 6", "(2 * 3) = 6", "2 * (3 = 6)"),
+    ("1 & 2 = 12", "(1 & 2) = 12", "1 & (2 = 12)"), ('"a" & "b" = "ab"', '("a" & "b") = "ab"', '"a" & ("b" = "ab")'),
+    ("Not 0 = 1", "Not (0 = 1)", "(Not 0) = 1"), ("Not 1 = 2", "Not (1 = 2)", "(Not 1) = 2"),
+    ("Not 1 Or 2", "(Not 1) Or 2", "Not (1 Or 2)"), ("Not 0 Or 1", "(Not 0) Or 1", "Not (0 Or 1)"),
+    ("Not True Or True", "(Not True) Or True", "Not (True Or True)"),
+    ("0 = 1 Or 1", "(0 = 1) Or 1", "0 = (1 Or 1)"), ("2 Or 0 = 1", "2 Or (0 = 1)", "(2 Or 0) = 1"),
+    ("1 & 2 Or 4", "(1 & 2) Or 4", "1 & (2 Or 4)"), ("2 Or 1 & 4", "2 Or (1 & 4)", "(2 Or 1) & 4"),
+    ("2 Or 1 + 1", "2 Or (1 + 1)", "(2 Or 1) + 1"), ("3 * 2 Or 1", "(3 * 2) Or 1", "3 * (2 Or 1)"),
+)
+# The same with fields: (label, expression of Values fields, its bracketed reading, the other reading).
+PRECEDENCE_FIELDS = (
+    ("IntOne + IntTwo & IntThree", "{IntOne} + {IntTwo} & {IntThree}"),
+    ("IntOne & IntTwo = IntTwelve", "{IntOne} & {IntTwo} = {IntTwelve}"),
+    ("Not IntZero = IntOne", "Not {IntZero} = {IntOne}"),
+    ("Not IntZero Or IntOne", "Not {IntZero} Or {IntOne}"),
+)
+STRING_OR = ('"12" Or 1', '1 Or "12"', '"0" Or 1', '"12" Or "3"', '"True" Or 1', 'True Or "abc"', '"abc" Or True',
+             '"0" Or False', 'False Or "0"', '"12" Or False', '"True" Or False', '"False" Or True')
+
+
+def fields(text):
+    return "=" + re.sub(r"\{(\w+)\}", lambda match: v(match.group(1)), text)
+
+
+def rule_rows():
+    rows = []
+    # A null or Nothing against a Boolean (true and false), in both orders; against a DateTime and its minimum.
+    for b in ("Yes", "No"):
+        for n in NULLS:
+            rows.append(Row(f"{n} = {b}", f"={v(n)} = {v(b)}"))
+            rows.append(Row(f"{b} = {n}", f"={v(b)} = {v(n)}"))
+        rows.append(Row(f"Nothing = {b}", f"=Nothing = {v(b)}"))
+        rows.append(Row(f"{b} = Nothing", f"={v(b)} = Nothing"))
+    for b in ("True", "False"):
+        rows.append(Row(f"Nothing = {b} (constants)", f"=Nothing = {b}"))
+        rows.append(Row(f"{b} = Nothing (constants)", f"={b} = Nothing"))
+    for n in ("DateNull", "DecNull"):
+        for d in ("Date", "DateMin"):
+            source = "Points" if d == "DateMin" else "Values"
+            rows.append(Row(f"{n} = {d}", f"={v(n)} = {data.first(d, source)}"))
+            rows.append(Row(f"{d} = {n}", f"={data.first(d, source)} = {v(n)}"))
+    rows.append(Row("Nothing = DateMin", f"=Nothing = {data.first('DateMin', 'Points')}"))
+    rows.append(Row("DateMin itself", f"={data.first('DateMin', 'Points')}"))
+    # Precedence: each pair of neighbouring operators by expressions whose two readings print differently.
+    for expression, rule, other in PRECEDENCE:
+        rows.append(Row(expression, "=" + expression))
+        rows.append(Row(f"{expression} as {rule}", "=" + rule))
+        rows.append(Row(f"{expression} as {other}", "=" + other))
+    for label, expression in PRECEDENCE_FIELDS:
+        rows.append(Row(label, fields(expression)))
+    # A string operand of Or beside a Boolean, a number and a string.
+    for expression in STRING_OR:
+        rows.append(Row(expression, "=" + expression))
+    rows += [Row("TextNumber Or IntOne", f"={v('TextNumber')} Or {v('IntOne')}"),
+             Row("TextZero Or No", f"={v('TextZero')} Or {v('No')}"),
+             Row("TextNumber Or Yes", f"={v('TextNumber')} Or {v('Yes')}")]
+    # The type of Or on numbers: Format d prints a whole-number type and fails on a Decimal or a Double.
+    for label, expression in (("1 Or 2", "1 Or 2"), ("DecThree Or IntTwelve", f"{v('DecThree')} Or {v('IntTwelve')}"),
+                              ('"12" Or 1', '"12" Or 1'), ("DecSeven", v("DecSeven")), ("DblSeven", v("DblSeven"))):
+        rows.append(Row(f"{label} d", "=" + expression, {"Format": "d"}))
+        rows.append(Row(f"({label}) / 7", f"=({expression}) / 7"))
+    # The condition: nulls of the other types.
+    for n in ("IntNull", "DblNull", "DateNull"):
+        rows.append(Row(f"IIf({n}, yes, no)", f'=IIf({v(n)}, "yes", "no")'))
+    # Decimal against Double away from zero.
+    p = {name: data.first(name, "Points") for name in POINTS}
+    rows += [Row("DecPointThree = DblPointOne + DblPointTwo", f"={p['DecPointThree']} = {p['DblPointOne']} + {p['DblPointTwo']}"),
+             Row("DblPointOne + DblPointTwo = DecPointThree", f"={p['DblPointOne']} + {p['DblPointTwo']} = {p['DecPointThree']}"),
+             Row("DecPointThree = DblPointThree", f"={p['DecPointThree']} = {p['DblPointThree']}"),
+             Row("DblPointOne + DblPointTwo = DblPointThree", f"={p['DblPointOne']} + {p['DblPointTwo']} = {p['DblPointThree']}"),
+             Row("DblPointOne + DblPointTwo", f"={p['DblPointOne']} + {p['DblPointTwo']}"),
+             Row("DecHalf = DblHalf", f"={v('DecHalf')} = {v('DblHalf')}")]
+    # Nothing in both branches; a Decimal and Nothing as branches, taken either way, under each Format.
+    for condition in ("True", "False"):
+        rows.append(Row(f"IIf({condition}, Nothing, Nothing) f2", f"=IIf({v('Yes' if condition == 'True' else 'No')}, Nothing, Nothing)",
+                        {"Format": "f2"}))
+        rows.append(Row(f"IIf({condition}, Nothing, Nothing) & |",
+                        f'=IIf({v("Yes" if condition == "True" else "No")}, Nothing, Nothing) & "|"'))
+    for fmt in FORMATS:
+        style = {"Format": fmt} if fmt else None
+        for condition, field in (("True", "Yes"), ("False", "No")):
+            rows.append(Row(f"{fmt or 'no Format'} IIf({condition}, Dec, Nothing)", f"=IIf({v(field)}, {v('Dec')}, Nothing)", style))
+            rows.append(Row(f"{fmt or 'no Format'} IIf({condition}, Nothing, Dec)", f"=IIf({v(field)}, Nothing, {v('Dec')})", style))
+    return rows
+
+
+# Sum over IIf whose rows give different types: Decimal, Double and Int32 rows of which one is zero.
+PART_SHAPE = (0, 2)
+PART_DATA = {f"{prefix}Part": {"fields": {"A": kind}, "rows": [{"A": typed(kind, a)} for a in PART_SHAPE]}
+             for prefix, kind in KINDS.items()}
+SUM_FORMS = (("IIf(A = 0, 1, A)", "IIf(Fields!A.Value = 0, 1, Fields!A.Value)"),
+             ("IIf(A = 0, A + 1, A)", "IIf(Fields!A.Value = 0, Fields!A.Value + 1, Fields!A.Value)"),
+             ("IIf(A = 0, Nothing, A)", "IIf(Fields!A.Value = 0, Nothing, Fields!A.Value)"),
+             ("IIf(A = 0, 0, A)", "IIf(Fields!A.Value = 0, 0, Fields!A.Value)"),
+             ("A", "Fields!A.Value"))
+
+
+def sum_mixed_rows():
+    rows = []
+    for prefix in KINDS:
+        for label, expression in SUM_FORMS:
+            total = f'Sum({expression}, "{prefix}Part")'
+            rows.append(Row(f"Sum({label}, {prefix}Part)", f"={total}"))
+            rows.append(Row(f"Sum({label}, {prefix}Part) / 7", f"={total} / 7"))
+            rows.append(Row(f"Sum({label}, {prefix}Part) f2 nl-NL", f"={total}", NL))
+    return rows
+
+
+# IIf in the detail row of a table: Decimal fields A and B per row, A zero, not zero and null.
+TABLE_ROWS = (("first", "0.00", "5.00"), ("second", "4.00", "1.00"), ("third", None, "2.00"))
+TABLE_DATA = {"Parts": {"fields": {"Name": "String", "A": "Decimal", "B": "Decimal"},
+                        "rows": [{"Name": name, "A": a, "B": b} for name, a, b in TABLE_ROWS]}}
+TABLE_DETAIL = (("IIf(A = 0, Nothing, B / A)", "=IIf(Fields!A.Value = 0, Nothing, Fields!B.Value / Fields!A.Value)"),
+                ("B / IIf(A = 0, 1, A)", "=Fields!B.Value / IIf(Fields!A.Value = 0, 1, Fields!A.Value)"),
+                ("IIf(A = 0, Nothing, A) & |", '=IIf(Fields!A.Value = 0, Nothing, Fields!A.Value) & "|"'),
+                ("IIf(A = 0, 1, 2)", "=IIf(Fields!A.Value = 0, 1, 2)"))
+
+
+def table_items():
+    detail = [[f'=Fields!Name.Value & " {label}"', expression] for label, expression in TABLE_DETAIL]
+    rows = [Row("a table over Parts below", "rows first, second, third")]
+    return data.body_and_tables(rows, [lambda top: data.table("PartsTable", "Parts", top, detail=detail,
+                                                              columns=(data.VALUE_LEFT, data.VALUE_WIDTH))])
+
+
+RULE_CASES = {"data-iif-rules": rule_rows, "data-iif-sum-mixed": sum_mixed_rows}
+
+
 CASES = {"data-iif-guards": guard_rows, "data-iif-branches": branch_rows, "data-iif-nothing": nothing_rows,
          "data-iif-constants": constant_rows, "data-iif-compare-or": compare_or_rows}
 # Cases the reference refuses: name -> a fragment of the innermost message.
 REFUSED = {}
 
 
-def write(folder, name, rows, language=None):
-    items, bottom = data.column(rows)
-    given = dict(VALUE_DATA, **GUARD_DATA)
+def write(folder, name, rows, language=None, extra=None, items=None):
+    items, bottom = items or data.column(rows)
+    given = dict(VALUE_DATA, **GUARD_DATA, **(extra or {}))
     sets = {set_name: (spec["fields"], None) for set_name, spec in given.items()}
     data.write_definition(folder, name, data.report(items, bottom, sets, language=language))
     data.write_case(folder, name, name, data_sets=given, fails=REFUSED.get(name))
@@ -296,6 +436,10 @@ def main():
         for suffix, language in (("", None), ("-report-nl-nl", "nl-NL")):
             write(folder, name + suffix, build(), language)
     write(folder, "data-iif-in-sum", in_sum_rows())
+    extra = dict(POINT_DATA, **PART_DATA, **TABLE_DATA)
+    for name, build in RULE_CASES.items():
+        write(folder, name, build(), extra=extra)
+    write(folder, "data-iif-table", None, extra=extra, items=table_items())
 
 
 if __name__ == "__main__":
