@@ -18,26 +18,24 @@
     <PackageVersion Include="Ave.Extensions.FileSystem.Abstractions" Version="0.7.0-preview.10" />
     <PackageVersion Include="Ave.Extensions.FileSystem" Version="0.7.0-preview.10" />
     <PackageVersion Include="Ave.Extensions.FileSystem.Local" Version="0.7.0-preview.10" />
-    <!-- documents: every package is released as 0.1.0-preview.3, lowest level first
-         (see docs/RELEASING.md, "Release 0.1.0-preview.3 of the documents family") -->
-    <PackageVersion Include="Ave.Extensions.Documents.Core" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Fonts" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Images" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Graphics" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Pdf" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Typesetting" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.DocumentModel" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.PageModel" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Layout" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Render.Pdf" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Render.Raster" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Fluent" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Html.Parsing" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Css" Version="0.1.0-preview.3" />
-    <PackageVersion Include="Ave.Extensions.Documents.Html" Version="0.1.0-preview.3" />
-    <!-- Not released yet: a placeholder minimum, a version it never had (docs/RELEASING.md, "The RDL front-end of the
-         documents family"); set it to its first version when it is released -->
-    <PackageVersion Include="Ave.Extensions.Documents.Rdl" Version="0.1.0-preview.2" />
+    <!-- documents: every package is released as 0.1.0-preview.4, lowest level first
+         (see docs/RELEASING.md, "Release 0.1.0-preview.4 of the documents family") -->
+    <PackageVersion Include="Ave.Extensions.Documents.Core" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Fonts" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Images" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Graphics" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Pdf" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Typesetting" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.DocumentModel" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.PageModel" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Layout" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Render.Pdf" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Render.Raster" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Fluent" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Html.Parsing" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Css" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Html" Version="0.1.0-preview.4" />
+    <PackageVersion Include="Ave.Extensions.Documents.Rdl" Version="0.1.0-preview.4" />
   </ItemGroup>
 
   <ItemGroup>
