@@ -844,17 +844,28 @@ public class RdlRenderingTests
         page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xe0, 0x20)).Area.Size.Height.Should().BeApproximately(height, 0.0005);
     }
 
-    /// <summary>Not measured: a line that holds no word, only spaces, is outside the rule of spaces at a wrap and its spaces
-    /// hang: <c>a</c>, 10,000 spaces and <c>b</c> in a textbox of 100 pt are three lines (<c>a</c> with the spaces that start
-    /// inside the width, one line of the rest, <c>b</c>) on one page.</summary>
-    [Fact]
-    public void Not_measured_a_long_run_of_spaces_makes_one_line_of_spaces_after_the_word_s_line()
+    /// <summary><c>text-space-only-lines</c>: a line of spaces only wraps space by space, each staying while it starts inside
+    /// the content width, none dropped: <c>a</c>, 40 or 200 spaces and <c>b</c> in a growing box 100 wide (inner 96) are 2
+    /// and 6 lines, boxes 32.368 and 89.104 high, also after a line feed one line lower (46.552 and 103.288).</summary>
+    [Theory]
+    [InlineData(40, false, 32.368)]
+    [InlineData(200, false, 89.104)]
+    [InlineData(40, true, 46.552)]
+    [InlineData(200, true, 103.288)]
+    public void A_line_of_spaces_wraps_space_by_space(int spaces, bool afterBreak, double height)
     {
-        var pages = RdlRendering.ToPages(Report(Textbox("T", "=First(Fields!Name.Value)")), Rows("a" + new string(' ', 10_000) + "b"), Options).Value.Output.Pages;
-        pages.Should().ContainSingle();
-        var runs = pages[0].Items.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().ToList();
-        var a = runs.Single(run => run.Glyphs.Any(glyph => glyph.Text == "a")).Origin.Y;
-        var b = runs.Single(run => run.Glyphs.Any(glyph => glyph.Text == "b")).Origin.Y;
-        (b - a).Should().BeApproximately(2 * 14.184, 0.01);
+        var report = Report(Textbox("T", "=First(Fields!Name.Value)", style: "<BackgroundColor>#E0A020</BackgroundColor>"), height: 150, pageHeight: 400);
+        var page = RdlRendering.ToPages(report, Rows((afterBreak ? "\n" : string.Empty) + "a" + new string(' ', spaces) + "b"), Options).Value.Output.Pages.Single();
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xa0, 0x20)).Area.Size.Height.Should().BeApproximately(height, 0.0005);
+    }
+
+    /// <summary>A value of 100,000 spaces between two words makes about 2,600 lines of spaces over many pages, inside the
+    /// page limit, at work in proportion to the spaces.</summary>
+    [Fact]
+    public void A_hundred_thousand_spaces_make_many_lines_inside_the_page_limit()
+    {
+        var rendered = RdlRendering.ToPages(Report(Textbox("T", "=First(Fields!Name.Value)")), Rows("a" + new string(' ', 100_000) + "b"), Options);
+        rendered.IsSuccess.Should().BeTrue(rendered.IsFailure ? rendered.Error.ToString() : string.Empty);
+        rendered.Value.Output.Pages.Count.Should().BeInRange(200, 300);
     }
 }
