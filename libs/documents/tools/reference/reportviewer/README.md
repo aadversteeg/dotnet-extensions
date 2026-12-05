@@ -180,7 +180,8 @@ line of them (each piece's width to the nearest mil; 18 centred starts listed on
 line with a digit of their sweeps, the place where every word with a digit that does not fit is cut, and where the
 spaces after it go (two words at 8 pt listed), where the space after the number goes in every box of
 `text-break-digit-space-places`, the lines and height of every box of `text-space-only-lines`, the page count of
-every `page-body-hair-*` case by the single-precision comparison, the height of every box and table row of the two
+every `page-body-hair-*` case by the single-precision comparison, the page count and the body's fills of every
+`page-body-sub-*` and new `page-body-wide-*` case by the body's right edge after its content moved it, the height of every box and table row of the two
 `text-trailing-break` cases and the top of every box under them by the rule of one page, the heights of the list
 blocks and of the rectangle, the places of the items under the subreport, the rectangle's right edge and the rows of
 the `sub-empty-*` cases, every cell of every row and the item right of the table of the `sub-span-*` cases, and every
@@ -272,7 +273,8 @@ form of `make-data-cases.py`), `make-table-page-cases.py` the table and page cas
 `order-many-*`, `drift-table-*` but `-offset` and `-tall-rows`, `page-hf-missing-*`, `page-hf-keep`, `page-hf-push*`),
 `make-acceptance-cases.py` small cases of what real reports showed and the others did not (`text-digit-space*`,
 `text-space-further`, `text-space-only-lines`, `text-break-*`, `page-body-hair-*`, `text-trailing-break*`, `sub-empty-*`, `sub-span-*`,
-`layout-*-hidden-right*`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
+`layout-*-hidden-right*`), `make-wide-body-cases.py` the bodies written wider than the printable width whose content
+ends narrower or wider (`page-body-sub-*`, and `page-body-wide-*` but `-little`, `-full` and `-high`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
 A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
@@ -488,6 +490,9 @@ of the layout cases.
 | `text-break-digit-space-places` | `item twelve AB12CD3456 boxes` at 10 pt in boxes where the space after the number does not fit (`Next`) and where it does (`End`): after a line feed in the value, after `vbCrLf` in an expression, after a line feed in a data value, without a break; a table of both widths whose detail rows hold the text after a line feed, after `head` and a line feed, and without a break |
 | `text-digit-space-wide-10` | eight values (`item 12`, `12 34`, `a1 b2`, `item 1`, `item 1234`, `1234 5678`, `item abcd`, `item 12.`, each with a last word) at 10 pt in boxes from 0.1 pt below the first line's width to 3 pt above it, by 0.05 |
 | `page-body-hair-<n>`, `-item-<n>`, `-table-<n>`, `-cm-<width>` | on the small page (260 printable), a body whose `Width` passes the printable width by n pt (0 to 0.5), a body of 260 holding a box whose right edge passes it by n, or a table whose columns do (its `Width` 200); the item and table at 0.001 to 0.5 pt with 0.0283, 0.0284 and 0.0285; the body by `Width` also at 0.02834, 0.02835, 0.02836 and 0.02838; a page of 21 × 10 cm with margins of 1.5 cm and a body `Width` of 18.00000 to 18.01000 cm, and 18.000995, 18.001001, 18.001005, 18.001006 and 18.001009 |
+| `page-body-sub-narrows`, `-under-inside`, `-under-outside`, `-in-rect`, `-body-19.5`, `-item-narrow`, `-item-small`, `-no-rows` (each also `-consume-false`), `-no-rows-box` | a page of 21 × 10 cm with margins of 1 cm (19 cm printable), a body `Width` of 21 cm, 4 cm high with a fill, holding a subreport item whose body (2 cm high, a fill, a box at its left and a right-aligned box at its right edge) is 19 cm wide: the item 21 cm (`-narrows`: also borders on the body and the item); a box under it ending at 17 or 20 cm; inside a rectangle of 21 cm; the body 19.5 cm; the item 10 or 1 cm; every dataset of the subreport empty, alone or with a box of 6 cm under it |
+| `page-body-sub-hair-<width>` | the item 21 cm and its subreport's body 19.00001 to 19.00102 cm, with 19.000995, 19.000997, 19.000998 and 19.000999 |
+| `page-body-wide-text`, `-rect`, `-table`, `-line`, `-hidden` (each also `-consume-false` but `-text`) | the same page and body without a subreport: a box of 6 cm; a rectangle of 21 cm holding a box of 6 cm; a table of two columns of 6 cm; a line of 5 cm; a box of 6 cm and a box from 7 to 21 cm hidden by an expression |
 | `text-trailing-break`, `-crlf` | growing boxes whose value ends with `vbCrLf`, two `vbCrLf`, `"one" & vbCrLf & "two" & vbCrLf`, a data value (the first row's) ending with a line feed or with a carriage return and line feed, a literal carriage return and line feed, none; right-aligned `one ` and `one` before a `vbCrLf`; a box under each; a table whose rows hold `one` with a line feed, without, with a carriage return and line feed, with two of each, and `one`, line feed, `two`, line feed |
 | `sub-empty-list`, `-rect`, `-cell` (each also `-rows`, `-consume-false`, `-rows-consume-false`) | a subreport item 150 × 30 whose body (150 × 20) holds a table over `Lines`, in a list block of 90 and in a rectangle of 90 with a box above it and two under it, and in a table cell beside two cells in a row of 40; every dataset of the subreport empty, or (`-rows`) one row for each key |
 | `sub-span-2-wide`, `-3-wide`, `-2-narrow`, `-2-exact` | a table with columns 60, 80, 80, 60, 60 whose detail row holds a subreport in a cell spanning two (three) columns, with a body 200 wide (260; 120; 160); a box right of the table |
@@ -1079,14 +1084,16 @@ predicts every fill on every page and every line of the textboxes outside tables
   same, as nothing grows there; `page-body-grow-end`: a body 300 high whose last item at 100 grows to 147.104 and
   ends at 247.104 prints 2 pages with true and 3 with false, 300 + 127.104). On every page the body's fill fills the
   body area and its border is four lines 0.5 pt wide, 0.25 pt inside the body area's edges, the bottom one included
-  (`page-body-space`).
+  (`page-body-space`); a body left without width (its only item a subreport without rows) draws no fill at all
+  (`page-body-sub-no-rows`).
 - A body wider than the printable width W prints on pages across, one after the other: page k across shows the part
   from (k − 1) × W to k × W at the left margin (`page-body-wide-little`, 280 wide: two pages, Right from 180 to 280
   on page 1 from 200, cut at 280, and on page 2 from −60 to 40; `page-body-wide-full`, 560 wide: three pages). A
   line of a box that crosses into the next page across is drawn on both, cut there (Right's text on page 2 from
   −57.976).
-  A body that passes the printable width by at most 0.01 mm prints no page across; from a little more on it prints a
-  page across. The comparison, as far as the cases show it: each size as written, taken to five decimals (half to
+  A body whose content does not move its right edge (see below) and passes the printable width by at most 0.01 mm
+  prints no page across;
+  from a little more on it prints a page across. The comparison, as far as the cases show it: each size as written, taken to five decimals (half to
   even), in millimetres as a single-precision number; the printable width is the page less both margins, the body's
   reach the sum of the sizes that make it (its `Width`; an item's left and width; a table's columns), each step in
   single precision; a page across only when the reach passes the printable width by more than 0.01 mm. In points
@@ -1108,7 +1115,41 @@ predicts every fill on every page and every line of the textboxes outside tables
   clip on page 1, and the page across draws it from −80 to 20.029, so only that 0.029 sliver shows; by a table
   (`-table-0.029`) the table and its second cell end at 280.029, cut at 280, and the page across draws them from −110
   to 20.029, the same sliver. It is the allowance of the keep limit, 0.01 mm. `verify.py` checks the page count of
-  every hair case by that comparison.
+  every hair case by that comparison. All of this holds for a body whose content does not move its right edge; one
+  whose content does is judged by that moved edge, as the next paragraph says.
+  The width that decides is the body's right edge after the rules of one page, not its written `Width`: the body
+  follows the rectangle's right-edge rule (under "How the reference places subreports", "A rectangle's right edge
+  follows one rule"). Let d be the rightmost new right edge of its items less their rightmost written right edge;
+  with `ConsumeContainerWhitespace` true the body ends at the further of its `Width` (moved by d when d is negative)
+  and its rightmost item's new right edge, with false at its `Width` moved by d. Only what changes width moves the
+  edge: a subreport whose body is narrower or wider than its item, a subreport without rows and a textbox hidden by an
+  expression (no width at their left), and a rectangle that holds them. On a page of 21 × 10 cm with margins of 1 cm
+  (19 cm printable) and a body `Width` of 21 cm (`page-body-sub-*`, `page-body-wide-*`, each also `-consume-false` but
+  `-wide-text`, `-no-rows-box` and the hair cases, with the same pages under both settings unless said): a subreport item
+  of 21 cm whose body is 19 cm prints one page (`page-body-sub-narrows`); with a box under it that ends at 17 cm one
+  (`-under-inside`), at 20 cm two (`-under-outside`: the edge is 20 cm); inside a rectangle of 21 cm one
+  (`-in-rect`); its body 19.5 cm two (`-body-19.5`); without rows one page that draws nothing, not even the body's
+  fill (`-no-rows`; with a box of 6 cm under it the body is 6 cm wide and its fill is drawn, `-no-rows-box`); no
+  subreport, a box of 6 cm beside a box from 7 to 21 cm hidden by an expression, one (`page-body-wide-hidden`). An item
+  narrower than its subreport's body widens the edge with false only: an item of 10 cm with a body of 19 cm prints two
+  pages (`-item-narrow`: the edge 21 cm with true, 30 with false), one of 1 cm two with true and three with false
+  (`-item-small`: 21 + 18 = 39 cm). Content that changes no width leaves the edge at `Width` and prints a page across
+  that shows only the body's fill: a box of 6 cm (`page-body-wide-text`; with false the hair cases and
+  `page-body-wide-little` already show it), a rectangle of 21 cm holding a box of 6 cm, a table of 12 cm, a line of
+  5 cm (`-wide-rect`, `-wide-table`, `-wide-line`). On a narrowed body the fill still fills the body area (19 cm on
+  the page of `-wide-hidden`, whose body is 7 cm wide); a border on the body lies on the body area and one on the
+  subreport item on its new box (`page-body-sub-narrows`: both left and right sides 0.25 inside the body area, at
+  28.596 and 566.679).
+  A moved edge has its own allowance, a little under 0.01 mm: with the item at 21 cm, a subreport body of 19.00001 to
+  19.00098 cm and of 19.000995 cm prints one page, of 19.000997, 19.000998, 19.000999, 19.00100 and 19.00102 cm two
+  (`page-body-sub-hair-<width>`), so the edge may pass the printable width by 0.00995 mm and not by 0.00997 mm, where
+  a `Width` of 18.00100 or 18.001005 cm prints one page over 18 cm. The comparison of a written `Width` does not fit
+  it (to five decimals, half to even, 19.000995 is 19.00100 and would print two, and 19.00100 one); in single-precision
+  millimetres the bracket lies between 0.0099487 and 0.0099640 mm, in points between 0.02820 and 0.02826 pt: inside
+  the bracket of the keep limit (0.028 to 0.0285 pt), below the 0.0283 pt by which an item's written right edge still
+  prints one page (`page-body-hair-item-0.0283`). `verify.py` takes 0.00996 mm, in double precision, for a moved
+  edge, and the comparison above for an edge at `Width`, and checks the pages and the body's fills of every
+  `page-body-sub-*` and `page-body-wide-*` case but the three older ones.
   A body both wider and higher goes across first: `page-body-wide-high` (400 × 300) prints its top left, top right,
   bottom left and bottom right parts on pages 1, 2, 3 and 4.
 - The mil grid of the text origins starts on every page at the top left corner of the body area (`page-hf-flow`: I4
@@ -1362,7 +1403,9 @@ every fill and stroke from these rules (class `SubLayout`).
   400 to 250, 320 to 270, 380 to 330). A list block keeps its column's width when its children move left: it widens
   to a wider child but does not narrow (`sub-empty-list`, `sub-empty-list-right`: the blocks stay 300 and 360 wide, X
   right of the list stays at 380). `verify.py` checks these places, and predicts every fill of the `sub-empty-*`, `sub-span-*`,
-  `sub-empty-rect-*` and `layout-*-hidden-right*` cases with its subreport layout model.
+  `sub-empty-rect-*` and `layout-*-hidden-right*` cases with its subreport layout model. The main report's body
+  follows the same rule, and its new right edge, not its `Width`, decides whether it prints pages across (under "How
+  the reference breaks pages", "The page and the body": `page-body-sub-*`, `page-body-wide-hidden`).
 
 ### Parameters, messages, language
 
