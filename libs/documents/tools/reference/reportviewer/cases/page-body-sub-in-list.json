@@ -1,0 +1,44 @@
+{
+  "report": "page-body-sub-in-list.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "t1",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  },
+  "subreports": {
+    "Inner": {
+      "report": "page-body-sub-in-list.Inner.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": [
+            {
+              "Key": "r1",
+              "Name": "one",
+              "Text": "one"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

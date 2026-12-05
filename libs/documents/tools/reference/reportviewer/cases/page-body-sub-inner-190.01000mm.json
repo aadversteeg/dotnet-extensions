@@ -1,0 +1,27 @@
+{
+  "report": "page-body-sub-inner-190.01000mm.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "page-body-sub-inner-190.01000mm.Inner.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": [
+            {
+              "Key": "r1",
+              "Name": "one",
+              "Text": "one"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -3271,26 +3271,18 @@ ALIGN_EXCEPTIONS = {
     ("text-space-further", "Further4Step2Center", 1): -0.072,
     ("text-space-further", "Further4Step3Center", 1): -0.072,
 }
-# How the reference compares a body's reach across with the printable width, as far as the hair cases show it: each
-# written size to five decimals (half to even) in its unit, in millimetres as a single-precision number; the printable
-# width is the page less both margins and the reach the sum of the sizes, each step in single precision; a page across
-# only when the reach passes the printable width by more than 0.01 mm (single precision).
-MM_PER_UNIT = {"pt": 25.4 / 72, "cm": 10.0}
+# How the reference compares a body's right edge with the printable width, as far as the hair cases show it: each
+# written size taken to five decimals (half to even) in its unit as a single-precision number, times the unit's
+# millimetres as a single-precision number; an edge is the sum of the sizes that make it and the printable width the
+# page less both margins, each step in single precision; a page across only when the edge passes the printable width
+# by more than 0.01 mm (single precision). `check_body_edges` applies it.
+MM_PER_UNIT = {"pt": 25.4 / 72, "cm": 10.0, "mm": 1.0}
 
 
 def written_mm(size):
-    number, unit = re.fullmatch(r"([0-9.]+)(pt|cm)", size).groups()
+    number, unit = re.fullmatch(r"([0-9.]+)(pt|cm|mm)", size).groups()
     written = decimal.Decimal(number).quantize(decimal.Decimal("0.00001"))  # half to even, the module's default
-    return single(float(written) * MM_PER_UNIT[unit])
-
-
-def hair_pages(design):
-    page, margin = written_mm(design["page"][0]), written_mm(design["page"][1])
-    printable = single(single(page - margin) - margin)
-    reach = 0.0
-    for size in design["sizes"]:
-        reach = single(reach + written_mm(size))
-    return 1 if single(reach - printable) <= single(0.01) else 2
+    return single(single(float(written)) * single(MM_PER_UNIT[unit]))
 
 
 def near_value(a, b):
@@ -3737,100 +3729,134 @@ def check_space_only_lines():
            good, total, notes)
 
 
-def check_hair_bodies():
-    """A body wider than the printable width prints pages across only when it passes it by more than 0.01 mm, compared
-    as `hair_pages` says (single-precision millimetres of the written sizes taken to five decimals): by its `Width`, by
-    an item's right edge or by a table's columns."""
-    good = total = 0
-    notes = []
-    for case, design in acceptance.DESIGNS.items():
-        if not case.startswith("page-body-hair-"):
-            continue
-        with open(os.path.join(MEASURED, case + ".pages.txt"), encoding="utf-8") as file:
-            pages = int(next(line.split()[1] for line in file if line.startswith("pages ")))
-        expected = hair_pages(design)
-        total += 1
-        if pages == expected:
-            good += 1
-        else:
-            notes.append(f"{case}: {pages} pages, rule {expected}")
-    report("Acceptance: a body that passes the printable width by at most 0.01 mm prints no page across (written sizes "
-           "to five decimals, single-precision millimetres)", good, total, notes)
-
-
 _wide_spec = importlib.util.spec_from_file_location("make_wide_body_cases", os.path.join(HERE, "make-wide-body-cases.py"))
 wide = importlib.util.module_from_spec(_wide_spec)
 _wide_spec.loader.exec_module(wide)
-
-# How far a body whose right edge its content moved may pass the printable width and still print no page across, in
-# millimetres: between 0.00995 (`page-body-sub-hair-19.000995`, one page) and 0.00997 (`-19.000997`, two pages). Not
-# the comparison of a body that ends at its written `Width` (`hair_pages`), which keeps 0.01005 mm on one page.
-MOVED_EDGE_ALLOWANCE = 0.00996
 
 
 def cm_value(size):
     return float(size[:-2])
 
 
+# A body's right edge after the rules of one page, in millimetres as the hair comparison takes them: every edge is the
+# sum of the written sizes that make it (`written_mm`, each step in single precision). The body starts from its reach,
+# the further of its `Width` and its items' written right edges, and follows the rectangle's right-edge rule
+# (`container_right`); its pages across are counted from that edge with the allowance of 0.01 mm.
+
+
+def edge_mm(*sizes):
+    reach = 0.0
+    for size in sizes:
+        reach = single(reach + written_mm(size))
+    return reach
+
+
+def written_right(item):
+    """An item's written right edge: its left and width, or its left and columns for a table."""
+    return edge_mm(item["left"], *item.get("columns", [item["width"]]))
+
+
 def new_right(item, consume):
-    """The right edge of a written item after the rules of one page, in cm from its container's left: a subreport is as
-    wide as its body (no width at its left without rows), a hidden textbox has no width at its left, a rectangle's right
-    edge follows `container_right`, every other item keeps its written width."""
-    left, width = cm_value(item["left"]), cm_value(item["width"])
+    """The right edge of a written item after the rules of one page: a subreport is as wide as its body's reach (its
+    `Width` or its boxes' right edges, the further; no width at its left without rows), a hidden textbox has no width
+    at its left, a rectangle's right edge follows `container_right`, every other item (a list too) keeps its written
+    width."""
     if item["kind"] == "sub":
-        return left if item.get("rows") is False else left + cm_value(item["inner"])
+        if item.get("rows") is False:
+            return edge_mm(item["left"])
+        return max([edge_mm(item["left"], item["inner"])]
+                   + [edge_mm(item["left"], left, width) for left, width in item.get("inner_items", [])])
     if item["kind"] == "hidden":
-        return left
+        return edge_mm(item["left"])
     if item["kind"] == "rect":
-        return left + container_right(width, item["children"], consume)
-    return left + width
+        written = max([edge_mm(item["width"])] + [written_right(child) for child in item["children"]])
+        return single(edge_mm(item["left"]) + container_right(written, item["children"], consume))
+    return written_right(item)
 
 
 def container_right(written, children, consume):
-    """A container's right edge, `ConsumeContainerWhitespace` turned on its side: d is the rightmost new right edge of
-    its children less their rightmost written right edge; true: the further of its written edge (moved by d when d is
-    negative) and that new edge; false: its written edge moved by d."""
+    """A container's right edge from its reach `written`, `ConsumeContainerWhitespace` turned on its side: d is the
+    rightmost new right edge of its children less their rightmost written right edge; true: the further of its reach
+    (moved by d when d is negative) and that new edge; false: its reach moved by d."""
     moved = max(new_right(child, consume) for child in children)
-    d = moved - max(cm_value(child["left"]) + cm_value(child["width"]) for child in children)
+    d = single(moved - max(written_right(child) for child in children))
     if not consume:
-        return written + d
-    return max(written + min(d, 0.0), moved)
+        return single(written + d)
+    return max(single(written + min(d, 0.0)), moved)
 
 
-def wide_pages(design):
-    """(pages across, right edge in cm) of a wide body case: the edge by `container_right`. A body that ends at its
-    written `Width` is compared as `hair_pages` says; one whose edge its content moved with `MOVED_EDGE_ALLOWANCE`."""
-    written = cm_value(design["width"])
-    right = container_right(written, design["items"], design["consume"])
-    if right == written:
-        return hair_pages(dict(page=(design["page"][0], design["margin"]), sizes=[design["width"]])), right
-    printable = cm_value(design["page"][0]) - 2 * cm_value(design["margin"])
+def body_pages(design):
+    """(pages across, right edge in mm) of a body: the edge by `container_right` from the body's reach, a page across
+    for each printable width it passes by more than 0.01 mm (single precision)."""
+    items = design["items"]
+    reach = max([edge_mm(design["width"])] + [written_right(item) for item in items])
+    right = container_right(reach, items, design["consume"])
+    page, margin = written_mm(design["page"][0]), written_mm(design["margin"])
+    printable = single(single(page - margin) - margin)
     pages = 1
-    while (right - pages * printable) * 10 > MOVED_EDGE_ALLOWANCE:
+    while single(right - single(pages * printable)) > single(0.01):
         pages += 1
     return pages, right
 
 
-def check_wide_bodies():
-    """A body written wider than the printable width prints pages across by its right edge after its content moved it
-    (the rectangle's right-edge rule), not by its written `Width`; a body left without width draws no fill."""
+def hair_design(case, design):
+    """The design of an older hair case in the form of the wide body cases: `page-body-hair-<n>` and `-cm-<width>` a
+    body as wide as its `Width` with a box at its left; `-item-<n>` a body of 260 with a box whose right edge passes
+    it; `-table-<n>` a body of 260 with a table whose columns pass it while its `Width` (200) does not. Their
+    `ConsumeContainerWhitespace` is not written (false)."""
+    sizes = design["sizes"]
+    if case.startswith("page-body-hair-cm-"):
+        width, items, page = sizes[0], [dict(kind="box", left="0cm", width="3cm")], ("21cm", "10cm")
+    elif case.startswith("page-body-hair-item-"):
+        width, page = "260pt", ("300pt", "200pt")
+        items = [dict(kind="box", left="0pt", width="100pt"), dict(kind="box", left=sizes[0], width=sizes[1])]
+    elif case.startswith("page-body-hair-table-"):
+        width, page = "260pt", ("300pt", "200pt")
+        items = [dict(kind="box", left="0pt", width="100pt"), dict(kind="table", left="0pt", width="200pt",
+                                                                     columns=sizes)]
+    else:
+        width, items, page = sizes[0], [dict(kind="box", left="0pt", width="100pt")], ("300pt", "200pt")
+    return dict(width=width, consume=False, items=items, page=page, margin=design["page"][1])
+
+
+def body_designs():
+    """Every case of a body that passes the printable width: the older hair cases and the wide body cases."""
+    result = {case: hair_design(case, design) for case, design in acceptance.DESIGNS.items()
+              if case.startswith("page-body-hair-")}
+    result.update(wide.DESIGNS)
+    return result
+
+
+def check_body_edges():
+    """A body prints pages across by its right edge after its content moved it (the rectangle's right-edge rule from
+    the body's reach), a page across only past 0.01 mm (single-precision millimetres of the written sizes taken to five
+    decimals); each page draws one body fill over the body area, a body left without width none."""
     good = total = 0
     notes = []
-    for case, design in wide.DESIGNS.items():
+    for case, design in body_designs().items():
         with open(os.path.join(MEASURED, case + ".pages.txt"), encoding="utf-8") as file:
             pages = int(next(line.split()[1] for line in file if line.startswith("pages ")))
-        expected, right = wide_pages(design)
-        fills = sum(1 for record in shape_records_paged(case)
-                    if record[0] == "fill" and record[5] == wide.BODY_FILL.lower())
+        expected, right = body_pages(design)
+        to_pt = lambda size: written_mm(size) * 72 / 25.4
+        margin = to_pt(design["margin"])
+        area = (margin, margin, to_pt(design["page"][0]) - margin, to_pt(design["page"][1]) - margin)
+        # The body's fills are the fills of its colour over the body area's height (a cell may share the colour).
+        fills = [record for record in shape_records_paged(case) if record[0] == "fill"
+                 and record[5] == wide.BODY_FILL.lower() and abs(record[2] - area[1]) <= 0.002
+                 and abs(record[4] - area[3]) <= 0.002]
         expected_fills = expected if right > 0 else 0
+        off_area = [record for record in fills if abs(record[1] - area[0]) > 0.002 or abs(record[3] - area[2]) > 0.002]
         total += 1
-        if pages == expected and fills == expected_fills:
+        if pages == expected and len(fills) == expected_fills and not off_area and \
+                sorted(record[6] for record in fills) == list(range(1, len(fills) + 1)):
             good += 1
         else:
-            notes.append(f"{case}: {pages} pages and {fills} body fills, rule {expected} and {expected_fills} "
-                         f"(right edge {right:.6f} cm)")
-    report("Wide bodies: pages across by the body's right edge after its content moved it (the rectangle's right-edge "
-           "rule), one fill of the body per page, none for a body without width", good, total, notes)
+            notes.append(f"{case}: {pages} pages and body fills {[record[1:5] for record in fills]}, rule {expected} "
+                         f"and {expected_fills} over {tuple(round(value, 3) for value in area)} "
+                         f"(right edge {right:.6f} mm)")
+    report("Body edges: pages across by the body's right edge after its content moved it (the rectangle's right-edge "
+           "rule from the body's reach), past 0.01 mm; one body fill over the body area per page, none for a body "
+           "without width", good, total, notes)
 
 
 def check_trailing_breaks():
@@ -4088,8 +4114,7 @@ def main():
     check_break_fit_and_spaces()
     check_break_places()
     check_space_only_lines()
-    check_hair_bodies()
-    check_wide_bodies()
+    check_body_edges()
     check_trailing_breaks()
     check_empty_subreports()
     check_spanning_subreports()

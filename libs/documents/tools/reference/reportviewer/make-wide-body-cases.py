@@ -9,9 +9,11 @@ Usage: python make-wide-body-cases.py [cases folder]
 Every case prints on a page of 21 x 10 cm with margins of 1 cm, so the printable width is 19 cm; the main report's
 body is 21 cm wide (unless a case says otherwise) and 4 cm high, with a fill. Each case comes with
 `ConsumeContainerWhitespace` true, and most with a `-consume-false` copy. The subreport's own body (`Inner`) is 2 cm
-high with a fill and two boxes: Start at its left edge and End, right aligned, ending at its right edge. Names and
-texts are neutral. `DESIGNS` keeps, per case, what verify.py needs: the body's written `Width`, the setting, and the
-items as written (kind, left, width, the subreport's body width, children).
+high with a fill and two boxes: Start at its left edge and End, right aligned, ending at its right edge (in the
+`-inner-` cases End ends at 14 cm, well inside the body, so that only the body's `Width` passes the printable width;
+in the `-end-` cases the body is 19 cm and End passes it). Names and texts are neutral. `DESIGNS` keeps, per case,
+what verify.py needs: the body's written `Width`, the setting, and the items as written (kind, left, width, the
+subreport's body width and its boxes, children).
 """
 
 import importlib.util
@@ -110,11 +112,15 @@ def main_report(items, consume, width="21cm", border=False, data=False):
             + (layout.data_xml(ROW_FIELDS) if data else "") + "</Report>\n")
 
 
-def inner_report(width):
-    """The subreport's definition: a body `width` wide and 2 cm high with Start and End; a dataset `Lines` that no
-    item uses (given without rows, the subreport prints nothing)."""
-    end = float(width[:-2]) - 4
-    items = box("Start", 0, 0.5, 4) + box("End", f"{end:.5f}".rstrip("0").rstrip("."), 0.5, 4, align="Right")
+def end_box(width):
+    """End's left and width in cm as written: right aligned, 4 cm wide, ending at the body's right edge."""
+    return f"{float(width[:-2]) - 4:.5f}".rstrip("0").rstrip("."), "4"
+
+
+def inner_report(width, end):
+    """The subreport's definition: a body `width` wide and 2 cm high with Start and End (`end`: its left and width
+    in cm); a dataset `Lines` that no item uses (given without rows, the subreport prints nothing)."""
+    items = box("Start", 0, 0.5, 4) + box("End", end[0], 0.5, end[1], align="Right")
     data = layout.data_xml(LINE_FIELDS).replace('<DataSet Name="Rows">', '<DataSet Name="Lines">')
     return (HEADER + "  <Body>\n    <ReportItems>\n" + items + "    </ReportItems>\n    <Height>2cm</Height>\n"
             + f"    <Style><BackgroundColor>{INNER_FILL}</BackgroundColor></Style>\n  </Body>\n"
@@ -125,6 +131,9 @@ def inner_report(width):
 # hidden, rect, table, line, sub), left and width as written in cm, `inner` (the subreport's body width), `children`.
 
 def item(kind, left, width, **more):
+    if "inner" in more:
+        more.setdefault("end", end_box(more["inner"]))
+        more["inner_items"] = [("0cm", "4cm"), (cm(more["end"][0]), cm(more["end"][1]))]
     return dict(kind=kind, left=cm(left), width=cm(width), **more)
 
 
@@ -164,12 +173,40 @@ def case_sub_item_narrow():
     return [subreport("Sub", 0, 0.5, 10)], [item("sub", 0, 10, inner="19cm")], "19cm", {}
 
 
-def case_sub_item_small():
-    return [subreport("Sub", 0, 0.5, 1)], [item("sub", 0, 1, inner="19cm")], "19cm", {}
+def case_sub_item_small(width=1):
+    return [subreport("Sub", 0, 0.5, width)], [item("sub", 0, width, inner="19cm")], "19cm", {}
 
 
 def case_sub_body(width):
     return [subreport("Sub", 0, 0.5, 21)], [item("sub", 0, 21, inner=width)], width, {}
+
+
+def case_sub_inner(width):
+    """The subreport's body a hair wider than the printable width while End ends at 14 cm."""
+    return ([subreport("Sub", 0, 0.5, 21)], [item("sub", 0, 21, inner=width, end=("10", "4"))], width, {})
+
+
+def case_sub_end(end_width):
+    """The subreport's body 19 cm and End from 15 cm `end_width` wide: only End passes the printable width."""
+    return ([subreport("Sub", 0, 0.5, 21)], [item("sub", 0, 21, inner="19cm", end=("15", end_width))], "19cm", {})
+
+
+def list_(name, left, top, width, height, children):
+    """A list over `Rows` (one row): one column `width` wide whose cell holds a rectangle with `children`."""
+    return (f'<Tablix Name="{name}"><TablixBody><TablixColumns><TablixColumn><Width>{cm(width)}</Width>'
+            f"</TablixColumn></TablixColumns><TablixRows><TablixRow><Height>{cm(height)}</Height><TablixCells>"
+            f'<TablixCell><CellContents><Rectangle Name="{name}Cell"><ReportItems>\n{"".join(children)}'
+            f"</ReportItems><Style><BackgroundColor>{RECT_FILL}</BackgroundColor></Style></Rectangle></CellContents>"
+            "</TablixCell></TablixCells></TablixRow></TablixRows></TablixBody><TablixColumnHierarchy><TablixMembers>"
+            "<TablixMember /></TablixMembers></TablixColumnHierarchy><TablixRowHierarchy><TablixMembers>"
+            f'<TablixMember><Group Name="{name}Details" /></TablixMember></TablixMembers></TablixRowHierarchy>'
+            f"<DataSetName>Rows</DataSetName><Top>{cm(top)}</Top><Left>{cm(left)}</Left><Height>{cm(height)}</Height>"
+            f"<Width>{cm(width)}</Width><Style /></Tablix>\n")
+
+
+def case_sub_in_list():
+    return ([list_("L", 0, 0.5, 21, 3, [subreport("Sub", 0, 0.5, 21)])],
+            [item("list", 0, 21, children=[item("sub", 0, 21, inner="19cm")])], "19cm", dict(data=True))
 
 
 def case_sub_in_rect():
@@ -188,7 +225,14 @@ def case_sub_no_rows_box():
 
 # The subreport's body a hair wider than the printable width (the item 21 cm, written in centimetres, five decimals).
 SUB_HAIR = ["19.00001", "19.00002", "19.00004", "19.00010", "19.00050", "19.00098", "19.00100", "19.00102",
-            "19.000995", "19.000997", "19.000998", "19.000999"]
+            "19.000995"]
+# The same with End well inside the body (`-inner-`): in centimetres between 19.000995 and 19.00100, and in millimetres
+# where five decimals keep the excess as written (190.00997 mm is 0.00997 mm over).
+SUB_INNER = ["19.00099cm", "19.000995cm", "19.0009951cm", "19.0009953cm", "19.0009955cm", "19.0009957cm",
+             "19.0009959cm", "19.00100cm", "19.00101cm", "19.00102cm",
+             "190.00995mm", "190.00997mm", "190.00999mm", "190.01000mm", "190.01001mm", "190.01002mm"]
+# End's width in the `-end-` cases (from 15 cm, the body 19 cm): it ends at 19.00099, 19.0009955 and 19.00100 cm.
+SUB_END = ["4.00099", "4.0009955", "4.00100"]
 
 CASES = {
     "page-body-sub-narrows": (case_sub_narrows, True),
@@ -205,8 +249,19 @@ CASES = {
     "page-body-sub-no-rows": (case_sub_no_rows, True),
     "page-body-sub-no-rows-box": (case_sub_no_rows_box, False),
     "page-body-sub-item-small": (case_sub_item_small, True),
+    "page-body-sub-item-1.5": (lambda: case_sub_item_small(1.5), True),
+    "page-body-sub-in-list": (case_sub_in_list, False),
     **{f"page-body-sub-hair-{width}": ((lambda width=width: case_sub_body(width + "cm")), False) for width in SUB_HAIR},
+    **{f"page-body-sub-inner-{width}": ((lambda width=width: case_sub_inner(width)), False) for width in SUB_INNER},
+    **{f"page-body-sub-end-{width}": ((lambda width=width: case_sub_end(width)), False) for width in SUB_END},
 }  # name -> (build, whether a `-consume-false` copy is written too)
+
+
+def _subs(items):
+    for entry in items:
+        if entry["kind"] == "sub":
+            yield entry
+        yield from _subs(entry.get("children", []))
 
 
 def case_json(name, data_sets, subreports=None):
@@ -229,7 +284,8 @@ def build_all():
             if inner is not None:
                 rows = [] if any(entry.get("rows") is False for entry in design) else [
                     {"Key": "r1", "Name": "one", "Text": "one"}]
-                files.append((name + ".Inner.rdlc", inner_report(inner)))
+                end = next(entry for entry in _subs(design))["end"]
+                files.append((name + ".Inner.rdlc", inner_report(inner, end)))
                 subreports = {"Inner": {"report": name + ".Inner.rdlc",
                                         "dataSets": {"Lines": {"fields": LINE_FIELDS, "rows": rows}}}}
             files.append((name + ".json", case_json(name, data, subreports)))
