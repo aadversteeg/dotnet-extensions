@@ -124,23 +124,52 @@ public class CutWordBreakTests
         Lines(2.5, ("ab  c", Preserved)).Should().Equal("ab  ", "c");
     }
 
-    /// <summary>A run of spaces after a word costs work in proportion to its length: the word's line keeps the spaces that
-    /// start inside its width, the rest make one line of spaces (not measured: a line that holds no word is outside the
-    /// rule, its spaces hang), the next word the line after; four times the spaces, at most about four times the glyphs
-    /// laid on the lines tried.</summary>
+    /// <summary>THE RULE FOR A LINE OF SPACES: a run of spaces after a word wraps space by space, each staying while it
+    /// starts inside the line (each glyph 1 pt, width 40: <c>a</c> and 40 spaces, then 41 spaces per line, the last line
+    /// the rest and <c>b</c>; nothing dropped), at work in proportion to its length: four times the spaces, at most about
+    /// four times the glyphs laid on the lines tried.</summary>
     [Fact]
-    public void A_long_run_of_spaces_at_a_wrap_takes_work_in_proportion_to_its_length()
+    public void A_long_run_of_spaces_wraps_space_by_space_at_work_in_proportion_to_its_length()
     {
-        long Laid(int spaces, out int lines)
+        long Laid(int spaces, out List<string> lines)
         {
             GreedyLineBreaker.GlyphsLaid = 0;
-            lines = Lines(40, LineBreakTailoring.ReportViewer, ("a" + new string(' ', spaces) + "b", Preserved)).Count;
+            lines = Lines(40, LineBreakTailoring.ReportViewer, ("a" + new string(' ', spaces) + "b", Preserved));
             return GreedyLineBreaker.GlyphsLaid;
         }
 
         var small = Laid(10_000, out var smallLines);
         var large = Laid(40_000, out var largeLines);
-        (smallLines, largeLines).Should().Be((3, 3));
+        foreach (var (lines, spaces) in new[] { (smallLines, 10_000), (largeLines, 40_000) })
+        {
+            lines.Should().HaveCount(1 + ((spaces - 40) / 41) + 1);
+            lines[0].Should().Be("a" + new string(' ', 40));
+            lines.Skip(1).SkipLast(1).Should().OnlyContain(line => line == new string(' ', 41));
+            lines[^1].Should().Be(new string(' ', (spaces - 40) % 41) + "b");
+        }
+
         large.Should().BeLessThan(5 * small);
+    }
+
+    /// <summary>THE RULE FOR SPACES AFTER A NUMBER (a value with a line break, each piece a run; each glyph 1 pt, each piece's
+    /// width to the nearest thousandth of an inch): only the first space decides; when it fits, each further one stays
+    /// while it starts inside the line (<c>text-break-space-further</c>): in 5.5 two of three stay, the third starts the next
+    /// line; in 4.5 the first does not fit and all three start it.</summary>
+    [Fact]
+    public void Only_the_first_space_after_a_number_follows_the_number_rule()
+    {
+        Lines(5.5, LineBreakTailoring.ReportViewer, ("ab", Preserved), ("12", Preserved), ("   c", Preserved)).Should().Equal("ab12  ", " c");
+        Lines(4.5, LineBreakTailoring.ReportViewer, ("ab", Preserved), ("12", Preserved), ("   c", Preserved)).Should().Equal("ab12", "   c");
+    }
+
+    /// <summary>Where a word of a value with a line break is cut (each glyph 1 pt, 1.008 to the nearest thousandth of an
+    /// inch): a number alone after the most characters whose glyph widths, each to the nearest thousandth, fit (in 5.03 four
+    /// digits, 4.032, where their width would allow five); a word of several pieces after the most pieces whose widths,
+    /// each to the nearest thousandth, fit (in 4.5 <c>AB12</c>, 4.032).</summary>
+    [Fact]
+    public void A_number_alone_is_cut_by_its_glyphs_and_a_word_of_pieces_at_a_piece_end()
+    {
+        Lines(5.03, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("123456789", Preserved), (" a", Preserved))[1].Should().Be("1234");
+        Lines(4.5, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("AB", Preserved), ("12", Preserved), ("CD", Preserved), (" e", Preserved))[1].Should().Be("AB12");
     }
 }

@@ -796,9 +796,12 @@ internal sealed class RdlBoxTranslation
 
     /// <summary>
     /// The pieces of a run of a value that holds a line break (README of the reference, "Lines of a value that holds a line
-    /// break": <c>text-break-pieces</c>): every line that holds a digit is written as several texts, each number (digits,
-    /// with a full stop or a slash between two digits and a percent sign after them) one, and each text between numbers,
-    /// its spaces included, one; a line without a digit, and a line that is one number, stay one. Each piece is a text run
+    /// break": <c>text-break-pieces</c>, <c>text-break-number-pieces</c>): every line that holds a digit is written as
+    /// several texts, each number one (digits, with one full stop, comma, slash, colon, hyphen or no-break space between
+    /// two digits, and one of the signs <c>#</c>, <c>$</c>, <c>%</c> and the euro sign before or after them; a minus or
+    /// plus sign before them, a bracket, a space between groups and a full stop or comma after them stay outside), and
+    /// each text between numbers, its spaces included, one; a line without a digit, and a line that is one number, stay
+    /// one. Each piece is a text run
     /// of its own, so the layout measures it on its own to the nearest thousandth of an inch and places the next one after
     /// it (<see cref="LengthRounding.ThousandthInches"/>: a line of several runs is the sum of its runs, kerned inside
     /// each, <c>text-kern-runs</c>); a line's break stays at the end of its last piece. One pass over the text.
@@ -829,14 +832,14 @@ internal sealed class RdlBoxTranslation
                     continue;
                 }
 
-                var number = index;
+                var number = index > at && IsSign(text[index - 1]) ? index - 1 : index;
                 index = DigitsEnd(text, index, lineEnd);
-                while (index + 1 < lineEnd && text[index] is '.' or '/' && char.IsDigit(text[index + 1]))
+                while (index + 1 < lineEnd && text[index] is '.' or ',' or '/' or ':' or '-' or '\u00A0' && char.IsDigit(text[index + 1]))
                 {
                     index = DigitsEnd(text, index + 1, lineEnd);
                 }
 
-                if (index < lineEnd && text[index] == '%')
+                if (index < lineEnd && IsSign(text[index]))
                 {
                     index++;
                 }
@@ -860,6 +863,8 @@ internal sealed class RdlBoxTranslation
         }
 
         return pieces;
+
+        static bool IsSign(char character) => character is '#' or '$' or '%' or '\u20AC';
 
         static int DigitsEnd(string text, int index, int end)
         {

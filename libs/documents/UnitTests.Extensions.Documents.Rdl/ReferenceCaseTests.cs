@@ -35,6 +35,8 @@ public class ReferenceCaseTests
         ["t2-breaks.rdlc"] = [("Function", "vbLf"), ("Function", "vbCr")],
         // A picture straight in a table cell: the subset takes a textbox or a rectangle there.
         ["page-image-cell-cross.rdlc"] = [("Element", "Image")],
+        ["page-body-wide-line.rdlc"] = [("Element", "Line")],
+        ["page-body-wide-line-consume-false.rdlc"] = [("Element", "Line")],
     };
 
     /// <summary>Every case, but those whose JSON file beside it has a <c>fails</c> key (a fragment of the reference's
