@@ -180,8 +180,8 @@ line of them (each piece's width to the nearest mil; 18 centred starts listed on
 line with a digit of their sweeps, the place where every word with a digit that does not fit is cut, and where the
 spaces after it go (two words at 8 pt listed), where the space after the number goes in every box of
 `text-break-digit-space-places`, the lines and height of every box of `text-space-only-lines`, the page count of
-every `page-body-hair-*` case by the single-precision comparison, the page count and the body's fills of every
-`page-body-sub-*` and new `page-body-wide-*` case by the body's right edge after its content moved it, the height of every box and table row of the two
+every `page-body-hair-*`, `page-body-sub-*` and new `page-body-wide-*` case by one rule (the body's right edge after
+its content moved it, compared in single precision) with each body fill over the body area, the height of every box and table row of the two
 `text-trailing-break` cases and the top of every box under them by the rule of one page, the heights of the list
 blocks and of the rectangle, the places of the items under the subreport, the rectangle's right edge and the rows of
 the `sub-empty-*` cases, every cell of every row and the item right of the table of the `sub-span-*` cases, and every
@@ -491,7 +491,10 @@ of the layout cases.
 | `text-digit-space-wide-10` | eight values (`item 12`, `12 34`, `a1 b2`, `item 1`, `item 1234`, `1234 5678`, `item abcd`, `item 12.`, each with a last word) at 10 pt in boxes from 0.1 pt below the first line's width to 3 pt above it, by 0.05 |
 | `page-body-hair-<n>`, `-item-<n>`, `-table-<n>`, `-cm-<width>` | on the small page (260 printable), a body whose `Width` passes the printable width by n pt (0 to 0.5), a body of 260 holding a box whose right edge passes it by n, or a table whose columns do (its `Width` 200); the item and table at 0.001 to 0.5 pt with 0.0283, 0.0284 and 0.0285; the body by `Width` also at 0.02834, 0.02835, 0.02836 and 0.02838; a page of 21 × 10 cm with margins of 1.5 cm and a body `Width` of 18.00000 to 18.01000 cm, and 18.000995, 18.001001, 18.001005, 18.001006 and 18.001009 |
 | `page-body-sub-narrows`, `-under-inside`, `-under-outside`, `-in-rect`, `-body-19.5`, `-item-narrow`, `-item-small`, `-no-rows` (each also `-consume-false`), `-no-rows-box` | a page of 21 × 10 cm with margins of 1 cm (19 cm printable), a body `Width` of 21 cm, 4 cm high with a fill, holding a subreport item whose body (2 cm high, a fill, a box at its left and a right-aligned box at its right edge) is 19 cm wide: the item 21 cm (`-narrows`: also borders on the body and the item); a box under it ending at 17 or 20 cm; inside a rectangle of 21 cm; the body 19.5 cm; the item 10 or 1 cm; every dataset of the subreport empty, alone or with a box of 6 cm under it |
-| `page-body-sub-hair-<width>` | the item 21 cm and its subreport's body 19.00001 to 19.00102 cm, with 19.000995, 19.000997, 19.000998 and 19.000999 |
+| `page-body-sub-hair-<width>` | the item 21 cm and its subreport's body 19.00001 to 19.00102 cm, with 19.000995; End ends at the body's right edge |
+| `page-body-sub-inner-<width>` | the item 21 cm and its subreport's body 19.00099 to 19.00102 cm (with 19.000995 and 19.0009951 to 19.0009959) or 190.00995 to 190.01002 mm, End ending at 14 cm |
+| `page-body-sub-end-<width>` | the item 21 cm, its subreport's body 19 cm and End from 15 cm, 4.00099, 4.0009955 or 4.00100 cm wide |
+| `page-body-sub-item-1.5` (also `-consume-false`), `page-body-sub-in-list` | the item 1.5 cm with a body of 19 cm; a list of 21 cm (one row of 3 cm over `Rows`) whose cell holds the item of 21 cm with a body of 19 cm |
 | `page-body-wide-text`, `-rect`, `-table`, `-line`, `-hidden` (each also `-consume-false` but `-text`) | the same page and body without a subreport: a box of 6 cm; a rectangle of 21 cm holding a box of 6 cm; a table of two columns of 6 cm; a line of 5 cm; a box of 6 cm and a box from 7 to 21 cm hidden by an expression |
 | `text-trailing-break`, `-crlf` | growing boxes whose value ends with `vbCrLf`, two `vbCrLf`, `"one" & vbCrLf & "two" & vbCrLf`, a data value (the first row's) ending with a line feed or with a carriage return and line feed, a literal carriage return and line feed, none; right-aligned `one ` and `one` before a `vbCrLf`; a box under each; a table whose rows hold `one` with a line feed, without, with a carriage return and line feed, with two of each, and `one`, line feed, `two`, line feed |
 | `sub-empty-list`, `-rect`, `-cell` (each also `-rows`, `-consume-false`, `-rows-consume-false`) | a subreport item 150 × 30 whose body (150 × 20) holds a table over `Lines`, in a list block of 90 and in a rectangle of 90 with a box above it and two under it, and in a table cell beside two cells in a row of 40; every dataset of the subreport empty, or (`-rows`) one row for each key |
@@ -1091,12 +1094,13 @@ predicts every fill on every page and every line of the textboxes outside tables
   on page 1 from 200, cut at 280, and on page 2 from −60 to 40; `page-body-wide-full`, 560 wide: three pages). A
   line of a box that crosses into the next page across is drawn on both, cut there (Right's text on page 2 from
   −57.976).
-  A body whose content does not move its right edge (see below) and passes the printable width by at most 0.01 mm
-  prints no page across;
-  from a little more on it prints a page across. The comparison, as far as the cases show it: each size as written, taken to five decimals (half to
-  even), in millimetres as a single-precision number; the printable width is the page less both margins, the body's
-  reach the sum of the sizes that make it (its `Width`; an item's left and width; a table's columns), each step in
-  single precision; a page across only when the reach passes the printable width by more than 0.01 mm. In points
+  A body whose right edge passes the printable width by at most 0.01 mm prints no page across;
+  from a little more on it prints a page across. The comparison, as far as the cases show it: each size as written,
+  taken to five decimals (half to even), as a single-precision number, times the millimetres of its unit as a
+  single-precision number (see the moved edge below for why that order); the printable width is the page less both
+  margins, the body's edge the sum of the sizes that make it (its `Width`; an item's left and width; a table's
+  columns), each step in single precision; a page across only when the edge passes the printable width by more than
+  0.01 mm. In points
   (`page-body-hair-<n>`, by `Width`): 0.0005 to 0.028 and 0.0283 pt print one page, 0.02834, 0.02835, 0.02836,
   0.02838, 0.0284 and up two, so 0.02834 pt, which is 0.0099978 mm and less than 0.01 mm, already prints two: as
   single-precision millimetres 260.02834 pt less 260 pt is more than 0.01. The same bracket when an item's right edge
@@ -1114,16 +1118,20 @@ predicts every fill on every page and every line of the textboxes outside tables
   nothing of the part past it; by an item (`-item-0.029`) the box is drawn to 280.029 and cut at 280 by the body area's
   clip on page 1, and the page across draws it from −80 to 20.029, so only that 0.029 sliver shows; by a table
   (`-table-0.029`) the table and its second cell end at 280.029, cut at 280, and the page across draws them from −110
-  to 20.029, the same sliver. It is the allowance of the keep limit, 0.01 mm. `verify.py` checks the page count of
-  every hair case by that comparison. All of this holds for a body whose content does not move its right edge; one
-  whose content does is judged by that moved edge, as the next paragraph says.
+  to 20.029, the same sliver. It is the allowance of the keep limit, 0.01 mm. The same comparison judges an edge that
+  the body's content moved, as the next paragraphs say.
   The width that decides is the body's right edge after the rules of one page, not its written `Width`: the body
   follows the rectangle's right-edge rule (under "How the reference places subreports", "A rectangle's right edge
-  follows one rule"). Let d be the rightmost new right edge of its items less their rightmost written right edge;
-  with `ConsumeContainerWhitespace` true the body ends at the further of its `Width` (moved by d when d is negative)
-  and its rightmost item's new right edge, with false at its `Width` moved by d. Only what changes width moves the
-  edge: a subreport whose body is narrower or wider than its item, a subreport without rows and a textbox hidden by an
-  expression (no width at their left), and a rectangle that holds them. On a page of 21 × 10 cm with margins of 1 cm
+  follows one rule"), starting from its reach: the further of its `Width` and its items' written right edges. Let d
+  be the rightmost new right edge of its items less their rightmost written right edge; with
+  `ConsumeContainerWhitespace` true the body ends at the further of its reach (moved by d when d is negative) and its
+  rightmost item's new right edge, with false at its reach moved by d. The older hair cases are the case d = 0 under
+  false: by `Width` the reach is the `Width`, by an item or a table's columns (`-item-<n>`, `-table-<n>`, the body 260)
+  it is that item's right edge. Only what changes width moves the edge: a subreport whose body (its reach: its `Width`
+  or its items' right edges, the further) is narrower or wider than its item, a subreport without rows and a textbox
+  hidden by an expression (no width at their left), and a rectangle that holds them. A list that holds such a
+  subreport does not: a list of 21 cm whose cell holds the subreport of 21 cm with a body of 19 cm keeps 21 cm (its
+  cell's fill is 21 cm, the subreport's body 19) and the body prints two pages (`page-body-sub-in-list`). On a page of 21 × 10 cm with margins of 1 cm
   (19 cm printable) and a body `Width` of 21 cm (`page-body-sub-*`, `page-body-wide-*`, each also `-consume-false` but
   `-wide-text`, `-no-rows-box` and the hair cases, with the same pages under both settings unless said): a subreport item
   of 21 cm whose body is 19 cm prints one page (`page-body-sub-narrows`); with a box under it that ends at 17 cm one
@@ -1133,23 +1141,32 @@ predicts every fill on every page and every line of the textboxes outside tables
   subreport, a box of 6 cm beside a box from 7 to 21 cm hidden by an expression, one (`page-body-wide-hidden`). An item
   narrower than its subreport's body widens the edge with false only: an item of 10 cm with a body of 19 cm prints two
   pages (`-item-narrow`: the edge 21 cm with true, 30 with false), one of 1 cm two with true and three with false
-  (`-item-small`: 21 + 18 = 39 cm). Content that changes no width leaves the edge at `Width` and prints a page across
+  (`-item-small`: 21 + 18 = 39 cm), and so does one of 1.5 cm (`-item-1.5`: 21 + 17.5 = 38.5 cm). Content that changes no width leaves the edge at `Width` and prints a page across
   that shows only the body's fill: a box of 6 cm (`page-body-wide-text`; with false the hair cases and
   `page-body-wide-little` already show it), a rectangle of 21 cm holding a box of 6 cm, a table of 12 cm, a line of
   5 cm (`-wide-rect`, `-wide-table`, `-wide-line`). On a narrowed body the fill still fills the body area (19 cm on
   the page of `-wide-hidden`, whose body is 7 cm wide); a border on the body lies on the body area and one on the
   subreport item on its new box (`page-body-sub-narrows`: both left and right sides 0.25 inside the body area, at
   28.596 and 566.679).
-  A moved edge has its own allowance, a little under 0.01 mm: with the item at 21 cm, a subreport body of 19.00001 to
-  19.00098 cm and of 19.000995 cm prints one page, of 19.000997, 19.000998, 19.000999, 19.00100 and 19.00102 cm two
-  (`page-body-sub-hair-<width>`), so the edge may pass the printable width by 0.00995 mm and not by 0.00997 mm, where
-  a `Width` of 18.00100 or 18.001005 cm prints one page over 18 cm. The comparison of a written `Width` does not fit
-  it (to five decimals, half to even, 19.000995 is 19.00100 and would print two, and 19.00100 one); in single-precision
-  millimetres the bracket lies between 0.0099487 and 0.0099640 mm, in points between 0.02820 and 0.02826 pt: inside
-  the bracket of the keep limit (0.028 to 0.0285 pt), below the 0.0283 pt by which an item's written right edge still
-  prints one page (`page-body-hair-item-0.0283`). `verify.py` takes 0.00996 mm, in double precision, for a moved
-  edge, and the comparison above for an edge at `Width`, and checks the pages and the body's fills of every
-  `page-body-sub-*` and `page-body-wide-*` case but the three older ones.
+  A moved edge takes the same comparison and the same allowance, 0.01 mm, the edge being the sum of the sizes that
+  make it. With the item at 21 cm and End ending at 14 cm, well inside the subreport's body, so that only that body's
+  `Width` passes the printable width (`page-body-sub-inner-<width>`): 19.00099, 19.000995, 19.0009951 to 19.0009959
+  and 19.00100 cm print one page, 19.00101 and 19.00102 cm two; in millimetres, where five decimals keep the excess as
+  written, 190.00995, 190.00997, 190.00999 and 190.01000 mm one page, 190.01001 and 190.01002 mm two. So 0.00997 mm
+  over prints one page, and the bracket is (0.01000, 0.01001] mm as written: the allowance of a `Width`. An item inside
+  the subreport carries the edge the same way (`page-body-sub-end-<width>`: the body 19 cm, End from 15 cm and 4.00099,
+  4.0009955 or 4.00100 cm wide, one page each; its right edge drawn at 566.957, as far as the body's of 19.00100 cm).
+  In `page-body-sub-hair-<width>` End ends at the body's right edge, written as its left (the width less 4 cm, to five
+  decimals) and 4 cm: 19.00001 to 19.00098 cm and 19.000995 cm (End from 15.00099) print one page, 19.00100 and
+  19.00102 cm two. 19.00100 prints two not by its `Width` but by End: 15.001 as a single-precision number is
+  15.0010004, times 10 it is 150.0100098 mm, and with 40 mm End ends at 190.0100098 mm, 0.0100098 mm over (End's right
+  edge is drawn at 566.958, the body's at 566.957). That is why a size is taken as a single-precision number before it
+  is multiplied: 15.001 × 10 in double precision, then single, gives 150.0099945 mm and one page. Double precision for
+  the edge does not fit (19.00100 cm is 0.0100000000000193 mm over in double and prints one page). Whether the five
+  decimals are taken half to even on the written decimal or on its binary value, and whether the comparison is "more
+  than" or "at least" 0.01 mm, these cases do not tell. `verify.py` checks the pages of every `page-body-hair-*`,
+  `page-body-sub-*` and `page-body-wide-*` case but `-little`, `-full` and `-high` by this one rule, and that each page
+  draws one body fill over the body area (none for a body without width).
   A body both wider and higher goes across first: `page-body-wide-high` (400 × 300) prints its top left, top right,
   bottom left and bottom right parts on pages 1, 2, 3 and 4.
 - The mil grid of the text origins starts on every page at the top left corner of the body area (`page-hf-flow`: I4
