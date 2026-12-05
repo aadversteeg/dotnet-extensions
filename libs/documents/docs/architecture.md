@@ -1418,6 +1418,11 @@ border; an item that passes the same parameter twice is refused (`Documents.Rdl.
 constant `Hidden` counts for the reach past the page area, so one that ends more than 0.01 mm past it is refused (the
 safe side; before, it printed).
 
+Not measured for a value with a line break, the engine's choice: a word whose first piece alone is wider than the line
+(a long word before a number, a run of no-break spaces after one) is cut between characters, as a word of a value without
+a break is; the rules of pieces hold only in a text that holds a line break, so a paragraph of several runs without one
+breaks as a value without a break does.
+
 Not covered beside the table: a report with an image cannot be written as PDF/UA, as the front-end gives an image no
 alternative text (the PDF/UA rules refuse it, `FigureWithoutAlternativeText`); a report of text alone can, with a title
 and a language from `RdlRenderOptions.Metadata`.
