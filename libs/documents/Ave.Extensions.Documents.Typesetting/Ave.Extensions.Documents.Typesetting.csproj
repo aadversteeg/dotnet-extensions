@@ -25,6 +25,7 @@
   <ItemGroup>
     <!-- The diagnostics' quoting rule, one source for every package whose messages quote the input -->
     <Compile Include="..\Shared\InputQuote.cs" Link="InputQuote.cs" />
+    <Compile Include="..\Shared\ThousandthInches.cs" Link="ThousandthInches.cs" />
   </ItemGroup>
 
 </Project>

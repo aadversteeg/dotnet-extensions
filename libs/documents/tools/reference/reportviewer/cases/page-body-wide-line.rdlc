@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Line Name="L"><Top>1cm</Top><Left>0cm</Left><Height>0cm</Height><Width>5cm</Width><Style><Border><Color>Black</Color><Style>Solid</Style></Border></Style></Line>
+    </ReportItems>
+    <Height>4cm</Height>
+    <Style><BackgroundColor>#E0E0A0</BackgroundColor></Style>
+  </Body>
+  <Width>21cm</Width>
+  <Page>
+    <PageHeight>10cm</PageHeight>
+    <PageWidth>21cm</PageWidth>
+    <LeftMargin>1cm</LeftMargin>
+    <RightMargin>1cm</RightMargin>
+    <TopMargin>1cm</TopMargin>
+    <BottomMargin>1cm</BottomMargin>
+  </Page>
+</Report>

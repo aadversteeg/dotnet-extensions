@@ -787,4 +787,87 @@ public class SubreportTests
         Fill(page, "#20E0E0").Left.Should().Be(20 + 230);
         Fill(page, "#A02020").Left.Should().Be(20 + 300);
     }
+
+    /// <summary><c>page-body-sub-narrows</c>, <c>-body-19.5</c>, <c>-no-rows</c> (the regression of the comparison of a written
+    /// <c>Width</c>): a body written wider than the page area (595.276 in 555.276) whose only item is a subreport written as
+    /// wide, with a body that fits (555.276), prints one page, its right edge after the rule of one page being the
+    /// subreport's body; with a body 14 pt wider than the area it is refused, naming the item; with no rows the body is
+    /// left without width and draws no fill.</summary>
+    [Theory]
+    [InlineData(555.276, false)]
+    [InlineData(569.276, true)]
+    public void A_body_written_wider_than_the_page_area_is_judged_by_its_right_edge_after_its_content_moved_it(double inner, bool refused)
+    {
+        var text = Definition(Sub("S", "Inner", 0, 0, 595.276, 40), width: 595.276, height: 60, colour: "#E06020", pageWidth: 595.276);
+        var rendered = RdlRendering.ToPages(Read(text), new RdlData { Subreports = [Given("Inner", Inner(inner, 20))] }, Options);
+        if (refused)
+        {
+            rendered.Error.Parts().Should().ContainSingle().Which.Message.Should().Contain("'S'").And.Contain("by more than 0.01 mm");
+            return;
+        }
+
+        rendered.IsSuccess.Should().BeTrue(rendered.IsFailure ? rendered.Error.ToString() : string.Empty);
+        rendered.Value.Output.Pages.Should().ContainSingle();
+        Fill(rendered.Value.Output.Pages[0], "#E06020").Should().Be((20, 20, 555.276, 802));
+        var empty = Render(Read(text), new RdlData { Subreports = [EmptyInner()] });
+        Fills(empty, "#E06020").Should().BeEmpty("a body left without width draws no fill");
+    }
+
+    /// <summary>
+    /// Shapes on which the body's right edge decides, under both settings of <c>ConsumeContainerWhitespace</c>, each printed
+    /// or refused; refused for width wherever the engine refused before the rule of the moved edge, unless a case of the
+    /// reference says otherwise (a rectangle holding a narrowing subreport, <c>page-body-sub-in-rect</c>; a hidden textbox
+    /// carrying the reach, <c>page-body-wide-hidden</c>; a narrowing subreport, <c>page-body-sub-narrows</c>).
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_body_s_right_edge_decides_on_every_shape_as_before_or_as_a_case_shows(bool consume)
+    {
+        static string Hidden(string text) => text.Replace("</Textbox>", "<Visibility><Hidden>=True</Hidden></Visibility></Textbox>", StringComparison.Ordinal);
+        static string Mixed(string width) => Text("T", 0, 0, 10, 20, "#E0A0E0").Replace("<Left>0pt</Left>", "<Left>2in</Left>", StringComparison.Ordinal).Replace("<Width>10pt</Width>", $"<Width>{width}</Width>", StringComparison.Ordinal);
+        var r1 = Given("R1", Definition(Sub("S2", "R2", 0, 0, 100, 20), width: 100, height: 20, consume: consume));
+        var r2 = Given("R2", Definition(Text("I1", 0, 0, 600, 20, "#E0A0E0"), width: 600, height: 20, colour: BodyFill));
+        var r1n = Given("R1", Definition(Sub("S2", "R3", 0, 0, 595.276, 20), width: 595.276, height: 20, consume: consume));
+        var r3 = Given("R3", Definition(Text("I1", 0, 0, 300, 20, "#E0A0E0"), width: 300, height: 20, colour: BodyFill));
+        string Body(string items, double width, double height = 60, string dataSets = "") => Definition(items, width: width, height: height, colour: "#E06020", consume: consume, dataSets: dataSets);
+        var shapes = new (string Name, string Text, RdlData Data, bool Prints, string? Names)[]
+        {
+            ("nested widening", Body(Sub("S1", "R1", 0, 0, 100, 40), 400), new RdlData { Subreports = [r1, r2] }, false, "'S1'"),
+            ("one level widening", Body(Sub("S1", "R2", 0, 0, 100, 40), 400), new RdlData { Subreports = [r2] }, false, "'S1'"),
+            ("nested narrowing", Body(Sub("S1", "R1", 0, 0, 595.276, 40), 595.276), new RdlData { Subreports = [r1n, r3] }, false, null),
+            ("table widened by a cell", Body(CellTable(100), 400, dataSets: RowsSet), new RdlData { DataSets = [Rows(2)], Subreports = [Given("Inner", CellInner(500), CellLines)] }, false, "'T'"),
+            ("rectangle holding a narrowing subreport", Body(Rectangle("Rc", 0, 0, 595.276, 50, "#C0C0FF", Sub("S", "R3", 0, 0, 595.276, 40)), 595.276), new RdlData { Subreports = [r3] }, true, null),
+            ("item past the area", Body(Text("T", 500, 0, 80, 20, "#E0A0E0"), 300), new RdlData(), false, "'T'"),
+            ("item at the area", Body(Text("T", 500, 0, 55.276, 20, "#E0A0E0"), 300), new RdlData(), true, null),
+            ("mixed units inside", Body(Mixed("14.5cm"), 300), new RdlData(), true, null),
+            ("mixed units past", Body(Mixed("14.5115cm"), 300), new RdlData(), false, "'T'"),
+            ("hidden textbox past a narrow Width", Body(Text("A", 0, 0, 100, 20, "#E0A0E0") + Hidden(Text("H", 400, 0, 200, 20, "#A0A0A0")), 300), new RdlData(), true, null),
+            ("hidden textbox carrying the reach", Body(Text("A", 0, 0, 100, 20, "#E0A0E0") + Hidden(Text("H", 400, 0, 195.276, 20, "#A0A0A0")), 595.276), new RdlData(), true, null),
+            ("narrowed body and an item past", Body(Sub("S", "R3", 0, 0, 595.276, 40) + Text("T", 0, 50, 560, 20, "#A0A0A0"), 595.276, 80), new RdlData { Subreports = [r3] }, false, "'T'"),
+            ("Width at the area", Body(Text("T", 0, 0, 100, 20, "#E0A0E0"), 555.276), new RdlData(), true, null),
+            ("narrowing subreport", Body(Sub("S", "R3", 0, 0, 595.276, 40), 595.276), new RdlData { Subreports = [r3] }, true, null),
+            ("narrowing subreport and a box right of it", Body(Sub("S", "R3", 0, 0, 400, 40) + Text("Q", 420, 0, 140, 20, "#A0A0A0"), 300), new RdlData { Subreports = [r3] }, true, null),
+            ("widening that pushes an item past", Body(Sub("S1", "R2", 0, 0, 100, 40) + Text("Q", 120, 0, 50, 20, "#A0A0A0"), 400), new RdlData { Subreports = [r2] }, false, "'Q'"),
+        };
+
+        foreach (var (name, text, data, prints, names) in shapes)
+        {
+            var rendered = RdlRendering.ToPages(Read(text), data, Options);
+            rendered.IsSuccess.Should().Be(prints, name);
+            if (!prints)
+            {
+                var problem = rendered.Error.Parts().Should().ContainSingle(name).Subject;
+                problem.Code.Should().Be(RdlErrorCodes.Unsupported.Layout, name);
+                if (names is not null)
+                {
+                    problem.Message.Should().Contain(names, name);
+                }
+            }
+            else
+            {
+                rendered.Value.Output.Pages.Should().ContainSingle(name);
+            }
+        }
+    }
 }

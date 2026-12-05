@@ -1,0 +1,21 @@
+{
+  "report": "page-body-sub-no-rows-consume-false.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Inner": {
+      "report": "page-body-sub-no-rows-consume-false.Inner.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": []
+        }
+      }
+    }
+  }
+}

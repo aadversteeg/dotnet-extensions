@@ -140,15 +140,11 @@ internal sealed class RdlBoxTranslation
         var body = _report.Body;
         var bodyWidth = Widened(evaluated.Body, _report.Width.Length.Points);
         var printable = (float)((float)((page?.PageWidth is { } pageWidth ? WrittenMillimetres(pageWidth) : Millimetres(DefaultPageWidth.Points)) - WrittenMillimetres(page?.LeftMargin)) - WrittenMillimetres(page?.RightMargin));
-        var bodyReach = bodyWidth > _report.Width.Length.Points + Tolerance ? Millimetres(bodyWidth) : WrittenMillimetres(_report.Width);
-        if (PassesArea(bodyReach, printable))
+        var (edge, decider) = BodyEdge(evaluated.Body);
+        if (PassesArea(edge, printable))
         {
-            var widened = bodyWidth > _report.Width.Length.Points + Tolerance ? " with the subreports it holds" : string.Empty;
-            Refuse("Width", $"The body is {Points(bodyWidth)} wide{widened}, wider than the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", _report.Width.Position);
-        }
-        else if (Rightmost(evaluated.Body) is { Right: var right, Reach: var reach, Item: { } item } && PassesArea(reach, printable))
-        {
-            Refuse(item.Definition.Frame.Name, $"The item '{InputQuote.Of(item.Definition.Frame.Name)}' ends {Points(right)} from the body's left edge, past the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", item.Definition.Frame.Position);
+            var who = decider is null ? "its Width" : $"set by the item '{InputQuote.Of(decider.Definition.Frame.Name)}'";
+            Refuse(decider?.Definition.Frame.Name ?? "Width", $"The body's right edge, after its content moved it, lies {Points(edge * 72 / 25.4)} from its left edge ({who}), past the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", decider?.Definition.Frame.Position ?? _report.Width.Position);
         }
 
         var language = _report.Language is { IsExpression: false } constant && constant.Value.Length > 0 ? constant.Value : null;
@@ -162,20 +158,37 @@ internal sealed class RdlBoxTranslation
         var bodyBox = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
             BoxStyle.Initial with
             {
-                Placement = new Placement(Length.Zero, Length.Zero, bodyWidth > _report.Width.Length.Points + Tolerance ? Length.FromPoints(bodyWidth) : _report.Width.Length, body.Height.Length) { Order = int.MinValue },
+                Placement = new Placement(Length.Zero, Length.Zero, BodyBoxWidth(bodyWidth, edge), body.Height.Length) { Order = int.MinValue },
                 PlacedGrowth = growth,
             },
             Items(evaluated.Body, 0), At(body.Position));
         var area = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
             BoxStyle.Initial with
             {
-                Background = bodyStyle?.BackgroundColor is { IsExpression: false } fill ? fill.Value.Value : null,
+                // A body left without width (its only item a subreport without rows at its left) draws no fill
+                // (page-body-sub-no-rows).
+                Background = edge > 0 && bodyStyle?.BackgroundColor is { IsExpression: false } fill ? fill.Value.Value : null,
                 Border = BorderOf(bodyStyle),
                 BorderPlacement = BorderPlacement.CentredCutByContainer,
             },
             [bodyBox], At(body.Position));
         var root = new Box(Next(), SemanticRole.Document, LayoutAlgorithmId.Flow, BoxStyle.Initial, [area], At(_report.Position)) { Language = language };
         return new StyledDocument(new DocumentMetadata(null, null) { Language = language }, pageStyle, root) { Profile = Profile };
+    }
+
+    /// <summary>The width of the body's box: widened by its subreports as a rectangle is (<see cref="Widened"/>), and
+    /// narrowed to its right edge after the rules of one page where that lies left of its <c>Width</c>, so the borders of
+    /// its items are cut there (<c>page-body-sub-narrows</c>).</summary>
+    private Length BodyBoxWidth(double widened, float edge)
+    {
+        var written = _report.Width.Length.Points;
+        if (widened > written + Tolerance)
+        {
+            return Length.FromPoints(widened);
+        }
+
+        var narrowed = edge * 72 / 25.4;
+        return edge > 0 && narrowed < written - Tolerance ? Length.FromPoints(narrowed) : _report.Width.Length;
     }
 
     /// <summary>A page header or footer: the area where it prints and the area where it does not, both of its height (the
@@ -298,7 +311,7 @@ internal sealed class RdlBoxTranslation
             _ => double.NaN,
         };
         return !double.IsNaN(perUnit) && decimal.TryParse(text[..unitStart], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var written)
-            ? (float)((double)decimal.Round(written, 5, MidpointRounding.ToEven) * perUnit)
+            ? (float)((float)decimal.Round(written, 5, MidpointRounding.ToEven) * (float)perUnit)
             : Millimetres(size.Length.Points);
     }
 
@@ -306,41 +319,119 @@ internal sealed class RdlBoxTranslation
     /// millimetres as a single-precision number.</summary>
     private static float Millimetres(double points) => (float)(points * 25.4 / 72);
 
-    /// <summary>The body's item whose reach lies furthest right, with that reach in points and in the comparison's
-    /// millimetres (<see cref="WidthAllowance"/>): a table's reach is its left and its columns, whatever its <c>Width</c>
-    /// (<c>page-body-hair-table-*</c>); an item the sideways rule moved or widened counts by its new place and width; an
-    /// item left out of the sizes (<see cref="Collapsed"/>) does not count.</summary>
-    private (double Right, float Reach, RdlEvaluatedItem? Item) Rightmost(IReadOnlyList<RdlEvaluatedItem> items)
+    /// <summary>
+    /// The body's right edge after the rules of one page moved its content, in the comparison's millimetres
+    /// (<see cref="WidthAllowance"/>; README of the reference, "How the reference breaks pages": <c>page-body-sub-*</c>,
+    /// <c>page-body-wide-*</c>, <c>page-body-hair-*</c>): the body starts from its reach, the further of its <c>Width</c>
+    /// and its items' written right edges, and follows the rectangle's right-edge rule (<see cref="ContainerRight"/>).
+    /// Every edge is the sum of the written sizes that make it, each step in single precision. With the item whose new
+    /// right edge decided it, or null when the body's <c>Width</c> did.
+    /// </summary>
+    private (float Edge, RdlEvaluatedItem? Item) BodyEdge(IReadOnlyList<RdlEvaluatedItem> items)
     {
-        var across = Across(items);
-        var (right, reach, rightmost) = (double.NegativeInfinity, float.NegativeInfinity, (RdlEvaluatedItem?)null);
-        for (var i = 0; i < items.Count; i++)
+        var width = WrittenMillimetres(_report.Width);
+        if (items.Count == 0)
         {
-            if (Collapsed(items[i]))
-            {
-                continue;
-            }
+            return (width, null);
+        }
 
-            var frame = items[i].Definition.Frame;
-            var designed = Math.Abs(across[i].Left - LeftOf(items[i].Definition)) <= Tolerance && Math.Abs(across[i].Width - DesignedWidth(items[i].Definition)) <= Tolerance;
-            var own = Millimetres(across[i].Left + across[i].Width);
-            if (designed)
-            {
-                own = WrittenMillimetres(frame.Left);
-                var sizes = items[i].Definition is RdlTablix tablix ? tablix.ColumnWidths.Select(width => (RdlSize?)width) : new[] { frame.Width };
-                foreach (var size in sizes)
-                {
-                    own = (float)(own + WrittenMillimetres(size));
-                }
-            }
+        var reach = items.Select(WrittenRight).Prepend(width).Max();
+        var (moved, mover) = Moved(items);
+        var edge = ContainerRight(reach, items);
 
-            if (own > reach)
+        // What decided: the content when it moved the edge, or when its rightmost item ends where the body does; else the
+        // body's Width.
+        var byContent = Math.Abs(edge - width) > 1e-4 && (Math.Abs(moved - edge) < 1e-4 || Math.Abs(moved - items.Max(WrittenRight)) > 1e-4);
+        return (edge, byContent ? mover : null);
+    }
+
+    /// <summary>The rightmost new right edge of the items of one container, with its item: each item's
+    /// <see cref="NewRight"/>, moved by as much as the sideways rule moved it (<c>sub-wide-rect-consume-false</c>).</summary>
+    private (float Right, RdlEvaluatedItem Item) Moved(IReadOnlyList<RdlEvaluatedItem> children)
+    {
+        var across = Across(children);
+        var (right, item) = (float.NegativeInfinity, children[0]);
+        for (var i = 0; i < children.Count; i++)
+        {
+            var shift = across[i].Left - LeftOf(children[i].Definition);
+            var own = Math.Abs(shift) > Tolerance ? (float)(NewRight(children[i]) + Millimetres(shift)) : NewRight(children[i]);
+            if (own > right)
             {
-                (right, reach, rightmost) = (across[i].Left + across[i].Width, own, items[i]);
+                (right, item) = (own, children[i]);
             }
         }
 
-        return (right, reach, rightmost);
+        return (right, item);
+    }
+
+    /// <summary>A container's right edge from its reach, <c>ConsumeContainerWhitespace</c> turned on its side (the main
+    /// report's setting): d is the rightmost new right edge of its children less their rightmost written right edge; true:
+    /// the further of its reach moved by d when d is negative and that new edge; false: its reach moved by d.</summary>
+    private float ContainerRight(float reach, IReadOnlyList<RdlEvaluatedItem> children)
+    {
+        var moved = Moved(children).Right;
+        var d = (float)(moved - children.Max(WrittenRight));
+        return _report.ConsumeContainerWhitespace == true ? Math.Max((float)(reach + Math.Min(d, 0)), moved) : (float)(reach + d);
+    }
+
+    /// <summary>An item's written right edge: its left and width, a table's left and columns.</summary>
+    private static float WrittenRight(RdlEvaluatedItem item) => WrittenEdge(item.Definition);
+
+    private static float WrittenEdge(RdlReportItem item)
+    {
+        var edge = WrittenMillimetres(item.Frame.Left);
+        foreach (var size in item is RdlTablix tablix ? tablix.ColumnWidths.Select(width => (RdlSize?)width) : [item.Frame.Width])
+        {
+            edge = (float)(edge + WrittenMillimetres(size));
+        }
+
+        return edge;
+    }
+
+    // Each item's new right edge, found once (NewRight): the rule walks every item of every nesting once.
+    private readonly Dictionary<RdlEvaluatedItem, float> _newRights = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>An item's right edge after the rules of one page: a subreport as wide as its body's reach, its
+    /// <c>Width</c> or its items' new right edges, the further, all the way down (a subreport that widens inside another
+    /// widens it); one without rows and a textbox hidden by an expression no width at their left; a rectangle by
+    /// <see cref="ContainerRight"/>; a table and a list as wide as their columns after a subreport in a cell widened them
+    /// (<c>sub-wide-cell</c>, <c>sub-span-*</c>, <c>sub-wide-list</c>; a list's block never narrows, <c>page-body-sub-in-list</c>);
+    /// every other item its written right edge.</summary>
+    private float NewRight(RdlEvaluatedItem item)
+    {
+        if (_newRights.TryGetValue(item, out var known))
+        {
+            return known;
+        }
+
+        var left = WrittenMillimetres(item.Definition.Frame.Left);
+        float right;
+        switch (item)
+        {
+            case RdlEvaluatedSubreport { NoRows: true }:
+            case RdlEvaluatedTextbox { Hiding: RdlHiding.Expression }:
+                right = left;
+                break;
+            case RdlEvaluatedSubreport { Hiding: RdlHiding.Shown, Report: { } report } subreport:
+                var inner = subreport.Body.Where(child => !Collapsed(child)).ToList();
+                var body = WrittenMillimetres(report.Width);
+                right = (float)(left + (inner.Count > 0 ? Math.Max(body, Moved(inner).Right) : body));
+                break;
+            case RdlEvaluatedRectangle { Hiding: RdlHiding.Shown } rectangle when rectangle.Items.Count > 0:
+                var reach = rectangle.Items.Select(WrittenRight).Prepend(WrittenMillimetres(rectangle.Definition.Frame.Width)).Max();
+                right = (float)(left + ContainerRight(reach, rectangle.Items));
+                break;
+            case RdlEvaluatedTablix { Hiding: RdlHiding.Shown } tablix:
+                var columns = Columns(tablix).Sum();
+                right = Math.Abs(columns - DesignedWidth(tablix.Definition)) > Tolerance ? (float)(left + Millimetres(columns)) : WrittenRight(item);
+                break;
+            default:
+                right = WrittenRight(item);
+                break;
+        }
+
+        _newRights[item] = right;
+        return right;
     }
 
     private static string Points(double value) => InvariantNumber.Format(Math.Round(value, 3)) + " pt";
@@ -744,6 +835,7 @@ internal sealed class RdlBoxTranslation
         var runs = new List<Node>();
         TextStyle? strut = null;
         var last = textbox.Runs.LastOrDefault(run => Text(run.Text).Length > 0);
+        var broken = textbox.Runs.Any(run => run.Text.Contains('\n', StringComparison.Ordinal));
         foreach (var run in textbox.Runs)
         {
             var text = Text(run.Text);
@@ -762,10 +854,13 @@ internal sealed class RdlBoxTranslation
                 text += "\n";
             }
 
-            var node = new TextRun(Next(), text, style, At(run.Definition.Position));
-            runs.Add(LanguageOf(run.Definition.Style) is { } own && own != language
-                ? new InlineGroup(Next(), SemanticRole.Span, style, [node], At(run.Definition.Position)) { Language = own }
-                : node);
+            foreach (var piece in broken ? Pieces(text) : [text])
+            {
+                var node = new TextRun(Next(), piece, style, At(run.Definition.Position));
+                runs.Add(LanguageOf(run.Definition.Style) is { } own && own != language
+                    ? new InlineGroup(Next(), SemanticRole.Span, style, [node], At(run.Definition.Position)) { Language = own }
+                    : node);
+            }
         }
 
         if (runs.Count == 0)
@@ -789,6 +884,93 @@ internal sealed class RdlBoxTranslation
             },
             [.. runs], At(paragraph.Position)) { Language = language }];
     }
+
+    /// <summary>
+    /// The pieces of a run of a value that holds a line break (README of the reference, "Lines of a value that holds a line
+    /// break": <c>text-break-pieces</c>, <c>text-break-number-pieces</c>): every line that holds a digit is written as
+    /// several texts, each number one (digits, with one full stop, comma, slash, colon, hyphen or no-break space between
+    /// two digits, and one of the signs <c>#</c>, <c>$</c>, <c>%</c> and the euro sign before or after them; a minus or
+    /// plus sign before them, a bracket, a space between groups and a full stop or comma after them stay outside), and
+    /// each text between numbers, its spaces included, one; a line without a digit, and a line that is one number, stay
+    /// one. Each piece is a text run
+    /// of its own, so the layout measures it on its own to the nearest thousandth of an inch and places the next one after
+    /// it (<see cref="LengthRounding.ThousandthInches"/>: a line of several runs is the sum of its runs, kerned inside
+    /// each, <c>text-kern-runs</c>); a line's break stays at the end of its last piece. One pass over the text.
+    /// </summary>
+    internal static List<string> Pieces(string text)
+    {
+        var pieces = new List<string>();
+        var start = 0;
+        while (start < text.Length)
+        {
+            var end = text.IndexOf('\n', start);
+            var lineEnd = end < 0 ? text.Length : end;
+            var next = end < 0 ? text.Length : end + 1;
+            if (!text.AsSpan(start, lineEnd - start).ContainsAny(Digits))
+            {
+                pieces.Add(text[start..next]);
+                start = next;
+                continue;
+            }
+
+            var at = start;
+            var index = start;
+            while (index < lineEnd)
+            {
+                if (!char.IsDigit(text[index]))
+                {
+                    index++;
+                    continue;
+                }
+
+                var number = index > at && IsSign(text[index - 1]) ? index - 1 : index;
+                index = DigitsEnd(text, index, lineEnd);
+                while (index + 1 < lineEnd && text[index] is '.' or ',' or '/' or ':' or '-' or '\u00A0' && char.IsDigit(text[index + 1]))
+                {
+                    index = DigitsEnd(text, index + 1, lineEnd);
+                }
+
+                if (index < lineEnd && IsSign(text[index]))
+                {
+                    index++;
+                }
+
+                if (number > at)
+                {
+                    pieces.Add(text[at..number]);
+                }
+
+                pieces.Add(text[number..index]);
+                at = index;
+            }
+
+            if (at < lineEnd)
+            {
+                pieces.Add(text[at..lineEnd]);
+            }
+
+            pieces[^1] += text[lineEnd..next];
+            start = next;
+        }
+
+        return pieces;
+
+        static bool IsSign(char character) => character is '#' or '$' or '%' or '\u20AC';
+
+        static int DigitsEnd(string text, int index, int end)
+        {
+            while (index < end && char.IsDigit(text[index]))
+            {
+                index++;
+            }
+
+            return index;
+        }
+    }
+
+    /// <summary>The characters <see cref="char.IsDigit(char)"/> takes for a digit (Unicode category Nd).</summary>
+    private static readonly System.Buffers.SearchValues<char> Digits = System.Buffers.SearchValues.Create(
+        string.Concat(Enumerable.Range(0, char.MaxValue + 1).Select(code => (char)code).Where(char.IsDigit)));
 
     /// <summary><c>TextAlign</c> absent or <c>General</c>: a number or a date is right-aligned, anything else (a string,
     /// also one that holds a number, a Boolean) left-aligned (measured, <c>t4-box</c>, <c>text-align-general</c>).</summary>

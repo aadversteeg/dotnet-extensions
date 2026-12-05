@@ -1,9 +1,10 @@
 """Writes the acceptance cases of cases/: small generic cases of five situations that real reports show and the other
 cases do not: a line that wraps at a space after a digit (`text-digit-space`), a body a hair wider than the printable
 width (`page-body-hair-*`), a text that ends with a line break (`text-trailing-break*`), a subreport whose datasets
-are all empty inside a container (`sub-empty-*`, and `layout-rect-hidden-right*` for a hidden child), and a subreport in
+are all empty inside a container (`sub-empty-*`, and `layout-*-hidden-right*` for a hidden child), and a subreport in
 a table cell that spans columns (`sub-span-*`); `text-space-further` and `text-digit-space-end-*` add further spaces and
-a word that ends in a digit.
+a word that ends in a digit, `text-space-only-lines` a line of spaces only, and `text-break-*` the lines of a value that
+holds a line break.
 
 Usage: python make-acceptance-cases.py [cases folder]
 
@@ -66,7 +67,9 @@ COLUMN = 170
 ROW = 40
 
 
-def digit_space_case():
+def digit_space_case(front=""):
+    """`front`: a text in front of each value of `SPACE_VALUES` (a line break: the line comes after a break); with a
+    front the case has no `Break` rows and is `text-break-digit-space`."""
     items, boxes = [], []
     row = 0
     for index, (first, separator, rest) in enumerate(SPACE_VALUES):
@@ -75,11 +78,16 @@ def digit_space_case():
             for column, align in enumerate(ALIGNS):
                 name = f"Box{index + 1}{kind.capitalize()}{align}"
                 left, top = column * COLUMN, 10 + row * ROW
-                value = first + separator + rest
+                value = front + first + separator + rest
                 items.append(text_cases.textbox(name, left, top, float(pt(inner + 4)[:-2]), 36, value, align=align))
                 boxes.append(dict(name=name, left=left, top=top, width=float(pt(inner + 4)[:-2]), value=value,
                                   first=first, separator=separator, rest=rest, align=align, kind=kind))
+                if front:
+                    boxes[-1]["front"] = front
             row += 1
+    if front:
+        DESIGNS["text-break-digit-space"] = boxes
+        return text_cases.report(items, 3 * COLUMN, 20 + row * ROW)
     for index, (first, rest) in enumerate(BREAK_VALUES):
         inner = 120
         for column, align in enumerate(ALIGNS):
@@ -218,9 +226,11 @@ SECTION_ROWS = 22
 SECTION_AREAS = {}  # case -> the page height and the heights of its header and footer, for the grids of verify.py
 
 
-def digit_space_section(tag, size):
+def digit_space_section(tag, size, front=""):
+    """`front`: a line break in front of each value (`text-break-digit-space-<section>-<size>`; room for four lines)."""
     items, boxes = [], []
-    pitch = 40 if size == 8 else 50
+    pitch = (40 if size == 8 else 50) + (12 if front else 0)
+    case = f"text-{'break-' if front else ''}digit-space-{tag[4:].lower()}-{size}"
     space = REGULAR.width(" ", size, True)
     steps = end_steps(size)
     columns = 0
@@ -231,15 +241,17 @@ def digit_space_section(tag, size):
             column = columns + n // SECTION_ROWS
             name = f"{tag[4:]}{index + 1}Step{n + 1}"
             left, top = column * 100, 5 + (n % SECTION_ROWS) * pitch
-            value = f"{head} {word} {rest}"
+            value = f"{front}{head} {word} {rest}"
             items.append(text_cases.textbox(name, left, top, inner + 4, pitch - 2, value, size=size))
             boxes.append(dict(name=name, left=left, top=top, width=inner + 4, value=value, first=word, separator=" ",
                               rest=rest, align="Left", kind="section", size=size, head=head))
+            if front:
+                boxes[-1]["front"] = front
         columns += -(-len(steps) // SECTION_ROWS)
-    DESIGNS[f"text-digit-space-{tag[4:].lower()}-{size}"] = boxes
+    DESIGNS[case] = boxes
     height = 10 + SECTION_ROWS * pitch
     width = columns * 100
-    SECTION_AREAS[f"text-digit-space-{tag[4:].lower()}-{size}"] = dict(
+    SECTION_AREAS[case] = dict(
         page_height=height + 20 + 2 * MARGIN + 20, header=height if tag == "PageHeader" else 0,
         footer=height if tag == "PageFooter" else 0)
     section = (f"    <{tag}><Height>{pt(height)}</Height><PrintOnFirstPage>true</PrintOnFirstPage>"
@@ -251,6 +263,195 @@ def digit_space_section(tag, size):
             + f"    <PageWidth>{pt(width + 2 * MARGIN)}</PageWidth>\n"
             + "".join(f"    <{side}Margin>{pt(MARGIN)}</{side}Margin>\n" for side in ("Left", "Right", "Top", "Bottom"))
             + "  </Page>\n</Report>\n")
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Lines of a value that holds a line break. The values of `text-digit-space-end-*` with a line break in front
+# (`\n`: the value starts with the break), with a first line and then the break (`item\n`), and with a
+# break and a last line after them (`\nlast`: the line is the value's first); the same inner widths, left aligned;
+# one column per value. Each box has room for three lines (and CanGrow).
+BREAK_FRONTS = [("\n", ""), ("item\n", ""), ("", "\nlast")]
+
+
+def break_digit_end(size):
+    items, boxes = [], []
+    pitch = 48 if size == 8 else 56
+    space = REGULAR.width(" ", size, True)
+    steps = end_steps(size)
+    column = 0
+    for front, back in BREAK_FRONTS:
+        for first, separator, rest in END_VALUES:
+            measured = REGULAR.width(first, size, True)
+            for row, step in enumerate(steps):
+                inner = float(pt(measured + space + step)[:-2])
+                name = f"After{column + 1}Step{row + 1}"
+                left, top = column * 90, 10 + row * pitch
+                value = front + first + separator + rest + back
+                items.append(text_cases.textbox(name, left, top, inner + 4, pitch - 4, value, size=size))
+                boxes.append(dict(name=name, left=left, top=top, width=inner + 4, value=value, first=first,
+                                  separator=separator, rest=rest, align="Left", kind="after-break", size=size,
+                                  front=front, back=back))
+            column += 1
+    DESIGNS[f"text-break-digit-space-end-{size}"] = boxes
+    return text_cases.report(items, column * 90, 20 + len(steps) * pitch, page_height=len(steps) * pitch + 100)
+
+
+# The fit of a first line before a space, at 10 pt, finer: inner widths from 0.4 pt below the line's measured width to
+# 0.3 above it, in steps of 0.02, left aligned; each value without a break and after one (`\n` in front). Each box has
+# room for four lines.
+FIT_VALUES = [("AB12CD3456", " ", "boxes"), ("AB12CD345E", " ", "boxes"), ("1234567890", " ", "boxes"),
+              ("item 12", " ", "boxes"), ("on 15/03/2026", " ", "shipped"), ("total 1250.50", " ", "kg"),
+              ("12 34", " ", "56"), ("item abcd", " ", "boxes")]
+FIT_STEPS = [n * 0.02 - 0.4 for n in range(36)]
+
+
+def break_fit():
+    items, boxes = [], []
+    column = 0
+    for front in ("", "\n"):
+        for first, separator, rest in FIT_VALUES:
+            measured = REGULAR.width(first, 10, True)
+            for row, step in enumerate(FIT_STEPS):
+                inner = float(pt(measured + step)[:-2])
+                name = f"Fit{column + 1}Step{row + 1}"
+                left, top = column * 110, 10 + row * 66
+                value = front + first + separator + rest
+                items.append(text_cases.textbox(name, left, top, inner + 4, 62, value))
+                boxes.append(dict(name=name, left=left, top=top, width=inner + 4, value=value, first=first,
+                                  separator=separator, rest=rest, align="Left", kind="fit", size=10, front=front))
+            column += 1
+    DESIGNS["text-break-fit-10"] = boxes
+    return text_cases.report(items, column * 110, 20 + len(FIT_STEPS) * 66, page_height=len(FIT_STEPS) * 66 + 200)
+
+
+# What the print writes for a line after a line break: texts on one line each (inner 300, Lato 10 pt), left, right and
+# centre aligned, without a break, after a break, after a first line and a break, after two breaks, and before a break.
+PIECE_TEXTS = ["item twelve AB12CD3456 boxes", "item twelve abcdef boxes", "item 12.5, (34) 56% x-7 AV", "1234567890",
+               "12 34 56", "AV To 12AV"]
+PIECE_FRONTS = [("", ""), ("\n", ""), ("head\n", ""), ("\n\n", ""), ("one\ntwo\n", ""), ("", "\nlast")]
+
+
+def break_pieces_case():
+    items, boxes = [], []
+    row = 0
+    for index, text in enumerate(PIECE_TEXTS):
+        for kind, (front, back) in enumerate(PIECE_FRONTS):
+            for column, align in enumerate(ALIGNS):
+                name = f"Piece{index + 1}Front{kind + 1}{align}"
+                left, top = column * 320, 10 + row * 50
+                value = front + text + back
+                items.append(text_cases.textbox(name, left, top, 304, 46, value, align=align))
+                boxes.append(dict(name=name, left=left, top=top, width=304, value=value, text=text, front=front,
+                                  back=back, align=align, kind="pieces", size=10))
+            row += 1
+    DESIGNS["text-break-pieces"] = boxes
+    return text_cases.report(items, 3 * 320, 20 + row * 50, page_height=row * 50 + 100)
+
+
+# Which characters next to digits belong to a number: texts on one line each (inner 300, Lato 10 pt, left aligned),
+# without a break and after one: a comma between digits, a full stop then a comma, a minus and a plus sign before a
+# number, a colon and a hyphen between digits, currency signs before and after, a number sign, digits in brackets, and
+# a space and a non-breaking space between digit groups.
+NUMBER_TEXTS = ["1,250 and 1,250.50", "1.250,50", "-12 +12 x -12", "12:30", "2026-03-15", "$12 12$", "\u20ac12 12\u20ac",
+                "#12", "(12)", "1 250", "1\u00a0250"]
+
+
+def break_number_pieces_case():
+    items, boxes = [], []
+    for index, text in enumerate(NUMBER_TEXTS):
+        for column, front in enumerate(("", "\n")):
+            name = f"Number{index + 1}Front{column + 1}"
+            left, top = column * 320, 10 + index * 50
+            value = front + text
+            items.append(text_cases.textbox(name, left, top, 304, 46, value, align="Left"))
+            boxes.append(dict(name=name, left=left, top=top, width=304, value=value, text=text, front=front, back="",
+                              align="Left", kind="pieces", size=10))
+    DESIGNS["text-break-number-pieces"] = boxes
+    return text_cases.report(items, 2 * 320, 20 + len(NUMBER_TEXTS) * 50, page_height=len(NUMBER_TEXTS) * 50 + 100)
+
+
+# Three spaces after a number and after a letter in a value that holds a line break (a line feed in front), Lato 10 pt,
+# left aligned, in boxes whose spare room beyond the first line (its width without the break) is the spares of
+# `text-space-further` for three spaces and 1.5 space widths: none, between one and two space widths, and between two
+# and three. Room for three lines.
+BREAK_FURTHER_VALUES = [("item 12", "   ", "boxes"), ("item boxes", "   ", "twelve")]
+BREAK_FURTHER_SPARES = [(0, 0.05), (1, 0.2), (1.5, 0), (2, -0.2), (2, 0.2), (2.5, 0), (3, 0.2)]
+
+
+def break_further_case():
+    items, boxes = [], []
+    space = REGULAR.width(" ", 10, True)
+    for column, (first, separator, rest) in enumerate(BREAK_FURTHER_VALUES):
+        for row, (spaces, extra) in enumerate(BREAK_FURTHER_SPARES):
+            inner = float(pt(REGULAR.width(first, 10, True) + spaces * space + extra)[:-2])
+            name = f"Further{column + 1}Step{row + 1}"
+            left, top = column * 110, 10 + row * 56
+            value = "\n" + first + separator + rest
+            items.append(text_cases.textbox(name, left, top, inner + 4, 52, value, align="Left"))
+            boxes.append(dict(name=name, left=left, top=top, width=inner + 4, value=value, first=first,
+                              separator=separator, rest=rest, align="Left", kind="further", size=10, front="\n"))
+    DESIGNS["text-break-space-further"] = boxes
+    return text_cases.report(items, 2 * 110, 20 + len(BREAK_FURTHER_SPARES) * 56,
+                             page_height=len(BREAK_FURTHER_SPARES) * 56 + 200)
+
+
+# A line of spaces only: `a`, 40, 200 or 1000 spaces and `b`, Lato 10 pt, left aligned, in growing boxes 100 wide
+# (designed 20 high), without a break and after a line feed in front; one column per box.
+SPACE_RUNS = [40, 200, 1000]
+
+
+def space_only_case():
+    items, boxes = [], []
+    column = 0
+    for front in ("", "\n"):
+        for count in SPACE_RUNS:
+            name = f"Spaces{column + 1}"
+            left = column * 110
+            value = front + "a" + " " * count + "b"
+            items.append(text_cases.textbox(name, left, 10, 100, 20, value, align="Left"))
+            boxes.append(dict(name=name, left=left, top=10, width=100, value=value, count=count, front=front,
+                              align="Left", kind="spaces", size=10))
+            column += 1
+    DESIGNS["text-space-only-lines"] = boxes
+    return text_cases.report(items, column * 110, 40, page_height=1400)
+
+
+# Where it holds: `item twelve AB12CD3456 boxes` after a line break at 10 pt in boxes whose inner width is the first two
+# lines' width plus one space less 0.3 (`Next`: the space does not fit) or plus 0.1 (`End`: it fits): the break as a
+# line feed in a constant, as vbCrLf in an expression, as a line feed in a data value (a box and a table's detail
+# rows), and without a break. Body; the page header and footer have `text-break-digit-space-header-*` / `-footer-*`.
+PLACE_LINE = "item twelve AB12CD3456"
+PLACE_REST = "boxes"
+PLACE_ROWS = ["\n" + PLACE_LINE + " " + PLACE_REST, "head\n" + PLACE_LINE + " " + PLACE_REST,
+              PLACE_LINE + " " + PLACE_REST]
+
+
+def place_widths():
+    line = REGULAR.width(PLACE_LINE, 10, True) + REGULAR.width(" ", 10, True)
+    return {"Next": float(pt(line - 0.3 + 4)[:-2]), "End": float(pt(line + 0.1 + 4)[:-2])}
+
+
+def break_places(s):
+    widths = place_widths()
+    sources = [("Constant", "\n" + PLACE_LINE + " " + PLACE_REST),
+               ("Expression", f'=vbCrLf & "{PLACE_LINE} {PLACE_REST}"'),
+               ("Data", '=First(Fields!Text.Value, "Rows")'),
+               ("Plain", PLACE_LINE + " " + PLACE_REST)]
+    items = []
+    for row, (source, value) in enumerate(sources):
+        for column, (kind, width) in enumerate(widths.items()):
+            items.append(s.text(f"{source}{kind}", column * 160, row * 60, width, 50, value=value, background=False))
+    columns = tuple(widths.values())
+    items.append(tablix(s, "T", 0, 260, columns,
+                        [(20, [Cell("=Fields!Text.Value", background=False),
+                               Cell("=Fields!Text.Value", background=False)])],
+                        [layout.detail_member("T")], background=False))
+    return items, 500
+
+
+def places_data():
+    rows = layout.rows(len(PLACE_ROWS), text=dict(enumerate(PLACE_ROWS)))
+    return {"Rows": {"fields": ROW_FIELDS, "rows": rows}}
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -512,6 +713,27 @@ def empty_list_right(c):
     return [xml, s.text("X", 380, 10, 60), s.text("U", 0, 110)], 160, {"data": {"Rows": (ROW_FIELDS, None)}}
 
 
+# A textbox hidden by an expression with an item right of it, directly in the body and in a list block (three rows).
+def hidden_right_body(c):
+    s = c.scene
+    return [s.text("N", 5, 15, 100, 20), s.text("H", 160, 15, 110, 20, hidden=layout.HIDE), s.text("Q", 280, 15, 50, 20),
+            s.text("X", 350, 15, 60), s.text("M", 120, 50, 100, 20), s.text("B", 0, 110)], 160, {}
+
+
+def hidden_right_list(c):
+    s = c.scene
+
+    def block(scene):
+        scene.design.parents.append("Lr0c0")
+        xml = (scene.text("N", 5, 5, 100, 20, value="=Fields!Name.Value")
+               + scene.text("H", 160, 5, 110, 20, value="h", hidden=layout.HIDE)
+               + scene.text("Q", 280, 5, 50, 20, value="q") + scene.text("M", 120, 40, 100, 20, value="m"))
+        scene.design.parents.pop()
+        return xml
+    xml = tablix(s, "L", 0, 10, (360,), [(70, [Cell(None, rectangle=block)])], [layout.detail_member("L")])
+    return [xml, s.text("X", 380, 10, 60), s.text("U", 0, 110)], 160, {"data": {"Rows": (ROW_FIELDS, None)}}
+
+
 RIGHT_EDGE_DEFINITIONS = {}
 for _kind in ("right", "right-two", "under"):
     RIGHT_EDGE_DEFINITIONS[f"sub-empty-rect-{_kind}"] = (right_rect(_kind), True)
@@ -520,6 +742,8 @@ RIGHT_EDGE_DEFINITIONS.update({
     "layout-rect-hidden-right": (hidden_right_rect(False), True),
     "layout-rect-hidden-right-consume-false": (hidden_right_rect(False), False),
     "layout-rect-hidden-right-item": (hidden_right_rect(True), True),
+    "layout-body-hidden-right-item": (hidden_right_body, True),
+    "layout-list-hidden-right-item": (hidden_right_list, True),
     "sub-empty-list-right": (empty_list_right, True), "sub-empty-list-right-consume-false": (empty_list_right, False),
 })
 # Spans whose last column is the widest of them, and neither the widest nor the narrowest.
@@ -573,6 +797,28 @@ def build_all():
         for size in (8, 10):
             name = f"text-digit-space-{tag[4:].lower()}-{size}"
             files += [(name + ".rdlc", digit_space_section(tag, size)), (name + ".json", case_json(name, {}))]
+    for size in (8, 10):
+        name = f"text-break-digit-space-end-{size}"
+        files += [(name + ".rdlc", break_digit_end(size)), (name + ".json", case_json(name, {}))]
+    files += [("text-break-digit-space.rdlc", digit_space_case("\n")),
+              ("text-break-digit-space.json", case_json("text-break-digit-space", {})),
+              ("text-break-pieces.rdlc", break_pieces_case()),
+              ("text-break-pieces.json", case_json("text-break-pieces", {})),
+              ("text-break-fit-10.rdlc", break_fit()), ("text-break-fit-10.json", case_json("text-break-fit-10", {})),
+              ("text-break-number-pieces.rdlc", break_number_pieces_case()),
+              ("text-break-number-pieces.json", case_json("text-break-number-pieces", {})),
+              ("text-break-space-further.rdlc", break_further_case()),
+              ("text-break-space-further.json", case_json("text-break-space-further", {})),
+              ("text-space-only-lines.rdlc", space_only_case()),
+              ("text-space-only-lines.json", case_json("text-space-only-lines", {}))]
+    for tag in ("PageFooter", "PageHeader"):
+        name = f"text-break-digit-space-{tag[4:].lower()}-8"
+        files += [(name + ".rdlc", digit_space_section(tag, 8, "\n")), (name + ".json", case_json(name, {}))]
+    scene = layout.Scene()
+    items, height = break_places(scene)
+    DESIGNS["text-break-digit-space-places"] = scene.design.items
+    files += [("text-break-digit-space-places.rdlc", layout.report(items, height, design=scene.design, data=True)),
+              ("text-break-digit-space-places.json", case_json("text-break-digit-space-places", places_data()))]
     for name, (rdlc, data, _) in hair_cases().items():
         files += [(name + ".rdlc", rdlc), (name + ".json", case_json(name, data))]
     for name, first in (("text-trailing-break", "one\n"), ("text-trailing-break-crlf", "one\r\n")):

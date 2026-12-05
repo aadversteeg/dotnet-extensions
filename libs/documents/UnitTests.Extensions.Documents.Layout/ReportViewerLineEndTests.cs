@@ -26,7 +26,7 @@ public class ReportViewerLineEndTests
     };
 
     /// <summary>The lines of one paragraph of <paramref name="text"/>, <paramref name="width"/> wide, each as its glyphs.</summary>
-    private static List<LineFragment> Lines(string text, double width, LayoutProfile? profile = null, OverflowWrap overflow = OverflowWrap.Anywhere, TextWrapMode wrap = TextWrapMode.Wrap, double size = 10)
+    private static List<LineFragment> Lines(string text, double width, LayoutProfile? profile = null, OverflowWrap overflow = OverflowWrap.Anywhere, TextWrapMode wrap = TextWrapMode.Wrap, double size = 10, string[]? runs = null)
     {
         var style = new TextStyle(TestFonts.Regular.Names.Family, size.Pt(), FontWeight.Regular, Color.Black)
         {
@@ -36,7 +36,7 @@ public class ReportViewerLineEndTests
         };
         var paragraph = new Box(new NodeId(2), SemanticRole.Paragraph, LayoutAlgorithmId.Inline,
             BoxStyle.Initial with { Text = style, Margin = new Edges(2.Pt(), 0.Pt(), 0.Pt(), 2.Pt()), SpecifiedWidth = new SizeValue.Fixed(width.Pt()) },
-            [new TextRun(new NodeId(3), text, style, Models.At(0))], Models.At(0));
+            [.. (runs ?? [text]).Select((run, index) => new TextRun(new NodeId(3 + index), run, style, Models.At(0)))], Models.At(0));
         var document = new StyledDocument(new DocumentMetadata("Test", null), new PageStyle(600.Pt(), 800.Pt(), Edges.All(20.Pt())), Models.Flow(1, [paragraph]))
         {
             Profile = profile ?? ReportViewer,
@@ -228,5 +228,90 @@ public class ReportViewerLineEndTests
         var width = WidthOf("item 12") + 0.05;
         Texts("item 12 boxes", width).Should().Equal("item 12 ", "boxes");
         Texts("item 12    boxes", width).Should().Equal("item 12 ", "   boxes");
+    }
+
+    // Lines of pieces (README, "Lines of a value that holds a line break"): the RDL front-end writes every number and every
+    // text between numbers of such a value as a run of its own.
+
+    /// <summary>The lines of runs after a line feed (the rules of pieces hold only in a text with a forced break), the empty
+    /// first line left out.</summary>
+    private static List<string> PieceTexts(double width, params string[] runs) =>
+        [.. Lines("\n" + string.Concat(runs), width, runs: ["\n", .. runs]).Skip(1).Select(line => string.Concat(GlyphsOf(line).Where(glyph => !glyph.IsLineBreak).Select(glyph => glyph.Text)))];
+
+    private static double PieceWidth(string text) => ThousandthInchesOf(WidthOf(text));
+
+    private static double ThousandthInchesOf(double points) => Math.Floor((points / 0.072) + 0.5 + 1e-6) * 0.072;
+
+    /// <summary><c>text-break-digit-space-end-10</c>: the spaces after a number start a piece of their own; all stay at the
+    /// line's end when the first fits (the line's width and the space's, each to the nearest thousandth, within the inner
+    /// width), else the line ends after the number and the next starts with them. One run (a value without a break)
+    /// keeps the rule of a space at a wrap: the first space stays.</summary>
+    [Fact]
+    public void The_spaces_after_a_number_piece_go_to_the_next_line_when_the_first_does_not_fit()
+    {
+        string[] pieces = ["AB", "12", "CD", "3456", "  boxes"];
+        var word = new[] { "AB", "12", "CD", "3456" }.Sum(PieceWidth);
+        PieceTexts(word + 0.5, pieces).Should().Equal("AB12CD3456", "  boxes");
+        PieceTexts(word + 3, pieces).Should().Equal("AB12CD3456  ", "boxes");
+        PieceTexts(word + 0.5, "AB12CD3456  boxes").Should().Equal("AB12CD3456 ", " boxes");
+    }
+
+    /// <summary><c>text-break-fit-10</c>: a line of pieces keeps its last word when the inner width holds the sum of its
+    /// pieces' widths, each to the nearest thousandth, a last number after a space glyph by glyph: <c>item 12</c> from
+    /// 33.696 (one run, a value without a break: from 33.624); <c>AB12CD3456</c> from 62.280, the sum of its pieces.</summary>
+    [Theory]
+    [InlineData(33.624, false)]
+    [InlineData(33.696, true)]
+    public void A_line_of_pieces_fits_by_its_pieces_and_a_last_number_after_a_space_glyph_by_glyph(double inner, bool kept)
+    {
+        PieceTexts(inner, "item ", "12", " boxes")[0].TrimEnd().Should().Be(kept ? "item 12" : "item");
+        Texts("item 12 boxes", 33.624)[0].TrimEnd().Should().Be("item 12");
+        PieceTexts(62.28, "AB", "12", "CD", "3456", " boxes")[0].TrimEnd().Should().Be("AB12CD3456");
+        PieceTexts(62.208, "AB", "12", "CD", "3456", " boxes")[0].TrimEnd().Should().Be("AB12CD");
+    }
+
+    /// <summary><c>text-break-digit-space</c>: the glyph-by-glyph width of a last number holds on the line that starts the
+    /// value's line only; a later line of the same pieces fits by its pieces (<c>34 56</c> after <c>12 </c>, kept at an inner
+    /// width of 25.776 where glyph by glyph it would need 25.848).</summary>
+    [Fact]
+    public void A_wrapped_line_of_pieces_fits_by_its_pieces_alone()
+    {
+        PieceTexts(25.81, "12", " ", "34", " ", "56").Should().Equal("12 ", "34 56");
+    }
+
+    /// <summary><c>text-break-digit-space-end-*</c>: a word of several pieces that does not fit is cut where a piece ends
+    /// (<c>AB12CD</c> and <c>3456 boxes</c>); a number alone between characters (<c>123456789</c> and <c>0 boxes</c>).</summary>
+    [Fact]
+    public void A_word_of_pieces_is_cut_where_a_piece_ends_and_a_number_alone_between_characters()
+    {
+        PieceTexts(56, "AB", "12", "CD", "3456", " boxes").Should().Equal("AB12CD", "3456 boxes");
+        PieceTexts(56, "1234567890", " boxes").Should().Equal("123456789", "0 boxes");
+    }
+
+    /// <summary><c>text-break-digit-space-places</c>: <c>item twelve AB12CD3456 boxes</c> after a line feed, after
+    /// <c>head</c> and one, and as the first line of a value with a later break, in a box where the space after the number
+    /// does not fit: the next line starts with it; in a box where it fits it stays.</summary>
+    [Theory]
+    [InlineData("\n")]
+    [InlineData("head\n")]
+    [InlineData("")]
+    public void The_space_after_a_number_moves_wherever_the_break_stands(string front)
+    {
+        string[] pieces = front.Length > 0 ? [front + "item twelve AB", "12", "CD", "3456", " boxes"] : ["item twelve AB", "12", "CD", "3456", " boxes\n", "last"];
+        var line = new[] { "item twelve AB", "12", "CD", "3456" }.Sum(PieceWidth);
+        var next = PieceTexts(line + 1, pieces).Where(text => text.Length > 0 && text != "head" && text != "last").ToList();
+        next.Should().Equal("item twelve AB12CD3456", " boxes");
+        PieceTexts(line + 3, pieces).Where(text => text.Length > 0 && text != "head" && text != "last").Should().Equal("item twelve AB12CD3456 ", "boxes");
+    }
+
+    /// <summary>The spaces after a number that start the next line, where that line is too narrow for them and the word
+    /// after them: the next line holds the spaces alone (a line of spaces is outside the rules of spaces), the word the line
+    /// after; the breaker never cuts at the place where a line starts (it ends at once, without the guard of the rule it
+    /// would cut there for ever).</summary>
+    [Fact]
+    public void Spaces_after_a_number_on_a_line_too_narrow_for_them_end_at_once()
+    {
+        var number = PieceWidth("3456");
+        PieceTexts(number + 0.5, "\n", "3456", "      ", "ab").Where(text => text.Length > 0).Should().Equal("3456", "      ", "ab");
     }
 }

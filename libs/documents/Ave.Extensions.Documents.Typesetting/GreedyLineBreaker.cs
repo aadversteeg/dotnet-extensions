@@ -54,6 +54,10 @@ public static class GreedyLineBreaker
     [ThreadStatic]
     internal static long GlyphsLaid;
 
+    /// <summary>The places a cut measured on this thread (THE RULE FOR A CUT WORD), for the tests of bounded work.</summary>
+    [ThreadStatic]
+    internal static long PlacesMeasured;
+
     /// <summary>
     /// Breaks the shaped runs of one paragraph into lines no wider than <paramref name="availableWidth"/>, without
     /// shaping anything again: a line end inside a cluster is not used, and the glyphs at a line's ends are the
@@ -233,8 +237,26 @@ public static class GreedyLineBreaker
             }
         }
 
+        var spacesChecked = -1;
         while (index < segments.Length)
         {
+            // A line that starts with more spaces than it holds (THE RULE FOR A LINE OF SPACES).
+            if (!occupied && candidates.Count == 0 && lineStart != spacesChecked)
+            {
+                spacesChecked = lineStart;
+                var spacesOnly = shaping.SpacesOnly(lineStart);
+                if (spacesOnly.IsFailure)
+                {
+                    return Result<ValueList<TextLine>, Error>.Failure(spacesOnly.Error);
+                }
+
+                if (spacesOnly.Value is { } spacesLine)
+                {
+                    TakeCut(spacesLine, wordBreak: true);
+                    continue;
+                }
+            }
+
             var segment = segments[index];
 
             // A segment of nothing with a place — spaces, edges of inline boxes, no visible glyph and no invisible character
@@ -322,7 +344,7 @@ public static class GreedyLineBreaker
                     return Result<ValueList<TextLine>, Error>.Failure(line.Error);
                 }
 
-                if (alone && !Fitting.Fits(WidthOf(line.Value, textItemStep), room))
+                if (alone && !Fitting.Fits(shaping.LineWidth(line.Value, textItemStep, lineStart), room))
                 {
                     var shaped = shaping.Cut(lineStart, segment.End, room, textItemStep);
                     if (shaped.IsFailure)
@@ -339,7 +361,7 @@ public static class GreedyLineBreaker
 
                 // The line before a forced break, shaped as it is, may not fit where its glyphs in the paragraph did: then it
                 // breaks before one of its pieces, as any other line.
-                if (candidates.Count > 0 && candidates[^1] == index && !Fitting.Fits(WidthOf(line.Value, textItemStep), room))
+                if (candidates.Count > 0 && candidates[^1] == index && !Fitting.Fits(shaping.LineWidth(line.Value, textItemStep, lineStart), room))
                 {
                     var taken = shaping.LineBefore(lineStart, candidates, room, textItemStep);
                     if (taken.IsFailure)
@@ -391,6 +413,23 @@ public static class GreedyLineBreaker
         // The last line, checked as the line before a forced break: its end is shaped again before a space it ends with.
         while (true)
         {
+            if (lineStart != spacesChecked)
+            {
+                spacesChecked = lineStart;
+                var spacesOnly = shaping.SpacesOnly(lineStart);
+                if (spacesOnly.IsFailure)
+                {
+                    return Result<ValueList<TextLine>, Error>.Failure(spacesOnly.Error);
+                }
+
+                if (spacesOnly.Value is { } spacesLine)
+                {
+                    TakeCut(spacesLine, keepCandidates: true, wordBreak: true);
+                    candidates.RemoveAll(candidate => segments[candidate].Start <= lineStart);
+                    continue;
+                }
+            }
+
             // A first word too wide for the line is cut before it is shaped as a line (THE RULE FOR A CUT WORD).
             var early = shaping.CutBefore(lineStart, candidates.Count == 0 ? paragraph.Text.Length : segments[candidates[0]].Start, room, textItemStep);
             if (early.IsFailure)
@@ -410,7 +449,7 @@ public static class GreedyLineBreaker
                 return Result<ValueList<TextLine>, Error>.Failure(last.Error);
             }
 
-            var fits = Fitting.Fits(WidthOf(last.Value, textItemStep), room);
+            var fits = Fitting.Fits(shaping.LineWidth(last.Value, textItemStep, lineStart), room);
             if (!fits && candidates.Count == 0)
             {
                 // One word too wide for the line as it is shaped: cut, or it overflows.
@@ -613,6 +652,177 @@ public static class GreedyLineBreaker
     {
         private readonly ImmutableArray<BreakableSegments.Placed> _glyphs = paragraph.Glyphs;
 
+        // THE RULE FOR THE PIECES OF A LINE (LineBreakTailoring.ReportViewer): per stretch of glyphs of one run (a piece),
+        // its index, its first glyph, after its last; the sum of the pieces before each, each to the nearest thousandth of
+        // an inch; the sum of the glyphs before each, each to the nearest thousandth; whether a piece is a number.
+        private int[]? _pieceOf;
+        private int[] _pieceStart = [];
+        private int[] _pieceEnd = [];
+        private double[] _piecesBefore = [];
+        private double[] _glyphsBefore = [];
+        private bool[] _isNumber = [];
+        private bool? _broken;
+
+        /// <summary>True when THE RULE FOR THE PIECES OF A LINE applies: under <see cref="LineBreakTailoring.ReportViewer"/>,
+        /// in a text that holds a forced break (README of <c>tools/reference/reportviewer</c>: only a value that holds a line
+        /// break is laid out in pieces); a text of several runs without one keeps every other rule.</summary>
+        private bool InPieces => tailoring == LineBreakTailoring.ReportViewer && (_broken ??= _glyphs.Any(placed => placed.Glyph.IsLineBreak));
+
+        /// <summary>
+        /// The width of the glyphs <paramref name="from"/> to <paramref name="to"/> for whether a line fits: under every
+        /// tailoring but <see cref="LineBreakTailoring.ReportViewer"/>, and for glyphs of one run, their advances. Under
+        /// ReportViewer's, THE RULE FOR THE PIECES OF A LINE: a line of several runs (the RDL front-end writes each number
+        /// and each text between numbers of a value that holds a line break as a run of its own) is the sum of its pieces,
+        /// each to the nearest thousandth of an inch, where a last piece that is a number after a space counts each glyph to
+        /// the nearest thousandth (README of <c>tools/reference/reportviewer</c>, "Lines of a value that holds a line break":
+        /// <c>text-break-fit-10</c>, <c>-digit-space-end-*</c>). Each step in one lookup.
+        /// </summary>
+        private double PiecesWidth(int from, int to)
+        {
+            if (!InPieces || to - from < 1)
+            {
+                return paragraph.Width(from, to);
+            }
+
+            var pieceOf = PieceIndex();
+            var (first, last) = (pieceOf[from], pieceOf[to - 1]);
+            if (first == last)
+            {
+                return paragraph.Width(from, to);
+            }
+
+            // The glyph-by-glyph width of a last number after a space is counted in one place, the line's measure
+            // (LineWidth), which decides every line that ends with one.
+            var lastStart = _pieceStart[last];
+            return ThousandthInches.Nearest(paragraph.Width(from, _pieceEnd[first]))
+                + (_piecesBefore[last] - _piecesBefore[first + 1])
+                + ThousandthInches.Nearest(paragraph.Width(lastStart, to));
+        }
+
+        /// <summary>The width of a line's glyphs for whether it fits (THE RULE FOR THE TEXT ITEM WIDTH; under
+        /// <see cref="LineBreakTailoring.ReportViewer"/> THE RULE FOR THE PIECES OF A LINE, the spaces that hang at its end
+        /// counted as they are).</summary>
+        public double LineWidth(List<BreakableSegments.RunGlyph> line, double textItemStep, int start)
+        {
+            if (!InPieces)
+            {
+                return WidthOf(line, textItemStep);
+            }
+
+            var end = line.Count;
+            while (end > 0 && line[end - 1].Glyph.Hangs)
+            {
+                end--;
+            }
+
+            var hanging = 0.0;
+            for (var index = end; index < line.Count; index++)
+            {
+                hanging += line[index].Glyph.Advance;
+            }
+
+            var pieces = new List<(int From, int To)>();
+            for (var index = 0; index < end; index++)
+            {
+                if (index == 0 || line[index].Run != line[index - 1].Run)
+                {
+                    pieces.Add((index, index + 1));
+                }
+                else
+                {
+                    pieces[^1] = (pieces[^1].From, index + 1);
+                }
+            }
+
+            if (pieces.Count < 2)
+            {
+                return line.Sum(glyph => glyph.Glyph.Advance);
+            }
+
+            var width = hanging;
+            for (var piece = 0; piece < pieces.Count; piece++)
+            {
+                var (from, to) = pieces[piece];
+                var glyphByGlyph = piece == pieces.Count - 1 && StartsValueLine(start) && line[from - 1].Glyph.IsSpace && IsNumber(line, from, to);
+                width += glyphByGlyph
+                    ? Enumerable.Range(from, to - from).Sum(index => ThousandthInches.Nearest(line[index].Glyph.Advance))
+                    : ThousandthInches.Nearest(Enumerable.Range(from, to - from).Sum(index => line[index].Glyph.Advance));
+            }
+
+            return width;
+        }
+
+        /// <summary>True when the glyph at <paramref name="index"/> lies in a piece that is a number (THE RULE FOR THE PIECES OF
+        /// A LINE).</summary>
+        private bool IsNumberAt(int index)
+        {
+            if (index >= _glyphs.Length)
+            {
+                return false;
+            }
+
+            var piece = PieceIndex()[index];
+            return _isNumber[piece];
+        }
+
+        /// <summary>True when a line from <paramref name="start"/> starts a line of the text: at its start or after a forced
+        /// break, not after a wrap.</summary>
+        private bool StartsValueLine(int start) => start == 0 || paragraph.Text[start - 1] is '\n' or '\r' or '\u2028' or '\u2029' or '\u0085' or '\v' or '\f';
+
+        /// <summary>A number of THE RULE FOR THE PIECES OF A LINE: a digit first, then digits, full stops, slashes and a
+        /// percent sign.</summary>
+        private static bool IsNumber(List<BreakableSegments.RunGlyph> line, int from, int to) =>
+            from < to && line[from].Glyph.Text is { Length: > 0 } text && (char.IsDigit(text[0]) || IsSign(text[0]))
+            && Enumerable.Range(from, to - from).All(index => line[index].Glyph.Text.All(InNumber));
+
+        /// <summary>A character a number of THE RULE FOR THE PIECES OF A LINE may hold: a digit, a separator between two
+        /// digits (full stop, comma, slash, colon, hyphen, no-break space) or a sign before or after them.</summary>
+        private static bool InNumber(char character) => char.IsDigit(character) || character is '.' or ',' or '/' or ':' or '-' or '\u00A0' || IsSign(character);
+
+        /// <summary>A sign a number takes before or after its digits: <c>#</c>, <c>$</c>, <c>%</c>, the euro sign.</summary>
+        private static bool IsSign(char character) => character is '#' or '$' or '%' or '\u20AC';
+
+        /// <summary>True for a glyph that ends a number: a digit or a percent sign.</summary>
+        private static bool EndsNumber(ShapedGlyph glyph) => glyph.Text is { Length: > 0 } text && (char.IsDigit(text[^1]) || IsSign(text[^1]));
+
+        /// <summary>The pieces of the paragraph (THE RULE FOR THE PIECES OF A LINE), found once, in one pass.</summary>
+        private int[] PieceIndex()
+        {
+            if (_pieceOf is { } known)
+            {
+                return known;
+            }
+
+            var count = _glyphs.Length;
+            var pieceOf = new int[count];
+            var (starts, ends, numbers) = (new List<int>(), new List<int>(), new List<bool>());
+            _glyphsBefore = new double[count + 1];
+            for (var index = 0; index < count; index++)
+            {
+                if (index == 0 || _glyphs[index].Run != _glyphs[index - 1].Run)
+                {
+                    starts.Add(index);
+                    ends.Add(index);
+                    numbers.Add(_glyphs[index].Glyph.Text is { Length: > 0 } text && (char.IsDigit(text[0]) || IsSign(text[0])));
+                }
+
+                pieceOf[index] = starts.Count - 1;
+                ends[^1] = index + 1;
+                numbers[^1] = numbers[^1] && _glyphs[index].Glyph.Text.All(InNumber);
+                _glyphsBefore[index + 1] = _glyphsBefore[index] + ThousandthInches.Nearest(_glyphs[index].Glyph.Advance);
+            }
+
+            _piecesBefore = new double[starts.Count + 1];
+            for (var piece = 0; piece < starts.Count; piece++)
+            {
+                _piecesBefore[piece + 1] = _piecesBefore[piece] + ThousandthInches.Nearest(paragraph.Width(starts[piece], ends[piece]));
+            }
+
+            (_pieceStart, _pieceEnd, _isNumber) = ([.. starts], [.. ends], [.. numbers]);
+            _pieceOf = pieceOf;
+            return pieceOf;
+        }
+
         /// <summary>The parts of the line from <paramref name="start"/> to <paramref name="end"/> in the paragraph's text:
         /// without the spaces at its start and end (an invisible character ends them: THE RULE FOR A CHARACTER WITHOUT WIDTH), with a
         /// hyphen where it breaks at a soft hyphen (<paramref name="breaksHere"/>; not before a forced break, which stays
@@ -686,7 +896,7 @@ public static class GreedyLineBreaker
         {
             var parts = PartsOf(start, end, breaksHere: false);
             var width = paragraph.WidthWithoutSpaces(parts.First, parts.LeadingEnd)
-                + paragraph.Width(parts.LeadingEnd, parts.TrailingStart)
+                + PiecesWidth(parts.LeadingEnd, parts.TrailingStart)
                 + paragraph.WidthWithoutSpaces(parts.TrailingStart, parts.Last);
             if (parts.Last > parts.First && _glyphs[parts.Last - 1].End > end)
             {
@@ -729,7 +939,7 @@ public static class GreedyLineBreaker
                     return Result<Taken, Error>.Failure(line.Error);
                 }
 
-                if (Fitting.Fits(WidthOf(line.Value, textItemStep) + PartsOf(start, end, breaksHere: true).UnshownHyphen, room))
+                if (Fitting.Fits(LineWidth(line.Value, textItemStep, start) + PartsOf(start, end, breaksHere: true).UnshownHyphen, room))
                 {
                     return Result<Taken, Error>.Success(new Taken(line.Value, candidates[position]));
                 }
@@ -757,19 +967,63 @@ public static class GreedyLineBreaker
                 return Result<CutLine?, Error>.Success(null);
             }
 
-            // A line that holds no word, only spaces, is outside the rule (not measured): its spaces all hang, as they do
-            // under every other tailoring, so a long run of spaces makes one line of spaces after the word's line, and the
-            // work stays in proportion to the run.
             var parts = PartsOf(start, end, breaksHere: true);
-            if (parts.BodyEnd < parts.Last || parts.TrailingStart <= parts.LeadingEnd)
+            if (parts.BodyEnd < parts.Last)
             {
                 return Result<CutLine?, Error>.Success(null);
             }
 
             var pen = Width(start, end);
+            var first = parts.TrailingStart;
+            if (InPieces && first > parts.LeadingEnd && first < parts.BodyEnd && _glyphs[first - 1].Start >= start && _glyphs[first].Glyph.IsSpace && _glyphs[first].Run != _glyphs[first - 1].Run && EndsNumber(_glyphs[first - 1].Glyph))
+            {
+                // THE RULE FOR SPACES AFTER A NUMBER: the spaces start a piece of their own after the number's; when the
+                // first does not fit, all start the next line; when it fits, it stays and the further ones follow the rule
+                // of spaces at a wrap (text-break-space-further).
+                if (!Fitting.Fits(ThousandthInches.Nearest(pen) + ThousandthInches.Nearest(_glyphs[first].Glyph.Advance), availableWidth))
+                {
+
+                // The number lies on this line (the guard above), so the cut advances; were it not to, the rule is not
+                // taken, so the breaker can never cut at the same place twice.
+                var after = _glyphs[first].Start;
+                return after <= start
+                    ? Result<CutLine?, Error>.Success(null)
+                    : Line(start, after, breaksHere: true).OnSuccessMap(line => (CutLine?)new CutLine(line, after));
+                }
+            }
+
             for (var index = parts.TrailingStart; index < parts.BodyEnd && _glyphs[index].Glyph.IsSpace; index++)
             {
                 if (index > parts.TrailingStart && !Fitting.Fits(pen, availableWidth))
+                {
+                    var at = _glyphs[index].Start;
+                    return Line(start, at, breaksHere: true).OnSuccessMap(line => (CutLine?)new CutLine(line, at));
+                }
+
+                pen += _glyphs[index].Glyph.Advance;
+            }
+
+            return Result<CutLine?, Error>.Success(null);
+        }
+
+        /// <summary>
+        /// THE RULE FOR A LINE OF SPACES (<see cref="LineBreakTailoring.ReportViewer"/>): a line that starts with a run of
+        /// spaces wraps it space by space, each space staying while it starts inside the line's width, none dropped
+        /// (README of <c>tools/reference/reportviewer</c>, "A space at a wrap": <c>text-space-only-lines</c>, 38 spaces of
+        /// 2.56 pt per line in an inner width of 96). Null when the run ends first (at a word, a break or the text's end):
+        /// that line goes on by the other rules. BOUNDED WORK: one pass over the spaces of the line it cuts.
+        /// </summary>
+        public Result<CutLine?, Error> SpacesOnly(int start)
+        {
+            if (tailoring != LineBreakTailoring.ReportViewer || start >= paragraph.Text.Length)
+            {
+                return Result<CutLine?, Error>.Success(null);
+            }
+
+            var pen = 0.0;
+            for (var index = paragraph.FirstEndingAfter(start); index < _glyphs.Length && _glyphs[index].Glyph.IsSpace && paragraph.Rules.Hangs(_glyphs[index].Run, _glyphs[index].Glyph); index++)
+            {
+                if (_glyphs[index].Start > start && !Fitting.Fits(pen, availableWidth))
                 {
                     var at = _glyphs[index].Start;
                     return Line(start, at, breaksHere: true).OnSuccessMap(line => (CutLine?)new CutLine(line, at));
@@ -793,7 +1047,7 @@ public static class GreedyLineBreaker
         public Result<CutLine?, Error> CutIfOverflowing(int start, Taken taken, int first, double room, double textItemStep)
         {
             var end = paragraph.Segments[first].Start;
-            return taken.Segment != first || Fitting.Fits(WidthOf(taken.Glyphs, textItemStep) + PartsOf(start, end, breaksHere: true).UnshownHyphen, room)
+            return taken.Segment != first || Fitting.Fits(LineWidth(taken.Glyphs, textItemStep, start) + PartsOf(start, end, breaksHere: true).UnshownHyphen, room)
                 ? Result<CutLine?, Error>.Success(null)
                 : Cut(start, end, room, textItemStep);
         }
@@ -821,27 +1075,58 @@ public static class GreedyLineBreaker
             var text = paragraph.Text;
             var fitting = new List<int>();
             int? first = null;
-            for (var index = paragraph.FirstEndingAfter(start); index < _glyphs.Length && _glyphs[index].Start < end; index++)
+            var wordEnd = end;
+            while (wordEnd > start && text[wordEnd - 1] == ' ')
             {
-                var place = _glyphs[index].Start;
-                if (place <= start || (index > 0 && _glyphs[index - 1].Start == place))
-                {
-                    continue;
-                }
+                wordEnd--;
+            }
 
-                var fits = Fitting.Fits(Width(start, place), room);
-                if (IsDrawn(place - 1) && (IsDrawn(place) || text[place] == ' ') && paragraph.Rules.BreaksAnywhere(paragraph.RunOf(place - 1)))
+            var inPieces = InPieces && wordEnd > start && paragraph.RunOf(start) != paragraph.RunOf(wordEnd - 1);
+
+            // A number alone (a piece of its own, in a text with a line break) is cut after the most characters whose glyph
+            // widths, each to the nearest thousandth of an inch, and kerning fit (text-break-digit-space-end-10).
+            var numberAlone = InPieces && !inPieces && wordEnd > start && IsNumberAt(paragraph.FirstEndingAfter(start));
+
+            // Not measured: a word whose first piece alone is wider than the line is cut between characters, as a word of a
+            // value without a break is.
+            var scan = true;
+            while (scan)
+            {
+                scan = false;
+                fitting.Clear();
+                first = null;
+                for (var index = paragraph.FirstEndingAfter(start); index < _glyphs.Length && _glyphs[index].Start < end; index++)
                 {
-                    first ??= place;
-                    if (fits)
+                    var place = _glyphs[index].Start;
+                    if (place <= start || (index > 0 && _glyphs[index - 1].Start == place))
                     {
-                        fitting.Add(place);
+                        continue;
+                    }
+
+                    PlacesMeasured++;
+
+                    var fits = Fitting.Fits(numberAlone ? _glyphsBefore[paragraph.FirstStartingAt(place)] - _glyphsBefore[paragraph.FirstEndingAfter(start)] : Width(start, place), room);
+                    if (IsDrawn(place - 1) && (IsDrawn(place) || text[place] == ' ') && paragraph.Rules.BreaksAnywhere(paragraph.RunOf(place - 1))
+                        && (!inPieces || paragraph.RunOf(place - 1) != paragraph.RunOf(place)))
+                    {
+                        first ??= place;
+                        if (fits)
+                        {
+                            fitting.Add(place);
+                        }
+                    }
+
+                    // Among pieces the scan ends at the first place that no longer fits, a piece end or not: a piece wider than
+                    // the line is then cut by characters up to there, so a long piece costs work in proportion to its line.
+                    if (!fits && (first is not null || inPieces))
+                    {
+                        break;
                     }
                 }
 
-                if (!fits && first is not null)
+                if (inPieces && fitting.Count == 0)
                 {
-                    break;
+                    (inPieces, scan) = (false, true);
                 }
             }
 
@@ -858,7 +1143,7 @@ public static class GreedyLineBreaker
                     return Result<CutLine?, Error>.Failure(line.Error);
                 }
 
-                if (at == 0 || Fitting.Fits(WidthOf(line.Value, textItemStep), room))
+                if (at == 0 || numberAlone || Fitting.Fits(LineWidth(line.Value, textItemStep, start), room))
                 {
                     return Result<CutLine?, Error>.Success(new CutLine(line.Value, fitting[at]));
                 }

@@ -239,6 +239,8 @@ def check_grid():
             precision = written_precision(case)
             design = acceptance.DESIGNS.get(case)
             margin = design.get("margin", ORIGIN) if isinstance(design, dict) else ORIGIN
+            if case in wide.DESIGNS:
+                margin = cm_value(wide.DESIGNS[case]["margin"]) * 72 / 2.54
             for x, baseline, _ in lines(case):
                 total += 2
                 top = grid_top(case, baseline) if margin == ORIGIN else margin
@@ -3269,26 +3271,18 @@ ALIGN_EXCEPTIONS = {
     ("text-space-further", "Further4Step2Center", 1): -0.072,
     ("text-space-further", "Further4Step3Center", 1): -0.072,
 }
-# How the reference compares a body's reach across with the printable width, as far as the hair cases show it: each
-# written size to five decimals (half to even) in its unit, in millimetres as a single-precision number; the printable
-# width is the page less both margins and the reach the sum of the sizes, each step in single precision; a page across
-# only when the reach passes the printable width by more than 0.01 mm (single precision).
-MM_PER_UNIT = {"pt": 25.4 / 72, "cm": 10.0}
+# How the reference compares a body's right edge with the printable width, as far as the hair cases show it: each
+# written size taken to five decimals (half to even) in its unit as a single-precision number, times the unit's
+# millimetres as a single-precision number; an edge is the sum of the sizes that make it and the printable width the
+# page less both margins, each step in single precision; a page across only when the edge passes the printable width
+# by more than 0.01 mm (single precision). `check_body_edges` applies it.
+MM_PER_UNIT = {"pt": 25.4 / 72, "cm": 10.0, "mm": 1.0}
 
 
 def written_mm(size):
-    number, unit = re.fullmatch(r"([0-9.]+)(pt|cm)", size).groups()
+    number, unit = re.fullmatch(r"([0-9.]+)(pt|cm|mm)", size).groups()
     written = decimal.Decimal(number).quantize(decimal.Decimal("0.00001"))  # half to even, the module's default
-    return single(float(written) * MM_PER_UNIT[unit])
-
-
-def hair_pages(design):
-    page, margin = written_mm(design["page"][0]), written_mm(design["page"][1])
-    printable = single(single(page - margin) - margin)
-    reach = 0.0
-    for size in design["sizes"]:
-        reach = single(reach + written_mm(size))
-    return 1 if single(reach - printable) <= single(0.01) else 2
+    return single(single(float(written)) * single(MM_PER_UNIT[unit]))
 
 
 def near_value(a, b):
@@ -3434,25 +3428,435 @@ def check_whole_mil_digits():
            f"{len(WHOLE_MIL_MISSES)} (one mil too wide), a partial rule", good, total, notes)
 
 
-def check_hair_bodies():
-    """A body wider than the printable width prints pages across only when it passes it by more than 0.01 mm, compared
-    as `hair_pages` says (single-precision millimetres of the written sizes taken to five decimals): by its `Width`, by
-    an item's right edge or by a table's columns."""
+# Lines of a value that holds a line break. Every line of such a value that holds a digit is written in pieces: a
+# number is a piece, and so is each text between numbers, a space included. A number is digits, with one full stop,
+# comma, slash, colon, hyphen or non-breaking space between two digits, and any of `#`, `$`, `%` and the euro sign
+# before or after them; a minus or plus sign before digits, a bracket, a space, and a full stop or comma after the
+# digits stay outside (`text-break-number-pieces`, `text-break-pieces`; as far as the cases go).
+BREAK_CASES = ["text-break-pieces", "text-break-digit-space", "text-break-digit-space-end-8",
+               "text-break-digit-space-end-10", "text-break-fit-10", "text-break-digit-space-footer-8",
+               "text-break-digit-space-header-8", "text-break-number-pieces", "text-break-space-further"]
+NUMBER = re.compile("[#$%\u20ac]*\\d+(?:[.,/:\\-\u00a0]\\d+)*[#$%\u20ac]*")
+# Right and centre starts of the lines of a value with a break that are one mil off the alignment rule (case, box, line:
+# measured start less the rule's); the same kind of open difference as `ALIGN_EXCEPTIONS`.
+BREAK_ALIGN_EXCEPTIONS = {
+    ("text-break-digit-space", "Box1EndCenter", 1): +0.072,
+    ("text-break-digit-space", "Box2FitCenter", 1): -0.072,
+    ("text-break-digit-space", "Box3FitCenter", 1): -0.072,
+    ("text-break-digit-space", "Box4FitCenter", 1): -0.072,
+    ("text-break-digit-space", "Box4FitCenter", 2): -0.072,
+    ("text-break-digit-space", "Box5FitCenter", 2): +0.072,
+    ("text-break-digit-space", "Box6EndCenter", 2): +0.072,
+    ("text-break-digit-space", "Box8EndCenter", 1): -0.072,
+    ("text-break-digit-space", "Box8FitCenter", 2): +0.072,
+    ("text-break-digit-space", "Box9FitCenter", 2): +0.072,
+    ("text-break-digit-space", "Box11EndCenter", 1): -0.072,
+    ("text-break-digit-space", "Box12EndCenter", 1): +0.072,
+    ("text-break-digit-space", "Box12EndCenter", 2): +0.072,
+    ("text-break-digit-space", "Box13EndCenter", 1): -0.072,
+    ("text-break-digit-space", "Box13EndCenter", 2): -0.072,
+    ("text-break-digit-space", "Box13FitCenter", 2): +0.072,
+    ("text-break-digit-space", "Box14EndCenter", 1): +0.072,
+    ("text-break-digit-space", "Box15EndCenter", 2): +0.072,
+}
+# At 8 pt a word alone on its line is kept in a narrower box than the rule says (no simple rule at 8 pt, as for lines
+# without a break): the narrowest inner width, to the nearest mil, that keeps it.
+BREAK_FIT_8 = {"AB12CD3456": 49.824, "1234567890": 46.080}
+
+
+def pieces_of(line):
+    """The texts the print writes for a line of a value with a line break: numbers and the texts between them."""
+    if not any(character.isdigit() for character in line):
+        return [line]
+    result, at = [], 0
+    for match in NUMBER.finditer(line):
+        if match.start() > at:
+            result.append(line[at:match.start()])
+        result.append(match.group())
+        at = match.end()
+    if at < len(line):
+        result.append(line[at:])
+    return result
+
+
+def break_fit_width(line, size):
+    """The width a line of a value with a line break needs: each piece's width to the nearest mil; a last piece that is
+    a number after a space counts each glyph to the nearest mil (plus its kerning)."""
+    pieces = pieces_of(line)
+    total = 0.0
+    for index, piece in enumerate(pieces):
+        if index == len(pieces) - 1 and index > 0 and NUMBER.fullmatch(piece) and pieces[index - 1].endswith(" "):
+            total += whole_mil_width(piece, size)
+        else:
+            total += width(piece, size)
+    return total
+
+
+def has_break(box):
+    return bool(box.get("front") or box.get("back") or "\n" in (box.get("value") or ""))
+
+
+def break_boxes(case):
+    """Per box: the box, its clip and its lines as [(start x, text)] per baseline, the texts of one baseline in order."""
+    measured = lines(case)
+    clips = [tuple(map(float, line.split()[3:7])) for line in open(os.path.join(MEASURED, case + ".clips.txt"))
+             if line.split()[2] != "0"]
+    design = acceptance.DESIGNS[case]
+    result = []
+    for left in sorted({box["left"] for box in design}):
+        column = sorted((c for c in clips if abs(c[0] - (ORIGIN + left + 2)) < EPSILON), key=lambda c: c[1])
+        boxes = sorted((box for box in design if box["left"] == left), key=lambda box: box["top"])
+        if len(column) != len(boxes):
+            return None
+        for box, clip in zip(boxes, column):
+            rows = {}
+            for x, b, t in measured:
+                if clip[0] - 3 <= x <= clip[2] + 1 and clip[1] <= b <= clip[3] + 1:
+                    rows.setdefault(key_of(b), []).append((x, t))
+            result.append((box, clip, [sorted(row) for _, row in sorted(rows.items())]))
+    return result
+
+
+def check_break_pieces():
+    """Each line of a value with a line break that holds a digit is written in pieces, numbers apart from the texts
+    between them; each piece starts where the one before starts plus its width to the nearest mil, and the line starts
+    by the alignment rule with the sum of those widths. A line without a digit, and every line of a value without a
+    break, is one text."""
+    good = total = 0
+    starts_good = starts_total = 0
+    notes = []
+    seen = set()
+    for case in BREAK_CASES:
+        found = break_boxes(case)
+        if found is None:
+            total += 1
+            notes.append(f"{case}: clips and boxes do not pair")
+            continue
+        for box, clip, rows in found:
+            size = box.get("size", 10)
+            inner = box["width"] - 4
+            for index, row in enumerate(rows):
+                text = "".join(t for _, t in row)
+                expected = pieces_of(text) if has_break(box) else [text]
+                total += 1
+                if [t for _, t in row] == expected:
+                    good += 1
+                else:
+                    notes.append(f"{case} {box['name']} line {index + 1}: pieces {[t for _, t in row]}, rule {expected}")
+                    continue
+                w = sum(width(piece, size) for piece in expected)
+                if box["align"] == "Left":
+                    start = placed(clip[0])
+                elif box["align"] == "Right":
+                    start = right_start(clip[0], inner, w)
+                else:
+                    start = centre_start(clip[0], inner, w)
+                key = (case, box["name"], index + 1)
+                for number, (x, piece) in enumerate(row):
+                    rule = start if number == 0 else row[number - 1][0] + width(row[number - 1][1], size)
+                    if number == 0 and key in BREAK_ALIGN_EXCEPTIONS:
+                        seen.add(key)
+                        rule += BREAK_ALIGN_EXCEPTIONS[key]
+                    starts_total += 1
+                    if same(x, rule):
+                        starts_good += 1
+                    else:
+                        notes.append(f"{case} {box['name']} line {index + 1} piece {piece!r}: starts at {x:.3f}, rule "
+                                     f"{rule:.3f}")
+    for key in sorted(set(BREAK_ALIGN_EXCEPTIONS) - seen):
+        starts_total += 1
+        notes.append(f"known exception not measured: {key}")
+    report("Line breaks in a value: the pieces of each line (numbers apart, only in a value with a break)", good, total,
+           [note for note in notes if "pieces" in note or "pair" in note])
+    report(f"Line breaks in a value: starts of the pieces (each to the nearest mil) and of the lines (alignment rule "
+           f"with their sum; {len(BREAK_ALIGN_EXCEPTIONS)} listed one mil off)", starts_good, starts_total,
+           [note for note in notes if "starts at" in note or "not measured" in note])
+
+
+def break_spaces(stripped, count, inner, size, number_end, fit):
+    """How many of `count` spaces after a line `stripped` stay at its end: after a number all start the next line when
+    the first does not fit (`fit` and one space within the inner width); else, and after any other character, the
+    first stays and each further one stays when it starts inside the inner width (after a number: `fit` and the
+    spaces before it, to the nearest mil)."""
+    if number_end and fit + width(" ", size) > mil(inner) + EPSILON:
+        return 0
+    stay = 1
+    while stay < count:
+        start = fit + width(" " * stay, size) if number_end else mil(FONT.width(stripped + " " * stay, size, True))
+        if start > mil(inner) + EPSILON:
+            break
+        stay += 1
+    return stay
+
+
+def break_cut(word, inner, size):
+    """Where a word of a value with a line break that does not fit is cut: a word of several pieces after the most
+    pieces whose widths, each to the nearest mil, fit the inner width to the nearest mil; a number alone after the most
+    characters whose glyph widths, each to the nearest mil, and their kerning fit it. None when nothing fits."""
+    pieces = pieces_of(word)
+    if len(pieces) > 1:
+        candidates = [("".join(pieces[:n]), sum(width(piece, size) for piece in pieces[:n]))
+                      for n in range(1, len(pieces))]
+    else:
+        candidates = [(word[:n], whole_mil_width(word[:n], size)) for n in range(1, len(word))]
+    fitting = [text for text, w in candidates if w <= mil(inner) + EPSILON]
+    return fitting[-1] if fitting else None
+
+
+def check_break_fit_and_spaces():
+    """The first line of each sweep box of a value with a line break: the line (a word, or words up to the separator)
+    is kept when the inner width to the nearest mil holds `break_fit_width` (at 8 pt `BREAK_FIT_8`); lines without a
+    digit are not judged here. The spaces after it as `break_spaces`; a word that does not fit is cut as `break_cut`
+    (the next line starting with the rest of it), words up to a space at a piece boundary."""
     good = total = 0
     notes = []
-    for case, design in acceptance.DESIGNS.items():
-        if not case.startswith("page-body-hair-"):
+    for case in BREAK_CASES[1:]:
+        found = break_boxes(case)
+        if found is None:
             continue
-        with open(os.path.join(MEASURED, case + ".pages.txt"), encoding="utf-8") as file:
-            pages = int(next(line.split()[1] for line in file if line.startswith("pages ")))
-        expected = hair_pages(design)
+        for box, clip, rows in found:
+            if not has_break(box) or "first" not in box:
+                continue
+            size = box.get("size", 10)
+            inner = box["width"] - 4
+            first, separator = box["first"], box["separator"]
+            texts = ["".join(t for _, t in row) for row in rows]
+            # skip the drawn lines before it: those of the text in front (an empty line draws nothing), and in the
+            # section boxes the line before the word
+            skip = sum(1 for part in box.get("front", "").split("\n")[:-1] if part) + (1 if box.get("head") else 0)
+            texts = texts[skip:]
+            line = texts[0]
+            kept = line.rstrip(" ") == first
+            digits = any(character.isdigit() for character in first)
+            fit = break_fit_width(first, size)
+            threshold = BREAK_FIT_8.get(first, fit) if size == 8 else fit
+            if digits:
+                total += 1
+                if kept == (mil(inner) >= threshold - EPSILON):
+                    good += 1
+                else:
+                    notes.append(f"{case} {box['name']} {first!r} in {inner:.3f}: kept {kept}, rule from {threshold:.3f}")
+            if not kept:
+                pieces = pieces_of(first)
+                if digits and " " not in first:
+                    cut = break_cut(first, inner, size)
+                    total += 1
+                    if line == cut and len(texts) > 1 and texts[1].startswith(first[len(line):] + separator):
+                        good += 1
+                    else:
+                        notes.append(f"{case} {box['name']} {first!r} in {inner:.3f} cut as {line!r}, rule {cut!r}")
+                elif len(pieces) > 1 and digits:
+                    total += 1
+                    ends = {"".join(pieces[:n]) for n in range(1, len(pieces))}
+                    if line in ends:
+                        good += 1
+                    else:
+                        notes.append(f"{case} {box['name']} {first!r} cut as {line!r}, not at a piece boundary")
+                continue
+            trailing = len(line) - len(first)
+            leading = len(texts[1]) - len(texts[1].lstrip(" ")) if len(texts) > 1 else 0
+            number_end = bool(pieces_of(first)) and NUMBER.fullmatch(pieces_of(first)[-1]) is not None
+            stay = break_spaces(first, len(separator), inner, size, number_end, fit)
+            total += 1
+            if trailing == stay and trailing + leading == len(separator):
+                good += 1
+            else:
+                notes.append(f"{case} {box['name']} {first!r}: {trailing} spaces at the end and {leading} at the start "
+                             f"of the next line, rule {stay} at the end")
+    report(f"Line breaks in a value: the fit of a line with a digit (pieces to the mil, a last number after a space "
+           f"glyph by glyph; {len(BREAK_FIT_8)} at 8 pt listed), the place of the cut of a word that does not fit "
+           f"(pieces to the mil; a number alone glyph by glyph) and the spaces after it (after a number: all start "
+           f"the next line when the first does not fit)", good, total, notes)
+
+
+def check_break_places():
+    """`text-break-digit-space-places`: the space after `AB12CD3456` starts the next line in every `Next` box whose
+    value holds a line break (a line feed in a constant, vbCrLf in an expression, a line feed in a data value, in a box
+    and in a table's detail rows) and stays at the line end in every `End` box and in the boxes without a break."""
+    good = total = 0
+    notes = []
+    texts = texts_of("text-break-digit-space-places")
+    line = acceptance.PLACE_LINE
+    expected = {  # in reading order of texts.txt: rows of boxes, then table rows (left column Next, right End)
+        0: "next", 1: "end", 2: "next", 3: "end", 4: "next", 5: "end", 6: "end", 7: "end",
+        8: "next", 9: "end", 10: "next", 11: "end", 12: "end", 13: "end"}
+    for index, text in enumerate(texts):
         total += 1
-        if pages == expected:
+        moved = (line + "\n " + acceptance.PLACE_REST) in text
+        kept = (line + " \n" + acceptance.PLACE_REST) in text
+        state = "next" if moved else "end" if kept else "other"
+        if state == expected.get(index):
             good += 1
         else:
-            notes.append(f"{case}: {pages} pages, rule {expected}")
-    report("Acceptance: a body that passes the printable width by at most 0.01 mm prints no page across (written sizes "
-           "to five decimals, single-precision millimetres)", good, total, notes)
+            notes.append(f"record {index + 1} {text!r}: {state}, rule {expected.get(index)}")
+    report("Line breaks in a value: the space after a number starts the next line wherever the break comes from",
+           good, total, notes)
+
+
+def check_space_only_lines():
+    """`text-space-only-lines`: a run of spaces between `a` and `b` wraps as further spaces do: each space stays on its
+    line when it starts inside the content width, so the lines after the first hold spaces only, as many as start
+    inside, and `b` ends the last; nothing is dropped, and the growing box is as high as its lines (a line feed in
+    front adds its empty line)."""
+    good = total = 0
+    notes = []
+    found = break_boxes("text-space-only-lines")
+    if found is None:
+        found = []
+        total += 1
+        notes.append("clips and boxes do not pair")
+    for box, clip, rows in found:
+        inner = box["width"] - 4
+        expected, line = [], "a"
+        for _ in range(box["count"]):
+            if mil(FONT.width(line, 10, True)) > mil(inner) + EPSILON:
+                expected.append(line)
+                line = ""
+            line += " "
+        if mil(FONT.width(line + "b", 10, True)) <= mil(inner) + EPSILON:
+            expected.append(line + "b")
+        else:
+            expected += [line, "b"]
+        texts = ["".join(t for _, t in row) for row in rows]
+        total += 1
+        lines_ = len(expected) + box["front"].count("\n")
+        if texts == expected and same(clip[3] - clip[1], mil(14.184 * lines_)):
+            good += 1
+        else:
+            notes.append(f"{box['name']}: {len(texts)} lines {[len(t) for t in texts]}, height {clip[3] - clip[1]:.3f}; "
+                         f"rule {len(expected)} lines {[len(t) for t in expected]}, height {14.184 * lines_:.3f}")
+    report("Spaces only: a run of spaces wraps space by space (each stays when it starts inside the content width)",
+           good, total, notes)
+
+
+_wide_spec = importlib.util.spec_from_file_location("make_wide_body_cases", os.path.join(HERE, "make-wide-body-cases.py"))
+wide = importlib.util.module_from_spec(_wide_spec)
+_wide_spec.loader.exec_module(wide)
+
+
+def cm_value(size):
+    return float(size[:-2])
+
+
+# A body's right edge after the rules of one page, in millimetres as the hair comparison takes them: every edge is the
+# sum of the written sizes that make it (`written_mm`, each step in single precision). The body starts from its reach,
+# the further of its `Width` and its items' written right edges, and follows the rectangle's right-edge rule
+# (`container_right`); its pages across are counted from that edge with the allowance of 0.01 mm.
+
+
+def edge_mm(*sizes):
+    reach = 0.0
+    for size in sizes:
+        reach = single(reach + written_mm(size))
+    return reach
+
+
+def written_right(item):
+    """An item's written right edge: its left and width, or its left and columns for a table."""
+    return edge_mm(item["left"], *item.get("columns", [item["width"]]))
+
+
+def new_right(item, consume):
+    """The right edge of a written item after the rules of one page: a subreport is as wide as its body's reach (its
+    `Width` or its boxes' right edges, the further; no width at its left without rows), a hidden textbox has no width
+    at its left, a rectangle's right edge follows `container_right`, every other item (a list too) keeps its written
+    width."""
+    if item["kind"] == "sub":
+        if item.get("rows") is False:
+            return edge_mm(item["left"])
+        return max([edge_mm(item["left"], item["inner"])]
+                   + [edge_mm(item["left"], left, width) for left, width in item.get("inner_items", [])])
+    if item["kind"] == "hidden":
+        return edge_mm(item["left"])
+    if item["kind"] == "rect":
+        written = max([edge_mm(item["width"])] + [written_right(child) for child in item["children"]])
+        return single(edge_mm(item["left"]) + container_right(written, item["children"], consume))
+    return written_right(item)
+
+
+def container_right(written, children, consume):
+    """A container's right edge from its reach `written`, `ConsumeContainerWhitespace` turned on its side: d is the
+    rightmost new right edge of its children less their rightmost written right edge; true: the further of its reach
+    (moved by d when d is negative) and that new edge; false: its reach moved by d."""
+    moved = max(new_right(child, consume) for child in children)
+    d = single(moved - max(written_right(child) for child in children))
+    if not consume:
+        return single(written + d)
+    return max(single(written + min(d, 0.0)), moved)
+
+
+def body_pages(design):
+    """(pages across, right edge in mm) of a body: the edge by `container_right` from the body's reach, a page across
+    for each printable width it passes by more than 0.01 mm (single precision)."""
+    items = design["items"]
+    reach = max([edge_mm(design["width"])] + [written_right(item) for item in items])
+    right = container_right(reach, items, design["consume"])
+    page, margin = written_mm(design["page"][0]), written_mm(design["margin"])
+    printable = single(single(page - margin) - margin)
+    pages = 1
+    while single(right - single(pages * printable)) > single(0.01):
+        pages += 1
+    return pages, right
+
+
+def hair_design(case, design):
+    """The design of an older hair case in the form of the wide body cases: `page-body-hair-<n>` and `-cm-<width>` a
+    body as wide as its `Width` with a box at its left; `-item-<n>` a body of 260 with a box whose right edge passes
+    it; `-table-<n>` a body of 260 with a table whose columns pass it while its `Width` (200) does not. Their
+    `ConsumeContainerWhitespace` is not written (false)."""
+    sizes = design["sizes"]
+    if case.startswith("page-body-hair-cm-"):
+        width, items, page = sizes[0], [dict(kind="box", left="0cm", width="3cm")], ("21cm", "10cm")
+    elif case.startswith("page-body-hair-item-"):
+        width, page = "260pt", ("300pt", "200pt")
+        items = [dict(kind="box", left="0pt", width="100pt"), dict(kind="box", left=sizes[0], width=sizes[1])]
+    elif case.startswith("page-body-hair-table-"):
+        width, page = "260pt", ("300pt", "200pt")
+        items = [dict(kind="box", left="0pt", width="100pt"), dict(kind="table", left="0pt", width="200pt",
+                                                                     columns=sizes)]
+    else:
+        width, items, page = sizes[0], [dict(kind="box", left="0pt", width="100pt")], ("300pt", "200pt")
+    return dict(width=width, consume=False, items=items, page=page, margin=design["page"][1])
+
+
+def body_designs():
+    """Every case of a body that passes the printable width: the older hair cases and the wide body cases."""
+    result = {case: hair_design(case, design) for case, design in acceptance.DESIGNS.items()
+              if case.startswith("page-body-hair-")}
+    result.update(wide.DESIGNS)
+    return result
+
+
+def check_body_edges():
+    """A body prints pages across by its right edge after its content moved it (the rectangle's right-edge rule from
+    the body's reach), a page across only past 0.01 mm (single-precision millimetres of the written sizes taken to five
+    decimals); each page draws one body fill over the body area, a body left without width none."""
+    good = total = 0
+    notes = []
+    for case, design in body_designs().items():
+        with open(os.path.join(MEASURED, case + ".pages.txt"), encoding="utf-8") as file:
+            pages = int(next(line.split()[1] for line in file if line.startswith("pages ")))
+        expected, right = body_pages(design)
+        to_pt = lambda size: written_mm(size) * 72 / 25.4
+        margin = to_pt(design["margin"])
+        area = (margin, margin, to_pt(design["page"][0]) - margin, to_pt(design["page"][1]) - margin)
+        # The body's fills are the fills of its colour over the body area's height (a cell may share the colour).
+        fills = [record for record in shape_records_paged(case) if record[0] == "fill"
+                 and record[5] == wide.BODY_FILL.lower() and abs(record[2] - area[1]) <= 0.002
+                 and abs(record[4] - area[3]) <= 0.002]
+        expected_fills = expected if right > 0 else 0
+        off_area = [record for record in fills if abs(record[1] - area[0]) > 0.002 or abs(record[3] - area[2]) > 0.002]
+        total += 1
+        if pages == expected and len(fills) == expected_fills and not off_area and \
+                sorted(record[6] for record in fills) == list(range(1, len(fills) + 1)):
+            good += 1
+        else:
+            notes.append(f"{case}: {pages} pages and body fills {[record[1:5] for record in fills]}, rule {expected} "
+                         f"and {expected_fills} over {tuple(round(value, 3) for value in area)} "
+                         f"(right edge {right:.6f} mm)")
+    report("Body edges: pages across by the body's right edge after its content moved it (the rectangle's right-edge "
+           "rule from the body's reach), past 0.01 mm; one body fill over the body area per page, none for a body "
+           "without width", good, total, notes)
 
 
 def check_trailing_breaks():
@@ -3706,7 +4110,11 @@ def main():
     check_sections()
     check_spaces_at_a_wrap()
     check_whole_mil_digits()
-    check_hair_bodies()
+    check_break_pieces()
+    check_break_fit_and_spaces()
+    check_break_places()
+    check_space_only_lines()
+    check_body_edges()
     check_trailing_breaks()
     check_empty_subreports()
     check_spanning_subreports()

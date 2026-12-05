@@ -182,6 +182,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         layout-body-end-plain | equal | 0
         layout-body-grow-free | equal | 0
         layout-body-grow-free-consume-false | equal | 0
+        layout-body-hidden-right-item | equal | 0
         layout-body-last-grow | equal | 0
         layout-body-last-hidden | equal | 0
         layout-body-last-hidden-consume-false | equal | 0
@@ -199,6 +200,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         layout-hidden-textbox-expression | equal | 0
         layout-hidden-textbox-false | equal | 0
         layout-hidden-textbox-true | equal | 0
+        layout-list-hidden-right-item | equal | 0
         layout-push-above-fixed | equal | 0
         layout-push-above-fixed-passed | equal | 0
         layout-push-beside | equal | 0
@@ -332,9 +334,66 @@ public class RenderingCaseTests(ITestOutputHelper output)
         page-body-space-consume-false | equal | 0
         page-body-space-items | equal | 0
         page-body-space-items-consume-false | equal | 0
+        page-body-sub-body-19.5 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-body-19.5-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-end-4.00099 | equal | 0
+        page-body-sub-end-4.0009955 | equal | 0
+        page-body-sub-end-4.00100 | equal | 0
+        page-body-sub-hair-19.00001 | equal | 0
+        page-body-sub-hair-19.00002 | equal | 0
+        page-body-sub-hair-19.00004 | equal | 0
+        page-body-sub-hair-19.00010 | equal | 0
+        page-body-sub-hair-19.00050 | equal | 0
+        page-body-sub-hair-19.00098 | equal | 0
+        page-body-sub-hair-19.000995 | equal | 0
+        page-body-sub-hair-19.00100 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-hair-19.00102 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-in-list | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-in-rect | equal | 0
+        page-body-sub-in-rect-consume-false | equal | 0
+        page-body-sub-inner-19.0009951cm | equal | 0
+        page-body-sub-inner-19.0009953cm | equal | 0
+        page-body-sub-inner-19.0009955cm | equal | 0
+        page-body-sub-inner-19.0009957cm | equal | 0
+        page-body-sub-inner-19.0009959cm | equal | 0
+        page-body-sub-inner-19.000995cm | equal | 0
+        page-body-sub-inner-19.00099cm | equal | 0
+        page-body-sub-inner-19.00100cm | equal | 0
+        page-body-sub-inner-19.00101cm | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-inner-19.00102cm | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-inner-190.00995mm | equal | 0
+        page-body-sub-inner-190.00997mm | equal | 0
+        page-body-sub-inner-190.00999mm | equal | 0
+        page-body-sub-inner-190.01000mm | equal | 0
+        page-body-sub-inner-190.01001mm | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-inner-190.01002mm | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-item-1.5 | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-item-1.5-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-item-narrow | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-item-narrow-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-item-small | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-item-small-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-narrows | equal | 0
+        page-body-sub-narrows-consume-false | equal | 0
+        page-body-sub-no-rows | equal | 0
+        page-body-sub-no-rows-box | equal | 0
+        page-body-sub-no-rows-consume-false | equal | 0
+        page-body-sub-under-inside | equal | 0
+        page-body-sub-under-inside-consume-false | equal | 0
+        page-body-sub-under-outside | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-sub-under-outside-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
         page-body-wide-full | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-wide-hidden | equal | 0
+        page-body-wide-hidden-consume-false | equal | 0
         page-body-wide-high | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-wide-line | refused | Documents.Rdl.Unsupported.Element | the reader refuses a line item (outside its subset)
+        page-body-wide-line-consume-false | refused | Documents.Rdl.Unsupported.Element | the reader refuses a line item (outside its subset)
         page-body-wide-little | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): a body wider than the page area, which the reference prints on pages across
+        page-body-wide-rect | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-wide-rect-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-wide-table | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-wide-table-consume-false | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
+        page-body-wide-text | refused | Documents.Rdl.Unsupported.Layout | refused by rule (Aad's decision): the body's right edge after its content moved it passes the page area by more than 0.01 mm, which the reference prints on pages across
         page-cell-grown | equal | 0
         page-cell-keep-all | equal | 0
         page-cell-keep-box | equal | 0
@@ -645,6 +704,16 @@ public class RenderingCaseTests(ITestOutputHelper output)
         table-repeat-4 | equal | 0
         table-spans | equal | 0
         text-align-general | equal | 0
+        text-break-digit-space | listed | boxes 0 text 0.072/1.296 (-0.144 -0); texts 18 | pieces, their widths, the spaces after a number and the fit follow the rule (README, Lines of a value that holds a line break); 18 centred line starts lie one mil off, as the README lists them, by no rule found; nothing fitted
+        text-break-digit-space-end-10 | equal | 0
+        text-break-digit-space-end-8 | listed | boxes 0 text 2388.024/3305.376 (990 2292.768); texts 21 | pieces, places, the spaces after a number, the fit and the cuts follow the rule (README, Lines of a value that holds a line break); at 8 pt AB12CD3456 and 1234567890 are kept in boxes narrower than the sum of their pieces, by no stated rule (README, listed); nothing fitted
+        text-break-digit-space-footer-8 | listed | boxes 0 text 832.032/3564.36 (400.032 2651.976); texts 26 | pieces, places, the spaces after a number, the fit and the cuts follow the rule (README, Lines of a value that holds a line break); at 8 pt AB12CD3456 and 1234567890 are kept in boxes narrower than the sum of their pieces, by no stated rule (README, listed); nothing fitted
+        text-break-digit-space-header-8 | listed | boxes 0 text 832.032/3564.36 (400.032 2651.976); texts 26 | pieces, places, the spaces after a number, the fit and the cuts follow the rule (README, Lines of a value that holds a line break); at 8 pt AB12CD3456 and 1234567890 are kept in boxes narrower than the sum of their pieces, by no stated rule (README, listed); nothing fitted
+        text-break-digit-space-places | equal | 0
+        text-break-fit-10 | listed | boxes 0 text 2105.568/75738.096 (13941.648 -35276.688); texts 434 | the boxes after a line feed follow the rule (README, Lines of a value that holds a line break) but four: 12 34 56 in the box of 29.74 pt, where the print wraps the continuation line 34 56 that it keeps in text-break-digit-space at the same inner width to the nearest mil (no rule tells the two apart), and item abcd in three boxes, the one-mil residual of a line without a digit (README, Wrapping); the boxes without a break end their lines of digits as text-digit-space-* do, by no rule (README, Wrapping: digits at 10 pt), and texts paired after them differ with them; nothing fitted
+        text-break-number-pieces | equal | 0
+        text-break-pieces | equal | 0
+        text-break-space-further | equal | 0
         text-digit-space | listed | boxes 10.552/1709.397 (0 0 0 0) text 389.232/2180.494 (172.584 -1560.066); clips 162, texts 183 | the spaces at every wrap follow the rule (README, A space at a wrap); a first line that ends in digits ends where no rule says (README, Wrapping: digits at 10 pt): the print wraps `on 15/03/2026 shipped` after `on`, so the boxes under it lie one line lower, and 2 starts lie one mil off (listed there); nothing fitted
         text-digit-space-end-10 | listed | boxes 0 text 290.952/2181.961 (-0 2109.241); texts 60 | the spaces at every wrap follow the rule (README, A space at a wrap); where the word that ends in digits stops fitting differs (README, Wrapping: the partial rule of whole-mil glyph advances gives these thresholds, but as the engine's fit it changes seven cases that are equal today, t2-wrap-6, -7.5, -9, -10, t2-size-14.0, t2-wrap-sentences-9-1, -9-2); nothing fitted
         text-digit-space-end-8 | listed | boxes 0 text 765.216/3698.352 (90 -3367.008); texts 39 | the spaces at every wrap follow the rule (README, A space at a wrap); where the word that ends in digits stops fitting differs (README, Wrapping: the partial rule of whole-mil glyph advances gives these thresholds, but as the engine's fit it changes seven cases that are equal today, t2-wrap-6, -7.5, -9, -10, t2-size-14.0, t2-wrap-sentences-9-1, -9-2); nothing fitted
@@ -658,6 +727,7 @@ public class RenderingCaseTests(ITestOutputHelper output)
         text-kern-runs | equal | 0
         text-soft-hyphen-inside | equal | 0
         text-space-further | listed | boxes 0 text 0.072/1.224 (0.648 -0); texts 17 | the spaces at every wrap follow the rule (README, A space at a wrap); 17 centred line starts lie one mil off, as the README lists them, by no rule found; nothing fitted
+        text-space-only-lines | equal | 0
         text-table-no-grow | equal | 0
         text-table-null-row | equal | 0
         text-trailing-break | equal | 0
