@@ -3,8 +3,8 @@
   <PropertyGroup>
     <!-- net10.0 only: the engine is written for .NET 10 and has no netstandard build (README.md, "Target framework") -->
     <TargetFrameworks>net10.0</TargetFrameworks>
-    <PackageTags>rdl;rdlc;report;reader;document</PackageTags>
-    <Description>A reader for report definitions in RDL (schema 2008/01, .rdlc files): a fixed subset read into an immutable model with source positions, its expressions parsed, everything outside the subset refused with its line and column; evaluated against the caller's data and translated to the document model the layout takes.</Description>
+    <PackageTags>rdl;rdlc;report;reporting;document</PackageTags>
+    <Description>The RDL front-end of the Ave.Extensions.Documents engine: a report definition in RDL (schema 2008/01, .rdlc files) read in a fixed subset into an immutable model with source positions, everything outside the subset refused with its line and column; evaluated against the caller's data as ReportViewer prints it and translated to the document model that layout lays out. Rendering it to PDF or PNG is in the Ave.Extensions.Documents package.</Description>
   </PropertyGroup>
 
   <ItemGroup>

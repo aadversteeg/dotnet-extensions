@@ -1,14 +1,15 @@
 # Ave.Extensions.Documents
 
-A document engine in pure managed .NET: you build a document in C#, or write it in HTML and CSS, and it lays it out
-and writes a PDF or preview images. It has no
+A document engine in pure managed .NET: you build a document in C#, write it in HTML and CSS, or give a report
+definition (RDL) and its data, and it lays it out and writes a PDF or preview images. It has no
 native library, no P/Invoke and no external program at run time; the reference tools that check its output (veraPDF,
 qpdf, poppler, MuPDF, HarfBuzz, Chromium) run only in its tests and scripts. It writes PDF/A-3b, PDF/A-3a and PDF/UA-1:
 archivable, tagged and accessible files, as business documents such as invoices and timesheets need.
 
-Status: preview. The engine has two front-ends: the code front-end, a document built from C# function calls, and the
-HTML front-end, an HTML document and its style sheets read as Chromium 159 prints them. Both give the same document
-model, which one layout lays out into pages; the PDF back-end writes the pages as a PDF file, the raster back-end
+Status: preview (`0.1.0-preview.4`). The engine has three front-ends: the code front-end, a document built from C#
+function calls; the HTML front-end, an HTML document and its style sheets read as Chromium 159 prints them; and the RDL
+front-end, a report definition (RDL 2008/01, `.rdlc`) and its data printed as ReportViewer prints them. All three give
+the same document model, which one layout lays out into pages; the PDF back-end writes the pages as a PDF file, the raster back-end
 draws them as PNG files or pixels. The packages target `net10.0` only.
 
 ## Packages
@@ -30,7 +31,7 @@ draws them as PNG files or pixels. The packages target `net10.0` only.
 | `Ave.Extensions.Documents.Html` | The HTML front-end: an HTML document and its style sheets to the computed style of every element, and those styles to the document model that layout lays out (box generation). |
 | `Ave.Extensions.Documents.Css` | CSS: style sheets, selectors, the cascade with layers, nesting and custom properties, and the property registry. |
 | `Ave.Extensions.Documents.Html.Parsing` | The HTML Standard's parsing algorithm: an immutable tree with source positions and every parse error as a diagnostic. |
-| `Ave.Extensions.Documents.Rdl` | The RDL front-end in progress: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column, the types of the data a report is evaluated against, and the box generation (`RdlBoxGenerator`) of reports over pages, with their page header and footer. |
+| `Ave.Extensions.Documents.Rdl` | The RDL front-end: a reader of report definitions (RDL 2008/01, `.rdlc`) that takes a fixed subset and refuses the rest with its line and column, the types of the data a report is evaluated against, and the box generation (`RdlBoxGenerator`) of reports over pages, with their page header and footer. |
 | `Ave.Extensions.Documents.Core` | Shared vocabulary: lengths, geometry, colour, source locations, roles, metadata, error codes. |
 
 Every package depends only on the packages below it (see [Layers](#layers)). The only packages outside the engine are
@@ -367,7 +368,7 @@ also uses DocumentModel and Fonts (to choose the faces of `@font-face` rules). I
 
 `Css` and `Html.Parsing` depend on Core only, and neither knows the other; `Html` joins them.
 
-A third front-end is in progress: `Ave.Extensions.Documents.Rdl` reads report definitions and turns a report and its
+The third front-end, `Ave.Extensions.Documents.Rdl`, reads report definitions and turns a report and its
 data into the document model (see [Report definitions (RDL)](#report-definitions-rdl)). It depends on Core, Fonts,
 Images and DocumentModel; its items are laid out by the placed algorithm of `Layout`.
 
@@ -538,15 +539,16 @@ one without default that the data lacks, an `Integer` parameter that is no whole
 allowed), a null for a parameter that is not `Nullable`, an empty text for a String parameter that does not
 `AllowBlank`. A column the report does not
 declare is ignored; a field the report declares and the data lacks is null, with a warning. A value expression that
-fails prints `#Error` with a warning; a `Hidden`, filter or group expression that fails ends the evaluation with an
-error.
+fails, where ReportViewer prints `#Error` in the box, makes the render fail with `Documents.Rdl.Data.Expression`, naming
+the item and the cause (see [Rendering a report](#rendering-a-report)); a `Hidden`, filter or group expression that
+fails ends the evaluation with an error.
 
-Where the reference is odd, the engine fails safely instead, and prints another text than ReportViewer in three
-places: a date minus a date (ReportViewer prints the time span `00:00:00`, the engine `#Error`); a `Sum` of Decimals
-past the Decimal range (ReportViewer prints `#Error` in the box highest on the page that uses it and the sum of the
-rows before the overflow in the others, the engine `#Error` in every box that uses it); an `Equal` filter on letters outside ASCII
-(ReportViewer ignores case by the language's rules, so `ß` keeps `SS` and `İ` keeps `i`; the engine ignores case
-letter by letter, as for group keys). The case tests list each of these with both texts. Some choices have no
+Where the reference is odd, the engine fails safely instead, in three places: a date minus a date (ReportViewer prints
+the time span `00:00:00`) and a `Sum` of Decimals past the Decimal range (ReportViewer prints `#Error` in the box
+highest on the page that uses it and the sum of the rows before the overflow in the others) are a failing value, so the
+render fails with `Documents.Rdl.Data.Expression`; an `Equal` filter on letters outside ASCII (ReportViewer ignores case
+by the language's rules, so `ß` keeps `SS` and `İ` keeps `i`; the engine ignores case letter by letter, as for group
+keys) can keep other rows. The case tests list each of these. Some choices have no
 reference case yet and are marked "not measured" in the code and the tests (`UnmeasuredChoiceTests`): a date compared
 with a string that holds a `T` before the time, a date at midnight or a null joined to a date with `+`, the Single that
 a Decimal quotient past the Decimal range gives in further arithmetic, sixteen hexadecimal digits from `&H8` on, a
@@ -588,8 +590,9 @@ var pdf = RdlReport.Parse(File.ReadAllText("hours.rdlc"), "hours.rdlc")
 A report has no title or author of its own: give them, with the language where the report names none, in
 `RdlRenderOptions.Metadata` (`new DocumentMetadata("Hours", "Example Ltd") { Language = "en-GB" }`). They become the
 PDF's document information; a language that is not a language tag is refused. With a title and a language a report
-without images can be written as PDF/UA (`PdfRenderOptions.Profile`); the front-end gives an image no alternative text,
-so the PDF/UA rules refuse a report with an image.
+without images in its body can be written as PDF/UA (`PdfRenderOptions.Profile`); the front-end gives an image no
+alternative text, so the PDF/UA rules refuse a report with an image in its body. An image in the page header or footer
+is an artifact and needs none.
 
 Each report item becomes a box at its designed place, laid out by the placed algorithm: an item that grows pushes the
 items under it down, by the reference's rules ("How the reference places things" in `tools/reference/reportviewer`).
@@ -624,8 +627,8 @@ in the definition. Without `TextAlign` a date and a Decimal are right-aligned as
 number is, a Boolean and a string that holds a number left-aligned (`text-align-general`). Not measured, the engine's
 choice: a hidden column keeps its width and draws its cells empty. How far the engine's pages are
 from ReportViewer's, case by case, is the table of `RenderingCaseTests` in `UnitTests.Extensions.Documents.Rdl`: of
-709 cases 503 print equal, 46 differ by a listed rule, 22 are open, each with its reason (the clip of a picture, a
-baseline on the other point of the grid where the drift wobbles, table rows that keep their height), and 138 are
+723 cases 506 print equal, 46 differ by a listed rule, 22 are open, each with its reason (the clip of a picture, a
+baseline on the other point of the grid where the drift wobbles, table rows that keep their height), and 149 are
 refused, by the reference or by rule. A value that holds a line break is laid out as ReportViewer lays it out: on every
 line with a digit each number and each text between numbers is placed on its own on the grid of a thousandth of an
 inch, and a space after a number that does not fit starts the next line.
@@ -719,8 +722,9 @@ than the font's advances, by a share that depends on the size (0.039 % at 10 pt,
 sizes; none at 9, 10.5 and 12 pt), so a line that fits in Chromium by less than that share of its text width can
 break one word earlier in the engine, which keeps the font's exact advances (`tools/reference/chromium/README.md`,
 "Where Chromium is not exact"). Tagging limits (row headers from HTML only, no Headers/IDs, a Caption only for a table; links to a URI and inside the document, from the code front-end and from HTML's `a href`; a language per element only where it is a well-formed tag) and
-the PDF/UA checks a person must make are in `docs/pdf-profiles-and-accessibility.md`; all limits together are in
-`docs/architecture.md`.
+the PDF/UA checks a person must make are in `docs/pdf-profiles-and-accessibility.md`. The limits of the RDL front-end
+are in [Report definitions (RDL)](#report-definitions-rdl) and in `docs/architecture.md` ("RDL front-end: box
+generation"); all limits together are in `docs/architecture.md`.
 
 ## Conventions
 

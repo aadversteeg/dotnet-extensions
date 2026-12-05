@@ -487,10 +487,11 @@ public class RdlRenderingTests
         }
     }
 
-    /// <summary>A LIMIT: the front-end gives an image no alternative text, so a report with an image is refused by the PDF/UA
-    /// rules, with a title and a language too (<c>image-sizing</c>: one refusal per image).</summary>
+    /// <summary>A LIMIT: the front-end gives an image no alternative text, so a report with an image in its body is refused
+    /// by the PDF/UA rules, with a title and a language too (<c>image-sizing</c>: every image in the body, one refusal per
+    /// image).</summary>
     [Fact]
-    public void A_report_with_an_image_cannot_be_written_as_PDF_UA_as_its_images_have_no_alternative_text()
+    public void A_report_with_an_image_in_its_body_cannot_be_written_as_PDF_UA_as_its_images_have_no_alternative_text()
     {
         var text = System.IO.File.ReadAllText(System.IO.Path.Combine(ReferenceCaseTests.CasesFolder, "image-sizing.rdlc"));
         var report = RdlReport.Parse(text, "image-sizing.rdlc").Value;
