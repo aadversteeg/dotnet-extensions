@@ -140,15 +140,11 @@ internal sealed class RdlBoxTranslation
         var body = _report.Body;
         var bodyWidth = Widened(evaluated.Body, _report.Width.Length.Points);
         var printable = (float)((float)((page?.PageWidth is { } pageWidth ? WrittenMillimetres(pageWidth) : Millimetres(DefaultPageWidth.Points)) - WrittenMillimetres(page?.LeftMargin)) - WrittenMillimetres(page?.RightMargin));
-        var bodyReach = bodyWidth > _report.Width.Length.Points + Tolerance ? Millimetres(bodyWidth) : WrittenMillimetres(_report.Width);
-        if (PassesArea(bodyReach, printable))
+        var (edge, decider) = BodyEdge(evaluated.Body);
+        if (PassesArea(edge, printable))
         {
-            var widened = bodyWidth > _report.Width.Length.Points + Tolerance ? " with the subreports it holds" : string.Empty;
-            Refuse("Width", $"The body is {Points(bodyWidth)} wide{widened}, wider than the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", _report.Width.Position);
-        }
-        else if (Rightmost(evaluated.Body) is { Right: var right, Reach: var reach, Item: { } item } && PassesArea(reach, printable))
-        {
-            Refuse(item.Definition.Frame.Name, $"The item '{InputQuote.Of(item.Definition.Frame.Name)}' ends {Points(right)} from the body's left edge, past the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", item.Definition.Frame.Position);
+            var who = decider is null ? "its Width" : $"the item '{InputQuote.Of(decider.Definition.Frame.Name)}'";
+            Refuse(decider?.Definition.Frame.Name ?? "Width", $"The body's right edge, after its content moved it, lies {Points(edge * 72 / 25.4)} from its left edge ({who}), past the page less its margins ({Points(areaWidth)}) by more than 0.01 mm; pages across are not laid out yet.", decider?.Definition.Frame.Position ?? _report.Width.Position);
         }
 
         var language = _report.Language is { IsExpression: false } constant && constant.Value.Length > 0 ? constant.Value : null;
@@ -162,20 +158,37 @@ internal sealed class RdlBoxTranslation
         var bodyBox = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
             BoxStyle.Initial with
             {
-                Placement = new Placement(Length.Zero, Length.Zero, bodyWidth > _report.Width.Length.Points + Tolerance ? Length.FromPoints(bodyWidth) : _report.Width.Length, body.Height.Length) { Order = int.MinValue },
+                Placement = new Placement(Length.Zero, Length.Zero, BodyBoxWidth(bodyWidth, edge), body.Height.Length) { Order = int.MinValue },
                 PlacedGrowth = growth,
             },
             Items(evaluated.Body, 0), At(body.Position));
         var area = new Box(Next(), SemanticRole.Generic, LayoutAlgorithmId.Placed,
             BoxStyle.Initial with
             {
-                Background = bodyStyle?.BackgroundColor is { IsExpression: false } fill ? fill.Value.Value : null,
+                // A body left without width (its only item a subreport without rows at its left) draws no fill
+                // (page-body-sub-no-rows).
+                Background = edge > 0 && bodyStyle?.BackgroundColor is { IsExpression: false } fill ? fill.Value.Value : null,
                 Border = BorderOf(bodyStyle),
                 BorderPlacement = BorderPlacement.CentredCutByContainer,
             },
             [bodyBox], At(body.Position));
         var root = new Box(Next(), SemanticRole.Document, LayoutAlgorithmId.Flow, BoxStyle.Initial, [area], At(_report.Position)) { Language = language };
         return new StyledDocument(new DocumentMetadata(null, null) { Language = language }, pageStyle, root) { Profile = Profile };
+    }
+
+    /// <summary>The width of the body's box: widened by its subreports as a rectangle is (<see cref="Widened"/>), and
+    /// narrowed to its right edge after the rules of one page where that lies left of its <c>Width</c>, so the borders of
+    /// its items are cut there (<c>page-body-sub-narrows</c>).</summary>
+    private Length BodyBoxWidth(double widened, float edge)
+    {
+        var written = _report.Width.Length.Points;
+        if (widened > written + Tolerance)
+        {
+            return Length.FromPoints(widened);
+        }
+
+        var narrowed = edge * 72 / 25.4;
+        return edge > 0 && narrowed < written - Tolerance ? Length.FromPoints(narrowed) : _report.Width.Length;
     }
 
     /// <summary>A page header or footer: the area where it prints and the area where it does not, both of its height (the
@@ -298,7 +311,7 @@ internal sealed class RdlBoxTranslation
             _ => double.NaN,
         };
         return !double.IsNaN(perUnit) && decimal.TryParse(text[..unitStart], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var written)
-            ? (float)((double)decimal.Round(written, 5, MidpointRounding.ToEven) * perUnit)
+            ? (float)((float)decimal.Round(written, 5, MidpointRounding.ToEven) * (float)perUnit)
             : Millimetres(size.Length.Points);
     }
 
@@ -306,41 +319,72 @@ internal sealed class RdlBoxTranslation
     /// millimetres as a single-precision number.</summary>
     private static float Millimetres(double points) => (float)(points * 25.4 / 72);
 
-    /// <summary>The body's item whose reach lies furthest right, with that reach in points and in the comparison's
-    /// millimetres (<see cref="WidthAllowance"/>): a table's reach is its left and its columns, whatever its <c>Width</c>
-    /// (<c>page-body-hair-table-*</c>); an item the sideways rule moved or widened counts by its new place and width; an
-    /// item left out of the sizes (<see cref="Collapsed"/>) does not count.</summary>
-    private (double Right, float Reach, RdlEvaluatedItem? Item) Rightmost(IReadOnlyList<RdlEvaluatedItem> items)
+    /// <summary>
+    /// The body's right edge after the rules of one page moved its content, in the comparison's millimetres
+    /// (<see cref="WidthAllowance"/>; README of the reference, "How the reference breaks pages": <c>page-body-sub-*</c>,
+    /// <c>page-body-wide-*</c>, <c>page-body-hair-*</c>): the body starts from its reach, the further of its <c>Width</c>
+    /// and its items' written right edges, and follows the rectangle's right-edge rule (<see cref="ContainerRight"/>).
+    /// Every edge is the sum of the written sizes that make it, each step in single precision. With the item whose new
+    /// right edge decided it, or null when the body's <c>Width</c> did.
+    /// </summary>
+    private (float Edge, RdlEvaluatedItem? Item) BodyEdge(IReadOnlyList<RdlEvaluatedItem> items)
     {
-        var across = Across(items);
-        var (right, reach, rightmost) = (double.NegativeInfinity, float.NegativeInfinity, (RdlEvaluatedItem?)null);
-        for (var i = 0; i < items.Count; i++)
+        var width = WrittenMillimetres(_report.Width);
+        var reach = items.Select(WrittenRight).Prepend(width).Max();
+        var edge = items.Count == 0 ? reach : ContainerRight(reach, items);
+        var rightmost = items.Count == 0 ? null : items.MaxBy(NewRight);
+        return (edge, rightmost is not null && Math.Abs(NewRight(rightmost) - edge) < 1e-4 && Math.Abs(edge - width) > 1e-4 ? rightmost : null);
+    }
+
+    /// <summary>A container's right edge from its reach, <c>ConsumeContainerWhitespace</c> turned on its side (the main
+    /// report's setting): d is the rightmost new right edge of its children less their rightmost written right edge; true:
+    /// the further of its reach moved by d when d is negative and that new edge; false: its reach moved by d.</summary>
+    private float ContainerRight(float reach, IReadOnlyList<RdlEvaluatedItem> children)
+    {
+        // An item the sideways rule moved across carries its new right edge with it (sub-wide-rect-consume-false).
+        var across = Across(children);
+        var moved = Enumerable.Range(0, children.Count).Max(i => Math.Abs(across[i].Left - LeftOf(children[i].Definition)) > Tolerance
+            ? (float)(NewRight(children[i]) + Millimetres(across[i].Left - LeftOf(children[i].Definition)))
+            : NewRight(children[i]));
+        var d = (float)(moved - children.Max(WrittenRight));
+        return _report.ConsumeContainerWhitespace == true ? Math.Max((float)(reach + Math.Min(d, 0)), moved) : (float)(reach + d);
+    }
+
+    /// <summary>An item's written right edge: its left and width, a table's left and columns.</summary>
+    private static float WrittenRight(RdlEvaluatedItem item) => WrittenEdge(item.Definition);
+
+    private static float WrittenEdge(RdlReportItem item)
+    {
+        var edge = WrittenMillimetres(item.Frame.Left);
+        foreach (var size in item is RdlTablix tablix ? tablix.ColumnWidths.Select(width => (RdlSize?)width) : [item.Frame.Width])
         {
-            if (Collapsed(items[i]))
-            {
-                continue;
-            }
-
-            var frame = items[i].Definition.Frame;
-            var designed = Math.Abs(across[i].Left - LeftOf(items[i].Definition)) <= Tolerance && Math.Abs(across[i].Width - DesignedWidth(items[i].Definition)) <= Tolerance;
-            var own = Millimetres(across[i].Left + across[i].Width);
-            if (designed)
-            {
-                own = WrittenMillimetres(frame.Left);
-                var sizes = items[i].Definition is RdlTablix tablix ? tablix.ColumnWidths.Select(width => (RdlSize?)width) : new[] { frame.Width };
-                foreach (var size in sizes)
-                {
-                    own = (float)(own + WrittenMillimetres(size));
-                }
-            }
-
-            if (own > reach)
-            {
-                (right, reach, rightmost) = (across[i].Left + across[i].Width, own, items[i]);
-            }
+            edge = (float)(edge + WrittenMillimetres(size));
         }
 
-        return (right, reach, rightmost);
+        return edge;
+    }
+
+    /// <summary>An item's right edge after the rules of one page: a subreport as wide as its body's reach (its
+    /// <c>Width</c> or its items' written right edges, the further), one without rows and a textbox hidden by an expression
+    /// no width at their left, a rectangle by <see cref="ContainerRight"/>; every other item, a list and a table too, its
+    /// written right edge.</summary>
+    private float NewRight(RdlEvaluatedItem item)
+    {
+        var left = WrittenMillimetres(item.Definition.Frame.Left);
+        switch (item)
+        {
+            case RdlEvaluatedSubreport { NoRows: true }:
+            case RdlEvaluatedTextbox { Hiding: RdlHiding.Expression }:
+                return left;
+            case RdlEvaluatedSubreport { Hiding: RdlHiding.Shown, Report: { } report } subreport:
+                return subreport.Body.Where(inner => !Collapsed(inner)).Select(inner => (float)(left + WrittenRight(inner)))
+                    .Prepend((float)(left + WrittenMillimetres(report.Width))).Max();
+            case RdlEvaluatedRectangle { Hiding: RdlHiding.Shown } rectangle when rectangle.Items.Count > 0:
+                var reach = rectangle.Items.Select(WrittenRight).Prepend(WrittenMillimetres(rectangle.Definition.Frame.Width)).Max();
+                return (float)(left + ContainerRight(reach, rectangle.Items));
+            default:
+                return WrittenRight(item);
+        }
     }
 
     private static string Points(double value) => InvariantNumber.Format(Math.Round(value, 3)) + " pt";
