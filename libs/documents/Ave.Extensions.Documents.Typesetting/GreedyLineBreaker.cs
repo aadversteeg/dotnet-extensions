@@ -54,6 +54,10 @@ public static class GreedyLineBreaker
     [ThreadStatic]
     internal static long GlyphsLaid;
 
+    /// <summary>The places a cut measured on this thread (THE RULE FOR A CUT WORD), for the tests of bounded work.</summary>
+    [ThreadStatic]
+    internal static long PlacesMeasured;
+
     /// <summary>
     /// Breaks the shaped runs of one paragraph into lines no wider than <paramref name="availableWidth"/>, without
     /// shaping anything again: a line end inside a cluster is not used, and the glyphs at a line's ends are the
@@ -1099,6 +1103,8 @@ public static class GreedyLineBreaker
                         continue;
                     }
 
+                    PlacesMeasured++;
+
                     var fits = Fitting.Fits(numberAlone ? _glyphsBefore[paragraph.FirstStartingAt(place)] - _glyphsBefore[paragraph.FirstEndingAfter(start)] : Width(start, place), room);
                     if (IsDrawn(place - 1) && (IsDrawn(place) || text[place] == ' ') && paragraph.Rules.BreaksAnywhere(paragraph.RunOf(place - 1))
                         && (!inPieces || paragraph.RunOf(place - 1) != paragraph.RunOf(place)))
@@ -1110,7 +1116,9 @@ public static class GreedyLineBreaker
                         }
                     }
 
-                    if (!fits && first is not null)
+                    // Among pieces the scan ends at the first place that no longer fits, a piece end or not: a piece wider than
+                    // the line is then cut by characters up to there, so a long piece costs work in proportion to its line.
+                    if (!fits && (first is not null || inPieces))
                     {
                         break;
                     }

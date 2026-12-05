@@ -197,4 +197,19 @@ public class CutWordBreakTests
         Lines(10, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("1", Preserved), (new string('\u00A0', 60), Preserved), ("2", Preserved), (" b", Preserved))
             .Should().OnlyContain(line => line.TrimEnd().Length <= 10);
     }
+
+    /// <summary>A piece wider than the line, cut by characters, costs work in proportion to its length: four times the
+    /// no-break spaces, at most about four times the places a cut measures.</summary>
+    [Fact]
+    public void A_long_piece_cut_by_characters_takes_work_in_proportion_to_its_length()
+    {
+        long Measured(int spaces)
+        {
+            GreedyLineBreaker.PlacesMeasured = 0;
+            Lines(10, LineBreakTailoring.ReportViewer, ("x\u2028", Preserved), ("1", Preserved), (new string('\u00A0', spaces), Preserved), ("2", Preserved)).Should().OnlyContain(line => line.Length <= 10);
+            return GreedyLineBreaker.PlacesMeasured;
+        }
+
+        Measured(40_000).Should().BeLessThan(5 * Measured(10_000));
+    }
 }
