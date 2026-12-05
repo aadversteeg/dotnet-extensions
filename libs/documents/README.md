@@ -552,8 +552,7 @@ with a string that holds a `T` before the time, a date at midnight or a null joi
 a Decimal quotient past the Decimal range gives in further arithmetic, sixteen hexadecimal digits from `&H8` on, a
 `Long` constant past its range, a system colour as background from an expression, `Transparent` as another colour than
 the background, the parameter checks on a default value, a Double field against an Integer parameter in a filter, a
-column's `Hidden`, what a text run beside a failing one does, and `Or` of two nulls, of two strings and of a string
-beside a null. The choices the follow-up cases measured are tested
+column's `Hidden`, what a text run beside a failing one does, and `Or` of two nulls and of a string beside a null. The choices the follow-up cases measured are tested
 by case (`FollowUpDataCaseTests`).
 
 The codes: `Documents.Rdl.Invalid.Xml`, `.Schema`, `.Value`, `.Reference`, `.Expression` for a file that is not a

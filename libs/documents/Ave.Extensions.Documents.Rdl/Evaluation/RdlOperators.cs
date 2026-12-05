@@ -304,8 +304,9 @@ internal static class RdlOperators
     /// <summary><c>Or</c> (measured, <c>data-iif-compare-or</c>, <c>data-iif-constants</c>): of two Booleans the logical
     /// or, a null and a string beside a Boolean read as one (a null false, a string as <see cref="Boolean"/>); else bit by
     /// bit on whole numbers, a Boolean counting -1 or 0 and a null 0, a Decimal, a Double or a string first a Long
-    /// (<c>CLng</c>); Int32 when both are Int32 (or count as one), else Int64. A date fails. Not measured: two nulls (here
-    /// Int32 0, Visual Basic's <c>Nothing Or Nothing</c>), two strings and a string beside a null (here Longs).</summary>
+    /// (<c>CLng</c>), also of two strings (<c>data-iif-rules</c>); Int32 when both are Int32 (or count as one), else Int64
+    /// (not told by a case: a whole number either way). A date fails. Not measured: two nulls (here Int32 0, Visual
+    /// Basic's <c>Nothing Or Nothing</c>) and a string beside a null (here a Long).</summary>
     public static RdlValue Or(RdlValue left, RdlValue right, RdlLanguage language)
     {
         if (left.Kind == RdlValueKind.DateTime || right.Kind == RdlValueKind.DateTime)
