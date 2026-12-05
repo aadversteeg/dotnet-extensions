@@ -187,7 +187,7 @@ public class EvaluationCaseTests
 
     /// <summary>The cases outside the subset by their <c>Format</c> only (<c>0.00</c> and <c>d</c>,
     /// <see cref="ReferenceCaseTests.OutsideTheSubset"/>).</summary>
-    public static TheoryData<string> FormatOnlyCases => ["data-iif-branches", "data-iif-branches-report-nl-nl", "data-iif-constants", "data-iif-constants-report-nl-nl"];
+    public static TheoryData<string> FormatOnlyCases => ["data-iif-branches", "data-iif-branches-report-nl-nl", "data-iif-constants", "data-iif-constants-report-nl-nl", "data-iif-rules"];
 
     /// <summary>A case outside the subset by its <c>Format</c> only, read with those formats taken out, prints what the
     /// reference prints in every box but the value of a row whose label names one of them.</summary>

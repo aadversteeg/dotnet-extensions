@@ -274,6 +274,16 @@ public class EvaluationTests
     [InlineData("={Dec} Or 0", "8")]
     [InlineData("={I64} Or 8", "15")]
     [InlineData("={Date} Or 1", "#Error")]
+    [InlineData("=\"12\" Or \"3\"", "15")]
+    [InlineData("=\"12\" Or 1", "13")]
+    [InlineData("=\"True\" Or 1", "#Error")]
+    [InlineData("=\"0\" Or False", "False")]
+    [InlineData("=\"abc\" Or True", "#Error")]
+    // a null or Nothing against a value counts as that value's empty value
+    [InlineData("={Nul} = False", "True")]
+    [InlineData("=False = {Nul}", "True")]
+    [InlineData("=Nothing = True", "False")]
+    [InlineData("={Nul} = {Date}", "False")]
     // precedence: arithmetic and & before =, = before Not, Not before Or
     [InlineData("=0 = 0 Or 1 = 0", "True")]
     [InlineData("=2 Or 1 = 1", "-1")]
@@ -285,6 +295,15 @@ public class EvaluationTests
     [InlineData("=1 Or 2 & \"|\"", "#Error")]
     [InlineData("=Not False Or False", "True")]
     [InlineData("=Not 1 Or 2", "-2")]
+    [InlineData("=1 + 2 & 3", "33")]
+    [InlineData("=1 & 2 = 12", "True")]
+    [InlineData("=Not 0 = 1", "True")]
+    [InlineData("=Not True Or True", "True")]
+    [InlineData("=0 = 1 Or 1", "1")]
+    [InlineData("=1 & 2 Or 4", "12")]
+    [InlineData("=2 Or 1 & 4", "14")]
+    [InlineData("=2 Or 1 + 1", "2")]
+    [InlineData("=3 * 2 Or 1", "7")]
     public void IIf_Nothing_Or_and_equal_in_a_value(string expression, string expected) =>
         Print(expression).Should().Be(expected);
 
@@ -350,6 +369,9 @@ public class EvaluationTests
         Sum(0m, 0m).Should().Be("2");
         Sum(2.00m, 1.00m).Should().Be("3.00");
         Sum(0, 0).Should().Be("2");
+        Sum(0m, 2.00m).Should().Be("#Error", "an Int32 1 and a Decimal 2.00 are data of mixed types (data-iif-sum-mixed)");
+        Sum(0.0, 2.0).Should().Be("3");
+        Sum(0, 2).Should().Be("3");
     }
 
     [Fact]

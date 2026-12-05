@@ -113,6 +113,9 @@ public class RenderingCaseTests(ITestOutputHelper output)
         data-iif-in-sum | equal | 0
         data-iif-nothing | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-iif-nothing-report-nl-nl | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
+        data-iif-rules | refused | Documents.Rdl.Unsupported.Value | refused by rule, outside the reader's subset: 'Format' is '0.00' (and 'd'); the subset takes exactly n2, n3, n4, f2 and four date patterns (the other boxes: EvaluationCaseTests, Cases_outside_the_subset_by_their_format)
+        data-iif-sum-mixed | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
+        data-iif-table | refused | Documents.Rdl.Data.Expression | refused by rule: a value expression fails where the reference prints #Error
         data-language-report-en-us-de-ch | equal | 0
         data-language-report-en-us-en-us | equal | 0
         data-language-report-en-us-nl-nl | equal | 0
