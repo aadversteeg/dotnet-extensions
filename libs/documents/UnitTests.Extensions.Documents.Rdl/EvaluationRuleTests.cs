@@ -77,6 +77,27 @@ public class EvaluationRuleTests
         problems.Should().OnlyContain(problem => problem.Message.EndsWith('.') && (string)problem.Metadata![ErrorMetadataKeys.SourceFile]! == "test.rdlc");
     }
 
+    [Theory]
+    [InlineData("=IIf(Sum(Fields!X.Value, \"Other\") = 0, 1, 2)")]
+    [InlineData("=IIf(True, Sum(Fields!X.Value, \"Other\"), 2)")]
+    [InlineData("=IIf(True, 1, CountRows(\"Other\"))")]
+    public void A_dataset_an_IIf_uses_must_be_given(string value)
+    {
+        var text = Report(Box(value), DataSets(DataSet("Lines", LineFields), DataSet("Other", "X")));
+        Problems(text, With(Six)).Select(problem => (problem.Code, ValueOf(problem))).Should().Equal((RdlErrorCodes.Data.DataSet, "Other"));
+    }
+
+    [Theory]
+    [InlineData("=IIf(2147483647 + 1 = 0, 1, 2)")]
+    [InlineData("=IIf(True, 2147483647 + 1, 2)")]
+    [InlineData("=IIf(True, 1, 2147483647 + 1)")]
+    public void A_constant_past_its_range_inside_IIf_is_refused(string value)
+    {
+        var evaluation = EvaluationTests.Evaluate(Report(Textbox(value)), new RdlData());
+        evaluation.Result.Error.Parts().Single().Code.Should().Be(RdlErrorCodes.Invalid.Expression);
+        ValueOf(evaluation.Result.Error.Parts().Single()).Should().Be("Integer");
+    }
+
     [Fact]
     public void A_dataset_the_report_does_not_use_need_not_be_given()
     {
