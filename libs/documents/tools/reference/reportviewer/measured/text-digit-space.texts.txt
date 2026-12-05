@@ -1,0 +1,99 @@
+1 22.000 32.000 item 12 \nboxes
+1 192.000 32.000 item 12 \nboxes
+1 362.000 32.000 item 12 \nboxes
+1 22.000 72.000 item 12 \nboxes
+1 192.000 72.000 item 12 \nboxes
+1 362.000 72.000 item 12 \nboxes
+1 22.000 112.000 12 \n34 56
+1 192.000 112.000 12 \n34 56
+1 362.000 112.000 12 \n34 56
+1 22.000 152.000 12 34 \n56
+1 192.000 152.000 12 34 \n56
+1 362.000 152.000 12 34 \n56
+1 22.000 192.000 a1 \nb2 c3
+1 192.000 192.000 a1 \nb2 c3
+1 362.000 192.000 a1 \nb2 c3
+1 22.000 232.000 a1 b2 \nc3
+1 192.000 232.000 a1 b2 \nc3
+1 362.000 232.000 a1 b2 \nc3
+1 22.000 272.000 on \n15/03/2026 \nshipped
+1 192.000 272.000 on \n15/03/2026 \nshipped
+1 362.000 272.000 on \n15/03/2026 \nshipped
+1 22.000 322.552 on 15/03/2026 \nshipped
+1 192.000 322.552 on 15/03/2026 \nshipped
+1 362.000 322.552 on 15/03/2026 \nshipped
+1 22.000 362.552 total \n1250.50 kg
+1 192.000 362.552 total \n1250.50 kg
+1 362.000 362.552 total \n1250.50 kg
+1 22.000 402.552 total 1250.50 \nkg
+1 192.000 402.552 total 1250.50 \nkg
+1 362.000 402.552 total 1250.50 \nkg
+1 22.000 442.552 item boxes \ntwelve
+1 192.000 442.552 item boxes \ntwelve
+1 362.000 442.552 item boxes \ntwelve
+1 22.000 482.552 item boxes \ntwelve
+1 192.000 482.552 item boxes \ntwelve
+1 362.000 482.552 item boxes \ntwelve
+1 22.000 522.552 item boxes. \ntwelve
+1 192.000 522.552 item boxes. \ntwelve
+1 362.000 522.552 item boxes. \ntwelve
+1 22.000 562.552 item boxes. \ntwelve
+1 192.000 562.552 item boxes. \ntwelve
+1 362.000 562.552 item boxes. \ntwelve
+1 22.000 602.552 item boxes, \ntwelve
+1 192.000 602.552 item boxes, \ntwelve
+1 362.000 602.552 item boxes, \ntwelve
+1 22.000 642.552 item boxes, \ntwelve
+1 192.000 642.552 item boxes, \ntwelve
+1 362.000 642.552 item boxes, \ntwelve
+1 22.000 682.552 (item) \nboxe\ns
+1 192.000 682.552 (item) \nboxe\ns
+1 362.000 682.552 (item) \nboxe\ns
+1 22.000 733.104 (item) \nboxes
+1 192.000 733.104 (item) \nboxes
+1 362.000 733.104 (item) \nboxes
+1 22.000 773.104 item 12. \nboxes
+1 192.000 773.104 item 12. \nboxes
+1 362.000 773.104 item 12. \nboxes
+1 22.000 813.104 item 12. \nboxes
+1 192.000 813.104 item 12. \nboxes
+1 362.000 813.104 item 12. \nboxes
+1 22.000 853.104 item 12, \nboxes
+1 192.000 853.104 item 12, \nboxes
+1 362.000 853.104 item 12, \nboxes
+1 22.000 893.104 item 12, \nboxes
+1 192.000 893.104 item 12, \nboxes
+1 362.000 893.104 item 12, \nboxes
+1 22.000 933.104 item (12) \nboxes
+1 192.000 933.104 item (12) \nboxes
+1 362.000 933.104 item (12) \nboxes
+1 22.000 973.104 item (12) \nboxes
+1 192.000 973.104 item (12) \nboxes
+1 362.000 973.104 item (12) \nboxes
+1 22.000 1013.104 item 12% \nboxes
+1 192.000 1013.104 item 12% \nboxes
+1 362.000 1013.104 item 12% \nboxes
+1 22.000 1053.104 item 12% \nboxes
+1 192.000 1053.104 item 12% \nboxes
+1 362.000 1053.104 item 12% \nboxes
+1 22.000 1093.104 item 12 \n boxes
+1 192.000 1093.104 item 12 \n boxes
+1 362.000 1093.104 item 12 \n boxes
+1 22.000 1133.104 item 12  \nboxes
+1 192.000 1133.104 item 12  \nboxes
+1 362.000 1133.104 item 12  \nboxes
+1 22.000 1173.104 item boxes \n twelve
+1 192.000 1173.104 item boxes \n twelve
+1 362.000 1173.104 item boxes \n twelve
+1 22.000 1213.104 item boxes  \ntwelve
+1 192.000 1213.104 item boxes  \ntwelve
+1 362.000 1213.104 item boxes  \ntwelve
+1 22.000 1253.104 item 12 \nboxes
+1 192.000 1253.104 item 12 \nboxes
+1 362.000 1253.104 item 12 \nboxes
+1 22.000 1293.104 item boxes \ntwelve
+1 192.000 1293.104 item boxes \ntwelve
+1 362.000 1293.104 item boxes \ntwelve
+1 22.000 1333.104 item 12\nboxes
+1 192.000 1333.104 item 12\nboxes
+1 362.000 1333.104 item 12\nboxes

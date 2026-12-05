@@ -1,0 +1,66 @@
+{
+  "report": "sub-span-3-last-middle.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Rows": {
+      "fields": {
+        "Name": "String",
+        "Text": "String",
+        "Kind": "String",
+        "Colour": "String"
+      },
+      "rows": [
+        {
+          "Name": "r1",
+          "Text": "t1",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r2",
+          "Text": "t2",
+          "Kind": "k",
+          "Colour": null
+        },
+        {
+          "Name": "r3",
+          "Text": "t3",
+          "Kind": "k",
+          "Colour": null
+        }
+      ]
+    }
+  },
+  "subreports": {
+    "Detail": {
+      "report": "sub-span-3-last-middle.Detail.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": [
+            {
+              "Key": "r1",
+              "Name": "r1-1",
+              "Text": "one"
+            },
+            {
+              "Key": "r2",
+              "Name": "r2-1",
+              "Text": "two"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-1",
+              "Text": "three"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

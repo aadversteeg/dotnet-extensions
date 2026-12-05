@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Ave.Extensions.Documents;
 using Ave.Extensions.Documents.Core;
@@ -8,6 +9,7 @@ using Ave.Extensions.Documents.PageModel;
 using Ave.Extensions.Documents.Pdf;
 using Ave.Extensions.Documents.Rdl;
 using Ave.Extensions.Documents.Rdl.Boxes;
+using Ave.Extensions.Documents.Rdl.Model;
 using Ave.Extensions.Documents.Render.Pdf;
 using Ave.Extensions.Documents.Render.Raster;
 using Ave.Extensions.Documents.TestSupport;
@@ -26,7 +28,7 @@ public class RdlRenderingTests
     /// <summary>A textbox of Lato with a value, 100 × 20 pt at a place, padding 2.</summary>
     private static string Textbox(string name, string value, double top = 0, double left = 0, string style = "", string run = "<FontFamily>Lato</FontFamily>", string more = "") =>
         $"<Textbox Name=\"{name}\"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>{value}</Value><Style>{run}</Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs>" +
-        $"<Top>{top}pt</Top><Left>{left}pt</Left><Height>20pt</Height><Width>100pt</Width>{more}<Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>{style}</Style></Textbox>";
+        string.Create(CultureInfo.InvariantCulture, $"<Top>{top}pt</Top><Left>{left}pt</Left><Height>20pt</Height><Width>100pt</Width>{more}<Style><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom>{style}</Style></Textbox>");
 
     /// <summary>A report on a page of 300 × 200 pt with margins of 20 pt (a page area of 260 × 160), one dataset
     /// <c>Rows</c> with the field <c>Name</c>.</summary>
@@ -42,13 +44,13 @@ public class RdlRenderingTests
                 <ReportItems>
             {items}
                 </ReportItems>
-                <Height>{height}pt</Height>
+                <Height>{height.ToString(CultureInfo.InvariantCulture)}pt</Height>
                 <Style>{body}</Style>
               </Body>
-              <Width>{width}pt</Width>
+              <Width>{width.ToString(CultureInfo.InvariantCulture)}pt</Width>
               <Page>
                 {page}
-                <PageHeight>{pageHeight.ToString(System.Globalization.CultureInfo.InvariantCulture)}pt</PageHeight>
+                <PageHeight>{pageHeight.ToString(CultureInfo.InvariantCulture)}pt</PageHeight>
                 <PageWidth>300pt</PageWidth>
                 <LeftMargin>20pt</LeftMargin>
                 <RightMargin>20pt</RightMargin>
@@ -337,7 +339,8 @@ public class RdlRenderingTests
         });
     }
 
-    /// <summary>The two kinds of hiding, <c>CanGrow</c>, <c>ZIndex</c> and the padding reach the placement.</summary>
+    /// <summary>The two kinds of hiding, <c>CanGrow</c>, <c>ZIndex</c> and the padding reach the placement; a textbox hidden
+    /// by an expression takes no height and no width.</summary>
     [Fact]
     public void Hiding_growth_order_and_padding_reach_the_placement()
     {
@@ -345,8 +348,9 @@ public class RdlRenderingTests
             Textbox("Constant", "a", more: "<ZIndex>3</ZIndex><Visibility><Hidden>true</Hidden></Visibility>")
             + Textbox("Expression", "b", top: 30, more: "<Visibility><Hidden>=True</Hidden></Visibility>")
             + Textbox("Shown", "c", top: 60, more: "<Visibility><Hidden>=False</Hidden></Visibility>").Replace("<CanGrow>true</CanGrow>", string.Empty, StringComparison.Ordinal));
-        var placed = Boxes(document.Root).Where(box => box.Style.Placement is { Width.Points: 100 }).Select(box => box.Style).ToList();
+        var placed = Boxes(document.Root).Where(box => box.Style.Placement is { Height.Points: 20 }).Select(box => box.Style).ToList();
         placed.Select(style => style.Placement!.Hiding).Should().Equal(PlacedHiding.KeepsBox, PlacedHiding.NoHeight, PlacedHiding.Shown);
+        placed.Select(style => style.Placement!.Width.Points).Should().Equal([100, 0, 100], "a textbox hidden by an expression is a box of no width at its left (layout-rect-hidden-right)");
         placed.Select(style => style.Placement!.Order).Should().Equal(2, 0, 1);
         placed[2].Placement!.Grows.Should().BeFalse();
         placed[2].Padding.Should().Be(Edges.All(2.Pt()));
@@ -739,5 +743,118 @@ public class RdlRenderingTests
         var tall = RdlRendering.ToPages(Report(Textbox("Tall", "a").Replace("<Height>20pt</Height>", "<Height>20000pt</Height>", StringComparison.Ordinal)), Rows(), Options).Error;
         tall.Message.Should().NotContain("second page");
         tall.Code.Should().Be(DocumentErrorCodes.Input.Invalid.Length);
+    }
+
+    // ---- The acceptance cases (README of the reference: "The page and the body", "Line breaks") ----------------------
+
+    /// <summary><c>page-body-hair-*</c>: a body whose <c>Width</c>, an item's right edge or a table's columns pass the page
+    /// area (260 pt) by no more than 0.01 mm in single-precision millimetres print on one page; past it the reference prints a
+    /// page across, which is refused, for each of the three alike: 0.0283 pt one page, 0.0284 pt refused, and by <c>Width</c>
+    /// 0.02834 pt refused (0.0099978 mm, more than 0.01 as single-precision millimetres).</summary>
+    [Theory]
+    [InlineData("body", 0.0283, false)]
+    [InlineData("body", 0.02834, true)]
+    [InlineData("item", 0.0283, false)]
+    [InlineData("item", 0.0284, true)]
+    [InlineData("table", 0.0283, false)]
+    [InlineData("table", 0.0284, true)]
+    public void A_body_an_item_or_table_columns_up_to_a_hundredth_of_a_millimetre_past_the_page_area_print_on_one_page(string what, double excess, bool refused)
+    {
+        var columns = (260 + excess).ToString(CultureInfo.InvariantCulture);
+        var report = what switch
+        {
+            "body" => Report(Textbox("Box", "b"), width: 260 + excess),
+            "item" => Report(Textbox("Right", "r", left: 160 + excess), width: 260),
+            _ => Report(Table().Replace("<TablixColumn><Width>120pt</Width>", $"<TablixColumn><Width>{columns}pt</Width>", StringComparison.Ordinal), width: 260),
+        };
+
+        var rendered = RdlRendering.ToPages(report, Many(1), Options);
+
+        if (!refused)
+        {
+            rendered.IsSuccess.Should().BeTrue(rendered.IsFailure ? rendered.Error.ToString() : string.Empty);
+            rendered.Value.Output.Pages.Should().ContainSingle();
+            return;
+        }
+
+        rendered.IsFailure.Should().BeTrue();
+        var problem = Parts(rendered.Error).Should().ContainSingle().Subject;
+        problem.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
+        problem.Message.Should().Contain("by more than 0.01 mm").And.Contain(what switch { "body" => "The body is", "item" => "'Right'", _ => "'Long'" });
+    }
+
+    /// <summary><c>page-body-hair-cm-*</c>: each size as written to five decimals, half to even, in single-precision
+    /// millimetres: 18.000995, 18.00100, 18.001001 and 18.001005 cm (18.00100 to five decimals) in 18 cm print on one page,
+    /// 18.001006 (18.00101), 18.001009 and 18.00102 cm pass it.</summary>
+    [Theory]
+    [InlineData("18.000995cm", false)]
+    [InlineData("18.00100cm", false)]
+    [InlineData("18.001001cm", false)]
+    [InlineData("18.001005cm", false)]
+    [InlineData("18.001006cm", true)]
+    [InlineData("18.001009cm", true)]
+    [InlineData("18.00102cm", true)]
+    public void A_width_passes_the_page_area_by_its_written_size_to_five_decimals_in_single_precision_millimetres(string width, bool passes)
+    {
+        static RdlSize Size(string text) => new(text, Length.Zero, default);
+        var printable = (float)((float)(RdlBoxTranslation.WrittenMillimetres(Size("21cm")) - RdlBoxTranslation.WrittenMillimetres(Size("1.5cm"))) - RdlBoxTranslation.WrittenMillimetres(Size("1.5cm")));
+        RdlBoxTranslation.PassesArea(RdlBoxTranslation.WrittenMillimetres(Size(width)), printable).Should().Be(passes);
+    }
+
+    /// <summary><c>text-trailing-break</c>, <c>-crlf</c>: a text that ends with a line break has an empty last line that
+    /// counts in growth: a growing box designed 20 holding <c>"one" &amp; vbCrLf</c> is 32.368 high, with two breaks 46.552,
+    /// as a data value ending with a line feed or a carriage return and line feed is, and the box under it moves by the
+    /// growth; <c>one</c> alone stays 20.</summary>
+    [Theory]
+    [InlineData("=\"one\" &amp; vbCrLf", null, 32.368)]
+    [InlineData("=\"one\" &amp; vbCrLf &amp; vbCrLf", null, 46.552)]
+    [InlineData("=\"one\" &amp; vbCrLf &amp; \"two\" &amp; vbCrLf", null, 46.552)]
+    [InlineData("one&#13;&#10;", null, 32.368)]
+    [InlineData("=First(Fields!Name.Value)", "one\n", 32.368)]
+    [InlineData("=First(Fields!Name.Value)", "one\r\n", 32.368)]
+    [InlineData("=First(Fields!Name.Value)", "one", 20)]
+    public void A_text_that_ends_with_a_line_break_keeps_its_empty_last_line(string value, string? data, double height)
+    {
+        var report = Report(Textbox("Text", value, style: "<BackgroundColor>#E0A020</BackgroundColor>") + Textbox("Under", "u", top: 30));
+        var page = RdlRendering.ToPages(report, Rows(data ?? "x"), Options).Value.Output.Pages.Single();
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xa0, 0x20)).Area.Size.Height.Should().BeApproximately(height, 0.0005);
+        BoxTop(page, "u").Should().BeApproximately(20 + 30 + 2 + height - 20, 0.05, "the box under it moves by the growth; its text lies 2 pt in, on the grid");
+    }
+
+    /// <summary>Only the text's last break gets the empty line after it: a run ending with <c>vbCrLf</c> before another run
+    /// is one line break, so <c>"one" &amp; vbCrLf</c> then <c>two</c> is two lines, 32.368 high.</summary>
+    [Fact]
+    public void A_line_break_at_the_end_of_a_run_before_another_run_makes_no_empty_line()
+    {
+        var text = Textbox("Text", "=\"one\" &amp; vbCrLf", style: "<BackgroundColor>#E0A020</BackgroundColor>")
+            .Replace("</TextRun></TextRuns>", "</TextRun><TextRun><Value>two</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns>", StringComparison.Ordinal);
+        var page = RdlRendering.ToPages(Report(text), Rows("x"), Options).Value.Output.Pages.Single();
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xa0, 0x20)).Area.Size.Height.Should().BeApproximately(32.368, 0.0005);
+    }
+
+    /// <summary><c>text-trailing-break</c>: a table row holding <c>one</c> with a line feed is 32.368 high, with two line
+    /// feeds 46.552, without 20.</summary>
+    [Theory]
+    [InlineData("one\n", 32.368)]
+    [InlineData("one\n\n", 46.552)]
+    [InlineData("one", 20)]
+    public void A_table_row_whose_text_ends_with_a_line_break_keeps_its_empty_last_line(string value, double height)
+    {
+        var page = RdlRendering.ToPages(FixedCellTable(grows: true), Rows(value), Options).Value.Output.Pages.Single();
+        page.Items.OfType<Ave.Extensions.Documents.PageModel.FillRectangle>().Single(fill => fill.Color == new Color(0xe0, 0xe0, 0x20)).Area.Size.Height.Should().BeApproximately(height, 0.0005);
+    }
+
+    /// <summary>Not measured: a line that holds no word, only spaces, is outside the rule of spaces at a wrap and its spaces
+    /// hang: <c>a</c>, 10,000 spaces and <c>b</c> in a textbox of 100 pt are three lines (<c>a</c> with the spaces that start
+    /// inside the width, one line of the rest, <c>b</c>) on one page.</summary>
+    [Fact]
+    public void Not_measured_a_long_run_of_spaces_makes_one_line_of_spaces_after_the_word_s_line()
+    {
+        var pages = RdlRendering.ToPages(Report(Textbox("T", "=First(Fields!Name.Value)")), Rows("a" + new string(' ', 10_000) + "b"), Options).Value.Output.Pages;
+        pages.Should().ContainSingle();
+        var runs = pages[0].Items.OfType<Ave.Extensions.Documents.PageModel.GlyphRun>().ToList();
+        var a = runs.Single(run => run.Glyphs.Any(glyph => glyph.Text == "a")).Origin.Y;
+        var b = runs.Single(run => run.Glyphs.Any(glyph => glyph.Text == "b")).Origin.Y;
+        (b - a).Should().BeApproximately(2 * 14.184, 0.01);
     }
 }

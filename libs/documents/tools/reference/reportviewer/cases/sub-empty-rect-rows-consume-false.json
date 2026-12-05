@@ -1,0 +1,37 @@
+{
+  "report": "sub-empty-rect-rows-consume-false.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {},
+  "subreports": {
+    "Detail": {
+      "report": "sub-empty-rect-rows-consume-false.Detail.rdlc",
+      "dataSets": {
+        "Lines": {
+          "fields": {
+            "Key": "String",
+            "Name": "String",
+            "Text": "String"
+          },
+          "rows": [
+            {
+              "Key": "r1",
+              "Name": "r1-1",
+              "Text": "one"
+            },
+            {
+              "Key": "r2",
+              "Name": "r2-1",
+              "Text": "two"
+            },
+            {
+              "Key": "r3",
+              "Name": "r3-1",
+              "Text": "three"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

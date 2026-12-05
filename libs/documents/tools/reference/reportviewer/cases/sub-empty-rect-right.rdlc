@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2008/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <ConsumeContainerWhitespace>true</ConsumeContainerWhitespace>
+  <Body>
+    <ReportItems>
+<Rectangle Name="R"><ReportItems><Textbox Name="N"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>N</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>5pt</Top><Left>5pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0E060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Subreport Name="S"><ReportName>Detail</ReportName><Parameters><Parameter Name="Key"><Value>r1</Value></Parameter></Parameters><Top>30pt</Top><Left>120pt</Left><Height>30pt</Height><Width>150pt</Width><Style /></Subreport>
+<Textbox Name="P"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>P</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>70pt</Top><Left>5pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E0A020</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="Q"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>Q</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>30pt</Top><Left>280pt</Left><Height>20pt</Height><Width>50pt</Width><Style><BackgroundColor>#E060E0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+</ReportItems><Top>10pt</Top><Left>0pt</Left><Height>90pt</Height><Width>360pt</Width><Style><BackgroundColor>#E0E0A0</BackgroundColor></Style></Rectangle>
+<Textbox Name="X"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>X</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>10pt</Top><Left>380pt</Left><Height>20pt</Height><Width>60pt</Width><Style><BackgroundColor>#E060A0</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+<Textbox Name="B"><CanGrow>true</CanGrow><Paragraphs><Paragraph><TextRuns><TextRun><Value>B</Value><Style><FontFamily>Lato</FontFamily></Style></TextRun></TextRuns><Style /></Paragraph></Paragraphs><Top>110pt</Top><Left>0pt</Left><Height>20pt</Height><Width>100pt</Width><Style><BackgroundColor>#E06060</BackgroundColor><PaddingLeft>2pt</PaddingLeft><PaddingRight>2pt</PaddingRight><PaddingTop>2pt</PaddingTop><PaddingBottom>2pt</PaddingBottom></Style></Textbox>
+    </ReportItems>
+    <Height>160pt</Height>
+    <Style><BackgroundColor>#E06020</BackgroundColor></Style>
+  </Body>
+  <Width>480pt</Width>
+  <Page>
+    <PageHeight>841.89pt</PageHeight>
+    <PageWidth>595.276pt</PageWidth>
+    <LeftMargin>20pt</LeftMargin>
+    <RightMargin>20pt</RightMargin>
+    <TopMargin>20pt</TopMargin>
+    <BottomMargin>20pt</BottomMargin>
+  </Page>
+</Report>

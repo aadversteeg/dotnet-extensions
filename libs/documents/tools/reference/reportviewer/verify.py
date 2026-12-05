@@ -9,6 +9,7 @@ Needs fontTools; the font, the kerning and the case sentences come from make-cas
 
 import importlib.util
 import json
+import decimal
 import math
 import os
 import re
@@ -236,10 +237,12 @@ def check_grid():
         if name.endswith(".lines.txt"):
             case = name[:-len(".lines.txt")]
             precision = written_precision(case)
+            design = acceptance.DESIGNS.get(case)
+            margin = design.get("margin", ORIGIN) if isinstance(design, dict) else ORIGIN
             for x, baseline, _ in lines(case):
                 total += 2
-                top = grid_top(case, baseline)
-                good += same(placed(x), x) + (abs(top + mil(baseline - top) - baseline) <= precision(baseline))
+                top = grid_top(case, baseline) if margin == ORIGIN else margin
+                good += same(margin + mil(x - margin), x) + (abs(top + mil(baseline - top) - baseline) <= precision(baseline))
     report("Grid: text origins (x and baseline) on the mil grid of the body, the page header or the page footer, "
            "within the digits the PDF writes", good, total)
 
@@ -255,6 +258,10 @@ def grid_top(case, baseline):
         design = {item["name"]: item for item in paged.DESIGNS[paged.cases()[case][0]]}
     elif case in table_pages.DESIGNS:
         design = {item["name"]: item for item in table_pages.DESIGNS[case]}
+    elif case in acceptance.SECTION_AREAS:
+        area = acceptance.SECTION_AREAS[case]
+        design = {"Body": {"page": (None, area["page_height"])}, "PageHeader": {"height": area["header"]},
+                  "PageFooter": {"height": area["footer"]}}
     else:
         return ORIGIN
     page_height = design["Body"]["page"][1]
@@ -1737,9 +1744,9 @@ class SubLayout:
     (colour, x0, y0, x1, y1) on the body, every message as (box, text), every line of a textbox or cell as (text,
     content left, line top, box left, box right)."""
 
-    def __init__(self, case, height=None):
+    def __init__(self, case, height=None, design=None):
         self.case, self.H = case, height
-        self.design = subs.DESIGNS[case]
+        self.design = subs.DESIGNS[case] if design is None else design
         self.data = sub_case_file(case)
         body = next(i for i in self.design["items"] if i["name"] == "Body")
         # The main report's ConsumeContainerWhitespace rules its subreports' bodies too (their own setting does not).
@@ -1891,11 +1898,13 @@ class SubLayout:
                 top += h
             return sum(columns), top - y
         parent_rows = self.data["dataSets"]["Rows"]["rows"]
+        # The subreport's cell spans `span` columns from the second; a wider body widens the last of them.
+        span = sub.get("span", 1)
         for row in parent_rows:
             size = self.natural(self.content, sub, 0, 0, {"parameters": scope["parameters"], "row": row,
                                                           "report": None}, False)
             if size and size[0] != "error":
-                columns[1] = max(columns[1], size[0])
+                columns[span] += max(0, size[0] - sum(columns[1:1 + span]))
         plan = [("static", 0)] + [("detail", row) for row in parent_rows] + [("static", 2)]
         top, placed_rows = y, []
         for kind, which in plan:
@@ -1914,8 +1923,9 @@ class SubLayout:
             self.tables.append((item["colour"], x, x + sum(columns), [(t, t + h) for _, t, h, _ in placed_rows]))
             table_box = (x, y, x + sum(columns), top)
             for index, row_top, h, which in placed_rows:
-                left = x
-                for column, (width, cell) in enumerate(zip(columns, item["cells"][index])):
+                left, column = x, 0
+                for cell in item["cells"][index]:
+                    width = sum(columns[column:column + cell.get("span", 1)])
                     cell_box = (left, row_top, left + width, row_top + h)
                     if index == 1 and column == 1:
                         # The subreport is the cell: its border lies on the cell's box, not on its content.
@@ -1932,6 +1942,7 @@ class SubLayout:
                         if cell.get("border"):
                             self.border(cell_box, table_box, cell["border"])
                     left += width
+                    column += cell.get("span", 1)
         return sum(columns), top - y
 
     def blocks(self, item, x, y, scope, record):
@@ -1973,7 +1984,7 @@ class SubLayout:
         """(width, height, collapsed) of an item placed at (x, y)."""
         if item["kind"] == "text":
             if self.hidden(item, scope):
-                return item["width"], 0, True
+                return 0, 0, True
             h = max(item["height"], 4 + 14.184 * item["lines"]) if item["can_grow"] else item["height"]
             if item["lines"] == 1:
                 h += self.line_move(y)
@@ -1985,7 +1996,7 @@ class SubLayout:
         if item["kind"] == "subreport":
             size = self.content(item, x, y, scope, record)
             if size is None:
-                return item["width"], 0, True
+                return 0, 0, True
             if size[0] == "error":
                 if record:
                     box = (x, y, x + item["width"], y + item["height"])
@@ -2021,8 +2032,11 @@ class SubLayout:
             if before:
                 left += (max(lefts[o["name"]][0] + lefts[o["name"]][1] for o in before)
                          - max(rel(o)[0] + designed_width_of(o) for o in before))
-            width = (self.natural(self.size, item, x0 + left, 0, scope, False)[0]
-                     if item["kind"] in ("subreport", "rectangle", "tablix") else item["width"])
+            # A hidden textbox and a subreport that draws nothing are boxes of no width at their left.
+            if item["kind"] in ("subreport", "rectangle", "tablix"):
+                width = self.natural(self.size, item, x0 + left, 0, scope, False)[0]
+            else:
+                width = 0 if item["kind"] == "text" and self.hidden(item, scope) else item["width"]
             lefts[item["name"]] = (left, width)
         for item in sorted(items, key=lambda i: rel(i)[1]):
             top = rel(item)[1]
@@ -2086,11 +2100,11 @@ def sub_items(case):
     return body, top_level
 
 
-def prepare_margins():
+def prepare_margins(designs=None):
     """Where each design's places start, across and down: the parent's items 20 pt out (the page margin), a rectangle's
     children at the rectangle's designed corner, a list block's children 20 pt out from the block, a subreport's items
     at its body's corner (the margin taken off already)."""
-    for design in subs.DESIGNS.values():
+    for design in (subs.DESIGNS.values() if designs is None else designs):
         names = {item["name"]: item for item in design["items"]}
         for item in design["items"]:
             parent = item.get("parent")
@@ -3195,6 +3209,452 @@ def check_sections():
            "does", good, total, notes)
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Acceptance cases (make-acceptance-cases.py): spaces at a wrap, a body a hair wider than the printable width, a text
+# that ends with a line break, a subreport without rows in a container, a subreport in a cell that spans columns.
+
+_acceptance_spec = importlib.util.spec_from_file_location("make_acceptance_cases",
+                                                          os.path.join(HERE, "make-acceptance-cases.py"))
+acceptance = importlib.util.module_from_spec(_acceptance_spec)
+_acceptance_spec.loader.exec_module(acceptance)
+
+SPACE_CASES = ["text-digit-space", "text-digit-space-sweep-8", "text-digit-space-sweep-10", "text-digit-space-wide-10",
+               "text-space-further", "text-digit-space-end-8", "text-digit-space-end-10",
+               "text-digit-space-footer-8", "text-digit-space-footer-10", "text-digit-space-header-8",
+               "text-digit-space-header-10"]
+# Right and centre starts one mil off the alignment rule (case, box, line: measured start less the rule's), no rule
+# found; widths of the boxes as single-precision numbers would leave 20 of them.
+ALIGN_EXCEPTIONS = {
+    ("text-digit-space", "Box1EndCenter", 1): +0.072,
+    ("text-digit-space", "Box1EndCenter", 2): +0.072,
+    ("text-digit-space", "Box4FitCenter", 2): -0.072,
+    ("text-digit-space", "Box5FitCenter", 2): +0.072,
+    ("text-digit-space", "Box6EndCenter", 2): +0.072,
+    ("text-digit-space", "Box8EndCenter", 1): -0.072,
+    ("text-digit-space", "Box8FitCenter", 2): +0.072,
+    ("text-digit-space", "Box9FitCenter", 2): +0.072,
+    ("text-digit-space", "Box11EndCenter", 1): -0.072,
+    ("text-digit-space", "Box12EndCenter", 1): +0.072,
+    ("text-digit-space", "Box12EndCenter", 2): +0.072,
+    ("text-digit-space", "Box13EndCenter", 1): -0.072,
+    ("text-digit-space", "Box13FitCenter", 2): +0.072,
+    ("text-digit-space", "Box14EndCenter", 1): +0.072,
+    ("text-digit-space", "Box15EndCenter", 2): +0.072,
+    ("text-digit-space-sweep-8", "Sweep1Step9Right", 1): -0.072,
+    ("text-digit-space-sweep-8", "Sweep1Step9Right", 2): -0.072,
+    ("text-digit-space-sweep-8", "Sweep1Step9Right", 3): -0.072,
+    ("text-digit-space-sweep-8", "Sweep1Step27Right", 1): -0.072,
+    ("text-digit-space-sweep-8", "Sweep1Step27Right", 2): -0.072,
+    ("text-digit-space-sweep-8", "Sweep3Step20Right", 1): -0.072,
+    ("text-digit-space-sweep-8", "Sweep3Step20Right", 2): -0.072,
+    ("text-digit-space-sweep-8", "Sweep3Step20Right", 3): -0.072,
+    ("text-digit-space-sweep-10", "Sweep1Step27Right", 1): -0.072,
+    ("text-digit-space-sweep-10", "Sweep1Step27Right", 2): -0.072,
+    ("text-digit-space-sweep-10", "Sweep1Step27Right", 3): -0.072,
+    ("text-space-further", "Further1Step1Center", 1): +0.072,
+    ("text-space-further", "Further1Step2Center", 1): -0.072,
+    ("text-space-further", "Further1Step3Center", 2): +0.072,
+    ("text-space-further", "Further1Step4Center", 1): -0.072,
+    ("text-space-further", "Further1Step5Center", 1): -0.072,
+    ("text-space-further", "Further2Step1Center", 2): +0.072,
+    ("text-space-further", "Further2Step2Center", 1): -0.072,
+    ("text-space-further", "Further2Step3Center", 1): -0.072,
+    ("text-space-further", "Further2Step5Center", 1): -0.072,
+    ("text-space-further", "Further3Step1Center", 1): +0.072,
+    ("text-space-further", "Further3Step2Center", 1): -0.072,
+    ("text-space-further", "Further3Step2Center", 2): -0.072,
+    ("text-space-further", "Further3Step3Center", 1): -0.072,
+    ("text-space-further", "Further3Step3Center", 2): -0.072,
+    ("text-space-further", "Further3Step5Center", 1): -0.072,
+    ("text-space-further", "Further4Step2Center", 1): -0.072,
+    ("text-space-further", "Further4Step3Center", 1): -0.072,
+}
+# How the reference compares a body's reach across with the printable width, as far as the hair cases show it: each
+# written size to five decimals (half to even) in its unit, in millimetres as a single-precision number; the printable
+# width is the page less both margins and the reach the sum of the sizes, each step in single precision; a page across
+# only when the reach passes the printable width by more than 0.01 mm (single precision).
+MM_PER_UNIT = {"pt": 25.4 / 72, "cm": 10.0}
+
+
+def written_mm(size):
+    number, unit = re.fullmatch(r"([0-9.]+)(pt|cm)", size).groups()
+    written = decimal.Decimal(number).quantize(decimal.Decimal("0.00001"))  # half to even, the module's default
+    return single(float(written) * MM_PER_UNIT[unit])
+
+
+def hair_pages(design):
+    page, margin = written_mm(design["page"][0]), written_mm(design["page"][1])
+    printable = single(single(page - margin) - margin)
+    reach = 0.0
+    for size in design["sizes"]:
+        reach = single(reach + written_mm(size))
+    return 1 if single(reach - printable) <= single(0.01) else 2
+
+
+def near_value(a, b):
+    return abs(a - b) <= PLACE
+
+
+def fills_lower(case, colour):
+    return fills_of(case, colour.lower())
+
+
+def boxes_with_lines(case):
+    """Per box of a space case: the box and its lines as (start x, text), the texts of one baseline joined from the
+    left (a line that ends in a digit is drawn as several texts). Boxes and clips are paired per column by their top
+    (the drawing order of many items is not their order on the page)."""
+    measured = lines(case)
+    clips = [tuple(map(float, line.split()[3:7])) for line in open(os.path.join(MEASURED, case + ".clips.txt"))
+             if line.split()[2] != "0"]
+    design = acceptance.DESIGNS[case]
+    result = []
+    for left in sorted({box["left"] for box in design}):
+        column = sorted((c for c in clips if abs(c[0] - (ORIGIN + left + 2)) < EPSILON), key=lambda c: c[1])
+        boxes = [box for box in design if box["left"] == left]
+        if len(column) != len(boxes):
+            return None
+        for box, clip in zip(boxes, column):
+            found = [(x, b, t) for x, b, t in measured
+                     if clip[0] - 3 <= x <= clip[2] + 1 and clip[1] <= b <= clip[3] + 1]
+            rows = {}
+            for x, b, t in found:
+                rows.setdefault(key_of(b), []).append((x, t))
+            texts = [(min(x for x, _ in row), "".join(t for _, t in sorted(row))) for _, row in sorted(rows.items())]
+            result.append((box, clip, texts))
+    return result
+
+
+def check_spaces_at_a_wrap():
+    """The spaces at a wrap: the first stays at the end of the line, whatever the character before it; each further
+    one stays there when it starts inside the content width, and the first that does not starts the next line, with the
+    spaces after it. Every line starts by the alignment rule with its width, its spaces at either end included."""
+    good = total = 0
+    starts_good = starts_total = 0
+    notes = []
+    seen = set()
+    for case in SPACE_CASES:
+        found = boxes_with_lines(case)
+        if found is None:
+            total += 1
+            notes.append(f"{case}: clips and boxes do not pair")
+            continue
+        for box, clip, texts in found:
+            size = box.get("size", 10)
+            inner = box["width"] - 4
+            for index, (x, text) in enumerate(texts):
+                w = mil(FONT.width(text, size, True))
+                if box["align"] == "Left":
+                    expected = placed(clip[0])
+                elif box["align"] == "Right":
+                    expected = right_start(clip[0], inner, w)
+                else:
+                    expected = centre_start(clip[0], inner, w)
+                key = (case, box["name"], index + 1)
+                if key in ALIGN_EXCEPTIONS:
+                    seen.add(key)
+                    if not same(x - expected, ALIGN_EXCEPTIONS[key]):
+                        starts_total += 1
+                        notes.append(f"known exception changed: {key} starts at {x:.3f}, rule {expected:.3f}")
+                else:
+                    starts_total += 1
+                    if same(x, expected):
+                        starts_good += 1
+                    else:
+                        notes.append(f"{case} {box['name']} line {index + 1} {text!r}: starts at {x:.3f}, rule "
+                                     f"{expected:.3f}")
+                if index + 1 == len(texts) or box["separator"] == "\n":
+                    continue
+                stripped = text.rstrip(" ")
+                trailing = len(text) - len(stripped)
+                leading = len(texts[index + 1][1]) - len(texts[index + 1][1].lstrip(" "))
+                if trailing + leading == 0:
+                    continue  # a word cut between characters
+                stay = 1
+                while stay < trailing + leading and \
+                        mil(FONT.width(stripped + " " * stay, size, True)) <= mil(inner) + EPSILON:
+                    stay += 1
+                total += 1
+                if stay == trailing:
+                    good += 1
+                else:
+                    notes.append(f"{case} {box['name']}: {trailing} spaces at the end of line {index + 1} and "
+                                 f"{leading} at the start of the next, rule {stay} at the end")
+    for key in sorted(set(ALIGN_EXCEPTIONS) - seen):
+        starts_total += 1
+        notes.append(f"known exception not measured: {key}")
+    report("Acceptance: spaces at a wrap (the first stays at the line end; a further one only when it starts inside "
+           "the content width)", good, total, [note for note in notes if "spaces at the end" in note])
+    report(f"Acceptance: starts of the lines of the space cases (alignment rule, spaces at either end counted; "
+           f"{len(ALIGN_EXCEPTIONS)} listed one mil off)", starts_good, starts_total,
+           [note for note in notes if "spaces at the end" not in note])
+
+
+# The partial rule of the digit lines: each glyph's advance to the nearest mil plus the kerning, kept when not more than
+# the inner width to the nearest mil. The lines it misses, with how many mils its threshold lies above the measured one.
+WHOLE_MIL_MISSES = {(8, "item abcdefgh"): 1, (10, "item abcdefgh"): 1, (10, "item 12"): 1, (10, "item 1"): 1,
+                    (10, "item 1234"): 1, (10, "item abcd"): 1, (10, "item 12."): 1}
+WHOLE_MIL_CASES = ["text-digit-space-sweep-8", "text-digit-space-sweep-10", "text-digit-space-wide-10",
+                   "text-digit-space-end-8", "text-digit-space-end-10"]
+
+
+def whole_mil_width(text, size):
+    kerning = sum(FONT.kern(text[i], text[i + 1]) for i in range(len(text) - 1)) * size / FONT.units
+    return sum(mil(FONT.width(c, size, False)) for c in text) + kerning
+
+
+def check_whole_mil_digits():
+    """Per first line of the digit sweeps: the bracket of inner widths (to the nearest mil) between the widest box that
+    cuts its last word and the narrowest that keeps it, against the whole-mil sum of its glyphs."""
+    good = total = 0
+    notes = []
+    brackets = {}
+    for case in WHOLE_MIL_CASES:
+        for box, clip, texts in boxes_with_lines(case):
+            kept = texts[0][1].rstrip(" ") == box["first"]
+            brackets.setdefault((box.get("size", 10), box["first"]), []).append((mil(box["width"] - 4), kept))
+    for (size, first), boxes in sorted(brackets.items()):
+        cut = [m for m, k in boxes if not k]
+        kept = [m for m, k in boxes if k]
+        total += 1
+        if cut and kept and max(cut) > min(kept):
+            notes.append(f"{size} pt {first!r}: kept and cut overlap")
+            continue
+        threshold = math.ceil(whole_mil_width(first, size) / MIL - 1e-9) * MIL
+        low = max(cut) if cut else -math.inf
+        offset = (0 if not kept or low < threshold <= min(kept) + EPSILON
+                  else math.floor((threshold - min(kept)) / MIL + 0.5))
+        if not kept and threshold <= low:
+            offset = math.floor((threshold - low) / MIL + 0.5) - 1
+        if offset == WHOLE_MIL_MISSES.get((size, first), 0):
+            good += 1
+        else:
+            notes.append(f"{size} pt {first!r}: whole-mil threshold {threshold:.3f}, kept from "
+                         f"{min(kept) if kept else None}, cut at {low:.3f}")
+    report(f"Acceptance: the whole-mil sum of the glyphs gives the bracket of the digit lines but "
+           f"{len(WHOLE_MIL_MISSES)} (one mil too wide), a partial rule", good, total, notes)
+
+
+def check_hair_bodies():
+    """A body wider than the printable width prints pages across only when it passes it by more than 0.01 mm, compared
+    as `hair_pages` says (single-precision millimetres of the written sizes taken to five decimals): by its `Width`, by
+    an item's right edge or by a table's columns."""
+    good = total = 0
+    notes = []
+    for case, design in acceptance.DESIGNS.items():
+        if not case.startswith("page-body-hair-"):
+            continue
+        with open(os.path.join(MEASURED, case + ".pages.txt"), encoding="utf-8") as file:
+            pages = int(next(line.split()[1] for line in file if line.startswith("pages ")))
+        expected = hair_pages(design)
+        total += 1
+        if pages == expected:
+            good += 1
+        else:
+            notes.append(f"{case}: {pages} pages, rule {expected}")
+    report("Acceptance: a body that passes the printable width by at most 0.01 mm prints no page across (written sizes "
+           "to five decimals, single-precision millimetres)", good, total, notes)
+
+
+def check_trailing_breaks():
+    """A text that ends with a line break has an empty last line: a growing box is as high as its lines, the empty one
+    included (Lato 10 pt, padding 2), and so is a table row; the box under each moves by the rule of one page."""
+    good = total = 0
+    notes = []
+    for case in ("text-trailing-break", "text-trailing-break-crlf"):
+        with open(os.path.join(HERE, "cases", case + ".json"), encoding="utf-8") as file:
+            data = json.load(file)["dataSets"]["Rows"]["rows"]
+        design = {item["name"]: item for item in acceptance.DESIGNS[case]}
+        values = {"Text1": "one\r\n", "Text2": "one\r\ntwo\r\n", "Text3": "one\r\n\r\n", "Text4": data[0]["Text"],
+                  "Text5": "one\r\n", "Text6": "one", "Text7": "one \r\n", "Text8": "one\r\n"}
+        for name, value in values.items():
+            count = len(value.replace("\r\n", "\n").split("\n"))
+            expected = max(design[name]["height"], 4 + count * acceptance.layout.PITCH)
+            measured = fills_lower(case, design[name]["colour"])
+            total += 1
+            if len(measured) == 1 and near_value(measured[0][3] - measured[0][1], expected):
+                good += 1
+            else:
+                notes.append(f"{case} {name}: {measured}, rule height {expected:.3f}")
+        table = design["T"]
+        colour = table["cells"][0][0]["colour"]
+        rows_ = sorted(fills_lower(case, colour), key=lambda r: r[1])
+        for row, fill in zip(data, rows_):
+            count = len(row["Text"].replace("\r\n", "\n").split("\n"))
+            expected = max(20, 4 + count * acceptance.layout.PITCH)
+            total += 1
+            if near_value(fill[3] - fill[1], expected):
+                good += 1
+            else:
+                notes.append(f"{case} row {row['Name']}: {fill[3] - fill[1]:.3f}, rule {expected:.3f}")
+        if len(rows_) != len(data):
+            total += 1
+            notes.append(f"{case}: {len(rows_)} rows")
+        CRLF, LF = chr(13) + chr(10), chr(10)
+        # Every item's top by the rule of one page: it moves by the lowest new bottom of the items that end above it
+        # (designed bottom not under its designed top, in any column) less their lowest designed bottom.
+        heights = {name: max(design[name]["height"], 4 + len(value.replace(CRLF, LF).split(LF))
+                             * acceptance.layout.PITCH) for name, value in values.items()}
+        heights["T"] = sum(max(20, 4 + len(row["Text"].replace(CRLF, LF).split(LF)) * acceptance.layout.PITCH)
+                           for row in data)
+        placed_ = {}
+        for item in sorted(design.values(), key=lambda i: i["top"]):
+            above = [o for o in design.values()
+                     if o["name"] in placed_ and o["top"] + o["height"] <= item["top"] + EPSILON]
+            top = item["top"]
+            if above:
+                top += (max(placed_[o["name"]] + heights.get(o["name"], o["height"]) for o in above)
+                        - max(o["top"] + o["height"] for o in above))
+            placed_[item["name"]] = top
+        for name in [n for n in design if n.startswith("Under")] + ["U"]:
+            found = fills_lower(case, design[name]["colour"])
+            total += 1
+            # U lies under the table, whose grown rows drift (README, "The drift"): within 0.0025 there.
+            if len(found) == 1 and abs(found[0][1] - placed_[name]) <= (0.0025 if name == "U" else PLACE):
+                good += 1
+            else:
+                notes.append(f"{case} {name}: top {found}, rule {placed_[name]:.3f}")
+    report("Acceptance: a trailing line break adds an empty last line to a growing box and a table row; the items "
+           "under them move by the rule of one page", good, total, notes)
+
+
+def check_empty_subreports():
+    """A subreport whose datasets all have no rows is a box of no height at its top (and of no width at its left):
+    in a list block and in a rectangle the items under it move up by its designed height and the container gets lower
+    by as much (both settings of `ConsumeContainerWhitespace`); a rectangle's right edge moves left by as much as the
+    rightmost right edge of its children, as its bottom does. With rows it is as high as its body (20 of 30). In a table
+    cell the row keeps its designed height."""
+    good = total = 0
+    notes = []
+    for case in acceptance.SUB_DEFINITIONS:
+        if not case.startswith("sub-empty-"):
+            continue
+        empty = "-rows" not in case
+        design = acceptance.DESIGNS[case]["items"]
+        items = {item["name"]: item for item in design}
+        checks = []
+        if "-cell" in case:
+            table = items["T"]
+            colour = table["cells"][1][0]["colour"]
+            for fill in fills_lower(case, colour):
+                checks.append((f"row {fill[1]:.3f}", fill[3] - fill[1], 40))
+        else:
+            s = items["S"]
+            designed_bottom = s["top"] + s["height"]
+            new_bottom = s["top"] + (0 if empty else 20)
+            shift = new_bottom - designed_bottom
+            if "-list" in case:
+                colour = items["L"]["cells"][0][0]["colour"]
+                blocks = sorted(fills_lower(case, colour), key=lambda r: r[1])
+                for fill in blocks:
+                    checks.append((f"block {fill[1]:.3f}", fill[3] - fill[1], 90 + shift))
+                for name in ("M", "P"):
+                    for index, fill in enumerate(sorted(fills_lower(case, items[name]["colour"]), key=lambda r: r[1])):
+                        checks.append((f"{name} in block {index + 1}", fill[1] - blocks[index][1],
+                                       items[name]["top"] - ORIGIN + shift))
+            else:
+                rect = items["R"]
+                fill = fills_lower(case, rect["colour"])[0]
+                checks.append(("R height", fill[3] - fill[1], rect["height"] + shift))
+                children_right = max(items[n]["left"] + items[n]["width"] for n in ("N", "M", "P"))
+                new_right = max(children_right, s["left"] + (0 if empty else 150))
+                designed_right = max(children_right, s["left"] + s["width"])
+                move = new_right - designed_right
+                checks.append(("R right", fill[2], max(rect["left"] + rect["width"] + min(0, move), new_right)))
+                for name in ("M", "P", "B"):
+                    found = fills_lower(case, items[name]["colour"])[0]
+                    checks.append((name, found[1], items[name]["top"] + shift))
+        for label, measured, expected in checks:
+            total += 1
+            if near_value(measured, expected):
+                good += 1
+            else:
+                notes.append(f"{case} {label}: {measured:.3f}, rule {expected:.3f}")
+    report("Acceptance: a subreport without rows takes no room in a list block, a rectangle and a table cell",
+           good, total, notes)
+
+
+def check_spanning_subreports():
+    """A subreport in a cell that spans columns, whose body is wider than those columns together, widens the last of
+    them by the difference, on every row; the columns after it and the items right of the table move by as much. A body
+    as wide or narrower changes nothing."""
+    good = total = 0
+    notes = []
+    for case in {**acceptance.SUB_DEFINITIONS, **acceptance.SPAN_DEFINITIONS}:
+        if not case.startswith("sub-span-"):
+            continue
+        items = {item["name"]: item for item in acceptance.DESIGNS[case]["items"]}
+        table, sub = items["T"], items["S"]
+        body = acceptance.DESIGNS[case]["subreports"]["Detail"][0]["width"]
+        columns = list(table["columns"])
+        span = sub["span"]
+        last = 1 + span - 1
+        extra = max(0, body - sum(columns[1:1 + span]))
+        columns[last] += extra
+        edges = [table["left"] + sum(columns[:n]) for n in range(len(columns) + 1)]
+        for row in (0, 1, 2):
+            column = 0
+            for cell in table["cells"][row]:
+                cell_span = cell.get("span", 1)
+                fills = fills_lower(case, cell["colour"])
+                if row == 1 and column == 1:
+                    fills = []  # the subreport is the cell: it has no fill of its own
+                elif not fills:
+                    total += 1
+                    notes.append(f"{case} row {row} column {column}: no fill")
+                for fill in fills:
+                    total += 1
+                    if near_value(fill[0], edges[column]) and near_value(fill[2], edges[column + cell_span]):
+                        good += 1
+                    else:
+                        notes.append(f"{case} row {row} column {column}: {fill[0]:.3f}..{fill[2]:.3f}, rule "
+                                     f"{edges[column]:.3f}..{edges[column + cell_span]:.3f}")
+                column += cell_span
+        x = fills_lower(case, items["X"]["colour"])[0]
+        total += 1
+        if near_value(x[0], items["X"]["left"] + extra):
+            good += 1
+        else:
+            notes.append(f"{case} X: {x[0]:.3f}, rule {items['X']['left'] + extra:.3f}")
+    report("Acceptance: a subreport wider than the columns its cell spans widens the last of them (every cell of every "
+           "row)", good, total, notes)
+
+
+ACCEPTANCE_LAYOUT_CASES = (list(acceptance.SUB_DEFINITIONS) + list(acceptance.RIGHT_EDGE_DEFINITIONS)
+                           + list(acceptance.SPAN_DEFINITIONS))
+
+
+def check_acceptance_layout():
+    """Every fill of the container and span cases by the subreport layout model: a subreport that draws nothing and a
+    hidden textbox are boxes of no height at their top and of no width at their left; the items right of them move
+    left by the rule of one page turned on its side; a rectangle's right edge follows `ConsumeContainerWhitespace`
+    turned on its side (`SubLayout.widened`); a list block keeps its column's width; a body wider than the columns a
+    cell spans widens the last of them."""
+    designs = [acceptance.DESIGNS[case] for case in ACCEPTANCE_LAYOUT_CASES]
+    prepare_margins(designs)
+    good = total = 0
+    notes = []
+    for case in ACCEPTANCE_LAYOUT_CASES:
+        design = acceptance.DESIGNS[case]
+        body = next(i for i in design["items"] if i["name"] == "Body")
+        items = [i for i in design["items"] if i["parent"] is None and i["kind"] not in ("body", "section")]
+        layout_ = SubLayout(case, design=design)
+        layout_.place(items, 0, 0, {"parameters": layout_.parameters, "row": None, "report": None}, record=True,
+                      container=(0, 0, body["width"], body["page"][1] - 2 * MARGIN))
+        fills = layout_.fills + [(colour, x0, spans[0][0], x1, spans[-1][1])
+                                 for colour, x0, x1, spans in layout_.tables if spans]
+        expected = [(colour, x0 + MARGIN, y0 + MARGIN, x1 + MARGIN, y1 + MARGIN) for colour, x0, y0, x1, y1 in fills]
+        page = body["page"]
+        expected.append((body["colour"], MARGIN, MARGIN, float(f"{page[0] - MARGIN:.3f}"),
+                         float(f"{page[1] - MARGIN:.3f}")))
+        matched, missing, extra = match_fills(expected, [(m[0], m[1], m[2], m[3], m[4]) for m in measured_fills(case)])
+        good += matched
+        total += len(expected) + len(extra)
+        notes += [f"{case}: missing {m}" for m in missing] + [f"{case}: not predicted {e}" for e in extra]
+    report("Acceptance: every fill of the container and span cases by the subreport layout model (no width and no "
+           "height for what draws nothing, the right edge by the whitespace rule on its side, the last spanned column "
+           "widens), and no other fill", good, total, notes)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if FONT.units != 2000:
@@ -3244,6 +3704,13 @@ def main():
     check_order_many()
     check_table_drift()
     check_sections()
+    check_spaces_at_a_wrap()
+    check_whole_mil_digits()
+    check_hair_bodies()
+    check_trailing_breaks()
+    check_empty_subreports()
+    check_spanning_subreports()
+    check_acceptance_layout()
     if failures:
         print("FAILED: " + "; ".join(failures))
         return 1
