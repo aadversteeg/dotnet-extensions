@@ -801,6 +801,21 @@ public class RdlRenderingTests
         RdlBoxTranslation.PassesArea(RdlBoxTranslation.WrittenMillimetres(Size(width)), printable).Should().Be(passes);
     }
 
+    /// <summary><c>page-body-sub-hair-19.00100</c>, <c>-inner-*</c>: a size is taken as a single-precision number before it
+    /// is multiplied by the millimetres of its unit: 15.001 cm is 150.0100098 mm, so a box from 15.001 cm, 4 cm wide, ends
+    /// 0.0100098 mm past 19 cm and passes; 19.00100 cm and 190.01000 mm do not, 19.00101 cm and 190.01001 mm do.</summary>
+    [Fact]
+    public void A_size_is_taken_in_single_precision_before_it_is_multiplied()
+    {
+        static float Mm(string text) => RdlBoxTranslation.WrittenMillimetres(new RdlSize(text, Length.Zero, default));
+        Mm("15.001cm").Should().Be(15.001f * 10f);
+        RdlBoxTranslation.PassesArea((float)(Mm("15.001cm") + Mm("4cm")), Mm("19cm")).Should().BeTrue();
+        RdlBoxTranslation.PassesArea(Mm("19.00100cm"), Mm("19cm")).Should().BeFalse();
+        RdlBoxTranslation.PassesArea(Mm("19.00101cm"), Mm("19cm")).Should().BeTrue();
+        RdlBoxTranslation.PassesArea(Mm("190.01000mm"), Mm("19cm")).Should().BeFalse();
+        RdlBoxTranslation.PassesArea(Mm("190.01001mm"), Mm("19cm")).Should().BeTrue();
+    }
+
     /// <summary><c>text-trailing-break</c>, <c>-crlf</c>: a text that ends with a line break has an empty last line that
     /// counts in growth: a growing box designed 20 holding <c>"one" &amp; vbCrLf</c> is 32.368 high, with two breaks 46.552,
     /// as a data value ending with a line feed or a carriage return and line feed is, and the box under it moves by the
