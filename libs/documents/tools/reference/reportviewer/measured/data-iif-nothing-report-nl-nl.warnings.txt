@@ -1,0 +1,1 @@
+Warning rsRuntimeErrorInExpression TextRun R14Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R14Value.Paragraphs[0].TextRuns[0]’ contains an error: Attempted to divide by zero.

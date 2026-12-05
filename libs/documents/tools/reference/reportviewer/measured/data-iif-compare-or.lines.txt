@@ -1,0 +1,104 @@
+1 22.016 30.944 Lato 7.999 DecZero = IntZero
+1 261.992 622.928 Lato 7.999 True
+1 22.016 622.928 Lato 7.999 IntZero = 0 Or IntOne = 0
+1 261.992 606.944 Lato 7.999 #Error
+1 22.016 606.944 Lato 7.999 Yes Or DecSeven / DecZero
+1 261.992 590.960 Lato 7.999 True
+1 22.016 590.960 Lato 7.999 No Or TextNumber
+1 261.992 574.904 Lato 7.999 True
+1 22.016 574.904 Lato 7.999 Yes Or TextTrue
+1 261.992 558.920 Lato 7.999 #Error
+1 22.016 558.920 Lato 7.999 Yes Or Text
+1 22.016 638.912 Lato 7.999 IntOne = 0 Or IntZero = 0
+1 261.992 542.936 Lato 7.999 #Error
+1 261.992 526.952 Lato 7.999 #Error
+1 22.016 526.952 Lato 7.999 Yes Or (Text + 7 = 0)
+1 583.400 510.896 Lato 7.999 2
+1 22.016 510.896 Lato 7.999 No Or IntTwo
+1 580.376 494.912 Lato 7.999 -1
+1 22.016 494.912 Lato 7.999 Yes Or IntTwo
+1 583.400 478.928 Lato 7.999 2
+1 22.016 478.928 Lato 7.999 IntNull Or IntTwo
+1 261.992 462.944 Lato 7.999 True
+1 22.016 462.944 Lato 7.999 BoolNull Or Yes
+1 22.016 542.936 Lato 7.999 (Text + 7 = 0) Or Yes
+1 261.992 446.960 Lato 7.999 False
+1 261.992 638.912 Lato 7.999 True
+1 261.992 654.896 Lato 7.999 False
+1 261.992 830.936 Lato 7.999 True
+1 22.016 830.936 Lato 7.999 Sum(A, DecZero) = 0 Or Sum(A, DecSome) = 0
+1 261.992 814.952 Lato 7.999 True
+1 22.016 814.952 Lato 7.999 IntSeven - IntSeven = 0 Or IntOne / IntZero = 0
+1 580.376 798.896 Lato 7.999 -2
+1 22.016 798.896 Lato 7.999 Not IntOne Or IntTwo
+1 261.992 782.912 Lato 7.999 True
+1 22.016 782.912 Lato 7.999 Not No Or No
+1 261.992 766.928 Lato 7.999 #Error
+1 22.016 766.928 Lato 7.999 IntOne Or IntTwo & |
+1 22.016 654.896 Lato 7.999 IntOne = 0 Or IntTwo = 0
+1 578.720 750.944 Lato 7.999 13
+1 583.400 734.960 Lato 7.999 9
+1 22.016 734.960 Lato 7.999 IntOne Or IntTwo * 4
+1 583.400 718.904 Lato 7.999 7
+1 22.016 718.904 Lato 7.999 IntOne Or IntTwo + 4
+1 261.992 702.920 Lato 7.999 True
+1 22.016 702.920 Lato 7.999 IntOne + 1 = 2 Or No
+1 580.376 686.936 Lato 7.999 -1
+1 22.016 686.936 Lato 7.999 IntOne = 1 Or IntTwo
+1 580.376 670.952 Lato 7.999 -1
+1 22.016 670.952 Lato 7.999 IntTwo Or IntOne = 1
+1 22.016 750.944 Lato 7.999 IntOne & IntTwo Or IntOne
+1 22.016 446.960 Lato 7.999 BoolNull Or No
+1 261.992 430.904 Lato 7.999 False
+1 22.016 430.904 Lato 7.999 Nothing Or No
+1 22.016 206.912 Lato 7.999 DecZero = IntZero Language nl-NL
+1 261.992 190.928 Lato 7.999 True
+1 22.016 190.928 Lato 7.999 DecZero = IntZero f2 nl-NL
+1 261.992 174.944 Lato 7.999 #Error
+1 22.016 174.944 Lato 7.999 Text = IntZero
+1 261.992 158.960 Lato 7.999 True
+1 22.016 158.960 Lato 7.999 TextNumber = IntTwelve
+1 261.992 142.904 Lato 7.999 True
+1 22.016 142.904 Lato 7.999 Date = Date
+1 261.992 126.920 Lato 7.999 True
+1 261.992 206.912 Lato 7.999 True
+1 22.016 126.920 Lato 7.999 Text = Text
+1 22.016 110.936 Lato 7.999 Text = TextUpper
+1 261.992 94.952 Lato 7.999 False
+1 22.016 94.952 Lato 7.999 DecSeven = IntZero
+1 261.992 78.896 Lato 7.999 True
+1 22.016 78.896 Lato 7.999 DecSeven = IntSeven
+1 261.992 62.912 Lato 7.999 True
+1 22.016 62.912 Lato 7.999 DecZero = DblZero
+1 261.992 46.928 Lato 7.999 True
+1 22.016 46.928 Lato 7.999 DblZero = IntZero
+1 261.992 30.944 Lato 7.999 True
+1 261.992 110.936 Lato 7.999 False
+1 22.016 222.896 Lato 7.999 DblZero = IntZero f2 nl-NL
+1 261.992 222.896 Lato 7.999 True
+1 22.016 238.952 Lato 7.999 DblZero = IntZero Language nl-NL
+1 261.992 414.920 Lato 7.999 True
+1 22.016 414.920 Lato 7.999 Nothing Or Yes
+1 578.720 398.936 Lato 7.999 15
+1 22.016 398.936 Lato 7.999 DecThree Or IntTwelve
+1 578.720 382.952 Lato 7.999 15
+1 22.016 382.952 Lato 7.999 IntTwelve Or IntThree
+1 572.240 366.896 Lato 7.999 3,00
+1 22.016 366.896 Lato 7.999 IntOne Or IntTwo f2 nl-NL
+1 583.400 350.912 Lato 7.999 3
+1 22.016 350.912 Lato 7.999 IntOne Or IntTwo
+1 261.992 334.928 Lato 7.999 False
+1 22.016 334.928 Lato 7.999 No Or No Language nl-NL
+1 261.992 318.944 Lato 7.999 True
+1 22.016 318.944 Lato 7.999 Yes Or No Language nl-NL
+1 261.992 302.960 Lato 7.999 False
+1 22.016 302.960 Lato 7.999 No Or No
+1 261.992 286.904 Lato 7.999 True
+1 22.016 286.904 Lato 7.999 No Or Yes
+1 261.992 270.920 Lato 7.999 True
+1 22.016 270.920 Lato 7.999 Yes Or No
+1 261.992 254.936 Lato 7.999 True
+1 22.016 254.936 Lato 7.999 Yes Or Yes
+1 261.992 238.952 Lato 7.999 True
+1 22.016 846.920 Lato 7.999 Sum(A, DecSome) = 0 Or Sum(A, DecOther) = 0
+1 261.992 846.920 Lato 7.999 False

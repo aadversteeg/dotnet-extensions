@@ -1,0 +1,47 @@
+1 22.000 22.000 null Decimal = Nothing
+1 262.000 22.000 True
+1 22.000 38.000 null Int32 = Nothing
+1 262.000 38.000 True
+1 22.000 54.000 null String = Nothing
+1 262.000 54.000 True
+1 22.000 70.000 null DateTime = Nothing
+1 262.000 70.000 True
+1 22.000 86.000 null Boolean = Nothing
+1 262.000 86.000 True
+1 22.000 102.000 Decimal 0.00 = Nothing
+1 262.000 102.000 True
+1 22.000 118.000 Int32 0 = Nothing
+1 262.000 118.000 True
+1 22.000 134.000 Double 0 = Nothing
+1 262.000 134.000 True
+1 22.000 150.000 String empty = Nothing
+1 262.000 150.000 True
+1 22.000 166.000 String abc = Nothing
+1 262.000 166.000 False
+1 22.000 182.000 Boolean false = Nothing
+1 262.000 182.000 True
+1 22.000 198.000 DateTime = Nothing
+1 262.000 198.000 False
+1 22.000 214.000 Nothing * DecSeven
+1 262.000 214.000 0
+1 22.000 230.000 Nothing + DecSeven
+1 262.000 230.000 7
+1 22.000 246.000 DecSeven / Nothing
+1 262.000 246.000 #Error
+1 22.000 262.000 IntSeven / Nothing
+1 262.000 262.000 ∞
+1 22.000 278.000 DblSeven / Nothing
+1 262.000 278.000 ∞
+1 22.000 294.000 Nothing - DecSeven
+1 262.000 294.000 -7
+1 22.000 310.000 Nothing & Text
+1 262.000 310.000 abc
+1 22.000 326.000 DecNull * 100
+1 262.000 326.000 0
+1 22.000 342.000 DecNull * 100 f2 nl-NL
+1 262.000 342.000 0,00
+1 22.000 358.000 Nothing * DecSeven f2 nl-NL
+1 262.000 358.000 0,00
+1 22.000 374.000 IIf(DecNull = 0, Nothing, 1)
+1 22.000 390.000 IIf(DecNull = Nothing, 1, 2)
+1 262.000 390.000 1

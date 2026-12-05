@@ -1,0 +1,104 @@
+1 22.000 22.000 DecZero = IntZero
+1 262.000 22.000 True
+1 22.000 38.000 DblZero = IntZero
+1 262.000 38.000 True
+1 22.000 54.000 DecZero = DblZero
+1 262.000 54.000 True
+1 22.000 70.000 DecSeven = IntSeven
+1 262.000 70.000 True
+1 22.000 86.000 DecSeven = IntZero
+1 262.000 86.000 False
+1 22.000 102.000 Text = TextUpper
+1 262.000 102.000 False
+1 22.000 118.000 Text = Text
+1 262.000 118.000 True
+1 22.000 134.000 Date = Date
+1 262.000 134.000 True
+1 22.000 150.000 TextNumber = IntTwelve
+1 262.000 150.000 True
+1 22.000 166.000 Text = IntZero
+1 262.000 166.000 #Error
+1 22.000 182.000 DecZero = IntZero f2 nl-NL
+1 262.000 182.000 True
+1 22.000 198.000 DecZero = IntZero Language nl-NL
+1 262.000 198.000 True
+1 22.000 214.000 DblZero = IntZero f2 nl-NL
+1 262.000 214.000 True
+1 22.000 230.000 DblZero = IntZero Language nl-NL
+1 262.000 230.000 True
+1 22.000 246.000 Yes Or Yes
+1 262.000 246.000 True
+1 22.000 262.000 Yes Or No
+1 262.000 262.000 True
+1 22.000 278.000 No Or Yes
+1 262.000 278.000 True
+1 22.000 294.000 No Or No
+1 262.000 294.000 False
+1 22.000 310.000 Yes Or No Language nl-NL
+1 262.000 310.000 True
+1 22.000 326.000 No Or No Language nl-NL
+1 262.000 326.000 False
+1 22.000 342.000 IntOne Or IntTwo
+1 262.000 342.000 3
+1 22.000 358.000 IntOne Or IntTwo f2 nl-NL
+1 262.000 358.000 3,00
+1 22.000 374.000 IntTwelve Or IntThree
+1 262.000 374.000 15
+1 22.000 390.000 DecThree Or IntTwelve
+1 262.000 390.000 15
+1 22.000 406.000 Nothing Or Yes
+1 262.000 406.000 True
+1 22.000 422.000 Nothing Or No
+1 262.000 422.000 False
+1 22.000 438.000 BoolNull Or No
+1 262.000 438.000 False
+1 22.000 454.000 BoolNull Or Yes
+1 262.000 454.000 True
+1 22.000 470.000 IntNull Or IntTwo
+1 262.000 470.000 2
+1 22.000 486.000 Yes Or IntTwo
+1 262.000 486.000 -1
+1 22.000 502.000 No Or IntTwo
+1 262.000 502.000 2
+1 22.000 518.000 Yes Or (Text + 7 = 0)
+1 262.000 518.000 #Error
+1 22.000 534.000 (Text + 7 = 0) Or Yes
+1 262.000 534.000 #Error
+1 22.000 550.000 Yes Or Text
+1 262.000 550.000 #Error
+1 22.000 566.000 Yes Or TextTrue
+1 262.000 566.000 True
+1 22.000 582.000 No Or TextNumber
+1 262.000 582.000 True
+1 22.000 598.000 Yes Or DecSeven / DecZero
+1 262.000 598.000 #Error
+1 22.000 614.000 IntZero = 0 Or IntOne = 0
+1 262.000 614.000 True
+1 22.000 630.000 IntOne = 0 Or IntZero = 0
+1 262.000 630.000 True
+1 22.000 646.000 IntOne = 0 Or IntTwo = 0
+1 262.000 646.000 False
+1 22.000 662.000 IntTwo Or IntOne = 1
+1 262.000 662.000 -1
+1 22.000 678.000 IntOne = 1 Or IntTwo
+1 262.000 678.000 -1
+1 22.000 694.000 IntOne + 1 = 2 Or No
+1 262.000 694.000 True
+1 22.000 710.000 IntOne Or IntTwo + 4
+1 262.000 710.000 7
+1 22.000 726.000 IntOne Or IntTwo * 4
+1 262.000 726.000 9
+1 22.000 742.000 IntOne & IntTwo Or IntOne
+1 262.000 742.000 13
+1 22.000 758.000 IntOne Or IntTwo & |
+1 262.000 758.000 #Error
+1 22.000 774.000 Not No Or No
+1 262.000 774.000 True
+1 22.000 790.000 Not IntOne Or IntTwo
+1 262.000 790.000 -2
+1 22.000 806.000 IntSeven - IntSeven = 0 Or IntOne / IntZero = 0
+1 262.000 806.000 True
+1 22.000 822.000 Sum(A, DecZero) = 0 Or Sum(A, DecSome) = 0
+1 262.000 822.000 True
+1 22.000 838.000 Sum(A, DecSome) = 0 Or Sum(A, DecOther) = 0
+1 262.000 838.000 False

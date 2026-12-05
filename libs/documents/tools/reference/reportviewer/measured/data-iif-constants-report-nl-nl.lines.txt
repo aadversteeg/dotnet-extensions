@@ -1,0 +1,68 @@
+1 22.016 30.944 Lato 7.999 Nothing f2
+1 22.016 446.960 Lato 7.999 1 & 2 Or 1
+1 261.992 430.904 Lato 7.999 True
+1 22.016 430.904 Lato 7.999 1 + 1 = 2 Or False
+1 580.376 414.920 Lato 7.999 -1
+1 22.016 414.920 Lato 7.999 1 = 1 Or 2
+1 580.376 398.936 Lato 7.999 -1
+1 578.720 446.960 Lato 7.999 13
+1 22.016 398.936 Lato 7.999 2 Or 1 = 1
+1 22.016 382.952 Lato 7.999 1 = 0 Or 0 = 0
+1 261.992 366.896 Lato 7.999 True
+1 22.016 366.896 Lato 7.999 0 = 0 Or 1 = 0
+1 261.992 350.912 Lato 7.999 False
+1 22.016 350.912 Lato 7.999 Nothing Or False
+1 261.992 334.928 Lato 7.999 True
+1 261.992 382.952 Lato 7.999 True
+1 22.016 462.944 Lato 7.999 IIf(0, yes, no)
+1 261.992 462.944 Lato 7.999 no
+1 22.016 478.928 Lato 7.999 IIf(1, yes, no)
+1 261.992 590.960 Lato 7.999 True
+1 22.016 590.960 Lato 7.999 True Or False f2 nl-NL
+1 261.992 574.904 Lato 7.999 |
+1 22.016 574.904 Lato 7.999 IIf(1 = 1, Nothing, 1) & |
+1 261.992 558.920 Lato 7.999 no
+1 22.016 558.920 Lato 7.999 IIf(Nothing, yes, no)
+1 261.992 542.936 Lato 7.999 #Error
+1 22.016 542.936 Lato 7.999 IIf("abc", yes, no)
+1 261.992 526.952 Lato 7.999 yes
+1 22.016 526.952 Lato 7.999 IIf("True", yes, no)
+1 261.992 510.896 Lato 7.999 yes
+1 22.016 510.896 Lato 7.999 IIf(2, yes, no)
+1 261.992 494.912 Lato 7.999 yes
+1 22.016 494.912 Lato 7.999 IIf(-1, yes, no)
+1 261.992 478.928 Lato 7.999 yes
+1 22.016 334.928 Lato 7.999 Nothing Or True
+1 583.400 318.944 Lato 7.999 3
+1 22.016 318.944 Lato 7.999 1 Or 2
+1 261.992 302.960 Lato 7.999 False
+1 583.400 142.904 Lato 7.999 0
+1 22.016 142.904 Lato 7.999 Nothing * 100
+1 261.992 126.920 Lato 7.999 |
+1 22.016 126.920 Lato 7.999 Nothing & |
+1 22.016 110.936 Lato 7.999 Nothing f2 nl-NL
+1 22.016 94.952 Lato 7.999 Nothing no Format
+1 22.016 78.896 Lato 7.999 Nothing d
+1 22.016 62.912 Lato 7.999 Nothing 0.00
+1 22.016 46.928 Lato 7.999 Nothing n2
+1 22.016 158.960 Lato 7.999 Nothing + 1
+1 22.016 606.944 Lato 7.999 1 Or 2 f2 nl-NL
+1 583.400 158.960 Lato 7.999 1
+1 582.104 174.944 Lato 7.999 ∞
+1 22.016 302.960 Lato 7.999 False Or False
+1 261.992 286.904 Lato 7.999 True
+1 22.016 286.904 Lato 7.999 False Or True
+1 261.992 270.920 Lato 7.999 True
+1 22.016 270.920 Lato 7.999 True Or False
+1 261.992 254.936 Lato 7.999 True
+1 22.016 254.936 Lato 7.999 True Or True
+1 261.992 238.952 Lato 7.999 True
+1 22.016 238.952 Lato 7.999 Nothing = Nothing
+1 261.992 222.896 Lato 7.999 True
+1 22.016 222.896 Lato 7.999 Nothing = ""
+1 261.992 206.912 Lato 7.999 True
+1 22.016 206.912 Lato 7.999 Nothing = 0
+1 583.400 190.928 Lato 7.999 0
+1 22.016 190.928 Lato 7.999 Nothing - Nothing
+1 22.016 174.944 Lato 7.999 1 / Nothing
+1 572.240 606.944 Lato 7.999 3,00

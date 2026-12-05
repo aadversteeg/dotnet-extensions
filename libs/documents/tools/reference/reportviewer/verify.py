@@ -4059,6 +4059,297 @@ def check_acceptance_layout():
            "widens), and no other fill", good, total, notes)
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# IIf, Nothing, Or and = in a value (make-iif-cases.py): "What the reference prints".
+
+_iif_spec = importlib.util.spec_from_file_location("make_iif_cases", os.path.join(HERE, "make-iif-cases.py"))
+iif = importlib.util.module_from_spec(_iif_spec)
+_iif_spec.loader.exec_module(iif)
+IIF_CASES = list(iif.CASES)
+DECIMAL_LIMIT = 2 ** 96
+
+
+def iif_rows(case):
+    """label -> printed text (None when the box prints nothing)."""
+    labels, values = {}, {}
+    with open(os.path.join(MEASURED, case + ".texts.txt"), encoding="utf-8") as file:
+        for line in file:
+            page, left, top, text = line.rstrip("\n").split(" ", 3)
+            (values if float(left) > iif.data.LABEL_WIDTH else labels)[(int(page), round(float(top), 1))] = text
+    return {label: values.get(key) for key, label in labels.items()}
+
+
+class NetDecimal:
+    """A decimal as mantissa and scale, with the arithmetic of the .NET decimal type as far as the guards use it."""
+
+    def __init__(self, mantissa, scale):
+        self.mantissa, self.scale = mantissa, scale
+
+    @staticmethod
+    def parse(text):
+        whole, _, fraction = text.partition(".")
+        return NetDecimal(int(whole + fraction), len(fraction))
+
+    def aligned(self, other):
+        scale = max(self.scale, other.scale)
+        return self.mantissa * 10 ** (scale - self.scale), other.mantissa * 10 ** (scale - other.scale), scale
+
+    def __add__(self, other):
+        a, b, scale = self.aligned(other)
+        return NetDecimal(a + b, scale)
+
+    def __sub__(self, other):
+        a, b, scale = self.aligned(other)
+        return NetDecimal(a - b, scale)
+
+    def __mul__(self, other):
+        # The exact product, its scale lowered (to the nearest, a half to even) until it fits 96 bits and scale 28.
+        mantissa, scale = self.mantissa * other.mantissa, self.scale + other.scale
+        while abs(mantissa) >= DECIMAL_LIMIT or scale > 28:
+            mantissa, scale = NetDecimal.nearest(mantissa, 10), scale - 1
+        return NetDecimal(mantissa, scale)
+
+    def __truediv__(self, other):
+        # Starts at the scale of the dividend less that of the divisor (at least 0) and adds a decimal while a
+        # remainder is left, the quotient still fits 96 bits and the scale is below 28; the last digit to the nearest.
+        numerator, denominator, scale = self.mantissa, other.mantissa, self.scale - other.scale
+        if scale < 0:
+            numerator, scale = numerator * 10 ** -scale, 0
+        remainder = numerator % denominator
+        while remainder and scale < 28 and abs(numerator * 10 // denominator) < DECIMAL_LIMIT:
+            numerator, scale = numerator * 10, scale + 1
+            remainder = numerator % denominator
+        return NetDecimal(NetDecimal.nearest(numerator, denominator), scale)
+
+    @staticmethod
+    def nearest(numerator, denominator):
+        quotient, remainder = divmod(numerator, denominator)
+        if 2 * remainder > denominator or (2 * remainder == denominator and quotient % 2):
+            quotient += 1
+        return quotient
+
+    def is_zero(self):
+        return self.mantissa == 0
+
+    def text(self):
+        digits = str(abs(self.mantissa)).rjust(self.scale + 1, "0")
+        sign = "-" if self.mantissa < 0 else ""
+        return sign + (digits[:-self.scale] + "." + digits[-self.scale:] if self.scale else digits)
+
+
+def fixed(text, decimals):
+    """A number's print with `decimals` decimals, a midpoint away from zero (Format f2)."""
+    return str(decimal.Decimal(text).quantize(decimal.Decimal(1).scaleb(-decimals), rounding=decimal.ROUND_HALF_UP))
+
+
+def double_text(value):
+    """A Double's default print: 15 significant digits, trailing zeros dropped (no exponent in these cases)."""
+    return f"{value:.15g}"
+
+
+def swapped(text):
+    """A number's print with the separators of nl-NL instead of en-US."""
+    return text.translate(str.maketrans(".,", ",.")) if text else text
+
+
+def guard_value(second, first=None):
+    """The value a guard of make-iif-cases.py gives (None for Nothing), by the field type of its datasets."""
+    def sums(scope, field):
+        spec = iif.GUARD_DATA[scope]
+        values = [row[field] for row in spec["rows"] if row[field] is not None]
+        if not values:
+            return None
+        if spec["fields"][field] == "Decimal":
+            total = NetDecimal(0, 0)
+            for value in values:
+                total = total + NetDecimal.parse(value)
+            return total
+        return float(sum(values))  # Sum of Int32 is a Double, as Sum of Double
+
+    def zero(value):
+        return value is None or (value.is_zero() if isinstance(value, NetDecimal) else value == 0)
+
+    def percentage(scope):
+        a, b = sums(scope, "A"), sums(scope, "B")
+        if isinstance(a, NetDecimal):
+            return (a - b) / (NetDecimal(1, 0) if zero(a) else a) * NetDecimal(100, 0)
+        return (a - (b or 0.0)) / (1 if zero(a) else a) * 100
+
+    if first is None:
+        return None if zero(sums(second, "A")) else percentage(second)
+    if zero(sums(second, "A")) or zero(sums(first, "A")):
+        return None
+    return percentage(second) - percentage(first)
+
+
+def check_iif_guards():
+    """Every guard of data-iif-guards from the datasets: Nothing (an empty box, under every Format) when a guarded sum
+    is zero, null or of no rows; else the percentage, as Decimal with the .NET decimal arithmetic (the scale of the
+    print) or as Double (Sum of Int32 and of Double), printed by Format f2 in the text run's language or by default
+    in the report language."""
+    good = total = 0
+    notes = []
+    pattern = re.compile(r"^(guard|difference) (\w+?)(?: - (\w+))? (f2 nl-NL|f2 en-US|no Format)$")
+    for case, report_language in (("data-iif-guards", None), ("data-iif-guards-report-nl-nl", "nl-NL")):
+        for label, text in iif_rows(case).items():
+            kind, second, first, style = pattern.match(label).groups()
+            value = guard_value(second) if kind == "guard" else guard_value(second, first)
+            expected = None
+            if value is not None:
+                plain = value.text() if isinstance(value, NetDecimal) else double_text(value)
+                language = report_language if style == "no Format" else style.split()[1]
+                printed = plain if style == "no Format" else fixed(plain, 2)
+                expected = swapped(printed) if language == "nl-NL" else printed
+            total += 1
+            if text == expected:
+                good += 1
+            else:
+                notes.append(f"{case} {label}: {text} (expected {expected})")
+    report("IIf: every guard of data-iif-guards (Nothing for a zero, null or empty sum; else the percentage by the "
+           "Decimal or Double arithmetic, f2 in the run's language, the default print in the report's)", good, total,
+           notes)
+
+
+def check_iif_returns_its_branch():
+    """data-iif-branches: IIf(True, X, X) prints what X prints, under f2, n2, 0.00, d and no Format, for a Decimal,
+    a Double, an Int32, a String, a Boolean and a DateTime, in both report languages."""
+    good = total = 0
+    notes = []
+    for case in ("data-iif-branches", "data-iif-branches-report-nl-nl"):
+        rows = iif_rows(case)
+        for label, text in rows.items():
+            if " IIf(True, " in label and "Nothing" not in label and label.split()[0] in ("f2", "n2", "0.00", "d", "no"):
+                fmt, typed = label.split(" IIf(True, ", 1)
+                itself = f"{fmt} {typed[:-1]} itself"
+                total += 1
+                if text == rows[itself]:
+                    good += 1
+                else:
+                    notes.append(f"{case} {label}: {text} against {rows[itself]}")
+    report("IIf: IIf(True, X, X) prints as X itself, under every Format, for six types", good, total, notes)
+
+
+# Rows whose report language changes more than the separators (a date's print), or keeps a literal `.`.
+IIF_DATE_ROWS = {("data-iif-branches", f"{fmt} {kind}") for fmt in ("d", "no Format", "0.00")
+                 for kind in ("IIf(True, DateTime 2026-03-15 14:30:05)", "DateTime 2026-03-15 14:30:05 itself")}
+
+
+def check_iif_languages():
+    """Every row of the data-iif cases against its `-report-nl-nl` print: a row whose text run has a Language prints
+    the same; every other row prints with nl-NL's separators (`.` and `,` swapped); Booleans stay `True`/`False`.
+    The listed date rows differ otherwise (date prints of the language) or keep a literal `.`."""
+    good = total = 0
+    notes = []
+    for case in IIF_CASES:
+        styles = {row.label: (row.run_style or {}) for row in iif.CASES[case]()}
+        en, nl = iif_rows(case), iif_rows(case + "-report-nl-nl")
+        for label, text in en.items():
+            total += 1
+            if (case, label) in IIF_DATE_ROWS:
+                if nl[label] != swapped(text):
+                    good += 1
+                else:
+                    notes.append(f"{case} {label}: follows the rule after all")
+                continue
+            expected = text if "Language" in styles[label] else swapped(text)
+            if nl[label] == expected and nl[label] not in ("Waar", "Onwaar"):
+                good += 1
+            else:
+                notes.append(f"{case} {label}: {text} / {nl[label]}")
+    report("IIf: report language nl-NL changes only the separators of rows without a run Language (Booleans stay "
+           "True/False; 6 listed date rows)", good, total, notes)
+
+
+def iif_condition(value):
+    """IIf's condition: a number is true unless zero, a null is false, a string reads as a Boolean ("True") or a
+    number; any other string and a DateTime fail."""
+    if value is None:
+        return "no"
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    if isinstance(value, (int, float)):
+        return "yes" if value != 0 else "no"
+    if re.match(r"^\d{4}-\d\d-\d\dT", value):
+        return "#Error"
+    if value.lower() in ("true", "false"):
+        return "yes" if value.lower() == "true" else "no"
+    try:
+        return "yes" if decimal.Decimal(value) != 0 else "no"
+    except decimal.InvalidOperation:
+        return "#Error"
+
+
+def bits(value):
+    """A Boolean in a bitwise Or with a number is -1 or 0; a null 0."""
+    return 0 if value is None else (-1 if value is True else 0 if value is False else value)
+
+
+def check_iif_tables():
+    """Tables: IIf's condition by its type (data-iif-branches, data-iif-constants); `Or` of two Booleans is the
+    logical or, `Or` with a number (or a Boolean beside a number) works bit by bit, a null counts as false or 0, and
+    both operands are evaluated (a failing one prints #Error whatever the other); `=`, `&` and arithmetic bind
+    tighter than `Or`, `Not` too (data-iif-compare-or, data-iif-constants); a field or the constant against `Nothing`:
+    true for a null, a zero, "" and False (data-iif-nothing)."""
+    good = total = 0
+    notes = []
+    values = {name: value for name, (_, value) in iif.VALUES.items()}
+    measured = {}
+
+    def compare(case, label, expected):
+        nonlocal good, total
+        total += 1
+        text = measured.setdefault(case, iif_rows(case)).get(label)
+        if text == expected:
+            good += 1
+        else:
+            notes.append(f"{case} {label}: {text} (expected {expected})")
+
+    def field(row):
+        return values[re.search(r"Fields!(\w+)\.Value", row.value).group(1)]
+
+    for row in iif.branch_rows():
+        if row.value.endswith(', "yes", "no")'):
+            compare("data-iif-branches", row.label, iif_condition(field(row)))
+    for label, condition in (("0", 0), ("1", 1), ("-1", -1), ("2", 2), ('"True"', "True"), ('"abc"', "abc"),
+                             ("Nothing", None)):
+        compare("data-iif-constants", f"IIf({label}, yes, no)", iif_condition(condition))
+    for a in ("Yes", "No"):
+        for b in ("Yes", "No"):
+            compare("data-iif-compare-or", f"{a} Or {b}", str(values[a] or values[b]))
+        compare("data-iif-compare-or", f"BoolNull Or {a}", str(values[a]))
+    for a, b in (("IntOne", "IntTwo"), ("IntTwelve", "IntThree"), ("DecThree", "IntTwelve"), ("IntNull", "IntTwo"),
+                 ("Yes", "IntTwo"), ("No", "IntTwo")):
+        left = int(values[a]) if isinstance(values[a], str) else values[a]
+        compare("data-iif-compare-or", f"{a} Or {b}", str(bits(left) | bits(values[b])))
+    for label in ("Yes Or (Text + 7 = 0)", "(Text + 7 = 0) Or Yes", "Yes Or Text", "Yes Or DecSeven / DecZero"):
+        compare("data-iif-compare-or", label, "#Error")
+    zero, one, two = values["IntZero"], values["IntOne"], values["IntTwo"]
+    for label, expected in (("IntZero = 0 Or IntOne = 0", zero == 0 or one == 0),
+                            ("IntOne = 0 Or IntZero = 0", one == 0 or zero == 0),
+                            ("IntOne = 0 Or IntTwo = 0", one == 0 or two == 0),
+                            ("IntTwo Or IntOne = 1", two | bits(one == 1)),
+                            ("IntOne = 1 Or IntTwo", bits(one == 1) | two),
+                            ("IntOne + 1 = 2 Or No", one + 1 == 2),
+                            ("IntOne Or IntTwo + 4", one | (two + 4)),
+                            ("IntOne Or IntTwo * 4", one | (two * 4)),
+                            ("IntOne & IntTwo Or IntOne", int(f"{one}{two}") | one),
+                            ("Not No Or No", (not values["No"]) or values["No"]), ("Not IntOne Or IntTwo", ~one | two)):
+        compare("data-iif-compare-or", label, str(expected))
+    for label, expected in (("True Or True", True), ("True Or False", True), ("False Or True", True),
+                            ("False Or False", False), ("1 Or 2", 1 | 2), ("Nothing Or True", True),
+                            ("Nothing Or False", False), ("0 = 0 Or 1 = 0", True), ("1 = 0 Or 0 = 0", True),
+                            ("2 Or 1 = 1", 2 | -1), ("1 = 1 Or 2", -1 | 2), ("1 + 1 = 2 Or False", True),
+                            ("1 & 2 Or 1", 12 | 1), ("Nothing = 0", True), ('Nothing = ""', True),
+                            ("Nothing = Nothing", True)):
+        compare("data-iif-constants", label, str(expected))
+    for row in iif.nothing_rows():
+        if row.label.endswith(" = Nothing"):
+            value = field(row)
+            compare("data-iif-nothing", row.label, str(value is None or value is False or value in (0, "", "0.00")))
+    report("IIf: tables of the condition's type, Or (logical, bitwise, both operands evaluated, precedence) and "
+           "the comparison with Nothing", good, total, notes)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if FONT.units != 2000:
@@ -4119,6 +4410,10 @@ def main():
     check_empty_subreports()
     check_spanning_subreports()
     check_acceptance_layout()
+    check_iif_guards()
+    check_iif_returns_its_branch()
+    check_iif_languages()
+    check_iif_tables()
     if failures:
         print("FAILED: " + "; ".join(failures))
         return 1

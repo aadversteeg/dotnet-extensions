@@ -1,0 +1,99 @@
+1 22.000 22.000 guard DecZero f2 nl-NL
+1 22.000 38.000 guard DecZero f2 en-US
+1 22.000 54.000 guard DecZero no Format
+1 22.000 70.000 guard DecSome f2 nl-NL
+1 262.000 70.000 66,67
+1 22.000 86.000 guard DecSome f2 en-US
+1 262.000 86.000 66.67
+1 22.000 102.000 guard DecSome no Format
+1 262.000 102.000 66.666666666666666666666666670
+1 22.000 118.000 guard DecNull f2 nl-NL
+1 22.000 134.000 guard DecNull f2 en-US
+1 22.000 150.000 guard DecNull no Format
+1 22.000 166.000 guard DecEmpty f2 nl-NL
+1 22.000 182.000 guard DecEmpty f2 en-US
+1 22.000 198.000 guard DecEmpty no Format
+1 22.000 214.000 difference DecOther - DecSome f2 nl-NL
+1 262.000 214.000 8,33
+1 22.000 230.000 difference DecOther - DecSome f2 en-US
+1 262.000 230.000 8.33
+1 22.000 246.000 difference DecOther - DecSome no Format
+1 262.000 246.000 8.333333333333333333333333330
+1 22.000 262.000 difference DecZero - DecSome f2 nl-NL
+1 22.000 278.000 difference DecZero - DecSome f2 en-US
+1 22.000 294.000 difference DecZero - DecSome no Format
+1 22.000 310.000 difference DecOther - DecZero f2 nl-NL
+1 22.000 326.000 difference DecOther - DecZero f2 en-US
+1 22.000 342.000 difference DecOther - DecZero no Format
+1 22.000 358.000 difference DecZero - DecZero f2 nl-NL
+1 22.000 374.000 difference DecZero - DecZero f2 en-US
+1 22.000 390.000 difference DecZero - DecZero no Format
+1 22.000 406.000 difference DecNull - DecSome f2 nl-NL
+1 22.000 422.000 difference DecNull - DecSome f2 en-US
+1 22.000 438.000 difference DecNull - DecSome no Format
+1 22.000 454.000 guard DblZero f2 nl-NL
+1 22.000 470.000 guard DblZero f2 en-US
+1 22.000 486.000 guard DblZero no Format
+1 22.000 502.000 guard DblSome f2 nl-NL
+1 262.000 502.000 66,67
+1 22.000 518.000 guard DblSome f2 en-US
+1 262.000 518.000 66.67
+1 22.000 534.000 guard DblSome no Format
+1 262.000 534.000 66.6666666666667
+1 22.000 550.000 guard DblNull f2 nl-NL
+1 22.000 566.000 guard DblNull f2 en-US
+1 22.000 582.000 guard DblNull no Format
+1 22.000 598.000 guard DblEmpty f2 nl-NL
+1 22.000 614.000 guard DblEmpty f2 en-US
+1 22.000 630.000 guard DblEmpty no Format
+1 22.000 646.000 difference DblOther - DblSome f2 nl-NL
+1 262.000 646.000 8,33
+1 22.000 662.000 difference DblOther - DblSome f2 en-US
+1 262.000 662.000 8.33
+1 22.000 678.000 difference DblOther - DblSome no Format
+1 262.000 678.000 8.33333333333334
+1 22.000 694.000 difference DblZero - DblSome f2 nl-NL
+1 22.000 710.000 difference DblZero - DblSome f2 en-US
+1 22.000 726.000 difference DblZero - DblSome no Format
+1 22.000 742.000 difference DblOther - DblZero f2 nl-NL
+1 22.000 758.000 difference DblOther - DblZero f2 en-US
+1 22.000 774.000 difference DblOther - DblZero no Format
+1 22.000 790.000 difference DblZero - DblZero f2 nl-NL
+1 22.000 806.000 difference DblZero - DblZero f2 en-US
+1 22.000 822.000 difference DblZero - DblZero no Format
+1 22.000 838.000 difference DblNull - DblSome f2 nl-NL
+1 22.000 854.000 difference DblNull - DblSome f2 en-US
+1 22.000 870.000 difference DblNull - DblSome no Format
+1 22.000 886.000 guard IntZero f2 nl-NL
+1 22.000 902.000 guard IntZero f2 en-US
+1 22.000 918.000 guard IntZero no Format
+1 22.000 934.000 guard IntSome f2 nl-NL
+1 262.000 934.000 66,67
+1 22.000 950.000 guard IntSome f2 en-US
+1 262.000 950.000 66.67
+1 22.000 966.000 guard IntSome no Format
+1 262.000 966.000 66.6666666666667
+1 22.000 982.000 guard IntNull f2 nl-NL
+1 22.000 998.000 guard IntNull f2 en-US
+1 22.000 1014.000 guard IntNull no Format
+1 22.000 1030.000 guard IntEmpty f2 nl-NL
+1 22.000 1046.000 guard IntEmpty f2 en-US
+1 22.000 1062.000 guard IntEmpty no Format
+1 22.000 1078.000 difference IntOther - IntSome f2 nl-NL
+1 262.000 1078.000 8,33
+1 22.000 1094.000 difference IntOther - IntSome f2 en-US
+1 262.000 1094.000 8.33
+1 22.000 1110.000 difference IntOther - IntSome no Format
+1 262.000 1110.000 8.33333333333334
+1 22.000 1126.000 difference IntZero - IntSome f2 nl-NL
+1 22.000 1142.000 difference IntZero - IntSome f2 en-US
+1 22.000 1158.000 difference IntZero - IntSome no Format
+1 22.000 1174.000 difference IntOther - IntZero f2 nl-NL
+1 22.000 1190.000 difference IntOther - IntZero f2 en-US
+1 22.000 1206.000 difference IntOther - IntZero no Format
+1 22.000 1222.000 difference IntZero - IntZero f2 nl-NL
+1 22.000 1238.000 difference IntZero - IntZero f2 en-US
+1 22.000 1254.000 difference IntZero - IntZero no Format
+1 22.000 1270.000 difference IntNull - IntSome f2 nl-NL
+1 22.000 1286.000 difference IntNull - IntSome f2 en-US
+1 22.000 1302.000 difference IntNull - IntSome no Format
