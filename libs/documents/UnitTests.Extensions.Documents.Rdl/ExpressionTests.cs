@@ -227,8 +227,11 @@ public class ExpressionTests
         static string Nested(int depth) => "=" + string.Concat(Enumerable.Repeat("IIf(True, 1, ", depth)) + "2" + new string(')', depth);
         var refused = Refused(Nested(1000));
         refused.Code.Should().Be(RdlErrorCodes.Unsupported.Expression);
-        refused.Message.Should().Contain("256");
-        Parsed(Nested(200)).Should().BeOfType<RdlIIf>();
+        refused.Message.Should().Contain("256").And.Contain("IIf");
+        Refused(Nested(256)).Code.Should().Be(RdlErrorCodes.Unsupported.Expression);
+        Parsed(Nested(255)).Should().BeOfType<RdlIIf>();
+        Refused("=" + new string('(', 256) + "1" + new string(')', 256)).Code.Should().Be(RdlErrorCodes.Unsupported.Expression, "an IIf counts as a bracket does");
+        Parsed("=" + new string('(', 255) + "1" + new string(')', 255)).Should().BeOfType<RdlIntegerLiteral>();
         var chain = "=" + string.Concat(Enumerable.Repeat("1 Or ", 1000)) + "1";
         Refused(chain).Code.Should().Be(RdlErrorCodes.Unsupported.Expression);
     }

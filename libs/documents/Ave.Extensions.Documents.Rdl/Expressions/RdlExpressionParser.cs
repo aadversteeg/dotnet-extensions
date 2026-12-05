@@ -363,7 +363,7 @@ internal sealed class RdlExpressionParser
         if (++_depth > RdlInputLimits.MaxExpressionDepth)
         {
             var token = Peek;
-            throw Problem(RdlErrorCodes.Unsupported.Expression, $"The expression nests operators and brackets more than {RdlInputLimits.MaxExpressionDepth} deep.", token.Text, token.Start);
+            throw Problem(RdlErrorCodes.Unsupported.Expression, $"The expression nests operators, brackets and IIf more than {RdlInputLimits.MaxExpressionDepth} deep.", token.Text, token.Start);
         }
 
         RdlExpression left;
@@ -414,7 +414,7 @@ internal sealed class RdlExpressionParser
 
         if (depth > RdlInputLimits.MaxExpressionDepth)
         {
-            throw Problem(RdlErrorCodes.Unsupported.Expression, $"The expression nests operators and brackets more than {RdlInputLimits.MaxExpressionDepth} deep.", at.Text, at.Start);
+            throw Problem(RdlErrorCodes.Unsupported.Expression, $"The expression nests operators, brackets and IIf more than {RdlInputLimits.MaxExpressionDepth} deep.", at.Text, at.Start);
         }
 
         _depths[node] = depth;

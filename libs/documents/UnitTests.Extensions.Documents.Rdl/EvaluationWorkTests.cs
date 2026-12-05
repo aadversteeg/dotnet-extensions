@@ -156,7 +156,7 @@ public class EvaluationWorkTests
         static string Nested(int depth) => "=" + string.Concat(Enumerable.Repeat("IIf(False, 1, ", depth)) + "2" + new string(')', depth);
         long Depth(int levels) => EvaluationTests.Evaluate(Report(Textbox(Nested(levels))), new RdlData()).Steps;
         Linear(Depth, 20);
-        var deepest = EvaluationTests.Evaluate(Report(Textbox(Nested(254))), new RdlData());
+        var deepest = EvaluationTests.Evaluate(Report(Textbox(Nested(255))), new RdlData());
         ReferenceData.Printing(deepest.Result.Value).Single().Text.Should().Be("2");
         deepest.Steps.Should().BeLessThan(10_000);
     }
