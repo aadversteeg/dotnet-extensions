@@ -3,7 +3,8 @@ cases do not: a line that wraps at a space after a digit (`text-digit-space`), a
 width (`page-body-hair-*`), a text that ends with a line break (`text-trailing-break*`), a subreport whose datasets
 are all empty inside a container (`sub-empty-*`, and `layout-*-hidden-right*` for a hidden child), and a subreport in
 a table cell that spans columns (`sub-span-*`); `text-space-further` and `text-digit-space-end-*` add further spaces and
-a word that ends in a digit.
+a word that ends in a digit, `text-space-only-lines` a line of spaces only, and `text-break-*` the lines of a value that
+holds a line break.
 
 Usage: python make-acceptance-cases.py [cases folder]
 

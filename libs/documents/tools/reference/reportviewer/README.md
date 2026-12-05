@@ -177,8 +177,9 @@ starts are listed one mil off, no rule found), the bracket of every first line o
 whole-mil sum of its glyphs (a partial rule: 14 lines it gives, 7 it misses by one mil, listed), the pieces of every
 line of the `text-break-*` cases (numbers apart, only in a value with a line break), the start of every piece and every
 line of them (each piece's width to the nearest mil; 18 centred starts listed one mil off), the fit of every first
-line with a digit of their sweeps and where the spaces after it go (two words at 8 pt listed), where the space after
-the number goes in every box of `text-break-digit-space-places`, the page count of
+line with a digit of their sweeps, the place where every word with a digit that does not fit is cut, and where the
+spaces after it go (two words at 8 pt listed), where the space after the number goes in every box of
+`text-break-digit-space-places`, the lines and height of every box of `text-space-only-lines`, the page count of
 every `page-body-hair-*` case by the single-precision comparison, the height of every box and table row of the two
 `text-trailing-break` cases and the top of every box under them by the rule of one page, the heights of the list
 blocks and of the rectangle, the places of the items under the subreport, the rectangle's right edge and the rows of
@@ -270,7 +271,7 @@ form of `make-data-cases.py`), `make-table-page-cases.py` the table and page cas
 (`page-cell-*`, `page-keep-limit-rect-*`, `page-keep-limit-hf-0*`, `page-keep-limit-tall-*`, `table-cell-grown`,
 `order-many-*`, `drift-table-*` but `-offset` and `-tall-rows`, `page-hf-missing-*`, `page-hf-keep`, `page-hf-push*`),
 `make-acceptance-cases.py` small cases of what real reports showed and the others did not (`text-digit-space*`,
-`text-space-further`, `text-break-*`, `page-body-hair-*`, `text-trailing-break*`, `sub-empty-*`, `sub-span-*`,
+`text-space-further`, `text-space-only-lines`, `text-break-*`, `page-body-hair-*`, `text-trailing-break*`, `sub-empty-*`, `sub-span-*`,
 `layout-*-hidden-right*`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
@@ -480,6 +481,9 @@ of the layout cases.
 | `text-break-fit-10` | `AB12CD3456`, `AB12CD345E`, `1234567890`, `item 12`, `on 15/03/2026`, `total 1250.50`, `12 34` and `item abcd`, each with a last word, at 10 pt, without a break and after a line feed, in boxes from 0.4 pt below the first line's width to 0.3 above it, by 0.02, with room for four lines |
 | `text-break-digit-space` | the values of `text-digit-space` (both spare widths, left, right and centre aligned) after a line feed, without its `Break` rows |
 | `text-break-pieces` | `item twelve AB12CD3456 boxes`, `item twelve abcdef boxes`, `item 12.5, (34) 56% x-7 AV`, `1234567890`, `12 34 56` and `AV To 12AV` on one line of 300, left, right and centre aligned: without a break, after one, after `head` and one, after two, after `one` and `two`, and before one (`last` after it) |
+| `text-break-number-pieces` | `1,250 and 1,250.50`, `1.250,50`, `-12 +12 x -12`, `12:30`, `2026-03-15`, `$12 12$`, the euro sign before and after 12, `#12`, `(12)`, `1 250` and 1, a non-breaking space and 250, on one line of 300, left aligned, without a break and after a line feed |
+| `text-break-space-further` | `item 12` and `item boxes` with three spaces before the last word, after a line feed, left aligned, in boxes whose spare room beyond the first line is 0.05 pt, 1.08, 1.5, 1.92, 2.08, 2.5 and 3.08 space widths, with room for three lines |
+| `text-space-only-lines` | `a`, 40, 200 or 1,000 spaces and `b` in growing boxes 100 wide, left aligned, without a break and after a line feed |
 | `text-break-digit-space-header-8`, `-footer-8` | the sweeps of `text-digit-space-header-8` and `-footer-8` after a line feed, boxes with room for four lines |
 | `text-break-digit-space-places` | `item twelve AB12CD3456 boxes` at 10 pt in boxes where the space after the number does not fit (`Next`) and where it does (`End`): after a line feed in the value, after `vbCrLf` in an expression, after a line feed in a data value, without a break; a table of both widths whose detail rows hold the text after a line feed, after `head` and a line feed, and without a break |
 | `text-digit-space-wide-10` | eight values (`item 12`, `12 34`, `a1 b2`, `item 1`, `item 1234`, `1234 5678`, `item abcd`, `item 12.`, each with a last word) at 10 pt in boxes from 0.1 pt below the first line's width to 3 pt above it, by 0.05 |
@@ -613,6 +617,12 @@ away from zero.
   stays, and so it does at 1.42, 1.58 and 1.92. Three spaces (`item 12   boxes`, `item boxes   twelve`): with 0.05 pt
   to spare one stays and two start the next line; with 1.08 and 1.92 space widths two stay and one starts it; from
   2.08 on (the third starting 0.2 pt inside) all three stay; left, right and centre aligned alike.
+  A line of spaces only wraps by the same rule, space by space (`text-space-only-lines`: `a`, 40, 200 or 1,000 spaces
+  and `b` in growing boxes 100 wide, an inner width of 96, a space 2.56): the first line holds `a` and 36 spaces (the
+  36th starts at 94.570, inside; the 37th would start at 97.130), each further line 38 spaces only (the 38th starts at
+  94.720), and `b` ends the last line after the rest (4, 12 and 14 spaces); no space is dropped and every line counts in
+  growth: 2, 6 and 27 lines, boxes 32.368, 89.104 and 386.968 high. With a line feed in front the lines are the same
+  below an empty first line (46.552, 103.288 and 401.152 high).
   A word that ends in a digit, one space and a word of letters (`text-digit-space-end-8`, `-10`: `AB12CD3456 boxes`,
   and `AB12CD345E boxes` and `1234567890 boxes` beside it, left aligned, in boxes from 0.1 pt more than the word and
   its space down to 0.1 pt less than the word without its last glyph, by 0.1): while the word fits, the space stays at
@@ -655,26 +665,35 @@ away from zero.
   (`text-trailing-break`: `Text4` and the first table row hold `one` and a line feed), and a literal lone line feed at
   the end of a value is not measured. The cases write every carriage return and line feed in a value as
   a character reference, and `.gitattributes` keeps the folder in LF, so that no checkout changes a value.
-- Lines of a value that holds a line break (`text-break-*`; `verify.py` checks every piece, start, fit and space):
-  - Pieces: every line of such a value that holds a digit is written as several texts: each number (digits, with a
-    full stop or a slash between two digits and a percent sign after them, as far as the cases go) is one text, and so
+- Lines of a value that holds a line break (`text-break-*`; `verify.py` checks every piece, start, fit, cut and space):
+  - Pieces: every line of such a value that holds a digit is written as several texts: each number is one text, and so
     is each text between numbers, its spaces included (`text-break-pieces`: `item twelve AB12CD3456 boxes` as
     `item twelve AB`, `12`, `CD`, `3456`, ` boxes`; `item 12.5, (34) 56% x-7 AV` as `item `, `12.5`, `, (`, `34`,
-    `) `, `56%`, ` x-`, `7`, ` AV`; `12 34 56` as `12`, ` `, `34`, ` `, `56`). It does not matter where the break
+    `) `, `56%`, ` x-`, `7`, ` AV`; `12 34 56` as `12`, ` `, `34`, ` `, `56`). A number is digits with one full stop,
+    comma, slash, colon, hyphen or non-breaking space between two digits, and with the signs `#`, `$`, `%` and the euro
+    sign before or after them; a minus or plus sign before digits, a bracket, a space between digit groups, and a full
+    stop or comma after the digits stay outside it, as far as the cases go (`text-break-number-pieces`, after a line
+    feed: `1,250`, `1,250.50`, `1.250,50`, `12:30`, `2026-03-15`, `$12`, `12$`, the euro sign before and after 12, `#12`
+    and 1, a non-breaking space and 250 are one text each; `-12 +12 x -12` is `-`, `12`, ` +`, `12`, ` x -`, `12`;
+    `(12)` is `(`, `12`, `)`; `1 250` is `1`, ` `, `250`; without the break each line is one text). It does not matter where the break
     stands: at the start, after a first line, after two breaks, or after the line (the value's first line, with a
     later break) give the same pieces. A line without a digit (`item twelve abcdef boxes`) and a line that is one number
     (`1234567890`) stay one text, and so does every line of a value without a break.
   - Widths: each piece starts where the one before it starts plus that piece's width to the nearest mil (kerned inside
     the piece), and a right or centre alignment places the line by the sum of those widths (`text-break-pieces`:
     `item twelve AB12CD3456 boxes` right-aligned in 300 starts at 498.224 with a break and at 498.152 without, one mil
-    narrower; `12 34 56` at 602.048 against 602.120, one mil wider; 630 of 630 starts).
-  - Spaces: in such a value a space after a number starts the piece after it. All spaces after the number stay at
-    the end of the line when the first fits (the line's width and the space's width, each to the nearest mil, within
-    the inner width to the nearest mil); else the line ends after the number and the next line starts with all of them
-    (`text-break-digit-space-end-8`: `AB12CD3456`, 49.896 wide, keeps its space at an inner width of 51.904 and starts
-    the next line with it from 51.804 down to 49.804; `1234567890` at 48.348 and from 48.248; at 10 pt 64.880 and
-    64.780, 60.660 and 60.560; `text-break-digit-space`: two spaces after `item 12` both start the next line with
-    0.05 pt to spare and both stay with 4 pt, the second ending past the box). After a letter, also one after digits
+    narrower; `12 34 56` at 602.048 against 602.120, one mil wider; 450 of 450 starts of the case's 180 lines).
+  - Spaces: in such a value a space after a number starts the piece after it. The first space decides: when it does
+    not fit (the line's width and the space's width, each to the nearest mil, beyond the inner width to the nearest
+    mil) the line ends after the number and the next line starts with all the spaces (`text-break-digit-space-end-8`:
+    `AB12CD3456`, 49.896 wide, keeps its space at an inner width of 51.904 and starts the next line with it from
+    51.804 down to 49.804; `1234567890` at 48.348 and from 48.248; at 10 pt 64.880 and 64.780, 60.660 and 60.560;
+    `text-break-digit-space`: two spaces after `item 12` both start the next line with 0.05 pt to spare). When it
+    fits, it stays, and each further space stays when it starts inside the inner width, as in a value without a break
+    (`text-break-digit-space`: both of two spaces stay with 4 pt to spare, the second ending past the box;
+    `text-break-space-further`, three spaces after `item 12` after a line feed: with 0.05 pt to spare all three start
+    the next line, where `item boxes` keeps one; with 1.08, 1.5 and 1.92 space widths two stay and one starts the
+    next line; with 2.08, 2.5 and 3.08 all three stay; `item boxes` the same from 1.08 on). After a letter, also one after digits
     (`AB12CD345E`), and after a full stop, a comma or a closing parenthesis after digits (`item 12.`, `item 12,`,
     `item (12)`) the space ends the piece before it and keeps the rule of a value without a break; a percent sign
     after digits belongs to the number, so `item 12%` sends its space on. A moved space counts in the width of the
@@ -688,9 +707,23 @@ away from zero.
     62.496, 58.320, 33.624, 25.920, 60.048 and more than 69.552 (never kept in the sweep), so a word that ends in
     digits fits up to 0.29 pt narrower after a break; `item abcd`, without a digit, needs 42.840 in both. At 8 pt, as
     without a break, there is no simple rule: `AB12CD3456` is kept from 49.824 (the sum of its pieces is 49.896) and
-    `1234567890` from 46.080 (46.368), `AB12CD345E` by the rule (49.896); `verify.py` lists the two. A word that
-    does not fit is cut where a piece ends (`AB12CD` and `3456 boxes`, `AB12CD345` and `E boxes`); a number alone is
-    cut between characters (`123456789` and `0 boxes`).
+    `1234567890` from 46.080 (46.368, the sum of its pieces; 46.080 is the sum of its glyphs' widths, each to the
+    nearest mil), and `AB12CD345E` is cut at 49.752 and kept from 49.896, a bracket of two mils that holds the sum of
+    its pieces, 49.824; `verify.py` lists the two. A word that does not fit is cut after the most pieces whose widths,
+    each to the nearest mil, add up to no more than the inner width to the nearest mil, and the next line starts with
+    the rest (`AB12CD` and `3456 boxes`, `AB12CD345` and `E boxes`): at 8 pt `AB12CD345E` is cut to `AB12CD` at 45.072
+    and to `AB12CD345` from 45.216, the sum of `AB`, `12`, `CD` and `345` (the sum of the glyphs, 45.072, would keep
+    `AB12CD345` at 45.072); at 10 pt to `AB12CD` at 56.448 and to `AB12CD345` from 56.520 (the glyphs give 56.736).
+    A number alone is cut between characters, after the most characters whose glyph widths, each to the nearest mil,
+    and kerning add up to no more than the inner width to the nearest mil (`text-break-digit-space-end-10`:
+    `12345678` and `90 boxes` up to 52.344, `123456789` and `0 boxes` from 52.488, the glyph sum of `123456789`; its
+    width, 52.200, would keep it at 52.344); at 8 pt `123456789` is kept in the narrowest box, 41.616, which its glyph
+    sum (41.472) allows and its width (41.760) would not, so 8 pt gives only that lower side. The whole number fits
+    by its width (58.032 at 10 pt), not by the sum of its glyphs (58.320). Both rules give every cut box of the
+    `text-break-*` sweeps: 864 of 864 words of pieces (475 at 8 pt, 389 at 10 pt; the glyph sums miss 11) and 332 of
+    332 numbers alone (132 and 200; their widths miss 9). In a value without a break the 418 cut boxes of these words
+    (`text-digit-space-end-*`, `text-break-fit-10`) are cut between characters (`123456789`, `AB12CD345`, `AB12CD34`),
+    not at pieces.
   - Where: the same in the body, in a table cell (detail rows from a data value), in a page header and in a page
     footer (`text-break-digit-space-header-8`, `-footer-8`: the brackets of the body, the space at the end down to
     51.904, on the next line from 51.804, the word cut from 49.704), and for a line feed in a constant, `vbCrLf` in an
