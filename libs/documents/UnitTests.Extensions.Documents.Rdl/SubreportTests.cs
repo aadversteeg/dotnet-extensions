@@ -787,4 +787,29 @@ public class SubreportTests
         Fill(page, "#20E0E0").Left.Should().Be(20 + 230);
         Fill(page, "#A02020").Left.Should().Be(20 + 300);
     }
+
+    /// <summary><c>page-body-sub-narrows</c>, <c>-body-19.5</c>, <c>-no-rows</c> (the regression of the comparison of a written
+    /// <c>Width</c>): a body written wider than the page area (595.276 in 555.276) whose only item is a subreport written as
+    /// wide, with a body that fits (555.276), prints one page, its right edge after the rule of one page being the
+    /// subreport's body; with a body 14 pt wider than the area it is refused, naming the item; with no rows the body is
+    /// left without width and draws no fill.</summary>
+    [Theory]
+    [InlineData(555.276, false)]
+    [InlineData(569.276, true)]
+    public void A_body_written_wider_than_the_page_area_is_judged_by_its_right_edge_after_its_content_moved_it(double inner, bool refused)
+    {
+        var text = Definition(Sub("S", "Inner", 0, 0, 595.276, 40), width: 595.276, height: 60, colour: "#E06020", pageWidth: 595.276);
+        var rendered = RdlRendering.ToPages(Read(text), new RdlData { Subreports = [Given("Inner", Inner(inner, 20))] }, Options);
+        if (refused)
+        {
+            rendered.Error.Parts().Should().ContainSingle().Which.Message.Should().Contain("'S'").And.Contain("by more than 0.01 mm");
+            return;
+        }
+
+        rendered.IsSuccess.Should().BeTrue(rendered.IsFailure ? rendered.Error.ToString() : string.Empty);
+        rendered.Value.Output.Pages.Should().ContainSingle();
+        Fill(rendered.Value.Output.Pages[0], "#E06020").Should().Be((20, 20, 555.276, 802));
+        var empty = Render(Read(text), new RdlData { Subreports = [EmptyInner()] });
+        Fills(empty, "#E06020").Should().BeEmpty("a body left without width draws no fill");
+    }
 }

@@ -780,7 +780,7 @@ public class RdlRenderingTests
         rendered.IsFailure.Should().BeTrue();
         var problem = Parts(rendered.Error).Should().ContainSingle().Subject;
         problem.Code.Should().Be(RdlErrorCodes.Unsupported.Layout);
-        problem.Message.Should().Contain("by more than 0.01 mm").And.Contain(what switch { "body" => "The body is", "item" => "'Right'", _ => "'Long'" });
+        problem.Message.Should().Contain("by more than 0.01 mm").And.Contain("The body's right edge").And.Contain(what switch { "body" => "(its Width)", "item" => "'Right'", _ => "'Long'" });
     }
 
     /// <summary><c>page-body-hair-cm-*</c>: each size as written to five decimals, half to even, in single-precision
