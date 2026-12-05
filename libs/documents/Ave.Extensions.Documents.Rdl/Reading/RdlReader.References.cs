@@ -125,6 +125,11 @@ internal sealed partial class RdlReader
             case RdlNot not:
                 Check(not.Operand, source, dataSets, parameters);
                 break;
+            case RdlIIf iif:
+                Check(iif.Condition, source, dataSets, parameters);
+                Check(iif.WhenTrue, source, dataSets, parameters);
+                Check(iif.WhenFalse, source, dataSets, parameters);
+                break;
             case RdlBinary binary:
                 Check(binary.Left, source, dataSets, parameters);
                 Check(binary.Right, source, dataSets, parameters);

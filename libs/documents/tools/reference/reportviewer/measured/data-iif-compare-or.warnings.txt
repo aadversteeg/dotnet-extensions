@@ -1,0 +1,6 @@
+Warning rsRuntimeErrorInExpression TextRun R9Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R9Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R31Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R31Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R32Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R32Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R33Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R33Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R36Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R36Value.Paragraphs[0].TextRuns[0]’ contains an error: Attempted to divide by zero.
+Warning rsRuntimeErrorInExpression TextRun R46Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R46Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.

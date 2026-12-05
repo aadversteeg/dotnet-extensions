@@ -137,6 +137,31 @@ public class EvaluationWorkTests
     }
 
     [Fact]
+    public void A_guard_per_row_costs_work_linear_in_the_rows()
+    {
+        var definition = Definition
+            .Replace("=First(Fields!K.Value) &amp; \"=\" &amp; CountRows() &amp; \"/\" &amp; Sum(Fields!Q.Value)", "=IIf(Sum(Fields!Q.Value, \"D\") = 0 Or Fields!Q.Value = 0, Nothing, Fields!Q.Value / IIf(Sum(Fields!Q.Value, \"D\") = 0, 1, Sum(Fields!Q.Value, \"D\")) * 100)", StringComparison.Ordinal)
+            .Replace("<Group Name=\"ByK\"><GroupExpressions><GroupExpression>=Fields!K.Value</GroupExpression></GroupExpressions></Group>", "<Group Name=\"Details\" />", StringComparison.Ordinal);
+        definition.Should().Contain("IIf(Sum(").And.Contain("Details");
+        RdlData Rows(int n) => new() { DataSets = [new RdlDataSet("D", ["K", "Q"], [.. Enumerable.Range(0, n).Select(i => (ValueList<RdlValue>)["k", (decimal)(i % 3)])])] };
+        Linear(n => Steps(definition, Rows(n)), 500);
+        var texts = ReferenceData.Printing(EvaluationTests.Evaluated(definition, Rows(10_000))).Select(box => box.Text).ToList();
+        texts.Where(text => text.Length > 0).Should().HaveCount(6_666).And.NotContain("#Error");
+        texts.Should().Contain("0.0100010001000100010001000100");
+    }
+
+    [Fact]
+    public void IIf_nested_to_the_limit_evaluates_with_work_linear_in_its_depth()
+    {
+        static string Nested(int depth) => "=" + string.Concat(Enumerable.Repeat("IIf(False, 1, ", depth)) + "2" + new string(')', depth);
+        long Depth(int levels) => EvaluationTests.Evaluate(Report(Textbox(Nested(levels))), new RdlData()).Steps;
+        Linear(Depth, 20);
+        var deepest = EvaluationTests.Evaluate(Report(Textbox(Nested(255))), new RdlData());
+        ReferenceData.Printing(deepest.Result.Value).Single().Text.Should().Be("2");
+        deepest.Steps.Should().BeLessThan(10_000);
+    }
+
+    [Fact]
     public void The_constant_check_costs_work_linear_in_the_depth_of_not()
     {
         long Depth(int levels) => EvaluationTests.Evaluate(Report(Textbox("=" + string.Concat(Enumerable.Repeat("Not ", levels)) + "1")), new RdlData()).Steps;

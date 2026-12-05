@@ -1,0 +1,13 @@
+Warning rsRuntimeErrorInExpression TextRun R0Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R0Value.Paragraphs[0].TextRuns[0]’ contains an error: Attempted to divide by zero.
+Warning rsRuntimeErrorInExpression TextRun R1Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R1Value.Paragraphs[0].TextRuns[0]’ contains an error: Attempted to divide by zero.
+Warning rsRuntimeErrorInExpression TextRun R8Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R8Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R9Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R9Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R10Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R10Value.Paragraphs[0].TextRuns[0]’ contains an error: Attempted to divide by zero.
+Warning rsRuntimeErrorInExpression TextRun R12Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R12Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsInvalidFormatString TextRun R52Value.Paragraphs[0].TextRuns[0] The Format value for the textrun ‘R52Value.Paragraphs[0].TextRuns[0]’ is not valid. Format specifier was invalid.
+Warning rsInvalidFormatString TextRun R53Value.Paragraphs[0].TextRuns[0] The Format value for the textrun ‘R53Value.Paragraphs[0].TextRuns[0]’ is not valid. Format specifier was invalid.
+Warning rsInvalidFormatString TextRun R54Value.Paragraphs[0].TextRuns[0] The Format value for the textrun ‘R54Value.Paragraphs[0].TextRuns[0]’ is not valid. Format specifier was invalid.
+Warning rsInvalidFormatString TextRun R55Value.Paragraphs[0].TextRuns[0] The Format value for the textrun ‘R55Value.Paragraphs[0].TextRuns[0]’ is not valid. Format specifier was invalid.
+Warning rsRuntimeErrorInExpression TextRun R112Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R112Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R115Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R115Value.Paragraphs[0].TextRuns[0]’ contains an error: Input string was not in a correct format.
+Warning rsRuntimeErrorInExpression TextRun R119Value.Paragraphs[0].TextRuns[0] The Value expression for the textrun ‘R119Value.Paragraphs[0].TextRuns[0]’ contains an error: Conversion from type 'Date' to type 'Boolean' is not valid.

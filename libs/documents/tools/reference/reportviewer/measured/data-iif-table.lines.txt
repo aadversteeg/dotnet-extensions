@@ -1,0 +1,26 @@
+1 22.016 30.944 Lato 7.999 a table over Parts below
+1 261.992 30.944 Lato 7.999 rows first, second, third
+1 22.016 62.912 Lato 7.999 first IIf(A = 0, Nothing, B / A)
+1 261.992 62.912 Lato 7.999 #Error
+1 22.016 78.896 Lato 7.999 first B / IIf(A = 0, 1, A)
+1 572.168 78.896 Lato 7.999 5.00
+1 22.016 94.952 Lato 7.999 first IIf(A = 0, Nothing, A) & |
+1 261.992 94.952 Lato 7.999 |
+1 22.016 110.936 Lato 7.999 first IIf(A = 0, 1, 2)
+1 583.400 110.936 Lato 7.999 1
+1 22.016 126.920 Lato 7.999 second IIf(A = 0, Nothing, B / A)
+1 572.168 126.920 Lato 7.999 0.25
+1 22.016 142.904 Lato 7.999 second B / IIf(A = 0, 1, A)
+1 572.168 142.904 Lato 7.999 0.25
+1 22.016 158.960 Lato 7.999 second IIf(A = 0, Nothing, A) & |
+1 261.992 158.960 Lato 7.999 4.00|
+1 22.016 174.944 Lato 7.999 second IIf(A = 0, 1, 2)
+1 583.400 174.944 Lato 7.999 2
+1 22.016 190.928 Lato 7.999 third IIf(A = 0, Nothing, B / A)
+1 261.992 190.928 Lato 7.999 #Error
+1 22.016 206.912 Lato 7.999 third B / IIf(A = 0, 1, A)
+1 572.168 206.912 Lato 7.999 2.00
+1 22.016 222.896 Lato 7.999 third IIf(A = 0, Nothing, A) & |
+1 261.992 222.896 Lato 7.999 |
+1 22.016 238.952 Lato 7.999 third IIf(A = 0, 1, 2)
+1 583.400 238.952 Lato 7.999 1

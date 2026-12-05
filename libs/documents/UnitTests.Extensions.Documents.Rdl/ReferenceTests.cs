@@ -78,6 +78,26 @@ public class ReferenceTests
         problems[0].Message.Should().Contain("scope");
     }
 
+    [Theory]
+    [InlineData("=IIf(Fields!Amount.Value = 0, 1, 2)", "Fields!Amount")]
+    [InlineData("=IIf(True, Fields!Amount.Value, 2)", "Fields!Amount")]
+    [InlineData("=IIf(True, 1, Fields!Amount.Value)", "Fields!Amount")]
+    public void A_field_inside_IIf_is_checked_as_any_other(string value, string marker)
+    {
+        var text = Report(Textbox(value), Two);
+        Problem(text).ShouldBe(RdlErrorCodes.Invalid.Reference, At(text, marker));
+    }
+
+    [Theory]
+    [InlineData("=Sum(IIf(True, Sum(Fields!Amount.Value), 1))")]
+    [InlineData("=Sum(IIf(True, 1, First(Fields!Amount.Value)))")]
+    [InlineData("=Sum(IIf(CountRows() = 0, 1, 2))")]
+    public void An_aggregate_inside_IIf_inside_an_aggregate_is_refused(string value)
+    {
+        var text = Report(Table(value), Two);
+        Problem(text).Code.Should().Be(RdlErrorCodes.Unsupported.Expression);
+    }
+
     [Fact]
     public void With_several_datasets_an_aggregate_with_a_scope_is_fine() =>
         Problems(Report(Textbox("=First(Fields!Amount.Value, \"Lines\") &amp; Sum(Fields!Total.Value, \"Totals\")"), Two)).Should().BeEmpty();

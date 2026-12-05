@@ -1,0 +1,294 @@
+{
+  "report": "data-iif-branches.rdlc",
+  "culture": "en-US",
+  "parameters": {},
+  "dataSets": {
+    "Values": {
+      "fields": {
+        "Dec": "Decimal",
+        "DecZero": "Decimal",
+        "DecThree": "Decimal",
+        "DecSeven": "Decimal",
+        "DecHalf": "Decimal",
+        "DecNull": "Decimal",
+        "Dbl": "Double",
+        "DblZero": "Double",
+        "DblThree": "Double",
+        "DblSeven": "Double",
+        "DblHalf": "Double",
+        "DblNull": "Double",
+        "Int": "Int32",
+        "IntZero": "Int32",
+        "IntOne": "Int32",
+        "IntMinusOne": "Int32",
+        "IntTwo": "Int32",
+        "IntThree": "Int32",
+        "IntSeven": "Int32",
+        "IntTwelve": "Int32",
+        "IntNull": "Int32",
+        "Text": "String",
+        "TextUpper": "String",
+        "TextNumber": "String",
+        "TextZero": "String",
+        "TextTrue": "String",
+        "TextEmpty": "String",
+        "TextNull": "String",
+        "Yes": "Boolean",
+        "No": "Boolean",
+        "BoolNull": "Boolean",
+        "Date": "DateTime",
+        "DateNull": "DateTime"
+      },
+      "rows": [
+        {
+          "Dec": "1234.5",
+          "DecZero": "0.00",
+          "DecThree": "3",
+          "DecSeven": "7",
+          "DecHalf": "0.5",
+          "DecNull": null,
+          "Dbl": 1234.5,
+          "DblZero": 0.0,
+          "DblThree": 3.0,
+          "DblSeven": 7.0,
+          "DblHalf": 0.5,
+          "DblNull": null,
+          "Int": 1234,
+          "IntZero": 0,
+          "IntOne": 1,
+          "IntMinusOne": -1,
+          "IntTwo": 2,
+          "IntThree": 3,
+          "IntSeven": 7,
+          "IntTwelve": 12,
+          "IntNull": null,
+          "Text": "abc",
+          "TextUpper": "ABC",
+          "TextNumber": "12",
+          "TextZero": "0",
+          "TextTrue": "True",
+          "TextEmpty": "",
+          "TextNull": null,
+          "Yes": true,
+          "No": false,
+          "BoolNull": null,
+          "Date": "2026-03-15T14:30:05",
+          "DateNull": null
+        }
+      ]
+    },
+    "DecZero": {
+      "fields": {
+        "A": "Decimal",
+        "B": "Decimal"
+      },
+      "rows": [
+        {
+          "A": "0.00",
+          "B": "5.00"
+        },
+        {
+          "A": "0.00",
+          "B": "3.00"
+        }
+      ]
+    },
+    "DecSome": {
+      "fields": {
+        "A": "Decimal",
+        "B": "Decimal"
+      },
+      "rows": [
+        {
+          "A": "2.00",
+          "B": "1.00"
+        },
+        {
+          "A": "1.00",
+          "B": "0.00"
+        }
+      ]
+    },
+    "DecOther": {
+      "fields": {
+        "A": "Decimal",
+        "B": "Decimal"
+      },
+      "rows": [
+        {
+          "A": "3.00",
+          "B": "1.00"
+        },
+        {
+          "A": "1.00",
+          "B": "0.00"
+        }
+      ]
+    },
+    "DecNull": {
+      "fields": {
+        "A": "Decimal",
+        "B": "Decimal"
+      },
+      "rows": [
+        {
+          "A": null,
+          "B": "1.00"
+        },
+        {
+          "A": null,
+          "B": null
+        }
+      ]
+    },
+    "DecEmpty": {
+      "fields": {
+        "A": "Decimal",
+        "B": "Decimal"
+      },
+      "rows": []
+    },
+    "DblZero": {
+      "fields": {
+        "A": "Double",
+        "B": "Double"
+      },
+      "rows": [
+        {
+          "A": 0.0,
+          "B": 5.0
+        },
+        {
+          "A": 0.0,
+          "B": 3.0
+        }
+      ]
+    },
+    "DblSome": {
+      "fields": {
+        "A": "Double",
+        "B": "Double"
+      },
+      "rows": [
+        {
+          "A": 2.0,
+          "B": 1.0
+        },
+        {
+          "A": 1.0,
+          "B": 0.0
+        }
+      ]
+    },
+    "DblOther": {
+      "fields": {
+        "A": "Double",
+        "B": "Double"
+      },
+      "rows": [
+        {
+          "A": 3.0,
+          "B": 1.0
+        },
+        {
+          "A": 1.0,
+          "B": 0.0
+        }
+      ]
+    },
+    "DblNull": {
+      "fields": {
+        "A": "Double",
+        "B": "Double"
+      },
+      "rows": [
+        {
+          "A": null,
+          "B": 1.0
+        },
+        {
+          "A": null,
+          "B": null
+        }
+      ]
+    },
+    "DblEmpty": {
+      "fields": {
+        "A": "Double",
+        "B": "Double"
+      },
+      "rows": []
+    },
+    "IntZero": {
+      "fields": {
+        "A": "Int32",
+        "B": "Int32"
+      },
+      "rows": [
+        {
+          "A": 0,
+          "B": 5
+        },
+        {
+          "A": 0,
+          "B": 3
+        }
+      ]
+    },
+    "IntSome": {
+      "fields": {
+        "A": "Int32",
+        "B": "Int32"
+      },
+      "rows": [
+        {
+          "A": 2,
+          "B": 1
+        },
+        {
+          "A": 1,
+          "B": 0
+        }
+      ]
+    },
+    "IntOther": {
+      "fields": {
+        "A": "Int32",
+        "B": "Int32"
+      },
+      "rows": [
+        {
+          "A": 3,
+          "B": 1
+        },
+        {
+          "A": 1,
+          "B": 0
+        }
+      ]
+    },
+    "IntNull": {
+      "fields": {
+        "A": "Int32",
+        "B": "Int32"
+      },
+      "rows": [
+        {
+          "A": null,
+          "B": 1
+        },
+        {
+          "A": null,
+          "B": null
+        }
+      ]
+    },
+    "IntEmpty": {
+      "fields": {
+        "A": "Int32",
+        "B": "Int32"
+      },
+      "rows": []
+    }
+  }
+}

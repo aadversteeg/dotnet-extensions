@@ -25,6 +25,11 @@ public class UnmeasuredChoiceTests
     [InlineData("=First(Fields!Date.Value) + Nothing", "#Error")]
     [InlineData("=\"&HFFFFFFFFFFFFFFFF\" + 0", "-1")]
     [InlineData("=\" 12\" + 0", "12")]
+    [InlineData("=Nothing Or Nothing", "0")]
+    [InlineData("=Nothing Or \"4\"", "4")]
+    [InlineData("=IIf((First(Fields!I32.Value) - First(Fields!I32.Value)) / (First(Fields!I32.Value) - First(Fields!I32.Value)), \"yes\", \"no\")", "yes")]
+    [InlineData("=IIf(\" true \", \"yes\", \"no\")", "#Error")]
+    [InlineData("=IIf(\" 0 \", \"yes\", \"no\")", "no")]
     public void Not_measured_operators(string value, string expected) =>
         Print(value).Should().Be(expected);
 

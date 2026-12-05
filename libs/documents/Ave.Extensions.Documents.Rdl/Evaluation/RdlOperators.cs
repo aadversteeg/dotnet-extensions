@@ -44,6 +44,7 @@ internal static class RdlOperators
         {
             RdlBinaryOperator.Concatenate => RdlText.Convert(left, language) + RdlText.Convert(right, language),
             RdlBinaryOperator.Equal => Equal(left, right, language),
+            RdlBinaryOperator.Or => Or(left, right, language),
             _ => Arithmetic(op, left, right, language),
         };
 
@@ -145,6 +146,7 @@ internal static class RdlOperators
         RdlBinaryOperator.Multiply => "*",
         RdlBinaryOperator.Divide => "/",
         RdlBinaryOperator.Concatenate => "&",
+        RdlBinaryOperator.Or => "Or",
         _ => "=",
     };
 
@@ -263,21 +265,83 @@ internal static class RdlOperators
             case RdlValueKind.DateTime:
                 throw new RdlFailure(RdlWarningKind.Expression, "Operator 'Not' is not defined for Date.");
             default:
-            {
-                var number = value.Kind switch
-                {
-                    RdlValueKind.String => RdlText.TryNumber(value.String, language, out var read) ? read : throw RdlFailure.Format(),
-                    RdlValueKind.Decimal => (double)Math.Round(value.Decimal, MidpointRounding.ToEven),
-                    _ => value.Double,
-                };
-                var whole = Math.Round(number, MidpointRounding.ToEven);
-                if (double.IsNaN(whole) || whole < long.MinValue || whole >= 9223372036854775808d)
-                {
-                    throw new RdlFailure(RdlWarningKind.Expression, "Arithmetic operation resulted in an overflow.");
-                }
-
-                return ~(long)whole;
-            }
+                return ~Long(value, language);
         }
+    }
+
+    /// <summary>A Decimal, a Double or a numeric string as a Long (Visual Basic's <c>CLng</c>, midpoints to even); past
+    /// the Long range it fails.</summary>
+    private static long Long(RdlValue value, RdlLanguage language)
+    {
+        var number = value.Kind switch
+        {
+            RdlValueKind.String => RdlText.TryNumber(value.String, language, out var read) ? read : throw RdlFailure.Format(),
+            RdlValueKind.Decimal => (double)Math.Round(value.Decimal, MidpointRounding.ToEven),
+            _ => value.Double,
+        };
+        var whole = Math.Round(number, MidpointRounding.ToEven);
+        if (double.IsNaN(whole) || whole < long.MinValue || whole >= 9223372036854775808d)
+        {
+            throw new RdlFailure(RdlWarningKind.Expression, "Arithmetic operation resulted in an overflow.");
+        }
+
+        return (long)whole;
+    }
+
+    /// <summary>The condition of <c>IIf</c> (measured, <c>data-iif-branches</c>, <c>data-iif-constants</c>): a Boolean as
+    /// it is; a number true unless zero; a null false; a string read as a Boolean or a number (<c>"True"</c>,
+    /// <c>"12"</c>; <c>"abc"</c> and <c>""</c> fail); a date fails. Unlike <c>Hidden</c>, which takes a Boolean or a null
+    /// only.</summary>
+    public static bool Condition(RdlValue value, RdlLanguage language) => value.Kind switch
+    {
+        RdlValueKind.Null => false,
+        RdlValueKind.Boolean => value.Boolean,
+        RdlValueKind.String => Boolean(value.String, language),
+        RdlValueKind.DateTime => throw new RdlFailure(RdlWarningKind.Expression, "Conversion from type 'Date' to type 'Boolean' is not valid."),
+        _ => Compare(value, 0) != 0,
+    };
+
+    /// <summary><c>Or</c> (measured, <c>data-iif-compare-or</c>, <c>data-iif-constants</c>): of two Booleans the logical
+    /// or, a null and a string beside a Boolean read as one (a null false, a string as <see cref="Boolean"/>); else bit by
+    /// bit on whole numbers, a Boolean counting -1 or 0 and a null 0, a Decimal, a Double or a string first a Long
+    /// (<c>CLng</c>), also of two strings (<c>data-iif-rules</c>); Int32 when both are Int32 (or count as one), else Int64
+    /// (not told by a case: a whole number either way). A date fails. Not measured: two nulls (here Int32 0, Visual
+    /// Basic's <c>Nothing Or Nothing</c>) and a string beside a null (here a Long).</summary>
+    public static RdlValue Or(RdlValue left, RdlValue right, RdlLanguage language)
+    {
+        if (left.Kind == RdlValueKind.DateTime || right.Kind == RdlValueKind.DateTime)
+        {
+            throw RdlFailure.NotDefined("Or", left, right);
+        }
+
+        if ((left.Kind == RdlValueKind.Boolean && right.Kind is RdlValueKind.Boolean or RdlValueKind.Null or RdlValueKind.String)
+            || (right.Kind == RdlValueKind.Boolean && left.Kind is RdlValueKind.Null or RdlValueKind.String))
+        {
+            var a = Condition(left, language);
+            return Condition(right, language) || a;
+        }
+
+        if (Small(left) && Small(right))
+        {
+            return Int32(left) | Int32(right);
+        }
+
+        return Whole(left, language) | Whole(right, language);
+
+        static bool Small(RdlValue value) => value.Kind is RdlValueKind.Null or RdlValueKind.Boolean or RdlValueKind.Int32;
+
+        static int Int32(RdlValue value) => value.Kind switch
+        {
+            RdlValueKind.Null => 0,
+            RdlValueKind.Boolean => value.Boolean ? -1 : 0,
+            _ => value.Int32,
+        };
+
+        static long Whole(RdlValue value, RdlLanguage language) => value.Kind switch
+        {
+            RdlValueKind.Int64 => value.Int64,
+            RdlValueKind.Null or RdlValueKind.Boolean or RdlValueKind.Int32 => Int32(value),
+            _ => Long(value, language),
+        };
     }
 }

@@ -1,0 +1,99 @@
+1 22.016 30.944 Lato 7.999 guard DecZero f2 nl-NL
+1 22.016 862.904 Lato 7.999 difference DblNull - DblSome f2 en-US
+1 22.016 878.960 Lato 7.999 difference DblNull - DblSome no Format
+1 22.016 894.944 Lato 7.999 guard IntZero f2 nl-NL
+1 22.016 846.920 Lato 7.999 difference DblNull - DblSome f2 nl-NL
+1 22.016 910.928 Lato 7.999 guard IntZero f2 en-US
+1 22.016 926.912 Lato 7.999 guard IntZero no Format
+1 22.016 942.896 Lato 7.999 guard IntSome f2 nl-NL
+1 567.632 942.896 Lato 7.999 66,67
+1 22.016 958.952 Lato 7.999 guard IntSome f2 en-US
+1 567.560 958.952 Lato 7.999 66.67
+1 22.016 974.936 Lato 7.999 guard IntSome no Format
+1 516.512 974.936 Lato 7.999 66.6666666666667
+1 516.512 686.936 Lato 7.999 8.33333333333334
+1 22.016 702.920 Lato 7.999 difference DblZero - DblSome f2 nl-NL
+1 22.016 718.904 Lato 7.999 difference DblZero - DblSome f2 en-US
+1 22.016 734.960 Lato 7.999 difference DblZero - DblSome no Format
+1 22.016 830.936 Lato 7.999 difference DblZero - DblZero no Format
+1 22.016 750.944 Lato 7.999 difference DblOther - DblZero f2 nl-NL
+1 22.016 766.928 Lato 7.999 difference DblOther - DblZero f2 en-US
+1 22.016 782.912 Lato 7.999 difference DblOther - DblZero no Format
+1 22.016 798.896 Lato 7.999 difference DblZero - DblZero f2 nl-NL
+1 22.016 814.952 Lato 7.999 difference DblZero - DblZero f2 en-US
+1 22.016 990.920 Lato 7.999 guard IntNull f2 nl-NL
+1 22.016 1006.904 Lato 7.999 guard IntNull f2 en-US
+1 22.016 1182.944 Lato 7.999 difference IntOther - IntZero f2 nl-NL
+1 22.016 1198.928 Lato 7.999 difference IntOther - IntZero f2 en-US
+1 22.016 1214.912 Lato 7.999 difference IntOther - IntZero no Format
+1 22.016 1230.896 Lato 7.999 difference IntZero - IntZero f2 nl-NL
+1 22.016 1262.936 Lato 7.999 difference IntZero - IntZero no Format
+1 22.016 1278.920 Lato 7.999 difference IntNull - IntSome f2 nl-NL
+1 22.016 1294.904 Lato 7.999 difference IntNull - IntSome f2 en-US
+1 22.016 1246.952 Lato 7.999 difference IntZero - IntZero f2 en-US
+1 22.016 1166.960 Lato 7.999 difference IntZero - IntSome no Format
+1 22.016 1150.904 Lato 7.999 difference IntZero - IntSome f2 en-US
+1 22.016 1022.960 Lato 7.999 guard IntNull no Format
+1 22.016 1038.944 Lato 7.999 guard IntEmpty f2 nl-NL
+1 22.016 1054.928 Lato 7.999 guard IntEmpty f2 en-US
+1 22.016 1070.912 Lato 7.999 guard IntEmpty no Format
+1 22.016 1086.896 Lato 7.999 difference IntOther - IntSome f2 nl-NL
+1 572.240 1086.896 Lato 7.999 8,33
+1 22.016 1102.952 Lato 7.999 difference IntOther - IntSome f2 en-US
+1 572.168 1102.952 Lato 7.999 8.33
+1 22.016 1118.936 Lato 7.999 difference IntOther - IntSome no Format
+1 516.512 1118.936 Lato 7.999 8.33333333333334
+1 22.016 1134.920 Lato 7.999 difference IntZero - IntSome f2 nl-NL
+1 22.016 686.936 Lato 7.999 difference DblOther - DblSome no Format
+1 572.168 670.952 Lato 7.999 8.33
+1 22.016 670.952 Lato 7.999 difference DblOther - DblSome f2 en-US
+1 572.240 654.896 Lato 7.999 8,33
+1 22.016 206.912 Lato 7.999 guard DecEmpty no Format
+1 22.016 222.896 Lato 7.999 difference DecOther - DecSome f2 nl-NL
+1 572.240 222.896 Lato 7.999 8,33
+1 22.016 238.952 Lato 7.999 difference DecOther - DecSome f2 en-US
+1 572.168 238.952 Lato 7.999 8.33
+1 22.016 254.936 Lato 7.999 difference DecOther - DecSome no Format
+1 456.176 254.936 Lato 7.999 8.333333333333333333333333330
+1 22.016 286.904 Lato 7.999 difference DecZero - DecSome f2 en-US
+1 22.016 302.960 Lato 7.999 difference DecZero - DecSome no Format
+1 22.016 318.944 Lato 7.999 difference DecOther - DecZero f2 nl-NL
+1 22.016 270.920 Lato 7.999 difference DecZero - DecSome f2 nl-NL
+1 22.016 190.928 Lato 7.999 guard DecEmpty f2 en-US
+1 22.016 174.944 Lato 7.999 guard DecEmpty f2 nl-NL
+1 22.016 46.928 Lato 7.999 guard DecZero f2 en-US
+1 22.016 62.912 Lato 7.999 guard DecZero no Format
+1 22.016 78.896 Lato 7.999 guard DecSome f2 nl-NL
+1 567.632 78.896 Lato 7.999 66,67
+1 22.016 94.952 Lato 7.999 guard DecSome f2 en-US
+1 567.560 94.952 Lato 7.999 66.67
+1 22.016 110.936 Lato 7.999 guard DecSome no Format
+1 451.568 110.936 Lato 7.999 66.666666666666666666666666670
+1 22.016 126.920 Lato 7.999 guard DecNull f2 nl-NL
+1 22.016 142.904 Lato 7.999 guard DecNull f2 en-US
+1 22.016 158.960 Lato 7.999 guard DecNull no Format
+1 22.016 334.928 Lato 7.999 difference DecOther - DecZero f2 en-US
+1 22.016 1310.960 Lato 7.999 difference IntNull - IntSome no Format
+1 567.560 526.952 Lato 7.999 66.67
+1 22.016 542.936 Lato 7.999 guard DblSome no Format
+1 516.512 542.936 Lato 7.999 66.6666666666667
+1 22.016 558.920 Lato 7.999 guard DblNull f2 nl-NL
+1 22.016 574.904 Lato 7.999 guard DblNull f2 en-US
+1 22.016 526.952 Lato 7.999 guard DblSome f2 en-US
+1 22.016 590.960 Lato 7.999 guard DblNull no Format
+1 22.016 606.944 Lato 7.999 guard DblEmpty f2 nl-NL
+1 22.016 622.928 Lato 7.999 guard DblEmpty f2 en-US
+1 22.016 638.912 Lato 7.999 guard DblEmpty no Format
+1 22.016 654.896 Lato 7.999 difference DblOther - DblSome f2 nl-NL
+1 567.632 510.896 Lato 7.999 66,67
+1 22.016 510.896 Lato 7.999 guard DblSome f2 nl-NL
+1 22.016 366.896 Lato 7.999 difference DecZero - DecZero f2 nl-NL
+1 22.016 382.952 Lato 7.999 difference DecZero - DecZero f2 en-US
+1 22.016 398.936 Lato 7.999 difference DecZero - DecZero no Format
+1 22.016 414.920 Lato 7.999 difference DecNull - DecSome f2 nl-NL
+1 22.016 430.904 Lato 7.999 difference DecNull - DecSome f2 en-US
+1 22.016 446.960 Lato 7.999 difference DecNull - DecSome no Format
+1 22.016 462.944 Lato 7.999 guard DblZero f2 nl-NL
+1 22.016 478.928 Lato 7.999 guard DblZero f2 en-US
+1 22.016 494.912 Lato 7.999 guard DblZero no Format
+1 22.016 350.912 Lato 7.999 difference DecOther - DecZero no Format
