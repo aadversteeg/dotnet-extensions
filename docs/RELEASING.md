@@ -47,7 +47,8 @@ them in head mode. In the documents family the same holds for `UnitTests.Extensi
 `.PageModel` and `.Render.Raster` (their test helper `Ave.Extensions.Documents.TestSupport` depends on Fonts, Images
 and PageModel),
 `UnitTests.Extensions.Documents.Fluent` (it renders through `Ave.Extensions.Documents`, which depends on Fluent),
-`UnitTests.Extensions.Documents.Html` (it renders through `Ave.Extensions.Documents`, which depends on Html) and
+`UnitTests.Extensions.Documents.Html` (it renders through `Ave.Extensions.Documents`, which depends on Html),
+`UnitTests.Extensions.Documents.Rdl` (it renders through `Ave.Extensions.Documents`, which depends on Rdl) and
 `UnitTests.Extensions.Documents.Architecture` (the family's rules, checked on the head build of every library
 together).
 
@@ -189,7 +190,8 @@ The tag names are the package ids without `Ave.Extensions.`, as for every packag
 | `documents-fluent` | `Ave.Extensions.Documents.Fluent` |
 | `documents` | `Ave.Extensions.Documents` |
 
-For the release of `0.1.0-preview.3`, use the order in "Release 0.1.0-preview.3 of the documents family" below.
+For the release of `0.1.0-preview.4`, use the order in "Release 0.1.0-preview.4 of the documents family" below
+(`0.1.0-preview.3` went out by "Release 0.1.0-preview.3 of the documents family").
 
 Release order, lowest layer first (the packages of one step can go in any order):
 
@@ -228,7 +230,8 @@ The new code of each upper package needs the new version of the lower ones, so t
 on nuget.org, then release the next step. The two new packages are in `Directory.Packages.props` with a placeholder
 minimum (`0.1.0-preview.2`, a version they never had); set it to their first version when they are released.
 
-For the release of `0.1.0-preview.3`, use the order in "Release 0.1.0-preview.3 of the documents family" below.
+For the release of `0.1.0-preview.4`, use the order in "Release 0.1.0-preview.4 of the documents family" below
+(`0.1.0-preview.3` went out by "Release 0.1.0-preview.3 of the documents family").
 
 1. `documents-fonts`, `documents-images`, `documents-graphics`;
 2. `documents-page-model` (its tests run in head mode);
@@ -256,7 +259,8 @@ Stage 3 adds three packages to the documents family:
 | `documents-css` | `Ave.Extensions.Documents.Css` | Core |
 | `documents-html` | `Ave.Extensions.Documents.Html` | Core, Html.Parsing, Css |
 
-For the release of `0.1.0-preview.3`, use the order in "Release 0.1.0-preview.3 of the documents family" below.
+For the release of `0.1.0-preview.4`, use the order in "Release 0.1.0-preview.4 of the documents family" below
+(`0.1.0-preview.3` went out by "Release 0.1.0-preview.3 of the documents family").
 
 They need a Core that has `TextPosition`, which M2 adds: `documents-core/0.1.0-preview.2` on nuget.org does not have
 it. So their first release is one wave of three steps:
@@ -283,27 +287,21 @@ The RDL front-end adds one package:
 |---|---|---|
 | `documents-rdl` | `Ave.Extensions.Documents.Rdl` | Core, Fonts, Images, DocumentModel |
 
-It is not released yet; `Directory.Packages.props` names it with a placeholder minimum (`0.1.0-preview.2`, a version
-it never had): set it to its first version when it is released. Its box generation needs a DocumentModel with
-`Placement` (the placed algorithm's model), which `documents-document-model/0.1.0-preview.3` does not have, and a Core
-with `TextPosition`, `ErrorMetadataKeys.Refusals` and `DiagnosticLimits.Aggregate`. So its first release is one wave:
-
-1. a new release of `documents-document-model` (and of `documents-layout`, which lays the placed boxes out), once
-   their minimum versions of the lower packages are on nuget.org;
-2. once they are on nuget.org, a pull request that raises their minimum versions in `Directory.Packages.props`, then
-   `documents-rdl`;
-3. once it is on nuget.org, a pull request that sets the minimum version of `Ave.Extensions.Documents.Rdl`, then
-   `documents` (the composition package, which holds `RdlRendering` and so depends on it).
+Its first release is `0.1.0-preview.4`, together with the other 16 packages of the family: use "Release 0.1.0-preview.4
+of the documents family" below. Its box generation needs a DocumentModel with `Placement` (the placed algorithm's
+model), which `documents-document-model/0.1.0-preview.3` does not have and `0.1.0-preview.4` has, and a Core with
+`TextPosition`, `ErrorMetadataKeys.Refusals` and `DiagnosticLimits.Aggregate`, which `0.1.0-preview.3` already has. An
+earlier plan gave it a wave of its own, in three steps with a pull request between them that raised the minimums. The
+wave of `0.1.0-preview.4` replaces that plan: every package goes out at the same version from one commit, so the
+minimums are raised once, before the wave.
 
 Its test project `UnitTests.Extensions.Documents.Rdl` runs in head mode (`TestInHeadMode`): its rendering tests use
 `Ave.Extensions.Documents`, which depends on the package under test.
 
-Until the wave is done, the CI job "Release mode (main only)" is red for `documents` and `documents-rdl` on `main`: in
-release mode they restore the placeholder minimum of the RDL package, or a DocumentModel without `Placement`.
-
 ## Both parts of M2 in one release wave
 
-For the release of `0.1.0-preview.3`, use the order in "Release 0.1.0-preview.3 of the documents family" below.
+For the release of `0.1.0-preview.4`, use the order in "Release 0.1.0-preview.4 of the documents family" below
+(`0.1.0-preview.3` went out by "Release 0.1.0-preview.3 of the documents family").
 
 The two sections above each give the order for their own packages. When both are released in one wave, this order
 is true for both (the packages of one step can go in any order):
@@ -324,7 +322,222 @@ The release note of this wave is `libs/documents/docs/release-notes/0.1.0-previe
 `libs/documents/docs/release-notes/0.1.0-preview.3-changes.md` has every break of the public surface against
 `0.1.0-preview.2` with what a caller writes instead, the changes a caller will see, and what is new.
 
+## Release 0.1.0-preview.4 of the documents family
+
+All 17 packages of the documents family are released as `0.1.0-preview.4`, from one commit on `main`: the merge
+commit of the pull request that raised the minimum versions of the documents packages in `Directory.Packages.props`
+to `0.1.0-preview.4`. They are the 16 packages of `0.1.0-preview.3` and `Ave.Extensions.Documents.Rdl`, whose first
+release this is. The wave is tags only: no pull request is needed between the levels.
+
+Why one pull request is enough. Only release mode (`UseRepoProjectReferences=false`) reads these minimums: there a
+package restores every documents package it uses at its minimum version, and its nuspec carries that version
+(`eng/PackageCheck` checks that it is exactly the minimum). The pull request checks build and test in head mode,
+where the references are project references and the minimums are not read, so they stay green. A release build of a
+tag restores only the packages of the levels below it, at `0.1.0-preview.4`. The API that the RDL front-end added to
+Core, Typesetting and DocumentModel is in that version, so no minimum has to be raised during the wave, and the
+three-step wave of "The RDL front-end of the documents family" is not needed.
+
+On `main`, the CI job "Release mode (main only)" is red for the documents packages from the merge until level 5 is on
+nuget.org: every documents library except Core, and the release-mode tests of every documents package except Core,
+restore a documents package at `0.1.0-preview.4`. Not level 6: that job builds the libraries and runs the release-mode
+tests, and none of them restores `Ave.Extensions.Documents` itself from nuget.org (the samples and their tests
+reference it as a project), so it needs the packages up to level 5 only. The job runs only on a push to `main`;
+publishing a level does not run it again. To see it green, wait until every package of level 5 is on nuget.org, open
+the last CI run of `main` in GitHub Actions and choose "Re-run failed jobs". Until then, read its log: only documents
+packages may fail there, because a new break in another family has the same colour.
+
+### The levels
+
+Every tag of a level can be pushed once every package of the level before is on nuget.org. The packages of one
+level can go in any order. "Needs" is what the release build restores from nuget.org: the documents packages the
+package depends on, and the ones its release-mode tests use. Eight test projects run in head mode and need nothing
+from nuget.org: those of Fonts, Images, PageModel, Render.Raster, Fluent, Html and Rdl, and
+`UnitTests.Extensions.Documents.Architecture` (see "Dependencies between our own packages"). The levels are those of
+`0.1.0-preview.3`, with `documents-rdl` in level 5 and `documents` needing it.
+
+| Level | Tag name | Package | Needs |
+|---|---|---|---|
+| 1 | `documents-core` | `Ave.Extensions.Documents.Core` | `Ave.Extensions.Functional` and `Ave.Extensions.ErrorPaths`, already on nuget.org |
+| 2 | `documents-fonts` | `Ave.Extensions.Documents.Fonts` | Core (its tests run in head mode) |
+| 2 | `documents-images` | `Ave.Extensions.Documents.Images` | Core (its tests run in head mode) |
+| 2 | `documents-graphics` | `Ave.Extensions.Documents.Graphics` | Core |
+| 2 | `documents-html-parsing` | `Ave.Extensions.Documents.Html.Parsing` | Core |
+| 2 | `documents-css` | `Ave.Extensions.Documents.Css` | Core |
+| 3 | `documents-page-model` | `Ave.Extensions.Documents.PageModel` | Core, Fonts, Images (its tests run in head mode) |
+| 4 | `documents-pdf` | `Ave.Extensions.Documents.Pdf` | Core; its tests use `Ave.Extensions.Documents.TestSupport`, which needs Fonts, Images and PageModel |
+| 4 | `documents-typesetting` | `Ave.Extensions.Documents.Typesetting` | Core, Fonts; its tests use TestSupport (Images, PageModel) |
+| 4 | `documents-document-model` | `Ave.Extensions.Documents.DocumentModel` | Core, Images; its tests use TestSupport (Fonts, PageModel) |
+| 4 | `documents-render-raster` | `Ave.Extensions.Documents.Render.Raster` | Core, Fonts, Images, Graphics, PageModel (its tests run in head mode) |
+| 5 | `documents-layout` | `Ave.Extensions.Documents.Layout` | Core, Fonts, PageModel, Typesetting, DocumentModel; its tests use TestSupport (Images) |
+| 5 | `documents-render-pdf` | `Ave.Extensions.Documents.Render.Pdf` | Core, Fonts, Images, PageModel, Pdf; its tests also use Typesetting |
+| 5 | `documents-fluent` | `Ave.Extensions.Documents.Fluent` | Core, Fonts, Images, DocumentModel (its tests run in head mode) |
+| 5 | `documents-html` | `Ave.Extensions.Documents.Html` | Core, Fonts, Html.Parsing, Css, DocumentModel (its tests run in head mode) |
+| 5 | `documents-rdl` | `Ave.Extensions.Documents.Rdl` | Core, Fonts, Images, DocumentModel (its tests run in head mode) |
+| 6 | `documents` | `Ave.Extensions.Documents` | Layout, Render.Pdf, Render.Raster, Fluent, Html, Rdl; its tests use TestSupport (Fonts, Images, PageModel) |
+
+### The commands per level
+
+Run every block in the same shell. First set the commit and the check, once:
+
+```shell
+git fetch origin
+commit=$(git rev-parse origin/main)
+git log -1 --format='%H %s' "$commit"
+check() {
+  for id in "$@"; do
+    lower=$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')
+    if curl -s "https://api.nuget.org/v3-flatcontainer/$lower/index.json" | grep -q '"0.1.0-preview.4"'; then
+      echo "$id: there"
+    else
+      echo "$id: NOT YET"
+    fi
+  done
+}
+```
+
+The line that `git log` prints must be the merge commit of the pull request that raised the minimums to
+`0.1.0-preview.4` (the same hash as on that pull request). If another pull request was merged after it, set the
+commit by hand: `commit=<hash of that merge commit>`. Every tag goes on this one commit. In a new shell, run the block
+again, but with `commit=<the hash you checked>` instead of the `git rev-parse` line.
+
+`check` takes package ids and prints one line per id: `there` when nuget.org gives `0.1.0-preview.4` to a restore,
+`NOT YET` otherwise. Push a level only when every package of the level before says `there`. Indexing can take a few
+minutes after the publish job is done (between 6 and 26 minutes in the first releases from this repository).
+
+Each pushed tag starts its own release run. When its build job is done, approve its publish job (environment
+`nuget`). The GitHub release of the tag follows its publish by itself.
+
+Level 1:
+
+```shell
+git tag documents-core/0.1.0-preview.4 "$commit"
+git push origin documents-core/0.1.0-preview.4
+```
+
+Before level 2:
+
+```shell
+check Ave.Extensions.Documents.Core
+```
+
+Level 2:
+
+```shell
+git tag documents-fonts/0.1.0-preview.4 "$commit"
+git tag documents-images/0.1.0-preview.4 "$commit"
+git tag documents-graphics/0.1.0-preview.4 "$commit"
+git tag documents-html-parsing/0.1.0-preview.4 "$commit"
+git tag documents-css/0.1.0-preview.4 "$commit"
+git push origin documents-fonts/0.1.0-preview.4 documents-images/0.1.0-preview.4 documents-graphics/0.1.0-preview.4 \
+  documents-html-parsing/0.1.0-preview.4 documents-css/0.1.0-preview.4
+```
+
+Before level 3:
+
+```shell
+check Ave.Extensions.Documents.Fonts Ave.Extensions.Documents.Images Ave.Extensions.Documents.Graphics \
+  Ave.Extensions.Documents.Html.Parsing Ave.Extensions.Documents.Css
+```
+
+Level 3:
+
+```shell
+git tag documents-page-model/0.1.0-preview.4 "$commit"
+git push origin documents-page-model/0.1.0-preview.4
+```
+
+Before level 4:
+
+```shell
+check Ave.Extensions.Documents.PageModel
+```
+
+Level 4:
+
+```shell
+git tag documents-pdf/0.1.0-preview.4 "$commit"
+git tag documents-typesetting/0.1.0-preview.4 "$commit"
+git tag documents-document-model/0.1.0-preview.4 "$commit"
+git tag documents-render-raster/0.1.0-preview.4 "$commit"
+git push origin documents-pdf/0.1.0-preview.4 documents-typesetting/0.1.0-preview.4 \
+  documents-document-model/0.1.0-preview.4 documents-render-raster/0.1.0-preview.4
+```
+
+Before level 5:
+
+```shell
+check Ave.Extensions.Documents.Pdf Ave.Extensions.Documents.Typesetting Ave.Extensions.Documents.DocumentModel \
+  Ave.Extensions.Documents.Render.Raster
+```
+
+Level 5:
+
+```shell
+git tag documents-layout/0.1.0-preview.4 "$commit"
+git tag documents-render-pdf/0.1.0-preview.4 "$commit"
+git tag documents-fluent/0.1.0-preview.4 "$commit"
+git tag documents-html/0.1.0-preview.4 "$commit"
+git tag documents-rdl/0.1.0-preview.4 "$commit"
+git push origin documents-layout/0.1.0-preview.4 documents-render-pdf/0.1.0-preview.4 \
+  documents-fluent/0.1.0-preview.4 documents-html/0.1.0-preview.4 documents-rdl/0.1.0-preview.4
+```
+
+Before level 6:
+
+```shell
+check Ave.Extensions.Documents.Layout Ave.Extensions.Documents.Render.Pdf Ave.Extensions.Documents.Fluent \
+  Ave.Extensions.Documents.Html Ave.Extensions.Documents.Rdl
+```
+
+Level 6:
+
+```shell
+git tag documents/0.1.0-preview.4 "$commit"
+git push origin documents/0.1.0-preview.4
+```
+
+At the end, `check Ave.Extensions.Documents` says `there` when the wave is done.
+
+### When a build job fails
+
+Nothing of that tag was released. Find the first error in the log of the build job; it is one of three cases.
+
+1. The restore failed with `NU1101` or `NU1102` for an `Ave.Extensions.Documents` package: the tag was pushed before
+   the packages of the level below were on nuget.org. Nothing is wrong with the commit or the tag; do not delete the
+   tag. Wait until `check` says `there` for every package of the level below, open that release run in GitHub
+   Actions and choose "Re-run failed jobs". The run builds the same tag on the same commit again.
+2. The package's own build, tests or package check failed, and `check` says `NOT YET` for this package. Fix the
+   problem on `main` in a pull request; the fix must not change a package that is already on nuget.org (that is
+   case 3). A repository admin deletes the tag (see "Rulesets for `main` and the release tags"):
+
+   ```shell
+   git push origin :refs/tags/<tag>
+   git tag -d <tag>
+   ```
+
+   Then set `commit=<hash of the merge commit of the fix>` and tag this package again, and every later tag too, on
+   the new commit. The tags already published stay where they are. The new commit is right for the later tags: a
+   release build takes the packages of the levels below from nuget.org at the minimums in
+   `Directory.Packages.props`, which the fix does not change, so they are the same on both commits; only the code
+   of the tagged package and its head-mode tests come from the commit, and on the old commit they would be the code
+   without the fix.
+3. A package that is already on nuget.org at `0.1.0-preview.4` turns out wrong. That version can never be used
+   again, so leave its tag, fix it on `main` and release it with a new version (`0.1.0-preview.5`).
+   The packages that depend on it get the fix only through a raised minimum in `Directory.Packages.props` (a pull
+   request once the new version is on nuget.org): stop the wave until then and tag the rest on that merge commit. A
+   package that depends on it and is already released needs a new version of its own as well.
+
+When the approval is refused or the publish job fails, see "What the release workflow does".
+
+The release note of this wave is `libs/documents/docs/release-notes/0.1.0-preview.4.md`; its detail page
+`libs/documents/docs/release-notes/0.1.0-preview.4-changes.md` has every change of the public surface against
+`0.1.0-preview.3` and the changes a caller will see.
+
 ## Release 0.1.0-preview.3 of the documents family
+
+This wave is done: the 16 packages went out as `0.1.0-preview.3` on 30 November 2026. For the release of
+`0.1.0-preview.4`, use "Release 0.1.0-preview.4 of the documents family" above; this section is the record of the wave
+before it.
 
 All 16 packages of the documents family are released as `0.1.0-preview.3`, from one commit on `main`: the merge
 commit of the pull request that raised the minimum versions of the documents packages in `Directory.Packages.props`
