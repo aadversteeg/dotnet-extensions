@@ -186,11 +186,14 @@ its content moved it, compared in single precision) with each body fill over the
 blocks and of the rectangle, the places of the items under the subreport, the rectangle's right edge and the rows of
 the `sub-empty-*` cases, every cell of every row and the item right of the table of the `sub-span-*` cases, and every
 fill of the `sub-empty-*`, `sub-span-*`, `sub-empty-rect-*` and `layout-*-hidden-right*` cases by the subreport
-layout model.
+layout model; and of the `data-iif-*` cases: every guard of `data-iif-guards` from its data (nothing for a
+zero, null or empty sum, else the percentage by the Decimal or the Double arithmetic and its print), that
+`IIf(True, X, X)` prints as X itself under every `Format`, that report language nl-NL changes only the separators
+(six date rows listed), and tables of the type of `IIf`'s condition, of `Or` and of the comparison with `Nothing`.
 
 It does not check: Kerning by font (fonts of the machine), Drawing, Break places, Spaces other than the trailing space,
 Line breaks, Clip, the default alignment of numbers, the width of bold italic, Mixed sizes, the rest of "The PDF"
-(version, fonts, operators, the glyph-number font), the other values of `data-null-decimal`, and nothing of "What
+(version, fonts, operators, the glyph-number font), the other values of `data-null-decimal`, and nothing else of "What
 the reference prints" (the other `data-*` cases, `texts.txt`, `warnings.txt`, `error.txt`); of the page cases not
 the strokes, the drawing order, the clips of single items, `page-zindex`, the shapes drawn beyond the cut of the
 body area (what a page draws of a box past its edges: see "An item that crosses a page end"), and the messages of
@@ -274,7 +277,9 @@ form of `make-data-cases.py`), `make-table-page-cases.py` the table and page cas
 `make-acceptance-cases.py` small cases of what real reports showed and the others did not (`text-digit-space*`,
 `text-space-further`, `text-space-only-lines`, `text-break-*`, `page-body-hair-*`, `text-trailing-break*`, `sub-empty-*`, `sub-span-*`,
 `layout-*-hidden-right*`), `make-wide-body-cases.py` the bodies written wider than the printable width whose content
-ends narrower or wider (`page-body-sub-*`, and `page-body-wide-*` but `-little`, `-full` and `-high`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
+ends narrower or wider (`page-body-sub-*`, and `page-body-wide-*` but `-little`, `-full` and `-high`),
+`make-iif-cases.py` the cases of `IIf`, `Nothing`, `Or` and `=` in a value (`data-iif-*`, in the form of
+`make-data-cases.py`); none writes `schema-2008-prints`. Run them again after a change and measure again. A text case is one page of Lato
 textboxes; the body starts at the page margin, 20 pt from the top left.
 
 A layout case is one A4 page with a body 480 pt wide. Every item has a background colour of its own (or a border),
@@ -503,6 +508,12 @@ of the layout cases.
 | `sub-empty-rect-right`, `-right-two`, `-under` (each also `-consume-false`) | a rectangle with a box N, the subreport without rows (120 to 270) and a box P under them, and: Q right of the subreport (280 to 330, rectangle 360); Q and Z right of Q (340 to 360, rectangle 380); W under the subreport reaching past it (200 to 300, rectangle 300); a box X right of the rectangle |
 | `layout-rect-hidden-right`, `-consume-false`, `-item` | a rectangle of 300 with N, M (120 to 220) and H (160 to 270) hidden by an expression, the rightmost child, X right of it; `-item`: 360 wide with Q right of H |
 | `sub-empty-list-right`, `-consume-false` | a list block of 360 with N, the subreport without rows, Q right of it (280 to 330), M and P; X right of the list |
+| `data-iif-guards`, `-report-nl-nl` | the two guards against a division by a zero sum (`IIf(Sum(A) = 0, Nothing, ...)` and the difference of two percentages guarded by `... = 0 Or ... = 0`) over Decimal, Double and Int32 fields whose sum of A is 0, 3, 4, of nulls only and of no rows, each under `f2` with run language nl-NL and en-US and without `Format` |
+| `data-iif-branches`, `-report-nl-nl` | `IIf(D = 0, Nothing, A / D)` with D a Decimal, Double and Int32 zero; failing branches not taken and a failing condition; `IIf(True, X, X)` and X itself under `f2`, `n2`, `0.00`, `d` and no `Format` for six types; branches of two types under a division; `IIf` in arithmetic, in `&`, in `CStr`, nested; conditions of each type; a comparison and an `IIf` as `Hidden` beside the same as a value |
+| `data-iif-nothing`, `-report-nl-nl` | fields of each type (null, zero, empty, not) against `Nothing`; `Nothing` beside Decimal, Int32 and Double fields in `*`, `+`, `-`, `/` and `&`; a null Decimal times 100 |
+| `data-iif-constants`, `-report-nl-nl` | expressions of constants only: `=Nothing` under each `Format`, in arithmetic, `&` and `=`; `Or` of Booleans, numbers and `Nothing`; precedence of `Or`; `IIf` on constant conditions |
+| `data-iif-compare-or`, `-report-nl-nl` | `=` in a value for numbers of three types, strings, dates, a numeric and a non-numeric string against a number, under `f2` and run language nl-NL; `Or` of Boolean fields, of numbers, with a null, a string, a failing operand; `Or` against `=`, `+`, `*`, `&` and `Not` without brackets |
+| `data-iif-in-sum` | `Sum(IIf(A = 0, 1, A), ...)` over Decimal zeros, Decimals 2.00 and 1.00, and Int32 zeros |
 | `data-parameter-not-nullable-null`, `data-parameter-not-blank-empty`, `data-background-transparent`, `data-hidden-integer`, `data-hidden-error`, `data-row-hidden-error`, `data-lexical-spaces`, `data-body-field-two`, `data-filter-mismatch`, `data-parameter-undeclared`, `data-parameter-missing`, `data-dataset-missing`, `data-constant-overflow`, `data-filter-constant-int32`, `-int64`, `-decimal`, `page-zindex-negative`, `data-group-key-int64-double`, `data-group-key-double-int64`, `data-group-key-double-decimal`, `data-group-key-decimal-double` | refusals (`"fails": "<fragment>"`): the exceptions are in `measured/<case>.error.txt` |
 
 ## What the reference does
@@ -1541,8 +1552,8 @@ every fill and stroke from these rules (class `SubLayout`).
 The text each data case prints is in `measured/<case>.texts.txt`, its warnings in `measured/<case>.warnings.txt`, a
 refusal in `measured/<case>.error.txt`. One sentence per rule, with the case that shows it. "Prints nothing" means the
 box has no record in `texts.txt`. The expressions of these cases stay inside one subset: field and parameter
-references, `First`, `Sum`, `CountRows`, `CStr`, `& + - * / =`, `Not`, brackets, string and whole-number constants,
-`vbNewLine`, `vbCrLf`; no unary minus; a table has at most one member with a `Group` (the detail group, or one group
+references, `First`, `Sum`, `CountRows`, `CStr`, `IIf`, `& + - * / =` (`=` also in a value, not only in `Hidden`),
+`Not`, `Or`, brackets, string and whole-number constants, the constant `Nothing`, `vbNewLine`, `vbCrLf`; no unary minus; a table has at most one member with a `Group` (the detail group, or one group
 on one field whose children are static rows). Beyond that subset, `data-guessed-values`, `data-currency-key-kinds`
 and `data-group-key-*` group on a sum of three or four fields, and `data-guessed-values` hides a box by the constant
 `=True`; the engine's reader takes both.
@@ -1813,3 +1824,84 @@ in en-US: `data-numeric-strings`, `data-not-kinds`, `data-date-operators`).
   not `"05"`; `abc` keeps `ABC` and `abc`, ignoring case), against an Int32, Int64 or Decimal field the whole
   rendering fails ("Cannot compare data of types System.Int32 and System.String", `System.Int64`, `System.Decimal`)
   (`data-filter-constant-*`).
+
+### `IIf`, `Nothing`, `Or` and `=` in a value (`data-iif-*`)
+
+Every case but `data-iif-in-sum` also prints as `<case>-report-nl-nl`; the report language changes only the
+separators of the rows whose text run has no `Language`, and the date prints (`3/15/2026` and `15-3-2026`; `0.00` on
+a DateTime prints `0.00` in both languages, its `.` a literal).
+Fields: A and B per dataset; "Decimal 3" means a Decimal field holding 3, and so on.
+
+- The guards print nothing when the guarded sum is 0, holds only nulls or has no rows, also under `f2`: the box is
+  empty, not `0,00`; the second guard prints nothing when either sum is such. Otherwise, over Decimal fields (A 2.00
+  and 1.00, B 1.00 and 0.00), the first guard prints `66,67` (`f2`, run language nl-NL), `66.67` (en-US) and without
+  `Format` `66.666666666666666666666666670` (report nl-NL: `66,666666666666666666666666670`); the difference of 75 %
+  and that prints `8,33`, `8.33` and `8.333333333333333333333333330`. Over Double and Int32 fields (a `Sum` of Int32
+  is a Double) they print `66,67`, `66.67`, `66.6666666666667` and `8,33`, `8.33`, `8.33333333333334`
+  (`data-iif-guards`). The Decimal digits are the .NET decimal arithmetic: 2.00 / 3.00 is
+  `0.6666666666666666666666666667`, times 100 keeps 27 decimals (28 do not fit 96 bits), 3.00 / 4.00 is 0.75; the
+  Double digits are the Double arithmetic (75 − 66.666666666666657).
+- `IIf` evaluates its condition and both branches before it takes one: `IIf(D = 0, Nothing, A / D)` with D a
+  Decimal zero prints `#Error` (`rsRuntimeErrorInExpression` "Attempted to divide by zero"); with a Double or an Int32
+  zero it prints nothing (A / D is `∞`, no error, and is left). A failing branch that is not taken makes the whole
+  `IIf` fail: `IIf(True, 1, Text + 7)` and `IIf(False, Text + 7, 1)` with Text `abc` print `#Error` ("Input string was
+  not in a correct format"), `IIf(True, 1, DecSeven / DecZero)` `#Error`, `IIf(True, 1, IntSeven / IntZero)` `1`; a
+  failing condition prints `#Error` (`data-iif-branches`). So in the guards it is the inner `IIf(... = 0, 1, Sum(...))`
+  that keeps the division away from a Decimal zero, not the outer `IIf`.
+- `IIf` gives the value of the branch it takes, with its type: under `f2`, `n2`, `0.00`, `d` and no `Format` it prints
+  what that branch prints alone (Decimal 1234.5: `1234.50`, `1,234.50`, `1234.50`, `#Error`, `1234.5`; Int32 1234:
+  `1234.00`, `1,234.00`, `1234.00`, `1234`, `1234`; a String and a Boolean as they are; a DateTime `02`, `n2`, `0.00`,
+  `3/15/2026`, `3/15/2026 2:30:05 PM`), and a `Nothing` branch prints nothing under every `Format`
+  (`data-iif-branches`). `Format` `d` on a Decimal or a Double prints `#Error` with the warning `rsInvalidFormatString`
+  ("Format specifier was invalid"), on an Int32 the number, on a DateTime the short date.
+- Branches of two types: the branch taken decides the type of what follows. `IntSeven / IIf(True, 3, DecThree)`
+  divides Int32 by Int32 as Double (`2.33333333333333`), `IntSeven / IIf(False, 3, DecThree)` as Decimal
+  (`2.3333333333333333333333333333`); a Decimal divided by either prints 28 decimals, a Double by either 15 digits,
+  `7 / IIf(True, 3, DecThree)` `2.33333333333333`; `IIf(False, 3, DecThree)` alone prints `3`. In the guards over
+  Decimal fields with a zero sum the inner `IIf` gives the Int32 1, and Decimal / Int32 divides as Decimal.
+- In arithmetic, `&` and `CStr` an `IIf` is its value: `IIf(True, Dec, 0) * 100` prints `123450.0` (`f2` nl-NL
+  `123450,00`), `+ 1` `1235.5`, `& "|"` `1234.5|`, `CStr(...)` `1234.5`; `IIf(True, Nothing, 1) * 100` prints `0`,
+  `+ 1` `1`, `& "|"` `|`, `CStr(...) & "|"` `|`; `IIf(False, 1, IIf(True, 2, 3))` prints `2`, an `IIf` as the
+  condition of an `IIf` works (`data-iif-branches`). Inside `Sum` the reference takes it: `Sum(IIf(A = 0, 1, A))` over
+  two Decimal zeros prints `2` (an Int32 1 per row), over Decimals 2.00 and 1.00 `3.00`, over two Int32 zeros `2`
+  (`data-iif-in-sum`).
+- The condition: a Boolean as it is; a number is true unless it is zero (Int32 1, -1, 2, Decimal 0.5 and Double 0.5
+  give `yes`, Int32 0 and Decimal 0.00 `no`); a string is read as a Boolean or a number (`"True"` and `"12"` `yes`,
+  `"0"` `no`, `"abc"` and `""` `#Error`, "Input string was not in a correct format"); a null of any type and the
+  constant `Nothing` are false; a DateTime prints `#Error` ("Conversion from type 'Date' to type 'Boolean' is not
+  valid"). Constant conditions give the same (`data-iif-branches`, `data-iif-constants`). Unlike `Hidden`, where an
+  Int32 makes the whole rendering fail (`data-hidden-integer`), the condition of `IIf` takes a number.
+- `Nothing` as the value prints nothing under `f2`, `n2`, `0.00`, `d`, no `Format` and run language nl-NL; `Nothing &
+  "|"` prints `|`. In arithmetic `Nothing` is a zero of the other operand's type: `Nothing * 100` prints `0`, `Nothing +
+  1` `1`, `1 / Nothing` `∞`, `Nothing - Nothing` `0`; beside a Decimal it is a Decimal zero: `DecSeven / Nothing`
+  prints `#Error` ("Attempted to divide by zero"), `Nothing * DecSeven` `0` (`f2` nl-NL `0,00`), `Nothing - DecSeven`
+  `-7`; `IntSeven / Nothing` and `DblSeven / Nothing` print `∞`. A null field is the same: `DecNull * 100` prints `0`
+  and under `f2` `0,00`, so only a value that is itself `Nothing` (or null) leaves the box empty
+  (`data-iif-constants`, `data-iif-nothing`).
+- `=` with `Nothing`: `Nothing = 0`, `Nothing = ""` and `Nothing = Nothing` print `True`; a field against `Nothing` is
+  `True` when the field is null (Decimal, Int32, String, DateTime, Boolean), 0 (Decimal 0.00, Int32, Double), `""` or
+  false, and `False` for `"abc"` and a DateTime; `IIf(DecNull = 0, Nothing, 1)` prints nothing, `IIf(DecNull =
+  Nothing, 1, 2)` `1`. The sentences on null fields already said that a null equals a null, 0 and `""`, counts as 0 in
+  `+` and as the divisor (`7 / null` prints `∞`), joins as `""` and, against a Boolean or a DateTime that is not null,
+  is `False`; the constant `Nothing` follows the same rules (`data-iif-nothing`, `data-iif-constants`).
+- `=` in a value prints `True` or `False`, also under `Format` `f2`, under run language nl-NL and with report
+  language nl-NL (never `Waar` or `Onwaar`): Decimal 0.00 = Int32 0, Double 0 = Int32 0, Decimal 0.00 = Double 0 and
+  Decimal 7 = Int32 7 print `True`, Decimal 7 = Int32 0 `False`, `abc` = `ABC` `False`, a DateTime against itself
+  `True`, `"12"` = Int32 12 `True`, `"abc"` = Int32 0 `#Error` (`data-iif-compare-or`), as "Operators and types" says
+  for the other operand pairs.
+- `Or` of two Booleans is the logical or (`True Or False` `True`, `False Or False` `False`, for fields and
+  constants); with a number it works bit by bit, a Boolean then counting as -1 or 0: `1 Or 2` prints `3` (an Int32:
+  `f2` nl-NL `3,00`), 12 Or 3 `15`, Decimal 3 Or Int32 12 `15`, Boolean true Or 2 `-1`, false Or 2 `2`. `Nothing` and a
+  null count as false or 0: `Nothing Or True` `True`, `Nothing Or False` and null Boolean `Or` false `False`, null
+  Int32 `Or` 2 `2`. A string is read as a Boolean or a number: true `Or "True"` `True`, false `Or "12"` `True`, true
+  `Or "abc"` `#Error`. Both operands are evaluated: true `Or` a failing comparison, the reverse, and true `Or` a
+  Decimal divided by a Decimal zero print `#Error` (`data-iif-compare-or`, `data-iif-constants`).
+- Precedence: arithmetic and `&` before `=`, `=` before `Not`, `Not` before `Or`: `0 = 0 Or 1 = 0` prints `True`,
+  `2 Or 1 = 1` `-1` (2 Or True), `1 = 1 Or 2` `-1`, `1 + 1 = 2 Or False` `True`, `1 & 2 Or 1` `13`, Int32 1 `Or` 2 + 4
+  `7`, 1 `Or` 2 * 4 `9`, 1 `Or` 2 `& "|"` `#Error` (1 Or `"2|"`), `Not` false `Or` false `True`, `Not` 1 `Or` 2 `-2`.
+  So the second guard's condition `Sum(A, R2) = 0 Or Sum(A, R1) = 0` is true when either sum is zero
+  (`data-iif-compare-or`, `data-iif-constants`).
+- A comparison gives the same Boolean in `Hidden` as in a value: Decimal 0.00 = Int32 0 prints `True` and hides its
+  box, `abc` = `ABC` prints `False` and shows it, and an `IIf` that gives true hides it (`data-iif-branches`). The
+  sentences on `Hidden` said only that a Boolean decides, a null shows the item and an Int32 or a failure makes the
+  rendering fail; with these cases a comparison in `Hidden` and in a value are known to agree.

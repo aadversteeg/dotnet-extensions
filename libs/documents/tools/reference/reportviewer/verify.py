@@ -4075,7 +4075,7 @@ def iif_rows(case):
     with open(os.path.join(MEASURED, case + ".texts.txt"), encoding="utf-8") as file:
         for line in file:
             page, left, top, text = line.rstrip("\n").split(" ", 3)
-            (values if float(left) > iif.data.LABEL_WIDTH else labels)[(int(page), round(float(top), 1))] = text
+            (values if float(left) > iif.data.LABEL_WIDTH else labels)[(int(page), top)] = text
     return {label: values.get(key) for key, label in labels.items()}
 
 
@@ -4139,7 +4139,7 @@ class NetDecimal:
 
 def fixed(text, decimals):
     """A number's print with `decimals` decimals, a midpoint away from zero (Format f2)."""
-    return str(decimal.Decimal(text).quantize(decimal.Decimal(1).scaleb(-decimals), rounding=decimal.ROUND_HALF_UP))
+    return str(decimal.Decimal(text).quantize(decimal.Decimal(1).scaleb(-decimals), decimal.ROUND_HALF_UP))
 
 
 def double_text(value):
