@@ -468,6 +468,58 @@ public class EvaluationRuleTests
         Texts(Evaluated(text, new RdlData { Parameters = [new RdlParameter("T", "t")] })).Should().Equal("head t", "body");
     }
 
+    // ---- IIf and Or wherever an expression stands -----------------------------------------------------------------
+
+    private static string Filter(string expression, string value) =>
+        $"<Filters><Filter><FilterExpression>{expression.Replace("&", "&amp;", StringComparison.Ordinal)}</FilterExpression><Operator>Equal</Operator><FilterValues><FilterValue>{value}</FilterValue></FilterValues></Filter></Filters>";
+
+    [Theory]
+    [InlineData("=IIf(Fields!Qty.Value = 2 Or Fields!Qty.Value = 6, \"keep\", \"drop\")", "keep", "2/8")]
+    [InlineData("=Fields!Kind.Value", "=IIf(False, \"a\", \"b\")", "3/9")]
+    [InlineData("=Fields!Qty.Value = 1 Or Fields!Qty.Value = 4", "=True", "2/5")]
+    [InlineData("=Fields!Qty.Value", "=IIf(True, 3, 4) Or 2", "1/3")]
+    public void IIf_and_Or_in_a_filter_expression_and_value(string expression, string value, string expected)
+    {
+        var text = Report(Tablix(Row(Cell("=CountRows() & \"/\" & Sum(Fields!Qty.Value)", "C")), Static, Filter(expression, value)), LinesDataSet);
+        Texts(Evaluated(text, With(Six))).Should().Equal(expected);
+    }
+
+    [Fact]
+    public void IIf_and_Or_in_a_row_hidden()
+    {
+        var member = "<TablixMember><Group Name=\"Details\" />" + Hidden("=IIf(Fields!Qty.Value = 4 Or Fields!Kind.Value = \"a\", True, False)") + "</TablixMember>";
+        var text = Report(Tablix(Row(Cell("=Fields!Qty.Value", "D")), member), LinesDataSet);
+        Texts(Evaluated(text, With(Six))).Should().Equal("2", "1", "6");
+    }
+
+    [Theory]
+    [InlineData("=IIf(Fields!Qty.Value = 2 Or Fields!Qty.Value = 6, \"x\", \"y\")", "b=8", "a=13")]
+    [InlineData("=Fields!Qty.Value = 2 Or Fields!Qty.Value = 6", "b=8", "a=13")]
+    public void IIf_and_Or_in_a_group_expression(string expression, string first, string second)
+    {
+        var text = Report(Tablix(Row(Cell("=First(Fields!Kind.Value) & \"=\" & Sum(Fields!Qty.Value)", "G")), Group(expression, Static)), LinesDataSet);
+        Texts(Evaluated(text, With(Six))).Should().Equal(first, second);
+    }
+
+    [Fact]
+    public void IIf_and_Or_in_a_subreport_parameter()
+    {
+        var text = Report("<Subreport Name=\"S\"><ReportName>Lines</ReportName><Parameters><Parameter Name=\"Choice\"><Value>=IIf(Sum(Fields!Qty.Value) = 21, \"yes\", \"no\")</Value></Parameter><Parameter Name=\"Either\"><Value>=False Or Sum(Fields!Qty.Value) = 21</Value></Parameter></Parameters></Subreport>", LinesDataSet);
+        var parameters = string.Concat(new[] { "Choice", "Either" }.Select(name => $"<ReportParameter Name=\"{name}\"><DataType>String</DataType></ReportParameter>"));
+        var definition = Read(Report(Box("=Parameters!Choice.Value & \"|\" & Parameters!Either.Value", name: "P"), $"<ReportParameters>{parameters}</ReportParameters>"));
+        var evaluation = EvaluationTests.Evaluate(text, With(Six) with { Subreports = [new RdlSubreport("Lines", definition, [])] });
+        var subreport = (RdlEvaluatedSubreport)evaluation.Result.Value.Body[0];
+        subreport.Parameters.Should().Equal(new RdlEvaluatedParameter("Choice", "yes"), new RdlEvaluatedParameter("Either", true));
+        evaluation.Warnings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void IIf_and_Or_in_a_page_header_with_a_parameter()
+    {
+        var text = Report(Box("body"), "<ReportParameters><ReportParameter Name=\"T\"><DataType>String</DataType></ReportParameter></ReportParameters><Page><PageHeader><Height>1in</Height><ReportItems>" + Box("=IIf(Parameters!T.Value = \"t\", \"head\", \"other\") & (False Or Parameters!T.Value = \"t\")", name: "H") + "</ReportItems></PageHeader></Page>");
+        Texts(Evaluated(text, new RdlData { Parameters = [new RdlParameter("T", "t")] })).Should().Equal("headTrue", "body");
+    }
+
     [Fact]
     public void Runs_print_in_their_own_language_and_a_failing_run_leaves_the_others_not_measured()
     {
