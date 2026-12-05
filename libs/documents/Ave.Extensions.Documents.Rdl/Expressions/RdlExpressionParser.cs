@@ -11,10 +11,11 @@ internal sealed record RdlExpressionProblem(ErrorCode Code, string Message, stri
 
 /// <summary>
 /// The parser of the expression subset: constants, <c>Fields!Name.Value</c>, <c>Parameters!Name.Value</c>, the calls
-/// <c>First</c>, <c>Sum</c>, <c>CountRows</c> and <c>CStr</c>, unary <c>Not</c> and the binary operators <c>*</c> <c>/</c>
-/// <c>+</c> <c>-</c> <c>&amp;</c> <c>=</c>, with brackets. Visual Basic's meaning: names are not case-sensitive, line breaks
-/// and tabs are white space, and the operators bind as Visual Basic binds them (multiplication and division, then
-/// addition and subtraction, then concatenation, then comparison, then <c>Not</c>; left to right). The first problem of an
+/// <c>First</c>, <c>Sum</c>, <c>CountRows</c>, <c>CStr</c> and <c>IIf</c>, unary <c>Not</c> and the binary operators <c>*</c>
+/// <c>/</c> <c>+</c> <c>-</c> <c>&amp;</c> <c>=</c> <c>Or</c>, with brackets. Visual Basic's meaning: names are not
+/// case-sensitive, line breaks and tabs are white space, and the operators bind as Visual Basic binds them (multiplication
+/// and division, then addition and subtraction, then concatenation, then comparison, then <c>Not</c>, then <c>Or</c>; left
+/// to right). The first problem of an
 /// expression is reported at its place; the parser does not go on after it.
 /// </summary>
 internal sealed class RdlExpressionParser
@@ -42,11 +43,12 @@ internal sealed class RdlExpressionParser
 
     // Visual Basic's operator precedence, highest binding last (the Visual Basic language reference, "Operator Precedence").
     private const int PrecedenceNone = 0;
-    private const int PrecedenceNot = 1;
-    private const int PrecedenceRelational = 2;
-    private const int PrecedenceConcatenate = 3;
-    private const int PrecedenceAdd = 4;
-    private const int PrecedenceMultiply = 5;
+    private const int PrecedenceOr = 1;
+    private const int PrecedenceNot = 2;
+    private const int PrecedenceRelational = 3;
+    private const int PrecedenceConcatenate = 4;
+    private const int PrecedenceAdd = 5;
+    private const int PrecedenceMultiply = 6;
 
     private readonly string _text;
     private readonly Func<int, TextPosition> _positionOf;
@@ -336,6 +338,11 @@ internal sealed class RdlExpressionParser
             }
         }
 
+        if (Is(token, "Or"))
+        {
+            return (RdlBinaryOperator.Or, PrecedenceOr);
+        }
+
         if (token.Kind == Kind.Name && IsRefusedOperatorWord(token.Text))
         {
             throw Problem(RdlErrorCodes.Unsupported.Expression, $"The operator '{InputQuote.Of(token.Text)}' is outside the expression subset.", token.Text, token.Start);
@@ -346,7 +353,7 @@ internal sealed class RdlExpressionParser
 
     private static readonly HashSet<string> RefusedOperatorWords = new(StringComparer.OrdinalIgnoreCase)
     {
-        "And", "AndAlso", "Or", "OrElse", "Xor", "Mod", "Like", "Is", "IsNot",
+        "And", "AndAlso", "OrElse", "Xor", "Mod", "Like", "Is", "IsNot",
     };
 
     private static bool IsRefusedOperatorWord(string word) => RefusedOperatorWords.Contains(word);
@@ -466,7 +473,7 @@ internal sealed class RdlExpressionParser
             return new RdlStringLiteral(position, "\r\n");
         }
 
-        if (IsRefusedOperatorWord(name.Text) || Is(name, "Not"))
+        if (IsRefusedOperatorWord(name.Text) || Is(name, "Not") || Is(name, "Or"))
         {
             throw Unexpected(name);
         }
@@ -474,6 +481,11 @@ internal sealed class RdlExpressionParser
         if (Peek.Kind == Kind.Bang)
         {
             return ParseCollection(name, position);
+        }
+
+        if (Peek.Kind == Kind.Open && Is(name, "IIf"))
+        {
+            return ParseIIf(name, position);
         }
 
         if (Peek.Kind == Kind.Open && Function(name.Text) is { } function)
@@ -553,9 +565,23 @@ internal sealed class RdlExpressionParser
         return isFields ? new RdlFieldReference(position, member.Text) : new RdlParameterReference(position, member.Text);
     }
 
-    private RdlExpression ParseCall(Token name, TextPosition position, RdlFunction function)
+    /// <summary><c>IIf(condition, whenTrue, whenFalse)</c>: exactly three arguments, as Visual Basic's function takes.</summary>
+    private RdlExpression ParseIIf(Token name, TextPosition position)
     {
-        var open = Take();
+        Take();
+        var (arguments, close) = ParseArguments();
+        if (arguments.Count != 3)
+        {
+            var at = arguments.Count > 3 ? arguments[3].Start : close;
+            throw Problem(RdlErrorCodes.Invalid.Expression, $"{name.Text} takes three arguments: a condition, the value when it is true and the value when it is false.", at.Kind == Kind.Close ? name.Text : at.Text, at.Start);
+        }
+
+        return Deeper(new RdlIIf(position, arguments[0].Expression, arguments[1].Expression, arguments[2].Expression), name, arguments[0].Expression, arguments[1].Expression, arguments[2].Expression);
+    }
+
+    /// <summary>The arguments of a call after its opening bracket, up to and with its closing bracket.</summary>
+    private (List<(RdlExpression Expression, Token Start)> Arguments, Token Close) ParseArguments()
+    {
         var arguments = new List<(RdlExpression Expression, Token Start)>();
         if (Peek.Kind != Kind.Close)
         {
@@ -573,7 +599,13 @@ internal sealed class RdlExpressionParser
             }
         }
 
-        var close = Expect(Kind.Close);
+        return (arguments, Expect(Kind.Close));
+    }
+
+    private RdlExpression ParseCall(Token name, TextPosition position, RdlFunction function)
+    {
+        var open = Take();
+        var (arguments, close) = ParseArguments();
         var (least, most) = function switch
         {
             RdlFunction.CountRows => (0, 1),

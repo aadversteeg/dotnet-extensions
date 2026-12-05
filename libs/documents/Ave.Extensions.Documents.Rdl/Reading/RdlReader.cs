@@ -447,6 +447,8 @@ internal sealed partial class RdlReader
                 return ($"A field in a page header or footer is outside the expression subset: it takes constants and parameters there.", field.Name, field.Position);
             case RdlNot not:
                 return FirstOutOfPlace(not.Operand, insideAggregate);
+            case RdlIIf iif:
+                return FirstOutOfPlace(iif.Condition, insideAggregate) ?? FirstOutOfPlace(iif.WhenTrue, insideAggregate) ?? FirstOutOfPlace(iif.WhenFalse, insideAggregate);
             case RdlBinary binary:
                 return FirstOutOfPlace(binary.Left, insideAggregate) ?? FirstOutOfPlace(binary.Right, insideAggregate);
             default:

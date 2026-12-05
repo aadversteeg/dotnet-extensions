@@ -37,6 +37,7 @@ public class ExpressionTests
             RdlFieldReference field => $"F:{field.Name}",
             RdlParameterReference parameter => $"P:{parameter.Name}",
             RdlCall call => $"{call.Function}({(call.Argument is null ? string.Empty : Shape(call.Argument))}{(call.Scope is null ? string.Empty : $"@{call.Scope}")})",
+            RdlIIf iif => $"IIf({Shape(iif.Condition)}, {Shape(iif.WhenTrue)}, {Shape(iif.WhenFalse)})",
             RdlNot not => $"(Not {Shape(not.Operand)})",
             RdlBinary binary => $"({Shape(binary.Left)} {Symbol(binary.Operator)} {Shape(binary.Right)})",
             _ => "?",
@@ -50,6 +51,7 @@ public class ExpressionTests
             RdlBinaryOperator.Add => "+",
             RdlBinaryOperator.Subtract => "-",
             RdlBinaryOperator.Concatenate => "&",
+            RdlBinaryOperator.Or => "Or",
             _ => "=",
         };
 
@@ -74,6 +76,11 @@ public class ExpressionTests
     [InlineData("=CountRows(\"Lines\")", "CountRows(@Lines)")]
     [InlineData("=CStr(1)", "CStr(1)")]
     [InlineData("=Not True", "(Not True)")]
+    [InlineData("=IIf(True, 1, 2)", "IIf(True, 1, 2)")]
+    [InlineData("=iif(Sum(Fields!Amount.Value) = 0, Nothing, 1 / Sum(Fields!Amount.Value))", "IIf((Sum(F:Amount) = 0), Nothing, (1 / Sum(F:Amount)))")]
+    [InlineData("=IIf(False, 1, IIf(True, 2, 3))", "IIf(False, 1, IIf(True, 2, 3))")]
+    [InlineData("=True Or False", "(True Or False)")]
+    [InlineData("=1 oR 2", "(1 Or 2)")]
     public void Constants_references_and_calls(string expression, string shape) =>
         Shape(Parsed(expression)).Should().Be(shape);
 
@@ -92,6 +99,15 @@ public class ExpressionTests
     [InlineData("=1 = Not 2 = 3", "(1 = (Not (2 = 3)))")]
     [InlineData("=Not Not True", "(Not (Not True))")]
     [InlineData("=((1))", "1")]
+    [InlineData("=0 = 0 Or 1 = 0", "((0 = 0) Or (1 = 0))")]
+    [InlineData("=2 Or 1 = 1", "(2 Or (1 = 1))")]
+    [InlineData("=1 & 2 Or 1", "((1 & 2) Or 1)")]
+    [InlineData("=1 Or 2 * 4", "(1 Or (2 * 4))")]
+    [InlineData("=1 Or 2 & \"|\"", "(1 Or (2 & \"|\"))")]
+    [InlineData("=Not False Or False", "((Not False) Or False)")]
+    [InlineData("=Not 1 Or 2", "((Not 1) Or 2)")]
+    [InlineData("=1 Or 2 Or 4", "((1 Or 2) Or 4)")]
+    [InlineData("=1 Or Not 2", "(1 Or (Not 2))")]
     public void Operators_bind_as_in_Visual_Basic(string expression, string shape) =>
         Shape(Parsed(expression)).Should().Be(shape);
 
@@ -103,7 +119,10 @@ public class ExpressionTests
         Shape(Parsed(expression)).Should().Be(shape);
 
     [Theory]
-    [InlineData("=IIf(True, 1, 2)", "IIf", 1)]
+    [InlineData("=Switch(True, 1)", "Switch", 1)]
+    [InlineData("=Choose(1, 2)", "Choose", 1)]
+    [InlineData("=IsNothing(1)", "IsNothing", 1)]
+    [InlineData("=If(True, 1, 2)", "If", 1)]
     [InlineData("=Format(1, \"0\")", "Format", 1)]
     [InlineData("=Globals!PageNumber", "Globals!PageNumber", 1)]
     [InlineData("=User!UserID", "User!UserID", 1)]
@@ -131,7 +150,6 @@ public class ExpressionTests
     [InlineData("=1 <= 2", "<=", 3)]
     [InlineData("=1 >= 2", ">=", 3)]
     [InlineData("=True And False", "And", 6)]
-    [InlineData("=True Or False", "Or", 6)]
     [InlineData("=True AndAlso False", "AndAlso", 6)]
     [InlineData("=True OrElse False", "OrElse", 6)]
     [InlineData("=True Xor False", "Xor", 6)]
@@ -178,6 +196,11 @@ public class ExpressionTests
     [InlineData("=Not", 4)]
     [InlineData("=99999999999999999999", 1)]
     [InlineData("=1 * And", 5)]
+    [InlineData("=1 * Or", 5)]
+    [InlineData("=Or 1", 1)]
+    [InlineData("=IIf(True, 1)", 12)]
+    [InlineData("=IIf(True, 1, 2, 3)", 17)]
+    [InlineData("=IIf()", 5)]
     public void Text_that_is_no_expression_is_invalid(string expression, int index)
     {
         var problem = Refused(expression);
@@ -199,10 +222,22 @@ public class ExpressionTests
     }
 
     [Fact]
+    public void IIf_nested_past_the_limit_is_refused_and_below_it_parses()
+    {
+        static string Nested(int depth) => "=" + string.Concat(Enumerable.Repeat("IIf(True, 1, ", depth)) + "2" + new string(')', depth);
+        var refused = Refused(Nested(1000));
+        refused.Code.Should().Be(RdlErrorCodes.Unsupported.Expression);
+        refused.Message.Should().Contain("256");
+        Parsed(Nested(200)).Should().BeOfType<RdlIIf>();
+        var chain = "=" + string.Concat(Enumerable.Repeat("1 Or ", 1000)) + "1";
+        Refused(chain).Code.Should().Be(RdlErrorCodes.Unsupported.Expression);
+    }
+
+    [Fact]
     public void A_refusal_in_a_file_stands_at_its_line_and_column_also_across_lines()
     {
-        var text = Report(Textbox("=Fields!Amount.Value &amp;\n          \"x\" &amp;\n   IIf(True, 1, 2)"), Data);
-        Problem(text).ShouldBe(RdlErrorCodes.Unsupported.Function, At(text, "IIf"), "IIf");
+        var text = Report(Textbox("=Fields!Amount.Value &amp;\n          \"x\" &amp;\n   Choose(1, 2)"), Data);
+        Problem(text).ShouldBe(RdlErrorCodes.Unsupported.Function, At(text, "Choose"), "Choose");
     }
 
     [Fact]
@@ -282,7 +317,7 @@ public class ExpressionTests
     [Fact]
     public void Every_expression_problem_of_a_file_is_reported()
     {
-        var text = Report(Textbox("=IIf(1)", name: "A") + Textbox("=1 Mod 2", name: "B") + Textbox("=(1", name: "C"), Data);
+        var text = Report(Textbox("=Switch(1)", name: "A") + Textbox("=1 Mod 2", name: "B") + Textbox("=(1", name: "C"), Data);
         Problems(text).Select(problem => problem.Code).Should().Equal(RdlErrorCodes.Unsupported.Function, RdlErrorCodes.Unsupported.Expression, RdlErrorCodes.Invalid.Expression);
     }
 
